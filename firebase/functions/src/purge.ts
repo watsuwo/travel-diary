@@ -36,3 +36,31 @@ export function storagePrefix(pairId: string): string {
   }
   return `pairs/${pairId}/`;
 }
+
+/** pairs/{pairId} の文書のうち、消すときに使う項目。 */
+export interface PairDoc {
+  members?: unknown;
+  inviteCode?: unknown;
+}
+
+/**
+ * ペアといっしょに見直す文書のパス。それぞれ、まだこのペアを指しているときだけ書き換える ([pointsTo])。
+ * - users/{uid}: pairId がこのペアを指したままだと、アプリが消えたペアを読みに行って (ルールで拒まれて) 止まるので、pairId を消す
+ * - invites/{code}: 相手が加わる前に解除したペアの、使われなかった招待コードを消す
+ */
+export function relatedDocs(pair: PairDoc): { users: string[]; invite: string | null } {
+  const safe = (v: unknown): v is string => typeof v === 'string' && v !== '' && !v.includes('/');
+  const members = Array.isArray(pair.members) ? pair.members.filter(safe) : [];
+  return {
+    users: members.map((m) => `users/${m}`),
+    invite: safe(pair.inviteCode) ? `invites/${pair.inviteCode}` : null,
+  };
+}
+
+/**
+ * その文書 (users/{uid}・invites/{code}) が、まだこのペアを指しているか。
+ * 別のペアに移った人・同じコードで作り直された招待は触らない。
+ */
+export function pointsTo(doc: { pairId?: unknown } | undefined, pairId: string): boolean {
+  return doc?.pairId === pairId;
+}

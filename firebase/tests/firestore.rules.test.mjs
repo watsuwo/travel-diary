@@ -2,6 +2,8 @@
 import { after, before, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
+import firebase from 'firebase/compat/app';
+import 'firebase/compat/firestore';
 import { ALICE, BOB, EVE, PAIR, seedPair, setup } from './helpers.mjs';
 
 describe('firestore.rules', () => {
@@ -51,6 +53,51 @@ describe('firestore.rules', () => {
   it('ユーザーの情報は本人だけ', async () => {
     await assertSucceeds(db(ALICE).doc(`users/${ALICE}`).set({ name: 'さき' }));
     await assertFails(db(BOB).doc(`users/${ALICE}`).get());
+  });
+
+  describe('ペアの解除', () => {
+    // テストの文書は compat の API (ctx.firestore()) で書くので、値も compat のものを使う
+    const { FieldValue, Timestamp } = firebase.firestore;
+    const serverTimestamp = () => FieldValue.serverTimestamp();
+    const unpair = (uid, fields = {}) =>
+      db(uid).doc(`pairs/${PAIR}`).update({ unpairedAt: serverTimestamp(), unpairedBy: uid, ...fields });
+
+    it('ペアのどちらか一方だけで、サーバーの時刻で解除できる', async () => {
+      await assertSucceeds(unpair(BOB));
+    });
+
+    it('ペアでない人・ログインしていない人は解除できない', async () => {
+      await assertFails(unpair(EVE));
+      await assertFails(db(null).doc(`pairs/${PAIR}`).update({ unpairedAt: serverTimestamp(), unpairedBy: 'x' }));
+    });
+
+    it('解除の時刻を端末の時刻で書いたり、解除した人を相手にしたりはできない', async () => {
+      await assertFails(unpair(ALICE, { unpairedAt: Timestamp.fromDate(new Date('2020-01-01T00:00:00Z')) }));
+      await assertFails(unpair(ALICE, { unpairedBy: BOB }));
+      await assertFails(db(ALICE).doc(`pairs/${PAIR}`).update({ unpairedBy: ALICE }));
+    });
+
+    it('解除したあとは、解除の取り消しもペアの変更も、下のデータの書き込みもできない。読むことはできる', async () => {
+      await assertSucceeds(db(ALICE).doc(`pairs/${PAIR}/places/p1`).set({ name: 'カフェ' }));
+      await assertSucceeds(unpair(ALICE));
+      for (const uid of [ALICE, BOB]) {
+        const pair = db(uid).doc(`pairs/${PAIR}`);
+        await assertFails(pair.update({ unpairedAt: null, unpairedBy: null }));
+        await assertFails(pair.update({ unpairedAt: serverTimestamp(), unpairedBy: uid }));
+        await assertFails(pair.update({ startedOn: '2024-04-02' }));
+        await assertFails(db(uid).doc(`pairs/${PAIR}/places/p2`).set({ name: 'ラーメン' }));
+        await assertFails(db(uid).doc(`pairs/${PAIR}/places/p1`).delete());
+        await assertSucceeds(pair.get());
+        await assertSucceeds(db(uid).doc(`pairs/${PAIR}/places/p1`).get());
+      }
+      await assertFails(db(EVE).doc(`pairs/${PAIR}/places/p1`).get());
+    });
+
+    it('抜けるときは、自分の情報の pairId を消せる', async () => {
+      await assertSucceeds(db(ALICE).doc(`users/${ALICE}`).set({ pairId: PAIR }));
+      await assertSucceeds(unpair(ALICE));
+      await assertSucceeds(db(ALICE).doc(`users/${ALICE}`).update({ pairId: FieldValue.delete() }));
+    });
   });
 
   describe('招待コード (invites)', () => {

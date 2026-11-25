@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { deletionCutoff, pairsToDelete, storagePrefix } from './purge.js';
+import { deletionCutoff, pairsToDelete, pointsTo, relatedDocs, storagePrefix } from './purge.js';
 
 const now = new Date('2026-01-31T00:00:00Z');
 
@@ -29,4 +29,20 @@ test('写真の置き場所はそのペアの下だけ。ID がおかしいと�
   assert.equal(storagePrefix('abc'), 'pairs/abc/');
   assert.throws(() => storagePrefix(''));
   assert.throws(() => storagePrefix('a/b'));
+});
+
+test('メンバーの users と招待コードを見直す。形のおかしい値は使わない', () => {
+  assert.deepEqual(relatedDocs({ members: ['alice', 'bob'], inviteCode: 'ABC234' }), {
+    users: ['users/alice', 'users/bob'],
+    invite: 'invites/ABC234',
+  });
+  assert.deepEqual(relatedDocs({ members: ['alice', '', 'a/b', 3] }), { users: ['users/alice'], invite: null });
+  assert.deepEqual(relatedDocs({}), { users: [], invite: null });
+});
+
+test('まだこのペアを指している文書だけを書き換える', () => {
+  assert.equal(pointsTo({ pairId: 'p1' }, 'p1'), true);
+  assert.equal(pointsTo({ pairId: 'p2' }, 'p1'), false);
+  assert.equal(pointsTo({}, 'p1'), false);
+  assert.equal(pointsTo(undefined, 'p1'), false);
 });
