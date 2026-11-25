@@ -3,5 +3,4 @@
 //   - 共有 URL の OGP の読み取り (外部サイトへのアクセスはここに閉じ込める)
 //   - 通知の送信 (相手の保存・ハート・予定の確認)
 //   - 翌朝の「思い出にする？」通知 (定期実行)
-//   - ペア解除から 30 日後のデータの削除 (定期実行。日付の計算は retention.ts)
-export {};
+export { purgeUnpairedPairs } from './purgeUnpairedPairs.js';
