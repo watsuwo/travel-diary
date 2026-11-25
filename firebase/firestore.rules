@@ -57,7 +57,19 @@ service cloud.firestore {
       // 解除したあとは書けない (相手との共有が止まる)。自分の投稿を書き出すために読むことはできる
       match /{collection}/{document=**} {
         allow read: if isMember(pairId);
-        allow write: if isMember(pairId) && !isUnpaired(pairData(pairId));
+        // 「予定あり」の日 (busy) は下の規則だけで書ける
+        allow write: if collection != 'busy' && isMember(pairId) && !isUnpaired(pairData(pairId));
+      }
+
+      // 端末カレンダーから作った「予定あり」の日 { days: ["2024-05-04", …], updatedAt }。文書の id は uid。
+      // 相手も読める (空き日の提案に使う) が、書けるのは本人の分だけ。日付以外の項目は書けない
+      match /busy/{uid} {
+        allow write: if request.auth != null && request.auth.uid == uid &&
+          isMember(pairId) && !isUnpaired(pairData(pairId)) &&
+          (request.method == 'delete' ||
+            (request.resource.data.keys().hasOnly(['days', 'updatedAt']) &&
+              request.resource.data.days is list &&
+              request.resource.data.days.size() <= 400));
       }
     }
 

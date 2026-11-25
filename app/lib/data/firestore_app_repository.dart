@@ -14,6 +14,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 import '../domain/ids.dart';
+import '../domain/busy_days.dart';
 import '../domain/models.dart';
 import 'app_repository.dart';
 import 'auth_service.dart';
@@ -158,13 +159,18 @@ class FirestoreAppRepository implements AppRepository {
     List<Place>? places;
     List<Plan>? plans;
     List<Memory>? memories;
+    Map<String, Set<DateTime>>? busy;
 
-    // 4 つがそろってから流す (途中でペアがない画面を出さない)
+    // 5 つがそろってから流す (途中でペアがない画面を出さない)
     void emit() {
       // ペアから抜けた ([leavePair])・別のペアを作ったあとは、前のペアの変更を流さない
       // (users/{uid} の変更がサーバーに届くまで、前のペアの購読は残っている)
       if (_pairId != pairId) return;
-      if (!pairLoaded || places == null || plans == null || memories == null) {
+      if (!pairLoaded ||
+          places == null ||
+          plans == null ||
+          memories == null ||
+          busy == null) {
         return;
       }
       out.add(
@@ -174,6 +180,7 @@ class FirestoreAppRepository implements AppRepository {
           places: places!,
           plans: plans!,
           memories: memories!,
+          busy: busy!,
         ),
       );
     }
@@ -208,6 +215,15 @@ class FirestoreAppRepository implements AppRepository {
       ..add(
         pairRef.collection('memories').orderBy('date').snapshots().listen((q) {
           memories = docs(q, Memory.fromJson);
+          emit();
+        }, onError: out.addError),
+      )
+      // 「予定あり」の日。文書の id は uid (本人だけが書ける。firestore.rules)
+      ..add(
+        pairRef.collection('busy').snapshots().listen((q) {
+          busy = {
+            for (final d in q.docs) d.id: busyDaysFromJson(d.data()['days']),
+          };
           emit();
         }, onError: out.addError),
       );
@@ -322,6 +338,18 @@ class FirestoreAppRepository implements AppRepository {
   }
 
   /// users/{uid} の pairId を消す。watch() がそれを受けてペアリングの前の状態を流す。
+  @override
+  Future<void> setBusyDays(Set<DateTime>? days) {
+    final ref = _pair.collection('busy').doc(_me);
+    if (days == null) return _fire(ref.delete());
+    return _fire(
+      ref.set({
+        'days': [for (final d in days) ymd(d)]..sort(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      }),
+    );
+  }
+
   @override
   Future<void> leavePair() {
     final uid = _me;

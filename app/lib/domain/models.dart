@@ -1,5 +1,6 @@
 // アプリのデータ。設計書の 3 つの柱 (行きたい場所・予定・思い出) とペア。
 // JSON の項目名は保存データの形なので、変えるときは古い形を読めるようにする (pr-review 2.2)。
+import 'busy_days.dart';
 
 /// 日付だけを扱う (時刻は 0 時にそろえる)。予定・記念日・思い出の日付に使う。
 DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
@@ -335,6 +336,7 @@ class AppData {
     this.places = const [],
     this.plans = const [],
     this.memories = const [],
+    this.busy = const {},
   });
 
   /// この端末の利用者。
@@ -344,6 +346,13 @@ class AppData {
   final List<Plan> plans;
   final List<Memory> memories;
 
+  /// ふたりそれぞれの「予定あり」の日 (uid → 日付)。端末カレンダーの読み取りをオンにした人の分だけある。
+  /// 日付だけで、予定の中身は持たない (docs/PRODUCT.md「カレンダーの作り方」)。
+  final Map<String, Set<DateTime>> busy;
+
+  /// ふたりのどちらかに「予定あり」の日。
+  Set<DateTime> get busyDays => {for (final days in busy.values) ...days};
+
   static const version = 1;
 
   AppData copyWith({
@@ -351,12 +360,14 @@ class AppData {
     List<Place>? places,
     List<Plan>? plans,
     List<Memory>? memories,
+    Map<String, Set<DateTime>>? busy,
   }) => AppData(
     uid: uid,
     pair: pair ?? this.pair,
     places: places ?? this.places,
     plans: plans ?? this.plans,
     memories: memories ?? this.memories,
+    busy: busy ?? this.busy,
   );
 
   Map<String, Object?> toJson() => {
@@ -366,6 +377,10 @@ class AppData {
     'places': [for (final p in places) p.toJson()],
     'plans': [for (final p in plans) p.toJson()],
     'memories': [for (final m in memories) m.toJson()],
+    'busy': {
+      for (final MapEntry(:key, :value) in busy.entries)
+        key: [for (final d in value) ymd(d)]..sort(),
+    },
   };
 
   factory AppData.fromJson(Map<String, Object?> j) {
@@ -380,6 +395,11 @@ class AppData {
       places: list('places', Place.fromJson),
       plans: list('plans', Plan.fromJson),
       memories: list('memories', Memory.fromJson),
+      busy: {
+        for (final MapEntry(:key, :value)
+            in (j['busy'] as Map<String, Object?>? ?? const {}).entries)
+          key: busyDaysFromJson(value),
+      },
     );
   }
 }

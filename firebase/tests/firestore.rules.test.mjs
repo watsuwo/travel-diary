@@ -100,6 +100,35 @@ describe('firestore.rules', () => {
     });
   });
 
+  describe('「予定あり」の日 (busy)', () => {
+    const { FieldValue } = firebase.firestore;
+    const busy = (uid, owner = uid) => db(uid).doc(`pairs/${PAIR}/busy/${owner}`);
+    const days = { days: ['2024-05-04', '2024-05-05'], updatedAt: FieldValue.serverTimestamp() };
+
+    it('本人の分だけ書け・消せる。相手の分も読める', async () => {
+      await assertSucceeds(busy(ALICE).set(days));
+      await assertSucceeds(busy(BOB, ALICE).get());
+      await assertFails(busy(BOB, ALICE).set(days));
+      await assertFails(busy(BOB, ALICE).delete());
+      await assertSucceeds(busy(ALICE).delete());
+    });
+
+    it('日付以外の項目 (予定の中身など) や、多すぎる日付は書けない', async () => {
+      await assertFails(busy(ALICE).set({ ...days, titles: ['歯医者'] }));
+      await assertFails(busy(ALICE).set({ days: '2024-05-04' }));
+      await assertFails(busy(ALICE).set({ days: Array.from({ length: 401 }, (_, i) => `d${i}`) }));
+    });
+
+    it('ペアでない人は読めも書けもしない。解除したあとは書けない', async () => {
+      await assertFails(busy(EVE).set(days));
+      await assertFails(busy(EVE, ALICE).get());
+      await assertSucceeds(
+        db(ALICE).doc(`pairs/${PAIR}`).update({ unpairedAt: FieldValue.serverTimestamp(), unpairedBy: ALICE }),
+      );
+      await assertFails(busy(ALICE).set(days));
+    });
+  });
+
   describe('招待コード (invites)', () => {
     // アプリ (FirestoreAppRepository.createPair) と同じ形で、ペア・招待コード・自分のペアを 1 回で書く
     const createPair = (uid, pairId, code, invite = { pairId, createdBy: uid }) => {
