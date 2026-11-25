@@ -2,11 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../state/app_controller.dart';
+import '../state/app_lock_controller.dart';
 import 'format.dart';
 import 'text_input_dialog.dart';
 
-/// 設定。呼び名・付き合った日・招待コード。
-/// ペア解除・アプリロック・端末カレンダーの読み取りは、サーバーとつないだあとに足す。
+/// 設定。呼び名・付き合った日・招待コード・アプリロック。
+/// ペア解除・端末カレンダーの読み取りは、サーバーとつないだあとに足す。
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -62,8 +63,60 @@ class SettingsScreen extends ConsumerWidget {
                   : 'まだ参加していません',
             ),
           ),
+          const _AppLockTile(),
         ],
       ),
+    );
+  }
+}
+
+/// アプリロックのオン・オフ。この端末だけの設定 (相手の端末には効かない)。
+class _AppLockTile extends ConsumerWidget {
+  const _AppLockTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final enabled = ref.watch(appLockProvider.select((s) => s.enabled));
+    return SwitchListTile(
+      key: const Key('settings.appLock'),
+      title: const Text('アプリロック（Face ID・指紋など）'),
+      subtitle: const Text('開くときと、30秒以上ほかのアプリにいたあとに本人確認をします。この端末だけの設定です。'),
+      value: enabled,
+      onChanged: (on) async {
+        final lock = ref.read(appLockProvider.notifier);
+        if (!on) {
+          await lock.disable();
+          return;
+        }
+        final result = await lock.enable();
+        if (!context.mounted) return;
+        switch (result) {
+          case EnableResult.enabled:
+            ScaffoldMessenger.of(context)
+                .showSnackBar(const SnackBar(content: Text('アプリロックをオンにしました')));
+          case EnableResult.failed:
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('本人確認ができなかったので、オフのままにしました')),
+            );
+          case EnableResult.unavailable:
+            await showDialog<void>(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: const Text('アプリロックを使えません'),
+                content: const Text(
+                  'この端末には Face ID・指紋・パスコードなどの画面ロックが設定されていません。'
+                  '端末の設定で画面ロックを設定してから、もう一度オンにしてください。',
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('OK'),
+                  ),
+                ],
+              ),
+            );
+        }
+      },
     );
   }
 }
