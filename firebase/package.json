@@ -1,0 +1,14 @@
+{
+  "name": "odekake-techo-firebase",
+  "private": true,
+  "description": "セキュリティルールのテストと、デプロイに使う firebase-tools (版をここで固定する)",
+  "scripts": {
+    "test": "firebase emulators:exec --only firestore,storage --project demo-odekake \"node --test --test-concurrency=1 tests/*.test.mjs\"",
+    "firebase": "firebase"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "6.0.0",
+    "firebase": "13.2.0",
+    "firebase-tools": "15.35.0"
+  }
+}

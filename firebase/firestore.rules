@@ -1,0 +1,39 @@
+rules_version = '2';
+
+// ふたり (ペア) のデータは、そのペアの 2 人だけが読み書きできる (docs/service-design.md「システム構成」)。
+// ここにない場所は読めも書けもしない。変えたら tests/firestore.rules.test.ts も直す。
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isMember(pairId) {
+      return signedIn() &&
+        request.auth.uid in get(/databases/$(database)/documents/pairs/$(pairId)).data.members;
+    }
+
+    // ユーザー自身の情報 (表示名・通知のトークンなど)。本人だけ
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // ペア。members に 2 人の uid を持つ
+    match /pairs/{pairId} {
+      allow read: if isMember(pairId);
+      // 作るのは自分だけが入ったペア (相手は招待で加わる。招待の処理は Cloud Functions で行う)
+      allow create: if signedIn() &&
+        request.resource.data.members == [request.auth.uid];
+      // members はアプリから変えられない (参加・解除は Cloud Functions で行う)
+      allow update: if isMember(pairId) &&
+        request.resource.data.members == resource.data.members;
+      allow delete: if false;
+
+      // 行きたい場所・予定・思い出など、ペアの下のものはすべて。
+      // /{document=**} だけにすると pairs/{pairId} 自身にも一致し、上の update の制限が効かなくなるので、1 段目を分ける
+      match /{collection}/{document=**} {
+        allow read, write: if isMember(pairId);
+      }
+    }
+  }
+}
