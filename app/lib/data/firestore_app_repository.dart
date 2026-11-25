@@ -69,6 +69,19 @@ class FirestoreAppRepository implements AppRepository {
     DocumentSnapshot<Map<String, dynamic>> d,
   ) => {...?d.data(), 'id': d.id};
 
+  /// pairs/{pairId} の文書を Pair にする。unpairedAt は Timestamp で書くので DateTime に置き換える。
+  /// 自分が解除した直後で、サーバーの時刻がまだ決まっていない (null) あいだは、端末の時刻で解除済みとして出す
+  /// (圏外で解除したときに、画面が解除前に戻らないように)。
+  static Pair pairFromSnapshot(DocumentSnapshot<Map<String, dynamic>> s) {
+    final json = _withId(s);
+    json['unpairedAt'] = switch (json['unpairedAt']) {
+      final Timestamp t => t.toDate(),
+      null when json['unpairedBy'] != null => DateTime.now(),
+      final other => other,
+    };
+    return Pair.fromJson(json);
+  }
+
   /// 書き込みの完了 (サーバーの受け取り) を待たない。
   /// 書いたものはすぐ端末のキャッシュに入って [watch] に流れ、圏外なら通信が戻ったときに送られる。
   /// 待つと圏外で画面が止まる (pr-review 2.6)。ルールで拒まれたものはキャッシュから戻り、[watch] にも反映される。
@@ -148,6 +161,9 @@ class FirestoreAppRepository implements AppRepository {
 
     // 4 つがそろってから流す (途中でペアがない画面を出さない)
     void emit() {
+      // ペアから抜けた ([leavePair])・別のペアを作ったあとは、前のペアの変更を流さない
+      // (users/{uid} の変更がサーバーに届くまで、前のペアの購読は残っている)
+      if (_pairId != pairId) return;
       if (!pairLoaded || places == null || plans == null || memories == null) {
         return;
       }
@@ -170,7 +186,7 @@ class FirestoreAppRepository implements AppRepository {
     subs
       ..add(
         pairRef.snapshots().listen((s) {
-          pair = s.exists ? Pair.fromJson(_withId(s)) : null;
+          pair = s.exists ? pairFromSnapshot(s) : null;
           pairLoaded = true;
           emit();
         }, onError: out.addError),
@@ -291,4 +307,25 @@ class FirestoreAppRepository implements AppRepository {
   @override
   Future<void> deleteMemory(String memoryId) =>
       _fire(_pair.collection('memories').doc(memoryId).delete());
+
+  /// unpairedAt はサーバーの時刻にする。ルールも request.time との一致を求める
+  /// (端末の時刻をずらして、相手が書き出せる 30 日を縮められないように)。
+  @override
+  Future<void> unpair({required DateTime at}) {
+    final uid = _me;
+    return _fire(
+      _pair.update({
+        'unpairedAt': FieldValue.serverTimestamp(),
+        'unpairedBy': uid,
+      }),
+    );
+  }
+
+  /// users/{uid} の pairId を消す。watch() がそれを受けてペアリングの前の状態を流す。
+  @override
+  Future<void> leavePair() {
+    final uid = _me;
+    _pairId = null;
+    return _fire(_db.doc('users/$uid').update({'pairId': FieldValue.delete()}));
+  }
 }

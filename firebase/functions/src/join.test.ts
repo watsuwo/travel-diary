@@ -62,3 +62,9 @@ test('もう別のペアに入っている人は加われない', () => {
   // users/{uid} はあるがペアがない (pairId がない) なら加われる
   assert.equal(decideJoin({ uid: 'bob', invite, pair: waiting, user: {} }).kind, 'join');
 });
+
+test('解除したペアの招待コードでは加われない (メンバーだった人も)', () => {
+  const unpaired = { members: ['alice'], unpairedAt: new Date('2026-01-01T00:00:00Z') };
+  fails(() => decideJoin({ uid: 'bob', invite, pair: unpaired, user: undefined }), 'not-found');
+  fails(() => decideJoin({ uid: 'alice', invite, pair: unpaired, user: undefined }), 'not-found');
+});

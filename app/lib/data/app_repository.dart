@@ -46,6 +46,14 @@ abstract interface class AppRepository {
   Future<void> addMemory(Memory memory);
 
   Future<void> deleteMemory(String memoryId);
+
+  /// 自分の側からペアを解除する (相手の承認は要らない)。解除した時刻と人をペアに書く。
+  /// [at] は端末の時刻。サーバーにつないだ版は、時刻をずらせないようサーバーの時刻を書く。
+  Future<void> unpair({required DateTime at});
+
+  /// 解除したペアから抜けて、ペアリングの前に戻る (はじめからやり直す・解除から 30 日たった)。
+  /// ペアのデータそのものは消さない (サーバーの分は解除から 30 日後に Cloud Functions が消す)。
+  Future<void> leavePair();
 }
 
 /// 招待コードで参加できなかった理由。
@@ -203,6 +211,17 @@ abstract class WholeAppRepository implements AppRepository {
   Future<void> deleteMemory(String memoryId) => _mutate(
     (d) => d.copyWith(memories: [...d.memories.where((m) => m.id != memoryId)]),
   );
+
+  @override
+  Future<void> unpair({required DateTime at}) => _mutate(
+    (d) => d.copyWith(
+      pair: d.pair!.unpair(by: d.uid, at: at),
+    ),
+  );
+
+  /// 端末の中のデータは、この端末にしかないので、ここで行きたい場所・予定・思い出ごと消す。uid は残す。
+  @override
+  Future<void> leavePair() => _mutate((d) => AppData(uid: d.uid));
 }
 
 class LocalAppRepository extends WholeAppRepository {

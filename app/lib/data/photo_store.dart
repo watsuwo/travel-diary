@@ -25,6 +25,10 @@ abstract interface class PhotoStore {
     required String memoryId,
     required List<String> photos,
   });
+
+  /// この端末に置いたペアの写真をすべて消す (ペア解除のあと、はじめからやり直すとき・30 日たったとき)。
+  /// サーバー (Storage) の写真は消さない。そちらは解除から 30 日後に Cloud Functions が消す。
+  Future<void> deleteLocalCopies({required String pairId});
 }
 
 /// 端末の中だけに置く。パスは `photos/<memoryId>/<n>.<拡張子>`。
@@ -69,6 +73,14 @@ class LocalPhotoStore implements PhotoStore {
     final dir = Directory(p.join(root.path, 'photos', memoryId));
     if (await dir.exists()) await dir.delete(recursive: true);
   }
+
+  @override
+  Future<void> deleteLocalCopies({required String pairId}) =>
+      _deleteDir(Directory(p.join(root.path, 'photos')));
+}
+
+Future<void> _deleteDir(Directory dir) async {
+  if (await dir.exists()) await dir.delete(recursive: true);
 }
 
 /// 拡張子 (小文字、`.` 付き)。なければ `.jpg`。
@@ -173,4 +185,8 @@ class FirebasePhotoStore implements PhotoStore {
     );
     if (await dir.exists()) await dir.delete(recursive: true);
   }
+
+  @override
+  Future<void> deleteLocalCopies({required String pairId}) =>
+      _deleteDir(Directory(p.join(root.path, 'pairs', pairId)));
 }

@@ -51,7 +51,7 @@ export interface JoinState {
   /** invites/{code} */
   invite: { pairId?: unknown } | undefined;
   /** pairs/{pairId} */
-  pair: { members?: unknown } | undefined;
+  pair: { members?: unknown; unpairedAt?: unknown } | undefined;
   /** users/{uid} */
   user: { pairId?: unknown } | undefined;
 }
@@ -67,6 +67,10 @@ export function decideJoin({ uid, invite, pair, user }: JoinState): JoinDecision
   const pairId = invite?.pairId;
   if (typeof pairId !== 'string' || pair === undefined) {
     throw new JoinError('not-found', '招待コードが見つからない');
+  }
+  // 解除したペアには加われない (30 日後に消える。使われなかった招待コードが残っていることがある)
+  if (pair.unpairedAt !== undefined && pair.unpairedAt !== null) {
+    throw new JoinError('not-found', '解除されたペア');
   }
   const members = Array.isArray(pair.members) ? pair.members : [];
   if (members.includes(uid)) {

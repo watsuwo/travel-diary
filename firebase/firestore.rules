@@ -13,6 +13,24 @@ service cloud.firestore {
         request.auth.uid in get(/databases/$(database)/documents/pairs/$(pairId)).data.members;
     }
 
+    function pairData(pairId) {
+      return get(/databases/$(database)/documents/pairs/$(pairId)).data;
+    }
+
+    // ペアを解除したか。解除の項目は、解除するまで文書にない
+    function isUnpaired(data) {
+      return data.get('unpairedAt', null) != null;
+    }
+
+    // 解除の項目 (unpairedAt・unpairedBy) を変えないか、正しく解除するか。
+    // 解除した時刻はサーバーの時刻 (request.time) だけ。端末の時刻を過去にずらして、
+    // 相手が自分の投稿を書き出せる 30 日を縮められないように。解除した人は本人だけ
+    function keepsOrUnpairs() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['unpairedAt', 'unpairedBy']) ||
+        (request.resource.data.unpairedAt == request.time &&
+          request.resource.data.unpairedBy == request.auth.uid);
+    }
+
     // ユーザー自身の情報 (入っているペア pairId・通知のトークンなど)。本人だけ。
     // pairId はペアを作ったときはアプリが、招待コードで加わったときは Cloud Functions (joinPair) が書く
     match /users/{uid} {
@@ -27,14 +45,19 @@ service cloud.firestore {
         request.resource.data.members == [request.auth.uid];
       // members はアプリから変えられない (参加・解除は Cloud Functions で行う)。
       // 招待コードも変えられない (invites/{code} と食い違わないように)
+      // 解除は一方だけでできる (相手の承認は要らない)。解除したあとは、解除の取り消しも含めて何も変えられない
       allow update: if isMember(pairId) &&
-        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['members', 'inviteCode']);
+        !isUnpaired(resource.data) &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['members', 'inviteCode']) &&
+        keepsOrUnpairs();
       allow delete: if false;
 
       // 行きたい場所・予定・思い出など、ペアの下のものはすべて。
       // /{document=**} だけにすると pairs/{pairId} 自身にも一致し、上の update の制限が効かなくなるので、1 段目を分ける
+      // 解除したあとは書けない (相手との共有が止まる)。自分の投稿を書き出すために読むことはできる
       match /{collection}/{document=**} {
-        allow read, write: if isMember(pairId);
+        allow read: if isMember(pairId);
+        allow write: if isMember(pairId) && !isUnpaired(pairData(pairId));
       }
     }
 

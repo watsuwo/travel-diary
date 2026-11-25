@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -171,6 +172,71 @@ void main() {
     expect(bobNow().plans, isEmpty);
     expect(bobNow().memories, isEmpty);
     expect(bobNow().places, isEmpty);
+  });
+
+  group('ペアの解除', () {
+    Future<
+      (
+        FirestoreAppRepository,
+        AppData Function(),
+        FirestoreAppRepository,
+        AppData Function(),
+      )
+    >
+    paired() async {
+      final alice = repo('alice');
+      final aliceNow = await follow(alice);
+      await alice.createPair(_pair);
+      await settle();
+      final bob = repo('bob');
+      final bobNow = await follow(bob);
+      await bob.joinPair(code: 'ABC234', myName: 'けんた');
+      await settle();
+      return (alice, aliceNow, bob, bobNow);
+    }
+
+    test('一方が解除すると、相手の側にも解除が届く。時刻はサーバーの Timestamp で書く', () async {
+      final (alice, aliceNow, _, bobNow) = await paired();
+      expect(bobNow().pair!.isUnpaired, isFalse);
+      // 作ったペアには解除の項目を書かない (定期削除の検索に出てこない)
+      final before = (await db.doc('pairs/pair1').get()).data()!;
+      expect(before.containsKey('unpairedAt'), isFalse);
+
+      await alice.unpair(at: DateTime(2000));
+      await settle();
+
+      final doc = (await db.doc('pairs/pair1').get()).data()!;
+      expect(doc['unpairedAt'], isA<Timestamp>());
+      expect(doc['unpairedBy'], 'alice');
+      // 端末の時刻 (2000 年) ではなく、サーバーの時刻
+      expect((doc['unpairedAt'] as Timestamp).toDate().year, greaterThan(2000));
+      expect(doc['members'], ['alice', 'bob']);
+
+      expect(bobNow().pair!.isUnpaired, isTrue);
+      expect(bobNow().pair!.unpairedBy, 'alice');
+      expect(
+        bobNow().pair!.unpairedAt,
+        (doc['unpairedAt'] as Timestamp).toDate(),
+      );
+      expect(aliceNow().pair!.isUnpaired, isTrue);
+    });
+
+    test('ペアから抜けると、自分だけペアリングの前に戻る。ペアのデータは残す', () async {
+      final (alice, aliceNow, _, bobNow) = await paired();
+      await alice.addPlace(_place('p1'));
+      await alice.unpair(at: DateTime(2024, 5, 1));
+      await settle();
+
+      await alice.leavePair();
+      await settle();
+      expect(aliceNow().pair, isNull);
+      expect(aliceNow().places, isEmpty);
+      expect((await db.doc('users/alice').get()).data(), isEmpty);
+      // 相手の側は解除済みのまま。ペアの文書と場所は 30 日後に Cloud Functions が消す
+      expect(bobNow().pair!.isUnpaired, isTrue);
+      expect(bobNow().places, hasLength(1));
+      expect((await db.doc('pairs/pair1').get()).exists, isTrue);
+    });
   });
 
   test('ハートは自分の分だけを付け外しし、相手のハートを消さない', () async {

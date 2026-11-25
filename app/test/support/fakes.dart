@@ -13,6 +13,7 @@ import 'package:odekake_techo/state/app_controller.dart';
 import 'package:odekake_techo/state/app_lock_controller.dart';
 import 'package:odekake_techo/ui/app.dart';
 import 'package:odekake_techo/ui/make_memory_screen.dart';
+import 'package:odekake_techo/ui/unpair_screen.dart';
 
 class MemoryAppRepository extends WholeAppRepository {
   MemoryAppRepository([this.data, this.joinPairCall]);
@@ -95,6 +96,8 @@ List<Override> testOverrides({
   DateTime Function()? clock,
   MemoryAppLockStore? lockStore,
   FakeAuthenticator? authenticator,
+  Directory? exportRoot,
+  List<List<String>>? shared,
 }) => [
   appRepositoryProvider.overrideWithValue(repo),
   photoStoreProvider.overrideWithValue(
@@ -104,6 +107,13 @@ List<Override> testOverrides({
   photoPickerProvider.overrideWithValue(() async => pickedPhotos),
   appLockStoreProvider.overrideWithValue(lockStore ?? MemoryAppLockStore()),
   authenticatorProvider.overrideWithValue(authenticator ?? FakeAuthenticator()),
+  exportDirectoryProvider.overrideWithValue(
+    () async => exportRoot ?? Directory.systemTemp.createTempSync('export'),
+  ),
+  // 共有シートは開かずに、渡したファイルを shared に記録する
+  shareFilesProvider.overrideWithValue(
+    (paths, origin) async => shared?.add(paths),
+  ),
 ];
 
 Widget testApp(List<Override> overrides) =>

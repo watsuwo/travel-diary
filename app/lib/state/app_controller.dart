@@ -1,12 +1,18 @@
 // アプリの状態と操作。画面はここを通して読み書きする。
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 import '../data/app_repository.dart';
 import '../data/photo_store.dart';
+import '../domain/export.dart';
 import '../domain/ids.dart';
 import '../domain/models.dart';
+import '../domain/retention.dart';
 
 /// 保存先。main で上書きする (テストでは差し替える)。
 final appRepositoryProvider = Provider<AppRepository>(
@@ -21,6 +27,23 @@ final photoStoreProvider = Provider<PhotoStore>(
 /// いまの時刻。テストで日付を固定するために差し替える。
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
+/// 書き出すファイルを一時的に置くフォルダ。共有シートに渡したら残しておく必要はないので一時フォルダにする。
+/// テストでは差し替える。
+final exportDirectoryProvider = Provider<Future<Directory> Function()>(
+  (ref) => getTemporaryDirectory,
+);
+
+/// 自分の投稿を書き出した結果。
+class ExportResult {
+  const ExportResult({required this.paths, required this.missingPhotos});
+
+  /// 書き出したファイル。先頭が JSON。
+  final List<String> paths;
+
+  /// 取ってこられなかった (消えていた・通信できなかった) 写真の数。
+  final int missingPhotos;
+}
+
 final appControllerProvider = AsyncNotifierProvider<AppController, AppData>(
   AppController.new,
 );
@@ -30,15 +53,35 @@ class AppController extends AsyncNotifier<AppData> {
   DateTime _now() => ref.read(clockProvider)();
 
   /// 置き場所のデータの流れを聞き、変わるたびに (相手の変更も) 状態を置き換える。
+  ///
+  /// ペア解除から 30 日たっていたら、その端末のデータを消してペアリングの前に戻す
+  /// (サーバーの分は Cloud Functions が消す)。起動したときは消し終わるまで待ってから画面を出す。
   @override
   Future<AppData> build() {
     final first = Completer<AppData>();
+    var purging = false;
     final sub = _repo.watch().listen(
-      (data) {
+      (data) async {
+        final expired = _expired(data);
+        if (expired != null && !purging) {
+          purging = true;
+          final leave = _leave(expired);
+          if (!first.isCompleted) {
+            try {
+              await leave;
+            } on Object catch (e, s) {
+              if (!first.isCompleted) first.completeError(e, s);
+              return;
+            }
+          } else {
+            unawaited(leave);
+          }
+        }
+        final shown = expired != null ? AppData(uid: data.uid) : data;
         if (first.isCompleted) {
-          state = AsyncData(data);
+          state = AsyncData(shown);
         } else {
-          first.complete(data);
+          first.complete(shown);
         }
       },
       onError: (Object e, StackTrace s) {
@@ -54,6 +97,20 @@ class AppController extends AsyncNotifier<AppData> {
   }
 
   AppData get _data => state.requireValue;
+
+  /// 解除から 30 日たったペア。なければ null。
+  Pair? _expired(AppData data) {
+    final pair = data.pair;
+    final at = pair?.unpairedAt;
+    if (pair == null || at == null || !isDeletable(at, _now())) return null;
+    return pair;
+  }
+
+  /// この端末にあるペアの写真を消して、ペアから抜ける。
+  Future<void> _leave(Pair pair) async {
+    await ref.read(photoStoreProvider).deleteLocalCopies(pairId: pair.id);
+    await _repo.leavePair();
+  }
 
   /// 画面にすぐ出すために先に状態を変え ([local])、置き場所に書く ([write])。
   /// 書いた結果は watch() からも届き、そちらで置き換わる。
@@ -240,5 +297,54 @@ class AppController extends AsyncNotifier<AppData> {
           memoryId: memoryId,
           photos: memory?.photos ?? const [],
         );
+  }
+
+  /// ペアを解除する。相手の承認は要らない (docs/service-design.md)。
+  /// 解除したあとは、30 日たつまで自分の投稿を書き出せる。相手の画面にも watch() から届く。
+  Future<void> unpair() {
+    final at = _now();
+    return _update(
+      (d) => d.copyWith(
+        pair: d.pair!.unpair(by: d.uid, at: at),
+      ),
+      (repo) => repo.unpair(at: at),
+    );
+  }
+
+  /// 自分の投稿 (JSON と思い出の写真) を一時フォルダに書き出す。共有シートに渡す。
+  /// 写真が手元になければ取ってくる (つないだ版で相手の端末から移ったときなど)。
+  Future<ExportResult> exportMyPosts() async {
+    final export = buildOwnPostsExport(_data, _now());
+    final base = await ref.read(exportDirectoryProvider)();
+    final dir = Directory(p.join(base.path, 'odekake-export'));
+    // 前に書き出したものが残っていれば消す (今回の分だけを渡す)
+    if (await dir.exists()) await dir.delete(recursive: true);
+    await dir.create(recursive: true);
+
+    final json = File(p.join(dir.path, exportJsonName));
+    await json.writeAsString(
+      const JsonEncoder.withIndent('  ').convert(export.json),
+    );
+    final paths = [json.path];
+    var missing = 0;
+    final store = ref.read(photoStoreProvider);
+    for (final MapEntry(key: name, value: path) in export.photos.entries) {
+      // 取ってこられない写真があっても、ほかのものは書き出す
+      try {
+        final src = await store.open(path);
+        paths.add((await src.copy(p.join(dir.path, name))).path);
+      } on Object {
+        missing++;
+      }
+    }
+    return ExportResult(paths: paths, missingPhotos: missing);
+  }
+
+  /// ペア解除のあとで、端末のデータと写真を消してペアリングからやり直す。
+  Future<void> startOver() async {
+    final pair = _data.pair;
+    if (pair == null) return;
+    state = AsyncData(AppData(uid: _data.uid));
+    await _leave(pair);
   }
 }
