@@ -1,0 +1,313 @@
+// アプリのデータ。設計書の 3 つの柱 (行きたい場所・予定・思い出) とペア。
+// JSON の項目名は保存データの形なので、変えるときは古い形を読めるようにする (pr-review 2.2)。
+
+/// 日付だけを扱う (時刻は 0 時にそろえる)。予定・記念日・思い出の日付に使う。
+DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
+
+String _ymd(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+DateTime _parseYmd(String s) {
+  final p = s.split('-').map(int.parse).toList();
+  return DateTime(p[0], p[1], p[2]);
+}
+
+/// 行きたい場所のタグ (設計書: ご飯・旅行・おでかけ)。
+enum PlaceTag {
+  food('ご飯'),
+  trip('旅行'),
+  outing('おでかけ');
+
+  const PlaceTag(this.label);
+  final String label;
+
+  static PlaceTag fromName(String? name) =>
+      values.firstWhere((t) => t.name == name, orElse: () => outing);
+}
+
+/// ふたり。members は 1 人 (相手が未参加) か 2 人。
+class Pair {
+  const Pair({
+    required this.id,
+    required this.members,
+    required this.names,
+    required this.startedOn,
+    required this.inviteCode,
+  });
+
+  final String id;
+  final List<String> members;
+
+  /// uid → 表示名。
+  final Map<String, String> names;
+
+  /// 付き合った日。記念日はここから表示のときに計算する (データとして持たない)。
+  final DateTime startedOn;
+
+  /// 相手に送る招待コード。
+  final String inviteCode;
+
+  bool get isComplete => members.length >= 2;
+
+  String? partnerOf(String uid) {
+    for (final m in members) {
+      if (m != uid) return m;
+    }
+    return null;
+  }
+
+  Pair copyWith({
+    List<String>? members,
+    Map<String, String>? names,
+    DateTime? startedOn,
+  }) => Pair(
+    id: id,
+    members: members ?? this.members,
+    names: names ?? this.names,
+    startedOn: startedOn ?? this.startedOn,
+    inviteCode: inviteCode,
+  );
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'members': members,
+    'names': names,
+    'startedOn': _ymd(startedOn),
+    'inviteCode': inviteCode,
+  };
+
+  factory Pair.fromJson(Map<String, Object?> j) => Pair(
+    id: j['id']! as String,
+    members: (j['members']! as List<Object?>).cast<String>(),
+    names: (j['names'] as Map<String, Object?>? ?? const {}).map(
+      (k, v) => MapEntry(k, v! as String),
+    ),
+    startedOn: _parseYmd(j['startedOn']! as String),
+    inviteCode: j['inviteCode'] as String? ?? '',
+  );
+}
+
+/// 行きたい場所。
+class Place {
+  const Place({
+    required this.id,
+    required this.name,
+    required this.tag,
+    required this.addedBy,
+    required this.createdAt,
+    this.url = '',
+    this.address = '',
+    this.memo = '',
+    this.hearts = const {},
+  });
+
+  final String id;
+  final String name;
+  final PlaceTag tag;
+  final String addedBy;
+  final DateTime createdAt;
+
+  /// 共有元の URL (Instagram・Google マップなど)。
+  final String url;
+  final String address;
+  final String memo;
+
+  /// ハートした人の uid。
+  final Set<String> hearts;
+
+  /// ふたりともハートした (マッチ)。
+  bool isMatchedIn(Pair pair) =>
+      pair.isComplete && pair.members.every(hearts.contains);
+
+  Place copyWith({
+    String? name,
+    PlaceTag? tag,
+    String? url,
+    String? address,
+    String? memo,
+    Set<String>? hearts,
+  }) => Place(
+    id: id,
+    name: name ?? this.name,
+    tag: tag ?? this.tag,
+    addedBy: addedBy,
+    createdAt: createdAt,
+    url: url ?? this.url,
+    address: address ?? this.address,
+    memo: memo ?? this.memo,
+    hearts: hearts ?? this.hearts,
+  );
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    'tag': tag.name,
+    'addedBy': addedBy,
+    'createdAt': createdAt.toIso8601String(),
+    'url': url,
+    'address': address,
+    'memo': memo,
+    'hearts': hearts.toList()..sort(),
+  };
+
+  factory Place.fromJson(Map<String, Object?> j) => Place(
+    id: j['id']! as String,
+    name: j['name']! as String,
+    tag: PlaceTag.fromName(j['tag'] as String?),
+    addedBy: j['addedBy'] as String? ?? '',
+    createdAt: DateTime.parse(j['createdAt']! as String),
+    url: j['url'] as String? ?? '',
+    address: j['address'] as String? ?? '',
+    memo: j['memo'] as String? ?? '',
+    hearts: {...(j['hearts'] as List<Object?>? ?? const []).cast<String>()},
+  );
+}
+
+/// ふたりの予定。
+class Plan {
+  const Plan({
+    required this.id,
+    required this.title,
+    required this.date,
+    required this.createdBy,
+    this.placeId,
+    this.address = '',
+    this.memo = '',
+  });
+
+  final String id;
+  final String title;
+  final DateTime date;
+  final String createdBy;
+
+  /// 行きたい場所から予定にしたときの元の場所。
+  final String? placeId;
+  final String address;
+  final String memo;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'title': title,
+    'date': _ymd(date),
+    'createdBy': createdBy,
+    'placeId': placeId,
+    'address': address,
+    'memo': memo,
+  };
+
+  factory Plan.fromJson(Map<String, Object?> j) => Plan(
+    id: j['id']! as String,
+    title: j['title']! as String,
+    date: _parseYmd(j['date']! as String),
+    createdBy: j['createdBy'] as String? ?? '',
+    placeId: j['placeId'] as String?,
+    address: j['address'] as String? ?? '',
+    memo: j['memo'] as String? ?? '',
+  );
+}
+
+/// 思い出。予定から作るか、単独で作る。
+class Memory {
+  const Memory({
+    required this.id,
+    required this.title,
+    required this.date,
+    required this.createdBy,
+    this.planId,
+    this.placeId,
+    this.note = '',
+    this.photos = const [],
+  });
+
+  final String id;
+  final String title;
+  final DateTime date;
+  final String createdBy;
+  final String? planId;
+  final String? placeId;
+
+  /// ひとこと日記。
+  final String note;
+
+  /// 写真。アプリのフォルダからの相対パス (iOS は更新でコンテナのパスが変わるので、絶対パスを持たない)。
+  final List<String> photos;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'title': title,
+    'date': _ymd(date),
+    'createdBy': createdBy,
+    'planId': planId,
+    'placeId': placeId,
+    'note': note,
+    'photos': photos,
+  };
+
+  factory Memory.fromJson(Map<String, Object?> j) => Memory(
+    id: j['id']! as String,
+    title: j['title']! as String,
+    date: _parseYmd(j['date']! as String),
+    createdBy: j['createdBy'] as String? ?? '',
+    planId: j['planId'] as String?,
+    placeId: j['placeId'] as String?,
+    note: j['note'] as String? ?? '',
+    photos: (j['photos'] as List<Object?>? ?? const []).cast<String>(),
+  );
+}
+
+/// アプリのデータ全体。
+class AppData {
+  const AppData({
+    required this.uid,
+    this.pair,
+    this.places = const [],
+    this.plans = const [],
+    this.memories = const [],
+  });
+
+  /// この端末の利用者。
+  final String uid;
+  final Pair? pair;
+  final List<Place> places;
+  final List<Plan> plans;
+  final List<Memory> memories;
+
+  static const version = 1;
+
+  AppData copyWith({
+    Pair? pair,
+    List<Place>? places,
+    List<Plan>? plans,
+    List<Memory>? memories,
+  }) => AppData(
+    uid: uid,
+    pair: pair ?? this.pair,
+    places: places ?? this.places,
+    plans: plans ?? this.plans,
+    memories: memories ?? this.memories,
+  );
+
+  Map<String, Object?> toJson() => {
+    'version': version,
+    'uid': uid,
+    'pair': pair?.toJson(),
+    'places': [for (final p in places) p.toJson()],
+    'plans': [for (final p in plans) p.toJson()],
+    'memories': [for (final m in memories) m.toJson()],
+  };
+
+  factory AppData.fromJson(Map<String, Object?> j) {
+    List<T> list<T>(String key, T Function(Map<String, Object?>) f) => [
+      for (final e in (j[key] as List<Object?>? ?? const []))
+        f(e! as Map<String, Object?>),
+    ];
+    final pair = j['pair'];
+    return AppData(
+      uid: j['uid']! as String,
+      pair: pair == null ? null : Pair.fromJson(pair as Map<String, Object?>),
+      places: list('places', Place.fromJson),
+      plans: list('plans', Plan.fromJson),
+      memories: list('memories', Memory.fromJson),
+    );
+  }
+}
