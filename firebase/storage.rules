@@ -1,0 +1,21 @@
+rules_version = '2';
+
+// 思い出の写真は pairs/{pairId}/ の下に置き、そのペアの 2 人だけが読み書きできる。
+// ペアの判定は Firestore の pairs/{pairId}.members を見る。変えたら tests/storage.rules.test.ts も直す。
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /pairs/{pairId}/{allPaths=**} {
+      function isMember() {
+        return request.auth != null &&
+          request.auth.uid in firestore.get(/databases/(default)/documents/pairs/$(pairId)).data.members;
+      }
+
+      allow read: if isMember();
+      // 画像だけ、端末で縮小してから上げる前提で 10MB まで
+      allow write: if isMember() &&
+        request.resource.size < 10 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/.*');
+      allow delete: if isMember();
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "odekake-techo-functions",
+  "private": true,
+  "description": "Cloud Functions (共有 URL の OGP の読み取り・通知・ペア解除後の削除)。docs/service-design.md「システム構成」",
+  "main": "lib/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "tsc && node --test \"lib/**/*.test.js\""
+  },
+  "dependencies": {
+    "firebase-admin": "14.5.0",
+    "firebase-functions": "7.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.6",
+    "typescript": "5.9.3"
+  }
+}
