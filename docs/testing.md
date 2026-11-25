@@ -1,0 +1,74 @@
+# テストの分け方
+
+テストは 4 つの層に分ける。層ごとに「何を確かめるか」「本物と偽物のどちらを使うか」「いつ動くか」を決めておき、テストを足すときはこの表で置き場所を選ぶ。どの変更にどのテストを求めるかは `pr-review` スキルの 2.7。
+
+| 層 | 場所 | 確かめること | Firebase | 動かし方 | CI |
+| --- | --- | --- | --- | --- | --- |
+| ユニット | `app/test/` | ロジック (日付・提案・記念日)、保存データの形と古い形の読み方、状態の変わり方、画面の操作と表示 | 偽物 | `flutter test` | PR ごと (`check / check`) |
+| Firebase のユニット | `firebase/tests/`・`firebase/functions/src/*.test.ts` | セキュリティルールの許す・拒む (ペアでない人・ログインしていない人を含む)、Cloud Functions の判定 | ルールはエミュレーター、Functions は判定だけ | `cd firebase && npm test`、`cd firebase/functions && npm test` | PR ごと (`check / backend`) |
+| 結合 | `app/integration_test/firebase_emulator_test.dart` | アプリの Firebase の部分を本物の SDK でエミュレーターにつないだときに、ルール・joinPair・サーバーの時刻・Storage とかみ合い、相手の変更が届くこと | 本物 (Local Emulator Suite) | 下の「結合テストの動かし方」 | main 向けの PR と手動 (`e2e`) |
+| E2E (スモーク) | `app/integration_test/smoke_test.dart` | 端末の上で、起動から主な画面を一周して落ちないこと | 偽物 | `flutter drive` (ファイルの先頭のコメント) | main 向けの PR と手動 (`e2e`)。Issue から作る PR は `implement.yml` |
+
+## 偽物 (テストダブル) とは
+
+テストのときだけ、本物の部品の代わりに差し込む同じ形の作り物。ユニットテストは端末もネットワークも使わないので、すべて偽物にする。主なものは `app/test/support/fakes.dart` にある。
+
+| 本物 | 偽物 |
+| --- | --- |
+| 保存先 (端末・Firestore) | `MemoryAppRepository` (メモリに持つだけ) |
+| Firestore (`FirestoreAppRepository` のユニットテストだけ) | `FakeFirebaseFirestore` (パッケージ `fake_cloud_firestore`) |
+| 端末カレンダー・顔認証・地図・共有シート・写真の選択 | `FakeCalendarSource`・`FakeAuthenticator`・`FakeMapView` など |
+| 時計 | 2024-05-01 (水) 10:00 に固定 (`fixedToday`) |
+
+偽物は本物の動きを全部は真似ない。たとえば `fake_cloud_firestore` は、セキュリティルールを効かせず、`hasPendingWrites` (書き込みがまだサーバーに届いていない) がいつも `false`。そのため「Firebase とかみ合うか」はユニットテストでは確かめず、結合テストに置く。
+実際に、`users/{uid}` の購読に `includeMetadataChanges` がなく、ペアを作ったあと相手の変更が届かない不具合は、偽物では通り、結合テストで見つかった (2026-11-26)。
+
+## どの層に書くか
+
+- Firebase がなくても決まること (計算・並べ替え・文言・古いデータの読み方・エラーコードの置き換え) → ユニット
+- 画面で押して、表示が変わること → ユニット (ウィジェットテスト)。保存先は `MemoryAppRepository`
+- ルールで許すか拒むか、1 つずつの条件 → Firebase のユニット (`firebase/tests/`)。わざと悪い書き込みをする人 (EVE) もここ
+- アプリが書く形がルールに通るか、相手に届くか、joinPair・サーバーの時刻・Storage が絡むこと → 結合
+- 端末の上で画面を通して落ちないか → E2E
+
+同じことを 2 つの層で確かめない。結合テストで確かめることは、偽物の Firestore で書き直さない (二重に直すことになり、偽物の側は本物と食い違っても通ってしまう)。
+
+## 他の人のデータが見えないこと
+
+ふたりのデータが、ほかの人 (ペアでない人・別のペアに入っている人・ログインしていない人) に見えないことは、2 つの層で確かめる。
+
+| 層 | テスト | 確かめること |
+| --- | --- | --- |
+| Firebase のユニット | `firebase/tests/firestore.rules.test.mjs` の「他の人のデータは見えない」、`storage.rules.test.mjs` | ペアの下のどの置き場所も、1 件ずつ読む・一覧・ペアをまたぐ検索 (collectionGroup)・書く・消すが拒まれる。ペアの一覧・ほかの人の users も読めない。users の pairId を書き換えても入り込めない。写真の読む・一覧・消す・上書きも拒まれる |
+| 結合 | `app/integration_test/firebase_emulator_test.dart` の「別のペアの人のアプリには…」 | 本物のアプリの組み立てで、別のペアの人の画面にこちらのデータが流れない。その人が本物の SDK で直接読もうとしても、サーバーが拒む |
+
+- ペアの下に新しい置き場所 (コレクション) を足したら、両方のテストの一覧 (`COLLECTIONS`・`for (final c in [...])`) に足す
+- 拒まれることを確かめるテストは、確かめ方を間違えていても通ってしまう。そのため次の 2 つを守る
+  - ルールを変えたら、わざと穴を開けて (例: `allow read: if signedIn();`) テストが落ちることを一度確かめる
+  - 同じテストの中で、ペアの人には読めること (`assertSucceeds`) も確かめ、ルールが全部を拒んでいるせいで通っているのではないことを示す
+
+## 結合テストの動かし方
+
+端末 (iOS シミュレーター・Android エミュレーター) を起動しておき、`firebase/` で動かす。エミュレーターの起動・Functions のビルド・テスト・後片付けまでを 1 つでやる。
+
+```sh
+cd firebase
+npm ci && npm --prefix functions ci   # はじめてのときだけ
+DEVICE=<デバイス ID> npm run test:app  # デバイス ID は flutter devices で見る
+```
+
+- エミュレーターは Java 21 が要る。プロジェクトは `demo-odekake` (`demo-` で始まるので、本物のプロジェクトには触れない)
+- 端末 2 台の代わりに、名前の違う Firebase アプリを 2 つ (さき・けんた) 立て、それぞれ匿名でログインする。テストごとにエミュレーターのデータを消す
+- 書き込みがルールで拒まれると `writeErrors` に入り、テストの終わりに落ちる。アプリが書く形がルールに合っていることも、ここで確かめている
+- iOS の `firebase_storage` は、エミュレーターにつないだかをバケットごとにしか覚えないので、テストではアプリごとにバケットを変えている (本番は 1 つのアプリなので起きない)
+
+### アプリを手でエミュレーターにつなぐ
+
+本番のデータに触れずに、ペアリングや同期を手で試せる。
+
+```sh
+cd firebase && npm run emulators                      # 起動したままにする
+cd app && flutter run --dart-define=USE_FIREBASE=true --dart-define=USE_FIREBASE_EMULATOR=true
+```
+
+シミュレーターを 2 台立ててそれぞれで動かすと、ふたりで使う流れを試せる。

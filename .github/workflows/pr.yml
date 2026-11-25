@@ -23,7 +23,8 @@ jobs:
   check:
     uses: ./.github/workflows/check.yml
 
-  # Android エミュレーターでアプリを動かし、起動から一通りの画面を通って落ちないことを確かめる
+  # Android エミュレーターでアプリを動かし、起動から一通りの画面を通って落ちないことを確かめる (スモークテスト)。
+  # 続けて、アプリを Firebase のエミュレーターにつなぐ結合テストを流す
   e2e:
     # 17 分ほどかかるので、main 向けの PR (リリース PR・ホットフィックス) と手動実行だけで動かす。
     # dev 向けの PR は、Issue から作ったものなら implement.yml で Claude がエミュレーターで確かめている。
@@ -42,12 +43,51 @@ jobs:
         run: >-
           SHOT_DIR=build/smoke flutter drive -d emulator-5554
           --driver=test_driver/integration_test.dart --target=integration_test/smoke_test.dart
+      # 結合テスト: アプリを Firebase Local Emulator Suite (Auth・Firestore・Storage・Functions) につなぐ。
+      # 分け方は docs/testing.md。エミュレーターは Java 21 で動かし、アプリのビルドは android-emulator が入れた Java 17 のまま
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            firebase/package-lock.json
+            firebase/functions/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ hashFiles('firebase/package-lock.json') }}
+      - name: Firebase のエミュレーターを起動する
+        working-directory: firebase
+        timeout-minutes: 10
+        run: |
+          npm ci
+          npm --prefix functions ci
+          npm --prefix functions run build
+          nohup npx firebase emulators:start --only auth,firestore,storage,functions \
+            --project demo-odekake > "$RUNNER_TEMP/firebase-emulators.log" 2>&1 &
+          for i in $(seq 1 120); do
+            grep -q 'All emulators ready' "$RUNNER_TEMP/firebase-emulators.log" && exit 0
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/firebase-emulators.log"
+          exit 1
+      - name: 結合テスト (Firebase エミュレーター)
+        working-directory: app
+        timeout-minutes: 15
+        env:
+          JAVA_HOME: ${{ env.JAVA_HOME_17_X64 }}
+        run: flutter test integration_test/firebase_emulator_test.dart -d emulator-5554
       - if: always()
         run: |
           # 端末がないと adb logcat は待ち続けるので、上限を付ける。エミュレーター自体のログも残す
           mkdir -p app/build
           timeout 60 adb logcat -d > app/build/logcat.txt || true
           cp "$RUNNER_TEMP/emulator.log" app/build/ 2>/dev/null || true
+          cp "$RUNNER_TEMP/firebase-emulators.log" app/build/ 2>/dev/null || true
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -56,6 +96,7 @@ jobs:
             app/build/smoke/
             app/build/logcat.txt
             app/build/emulator.log
+            app/build/firebase-emulators.log
           if-no-files-found: ignore
 
   review:

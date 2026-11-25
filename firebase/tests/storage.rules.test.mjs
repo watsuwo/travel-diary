@@ -35,6 +35,33 @@ describe('storage.rules', () => {
       await ctx.storage().ref(`pairs/${PAIR}/b.jpg`).put(jpeg, { contentType: 'image/jpeg' });
     });
     await assertFails(ref(EVE, `pairs/${PAIR}/b.jpg`).getMetadata());
+    await assertFails(ref(EVE, `pairs/${PAIR}/b.jpg`).getDownloadURL());
     await assertFails(ref(EVE, `pairs/${PAIR}/c.jpg`).put(jpeg, { contentType: 'image/jpeg' }));
+  });
+
+  it('ペアでない人・ログインしていない人は、一覧も、消すことも、上書きもできない', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx.storage().ref(`pairs/${PAIR}/memories/m1/1.jpg`).put(jpeg, { contentType: 'image/jpeg' });
+    });
+    const anon = (path) => env.unauthenticatedContext().storage().ref(path);
+    for (const r of [(p) => ref(EVE, p), anon]) {
+      await assertFails(r(`pairs/${PAIR}/memories/m1`).listAll());
+      await assertFails(r(`pairs/${PAIR}/memories/m1/1.jpg`).getMetadata());
+      await assertFails(r(`pairs/${PAIR}/memories/m1/1.jpg`).delete());
+      await assertFails(r(`pairs/${PAIR}/memories/m1/1.jpg`).put(jpeg, { contentType: 'image/jpeg' }));
+    }
+    // ペアの外 (pairs/ の下でないところ) には、だれも置けず読めない
+    await assertFails(ref(ALICE, 'others/a.jpg').put(jpeg, { contentType: 'image/jpeg' }));
+    await assertFails(ref(ALICE, 'pairs').listAll());
+  });
+
+  it('別のペアに入っている人も、こちらの写真は読めない', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx.firestore().doc('pairs/pair2').set({ members: [EVE] });
+      await ctx.storage().ref(`pairs/${PAIR}/memories/m1/1.jpg`).put(jpeg, { contentType: 'image/jpeg' });
+    });
+    await assertFails(ref(EVE, `pairs/${PAIR}/memories/m1/1.jpg`).getMetadata());
+    // 自分のペアには置ける (上の失敗が、ルールが全部を拒んでいるせいでないことを確かめる)
+    await assertSucceeds(ref(EVE, 'pairs/pair2/memories/e1/1.jpg').put(jpeg, { contentType: 'image/jpeg' }));
   });
 });

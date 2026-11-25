@@ -126,24 +126,30 @@ class FirestoreAppRepository implements AppRepository {
       _uid = uid;
       var started = false;
       String? listening;
-      userSub = _db.doc('users/$uid').snapshots().listen((snap) {
-        // ペアを作った直後は、サーバーにペアができる前にペアの下を読みに行くとルールで拒まれる。
-        // users/{uid} はペアと同じ書き込みで作るので、サーバーが受け取ってから読みに行く
-        // (そのあいだ画面は AppController が先に変えた状態のまま)。
-        // 起動して最初の 1 回は待たない (圏外のまま開き直したときに、読み込み中で止まらないように)
-        if (started && snap.metadata.hasPendingWrites) return;
-        final pairId = snap.data()?['pairId'] as String?;
-        if (started && pairId == listening) return;
-        started = true;
-        cancelPair();
-        listening = pairId;
-        _pairId = pairId;
-        if (pairId == null) {
-          out.add(AppData(uid: uid));
-        } else {
-          _listenPair(uid, pairId, pairSubs, out);
-        }
-      }, onError: out.addError);
+      // サーバーが受け取ったこと (hasPendingWrites が false になる) は中身の変化ではないので、
+      // includeMetadataChanges を付けないと流れてこず、ペアの下を読みに行かないままになる
+      // (偽物の Firestore では起きない。integration_test/firebase_emulator_test.dart で見つけた)
+      userSub = _db
+          .doc('users/$uid')
+          .snapshots(includeMetadataChanges: true)
+          .listen((snap) {
+            // ペアを作った直後は、サーバーにペアができる前にペアの下を読みに行くとルールで拒まれる。
+            // users/{uid} はペアと同じ書き込みで作るので、サーバーが受け取ってから読みに行く
+            // (そのあいだ画面は AppController が先に変えた状態のまま)。
+            // 起動して最初の 1 回は待たない (圏外のまま開き直したときに、読み込み中で止まらないように)
+            if (started && snap.metadata.hasPendingWrites) return;
+            final pairId = snap.data()?['pairId'] as String?;
+            if (started && pairId == listening) return;
+            started = true;
+            cancelPair();
+            listening = pairId;
+            _pairId = pairId;
+            if (pairId == null) {
+              out.add(AppData(uid: uid));
+            } else {
+              _listenPair(uid, pairId, pairSubs, out);
+            }
+          }, onError: out.addError);
     };
     out.onCancel = () async {
       cancelled = true;

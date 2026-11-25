@@ -1,5 +1,7 @@
 // Firebase につなぐ。つなぐのは、ビルドのときに --dart-define=USE_FIREBASE=true を付けたときだけ
 // (付けなければ、これまでどおり端末の中に保存する)。手順は docs/release-flow.md 9.4。
+// USE_FIREBASE_EMULATOR=true も付けると、本番ではなく手元の Firebase Local Emulator Suite につなぐ
+// (結合テストと同じつなぎ方。動かし方は docs/testing.md)。
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -10,6 +12,7 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
 import '../domain/place_preview.dart';
+import '../firebase_options.dart';
 import '../state/app_controller.dart';
 import 'account_service.dart';
 import 'auth_service.dart';
@@ -21,8 +24,73 @@ import 'place_previewer.dart';
 /// Firebase につないで使うか。
 const useFirebase = bool.fromEnvironment('USE_FIREBASE');
 
+/// 本番ではなく、手元の Firebase Local Emulator Suite につなぐか。USE_FIREBASE と一緒に付ける。
+const useFirebaseEmulator = bool.fromEnvironment('USE_FIREBASE_EMULATOR');
+
 /// Cloud Functions を置くリージョン (firebase/functions/src/index.ts と合わせる)。
 const functionsRegion = 'asia-northeast1';
+
+/// エミュレーターのプロジェクト ID。demo- で始まる ID は本物のプロジェクトに触れない
+/// (firebase/package.json の --project と合わせる)。
+const emulatorProjectId = 'demo-odekake';
+
+/// エミュレーターのポート (firebase/firebase.json と合わせる)。
+abstract final class EmulatorPorts {
+  static const auth = 9099;
+  static const firestore = 8080;
+  static const storage = 9199;
+  static const functions = 5001;
+}
+
+/// 端末から見たエミュレーターのホスト。Android のエミュレーターからは 10.0.2.2 が動かしているマシン
+/// (debug の AndroidManifest.xml で、このホストへの暗号化しない通信を許している)。
+String get emulatorHost => Platform.isAndroid ? '10.0.2.2' : '127.0.0.1';
+
+/// エミュレーターにつなぐときの設定。アプリの ID などは本番の設定を借り、プロジェクトだけ demo にする。
+FirebaseOptions get emulatorOptions =>
+    DefaultFirebaseOptions.currentPlatform.copyWith(
+      projectId: emulatorProjectId,
+      storageBucket: '$emulatorProjectId.appspot.com',
+    );
+
+/// [app] の Auth・Firestore・Storage・Functions を、手元のエミュレーターにつなぐ。
+/// どれかを使う前に呼ぶ (使ったあとではつなぎ替えられない)。
+Future<void> connectToEmulators(FirebaseApp app, {String? host}) async {
+  final h = host ?? emulatorHost;
+  await FirebaseAuth.instanceFor(app: app)
+      .useAuthEmulator(h, EmulatorPorts.auth);
+  FirebaseFirestore.instanceFor(app: app)
+      .useFirestoreEmulator(h, EmulatorPorts.firestore);
+  await FirebaseStorage.instanceFor(app: app)
+      .useStorageEmulator(h, EmulatorPorts.storage);
+  FirebaseFunctions.instanceFor(
+    app: app,
+    region: functionsRegion,
+  ).useFunctionsEmulator(h, EmulatorPorts.functions);
+}
+
+/// Firestore に保存する置き場所。アプリと結合テストで同じ組み立てを使う
+/// (結合テストが、アプリと同じつなぎ方の Cloud Functions の joinPair を通るように)。
+FirestoreAppRepository firestoreAppRepository(
+  FirebaseApp app, {
+  void Function(Object error, StackTrace stack)? onWriteError,
+}) {
+  final functions = FirebaseFunctions.instanceFor(
+    app: app,
+    region: functionsRegion,
+  );
+  return FirestoreAppRepository(
+    db: FirebaseFirestore.instanceFor(app: app),
+    auth: FirebaseAuthService(FirebaseAuth.instanceFor(app: app)),
+    joinPairCall: ({required code, required name}) async {
+      await functions.httpsCallable('joinPair').call<Object?>({
+        'code': code,
+        'name': name,
+      });
+    },
+    onWriteError: onWriteError,
+  );
+}
 
 /// Firebase を使う置き場所に差し替える。
 ///
@@ -33,21 +101,13 @@ Future<List<Override>> firebaseOverrides(
   Directory docs, {
   FirebaseOptions? options,
 }) async {
-  await Firebase.initializeApp(options: options);
+  final app = await Firebase.initializeApp(
+    options: options ?? (useFirebaseEmulator ? emulatorOptions : null),
+  );
+  if (useFirebaseEmulator) await connectToEmulators(app);
   final functions = FirebaseFunctions.instanceFor(region: functionsRegion);
   return [
-    appRepositoryProvider.overrideWithValue(
-      FirestoreAppRepository(
-        db: FirebaseFirestore.instance,
-        auth: FirebaseAuthService(FirebaseAuth.instance),
-        joinPairCall: ({required code, required name}) async {
-          await functions.httpsCallable('joinPair').call<Object?>({
-            'code': code,
-            'name': name,
-          });
-        },
-      ),
-    ),
+    appRepositoryProvider.overrideWithValue(firestoreAppRepository(app)),
     photoStoreProvider.overrideWithValue(
       FirebasePhotoStore(docs, FirebaseStorage.instance),
     ),
