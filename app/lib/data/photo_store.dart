@@ -32,12 +32,10 @@ abstract interface class PhotoStore {
 }
 
 /// 端末の中だけに置く。パスは `photos/<memoryId>/<n>.<拡張子>`。
-class LocalPhotoStore implements PhotoStore {
-  LocalPhotoStore(this.root);
-
+class LocalPhotoStore(
   /// アプリのフォルダ (getApplicationDocumentsDirectory)。
-  final Directory root;
-
+  final Directory root,
+) implements PhotoStore {
   @override
   Future<List<String>> import({
     required String pairId,

@@ -19,7 +19,7 @@ class PlaceDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(appControllerProvider).requireValue;
-    final place = data.places.where((p) => p.id == placeId).firstOrNull;
+    final place = data.placeById(placeId);
     final l = context.l10n;
     if (place == null) {
       return Scaffold(

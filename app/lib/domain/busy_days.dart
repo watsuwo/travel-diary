@@ -3,23 +3,16 @@
 import 'models.dart';
 
 /// 端末カレンダーの予定 (日付を決めるのに要るところだけ)。
-class CalendarSpan {
-  const CalendarSpan({
-    required this.start,
-    required this.end,
-    this.allDay = false,
-    this.free = false,
-  });
-
-  final DateTime start;
+class const CalendarSpan({
+  required final DateTime start,
 
   /// 終わり (含まない)。終日の予定は、最後の日の翌日の 0 時。
-  final DateTime end;
-  final bool allDay;
+  required final DateTime end,
+  final bool allDay = false,
 
   /// 「空き時間」として入れた予定 (予定ありにしない)。
-  final bool free;
-}
+  final bool free = false,
+});
 
 /// これより長い予定 (学期・プロジェクトの期間など) は、予定ありの日にしない。
 const maxBusySpanDays = 14;
