@@ -10,7 +10,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:odekake_techo/main.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../test/support/fakes.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -26,18 +28,63 @@ void main() {
     await binding.takeScreenshot(name);
   }
 
-  testWidgets('起動して下部タブを一巡する', (t) async {
-    await t.pumpWidget(const OdekakeApp());
+  Future<void> openTab(WidgetTester t, String label) async {
+    await t.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text(label),
+      ),
+    );
     await t.pumpAndSettle();
-    expect(find.text('ホーム（準備中）'), findsOneWidget);
-    await shot(t, 'smoke_01_home');
+  }
 
-    var n = 2;
-    for (final label in ['カレンダー', '行きたい', '思い出']) {
-      await t.tap(find.text(label).last);
-      await t.pumpAndSettle();
-      expect(find.text('$label（準備中）'), findsOneWidget);
-      await shot(t, 'smoke_0${n++}_$label');
-    }
+  testWidgets('ペアリングから、行きたい場所の保存・予定・思い出までを通す', (t) async {
+    final repo = MemoryAppRepository();
+    await t.pumpWidget(testApp(testOverrides(repo: repo)));
+    await t.pumpAndSettle();
+    await shot(t, 'smoke_01_pairing');
+
+    await t.enterText(find.byKey(const Key('pairing.name')), 'さき');
+
+    await t.pump();
+    await t.tap(find.byKey(const Key('pairing.startedOn')));
+    await t.pumpAndSettle();
+    await t.tap(find.text('OK'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('pairing.start')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('home.days')), findsOneWidget);
+    await shot(t, 'smoke_02_home');
+
+    await openTab(t, '行きたい');
+    await t.tap(find.byKey(const Key('places.add')));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const Key('save.name')), '海辺のカフェ');
+    await t.pump();
+    await t.tap(find.byKey(const Key('save.submit')));
+    await t.pumpAndSettle();
+    await shot(t, 'smoke_03_places');
+
+    await t.tap(find.text('海辺のカフェ'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('place.schedule')));
+    await t.pumpAndSettle();
+    await shot(t, 'smoke_04_date_pick');
+    await t.tap(find.byKey(const Key('datePick.suggestion0')));
+    await t.pumpAndSettle();
+    expect(repo.data!.plans, hasLength(1));
+
+    await openTab(t, 'カレンダー');
+    await shot(t, 'smoke_05_calendar');
+
+    await openTab(t, '思い出');
+    await t.tap(find.byKey(const Key('memories.add')));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const Key('memory.title')), '水族館');
+    await t.pump();
+    await t.tap(find.byKey(const Key('memory.save')));
+    await t.pumpAndSettle();
+    expect(find.text('水族館'), findsOneWidget);
+    await shot(t, 'smoke_06_memories');
   });
 }
