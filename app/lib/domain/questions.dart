@@ -4,15 +4,13 @@
 import 'models.dart';
 
 /// 質問。文は端末の言語に合わせて画面の側で作る (app_*.arb の question)。
-class Question {
-  const Question(this.id, {this.place = false});
-
+class const Question(
   /// 保存データに書く ID。変えない。
-  final String id;
+  final String id, {
 
   /// 答えに場所が出てくる質問。相手の答えを「行きたい」に入れられるようにする。
-  final bool place;
-}
+  final bool place = false,
+});
 
 /// 質問の一覧。この順に出す。
 /// **末尾に足すだけにする** (途中に入れたり消したりすると、出ている版のアプリと出す順番がずれる)。

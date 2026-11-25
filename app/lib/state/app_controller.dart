@@ -34,15 +34,13 @@ final exportDirectoryProvider = Provider<Future<Directory> Function()>(
 );
 
 /// 自分の投稿を書き出した結果。
-class ExportResult {
-  const ExportResult({required this.paths, required this.missingPhotos});
-
+class const ExportResult({
   /// 書き出したファイル。先頭が JSON。
-  final List<String> paths;
+  required final List<String> paths,
 
   /// 取ってこられなかった (消えていた・通信できなかった) 写真の数。
-  final int missingPhotos;
-}
+  required final int missingPhotos,
+});
 
 final appControllerProvider = AsyncNotifierProvider<AppController, AppData>(
   AppController.new,

@@ -6,23 +6,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/busy_days.dart';
 
 /// 端末のカレンダー 1 つ。
-class DeviceCalendarInfo {
-  const DeviceCalendarInfo({
-    required this.id,
-    required this.name,
-    this.readOnly = false,
-    this.hidden = false,
-    this.colorHex,
-  });
-
-  final String id;
-  final String name;
+class const DeviceCalendarInfo({
+  required final String id,
+  required final String name,
 
   /// 書き込めないカレンダー (祝日・誕生日・照会しているカレンダーなど)。はじめは読まない。
-  final bool readOnly;
-  final bool hidden;
-  final String? colorHex;
-
+  final bool readOnly = false,
+  final bool hidden = false,
+  final String? colorHex,
+}) {
   /// はじめに読むカレンダーか (自分で書き込める・隠していないもの)。
   bool get selectedByDefault => !readOnly && !hidden;
 }
