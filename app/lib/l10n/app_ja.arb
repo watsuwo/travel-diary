@@ -883,6 +883,144 @@
   "@accountRestoreHint": {
     "description": "ペアリングの画面: 前のアカウントでログインする説明"
   },
+  "specialDaysTitle": "記念日",
+  "@specialDaysTitle": {
+    "description": "設定・画面の見出し: 付き合った日のほかの記念日 (誕生日など)"
+  },
+  "specialDaysTileSubtitle": "誕生日やふたりの大切な日をカレンダーに出します",
+  "@specialDaysTileSubtitle": {
+    "description": "設定: 記念日の説明"
+  },
+  "specialDaysEmpty": "まだありません。誕生日や、初めて会った日などを登録しましょう",
+  "@specialDaysEmpty": {
+    "description": "記念日の一覧が空のとき"
+  },
+  "specialDaysShared": "登録した日付は、ふたりだけに共有されます",
+  "@specialDaysShared": {
+    "description": "記念日の一覧の注意書き"
+  },
+  "specialDaysAdd": "記念日を足す",
+  "@specialDaysAdd": {
+    "description": "記念日を足すボタン"
+  },
+  "specialDaysEditTitle": "記念日を直す",
+  "@specialDaysEditTitle": {
+    "description": "記念日の編集シートの見出し"
+  },
+  "specialDayKindBirthday": "誕生日",
+  "@specialDayKindBirthday": {
+    "description": "記念日の種類"
+  },
+  "specialDayKindOther": "そのほか",
+  "@specialDayKindOther": {
+    "description": "記念日の種類 (誕生日以外)"
+  },
+  "specialDayNameBirthday": "お祝いする人の名前",
+  "@specialDayNameBirthday": {
+    "description": "誕生日の名前の入力欄"
+  },
+  "specialDayNameOther": "記念日の名前",
+  "@specialDayNameOther": {
+    "description": "そのほかの記念日の名前の入力欄"
+  },
+  "specialDayPresetMet": "初めて会った日",
+  "@specialDayPresetMet": {
+    "description": "記念日の名前の候補"
+  },
+  "specialDayPresetWedding": "結婚記念日",
+  "@specialDayPresetWedding": {
+    "description": "記念日の名前の候補"
+  },
+  "specialDayPickDate": "日付を選ぶ",
+  "@specialDayPickDate": {
+    "description": "記念日の日付を選ぶボタン"
+  },
+  "specialDayDate": "{date}",
+  "@specialDayDate": {
+    "description": "選んだ日付",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "specialDayYearly": "毎年くり返す",
+  "@specialDayYearly": {
+    "description": "そのほかの記念日のスイッチ"
+  },
+  "specialDayBirthdayLabel": "{name}の誕生日",
+  "@specialDayBirthdayLabel": {
+    "description": "誕生日の表示名。name は祝う人の名前",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "specialDayBirthdayAgeLabel": "{name}の{age}歳の誕生日",
+  "@specialDayBirthdayAgeLabel": {
+    "description": "年齢つきの誕生日の表示名",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "specialDayYearsLabel": "{title}({years}周年)",
+  "@specialDayYearsLabel": {
+    "description": "何周年かつきの記念日の表示名",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "specialDayDeleteConfirm": "「{title}」を削除しますか?",
+  "@specialDayDeleteConfirm": {
+    "description": "記念日を削除する確認",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNextSpecialDay": "{label}({date}・{relative})",
+  "@homeNextSpecialDay": {
+    "description": "ホーム: 近い記念日・誕生日",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "relative": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBirthdayPromptTitle": "誕生日を登録しませんか",
+  "@homeBirthdayPromptTitle": {
+    "description": "ホームの案内カード"
+  },
+  "homeBirthdayPromptBody": "カレンダーに出て、ホームでも近づくとわかります。ふたりだけに共有されます",
+  "@homeBirthdayPromptBody": {
+    "description": "ホームの案内カードの説明"
+  },
+  "homeBirthdayPromptAction": "登録する",
+  "@homeBirthdayPromptAction": {
+    "description": "ホームの案内カードのボタン"
+  },
+  "homeBirthdayPromptLater": "あとで",
+  "@homeBirthdayPromptLater": {
+    "description": "ホームの案内カードを閉じるボタン"
+  },
   "question": "{id, select, q001{子どもの頃の旅行で、いちばん覚えている場所は？} q002{休みの日の理想の朝ごはんは？} q003{もう一度行きたいお店は？} q004{旅先で必ずすることは？} q005{いつか泊まってみたい宿は？} q006{雨の日に行きたくなる場所は？} q007{最後の晩ごはんを選ぶなら？} q008{好きな季節と、その季節にしたいことは？} q009{地元でいちばん好きな場所は？} q010{ひとりの休日は、どう過ごす？} q011{苦手な食べ物と、その理由は？} q012{一度は行ってみたい国や町は？} q013{学生の頃によく行った場所は？} q014{おでかけの日は、何時に起きる？} q015{旅行は計画する派？ 行ってから決める派？} q016{好きなおやつは？} q017{最近行って、よかった場所は？} q018{少し遠くても食べに行きたいものは？} q019{子どもの頃の夢は？} q020{疲れたときに行きたい場所は？} q021{これまででいちばん楽しかったおでかけは？} q022{夏になったら行きたい場所は？} q023{ドライブや散歩で通りたい道は？} q024{家でいちばん落ち着く場所は？} q025{景色がきれいだと思った場所は？} q026{人にすすめたい本や映画は？} q027{誕生日にしてみたいことは？} q028{冬になったら行きたい場所は？} q029{子どもの頃に好きだった食べ物は？} q030{いっしょに行きたいけど、まだ言っていない場所は？} other{}}",
   "@question": {
     "description": "答え合わせの質問の文。id は質問の ID (domain/questions.dart)。質問を足したら、ここにも足す",

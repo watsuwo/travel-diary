@@ -27,6 +27,8 @@ void main() {
 
     await t.tap(find.byTooltip('設定'));
     await t.pumpAndSettle();
+    await t.ensureVisible(find.byKey(const Key('settings.unpair')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('settings.unpair')));
     await t.pumpAndSettle();
     expect(find.textContaining('30日後に'), findsOneWidget);

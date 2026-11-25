@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/app_repository.dart';
 import '../domain/anniversary.dart';
 import '../domain/models.dart';
+import '../domain/special_days.dart';
 import '../l10n/app_localizations.dart';
 
 export '../l10n/app_localizations.dart';
@@ -20,6 +21,19 @@ String anniversaryLabel(AppLocalizations l, Anniversary a) => switch (a.kind) {
   AnniversaryKind.yearly => l.anniversaryYearly(a.count),
   AnniversaryKind.hundredDays => l.anniversaryHundredDays(a.count),
 };
+
+/// 記念日 (誕生日など) の表示名。[on] はその日 (年がわかれば、年齢や周年を足す)。
+String specialDayLabel(AppLocalizations l, SpecialDay day, [DateTime? on]) {
+  final years = on == null ? 0 : yearsOn(day, on);
+  return switch (day.kind) {
+    SpecialDayKind.birthday =>
+      years > 0
+          ? l.specialDayBirthdayAgeLabel(day.title, years)
+          : l.specialDayBirthdayLabel(day.title),
+    SpecialDayKind.other =>
+      years > 0 ? l.specialDayYearsLabel(day.title, years) : day.title,
+  };
+}
 
 /// 行きたい場所のタグの表示名。
 String placeTagLabel(AppLocalizations l, PlaceTag tag) => switch (tag) {

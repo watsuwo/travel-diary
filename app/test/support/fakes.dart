@@ -9,6 +9,7 @@ import 'package:odekake_techo/data/app_repository.dart';
 import 'package:odekake_techo/data/authenticator.dart';
 import 'package:odekake_techo/data/calendar_sync_store.dart';
 import 'package:odekake_techo/data/device_calendar_source.dart';
+import 'package:odekake_techo/data/hint_store.dart';
 import 'package:odekake_techo/domain/busy_days.dart';
 import 'package:odekake_techo/data/photo_store.dart';
 import 'package:odekake_techo/domain/models.dart';
@@ -107,6 +108,7 @@ List<Override> testOverrides({
   Directory? exportRoot,
   FakeCalendarSource? calendar,
   MemoryCalendarSyncStore? calendarSync,
+  MemoryHintStore? hints,
   List<List<String>>? shared,
 }) => [
   appRepositoryProvider.overrideWithValue(repo),
@@ -124,6 +126,7 @@ List<Override> testOverrides({
   calendarSyncStoreProvider.overrideWithValue(
     calendarSync ?? MemoryCalendarSyncStore(),
   ),
+  hintStoreProvider.overrideWithValue(hints ?? MemoryHintStore()),
   // 地図はネイティブの部品なので、代わりの部品を出す
   mapViewBuilderProvider.overrideWithValue((c) => FakeMapView(config: c)),
   // 共有シートは開かずに、渡したファイルを shared に記録する

@@ -10,6 +10,7 @@ import 'account_screen.dart';
 import 'calendar_pick_screen.dart';
 import 'format.dart';
 import 'l10n.dart';
+import 'special_days_screen.dart';
 import 'text_input_dialog.dart';
 import 'unpair_screen.dart';
 
@@ -58,6 +59,18 @@ class SettingsScreen extends ConsumerWidget {
               }
             },
           ),
+          if (!pair.isUnpaired)
+            ListTile(
+              key: const Key('settings.specialDays'),
+              title: Text(l.specialDaysTitle),
+              subtitle: Text(l.specialDaysTileSubtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const SpecialDaysScreen(),
+                ),
+              ),
+            ),
           ListTile(
             title: Text(l.settingsInviteCode),
             subtitle: SelectableText(pair.inviteCode),

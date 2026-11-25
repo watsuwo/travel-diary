@@ -5,6 +5,16 @@ import 'package:odekake_techo/domain/models.dart';
 
 import '../support/fakes.dart';
 
+/// 質問のカードは、ホームのほかのカードより下にある。見えるところまでスクロールする。
+Future<void> _showQuestion(WidgetTester t) async {
+  await t.scrollUntilVisible(
+    find.byKey(const Key('home.question')),
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await t.pumpAndSettle();
+}
+
 Future<void> _answer(WidgetTester t, String text) async {
   await t.tap(find.byKey(const Key('question.answer')));
   await t.pumpAndSettle();
@@ -19,6 +29,7 @@ void main() {
     final repo = MemoryAppRepository(seededData(withPartner: true));
     await t.pumpWidget(testApp(testOverrides(repo: repo)));
     await t.pumpAndSettle();
+    await _showQuestion(t);
 
     expect(find.text('今日の質問'), findsOneWidget);
     expect(find.text('子どもの頃の旅行で、いちばん覚えている場所は？'), findsOneWidget);
@@ -51,6 +62,7 @@ void main() {
     );
     await t.pumpWidget(testApp(testOverrides(repo: repo)));
     await t.pumpAndSettle();
+    await _showQuestion(t);
 
     expect(find.text('けんたはもう答えました。答えると見られます'), findsOneWidget);
     expect(find.text('白浜'), findsNothing);
@@ -87,6 +99,7 @@ void main() {
     );
     await t.pumpWidget(testApp(testOverrides(repo: repo)));
     await t.pumpAndSettle();
+    await _showQuestion(t);
 
     // 4/29 に答え終えたので、5/1 は 2 問目
     expect(find.text('休みの日の理想の朝ごはんは？'), findsOneWidget);
@@ -111,6 +124,7 @@ void main() {
       testApp(testOverrides(repo: repo), locale: const Locale('en')),
     );
     await t.pumpAndSettle();
+    await _showQuestion(t);
     expect(find.text("Today's question"), findsOneWidget);
     expect(
       find.text('What place do you remember most from a childhood trip?'),

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/anniversary.dart';
 import '../domain/models.dart';
+import '../domain/special_days.dart';
 import '../state/app_controller.dart';
 import 'confirm.dart';
 import 'format.dart';
@@ -59,6 +60,17 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
       (plansByDay[p.date] ??= []).add(p);
     }
     final anniversaryDays = _anniversariesIn(l, pair.startedOn, _month);
+    // 付き合った日のほかの記念日 (誕生日など) も同じ点で出す
+    for (final MapEntry(:key, :value) in specialDaysInMonth(
+      data.specialDays,
+      _month,
+    ).entries) {
+      final labels = [for (final d in value) specialDayLabel(l, d, key)];
+      anniversaryDays[key] = [
+        ?anniversaryDays[key],
+        ...labels,
+      ].join(l.listSeparator);
+    }
     final dayPlans = plansByDay[_selected] ?? const [];
     final doneMemoryPlans = {for (final m in data.memories) m.planId};
 

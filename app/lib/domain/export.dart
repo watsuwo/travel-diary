@@ -67,6 +67,10 @@ OwnPostsExport buildOwnPostsExport(
               if (questionText != null) 'question': questionText(a.questionId),
             },
       ],
+      'specialDays': [
+        for (final d in data.specialDays)
+          if (d.createdBy == uid) d.toJson(),
+      ],
     },
     photos: photos,
   );

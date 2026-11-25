@@ -363,6 +363,76 @@ class Answer {
   );
 }
 
+/// 付き合った日のほかの記念日 (誕生日・初めて会った日・結婚記念日など)。ふたりで共有する。
+/// 保存するのは日付だけ。毎年の分は表示のときに計算する (設計書「カレンダーの作り方」)。
+class SpecialDay {
+  const SpecialDay({
+    required this.id,
+    required this.kind,
+    required this.title,
+    required this.date,
+    required this.createdBy,
+    this.yearly = true,
+  });
+
+  final String id;
+  final SpecialDayKind kind;
+
+  /// birthday は祝う人の名前、other は記念日の名前。
+  final String title;
+
+  /// 誕生日は生まれた日、ほかは記念日になった日 (年も持つ。「◯歳」「◯周年」を数える)。
+  final DateTime date;
+  final String createdBy;
+
+  /// 毎年くり返すか。誕生日はいつもくり返す。
+  final bool yearly;
+
+  SpecialDay copyWith({
+    SpecialDayKind? kind,
+    String? title,
+    DateTime? date,
+    bool? yearly,
+  }) => SpecialDay(
+    id: id,
+    kind: kind ?? this.kind,
+    title: title ?? this.title,
+    date: date ?? this.date,
+    createdBy: createdBy,
+    yearly: yearly ?? this.yearly,
+  );
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'kind': kind.name,
+    'title': title,
+    'date': ymd(date),
+    'createdBy': createdBy,
+    'yearly': yearly,
+  };
+
+  factory SpecialDay.fromJson(Map<String, Object?> j) {
+    final kind = SpecialDayKind.fromName(j['kind'] as String?);
+    return SpecialDay(
+      id: j['id']! as String,
+      kind: kind,
+      title: j['title'] as String? ?? '',
+      date: _parseYmd(j['date']! as String),
+      createdBy: j['createdBy'] as String? ?? '',
+      yearly: kind == SpecialDayKind.birthday || (j['yearly'] as bool? ?? true),
+    );
+  }
+}
+
+/// 記念日の種類。名前 (name) を保存データに書く。
+enum SpecialDayKind {
+  birthday,
+  other;
+
+  static SpecialDayKind fromName(String? name) =>
+      values.firstWhere((k) => k.name == name, orElse: () => other);
+}
+
 /// アプリのデータ全体。
 class AppData {
   const AppData({
@@ -371,6 +441,7 @@ class AppData {
     this.places = const [],
     this.plans = const [],
     this.memories = const [],
+    this.specialDays = const [],
     this.busy = const {},
     this.answers = const [],
     this.questionProgress = const {},
@@ -382,6 +453,9 @@ class AppData {
   final List<Place> places;
   final List<Plan> plans;
   final List<Memory> memories;
+
+  /// 付き合った日のほかの記念日 (誕生日など)。
+  final List<SpecialDay> specialDays;
 
   /// ふたりそれぞれの「予定あり」の日 (uid → 日付)。端末カレンダーの読み取りをオンにした人の分だけある。
   /// 日付だけで、予定の中身は持たない (docs/PRODUCT.md「カレンダーの作り方」)。
@@ -404,6 +478,7 @@ class AppData {
     List<Place>? places,
     List<Plan>? plans,
     List<Memory>? memories,
+    List<SpecialDay>? specialDays,
     Map<String, Set<DateTime>>? busy,
     List<Answer>? answers,
     Map<String, Map<String, DateTime>>? questionProgress,
@@ -413,6 +488,7 @@ class AppData {
     places: places ?? this.places,
     plans: plans ?? this.plans,
     memories: memories ?? this.memories,
+    specialDays: specialDays ?? this.specialDays,
     busy: busy ?? this.busy,
     answers: answers ?? this.answers,
     questionProgress: questionProgress ?? this.questionProgress,
@@ -425,6 +501,7 @@ class AppData {
     'places': [for (final p in places) p.toJson()],
     'plans': [for (final p in plans) p.toJson()],
     'memories': [for (final m in memories) m.toJson()],
+    'specialDays': [for (final d in specialDays) d.toJson()],
     'busy': {
       for (final MapEntry(:key, :value) in busy.entries)
         key: [for (final d in value) ymd(d)]..sort(),
@@ -448,6 +525,8 @@ class AppData {
       places: list('places', Place.fromJson),
       plans: list('plans', Plan.fromJson),
       memories: list('memories', Memory.fromJson),
+      // 記念日は後から足した。古いデータにはないので空として読む
+      specialDays: list('specialDays', SpecialDay.fromJson),
       busy: {
         for (final MapEntry(:key, :value)
             in (j['busy'] as Map<String, Object?>? ?? const {}).entries)

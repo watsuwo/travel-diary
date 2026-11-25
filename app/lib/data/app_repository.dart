@@ -43,6 +43,11 @@ abstract interface class AppRepository {
 
   Future<void> deletePlan(String planId);
 
+  /// 付き合った日のほかの記念日 (誕生日など) を足す・同じ id のものを書き換える。
+  Future<void> saveSpecialDay(SpecialDay day);
+
+  Future<void> deleteSpecialDay(String dayId);
+
   Future<void> addMemory(Memory memory);
 
   Future<void> deleteMemory(String memoryId);
@@ -203,6 +208,23 @@ abstract class WholeAppRepository implements AppRepository {
   @override
   Future<void> deletePlan(String planId) => _mutate(
     (d) => d.copyWith(plans: [...d.plans.where((p) => p.id != planId)]),
+  );
+
+  @override
+  Future<void> saveSpecialDay(SpecialDay day) => _mutate(
+    (d) => d.copyWith(
+      specialDays: [
+        for (final s in d.specialDays)
+          if (s.id != day.id) s,
+        day,
+      ],
+    ),
+  );
+
+  @override
+  Future<void> deleteSpecialDay(String dayId) => _mutate(
+    (d) =>
+        d.copyWith(specialDays: [...d.specialDays.where((s) => s.id != dayId)]),
   );
 
   @override
