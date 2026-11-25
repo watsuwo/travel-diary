@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/app_repository.dart';
 import '../state/app_controller.dart';
 import 'format.dart';
+import 'l10n.dart';
 import 'text_input_dialog.dart';
 
 /// 01 ペアリング。自分の名前と付き合った日を入れて始める。相手を待たずに使い始められる。
@@ -37,7 +38,7 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
       initialDate: _startedOn ?? now,
       firstDate: DateTime(1950),
       lastDate: now,
-      helpText: '付き合った日',
+      helpText: context.l10n.pairingStartedOnHelp,
     );
     if (picked != null) setState(() => _startedOn = picked);
   }
@@ -53,17 +54,20 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
   Future<void> _join() async {
     final controller = ref.read(appControllerProvider.notifier);
     final messenger = ScaffoldMessenger.of(context);
+    final l = context.l10n;
     if (!controller.canJoinByCode) {
       messenger.showSnackBar(
-        SnackBar(content: Text(PairJoinError.serverRequired.message)),
+        SnackBar(
+          content: Text(pairJoinErrorMessage(l, PairJoinError.serverRequired)),
+        ),
       );
       return;
     }
     final code = await showTextInputDialog(
       context,
-      title: '招待コードで参加',
-      label: '相手から届いた 6 文字のコード',
-      submitLabel: '参加する',
+      title: l.pairingJoinDialogTitle,
+      label: l.pairingCodeLabel,
+      submitLabel: l.pairingJoinSubmit,
       fieldKey: const Key('pairing.code'),
       submitKey: const Key('pairing.code.submit'),
     );
@@ -72,7 +76,9 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
     try {
       await controller.joinPair(code: code, myName: _name.text.trim());
     } on PairJoinException catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(e.error.message)));
+      messenger.showSnackBar(
+        SnackBar(content: Text(pairJoinErrorMessage(l, e.error))),
+      );
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -81,22 +87,23 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     return Scaffold(
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
             const SizedBox(height: 32),
-            Text('おでかけ手帳', style: theme.textTheme.headlineMedium),
+            Text(l.appTitle, style: theme.textTheme.headlineMedium),
             const SizedBox(height: 8),
-            Text('ふたりの「行きたい」を予定に、予定を思い出に。', style: theme.textTheme.bodyLarge),
+            Text(l.appTagline, style: theme.textTheme.bodyLarge),
             const SizedBox(height: 40),
             TextField(
               key: const Key('pairing.name'),
               controller: _name,
-              decoration: const InputDecoration(
-                labelText: 'あなたの呼び名',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l.pairingNameLabel,
+                border: const OutlineInputBorder(),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -106,8 +113,8 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
               icon: const Icon(Icons.favorite_border),
               label: Text(
                 _startedOn == null
-                    ? '付き合った日を選ぶ'
-                    : '付き合った日: ${formatDateWithYear(_startedOn!)}',
+                    ? l.pairingPickStartedOn
+                    : l.pairingStartedOn(formatDateWithYear(l, _startedOn!)),
               ),
               onPressed: _pickDate,
             ),
@@ -115,25 +122,19 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
             FilledButton(
               key: const Key('pairing.start'),
               onPressed: _ready && !_saving ? _start : null,
-              child: const Text('はじめる'),
+              child: Text(l.pairingStart),
             ),
             const SizedBox(height: 16),
-            Text(
-              'はじめたあと、招待コードを相手に送ってください。相手が参加する前から、行きたい場所を貯められます。',
-              style: theme.textTheme.bodySmall,
-            ),
+            Text(l.pairingStartHint, style: theme.textTheme.bodySmall),
             const SizedBox(height: 32),
             const Divider(),
             const SizedBox(height: 16),
-            Text(
-              '相手から招待コードが届いたら、呼び名を入れてから参加してください。',
-              style: theme.textTheme.bodySmall,
-            ),
+            Text(l.pairingJoinHint, style: theme.textTheme.bodySmall),
             const SizedBox(height: 8),
             OutlinedButton.icon(
               key: const Key('pairing.join'),
               icon: const Icon(Icons.group_add_outlined),
-              label: const Text('招待コードで参加'),
+              label: Text(l.pairingJoin),
               onPressed: _hasName && !_saving ? _join : null,
             ),
           ],

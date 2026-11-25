@@ -21,6 +21,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # 多言語 (日本語・英語)。日付の選択などの Material の文言と、lib/l10n の .arb から作る文言
+  flutter_localizations:
+    sdk: flutter
   material_ui: ^1.1.0
 
   # The following adds the Cupertino Icons font to your application.
@@ -60,6 +63,8 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  # l10n.yaml に従って lib/l10n/app_localizations*.dart を作る
+  generate: true
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

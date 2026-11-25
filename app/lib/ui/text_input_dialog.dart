@@ -1,13 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'l10n.dart';
+
 /// 1 行の文字を入力してもらうダイアログ。入力した文字 (前後の空白を除く)、やめたら null。
+/// submitLabel を渡さなければ「保存」。
 /// 入力欄はダイアログが持つので、閉じるアニメーションの途中で破棄されることがない。
 Future<String?> showTextInputDialog(
   BuildContext context, {
   required String title,
   String label = '',
   String initial = '',
-  String submitLabel = '保存',
+  String? submitLabel,
   Key? fieldKey,
   Key? submitKey,
 }) {
@@ -17,7 +20,7 @@ Future<String?> showTextInputDialog(
       title: title,
       label: label,
       initial: initial,
-      submitLabel: submitLabel,
+      submitLabel: submitLabel ?? context.l10n.commonSave,
       fieldKey: fieldKey,
       submitKey: submitKey,
     ),
@@ -67,7 +70,7 @@ class _TextInputDialogState extends State<_TextInputDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('やめる'),
+          child: Text(context.l10n.commonCancel),
         ),
         TextButton(
           key: widget.submitKey,

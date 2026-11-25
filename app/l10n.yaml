@@ -1,0 +1,14 @@
+# 多言語 (flutter gen-l10n)。日本語の app_ja.arb をもとに、英語の app_en.arb を足す。
+# 生成した lib/l10n/app_localizations*.dart もコミットする (CI の flutter analyze が生成を待たずに読めるように)。
+# 文言を変えたら、flutter gen-l10n (flutter pub get でも生成される) をかけて、生成物もいっしょにコミットする。
+arb-dir: lib/l10n
+template-arb-file: app_ja.arb
+output-dir: lib/l10n
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+# 端末の言語が日本語でも英語でもないときは、先頭の日本語にする (はじめは日本で出すため)
+preferred-supported-locales: [ja]
+nullable-getter: false
+# 生成物の localizationsDelegates は、material_ui に移って非推奨になった flutter_localizations の
+# Global*Localizations を指す (アプリは使わず、ui/app.dart で material_ui の delegates を渡す)
+header: "// ignore_for_file: deprecated_member_use"

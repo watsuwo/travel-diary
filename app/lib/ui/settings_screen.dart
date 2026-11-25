@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../state/app_controller.dart';
 import '../state/app_lock_controller.dart';
 import 'format.dart';
+import 'l10n.dart';
 import 'text_input_dialog.dart';
 import 'unpair_screen.dart';
 
@@ -17,18 +18,19 @@ class SettingsScreen extends ConsumerWidget {
     final data = ref.watch(appControllerProvider).requireValue;
     final pair = data.pair!;
     final controller = ref.read(appControllerProvider.notifier);
+    final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('設定')),
+      appBar: AppBar(title: Text(l.settingsTitle)),
       body: ListView(
         children: [
           ListTile(
-            title: const Text('あなたの呼び名'),
+            title: Text(l.settingsMyName),
             subtitle: Text(pair.names[data.uid] ?? ''),
             trailing: const Icon(Icons.edit_outlined),
             onTap: () async {
               final name = await showTextInputDialog(
                 context,
-                title: 'あなたの呼び名',
+                title: l.settingsMyName,
                 initial: pair.names[data.uid] ?? '',
               );
               if (name != null && name.isNotEmpty) {
@@ -37,8 +39,8 @@ class SettingsScreen extends ConsumerWidget {
             },
           ),
           ListTile(
-            title: const Text('付き合った日'),
-            subtitle: Text(formatDateWithYear(pair.startedOn)),
+            title: Text(l.settingsStartedOn),
+            subtitle: Text(formatDateWithYear(l, pair.startedOn)),
             trailing: const Icon(Icons.edit_outlined),
             onTap: () async {
               final picked = await showDatePicker(
@@ -53,29 +55,30 @@ class SettingsScreen extends ConsumerWidget {
             },
           ),
           ListTile(
-            title: const Text('招待コード'),
+            title: Text(l.settingsInviteCode),
             subtitle: SelectableText(pair.inviteCode),
           ),
           ListTile(
-            title: const Text('相手'),
+            title: Text(l.settingsPartner),
             subtitle: Text(
               pair.isComplete
-                  ? pair.names[pair.partnerOf(data.uid)] ?? '参加済み'
-                  : 'まだ参加していません',
+                  ? pair.names[pair.partnerOf(data.uid)] ??
+                        l.settingsPartnerJoined
+                  : l.settingsPartnerNotJoined,
             ),
           ),
           const _AppLockTile(),
           const Divider(),
           if (pair.unpairedAt case final at?)
             ListTile(
-              title: const Text('ペアは解除済みです'),
-              subtitle: Text('${formatDateWithYear(at)}に解除しました'),
+              title: Text(l.settingsUnpaired),
+              subtitle: Text(l.settingsUnpairedOn(formatDateWithYear(l, at))),
             )
           else
             ListTile(
               key: const Key('settings.unpair'),
               title: Text(
-                'ペアを解除する',
+                l.settingsUnpair,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
               trailing: const Icon(Icons.chevron_right),
@@ -96,10 +99,11 @@ class _AppLockTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final enabled = ref.watch(appLockProvider.select((s) => s.enabled));
+    final l = context.l10n;
     return SwitchListTile(
       key: const Key('settings.appLock'),
-      title: const Text('アプリロック（Face ID・指紋など）'),
-      subtitle: const Text('開くときと、30秒以上ほかのアプリにいたあとに本人確認をします。この端末だけの設定です。'),
+      title: Text(l.appLockTitle),
+      subtitle: Text(l.appLockSubtitle),
       value: enabled,
       onChanged: (on) async {
         final lock = ref.read(appLockProvider.notifier);
@@ -107,29 +111,27 @@ class _AppLockTile extends ConsumerWidget {
           await lock.disable();
           return;
         }
-        final result = await lock.enable();
+        final result = await lock.enable(reason: l.appLockEnableReason);
         if (!context.mounted) return;
         switch (result) {
           case EnableResult.enabled:
             ScaffoldMessenger.of(context)
-                .showSnackBar(const SnackBar(content: Text('アプリロックをオンにしました')));
+                .showSnackBar(SnackBar(content: Text(l.appLockEnabled)));
           case EnableResult.failed:
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('本人確認ができなかったので、オフのままにしました')),
-            );
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(l.appLockEnableFailed)));
           case EnableResult.unavailable:
             await showDialog<void>(
               context: context,
               builder: (context) => AlertDialog(
-                title: const Text('アプリロックを使えません'),
-                content: const Text(
-                  'この端末には Face ID・指紋・パスコードなどの画面ロックが設定されていません。'
-                  '端末の設定で画面ロックを設定してから、もう一度オンにしてください。',
-                ),
+                title: Text(l.appLockUnavailableTitle),
+                content: Text(l.appLockUnavailableBody),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('OK'),
+                    child: Text(
+                      MaterialLocalizations.of(context).okButtonLabel,
+                    ),
                   ),
                 ],
               ),

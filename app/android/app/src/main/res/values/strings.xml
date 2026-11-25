@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ホーム画面のアプリ名。端末の言語が英語なら values-en を使う (それ以外は日本語。アプリの文言の既定と同じ) -->
+<resources>
+    <string name="app_name">おでかけ手帳</string>
+</resources>

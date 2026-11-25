@@ -56,27 +56,22 @@ abstract interface class AppRepository {
   Future<void> leavePair();
 }
 
-/// 招待コードで参加できなかった理由。
+/// 招待コードで参加できなかった理由。画面に出す文は ui/labels.dart で端末の言語に合わせて作る。
 enum PairJoinError {
   /// サーバーにつないでいない版。
-  serverRequired('招待コードでの参加は、サーバーにつないだ版で使えます。'),
+  serverRequired,
 
   /// コードの形が違う・見つからない。
-  notFound('招待コードが見つかりません。もう一度確かめてください。'),
+  notFound,
 
   /// 相手のペアがもう 2 人そろっている。
-  pairFull('このペアは、もう 2 人そろっています。'),
+  pairFull,
 
   /// 自分がもう別のペアに入っている。
-  alreadyPaired('すでにペアに入っています。'),
+  alreadyPaired,
 
   /// 通信できない・サーバーの不具合。
-  unavailable('参加できませんでした。通信できる場所で、もう一度試してください。');
-
-  const PairJoinError(this.message);
-
-  /// 画面に出す文。
-  final String message;
+  unavailable,
 }
 
 class PairJoinException implements Exception {

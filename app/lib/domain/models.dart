@@ -13,14 +13,12 @@ DateTime _parseYmd(String s) {
   return DateTime(p[0], p[1], p[2]);
 }
 
-/// 行きたい場所のタグ (設計書: ご飯・旅行・おでかけ)。
+/// 行きたい場所のタグ (設計書: ご飯・旅行・おでかけ)。名前 (name) を保存データに書く。
+/// 表示名は画面の側で、端末の言語に合わせて作る (ui/labels.dart)。
 enum PlaceTag {
-  food('ご飯'),
-  trip('旅行'),
-  outing('おでかけ');
-
-  const PlaceTag(this.label);
-  final String label;
+  food,
+  trip,
+  outing;
 
   static PlaceTag fromName(String? name) =>
       values.firstWhere((t) => t.name == name, orElse: () => outing);

@@ -1,0 +1,1029 @@
+// ignore_for_file: deprecated_member_use
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_ja.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('ja'),
+    Locale('en'),
+  ];
+
+  /// アプリの名前。ペアリング・ホーム・ロック画面の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'おでかけ手帳'**
+  String get appTitle;
+
+  /// ペアリング画面の、アプリ名の下のひとこと
+  ///
+  /// In ja, this message translates to:
+  /// **'ふたりの「行きたい」を予定に、予定を思い出に。'**
+  String get appTagline;
+
+  /// 起動時にデータを読み込めなかったときの文。error は例外の文字列
+  ///
+  /// In ja, this message translates to:
+  /// **'データを読み込めませんでした。\n{error}'**
+  String loadError(String error);
+
+  /// ダイアログなどの取り消しボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'やめる'**
+  String get commonCancel;
+
+  /// 削除アイコンのツールチップ
+  ///
+  /// In ja, this message translates to:
+  /// **'削除'**
+  String get commonDeleteTooltip;
+
+  /// 削除の確認ダイアログで、削除を確定するボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'削除する'**
+  String get commonConfirmDelete;
+
+  /// 入力ダイアログの既定の確定ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'保存'**
+  String get commonSave;
+
+  /// 編集アイコンのツールチップ
+  ///
+  /// In ja, this message translates to:
+  /// **'編集'**
+  String get commonEditTooltip;
+
+  /// 一覧の副題で項目をつなぐ区切り (タグ・メモ・日付など)
+  ///
+  /// In ja, this message translates to:
+  /// **'・'**
+  String get listSeparator;
+
+  /// 日付と、今日からの近さを並べたもの。例: 5月4日(土)・あと3日
+  ///
+  /// In ja, this message translates to:
+  /// **'{date}・{relative}'**
+  String dateWithRelative(String date, String relative);
+
+  /// 日付が今日のとき
+  ///
+  /// In ja, this message translates to:
+  /// **'今日'**
+  String get relativeToday;
+
+  /// 日付が明日のとき
+  ///
+  /// In ja, this message translates to:
+  /// **'明日'**
+  String get relativeTomorrow;
+
+  /// 日付まであと何日か (2 日以上)
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, other{あと{count}日}}'**
+  String relativeInDays(int count);
+
+  /// 日付が何日前か
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, other{{count}日前}}'**
+  String relativeDaysAgo(int count);
+
+  /// 付き合って何か月かの記念日
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, other{{count}か月記念日}}'**
+  String anniversaryMonthly(int count);
+
+  /// 付き合って何年かの記念日
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, other{{count}周年}}'**
+  String anniversaryYearly(int count);
+
+  /// 付き合って 100 日ごとの記念日 (100日目・200日目…)
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, other{{count}日目}}'**
+  String anniversaryHundredDays(int count);
+
+  /// 行きたい場所のタグ: ご飯
+  ///
+  /// In ja, this message translates to:
+  /// **'ご飯'**
+  String get placeTagFood;
+
+  /// 行きたい場所のタグ: 旅行
+  ///
+  /// In ja, this message translates to:
+  /// **'旅行'**
+  String get placeTagTrip;
+
+  /// 行きたい場所のタグ: おでかけ
+  ///
+  /// In ja, this message translates to:
+  /// **'おでかけ'**
+  String get placeTagOuting;
+
+  /// 行きたい場所をタグで絞り込まない選択肢
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて'**
+  String get placeTagAll;
+
+  /// 下部タブ: ホーム
+  ///
+  /// In ja, this message translates to:
+  /// **'ホーム'**
+  String get tabHome;
+
+  /// 下部タブ: カレンダー
+  ///
+  /// In ja, this message translates to:
+  /// **'カレンダー'**
+  String get tabCalendar;
+
+  /// 下部タブ: 行きたい場所の一覧
+  ///
+  /// In ja, this message translates to:
+  /// **'行きたい'**
+  String get tabPlaces;
+
+  /// 下部タブ: 思い出
+  ///
+  /// In ja, this message translates to:
+  /// **'思い出'**
+  String get tabMemories;
+
+  /// カレンダーの追加ボタンのツールチップ
+  ///
+  /// In ja, this message translates to:
+  /// **'予定を追加'**
+  String get addPlanTooltip;
+
+  /// 行きたい場所のタブの、場所を保存するボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'保存'**
+  String get savePlaceButton;
+
+  /// 思い出のタブの追加ボタンのツールチップ
+  ///
+  /// In ja, this message translates to:
+  /// **'思い出を追加'**
+  String get addMemoryTooltip;
+
+  /// ホームの設定ボタンのツールチップ
+  ///
+  /// In ja, this message translates to:
+  /// **'設定'**
+  String get settingsTooltip;
+
+  /// ホームの、付き合って何日目かの上の小さな文
+  ///
+  /// In ja, this message translates to:
+  /// **'付き合って'**
+  String get homeTogether;
+
+  /// 付き合って何日目か (付き合った日が 1 日目)
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, other{{count}日目}}'**
+  String homeDaysTogether(int count);
+
+  /// 次の記念日。anniversary は記念日の名前、date は日付、relative は今日/明日/あとN日
+  ///
+  /// In ja, this message translates to:
+  /// **'次は {anniversary}({date}・{relative})'**
+  String homeNextAnniversary(String anniversary, String date, String relative);
+
+  /// 次の予定がないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'次のおでかけは未定'**
+  String get homeNoNextPlan;
+
+  /// 次の予定がないときの案内
+  ///
+  /// In ja, this message translates to:
+  /// **'行きたい場所から「この日行く」で予定にできます'**
+  String get homeNoNextPlanHint;
+
+  /// 終わった予定を思い出にするよう促すカード
+  ///
+  /// In ja, this message translates to:
+  /// **'「{title}」を思い出にする？'**
+  String homeMakeMemoryPrompt(String title);
+
+  /// 何年か前の同じ日の思い出
+  ///
+  /// In ja, this message translates to:
+  /// **'{years, plural, other{{years}年前の今日}}'**
+  String homeOnThisDay(int years);
+
+  /// 相手が未参加のときの招待カードの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'相手を招待する'**
+  String get inviteTitle;
+
+  /// すでに保存した行きたい場所の数
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, other{行きたい場所が {count}件 たまっています}}'**
+  String invitePlacesSaved(int count);
+
+  /// 招待のメッセージを LINE で送るボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'LINEで送る'**
+  String get inviteSendLine;
+
+  /// 招待のメッセージをコピーするボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'コピー'**
+  String get inviteCopy;
+
+  /// 招待のメッセージをコピーしたときの通知
+  ///
+  /// In ja, this message translates to:
+  /// **'招待のメッセージをコピーしました'**
+  String get inviteCopied;
+
+  /// サーバーにつないでいない版での注意
+  ///
+  /// In ja, this message translates to:
+  /// **'相手の参加は、サーバーとつないだあとに使えるようになります。'**
+  String get inviteServerNote;
+
+  /// LINE などで相手に送る招待のメッセージ
+  ///
+  /// In ja, this message translates to:
+  /// **'おでかけ手帳でいっしょに行きたい場所を貯めよう。招待コード: {code}'**
+  String inviteMessage(String code);
+
+  /// カレンダー画面の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'カレンダー'**
+  String get calendarTitle;
+
+  /// 前の月へ戻るボタンのツールチップ
+  ///
+  /// In ja, this message translates to:
+  /// **'前の月'**
+  String get calendarPrevMonth;
+
+  /// 次の月へ進むボタンのツールチップ
+  ///
+  /// In ja, this message translates to:
+  /// **'次の月'**
+  String get calendarNextMonth;
+
+  /// 予定を足すダイアログの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'{date} の予定'**
+  String calendarAddPlanTitle(String date);
+
+  /// 予定を足すダイアログの入力欄
+  ///
+  /// In ja, this message translates to:
+  /// **'なにをする？'**
+  String get calendarAddPlanLabel;
+
+  /// 予定を足すダイアログの確定ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'追加'**
+  String get calendarAddPlanSubmit;
+
+  /// 選んだ日に予定がないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'予定はありません'**
+  String get calendarNoPlans;
+
+  /// 終わった予定を思い出にするボタンのツールチップ
+  ///
+  /// In ja, this message translates to:
+  /// **'思い出にする'**
+  String get calendarMakeMemoryTooltip;
+
+  /// 予定を削除する確認
+  ///
+  /// In ja, this message translates to:
+  /// **'「{title}」の予定を削除しますか？'**
+  String calendarDeletePlanConfirm(String title);
+
+  /// 思い出を作る画面の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'思い出にする'**
+  String get makeMemoryTitle;
+
+  /// 思い出のタイトルの入力欄
+  ///
+  /// In ja, this message translates to:
+  /// **'タイトル'**
+  String get makeMemoryTitleLabel;
+
+  /// 思い出のひとこと日記の入力欄
+  ///
+  /// In ja, this message translates to:
+  /// **'ひとこと日記'**
+  String get makeMemoryNoteLabel;
+
+  /// 選んだ写真を外すボタンのツールチップ
+  ///
+  /// In ja, this message translates to:
+  /// **'外す'**
+  String get makeMemoryRemovePhoto;
+
+  /// 写真の選び方の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'選んだ写真だけを残します。'**
+  String get makeMemoryPhotosHint;
+
+  /// 思い出を保存するボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'思い出に残す'**
+  String get makeMemorySave;
+
+  /// 行きたい場所の一覧の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'行きたい'**
+  String get placesTitle;
+
+  /// ふたりともハートを付けた場所の印
+  ///
+  /// In ja, this message translates to:
+  /// **'ふたりとも行きたい'**
+  String get placesBothWant;
+
+  /// ハートを付けるボタンのツールチップ
+  ///
+  /// In ja, this message translates to:
+  /// **'行きたい'**
+  String get placesHeartTooltip;
+
+  /// ハートを外すボタンのツールチップ
+  ///
+  /// In ja, this message translates to:
+  /// **'ハートを外す'**
+  String get placesUnheartTooltip;
+
+  /// 行きたい場所がまだないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'行きたい場所はまだありません。\nInstagram や Google マップで見つけたお店を「保存」から貯めましょう。'**
+  String get placesEmpty;
+
+  /// 場所を保存するシートの見出し (新しく保存)
+  ///
+  /// In ja, this message translates to:
+  /// **'行きたい場所を保存'**
+  String get savePlaceNewTitle;
+
+  /// 場所を保存するシートの見出し (編集)
+  ///
+  /// In ja, this message translates to:
+  /// **'行きたい場所を編集'**
+  String get savePlaceEditTitle;
+
+  /// 場所の名前の入力欄
+  ///
+  /// In ja, this message translates to:
+  /// **'名前(お店・場所)'**
+  String get savePlaceNameLabel;
+
+  /// 場所の URL の入力欄
+  ///
+  /// In ja, this message translates to:
+  /// **'URL(Instagram・Google マップなど。なくてもよい)'**
+  String get savePlaceUrlLabel;
+
+  /// 場所の住所の入力欄
+  ///
+  /// In ja, this message translates to:
+  /// **'住所・エリア'**
+  String get savePlaceAddressLabel;
+
+  /// 場所のメモの入力欄
+  ///
+  /// In ja, this message translates to:
+  /// **'ひとことメモ'**
+  String get savePlaceMemoLabel;
+
+  /// 開いている場所が削除されたとき
+  ///
+  /// In ja, this message translates to:
+  /// **'この場所は削除されました'**
+  String get placeDeleted;
+
+  /// 名前が分からない相手の呼び方
+  ///
+  /// In ja, this message translates to:
+  /// **'相手'**
+  String get placePartnerFallback;
+
+  /// 場所を削除する確認
+  ///
+  /// In ja, this message translates to:
+  /// **'「{name}」を行きたい場所から削除しますか？'**
+  String placeDeleteConfirm(String name);
+
+  /// ハートを付けた人の名前 (names は区切りでつないだもの)
+  ///
+  /// In ja, this message translates to:
+  /// **'行きたい: {names}'**
+  String placeWantedBy(String names);
+
+  /// ふたりともハートを付けた場所の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'ふたりとも行きたい場所です'**
+  String get placeBothWant;
+
+  /// 場所の詳細のメモの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'メモ'**
+  String get placeMemoHeading;
+
+  /// 場所の詳細の住所の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'住所・エリア'**
+  String get placeAddressHeading;
+
+  /// 地図アプリで開くボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'地図で見る'**
+  String get placeOpenMap;
+
+  /// 保存した URL を開くボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'保存元を開く'**
+  String get placeOpenSource;
+
+  /// 場所を予定にするボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'この日行く'**
+  String get placeSchedule;
+
+  /// 日付を選ぶ画面の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'「{name}」にいつ行く？'**
+  String datePickTitle(String name);
+
+  /// 予定のない週末の候補の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'予定の入っていない日'**
+  String get datePickFreeDays;
+
+  /// カレンダーから日付を選ぶボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'ほかの日を選ぶ'**
+  String get datePickOther;
+
+  /// 予定に入れたときの通知
+  ///
+  /// In ja, this message translates to:
+  /// **'{date} に「{name}」を予定に入れました'**
+  String datePickScheduled(String date, String name);
+
+  /// 思い出の一覧の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'思い出'**
+  String get memoriesTitle;
+
+  /// 思い出がまだないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'思い出はまだありません。\nおでかけした翌日に「思い出にする？」から残せます。'**
+  String get memoriesEmpty;
+
+  /// 思い出の写真の枚数
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, other{写真{count}枚}}'**
+  String memoriesPhotoCount(int count);
+
+  /// 開いている思い出が削除されたとき
+  ///
+  /// In ja, this message translates to:
+  /// **'この思い出は削除されました'**
+  String get memoryDeleted;
+
+  /// 思い出を削除する確認
+  ///
+  /// In ja, this message translates to:
+  /// **'「{title}」の思い出と写真を削除しますか？元に戻せません。'**
+  String memoryDeleteConfirm(String title);
+
+  /// 思い出を残した人
+  ///
+  /// In ja, this message translates to:
+  /// **'{name} が残した思い出'**
+  String memoryAuthor(String name);
+
+  /// 思い出の場所を行きたい場所に戻すボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'また行きたい'**
+  String get memoryAgain;
+
+  /// 思い出から行きたい場所に戻したときに、場所に付けるメモ (保存される)
+  ///
+  /// In ja, this message translates to:
+  /// **'また行きたい'**
+  String get memoryAgainMemo;
+
+  /// 思い出を行きたい場所に戻したときの通知
+  ///
+  /// In ja, this message translates to:
+  /// **'「{title}」を行きたい場所に入れました'**
+  String memoryAgainAdded(String title);
+
+  /// ペアリング画面の呼び名の入力欄
+  ///
+  /// In ja, this message translates to:
+  /// **'あなたの呼び名'**
+  String get pairingNameLabel;
+
+  /// 付き合った日を選ぶ日付選択の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'付き合った日'**
+  String get pairingStartedOnHelp;
+
+  /// 付き合った日を選ぶボタン (未選択)
+  ///
+  /// In ja, this message translates to:
+  /// **'付き合った日を選ぶ'**
+  String get pairingPickStartedOn;
+
+  /// 付き合った日を選ぶボタン (選択済み)
+  ///
+  /// In ja, this message translates to:
+  /// **'付き合った日: {date}'**
+  String pairingStartedOn(String date);
+
+  /// ペアを作って始めるボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'はじめる'**
+  String get pairingStart;
+
+  /// はじめるボタンの下の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'はじめたあと、招待コードを相手に送ってください。相手が参加する前から、行きたい場所を貯められます。'**
+  String get pairingStartHint;
+
+  /// 招待コードで参加する説明
+  ///
+  /// In ja, this message translates to:
+  /// **'相手から招待コードが届いたら、呼び名を入れてから参加してください。'**
+  String get pairingJoinHint;
+
+  /// 招待コードで参加するボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'招待コードで参加'**
+  String get pairingJoin;
+
+  /// 招待コードを入れるダイアログの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'招待コードで参加'**
+  String get pairingJoinDialogTitle;
+
+  /// 招待コードの入力欄
+  ///
+  /// In ja, this message translates to:
+  /// **'相手から届いた 6 文字のコード'**
+  String get pairingCodeLabel;
+
+  /// 招待コードで参加するダイアログの確定ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'参加する'**
+  String get pairingJoinSubmit;
+
+  /// 参加できなかった理由: サーバーにつないでいない版
+  ///
+  /// In ja, this message translates to:
+  /// **'招待コードでの参加は、サーバーにつないだ版で使えます。'**
+  String get pairJoinServerRequired;
+
+  /// 参加できなかった理由: コードが見つからない
+  ///
+  /// In ja, this message translates to:
+  /// **'招待コードが見つかりません。もう一度確かめてください。'**
+  String get pairJoinNotFound;
+
+  /// 参加できなかった理由: ペアがもう 2 人そろっている
+  ///
+  /// In ja, this message translates to:
+  /// **'このペアは、もう 2 人そろっています。'**
+  String get pairJoinPairFull;
+
+  /// 参加できなかった理由: 自分がもうペアに入っている
+  ///
+  /// In ja, this message translates to:
+  /// **'すでにペアに入っています。'**
+  String get pairJoinAlreadyPaired;
+
+  /// 参加できなかった理由: 通信できない・サーバーの不具合
+  ///
+  /// In ja, this message translates to:
+  /// **'参加できませんでした。通信できる場所で、もう一度試してください。'**
+  String get pairJoinUnavailable;
+
+  /// 設定画面の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'設定'**
+  String get settingsTitle;
+
+  /// 設定: 自分の呼び名
+  ///
+  /// In ja, this message translates to:
+  /// **'あなたの呼び名'**
+  String get settingsMyName;
+
+  /// 設定: 付き合った日
+  ///
+  /// In ja, this message translates to:
+  /// **'付き合った日'**
+  String get settingsStartedOn;
+
+  /// 設定: 招待コード
+  ///
+  /// In ja, this message translates to:
+  /// **'招待コード'**
+  String get settingsInviteCode;
+
+  /// 設定: 相手の名前
+  ///
+  /// In ja, this message translates to:
+  /// **'相手'**
+  String get settingsPartner;
+
+  /// 設定: 相手は参加済み (名前が分からないとき)
+  ///
+  /// In ja, this message translates to:
+  /// **'参加済み'**
+  String get settingsPartnerJoined;
+
+  /// 設定: 相手がまだ参加していない
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ参加していません'**
+  String get settingsPartnerNotJoined;
+
+  /// 設定: ペアを解除したあと
+  ///
+  /// In ja, this message translates to:
+  /// **'ペアは解除済みです'**
+  String get settingsUnpaired;
+
+  /// 設定: ペアを解除した日
+  ///
+  /// In ja, this message translates to:
+  /// **'{date}に解除しました'**
+  String settingsUnpairedOn(String date);
+
+  /// 設定: ペアを解除する画面へ
+  ///
+  /// In ja, this message translates to:
+  /// **'ペアを解除する'**
+  String get settingsUnpair;
+
+  /// 設定: アプリロックのスイッチ
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリロック（Face ID・指紋など）'**
+  String get appLockTitle;
+
+  /// 設定: アプリロックの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'開くときと、30秒以上ほかのアプリにいたあとに本人確認をします。この端末だけの設定です。'**
+  String get appLockSubtitle;
+
+  /// アプリロックをオンにしたときの通知
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリロックをオンにしました'**
+  String get appLockEnabled;
+
+  /// オンにする前の本人確認に失敗したときの通知
+  ///
+  /// In ja, this message translates to:
+  /// **'本人確認ができなかったので、オフのままにしました'**
+  String get appLockEnableFailed;
+
+  /// 端末に画面ロックがないときのダイアログの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリロックを使えません'**
+  String get appLockUnavailableTitle;
+
+  /// 端末に画面ロックがないときのダイアログの本文
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末には Face ID・指紋・パスコードなどの画面ロックが設定されていません。端末の設定で画面ロックを設定してから、もう一度オンにしてください。'**
+  String get appLockUnavailableBody;
+
+  /// アプリロックをオンにするときに、OS の本人確認の画面に出す理由
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリロックをオンにするために、本人確認をします'**
+  String get appLockEnableReason;
+
+  /// ロックを解除するときに、OS の本人確認の画面に出す理由
+  ///
+  /// In ja, this message translates to:
+  /// **'おでかけ手帳のロックを解除します'**
+  String get appLockUnlockReason;
+
+  /// ロック画面の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'ロックしています'**
+  String get lockScreenLocked;
+
+  /// ロック画面の解除ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'ロックを解除'**
+  String get lockScreenUnlock;
+
+  /// ロックの解除に失敗したとき
+  ///
+  /// In ja, this message translates to:
+  /// **'解除できませんでした。もう一度お試しください。'**
+  String get lockScreenFailed;
+
+  /// 端末の画面ロックが外されていて、アプリロックをオフにしたときの通知
+  ///
+  /// In ja, this message translates to:
+  /// **'端末に画面ロックがないため、アプリロックをオフにしました'**
+  String get lockScreenTurnedOff;
+
+  /// ペアを解除する画面の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'ペアを解除する'**
+  String get unpairTitle;
+
+  /// ペアを解除する画面の説明の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'解除すると、次のようになります。'**
+  String get unpairIntro;
+
+  /// 解除すると起きること: 共有が止まる
+  ///
+  /// In ja, this message translates to:
+  /// **'相手との共有が止まります。「1年前の今日」や「思い出にする？」も出なくなります。'**
+  String get unpairConsequenceSharing;
+
+  /// 解除すると起きること: 相手の承認は要らない
+  ///
+  /// In ja, this message translates to:
+  /// **'相手の承認はいりません。解除すると元に戻せません。'**
+  String get unpairConsequenceNoApproval;
+
+  /// 解除すると起きること: 何日後にすべて削除する
+  ///
+  /// In ja, this message translates to:
+  /// **'{days, plural, other{{days}日後に、ふたりの行きたい場所・予定・思い出・写真をすべて削除します。}}'**
+  String unpairConsequenceDeletion(int days);
+
+  /// 解除すると起きること: 自分の投稿を書き出せる
+  ///
+  /// In ja, this message translates to:
+  /// **'それまでは、自分が作った行きたい場所・予定・思い出と写真を書き出せます。相手が作ったものは書き出せません。'**
+  String get unpairConsequenceExport;
+
+  /// ペアの解除の確認ダイアログの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'ペアを解除しますか？'**
+  String get unpairConfirmTitle;
+
+  /// ペアの解除の確認ダイアログの本文
+  ///
+  /// In ja, this message translates to:
+  /// **'解除すると元に戻せません。'**
+  String get unpairConfirmBody;
+
+  /// ペアの解除の確認ダイアログの確定ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'解除する'**
+  String get unpairConfirmSubmit;
+
+  /// ペアを解除する画面の解除ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'ペアを解除する'**
+  String get unpairSubmit;
+
+  /// 解除したあとのホームの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'ペアを解除しました'**
+  String get unpairedTitle;
+
+  /// 解除したあと、削除まであと何日か
+  ///
+  /// In ja, this message translates to:
+  /// **'{days, plural, other{あと{days}日}}'**
+  String unpairedDaysLeft(int days);
+
+  /// 解除したあと、削除の日を過ぎたとき
+  ///
+  /// In ja, this message translates to:
+  /// **'まもなく削除します'**
+  String get unpairedDeletingSoon;
+
+  /// 解除したあとの説明。date は削除する日
+  ///
+  /// In ja, this message translates to:
+  /// **'{date}に、ふたりの行きたい場所・予定・思い出・写真を削除します。それまでは、自分が作ったものを書き出せます。'**
+  String unpairedBody(String date);
+
+  /// 自分の投稿を書き出すボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'自分の投稿を書き出す'**
+  String get unpairedExport;
+
+  /// はじめからやり直すボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'はじめからやり直す'**
+  String get unpairedStartOver;
+
+  /// はじめからやり直す確認
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末の行きたい場所・予定・思い出・写真をすべて削除して、はじめからやり直します。書き出していない投稿は戻せません。'**
+  String get unpairedStartOverConfirm;
+
+  /// 書き出しで写真を取ってこられなかったときの通知
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, other{写真{count}枚を取ってこられませんでした。通信できる場所で、もう一度書き出してください}}'**
+  String exportMissingPhotos(int count);
+
+  /// 書き出しに失敗したときの通知
+  ///
+  /// In ja, this message translates to:
+  /// **'書き出せませんでした。もう一度お試しください'**
+  String get exportFailed;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'ja'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'ja':
+      return AppLocalizationsJa();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

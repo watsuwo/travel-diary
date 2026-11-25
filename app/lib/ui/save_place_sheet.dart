@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/models.dart';
 import '../state/app_controller.dart';
+import 'l10n.dart';
 
 /// 03 保存シート。共有元の URL・名前・タグ・ひとことメモで行きたい場所を保存する。
 /// 共有シート (Instagram などからの共有) と URL からの名前の読み取り (OGP) は、ネイティブの拡張と Cloud Functions ができてから。
@@ -67,6 +68,7 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         16,
@@ -80,7 +82,9 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              widget.editing == null ? '行きたい場所を保存' : '行きたい場所を編集',
+              widget.editing == null
+                  ? l.savePlaceNewTitle
+                  : l.savePlaceEditTitle,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 16),
@@ -88,7 +92,7 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
               key: const Key('save.name'),
               controller: _name,
               autofocus: widget.editing == null,
-              decoration: const InputDecoration(labelText: '名前(お店・場所)'),
+              decoration: InputDecoration(labelText: l.savePlaceNameLabel),
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 8),
@@ -97,7 +101,7 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
               children: [
                 for (final t in PlaceTag.values)
                   ChoiceChip(
-                    label: Text(t.label),
+                    label: Text(placeTagLabel(l, t)),
                     selected: _tag == t,
                     onSelected: (_) => setState(() => _tag = t),
                   ),
@@ -106,23 +110,21 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
             TextField(
               controller: _url,
               keyboardType: TextInputType.url,
-              decoration: const InputDecoration(
-                labelText: 'URL(Instagram・Google マップなど。なくてもよい)',
-              ),
+              decoration: InputDecoration(labelText: l.savePlaceUrlLabel),
             ),
             TextField(
               controller: _address,
-              decoration: const InputDecoration(labelText: '住所・エリア'),
+              decoration: InputDecoration(labelText: l.savePlaceAddressLabel),
             ),
             TextField(
               controller: _memo,
-              decoration: const InputDecoration(labelText: 'ひとことメモ'),
+              decoration: InputDecoration(labelText: l.savePlaceMemoLabel),
             ),
             const SizedBox(height: 16),
             FilledButton(
               key: const Key('save.submit'),
               onPressed: _name.text.trim().isEmpty ? null : _save,
-              child: const Text('保存'),
+              child: Text(l.commonSave),
             ),
           ],
         ),

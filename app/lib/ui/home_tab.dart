@@ -9,6 +9,7 @@ import '../domain/planning.dart';
 import '../state/app_controller.dart';
 import 'format.dart';
 import 'home_shell.dart';
+import 'l10n.dart';
 import 'make_memory_screen.dart';
 import 'memory_detail_screen.dart';
 import 'settings_screen.dart';
@@ -24,10 +25,11 @@ class HomeTab extends ConsumerWidget {
     final data = ref.watch(appControllerProvider).requireValue;
     final today = ref.watch(clockProvider)();
     final pair = data.pair!;
+    final l = context.l10n;
     if (pair.isUnpaired) {
       return Scaffold(
         appBar: AppBar(
-          title: const Text('おでかけ手帳'),
+          title: Text(l.appTitle),
           actions: [_settingsButton(context)],
         ),
         body: ListView(
@@ -44,7 +46,7 @@ class HomeTab extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('おでかけ手帳'),
+        title: Text(l.appTitle),
         actions: [_settingsButton(context)],
       ),
       body: ListView(
@@ -56,15 +58,19 @@ class HomeTab extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('付き合って', style: theme.textTheme.bodyMedium),
+                  Text(l.homeTogether, style: theme.textTheme.bodyMedium),
                   Text(
-                    '${daysTogether(pair.startedOn, today)}日目',
+                    l.homeDaysTogether(daysTogether(pair.startedOn, today)),
                     key: const Key('home.days'),
                     style: theme.textTheme.displaySmall,
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '次は ${anniversary.label}(${formatDate(anniversary.date)}・${formatRelative(anniversary.date, today)})',
+                    l.homeNextAnniversary(
+                      anniversaryLabel(l, anniversary),
+                      formatDate(l, anniversary.date),
+                      formatRelative(l, anniversary.date, today),
+                    ),
                   ),
                 ],
               ),
@@ -73,11 +79,11 @@ class HomeTab extends ConsumerWidget {
           Card(
             child: ListTile(
               leading: const Icon(Icons.event),
-              title: Text(next == null ? '次のおでかけは未定' : next.title),
+              title: Text(next == null ? l.homeNoNextPlan : next.title),
               subtitle: Text(
                 next == null
-                    ? '行きたい場所から「この日行く」で予定にできます'
-                    : '${formatDate(next.date)}・${formatRelative(next.date, today)}',
+                    ? l.homeNoNextPlanHint
+                    : formatDateWithRelative(l, next.date, today),
               ),
               trailing: next == null ? const Icon(Icons.chevron_right) : null,
               onTap: next == null
@@ -93,8 +99,8 @@ class HomeTab extends ConsumerWidget {
               color: theme.colorScheme.secondaryContainer,
               child: ListTile(
                 leading: const Icon(Icons.photo_camera_outlined),
-                title: Text('「${plan.title}」を思い出にする？'),
-                subtitle: Text(formatDate(plan.date)),
+                title: Text(l.homeMakeMemoryPrompt(plan.title)),
+                subtitle: Text(formatDate(l, plan.date)),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -107,7 +113,7 @@ class HomeTab extends ConsumerWidget {
             Card(
               child: ListTile(
                 leading: const Icon(Icons.history),
-                title: Text('${today.year - m.date.year}年前の今日'),
+                title: Text(l.homeOnThisDay(today.year - m.date.year)),
                 subtitle: Text(m.title),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.of(context).push(
@@ -124,7 +130,7 @@ class HomeTab extends ConsumerWidget {
 }
 
 Widget _settingsButton(BuildContext context) => IconButton(
-  tooltip: '設定',
+  tooltip: context.l10n.settingsTooltip,
   icon: const Icon(Icons.settings_outlined),
   onPressed: () => Navigator.of(context)
       .push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
@@ -139,14 +145,15 @@ class _InviteCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final places = ref.watch(appControllerProvider).requireValue.places.length;
-    final message = 'おでかけ手帳でいっしょに行きたい場所を貯めよう。招待コード: ${pair.inviteCode}';
+    final l = context.l10n;
+    final message = l.inviteMessage(pair.inviteCode);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('相手を招待する'),
+            Text(l.inviteTitle),
             const SizedBox(height: 8),
             SelectableText(
               pair.inviteCode,
@@ -154,14 +161,14 @@ class _InviteCard extends ConsumerWidget {
               style: Theme.of(context).textTheme.headlineSmall
                   ?.copyWith(letterSpacing: 4),
             ),
-            if (places > 0) Text('行きたい場所が $places件 たまっています'),
+            if (places > 0) Text(l.invitePlacesSaved(places)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               children: [
                 FilledButton.icon(
                   icon: const Icon(Icons.send),
-                  label: const Text('LINEで送る'),
+                  label: Text(l.inviteSendLine),
                   onPressed: () => launchUrl(
                     Uri.parse(
                       'https://line.me/R/share?text=${Uri.encodeComponent(message)}',
@@ -171,13 +178,13 @@ class _InviteCard extends ConsumerWidget {
                 ),
                 OutlinedButton.icon(
                   icon: const Icon(Icons.copy),
-                  label: const Text('コピー'),
+                  label: Text(l.inviteCopy),
                   onPressed: () async {
                     await Clipboard.setData(ClipboardData(text: message));
                     if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('招待のメッセージをコピーしました')),
-                      );
+                      ScaffoldMessenger.of(
+                        context,
+                      ).showSnackBar(SnackBar(content: Text(l.inviteCopied)));
                     }
                   },
                 ),
@@ -185,7 +192,7 @@ class _InviteCard extends ConsumerWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              '相手の参加は、サーバーとつないだあとに使えるようになります。',
+              l.inviteServerNote,
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],

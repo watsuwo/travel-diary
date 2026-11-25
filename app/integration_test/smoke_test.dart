@@ -6,6 +6,8 @@
 //     --driver=test_driver/integration_test.dart --target=integration_test/smoke_test.dart
 //
 // 撮った画面は SHOT_DIR に PNG で残る。
+// 画面の文字 (タブ名など) で操作するので、testApp で日本語に固定して動かす
+// (CI のエミュレーターの言語は英語。英語の画面は test/ui/english_test.dart で確かめる)。
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';

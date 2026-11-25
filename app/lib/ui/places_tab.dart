@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/models.dart';
 import '../domain/planning.dart';
 import '../state/app_controller.dart';
+import 'l10n.dart';
 import 'place_detail_screen.dart';
 
 /// 04 行きたい。マッチした場所を上に固定し、タグで絞り込める。
@@ -24,8 +25,9 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
       data.places.where((p) => _tag == null || p.tag == _tag),
       data.pair,
     );
+    final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('行きたい')),
+      appBar: AppBar(title: Text(l.placesTitle)),
       body: Column(
         children: [
           SingleChildScrollView(
@@ -37,7 +39,9 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: ChoiceChip(
-                      label: Text(t?.label ?? 'すべて'),
+                      label: Text(
+                        t == null ? l.placeTagAll : placeTagLabel(l, t),
+                      ),
                       selected: _tag == t,
                       onSelected: (_) => setState(() => _tag = t),
                     ),
@@ -70,14 +74,15 @@ class PlaceTile extends ConsumerWidget {
     final data = ref.watch(appControllerProvider).requireValue;
     final hearted = place.hearts.contains(data.uid);
     final matched = data.pair != null && place.isMatchedIn(data.pair!);
+    final l = context.l10n;
     return ListTile(
       title: Text(place.name, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(
         [
-          place.tag.label,
-          if (matched) 'ふたりとも行きたい',
+          placeTagLabel(l, place.tag),
+          if (matched) l.placesBothWant,
           if (place.memo.isNotEmpty) place.memo,
-        ].join('・'),
+        ].join(l.listSeparator),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
@@ -92,7 +97,7 @@ class PlaceTile extends ConsumerWidget {
         }, color: matched ? Theme.of(context).colorScheme.onPrimary : null),
       ),
       trailing: IconButton(
-        tooltip: hearted ? 'ハートを外す' : '行きたい',
+        tooltip: hearted ? l.placesUnheartTooltip : l.placesHeartTooltip,
         icon: Icon(
           hearted ? Icons.favorite : Icons.favorite_border,
           color: hearted ? Colors.pink : null,
@@ -114,13 +119,10 @@ class _Empty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: Padding(
-        padding: EdgeInsets.all(32),
-        child: Text(
-          '行きたい場所はまだありません。\nInstagram や Google マップで見つけたお店を「保存」から貯めましょう。',
-          textAlign: TextAlign.center,
-        ),
+        padding: const EdgeInsets.all(32),
+        child: Text(context.l10n.placesEmpty, textAlign: TextAlign.center),
       ),
     );
   }

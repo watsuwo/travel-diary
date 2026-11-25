@@ -45,7 +45,7 @@ void main() {
     test('次の月の記念日', () {
       final a = nextAnniversary(start, DateTime(2024, 4, 10));
       expect(a.date, DateTime(2024, 5, 1));
-      expect(a.label, '1か月記念日');
+      expect((a.kind, a.count), (AnniversaryKind.monthly, 1));
     });
 
     test('記念日の当日はその日を返す', () {
@@ -56,14 +56,14 @@ void main() {
     test('12 か月目は周年', () {
       final a = nextAnniversary(start, DateTime(2025, 3, 15));
       expect(a.date, DateTime(2025, 4, 1));
-      expect(a.label, '1周年');
+      expect((a.kind, a.count), (AnniversaryKind.yearly, 1));
     });
 
     test('100 日目が月の記念日より先なら 100 日目', () {
       // 4/1 から 100 日目は 7/9。7/2 の時点では 7/1 (3か月) が過ぎ、次は 7/9 (100日目) か 8/1 (4か月)
       final a = nextAnniversary(start, DateTime(2024, 7, 2));
       expect(a.date, DateTime(2024, 7, 9));
-      expect(a.label, '100日目');
+      expect((a.kind, a.count), (AnniversaryKind.hundredDays, 100));
     });
 
     test('100 日目の翌日は、次の 200 日目か月の記念日', () {

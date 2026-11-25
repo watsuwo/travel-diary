@@ -1,0 +1,756 @@
+{
+  "@@locale": "ja",
+  "appTitle": "おでかけ手帳",
+  "@appTitle": {
+    "description": "アプリの名前。ペアリング・ホーム・ロック画面の見出し"
+  },
+  "appTagline": "ふたりの「行きたい」を予定に、予定を思い出に。",
+  "@appTagline": {
+    "description": "ペアリング画面の、アプリ名の下のひとこと"
+  },
+  "loadError": "データを読み込めませんでした。\n{error}",
+  "@loadError": {
+    "description": "起動時にデータを読み込めなかったときの文。error は例外の文字列",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "commonCancel": "やめる",
+  "@commonCancel": {
+    "description": "ダイアログなどの取り消しボタン"
+  },
+  "commonDeleteTooltip": "削除",
+  "@commonDeleteTooltip": {
+    "description": "削除アイコンのツールチップ"
+  },
+  "commonConfirmDelete": "削除する",
+  "@commonConfirmDelete": {
+    "description": "削除の確認ダイアログで、削除を確定するボタン"
+  },
+  "commonSave": "保存",
+  "@commonSave": {
+    "description": "入力ダイアログの既定の確定ボタン"
+  },
+  "commonEditTooltip": "編集",
+  "@commonEditTooltip": {
+    "description": "編集アイコンのツールチップ"
+  },
+  "listSeparator": "・",
+  "@listSeparator": {
+    "description": "一覧の副題で項目をつなぐ区切り (タグ・メモ・日付など)"
+  },
+  "dateWithRelative": "{date}・{relative}",
+  "@dateWithRelative": {
+    "description": "日付と、今日からの近さを並べたもの。例: 5月4日(土)・あと3日",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "relative": {
+        "type": "String"
+      }
+    }
+  },
+  "relativeToday": "今日",
+  "@relativeToday": {
+    "description": "日付が今日のとき"
+  },
+  "relativeTomorrow": "明日",
+  "@relativeTomorrow": {
+    "description": "日付が明日のとき"
+  },
+  "relativeInDays": "{count, plural, other{あと{count}日}}",
+  "@relativeInDays": {
+    "description": "日付まであと何日か (2 日以上)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "relativeDaysAgo": "{count, plural, other{{count}日前}}",
+  "@relativeDaysAgo": {
+    "description": "日付が何日前か",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "anniversaryMonthly": "{count, plural, other{{count}か月記念日}}",
+  "@anniversaryMonthly": {
+    "description": "付き合って何か月かの記念日",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "anniversaryYearly": "{count, plural, other{{count}周年}}",
+  "@anniversaryYearly": {
+    "description": "付き合って何年かの記念日",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "anniversaryHundredDays": "{count, plural, other{{count}日目}}",
+  "@anniversaryHundredDays": {
+    "description": "付き合って 100 日ごとの記念日 (100日目・200日目…)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "placeTagFood": "ご飯",
+  "@placeTagFood": {
+    "description": "行きたい場所のタグ: ご飯"
+  },
+  "placeTagTrip": "旅行",
+  "@placeTagTrip": {
+    "description": "行きたい場所のタグ: 旅行"
+  },
+  "placeTagOuting": "おでかけ",
+  "@placeTagOuting": {
+    "description": "行きたい場所のタグ: おでかけ"
+  },
+  "placeTagAll": "すべて",
+  "@placeTagAll": {
+    "description": "行きたい場所をタグで絞り込まない選択肢"
+  },
+  "tabHome": "ホーム",
+  "@tabHome": {
+    "description": "下部タブ: ホーム"
+  },
+  "tabCalendar": "カレンダー",
+  "@tabCalendar": {
+    "description": "下部タブ: カレンダー"
+  },
+  "tabPlaces": "行きたい",
+  "@tabPlaces": {
+    "description": "下部タブ: 行きたい場所の一覧"
+  },
+  "tabMemories": "思い出",
+  "@tabMemories": {
+    "description": "下部タブ: 思い出"
+  },
+  "addPlanTooltip": "予定を追加",
+  "@addPlanTooltip": {
+    "description": "カレンダーの追加ボタンのツールチップ"
+  },
+  "savePlaceButton": "保存",
+  "@savePlaceButton": {
+    "description": "行きたい場所のタブの、場所を保存するボタン"
+  },
+  "addMemoryTooltip": "思い出を追加",
+  "@addMemoryTooltip": {
+    "description": "思い出のタブの追加ボタンのツールチップ"
+  },
+  "settingsTooltip": "設定",
+  "@settingsTooltip": {
+    "description": "ホームの設定ボタンのツールチップ"
+  },
+  "homeTogether": "付き合って",
+  "@homeTogether": {
+    "description": "ホームの、付き合って何日目かの上の小さな文"
+  },
+  "homeDaysTogether": "{count, plural, other{{count}日目}}",
+  "@homeDaysTogether": {
+    "description": "付き合って何日目か (付き合った日が 1 日目)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNextAnniversary": "次は {anniversary}({date}・{relative})",
+  "@homeNextAnniversary": {
+    "description": "次の記念日。anniversary は記念日の名前、date は日付、relative は今日/明日/あとN日",
+    "placeholders": {
+      "anniversary": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "relative": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNoNextPlan": "次のおでかけは未定",
+  "@homeNoNextPlan": {
+    "description": "次の予定がないとき"
+  },
+  "homeNoNextPlanHint": "行きたい場所から「この日行く」で予定にできます",
+  "@homeNoNextPlanHint": {
+    "description": "次の予定がないときの案内"
+  },
+  "homeMakeMemoryPrompt": "「{title}」を思い出にする？",
+  "@homeMakeMemoryPrompt": {
+    "description": "終わった予定を思い出にするよう促すカード",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "homeOnThisDay": "{years, plural, other{{years}年前の今日}}",
+  "@homeOnThisDay": {
+    "description": "何年か前の同じ日の思い出",
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "inviteTitle": "相手を招待する",
+  "@inviteTitle": {
+    "description": "相手が未参加のときの招待カードの見出し"
+  },
+  "invitePlacesSaved": "{count, plural, other{行きたい場所が {count}件 たまっています}}",
+  "@invitePlacesSaved": {
+    "description": "すでに保存した行きたい場所の数",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inviteSendLine": "LINEで送る",
+  "@inviteSendLine": {
+    "description": "招待のメッセージを LINE で送るボタン"
+  },
+  "inviteCopy": "コピー",
+  "@inviteCopy": {
+    "description": "招待のメッセージをコピーするボタン"
+  },
+  "inviteCopied": "招待のメッセージをコピーしました",
+  "@inviteCopied": {
+    "description": "招待のメッセージをコピーしたときの通知"
+  },
+  "inviteServerNote": "相手の参加は、サーバーとつないだあとに使えるようになります。",
+  "@inviteServerNote": {
+    "description": "サーバーにつないでいない版での注意"
+  },
+  "inviteMessage": "おでかけ手帳でいっしょに行きたい場所を貯めよう。招待コード: {code}",
+  "@inviteMessage": {
+    "description": "LINE などで相手に送る招待のメッセージ",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarTitle": "カレンダー",
+  "@calendarTitle": {
+    "description": "カレンダー画面の見出し"
+  },
+  "calendarPrevMonth": "前の月",
+  "@calendarPrevMonth": {
+    "description": "前の月へ戻るボタンのツールチップ"
+  },
+  "calendarNextMonth": "次の月",
+  "@calendarNextMonth": {
+    "description": "次の月へ進むボタンのツールチップ"
+  },
+  "calendarAddPlanTitle": "{date} の予定",
+  "@calendarAddPlanTitle": {
+    "description": "予定を足すダイアログの見出し",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarAddPlanLabel": "なにをする？",
+  "@calendarAddPlanLabel": {
+    "description": "予定を足すダイアログの入力欄"
+  },
+  "calendarAddPlanSubmit": "追加",
+  "@calendarAddPlanSubmit": {
+    "description": "予定を足すダイアログの確定ボタン"
+  },
+  "calendarNoPlans": "予定はありません",
+  "@calendarNoPlans": {
+    "description": "選んだ日に予定がないとき"
+  },
+  "calendarMakeMemoryTooltip": "思い出にする",
+  "@calendarMakeMemoryTooltip": {
+    "description": "終わった予定を思い出にするボタンのツールチップ"
+  },
+  "calendarDeletePlanConfirm": "「{title}」の予定を削除しますか？",
+  "@calendarDeletePlanConfirm": {
+    "description": "予定を削除する確認",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "makeMemoryTitle": "思い出にする",
+  "@makeMemoryTitle": {
+    "description": "思い出を作る画面の見出し"
+  },
+  "makeMemoryTitleLabel": "タイトル",
+  "@makeMemoryTitleLabel": {
+    "description": "思い出のタイトルの入力欄"
+  },
+  "makeMemoryNoteLabel": "ひとこと日記",
+  "@makeMemoryNoteLabel": {
+    "description": "思い出のひとこと日記の入力欄"
+  },
+  "makeMemoryRemovePhoto": "外す",
+  "@makeMemoryRemovePhoto": {
+    "description": "選んだ写真を外すボタンのツールチップ"
+  },
+  "makeMemoryPhotosHint": "選んだ写真だけを残します。",
+  "@makeMemoryPhotosHint": {
+    "description": "写真の選び方の説明"
+  },
+  "makeMemorySave": "思い出に残す",
+  "@makeMemorySave": {
+    "description": "思い出を保存するボタン"
+  },
+  "placesTitle": "行きたい",
+  "@placesTitle": {
+    "description": "行きたい場所の一覧の見出し"
+  },
+  "placesBothWant": "ふたりとも行きたい",
+  "@placesBothWant": {
+    "description": "ふたりともハートを付けた場所の印"
+  },
+  "placesHeartTooltip": "行きたい",
+  "@placesHeartTooltip": {
+    "description": "ハートを付けるボタンのツールチップ"
+  },
+  "placesUnheartTooltip": "ハートを外す",
+  "@placesUnheartTooltip": {
+    "description": "ハートを外すボタンのツールチップ"
+  },
+  "placesEmpty": "行きたい場所はまだありません。\nInstagram や Google マップで見つけたお店を「保存」から貯めましょう。",
+  "@placesEmpty": {
+    "description": "行きたい場所がまだないとき"
+  },
+  "savePlaceNewTitle": "行きたい場所を保存",
+  "@savePlaceNewTitle": {
+    "description": "場所を保存するシートの見出し (新しく保存)"
+  },
+  "savePlaceEditTitle": "行きたい場所を編集",
+  "@savePlaceEditTitle": {
+    "description": "場所を保存するシートの見出し (編集)"
+  },
+  "savePlaceNameLabel": "名前(お店・場所)",
+  "@savePlaceNameLabel": {
+    "description": "場所の名前の入力欄"
+  },
+  "savePlaceUrlLabel": "URL(Instagram・Google マップなど。なくてもよい)",
+  "@savePlaceUrlLabel": {
+    "description": "場所の URL の入力欄"
+  },
+  "savePlaceAddressLabel": "住所・エリア",
+  "@savePlaceAddressLabel": {
+    "description": "場所の住所の入力欄"
+  },
+  "savePlaceMemoLabel": "ひとことメモ",
+  "@savePlaceMemoLabel": {
+    "description": "場所のメモの入力欄"
+  },
+  "placeDeleted": "この場所は削除されました",
+  "@placeDeleted": {
+    "description": "開いている場所が削除されたとき"
+  },
+  "placePartnerFallback": "相手",
+  "@placePartnerFallback": {
+    "description": "名前が分からない相手の呼び方"
+  },
+  "placeDeleteConfirm": "「{name}」を行きたい場所から削除しますか？",
+  "@placeDeleteConfirm": {
+    "description": "場所を削除する確認",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "placeWantedBy": "行きたい: {names}",
+  "@placeWantedBy": {
+    "description": "ハートを付けた人の名前 (names は区切りでつないだもの)",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "placeBothWant": "ふたりとも行きたい場所です",
+  "@placeBothWant": {
+    "description": "ふたりともハートを付けた場所の説明"
+  },
+  "placeMemoHeading": "メモ",
+  "@placeMemoHeading": {
+    "description": "場所の詳細のメモの見出し"
+  },
+  "placeAddressHeading": "住所・エリア",
+  "@placeAddressHeading": {
+    "description": "場所の詳細の住所の見出し"
+  },
+  "placeOpenMap": "地図で見る",
+  "@placeOpenMap": {
+    "description": "地図アプリで開くボタン"
+  },
+  "placeOpenSource": "保存元を開く",
+  "@placeOpenSource": {
+    "description": "保存した URL を開くボタン"
+  },
+  "placeSchedule": "この日行く",
+  "@placeSchedule": {
+    "description": "場所を予定にするボタン"
+  },
+  "datePickTitle": "「{name}」にいつ行く？",
+  "@datePickTitle": {
+    "description": "日付を選ぶ画面の見出し",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "datePickFreeDays": "予定の入っていない日",
+  "@datePickFreeDays": {
+    "description": "予定のない週末の候補の見出し"
+  },
+  "datePickOther": "ほかの日を選ぶ",
+  "@datePickOther": {
+    "description": "カレンダーから日付を選ぶボタン"
+  },
+  "datePickScheduled": "{date} に「{name}」を予定に入れました",
+  "@datePickScheduled": {
+    "description": "予定に入れたときの通知",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "memoriesTitle": "思い出",
+  "@memoriesTitle": {
+    "description": "思い出の一覧の見出し"
+  },
+  "memoriesEmpty": "思い出はまだありません。\nおでかけした翌日に「思い出にする？」から残せます。",
+  "@memoriesEmpty": {
+    "description": "思い出がまだないとき"
+  },
+  "memoriesPhotoCount": "{count, plural, other{写真{count}枚}}",
+  "@memoriesPhotoCount": {
+    "description": "思い出の写真の枚数",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryDeleted": "この思い出は削除されました",
+  "@memoryDeleted": {
+    "description": "開いている思い出が削除されたとき"
+  },
+  "memoryDeleteConfirm": "「{title}」の思い出と写真を削除しますか？元に戻せません。",
+  "@memoryDeleteConfirm": {
+    "description": "思い出を削除する確認",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "memoryAuthor": "{name} が残した思い出",
+  "@memoryAuthor": {
+    "description": "思い出を残した人",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "memoryAgain": "また行きたい",
+  "@memoryAgain": {
+    "description": "思い出の場所を行きたい場所に戻すボタン"
+  },
+  "memoryAgainMemo": "また行きたい",
+  "@memoryAgainMemo": {
+    "description": "思い出から行きたい場所に戻したときに、場所に付けるメモ (保存される)"
+  },
+  "memoryAgainAdded": "「{title}」を行きたい場所に入れました",
+  "@memoryAgainAdded": {
+    "description": "思い出を行きたい場所に戻したときの通知",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "pairingNameLabel": "あなたの呼び名",
+  "@pairingNameLabel": {
+    "description": "ペアリング画面の呼び名の入力欄"
+  },
+  "pairingStartedOnHelp": "付き合った日",
+  "@pairingStartedOnHelp": {
+    "description": "付き合った日を選ぶ日付選択の見出し"
+  },
+  "pairingPickStartedOn": "付き合った日を選ぶ",
+  "@pairingPickStartedOn": {
+    "description": "付き合った日を選ぶボタン (未選択)"
+  },
+  "pairingStartedOn": "付き合った日: {date}",
+  "@pairingStartedOn": {
+    "description": "付き合った日を選ぶボタン (選択済み)",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "pairingStart": "はじめる",
+  "@pairingStart": {
+    "description": "ペアを作って始めるボタン"
+  },
+  "pairingStartHint": "はじめたあと、招待コードを相手に送ってください。相手が参加する前から、行きたい場所を貯められます。",
+  "@pairingStartHint": {
+    "description": "はじめるボタンの下の説明"
+  },
+  "pairingJoinHint": "相手から招待コードが届いたら、呼び名を入れてから参加してください。",
+  "@pairingJoinHint": {
+    "description": "招待コードで参加する説明"
+  },
+  "pairingJoin": "招待コードで参加",
+  "@pairingJoin": {
+    "description": "招待コードで参加するボタン"
+  },
+  "pairingJoinDialogTitle": "招待コードで参加",
+  "@pairingJoinDialogTitle": {
+    "description": "招待コードを入れるダイアログの見出し"
+  },
+  "pairingCodeLabel": "相手から届いた 6 文字のコード",
+  "@pairingCodeLabel": {
+    "description": "招待コードの入力欄"
+  },
+  "pairingJoinSubmit": "参加する",
+  "@pairingJoinSubmit": {
+    "description": "招待コードで参加するダイアログの確定ボタン"
+  },
+  "pairJoinServerRequired": "招待コードでの参加は、サーバーにつないだ版で使えます。",
+  "@pairJoinServerRequired": {
+    "description": "参加できなかった理由: サーバーにつないでいない版"
+  },
+  "pairJoinNotFound": "招待コードが見つかりません。もう一度確かめてください。",
+  "@pairJoinNotFound": {
+    "description": "参加できなかった理由: コードが見つからない"
+  },
+  "pairJoinPairFull": "このペアは、もう 2 人そろっています。",
+  "@pairJoinPairFull": {
+    "description": "参加できなかった理由: ペアがもう 2 人そろっている"
+  },
+  "pairJoinAlreadyPaired": "すでにペアに入っています。",
+  "@pairJoinAlreadyPaired": {
+    "description": "参加できなかった理由: 自分がもうペアに入っている"
+  },
+  "pairJoinUnavailable": "参加できませんでした。通信できる場所で、もう一度試してください。",
+  "@pairJoinUnavailable": {
+    "description": "参加できなかった理由: 通信できない・サーバーの不具合"
+  },
+  "settingsTitle": "設定",
+  "@settingsTitle": {
+    "description": "設定画面の見出し"
+  },
+  "settingsMyName": "あなたの呼び名",
+  "@settingsMyName": {
+    "description": "設定: 自分の呼び名"
+  },
+  "settingsStartedOn": "付き合った日",
+  "@settingsStartedOn": {
+    "description": "設定: 付き合った日"
+  },
+  "settingsInviteCode": "招待コード",
+  "@settingsInviteCode": {
+    "description": "設定: 招待コード"
+  },
+  "settingsPartner": "相手",
+  "@settingsPartner": {
+    "description": "設定: 相手の名前"
+  },
+  "settingsPartnerJoined": "参加済み",
+  "@settingsPartnerJoined": {
+    "description": "設定: 相手は参加済み (名前が分からないとき)"
+  },
+  "settingsPartnerNotJoined": "まだ参加していません",
+  "@settingsPartnerNotJoined": {
+    "description": "設定: 相手がまだ参加していない"
+  },
+  "settingsUnpaired": "ペアは解除済みです",
+  "@settingsUnpaired": {
+    "description": "設定: ペアを解除したあと"
+  },
+  "settingsUnpairedOn": "{date}に解除しました",
+  "@settingsUnpairedOn": {
+    "description": "設定: ペアを解除した日",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsUnpair": "ペアを解除する",
+  "@settingsUnpair": {
+    "description": "設定: ペアを解除する画面へ"
+  },
+  "appLockTitle": "アプリロック（Face ID・指紋など）",
+  "@appLockTitle": {
+    "description": "設定: アプリロックのスイッチ"
+  },
+  "appLockSubtitle": "開くときと、30秒以上ほかのアプリにいたあとに本人確認をします。この端末だけの設定です。",
+  "@appLockSubtitle": {
+    "description": "設定: アプリロックの説明"
+  },
+  "appLockEnabled": "アプリロックをオンにしました",
+  "@appLockEnabled": {
+    "description": "アプリロックをオンにしたときの通知"
+  },
+  "appLockEnableFailed": "本人確認ができなかったので、オフのままにしました",
+  "@appLockEnableFailed": {
+    "description": "オンにする前の本人確認に失敗したときの通知"
+  },
+  "appLockUnavailableTitle": "アプリロックを使えません",
+  "@appLockUnavailableTitle": {
+    "description": "端末に画面ロックがないときのダイアログの見出し"
+  },
+  "appLockUnavailableBody": "この端末には Face ID・指紋・パスコードなどの画面ロックが設定されていません。端末の設定で画面ロックを設定してから、もう一度オンにしてください。",
+  "@appLockUnavailableBody": {
+    "description": "端末に画面ロックがないときのダイアログの本文"
+  },
+  "appLockEnableReason": "アプリロックをオンにするために、本人確認をします",
+  "@appLockEnableReason": {
+    "description": "アプリロックをオンにするときに、OS の本人確認の画面に出す理由"
+  },
+  "appLockUnlockReason": "おでかけ手帳のロックを解除します",
+  "@appLockUnlockReason": {
+    "description": "ロックを解除するときに、OS の本人確認の画面に出す理由"
+  },
+  "lockScreenLocked": "ロックしています",
+  "@lockScreenLocked": {
+    "description": "ロック画面の説明"
+  },
+  "lockScreenUnlock": "ロックを解除",
+  "@lockScreenUnlock": {
+    "description": "ロック画面の解除ボタン"
+  },
+  "lockScreenFailed": "解除できませんでした。もう一度お試しください。",
+  "@lockScreenFailed": {
+    "description": "ロックの解除に失敗したとき"
+  },
+  "lockScreenTurnedOff": "端末に画面ロックがないため、アプリロックをオフにしました",
+  "@lockScreenTurnedOff": {
+    "description": "端末の画面ロックが外されていて、アプリロックをオフにしたときの通知"
+  },
+  "unpairTitle": "ペアを解除する",
+  "@unpairTitle": {
+    "description": "ペアを解除する画面の見出し"
+  },
+  "unpairIntro": "解除すると、次のようになります。",
+  "@unpairIntro": {
+    "description": "ペアを解除する画面の説明の見出し"
+  },
+  "unpairConsequenceSharing": "相手との共有が止まります。「1年前の今日」や「思い出にする？」も出なくなります。",
+  "@unpairConsequenceSharing": {
+    "description": "解除すると起きること: 共有が止まる"
+  },
+  "unpairConsequenceNoApproval": "相手の承認はいりません。解除すると元に戻せません。",
+  "@unpairConsequenceNoApproval": {
+    "description": "解除すると起きること: 相手の承認は要らない"
+  },
+  "unpairConsequenceDeletion": "{days, plural, other{{days}日後に、ふたりの行きたい場所・予定・思い出・写真をすべて削除します。}}",
+  "@unpairConsequenceDeletion": {
+    "description": "解除すると起きること: 何日後にすべて削除する",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "unpairConsequenceExport": "それまでは、自分が作った行きたい場所・予定・思い出と写真を書き出せます。相手が作ったものは書き出せません。",
+  "@unpairConsequenceExport": {
+    "description": "解除すると起きること: 自分の投稿を書き出せる"
+  },
+  "unpairConfirmTitle": "ペアを解除しますか？",
+  "@unpairConfirmTitle": {
+    "description": "ペアの解除の確認ダイアログの見出し"
+  },
+  "unpairConfirmBody": "解除すると元に戻せません。",
+  "@unpairConfirmBody": {
+    "description": "ペアの解除の確認ダイアログの本文"
+  },
+  "unpairConfirmSubmit": "解除する",
+  "@unpairConfirmSubmit": {
+    "description": "ペアの解除の確認ダイアログの確定ボタン"
+  },
+  "unpairSubmit": "ペアを解除する",
+  "@unpairSubmit": {
+    "description": "ペアを解除する画面の解除ボタン"
+  },
+  "unpairedTitle": "ペアを解除しました",
+  "@unpairedTitle": {
+    "description": "解除したあとのホームの見出し"
+  },
+  "unpairedDaysLeft": "{days, plural, other{あと{days}日}}",
+  "@unpairedDaysLeft": {
+    "description": "解除したあと、削除まであと何日か",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "unpairedDeletingSoon": "まもなく削除します",
+  "@unpairedDeletingSoon": {
+    "description": "解除したあと、削除の日を過ぎたとき"
+  },
+  "unpairedBody": "{date}に、ふたりの行きたい場所・予定・思い出・写真を削除します。それまでは、自分が作ったものを書き出せます。",
+  "@unpairedBody": {
+    "description": "解除したあとの説明。date は削除する日",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "unpairedExport": "自分の投稿を書き出す",
+  "@unpairedExport": {
+    "description": "自分の投稿を書き出すボタン"
+  },
+  "unpairedStartOver": "はじめからやり直す",
+  "@unpairedStartOver": {
+    "description": "はじめからやり直すボタン"
+  },
+  "unpairedStartOverConfirm": "この端末の行きたい場所・予定・思い出・写真をすべて削除して、はじめからやり直します。書き出していない投稿は戻せません。",
+  "@unpairedStartOverConfirm": {
+    "description": "はじめからやり直す確認"
+  },
+  "exportMissingPhotos": "{count, plural, other{写真{count}枚を取ってこられませんでした。通信できる場所で、もう一度書き出してください}}",
+  "@exportMissingPhotos": {
+    "description": "書き出しで写真を取ってこられなかったときの通知",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportFailed": "書き出せませんでした。もう一度お試しください",
+  "@exportFailed": {
+    "description": "書き出しに失敗したときの通知"
+  }
+}
