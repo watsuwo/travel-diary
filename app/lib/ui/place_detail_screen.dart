@@ -70,7 +70,7 @@ class PlaceDetailScreen extends ConsumerWidget {
               const Spacer(),
               IconButton.filledTonal(
                 icon: Icon(hearted ? Icons.favorite : Icons.favorite_border),
-                color: hearted ? Colors.pink : null,
+                color: hearted ? Theme.of(context).colorScheme.primary : null,
                 onPressed: () => ref
                     .read(appControllerProvider.notifier)
                     .toggleHeart(place.id),

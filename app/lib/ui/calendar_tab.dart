@@ -275,7 +275,7 @@ class _MonthGrid extends StatelessWidget {
               children: [
                 if (planDays.contains(d))
                   _dot(isSelected ? scheme.onPrimary : scheme.primary),
-                if (anniversaryDays.contains(d)) _dot(Colors.pink),
+                if (anniversaryDays.contains(d)) _dot(scheme.tertiary),
               ],
             ),
           ],
