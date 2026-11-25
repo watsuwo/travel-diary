@@ -4,21 +4,21 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data/app_repository.dart';
+import 'data/firebase_setup.dart';
 import 'data/photo_store.dart';
 import 'state/app_controller.dart';
 import 'ui/app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final prefs = await SharedPreferences.getInstance();
   final docs = await getApplicationDocumentsDirectory();
-  runApp(
-    ProviderScope(
-      overrides: [
-        appRepositoryProvider.overrideWithValue(LocalAppRepository(prefs)),
-        photoStoreProvider.overrideWithValue(PhotoStore(docs)),
-      ],
-      child: const OdekakeApp(),
-    ),
-  );
+  final overrides = useFirebase
+      ? await firebaseOverrides(docs)
+      : [
+          appRepositoryProvider.overrideWithValue(
+            LocalAppRepository(await SharedPreferences.getInstance()),
+          ),
+          photoStoreProvider.overrideWithValue(LocalPhotoStore(docs)),
+        ];
+  runApp(ProviderScope(overrides: overrides, child: const OdekakeApp()));
 }
