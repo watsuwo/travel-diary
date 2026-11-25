@@ -18,16 +18,14 @@ int daysTogether(DateTime startedOn, DateTime today) {
 /// 記念日の種類。
 enum AnniversaryKind { monthly, yearly, hundredDays }
 
-class Anniversary {
-  const Anniversary(this.date, this.kind, this.count);
-
-  final DateTime date;
-  final AnniversaryKind kind;
+class const Anniversary(
+  final DateTime date,
+  final AnniversaryKind kind,
 
   /// monthly: 何か月、yearly: 何年、hundredDays: 何日 (100 の倍数)。
   /// 表示名 (「3か月記念日」「1周年」など) は画面の側で、端末の言語に合わせて作る (ui/labels.dart)。
-  final int count;
-}
+  final int count,
+);
 
 /// startedOn から months か月後の日。その月にその日がなければ月末にする (1/31 → 2/28)。
 DateTime addMonthsClamped(DateTime startedOn, int months) {

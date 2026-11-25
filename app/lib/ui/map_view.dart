@@ -9,47 +9,32 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/models.dart';
 
 /// 地図に立てるピン。
-class MapPin {
-  const MapPin({
-    required this.id,
-    required this.title,
-    required this.location,
-    this.highlighted = false,
-  });
-
-  final String id;
-  final String title;
-  final PlaceLocation location;
+class const MapPin({
+  required final String id,
+  required final String title,
+  required final PlaceLocation location,
 
   /// 目立たせる (ふたりともハートした場所)。
-  final bool highlighted;
-}
+  final bool highlighted = false,
+});
 
 /// 地図に出すものと、操作を受けるところ。
-class MapViewConfig {
-  const MapViewConfig({
-    this.pins = const [],
-    this.onPinTap,
-    this.onMapTap,
-    this.interactive = true,
-    this.fallbackCenter,
-  });
-
+class const MapViewConfig({
   /// ピン。全部が入るように地図を合わせる。
-  final List<MapPin> pins;
+  final List<MapPin> pins = const [],
 
   /// ピンの吹き出しを押したとき (ピンの id)。
-  final void Function(String id)? onPinTap;
+  final void Function(String id)? onPinTap,
 
   /// 地図を押したとき (位置を決める画面)。
-  final void Function(PlaceLocation location)? onMapTap;
+  final void Function(PlaceLocation location)? onMapTap,
 
   /// false なら動かせない (場所の詳細の小さな地図)。
-  final bool interactive;
+  final bool interactive = true,
 
   /// ピンがないときの中心。null なら東京駅のあたり。
-  final PlaceLocation? fallbackCenter;
-}
+  final PlaceLocation? fallbackCenter,
+});
 
 typedef MapViewBuilder = Widget Function(MapViewConfig config);
 
