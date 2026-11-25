@@ -46,3 +46,6 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# flutterfire configure が作るが使わない (docs/release-flow.md 9.4)。アプリはネイティブの設定ファイルから読む
+/lib/firebase_options.dart
