@@ -24,7 +24,7 @@ gh pr diff <番号>
 
 ### 2.1 構成(`app/lib/`)
 
-UI・ロジック・データの層に分ける(`.claude/skills/flutter-apply-architecture-best-practices/SKILL.md`)。
+UI・ロジック・データの層に分ける(Flutter 公式の dart-flutter プラグインの flutter-apply-architecture-best-practices。https://github.com/flutter/agent-plugins/blob/main/skills/flutter-apply-architecture-best-practices/SKILL.md)。
 
 - Widget の中で、保存・読み込み・通信・ファイルの操作を直接している → 提案(テストできなくなる。リポジトリやサービスに置く)
 - `DateTime.now()` や乱数を、テストで差し替えられない形でロジックに埋めている → 日付の境界(予定の日付・記念日の日数・「1年前の今日」)が絡むなら不具合の温床。差し替えられる形を提案する
