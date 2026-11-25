@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/share_receiver.dart';
 import '../state/app_controller.dart';
 
 import 'calendar_tab.dart';
@@ -42,6 +45,27 @@ class HomeShellState extends ConsumerState<HomeShell> {
 
   final _calendar = GlobalKey<CalendarTabState>();
   var _index = 0;
+  StreamSubscription<String>? _shared;
+
+  @override
+  void initState() {
+    super.initState();
+    // 共有シートで届いたら、「行きたい」タブにして保存シートを開く。
+    // ペアを解除したあとは新しく足せないので、受け取っても開かない
+    _shared = ref.read(sharedTextsProvider)().listen((text) {
+      final unpaired =
+          ref.read(appControllerProvider).value?.pair?.isUnpaired ?? false;
+      if (!mounted || unpaired) return;
+      select(2);
+      showSavePlaceSheet(context, sharedText: text);
+    });
+  }
+
+  @override
+  void dispose() {
+    _shared?.cancel();
+    super.dispose();
+  }
 
   /// ほかの画面からタブを切り替える (ホームの「行きたい場所を見る」など)。
   void select(int index) => setState(() => _index = index);

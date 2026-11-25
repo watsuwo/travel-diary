@@ -11,21 +11,29 @@ import 'l10n.dart';
 
 /// 03 保存シート。共有元の URL・名前・タグ・ひとことメモで行きたい場所を保存する。
 /// 新しく保存するとき、URL を入れると名前を読み取り、名前が空なら入れる (Firebase につないだ版だけ)。
-/// 共有シート (Instagram などからの共有) で受け取るのは、ネイティブの拡張ができてから。
-Future<void> showSavePlaceSheet(BuildContext context, {Place? editing}) {
+/// 共有シートで届いた文は [sharedText] に渡す (URL を取り出して入れ、すぐ読み取る)。
+Future<void> showSavePlaceSheet(
+  BuildContext context, {
+  Place? editing,
+  String? sharedText,
+}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (_) => SavePlaceSheet(editing: editing),
+    builder: (_) => SavePlaceSheet(editing: editing, sharedText: sharedText),
   );
 }
 
 class SavePlaceSheet extends ConsumerStatefulWidget {
-  const SavePlaceSheet({super.key, this.editing});
+  const SavePlaceSheet({super.key, this.editing, this.sharedText});
 
   /// 編集するときの元の場所。null なら新しく保存する。
   final Place? editing;
+
+  /// 共有シートで届いた文 (「説明文 + URL」など)。URL があれば URL の欄に入れて名前を読み取り、
+  /// なければメモに入れる。
+  final String? sharedText;
 
   @override
   ConsumerState<SavePlaceSheet> createState() => _SavePlaceSheetState();
@@ -45,6 +53,22 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
 
   /// 最後に読み取りを始めた URL (同じ URL を何度も読まないように)。
   String? _previewedUrl;
+
+  @override
+  void initState() {
+    super.initState();
+    final shared = widget.sharedText?.trim();
+    if (widget.editing != null || shared == null || shared.isEmpty) return;
+    final url = extractUrl(shared);
+    if (url == null) {
+      _memo.text = shared;
+      return;
+    }
+    _url.text = url;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _preview(url);
+    });
+  }
 
   @override
   void dispose() {

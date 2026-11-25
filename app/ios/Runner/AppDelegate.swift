@@ -12,5 +12,9 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    // 共有シートで届いた文を Dart に渡す (ShareReceiverPlugin.swift)
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ShareReceiverPlugin") {
+      ShareReceiverPlugin.register(with: registrar)
+    }
   }
 }

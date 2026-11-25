@@ -3,6 +3,8 @@
 default_platform(:ios)
 
 BUNDLE_ID = "com.watsuwo.odekaketecho"
+# 共有シートの拡張 (ios/ShareExtension)。アプリとは別の App ID・プロファイルが要る
+SHARE_EXTENSION_ID = "#{BUNDLE_ID}.ShareExtension"
 
 platform :ios do
   # App Store Connect API キー (環境変数 ASC_KEY_ID / ASC_ISSUER_ID / ASC_KEY_P8_BASE64)
@@ -21,23 +23,30 @@ platform :ios do
   lane :beta do |options|
     setup_ci
     key = asc_key
-    match(type: "appstore", app_identifier: BUNDLE_ID, readonly: true, api_key: key)
+    match(type: "appstore", app_identifier: [BUNDLE_ID, SHARE_EXTENSION_ID], readonly: true, api_key: key)
     # 手元は自動署名のまま。CI だけ match の証明書で手動署名にする
-    update_code_signing_settings(
-      path: "Runner.xcodeproj",
-      targets: ["Runner"],
-      build_configurations: ["Release"],
-      use_automatic_signing: false,
-      code_sign_identity: "Apple Distribution",
-      profile_name: "match AppStore #{BUNDLE_ID}",
-    )
+    { "Runner" => BUNDLE_ID, "ShareExtension" => SHARE_EXTENSION_ID }.each do |target, id|
+      update_code_signing_settings(
+        path: "Runner.xcodeproj",
+        targets: [target],
+        build_configurations: ["Release"],
+        use_automatic_signing: false,
+        code_sign_identity: "Apple Distribution",
+        profile_name: "match AppStore #{id}",
+      )
+    end
     build_app(
       workspace: "Runner.xcworkspace",
       scheme: "Runner",
       configuration: "Release",
       export_method: "app-store",
       output_directory: "../build/ios/ipa",
-      export_options: { provisioningProfiles: { BUNDLE_ID => "match AppStore #{BUNDLE_ID}" } },
+      export_options: {
+        provisioningProfiles: {
+          BUNDLE_ID => "match AppStore #{BUNDLE_ID}",
+          SHARE_EXTENSION_ID => "match AppStore #{SHARE_EXTENSION_ID}",
+        },
+      },
     )
     next if options[:upload].to_s == "false"
 
