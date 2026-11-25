@@ -1172,6 +1172,150 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'前に使っていたアカウントでログインすると、そのデータに戻れます'**
   String get accountRestoreHint;
+
+  /// 設定・画面の見出し: 付き合った日のほかの記念日 (誕生日など)
+  ///
+  /// In ja, this message translates to:
+  /// **'記念日'**
+  String get specialDaysTitle;
+
+  /// 設定: 記念日の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'誕生日やふたりの大切な日をカレンダーに出します'**
+  String get specialDaysTileSubtitle;
+
+  /// 記念日の一覧が空のとき
+  ///
+  /// In ja, this message translates to:
+  /// **'まだありません。誕生日や、初めて会った日などを登録しましょう'**
+  String get specialDaysEmpty;
+
+  /// 記念日の一覧の注意書き
+  ///
+  /// In ja, this message translates to:
+  /// **'登録した日付は、ふたりだけに共有されます'**
+  String get specialDaysShared;
+
+  /// 記念日を足すボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'記念日を足す'**
+  String get specialDaysAdd;
+
+  /// 記念日の編集シートの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'記念日を直す'**
+  String get specialDaysEditTitle;
+
+  /// 記念日の種類
+  ///
+  /// In ja, this message translates to:
+  /// **'誕生日'**
+  String get specialDayKindBirthday;
+
+  /// 記念日の種類 (誕生日以外)
+  ///
+  /// In ja, this message translates to:
+  /// **'そのほか'**
+  String get specialDayKindOther;
+
+  /// 誕生日の名前の入力欄
+  ///
+  /// In ja, this message translates to:
+  /// **'お祝いする人の名前'**
+  String get specialDayNameBirthday;
+
+  /// そのほかの記念日の名前の入力欄
+  ///
+  /// In ja, this message translates to:
+  /// **'記念日の名前'**
+  String get specialDayNameOther;
+
+  /// 記念日の名前の候補
+  ///
+  /// In ja, this message translates to:
+  /// **'初めて会った日'**
+  String get specialDayPresetMet;
+
+  /// 記念日の名前の候補
+  ///
+  /// In ja, this message translates to:
+  /// **'結婚記念日'**
+  String get specialDayPresetWedding;
+
+  /// 記念日の日付を選ぶボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'日付を選ぶ'**
+  String get specialDayPickDate;
+
+  /// 選んだ日付
+  ///
+  /// In ja, this message translates to:
+  /// **'{date}'**
+  String specialDayDate(String date);
+
+  /// そのほかの記念日のスイッチ
+  ///
+  /// In ja, this message translates to:
+  /// **'毎年くり返す'**
+  String get specialDayYearly;
+
+  /// 誕生日の表示名。name は祝う人の名前
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}の誕生日'**
+  String specialDayBirthdayLabel(String name);
+
+  /// 年齢つきの誕生日の表示名
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}の{age}歳の誕生日'**
+  String specialDayBirthdayAgeLabel(String name, int age);
+
+  /// 何周年かつきの記念日の表示名
+  ///
+  /// In ja, this message translates to:
+  /// **'{title}({years}周年)'**
+  String specialDayYearsLabel(String title, int years);
+
+  /// 記念日を削除する確認
+  ///
+  /// In ja, this message translates to:
+  /// **'「{title}」を削除しますか?'**
+  String specialDayDeleteConfirm(String title);
+
+  /// ホーム: 近い記念日・誕生日
+  ///
+  /// In ja, this message translates to:
+  /// **'{label}({date}・{relative})'**
+  String homeNextSpecialDay(String label, String date, String relative);
+
+  /// ホームの案内カード
+  ///
+  /// In ja, this message translates to:
+  /// **'誕生日を登録しませんか'**
+  String get homeBirthdayPromptTitle;
+
+  /// ホームの案内カードの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'カレンダーに出て、ホームでも近づくとわかります。ふたりだけに共有されます'**
+  String get homeBirthdayPromptBody;
+
+  /// ホームの案内カードのボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'登録する'**
+  String get homeBirthdayPromptAction;
+
+  /// ホームの案内カードを閉じるボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'あとで'**
+  String get homeBirthdayPromptLater;
 }
 
 class _AppLocalizationsDelegate

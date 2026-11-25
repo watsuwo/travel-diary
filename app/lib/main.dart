@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'data/app_lock_store.dart';
 import 'data/app_repository.dart';
 import 'data/calendar_sync_store.dart';
+import 'data/hint_store.dart';
 import 'data/firebase_setup.dart';
 import 'data/photo_store.dart';
 import 'state/app_controller.dart';
@@ -35,6 +36,8 @@ Future<void> main() async {
     appLockStoreProvider.overrideWithValue(LocalAppLockStore(prefs)),
     // 端末カレンダーの読み取りの設定も端末ごと
     calendarSyncStoreProvider.overrideWithValue(LocalCalendarSyncStore(prefs)),
+    // 閉じた案内の記録も端末ごと
+    hintStoreProvider.overrideWithValue(LocalHintStore(prefs)),
   ];
   runApp(ProviderScope(overrides: overrides, child: const OdekakeApp()));
 }

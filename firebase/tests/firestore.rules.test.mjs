@@ -26,6 +26,8 @@ describe('firestore.rules', () => {
       await assertSucceeds(db(uid).doc(`pairs/${PAIR}`).get());
       await assertSucceeds(db(uid).doc(`pairs/${PAIR}/places/p1`).set({ name: 'カフェ', by: uid }));
       await assertSucceeds(db(uid).doc(`pairs/${PAIR}/places/p1`).get());
+      await assertSucceeds(db(uid).doc(`pairs/${PAIR}/specialDays/s1`).set({ kind: 'birthday', title: 'さき', date: '1999-05-04', createdBy: uid, yearly: true }));
+      await assertSucceeds(db(uid).doc(`pairs/${PAIR}/specialDays/s1`).get());
     }
   });
 
@@ -34,6 +36,8 @@ describe('firestore.rules', () => {
       await assertFails(db(uid).doc(`pairs/${PAIR}`).get());
       await assertFails(db(uid).doc(`pairs/${PAIR}/places/p1`).get());
       await assertFails(db(uid).doc(`pairs/${PAIR}/places/p1`).set({ name: 'x' }));
+      await assertFails(db(uid).doc(`pairs/${PAIR}/specialDays/s1`).get());
+      await assertFails(db(uid).doc(`pairs/${PAIR}/specialDays/s1`).set({ title: 'x' }));
     }
   });
 
@@ -87,6 +91,7 @@ describe('firestore.rules', () => {
         await assertFails(pair.update({ startedOn: '2024-04-02' }));
         await assertFails(db(uid).doc(`pairs/${PAIR}/places/p2`).set({ name: 'ラーメン' }));
         await assertFails(db(uid).doc(`pairs/${PAIR}/places/p1`).delete());
+        await assertFails(db(uid).doc(`pairs/${PAIR}/specialDays/s2`).set({ title: '誕生日' }));
         await assertSucceeds(pair.get());
         await assertSucceeds(db(uid).doc(`pairs/${PAIR}/places/p1`).get());
       }

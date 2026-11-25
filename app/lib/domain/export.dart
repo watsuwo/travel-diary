@@ -54,6 +54,10 @@ OwnPostsExport buildOwnPostsExport(AppData data, DateTime now) {
           if (pn.createdBy == uid) pn.toJson(),
       ],
       'memories': memories,
+      'specialDays': [
+        for (final d in data.specialDays)
+          if (d.createdBy == uid) d.toJson(),
+      ],
     },
     photos: photos,
   );

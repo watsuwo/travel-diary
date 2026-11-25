@@ -683,4 +683,88 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get accountRestoreHint => '前に使っていたアカウントでログインすると、そのデータに戻れます';
+
+  @override
+  String get specialDaysTitle => '記念日';
+
+  @override
+  String get specialDaysTileSubtitle => '誕生日やふたりの大切な日をカレンダーに出します';
+
+  @override
+  String get specialDaysEmpty => 'まだありません。誕生日や、初めて会った日などを登録しましょう';
+
+  @override
+  String get specialDaysShared => '登録した日付は、ふたりだけに共有されます';
+
+  @override
+  String get specialDaysAdd => '記念日を足す';
+
+  @override
+  String get specialDaysEditTitle => '記念日を直す';
+
+  @override
+  String get specialDayKindBirthday => '誕生日';
+
+  @override
+  String get specialDayKindOther => 'そのほか';
+
+  @override
+  String get specialDayNameBirthday => 'お祝いする人の名前';
+
+  @override
+  String get specialDayNameOther => '記念日の名前';
+
+  @override
+  String get specialDayPresetMet => '初めて会った日';
+
+  @override
+  String get specialDayPresetWedding => '結婚記念日';
+
+  @override
+  String get specialDayPickDate => '日付を選ぶ';
+
+  @override
+  String specialDayDate(String date) {
+    return '$date';
+  }
+
+  @override
+  String get specialDayYearly => '毎年くり返す';
+
+  @override
+  String specialDayBirthdayLabel(String name) {
+    return '$nameの誕生日';
+  }
+
+  @override
+  String specialDayBirthdayAgeLabel(String name, int age) {
+    return '$nameの$age歳の誕生日';
+  }
+
+  @override
+  String specialDayYearsLabel(String title, int years) {
+    return '$title($years周年)';
+  }
+
+  @override
+  String specialDayDeleteConfirm(String title) {
+    return '「$title」を削除しますか?';
+  }
+
+  @override
+  String homeNextSpecialDay(String label, String date, String relative) {
+    return '$label($date・$relative)';
+  }
+
+  @override
+  String get homeBirthdayPromptTitle => '誕生日を登録しませんか';
+
+  @override
+  String get homeBirthdayPromptBody => 'カレンダーに出て、ホームでも近づくとわかります。ふたりだけに共有されます';
+
+  @override
+  String get homeBirthdayPromptAction => '登録する';
+
+  @override
+  String get homeBirthdayPromptLater => 'あとで';
 }

@@ -6,6 +6,7 @@
 //   pairs/{pairId}/places/{id}      Place.toJson() から id を除いたもの
 //   pairs/{pairId}/plans/{id}       Plan.toJson() から id を除いたもの
 //   pairs/{pairId}/memories/{id}    Memory.toJson() から id を除いたもの (photos は Storage のパス)
+//   pairs/{pairId}/specialDays/{id} SpecialDay.toJson() から id を除いたもの (誕生日などの記念日)
 //   invites/{code}                  { pairId, createdBy }          作るだけ。読めない (参加は Cloud Functions の joinPair)
 // 項目名は端末の中に保存する JSON と同じにする。消したり名前を変えたりすると、出ている版のアプリが読めなくなる (pr-review 2.5)。
 import 'dart:async';
@@ -159,9 +160,10 @@ class FirestoreAppRepository implements AppRepository {
     List<Place>? places;
     List<Plan>? plans;
     List<Memory>? memories;
+    List<SpecialDay>? specialDays;
     Map<String, Set<DateTime>>? busy;
 
-    // 5 つがそろってから流す (途中でペアがない画面を出さない)
+    // 6 つがそろってから流す (途中でペアがない画面を出さない)
     void emit() {
       // ペアから抜けた ([leavePair])・別のペアを作ったあとは、前のペアの変更を流さない
       // (users/{uid} の変更がサーバーに届くまで、前のペアの購読は残っている)
@@ -170,6 +172,7 @@ class FirestoreAppRepository implements AppRepository {
           places == null ||
           plans == null ||
           memories == null ||
+          specialDays == null ||
           busy == null) {
         return;
       }
@@ -180,6 +183,7 @@ class FirestoreAppRepository implements AppRepository {
           places: places!,
           plans: plans!,
           memories: memories!,
+          specialDays: specialDays!,
           busy: busy!,
         ),
       );
@@ -215,6 +219,14 @@ class FirestoreAppRepository implements AppRepository {
       ..add(
         pairRef.collection('memories').orderBy('date').snapshots().listen((q) {
           memories = docs(q, Memory.fromJson);
+          emit();
+        }, onError: out.addError),
+      )
+      ..add(
+        pairRef.collection('specialDays').orderBy('date').snapshots().listen((
+          q,
+        ) {
+          specialDays = docs(q, SpecialDay.fromJson);
           emit();
         }, onError: out.addError),
       )
@@ -311,6 +323,15 @@ class FirestoreAppRepository implements AppRepository {
   @override
   Future<void> deletePlan(String planId) =>
       _fire(_pair.collection('plans').doc(planId).delete());
+
+  @override
+  Future<void> saveSpecialDay(SpecialDay day) => _fire(
+    _pair.collection('specialDays').doc(day.id).set(_withoutId(day.toJson())),
+  );
+
+  @override
+  Future<void> deleteSpecialDay(String dayId) =>
+      _fire(_pair.collection('specialDays').doc(dayId).delete());
 
   @override
   Future<void> addMemory(Memory memory) => _fire(
