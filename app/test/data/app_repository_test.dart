@@ -78,6 +78,28 @@ void main() {
     });
   });
 
+  test('記念日 (誕生日など) を足し、同じ id で書き換え、消せる。再起動しても残る', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final repo = LocalAppRepository(prefs);
+    SpecialDay day(String title) => SpecialDay(
+      id: 'sd',
+      kind: SpecialDayKind.other,
+      title: title,
+      date: DateTime(2023, 12, 24),
+      createdBy: 'me',
+    );
+    await repo.saveSpecialDay(day('初めて会った日'));
+    await repo.saveSpecialDay(day('はじめての旅行'));
+    final reopened = await LocalAppRepository(prefs).watch().first;
+    expect(reopened.specialDays.single.title, 'はじめての旅行');
+    await repo.deleteSpecialDay('sd');
+    expect(
+      (await LocalAppRepository(prefs).watch().first).specialDays,
+      isEmpty,
+    );
+  });
+
   test('読めないデータがあると watch はエラーにし、上書きしない', () async {
     SharedPreferences.setMockInitialValues({LocalAppRepository.key: '{broken'});
     final prefs = await SharedPreferences.getInstance();

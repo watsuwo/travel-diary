@@ -717,4 +717,98 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accountRestoreHint =>
       'Sign in with the account you used before to get your data back';
+
+  @override
+  String get specialDaysTitle => 'Special days';
+
+  @override
+  String get specialDaysTileSubtitle =>
+      'Show birthdays and your important days on the calendar';
+
+  @override
+  String get specialDaysEmpty =>
+      'Nothing yet. Add a birthday or the day you first met.';
+
+  @override
+  String get specialDaysShared =>
+      'The dates you add are shared only with your partner';
+
+  @override
+  String get specialDaysAdd => 'Add a special day';
+
+  @override
+  String get specialDaysEditTitle => 'Edit special day';
+
+  @override
+  String get specialDayKindBirthday => 'Birthday';
+
+  @override
+  String get specialDayKindOther => 'Other';
+
+  @override
+  String get specialDayNameBirthday => 'Whose birthday';
+
+  @override
+  String get specialDayNameOther => 'Name of the day';
+
+  @override
+  String get specialDayPresetMet => 'The day we met';
+
+  @override
+  String get specialDayPresetWedding => 'Wedding anniversary';
+
+  @override
+  String get specialDayPickDate => 'Pick a date';
+
+  @override
+  String specialDayDate(String date) {
+    return '$date';
+  }
+
+  @override
+  String get specialDayYearly => 'Repeat every year';
+
+  @override
+  String specialDayBirthdayLabel(String name) {
+    return '$name\'s birthday';
+  }
+
+  @override
+  String specialDayBirthdayAgeLabel(String name, int age) {
+    return '$name\'s birthday (turns $age)';
+  }
+
+  @override
+  String specialDayYearsLabel(String title, int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years years',
+      one: '1 year',
+    );
+    return '$title ($_temp0)';
+  }
+
+  @override
+  String specialDayDeleteConfirm(String title) {
+    return 'Delete \"$title\"?';
+  }
+
+  @override
+  String homeNextSpecialDay(String label, String date, String relative) {
+    return '$label ($date, $relative)';
+  }
+
+  @override
+  String get homeBirthdayPromptTitle => 'Add your birthday?';
+
+  @override
+  String get homeBirthdayPromptBody =>
+      'It shows on the calendar and here as it gets close. Shared only with your partner.';
+
+  @override
+  String get homeBirthdayPromptAction => 'Add';
+
+  @override
+  String get homeBirthdayPromptLater => 'Later';
 }

@@ -262,6 +262,45 @@ class AppController extends AsyncNotifier<AppData> {
     (repo) => repo.deletePlan(planId),
   );
 
+  /// 記念日 (誕生日など) を足す。誕生日はいつも毎年くり返す。
+  Future<SpecialDay> addSpecialDay({
+    required SpecialDayKind kind,
+    required String title,
+    required DateTime date,
+    bool yearly = true,
+  }) async {
+    final day = SpecialDay(
+      id: newId(),
+      kind: kind,
+      title: title,
+      date: dateOnly(date),
+      createdBy: _data.uid,
+      yearly: kind == SpecialDayKind.birthday || yearly,
+    );
+    await _saveSpecialDay(day);
+    return day;
+  }
+
+  /// 記念日の中身を書き換える。
+  Future<void> updateSpecialDay(SpecialDay day) => _saveSpecialDay(day);
+
+  Future<void> _saveSpecialDay(SpecialDay day) => _update(
+    (d) => d.copyWith(
+      specialDays: [
+        for (final s in d.specialDays)
+          if (s.id != day.id) s,
+        day,
+      ],
+    ),
+    (repo) => repo.saveSpecialDay(day),
+  );
+
+  Future<void> deleteSpecialDay(String dayId) => _update(
+    (d) =>
+        d.copyWith(specialDays: [...d.specialDays.where((s) => s.id != dayId)]),
+    (repo) => repo.deleteSpecialDay(dayId),
+  );
+
   /// 08 思い出にする: 写真はアプリのフォルダに写してから保存する (つないだ版は Storage にも上げる)。
   Future<Memory> addMemory({
     required String title,

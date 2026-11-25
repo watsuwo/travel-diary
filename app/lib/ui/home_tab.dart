@@ -6,6 +6,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../domain/anniversary.dart';
 import '../domain/models.dart';
 import '../domain/planning.dart';
+import '../domain/special_days.dart';
+import '../data/hint_store.dart';
 import '../state/app_controller.dart';
 import 'format.dart';
 import 'home_shell.dart';
@@ -13,6 +15,7 @@ import 'l10n.dart';
 import 'make_memory_screen.dart';
 import 'memory_detail_screen.dart';
 import 'settings_screen.dart';
+import 'special_days_screen.dart';
 import 'unpair_screen.dart';
 
 /// 02 ホーム。付き合って◯日、次のおでかけまで、思い出にする催促、1年前の今日。
@@ -41,6 +44,15 @@ class HomeTab extends ConsumerWidget {
     final theme = Theme.of(context);
     final next = nextPlan(data.plans, today);
     final anniversary = nextAnniversary(pair.startedOn, today);
+    final special = nextSpecialDay(data.specialDays, today);
+    ref.watch(dismissedHintsProvider); // 閉じたらすぐ消す
+    final showBirthdayPrompt =
+        !ref
+            .read(dismissedHintsProvider.notifier)
+            .isDismissed(birthdayPromptHint) &&
+        !data.specialDays.any(
+          (d) => d.kind == SpecialDayKind.birthday && d.createdBy == data.uid,
+        );
     final awaiting = plansAwaitingMemory(data.plans, data.memories, today);
     final onThisDay = memoriesOnThisDay(data.memories, today);
 
@@ -72,6 +84,16 @@ class HomeTab extends ConsumerWidget {
                       formatRelative(l, anniversary.date, today),
                     ),
                   ),
+                  // 誕生日などの記念日は、1 か月以内になったら出す
+                  if (special != null && daysUntil(special.date, today) <= 30)
+                    Text(
+                      l.homeNextSpecialDay(
+                        specialDayLabel(l, special.day, special.date),
+                        formatDate(l, special.date),
+                        formatRelative(l, special.date, today),
+                      ),
+                      key: const Key('home.nextSpecialDay'),
+                    ),
                 ],
               ),
             ),
@@ -123,6 +145,8 @@ class HomeTab extends ConsumerWidget {
                 ),
               ),
             ),
+          // 思い出にする催促などより下。急ぎではないので
+          if (showBirthdayPrompt) const _BirthdayPromptCard(),
         ],
       ),
     );
@@ -135,6 +159,57 @@ Widget _settingsButton(BuildContext context) => IconButton(
   onPressed: () => Navigator.of(context)
       .push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
 );
+
+/// 閉じた案内の名前 (端末に記録する)。変えると、閉じた案内がまた出る。
+const birthdayPromptHint = 'birthdayPrompt';
+
+/// 自分の誕生日をまだ登録していないとき、登録をすすめる。「あとで」で閉じると、もう出さない。
+class _BirthdayPromptCard extends ConsumerWidget {
+  const _BirthdayPromptCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    return Card(
+      key: const Key('home.birthdayPrompt'),
+      color: Theme.of(context).colorScheme.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l.homeBirthdayPromptTitle,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 4),
+            Text(l.homeBirthdayPromptBody),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  key: const Key('home.birthdayPrompt.later'),
+                  onPressed: () => ref
+                      .read(dismissedHintsProvider.notifier)
+                      .dismiss(birthdayPromptHint),
+                  child: Text(l.homeBirthdayPromptLater),
+                ),
+                FilledButton(
+                  key: const Key('home.birthdayPrompt.add'),
+                  onPressed: () => showSpecialDaySheet(
+                    context,
+                    kind: SpecialDayKind.birthday,
+                  ),
+                  child: Text(l.homeBirthdayPromptAction),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 /// 相手が未参加のとき、招待コードを見せて LINE で送れるようにする。
 class _InviteCard extends ConsumerWidget {

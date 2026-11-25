@@ -164,6 +164,25 @@ void main() {
       'pairs/pair1/memories/m1/1.jpg',
     ]);
 
+    // 相手が足した誕生日が届く。こちらで直すと相手にも届き、消すと消える
+    SpecialDay birthday(String title) => SpecialDay(
+      id: 'sd1',
+      kind: SpecialDayKind.birthday,
+      title: title,
+      date: DateTime(1998, 8, 1),
+      createdBy: 'bob',
+    );
+    await bob.saveSpecialDay(birthday('けんた'));
+    await settle();
+    expect(aliceNow().specialDays.single.date, DateTime(1998, 8, 1));
+    expect(aliceNow().specialDays.single.kind, SpecialDayKind.birthday);
+    await alice.saveSpecialDay(birthday('ケンタ'));
+    await settle();
+    expect(bobNow().specialDays.single.title, 'ケンタ');
+    await alice.deleteSpecialDay('sd1');
+    await settle();
+    expect(bobNow().specialDays, isEmpty);
+
     // 消すと相手の側からも消える
     await alice.deletePlan('plan1');
     await alice.deleteMemory('m1');
