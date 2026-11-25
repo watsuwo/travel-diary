@@ -103,10 +103,19 @@ class UnpairedCard extends ConsumerWidget {
         ? null
         : box.localToGlobal(Offset.zero) & box.size;
     try {
-      final paths = await ref
+      final result = await ref
           .read(appControllerProvider.notifier)
           .exportMyPosts();
-      await ref.read(shareFilesProvider)(paths, origin);
+      if (result.missingPhotos > 0 && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              '写真${result.missingPhotos}枚を取ってこられませんでした。通信できる場所で、もう一度書き出してください',
+            ),
+          ),
+        );
+      }
+      await ref.read(shareFilesProvider)(result.paths, origin);
     } on Object {
       if (context.mounted) {
         ScaffoldMessenger.of(

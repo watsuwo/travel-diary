@@ -1,7 +1,7 @@
 // アプリの状態と操作。画面はここを通して読み書きする。
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import '../data/app_repository.dart';
 import '../data/photo_store.dart';
 import '../domain/export.dart';
+import '../domain/ids.dart';
 import '../domain/models.dart';
 import '../domain/retention.dart';
 
@@ -32,84 +33,133 @@ final exportDirectoryProvider = Provider<Future<Directory> Function()>(
   (ref) => getTemporaryDirectory,
 );
 
+/// 自分の投稿を書き出した結果。
+class ExportResult {
+  const ExportResult({required this.paths, required this.missingPhotos});
+
+  /// 書き出したファイル。先頭が JSON。
+  final List<String> paths;
+
+  /// 取ってこられなかった (消えていた・通信できなかった) 写真の数。
+  final int missingPhotos;
+}
+
 final appControllerProvider = AsyncNotifierProvider<AppController, AppData>(
   AppController.new,
 );
-
-final _random = Random.secure();
-
-/// 重ならない ID (英数字 20 文字)。
-String newId() {
-  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-  return List.generate(20, (_) => chars[_random.nextInt(chars.length)]).join();
-}
-
-/// 招待コード。読み間違えやすい文字 (0/O、1/I/L) を使わない。
-String newInviteCode() {
-  const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-  return List.generate(6, (_) => chars[_random.nextInt(chars.length)]).join();
-}
 
 class AppController extends AsyncNotifier<AppData> {
   AppRepository get _repo => ref.read(appRepositoryProvider);
   DateTime _now() => ref.read(clockProvider)();
 
+  /// 置き場所のデータの流れを聞き、変わるたびに (相手の変更も) 状態を置き換える。
+  ///
+  /// ペア解除から 30 日たっていたら、その端末のデータを消してペアリングの前に戻す
+  /// (サーバーの分は Cloud Functions が消す)。起動したときは消し終わるまで待ってから画面を出す。
   @override
-  Future<AppData> build() async {
-    final saved = await _repo.load();
-    if (saved != null) {
-      // ペア解除から 30 日たっていたら、起動したときに端末のデータも消す
-      final at = saved.pair?.unpairedAt;
-      if (at != null && isDeletable(at, _now())) return _clear(saved.uid);
-      return saved;
-    }
-    final fresh = AppData(uid: newId());
-    await _repo.save(fresh);
-    return fresh;
+  Future<AppData> build() {
+    final first = Completer<AppData>();
+    var purging = false;
+    final sub = _repo.watch().listen(
+      (data) async {
+        final expired = _expired(data);
+        if (expired != null && !purging) {
+          purging = true;
+          final leave = _leave(expired);
+          if (!first.isCompleted) {
+            try {
+              await leave;
+            } on Object catch (e, s) {
+              if (!first.isCompleted) first.completeError(e, s);
+              return;
+            }
+          } else {
+            unawaited(leave);
+          }
+        }
+        final shown = expired != null ? AppData(uid: data.uid) : data;
+        if (first.isCompleted) {
+          state = AsyncData(shown);
+        } else {
+          first.complete(shown);
+        }
+      },
+      onError: (Object e, StackTrace s) {
+        if (first.isCompleted) {
+          state = AsyncError(e, s);
+        } else {
+          first.completeError(e, s);
+        }
+      },
+    );
+    ref.onDispose(sub.cancel);
+    return first.future;
   }
 
   AppData get _data => state.requireValue;
 
-  /// 行きたい場所・予定・思い出・写真を消して、ペアリングの前に戻す。uid は残す。
-  Future<AppData> _clear(String uid) async {
-    await ref.read(photoStoreProvider).deleteAll();
-    final fresh = AppData(uid: uid);
-    await _repo.save(fresh);
-    return fresh;
+  /// 解除から 30 日たったペア。なければ null。
+  Pair? _expired(AppData data) {
+    final pair = data.pair;
+    final at = pair?.unpairedAt;
+    if (pair == null || at == null || !isDeletable(at, _now())) return null;
+    return pair;
   }
 
-  Future<void> _update(AppData Function(AppData d) f) async {
-    final next = f(_data);
-    state = AsyncData(next);
-    await _repo.save(next);
+  /// この端末にあるペアの写真を消して、ペアから抜ける。
+  Future<void> _leave(Pair pair) async {
+    await ref.read(photoStoreProvider).deleteLocalCopies(pairId: pair.id);
+    await _repo.leavePair();
   }
+
+  /// 画面にすぐ出すために先に状態を変え ([local])、置き場所に書く ([write])。
+  /// 書いた結果は watch() からも届き、そちらで置き換わる。
+  Future<void> _update(
+    AppData Function(AppData d) local,
+    Future<void> Function(AppRepository repo) write,
+  ) async {
+    state = AsyncData(local(_data));
+    await write(_repo);
+  }
+
+  /// 招待コードでの参加ができるか (サーバーにつないだ版だけ)。
+  bool get canJoinByCode => _repo.canJoinByCode;
 
   /// 01 ペアリング: 自分だけのペアを作る (相手は招待コードで加わる)。
   Future<void> createPair({
     required String myName,
     required DateTime startedOn,
-  }) => _update(
-    (d) => d.copyWith(
-      pair: Pair(
-        id: newId(),
-        members: [d.uid],
-        names: {d.uid: myName},
-        startedOn: dateOnly(startedOn),
-        inviteCode: newInviteCode(),
-      ),
-    ),
-  );
+  }) {
+    final pair = Pair(
+      id: newId(),
+      members: [_data.uid],
+      names: {_data.uid: myName},
+      startedOn: dateOnly(startedOn),
+      inviteCode: newInviteCode(),
+    );
+    return _update(
+      (d) => d.copyWith(pair: pair),
+      (repo) => repo.createPair(pair),
+    );
+  }
 
-  Future<void> updatePair({String? myName, DateTime? startedOn}) =>
-      _update((d) {
-        final pair = d.pair!;
-        return d.copyWith(
-          pair: pair.copyWith(
-            names: myName == null ? null : {...pair.names, d.uid: myName},
-            startedOn: startedOn == null ? null : dateOnly(startedOn),
-          ),
-        );
-      });
+  /// 01 ペアリング: 相手から届いた招待コードで、相手のペアに加わる。
+  /// 失敗したら PairJoinException (理由は画面に出す)。加わったペアは watch() から届く。
+  Future<void> joinPair({required String code, required String myName}) =>
+      _repo.joinPair(code: code, myName: myName);
+
+  Future<void> updatePair({String? myName, DateTime? startedOn}) {
+    final day = startedOn == null ? null : dateOnly(startedOn);
+    return _update((d) {
+      final pair = d.pair!;
+      return d.copyWith(
+        pair: pair.copyWith(
+          names: myName == null ? null : {...pair.names, d.uid: myName},
+          startedOn: day,
+        ),
+      );
+    }, (repo) => repo.updatePair(myName: myName, startedOn: day));
+  }
 
   /// 03 保存シート: 行きたい場所を足す。保存した人のハートを付けておく。
   Future<Place> addPlace({
@@ -130,7 +180,10 @@ class AppController extends AsyncNotifier<AppData> {
       memo: memo,
       hearts: {_data.uid},
     );
-    await _update((d) => d.copyWith(places: [...d.places, place]));
+    await _update(
+      (d) => d.copyWith(places: [...d.places, place]),
+      (repo) => repo.addPlace(place),
+    );
     return place;
   }
 
@@ -138,31 +191,33 @@ class AppController extends AsyncNotifier<AppData> {
     (d) => d.copyWith(
       places: [for (final p in d.places) p.id == place.id ? place : p],
     ),
+    (repo) => repo.updatePlace(place),
   );
 
-  Future<void> toggleHeart(String placeId) => _update((d) {
-    return d.copyWith(
-      places: [
-        for (final p in d.places)
-          if (p.id != placeId)
-            p
-          else
-            p.copyWith(
-              hearts: p.hearts.contains(d.uid)
-                  ? ({...p.hearts}..remove(d.uid))
-                  : {...p.hearts, d.uid},
-            ),
-      ],
+  Future<void> toggleHeart(String placeId) {
+    final uid = _data.uid;
+    final place = _data.places.where((p) => p.id == placeId).firstOrNull;
+    if (place == null) return Future.value();
+    final on = !place.hearts.contains(uid);
+    return _update(
+      (d) => d.copyWith(
+        places: [
+          for (final p in d.places)
+            if (p.id != placeId)
+              p
+            else
+              p.copyWith(
+                hearts: on ? {...p.hearts, uid} : ({...p.hearts}..remove(uid)),
+              ),
+        ],
+      ),
+      (repo) => repo.setHeart(placeId, on: on),
     );
-  });
+  }
 
   Future<void> deletePlace(String placeId) => _update(
-    (d) => d.copyWith(
-      places: [
-        for (final p in d.places)
-          if (p.id != placeId) p,
-      ],
-    ),
+    (d) => d.copyWith(places: [...d.places.where((p) => p.id != placeId)]),
+    (repo) => repo.deletePlace(placeId),
   );
 
   /// 06 日付を選ぶ / 07 カレンダー: 予定を足す。行きたい場所からなら、住所とメモを引き継ぐ。
@@ -181,20 +236,19 @@ class AppController extends AsyncNotifier<AppData> {
       address: fromPlace?.address ?? '',
       memo: memo.isNotEmpty ? memo : (fromPlace?.memo ?? ''),
     );
-    await _update((d) => d.copyWith(plans: [...d.plans, plan]));
+    await _update(
+      (d) => d.copyWith(plans: [...d.plans, plan]),
+      (repo) => repo.addPlan(plan),
+    );
     return plan;
   }
 
   Future<void> deletePlan(String planId) => _update(
-    (d) => d.copyWith(
-      plans: [
-        for (final p in d.plans)
-          if (p.id != planId) p,
-      ],
-    ),
+    (d) => d.copyWith(plans: [...d.plans.where((p) => p.id != planId)]),
+    (repo) => repo.deletePlan(planId),
   );
 
-  /// 08 思い出にする: 写真はアプリのフォルダに写してから保存する。
+  /// 08 思い出にする: 写真はアプリのフォルダに写してから保存する (つないだ版は Storage にも上げる)。
   Future<Memory> addMemory({
     required String title,
     required DateTime date,
@@ -205,7 +259,13 @@ class AppController extends AsyncNotifier<AppData> {
     final id = newId();
     final photos = photoSources.isEmpty
         ? const <String>[]
-        : await ref.read(photoStoreProvider).import(id, photoSources);
+        : await ref
+              .read(photoStoreProvider)
+              .import(
+                pairId: _data.pair!.id,
+                memoryId: id,
+                sources: photoSources,
+              );
     final memory = Memory(
       id: id,
       title: title,
@@ -216,35 +276,45 @@ class AppController extends AsyncNotifier<AppData> {
       note: note,
       photos: photos,
     );
-    await _update((d) => d.copyWith(memories: [...d.memories, memory]));
+    await _update(
+      (d) => d.copyWith(memories: [...d.memories, memory]),
+      (repo) => repo.addMemory(memory),
+    );
     return memory;
   }
 
   Future<void> deleteMemory(String memoryId) async {
+    final memory = _data.memories.where((m) => m.id == memoryId).firstOrNull;
     await _update(
-      (d) => d.copyWith(
-        memories: [
-          for (final m in d.memories)
-            if (m.id != memoryId) m,
-        ],
-      ),
+      (d) =>
+          d.copyWith(memories: [...d.memories.where((m) => m.id != memoryId)]),
+      (repo) => repo.deleteMemory(memoryId),
     );
-    await ref.read(photoStoreProvider).deleteMemory(memoryId);
+    await ref
+        .read(photoStoreProvider)
+        .deleteMemory(
+          pairId: _data.pair!.id,
+          memoryId: memoryId,
+          photos: memory?.photos ?? const [],
+        );
   }
 
   /// ペアを解除する。相手の承認は要らない (docs/service-design.md)。
-  /// 解除したあとは、30 日たつまで自分の投稿を書き出せる。
-  Future<void> unpair() => _update(
-    (d) => d.copyWith(
-      pair: d.pair!.unpair(by: d.uid, at: _now()),
-    ),
-  );
+  /// 解除したあとは、30 日たつまで自分の投稿を書き出せる。相手の画面にも watch() から届く。
+  Future<void> unpair() {
+    final at = _now();
+    return _update(
+      (d) => d.copyWith(
+        pair: d.pair!.unpair(by: d.uid, at: at),
+      ),
+      (repo) => repo.unpair(at: at),
+    );
+  }
 
-  /// 自分の投稿 (JSON と思い出の写真) を一時フォルダに書き出し、そのファイルのパスを返す。
-  /// 先頭が JSON。共有シートに渡す。
-  Future<List<String>> exportMyPosts() async {
-    final now = _now();
-    final export = buildOwnPostsExport(_data, now);
+  /// 自分の投稿 (JSON と思い出の写真) を一時フォルダに書き出す。共有シートに渡す。
+  /// 写真が手元になければ取ってくる (つないだ版で相手の端末から移ったときなど)。
+  Future<ExportResult> exportMyPosts() async {
+    final export = buildOwnPostsExport(_data, _now());
     final base = await ref.read(exportDirectoryProvider)();
     final dir = Directory(p.join(base.path, 'odekake-export'));
     // 前に書き出したものが残っていれば消す (今回の分だけを渡す)
@@ -256,18 +326,25 @@ class AppController extends AsyncNotifier<AppData> {
       const JsonEncoder.withIndent('  ').convert(export.json),
     );
     final paths = [json.path];
+    var missing = 0;
     final store = ref.read(photoStoreProvider);
-    for (final MapEntry(key: name, value: rel) in export.photos.entries) {
-      final src = store.resolve(rel);
-      // 消えた写真があっても、ほかのものは書き出す
-      if (!await src.exists()) continue;
-      paths.add((await src.copy(p.join(dir.path, name))).path);
+    for (final MapEntry(key: name, value: path) in export.photos.entries) {
+      // 取ってこられない写真があっても、ほかのものは書き出す
+      try {
+        final src = await store.open(path);
+        paths.add((await src.copy(p.join(dir.path, name))).path);
+      } on Object {
+        missing++;
+      }
     }
-    return paths;
+    return ExportResult(paths: paths, missingPhotos: missing);
   }
 
-  /// ペア解除のあとで、端末のデータを消してペアリングからやり直す。
+  /// ペア解除のあとで、端末のデータと写真を消してペアリングからやり直す。
   Future<void> startOver() async {
-    state = AsyncData(await _clear(_data.uid));
+    final pair = _data.pair;
+    if (pair == null) return;
+    state = AsyncData(AppData(uid: _data.uid));
+    await _leave(pair);
   }
 }

@@ -3,22 +3,27 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'data/app_lock_store.dart';
 import 'data/app_repository.dart';
+import 'data/firebase_setup.dart';
 import 'data/photo_store.dart';
 import 'state/app_controller.dart';
+import 'state/app_lock_controller.dart';
 import 'ui/app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final prefs = await SharedPreferences.getInstance();
   final docs = await getApplicationDocumentsDirectory();
-  runApp(
-    ProviderScope(
-      overrides: [
-        appRepositoryProvider.overrideWithValue(LocalAppRepository(prefs)),
-        photoStoreProvider.overrideWithValue(PhotoStore(docs)),
-      ],
-      child: const OdekakeApp(),
-    ),
-  );
+  final prefs = await SharedPreferences.getInstance();
+  final overrides = [
+    if (useFirebase)
+      ...await firebaseOverrides(docs)
+    else ...[
+      appRepositoryProvider.overrideWithValue(LocalAppRepository(prefs)),
+      photoStoreProvider.overrideWithValue(LocalPhotoStore(docs)),
+    ],
+    // アプリロックは端末ごとの設定なので、Firebase につないでも端末に保存する
+    appLockStoreProvider.overrideWithValue(LocalAppLockStore(prefs)),
+  ];
+  runApp(ProviderScope(overrides: overrides, child: const OdekakeApp()));
 }

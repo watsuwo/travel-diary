@@ -115,7 +115,9 @@ void main() {
   test('書き出すのは自分が作ったものと、その写真だけ', () async {
     final (ctrl, _) = await make(mixedData());
     await ctrl.unpair();
-    final paths = await ctrl.exportMyPosts();
+    final result = await ctrl.exportMyPosts();
+    final paths = result.paths;
+    expect(result.missingPhotos, 0);
 
     expect(paths.map(p.basename), [exportJsonName, 'm-me-1.jpg']);
     expect(File(paths[1]).readAsBytesSync(), [1, 2, 3]);
@@ -144,9 +146,17 @@ void main() {
     await ctrl.exportMyPosts();
     final stale = File(p.join(exportRoot.path, 'odekake-export', 'old.jpg'))
       ..writeAsBytesSync([0]);
-    final paths = await ctrl.exportMyPosts();
-    expect(paths, hasLength(2));
+    final result = await ctrl.exportMyPosts();
+    expect(result.paths, hasLength(2));
     expect(stale.existsSync(), isFalse);
+  });
+
+  test('消えた写真があっても、ほかのものは書き出し、その数を返す', () async {
+    final (ctrl, _) = await make(mixedData());
+    File(p.join(root.path, 'photos', 'm-me', '1.jpg')).deleteSync();
+    final result = await ctrl.exportMyPosts();
+    expect(result.paths.map(p.basename), [exportJsonName]);
+    expect(result.missingPhotos, 1);
   });
 
   AppData unpairedOn(DateTime at) {

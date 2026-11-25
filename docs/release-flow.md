@@ -208,11 +208,16 @@ CI のマシンには Xcode のアカウントがないので、配布用の証�
 ### 9.4 Firebase
 
 1. Firebase のプロジェクトを作り、**Blaze プラン**にする(Cloud Storage for Firebase と Cloud Functions に要る。無料枠は Blaze でも使える)。Google Cloud の「予算とアラート」で、月の予算(例: 500円)の通知を必ず設定する。
-2. Authentication で Apple・Google のログインを有効にする。Firestore と Storage を作る(リージョンは `asia-northeast1`)。
-3. アプリをつなぐ: 手元で `dart pub global activate flutterfire_cli` → `cd app && flutterfire configure --project <プロジェクト ID>`。できた `lib/firebase_options.dart`・`android/app/google-services.json`・`ios/Runner/GoogleService-Info.plist` をコミットする(これらは秘密ではない。守りはセキュリティルールで行う)。
+2. Authentication で Apple・Google のログインを有効にする。いまのアプリは **匿名ログイン** を使う(`app/lib/data/auth_service.dart`)ので、「匿名」も有効にする。Firestore と Storage を作る(リージョンは `asia-northeast1`)。
+3. アプリをつなぐ: 手元で `dart pub global activate flutterfire_cli` → `cd app && flutterfire configure --project <プロジェクト ID> --platforms android,ios`。できた `android/app/google-services.json`・`ios/Runner/GoogleService-Info.plist` と、書き換えられた Android の Gradle のファイル・Xcode のプロジェクトをコミットする(これらは秘密ではない。守りはセキュリティルールで行う)。
+   - アプリはネイティブの設定ファイル(上の 2 つ)からプロジェクトを読む(`app/lib/data/firebase_setup.dart` の `Firebase.initializeApp()`)。同時にできる `lib/firebase_options.dart` は使わないので、コミットしなくてよい(Web に出すときは `firebaseOverrides(docs, options: DefaultFirebaseOptions.currentPlatform)` と渡す)。
+   - アプリが Firebase を使うのは、`--dart-define=USE_FIREBASE=true` を付けてビルドしたときだけ。付けなければ、これまでどおり端末の中(`SharedPreferences`)に保存する。手元で試すときは `flutter run --dart-define=USE_FIREBASE=true`。設定ファイルがないまま付けると、起動のときに `Firebase.initializeApp()` が失敗する。
+   - ストアに出すビルドで有効にするには、`release.yml` の `flutter build appbundle` と `flutter build ios` に `--dart-define=USE_FIREBASE=true` を足す。**端末の中に保存したデータは Firestore に移さない**(移す処理はない)ので、端末保存の版をストアに出す前に切り替える。
+   - 匿名のアカウントはアプリを消すと戻せない。ストアに出す前に Apple・Google のログインに置き換え、匿名のアカウントを引き継ぐ(`linkWithCredential`)。
 4. デプロイ用のサービスアカウントを作る: Google Cloud → IAM と管理 → サービスアカウントで作り、ロール「Firebase 管理者」「Cloud Functions 管理者」「サービス アカウント ユーザー」「Cloud Build サービス アカウント」「Artifact Registry 管理者」を与え、JSON の鍵を作って `FIREBASE_SERVICE_ACCOUNT_JSON` に入れる。
 5. 変数 `FIREBASE_PROJECT_ID` にプロジェクト ID を登録する。次に `main` に `firebase/` の変更が入ったとき(または Actions → `deploy-backend` → Run workflow)にデプロイされる。
 6. 手元で試すときは、`cd firebase && npm ci && npm test`(Java 21 が要る)。Functions だけなら `cd firebase/functions && npm ci && npm test`。
+7. 招待コードでの参加は Cloud Functions の `joinPair`(`asia-northeast1`、呼び出し可能な関数)で行う。5. のデプロイで一緒に出る。アプリは関数を呼ぶので、Functions のデプロイが済むまで参加はできない(エラーの文が出る)。
 
 ### 9.5 費用の目安
 
@@ -229,4 +234,6 @@ CI のマシンには Xcode のアカウントがないので、配布用の証�
 | Android の段階的公開 | いまは最初から全員に出す。利用者が増えたら、`promote` で一部(例: 20%)に出し、クラッシュ率を見て割合を上げる形に戻す。クラッシュの収集(Crashlytics など)を入れてから |
 | 開発用の Firebase | いまは本番のプロジェクト 1 つだけ。利用者が増えたら、開発用のプロジェクトを作り、`dev` に入ったら開発用にデプロイし、アプリのデバッグビルドは開発用につなぐ |
 | ブランチの保護 | GitHub Pro にするか公開リポジトリにすれば、`main` / `dev` を「PR 必須・Approve 必須・`check` / `review` 必須(`main` は `e2e` も)」にできる。そのときは `merge-if-approved.sh` を GitHub の auto-merge に置き換えられる |
+| 招待コードの総当たり対策 | `joinPair` は回数の制限をしていない(コードは 31 種類の文字で 6 桁)。利用者が増えたら App Check を入れ、コードに期限を付ける |
+| 写真の上げ直し | Firebase につないだ版で、写真を Storage に上げられなかったとき(圏外が長いなど)、上げ直さない。自分の端末には残るが、相手には見えない。上げ直しの待ち行列を作る |
 | iOS シミュレータでの確認 | Issue の実装の確認は Android エミュレーターだけ。iOS だけの処理(共有シート拡張・Apple ログイン)は実機確認(第8章)で見る。macOS のマシンの時間に余裕ができたら、`implement.yml` に iOS シミュレータを足す |

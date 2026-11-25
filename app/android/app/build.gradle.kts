@@ -64,3 +64,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // LaunchTheme を Theme.AppCompat にするため (local_auth の Android の設定)
+    implementation("androidx.appcompat:appcompat:1.7.0")
+}

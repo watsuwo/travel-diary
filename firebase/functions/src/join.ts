@@ -1,0 +1,82 @@
+// 招待コードでペアに加わる (joinPair) の判定。Firestore を読み書きする部分は index.ts。
+// ペアの members はアプリから変えられない (firestore.rules) ので、加わる処理はここで行う。
+
+/** 招待コードの形。アプリの newInviteCode (app/lib/domain/ids.dart) と合わせる。読み間違えやすい 0/O・1/I/L を使わない。 */
+export const INVITE_CODE = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/;
+
+/** 呼び名の長さの上限。 */
+export const MAX_NAME_LENGTH = 40;
+
+/** アプリに返すエラーのコード。アプリは app/lib/data/firestore_app_repository.dart の pairJoinErrorFromCode で読む。 */
+export type JoinErrorCode =
+  | 'invalid-argument' // コード・呼び名の形が違う
+  | 'not-found' // コードが見つからない
+  | 'failed-precondition' // 相手のペアがもう 2 人そろっている
+  | 'already-exists'; // 自分がもう別のペアに入っている
+
+export class JoinError extends Error {
+  constructor(
+    readonly code: JoinErrorCode,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+export interface JoinRequest {
+  code: string;
+  name: string;
+}
+
+/** アプリから届いた値を確かめる。コードは前後の空白を除いて大文字にそろえる。 */
+export function parseJoinRequest(data: unknown): JoinRequest {
+  const d = (data ?? {}) as Record<string, unknown>;
+  if (typeof d.code !== 'string' || typeof d.name !== 'string') {
+    throw new JoinError('invalid-argument', 'code と name が要る');
+  }
+  const code = d.code.trim().toUpperCase();
+  const name = d.name.trim();
+  if (!INVITE_CODE.test(code)) {
+    throw new JoinError('invalid-argument', '招待コードの形が違う');
+  }
+  if (name.length === 0 || name.length > MAX_NAME_LENGTH) {
+    throw new JoinError('invalid-argument', `呼び名は 1〜${MAX_NAME_LENGTH} 文字`);
+  }
+  return { code, name };
+}
+
+/** 判定に使う、いまの文書の中身 (ないものは undefined)。 */
+export interface JoinState {
+  uid: string;
+  /** invites/{code} */
+  invite: { pairId?: unknown } | undefined;
+  /** pairs/{pairId} */
+  pair: { members?: unknown } | undefined;
+  /** users/{uid} */
+  user: { pairId?: unknown } | undefined;
+}
+
+export type JoinDecision =
+  /** members に加え、users/{uid} にペアを書き、招待コードを消す。 */
+  | { kind: 'join'; pairId: string }
+  /** もう加わっている (同じ呼び出しのやり直し)。users/{uid} だけを書き直す。 */
+  | { kind: 'already-member'; pairId: string };
+
+/** 加わってよいかを決める。だめなら JoinError。 */
+export function decideJoin({ uid, invite, pair, user }: JoinState): JoinDecision {
+  const pairId = invite?.pairId;
+  if (typeof pairId !== 'string' || pair === undefined) {
+    throw new JoinError('not-found', '招待コードが見つからない');
+  }
+  const members = Array.isArray(pair.members) ? pair.members : [];
+  if (members.includes(uid)) {
+    return { kind: 'already-member', pairId };
+  }
+  if (typeof user?.pairId === 'string' && user.pairId !== pairId) {
+    throw new JoinError('already-exists', 'もう別のペアに入っている');
+  }
+  if (members.length !== 1) {
+    throw new JoinError('failed-precondition', 'このペアはもう 2 人そろっている');
+  }
+  return { kind: 'join', pairId };
+}
