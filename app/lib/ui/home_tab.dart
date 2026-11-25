@@ -6,16 +6,18 @@ import 'package:url_launcher/url_launcher.dart';
 import '../domain/anniversary.dart';
 import '../domain/models.dart';
 import '../domain/planning.dart';
+import '../domain/questions.dart';
 import '../state/app_controller.dart';
 import 'format.dart';
 import 'home_shell.dart';
 import 'l10n.dart';
 import 'make_memory_screen.dart';
 import 'memory_detail_screen.dart';
+import 'question_screen.dart';
 import 'settings_screen.dart';
 import 'unpair_screen.dart';
 
-/// 02 ホーム。付き合って◯日、次のおでかけまで、思い出にする催促、1年前の今日。
+/// 02 ホーム。付き合って◯日、次のおでかけまで、思い出にする催促、1年前の今日、今日の質問。
 /// ペアを解除したあとは、これらを出さずに、削除までの日数と書き出しだけを出す。
 class HomeTab extends ConsumerWidget {
   const HomeTab({super.key});
@@ -43,6 +45,7 @@ class HomeTab extends ConsumerWidget {
     final anniversary = nextAnniversary(pair.startedOn, today);
     final awaiting = plansAwaitingMemory(data.plans, data.memories, today);
     final onThisDay = memoriesOnThisDay(data.memories, today);
+    final question = todayQuestion(data, today);
 
     return Scaffold(
       appBar: AppBar(
@@ -122,6 +125,16 @@ class HomeTab extends ConsumerWidget {
                   ),
                 ),
               ),
+            ),
+          // 今日の質問は毎日あるので、ときどきしか出ない「思い出にする？」「1年前の今日」より下に置く
+          if (question != null) QuestionCard(today: question),
+          // 用意した質問を全部答え終えたら、カードの代わりに「これまでの質問」だけを置く
+          if (question == null &&
+              pair.isComplete &&
+              answeredQuestions(data).isNotEmpty)
+            const Align(
+              alignment: Alignment.centerRight,
+              child: QuestionHistoryButton(),
             ),
         ],
       ),

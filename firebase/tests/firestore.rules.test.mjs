@@ -129,6 +129,91 @@ describe('firestore.rules', () => {
     });
   });
 
+  describe('答え合わせの質問 (answers・questions)', () => {
+    const { FieldValue } = firebase.firestore;
+    const Q = 'q001';
+    const answerRef = (uid, owner = uid, q = Q) => db(uid).doc(`pairs/${PAIR}/answers/${q}_${owner}`);
+    const questionRef = (uid, q = Q) => db(uid).doc(`pairs/${PAIR}/questions/${q}`);
+    const answerData = (uid, fields = {}) => ({
+      questionId: Q,
+      uid,
+      text: '白浜の海',
+      answeredAt: '2026-11-26T20:00:00.000',
+      ...fields,
+    });
+    // アプリ (FirestoreAppRepository.answerQuestion) と同じ形で、答えと「だれがいつ答えたか」を 1 回で書く
+    const answer = (uid, { data = answerData(uid), owner = uid, progress = { answeredOn: { [uid]: '2026-11-26' } } } = {}) => {
+      const fs = db(uid);
+      const batch = fs.batch();
+      batch.set(fs.doc(`pairs/${PAIR}/answers/${Q}_${owner}`), data);
+      batch.set(fs.doc(`pairs/${PAIR}/questions/${Q}`), progress, { merge: true });
+      return batch.commit();
+    };
+
+    it('自分が答えるまで相手の答えは読めず、答えたら読める', async () => {
+      await assertSucceeds(answer(ALICE));
+      await assertSucceeds(answerRef(ALICE).get());
+      await assertFails(answerRef(BOB, ALICE).get());
+      // 相手が答えたことは読める
+      const q = await assertSucceeds(questionRef(BOB).get());
+      assert.deepEqual(Object.keys(q.data().answeredOn), [ALICE]);
+      await assertSucceeds(answer(BOB));
+      const a = await assertSucceeds(answerRef(BOB, ALICE).get());
+      assert.equal(a.data().text, '白浜の海');
+    });
+
+    it('答えの一覧は自分の分だけ読める', async () => {
+      await assertSucceeds(answer(ALICE));
+      await assertSucceeds(answer(BOB));
+      const answers = db(BOB).collection(`pairs/${PAIR}/answers`);
+      await assertSucceeds(answers.where('uid', '==', BOB).get());
+      await assertFails(answers.get());
+      await assertFails(answers.where('uid', '==', ALICE).get());
+    });
+
+    it('相手の名前で答えたり、ID と中身が食い違う答えや長すぎる答えを書いたりはできない', async () => {
+      await assertFails(answer(BOB, { data: answerData(ALICE), owner: ALICE, progress: { answeredOn: { [ALICE]: '2026-11-26' } } }));
+      await assertFails(answer(ALICE, { data: answerData(ALICE, { questionId: 'q002' }) }));
+      await assertFails(answer(ALICE, { data: answerData(ALICE, { text: '' }) }));
+      await assertFails(answer(ALICE, { data: answerData(ALICE, { text: 'あ'.repeat(201) }) }));
+      await assertFails(answer(ALICE, { data: answerData(ALICE, { extra: 'x' }) }));
+      await assertSucceeds(answer(ALICE, { data: answerData(ALICE, { text: 'あ'.repeat(200) }) }));
+    });
+
+    it('答えは書き直せず、消せない', async () => {
+      await assertSucceeds(answer(ALICE));
+      await assertFails(answerRef(ALICE).set(answerData(ALICE, { text: '別の答え' })));
+      await assertFails(answerRef(ALICE).update({ text: '別の答え' }));
+      await assertFails(answerRef(ALICE).delete());
+    });
+
+    it('「だれがいつ答えたか」は、答えといっしょに自分のキーだけ書ける', async () => {
+      // 答えずに「答えた」にはできない
+      await assertFails(questionRef(ALICE).set({ answeredOn: { [ALICE]: '2026-11-26' } }));
+      // 相手のキーは書けない
+      await assertFails(answer(ALICE, { progress: { answeredOn: { [ALICE]: '2026-11-26', [BOB]: '2026-11-26' } } }));
+      await assertSucceeds(answer(ALICE));
+      // あとから日付を書き換えたり、相手の分を消したりはできない
+      await assertFails(questionRef(ALICE).set({ answeredOn: { [ALICE]: '2026-11-01' } }, { merge: true }));
+      await assertSucceeds(answer(BOB));
+      await assertFails(questionRef(ALICE).set({ answeredOn: { [ALICE]: '2026-11-26' } }));
+      await assertFails(questionRef(ALICE).delete());
+    });
+
+    it('ペアでない人は読めも書けもしない。解除したあとは答えられない', async () => {
+      await assertSucceeds(answer(ALICE));
+      await assertFails(answerRef(EVE, ALICE).get());
+      await assertFails(questionRef(EVE).get());
+      await assertFails(answer(EVE));
+      await assertSucceeds(
+        db(ALICE).doc(`pairs/${PAIR}`).update({ unpairedAt: FieldValue.serverTimestamp(), unpairedBy: ALICE }),
+      );
+      await assertFails(answer(BOB));
+      // 解除したあとも、自分の答えは書き出すために読める
+      await assertSucceeds(answerRef(ALICE).get());
+    });
+  });
+
   describe('招待コード (invites)', () => {
     // アプリ (FirestoreAppRepository.createPair) と同じ形で、ペア・招待コード・自分のペアを 1 回で書く
     const createPair = (uid, pairId, code, invite = { pairId, createdBy: uid }) => {

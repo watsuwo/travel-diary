@@ -325,10 +325,40 @@ class AppController extends AsyncNotifier<AppData> {
     );
   }
 
+  /// 答え合わせの質問に答える。答えは書き直せない (docs/DESIGN.md「答え合わせの質問」)。
+  Future<void> answerQuestion(String questionId, String text) {
+    final answer = Answer(
+      questionId: questionId,
+      uid: _data.uid,
+      text: text,
+      answeredAt: _now(),
+    );
+    return _update(
+      (d) => d.copyWith(
+        answers: [...d.answers, answer],
+        questionProgress: {
+          ...d.questionProgress,
+          questionId: {
+            ...?d.questionProgress[questionId],
+            d.uid: dateOnly(answer.answeredAt),
+          },
+        },
+      ),
+      (repo) => repo.answerQuestion(answer),
+    );
+  }
+
   /// 自分の投稿 (JSON と思い出の写真) を一時フォルダに書き出す。共有シートに渡す。
   /// 写真が手元になければ取ってくる (つないだ版で相手の端末から移ったときなど)。
-  Future<ExportResult> exportMyPosts() async {
-    final export = buildOwnPostsExport(_data, _now());
+  /// [questionText] は答え合わせの質問の文 (端末の言語のもの)。書き出す答えに添える。
+  Future<ExportResult> exportMyPosts({
+    String Function(String questionId)? questionText,
+  }) async {
+    final export = buildOwnPostsExport(
+      _data,
+      _now(),
+      questionText: questionText,
+    );
     final base = await ref.read(exportDirectoryProvider)();
     final dir = Directory(p.join(base.path, 'odekake-export'));
     // 前に書き出したものが残っていれば消す (今回の分だけを渡す)

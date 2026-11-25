@@ -717,4 +717,81 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accountRestoreHint =>
       'Sign in with the account you used before to get your data back';
+
+  @override
+  String question(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'q001': 'What place do you remember most from a childhood trip?',
+      'q002': 'What\'s your ideal breakfast on a day off?',
+      'q003': 'Which restaurant or shop would you like to go back to?',
+      'q004': 'What do you always do when you travel?',
+      'q005': 'Where would you like to stay someday?',
+      'q006': 'Where do you feel like going on a rainy day?',
+      'q007': 'If you could choose your last dinner, what would it be?',
+      'q008': 'What\'s your favorite season, and what do you like to do then?',
+      'q009': 'What\'s your favorite place in your hometown?',
+      'q010': 'How do you spend a day off on your own?',
+      'q011': 'Is there a food you don\'t like? Why?',
+      'q012': 'What country or town do you want to visit at least once?',
+      'q013': 'Where did you often go when you were a student?',
+      'q014': 'What time do you get up on the day of an outing?',
+      'q015':
+          'When you travel, do you plan ahead or decide when you get there?',
+      'q016': 'What\'s your favorite snack?',
+      'q017': 'What\'s a place you went to recently and liked?',
+      'q018': 'What food is worth going a little far for?',
+      'q019': 'What did you want to be when you were a child?',
+      'q020': 'Where do you want to go when you\'re tired?',
+      'q021': 'What\'s the most fun outing you\'ve had so far?',
+      'q022': 'Where do you want to go when summer comes?',
+      'q023': 'Is there a road you\'d like to drive or walk along?',
+      'q024': 'Where\'s the most relaxing spot in your home?',
+      'q025': 'Where have you seen a beautiful view?',
+      'q026': 'What book or movie would you recommend to someone?',
+      'q027': 'What would you like to do on your birthday?',
+      'q028': 'Where do you want to go when winter comes?',
+      'q029': 'What food did you love as a child?',
+      'q030': 'Where would you like to go together that you haven\'t mentioned yet?',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get questionTodayTitle => 'Today\'s question';
+
+  @override
+  String get questionRevealedTitle => 'Today\'s answers';
+
+  @override
+  String get questionAnswer => 'Answer';
+
+  @override
+  String questionPartnerAnswered(String name) {
+    return '$name has answered. Answer to see it.';
+  }
+
+  @override
+  String questionWaitingPartner(String name) {
+    return 'Waiting for $name\'s answer';
+  }
+
+  @override
+  String get questionNextTomorrow => 'Next question tomorrow';
+
+  @override
+  String get questionHistory => 'Past questions';
+
+  @override
+  String get questionHistoryEmpty => 'No questions answered by both of you yet';
+
+  @override
+  String get questionAddToPlaces => 'Save as a place';
+
+  @override
+  String get questionAnswerLabel => 'Your answer';
+
+  @override
+  String get questionAnswerNote =>
+      'Once you\'ve both answered, you can see each other\'s answers. You can\'t change your answer later.';
 }

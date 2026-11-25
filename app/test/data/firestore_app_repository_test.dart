@@ -268,6 +268,63 @@ void main() {
     expect((await db.doc('pairs/pair1/busy/alice').get()).exists, isFalse);
   });
 
+  test('答え合わせの質問: 答えと「だれがいつ答えたか」を書き、ふたりとも答えたら相手の答えが届く', () async {
+    final alice = repo('alice');
+    final aliceNow = await follow(alice);
+    await alice.createPair(_pair);
+    await settle();
+    final bob = repo('bob');
+    final bobNow = await follow(bob);
+    await bob.joinPair(code: 'ABC234', myName: 'けんた');
+    await settle();
+
+    await alice.answerQuestion(
+      Answer(
+        questionId: 'q001',
+        uid: 'alice',
+        text: '白浜の海',
+        answeredAt: DateTime(2024, 5, 1, 20),
+      ),
+    );
+    await settle();
+    expect((await db.doc('pairs/pair1/answers/q001_alice').get()).data(), {
+      'questionId': 'q001',
+      'uid': 'alice',
+      'text': '白浜の海',
+      'answeredAt': DateTime(2024, 5, 1, 20).toIso8601String(),
+    });
+    expect((await db.doc('pairs/pair1/questions/q001').get()).data(), {
+      'answeredOn': {'alice': '2024-05-01'},
+    });
+    // 相手には「答えた」ことだけが届き、答えは届かない
+    expect(bobNow().questionProgress['q001'], {'alice': DateTime(2024, 5, 1)});
+    expect(bobNow().answers, isEmpty);
+    expect(aliceNow().answers.single.text, '白浜の海');
+
+    await bob.answerQuestion(
+      Answer(
+        questionId: 'q001',
+        uid: 'bob',
+        text: 'おばあちゃんちの川',
+        answeredAt: DateTime(2024, 5, 2, 8),
+      ),
+    );
+    await settle();
+    await settle();
+    // 自分のキーだけを merge で書くので、相手の分は消えない
+    expect((await db.doc('pairs/pair1/questions/q001').get()).data(), {
+      'answeredOn': {'alice': '2024-05-01', 'bob': '2024-05-02'},
+    });
+    expect(
+      {for (final a in bobNow().answers) a.uid: a.text},
+      {'alice': '白浜の海', 'bob': 'おばあちゃんちの川'},
+    );
+    expect(
+      {for (final a in aliceNow().answers) a.uid: a.text},
+      {'alice': '白浜の海', 'bob': 'おばあちゃんちの川'},
+    );
+  });
+
   test('ハートは自分の分だけを付け外しし、相手のハートを消さない', () async {
     final alice = repo('alice');
     final aliceNow = await follow(alice);

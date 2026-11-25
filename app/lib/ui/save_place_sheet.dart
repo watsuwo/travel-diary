@@ -12,21 +12,32 @@ import 'l10n.dart';
 /// 03 保存シート。共有元の URL・名前・タグ・ひとことメモで行きたい場所を保存する。
 /// 新しく保存するとき、URL を入れると名前を読み取り、名前が空なら入れる (Firebase につないだ版だけ)。
 /// 共有シートで届いた文は [sharedText] に渡す (URL を取り出して入れ、すぐ読み取る)。
+/// [initialName] は名前の欄に入れておく文 (答え合わせの質問の、相手の答えなど)。
 Future<void> showSavePlaceSheet(
   BuildContext context, {
   Place? editing,
   String? sharedText,
+  String? initialName,
 }) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (_) => SavePlaceSheet(editing: editing, sharedText: sharedText),
+    builder: (_) => SavePlaceSheet(
+      editing: editing,
+      sharedText: sharedText,
+      initialName: initialName,
+    ),
   );
 }
 
 class SavePlaceSheet extends ConsumerStatefulWidget {
-  const SavePlaceSheet({super.key, this.editing, this.sharedText});
+  const SavePlaceSheet({
+    super.key,
+    this.editing,
+    this.sharedText,
+    this.initialName,
+  });
 
   /// 編集するときの元の場所。null なら新しく保存する。
   final Place? editing;
@@ -35,12 +46,17 @@ class SavePlaceSheet extends ConsumerStatefulWidget {
   /// なければメモに入れる。
   final String? sharedText;
 
+  /// 名前の欄に入れておく文。編集するときは使わない。
+  final String? initialName;
+
   @override
   ConsumerState<SavePlaceSheet> createState() => _SavePlaceSheetState();
 }
 
 class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
-  late final _name = TextEditingController(text: widget.editing?.name);
+  late final _name = TextEditingController(
+    text: widget.editing?.name ?? widget.initialName,
+  );
   late final _url = TextEditingController(text: widget.editing?.url);
   late final _address = TextEditingController(text: widget.editing?.address);
   late final _memo = TextEditingController(text: widget.editing?.memo);

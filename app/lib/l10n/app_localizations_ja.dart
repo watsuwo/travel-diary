@@ -683,4 +683,79 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get accountRestoreHint => '前に使っていたアカウントでログインすると、そのデータに戻れます';
+
+  @override
+  String question(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'q001': '子どもの頃の旅行で、いちばん覚えている場所は？',
+      'q002': '休みの日の理想の朝ごはんは？',
+      'q003': 'もう一度行きたいお店は？',
+      'q004': '旅先で必ずすることは？',
+      'q005': 'いつか泊まってみたい宿は？',
+      'q006': '雨の日に行きたくなる場所は？',
+      'q007': '最後の晩ごはんを選ぶなら？',
+      'q008': '好きな季節と、その季節にしたいことは？',
+      'q009': '地元でいちばん好きな場所は？',
+      'q010': 'ひとりの休日は、どう過ごす？',
+      'q011': '苦手な食べ物と、その理由は？',
+      'q012': '一度は行ってみたい国や町は？',
+      'q013': '学生の頃によく行った場所は？',
+      'q014': 'おでかけの日は、何時に起きる？',
+      'q015': '旅行は計画する派？ 行ってから決める派？',
+      'q016': '好きなおやつは？',
+      'q017': '最近行って、よかった場所は？',
+      'q018': '少し遠くても食べに行きたいものは？',
+      'q019': '子どもの頃の夢は？',
+      'q020': '疲れたときに行きたい場所は？',
+      'q021': 'これまででいちばん楽しかったおでかけは？',
+      'q022': '夏になったら行きたい場所は？',
+      'q023': 'ドライブや散歩で通りたい道は？',
+      'q024': '家でいちばん落ち着く場所は？',
+      'q025': '景色がきれいだと思った場所は？',
+      'q026': '人にすすめたい本や映画は？',
+      'q027': '誕生日にしてみたいことは？',
+      'q028': '冬になったら行きたい場所は？',
+      'q029': '子どもの頃に好きだった食べ物は？',
+      'q030': 'いっしょに行きたいけど、まだ言っていない場所は？',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get questionTodayTitle => '今日の質問';
+
+  @override
+  String get questionRevealedTitle => '今日の答え合わせ';
+
+  @override
+  String get questionAnswer => '答える';
+
+  @override
+  String questionPartnerAnswered(String name) {
+    return '$nameはもう答えました。答えると見られます';
+  }
+
+  @override
+  String questionWaitingPartner(String name) {
+    return '$nameの答えを待っています';
+  }
+
+  @override
+  String get questionNextTomorrow => '次の質問は明日';
+
+  @override
+  String get questionHistory => 'これまでの質問';
+
+  @override
+  String get questionHistoryEmpty => '答え合わせした質問は、まだありません';
+
+  @override
+  String get questionAddToPlaces => '行きたいに入れる';
+
+  @override
+  String get questionAnswerLabel => '答え';
+
+  @override
+  String get questionAnswerNote => 'ふたりとも答えると、お互いの答えが見られます。答えはあとから変えられません。';
 }

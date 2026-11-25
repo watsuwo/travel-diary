@@ -58,6 +58,9 @@ abstract interface class AppRepository {
   /// 自分の「予定あり」の日 (端末カレンダーから作ったもの) を置き換える。null なら消す (読み取りをオフにした)。
   /// 相手の分には触らない。
   Future<void> setBusyDays(Set<DateTime>? days);
+
+  /// 答え合わせの質問に答える。答えと「だれがいつ答えたか」をいっしょに書く。答えは書き直せない。
+  Future<void> answerQuestion(Answer answer);
 }
 
 /// 招待コードで参加できなかった理由。画面に出す文は ui/labels.dart で端末の言語に合わせて作る。
@@ -229,6 +232,25 @@ abstract class WholeAppRepository implements AppRepository {
         for (final e in d.busy.entries)
           if (e.key != d.uid) e.key: e.value,
         d.uid: ?days,
+      },
+    ),
+  );
+
+  @override
+  Future<void> answerQuestion(Answer answer) => _mutate(
+    (d) => d.copyWith(
+      answers: [
+        ...d.answers.where(
+          (a) => a.questionId != answer.questionId || a.uid != answer.uid,
+        ),
+        answer,
+      ],
+      questionProgress: {
+        ...d.questionProgress,
+        answer.questionId: {
+          ...?d.questionProgress[answer.questionId],
+          answer.uid: dateOnly(answer.answeredAt),
+        },
       },
     ),
   );
