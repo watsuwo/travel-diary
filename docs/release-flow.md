@@ -193,7 +193,7 @@ TestFlight / Play の内部テストから入れて、次を確かめる(10分�
 CI のマシンには Xcode のアカウントがないので、配布用の証明書とプロファイルを暗号化して別の非公開リポジトリに置き、CI はそこから読む。
 
 1. 証明書の保管先にする非公開リポジトリを用意する(match はアプリごとにプロファイルを分けて入れる)。
-2. 先に Apple Developer で App ID `com.watsuwo.odekaketecho` を作り、App Store Connect でアプリを作る。Mac のリポジトリ直下で `bundle install && cd app/ios && bundle exec fastlane match appstore` を実行する(fastlane の `Gemfile` はリポジトリ直下にある)。リポジトリの URL と、暗号化のパスワード(= `MATCH_PASSWORD`)を聞かれる。Ruby は Homebrew などで 3.3 を入れる(macOS 標準の 2.6 では fastlane が動かない)。
+2. 先に Apple Developer で App ID `com.watsuwo.odekaketecho` と、共有シートの拡張の App ID `com.watsuwo.odekaketecho.ShareExtension` を作り、App Store Connect でアプリを作る。Mac のリポジトリ直下で `bundle install && cd app/ios && bundle exec fastlane match appstore --app_identifier com.watsuwo.odekaketecho,com.watsuwo.odekaketecho.ShareExtension` を実行する(fastlane の `Gemfile` はリポジトリ直下にある)。リポジトリの URL と、暗号化のパスワード(= `MATCH_PASSWORD`)を聞かれる。Ruby は Homebrew などで 3.3 を入れる(macOS 標準の 2.6 では fastlane が動かない)。
 3. `MATCH_GIT_BASIC_AUTHORIZATION` は、保管先のリポジトリを読める fine-grained トークンを使って `echo -n "watsuwo:<トークン>" | base64` で作る。
 4. 手元で Xcode からアーカイブする場合は、これまでどおり自動署名のままでよい(CI だけビルド時に手動署名に切り替える)。
 
