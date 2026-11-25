@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/account_service.dart';
 import '../data/app_repository.dart';
 import '../state/app_controller.dart';
+import 'account_screen.dart';
 import 'format.dart';
 import 'l10n.dart';
 import 'text_input_dialog.dart';
@@ -137,6 +139,13 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
               label: Text(l.pairingJoin),
               onPressed: _hasName && !_saving ? _join : null,
             ),
+            // 入れ直した・機種を変えたときに、つないでおいたアカウントでデータに戻る (Firebase につないだ版だけ)
+            if (ref.watch(accountServiceProvider) != null) ...[
+              const SizedBox(height: 32),
+              const Divider(),
+              const SizedBox(height: 16),
+              const RestoreAccountButtons(),
+            ],
           ],
         ),
       ),

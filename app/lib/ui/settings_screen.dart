@@ -1,17 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/account_service.dart';
 import '../data/device_calendar_source.dart';
 import '../state/app_controller.dart';
 import '../state/app_lock_controller.dart';
 import '../state/calendar_sync_controller.dart';
+import 'account_screen.dart';
 import 'calendar_pick_screen.dart';
 import 'format.dart';
 import 'l10n.dart';
 import 'text_input_dialog.dart';
 import 'unpair_screen.dart';
 
-/// 設定。呼び名・付き合った日・招待コード・端末カレンダーの読み取り・アプリロック・ペアの解除。
+/// 設定。呼び名・付き合った日・招待コード・アカウント・端末カレンダーの読み取り・アプリロック・ペアの解除。
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -69,6 +71,22 @@ class SettingsScreen extends ConsumerWidget {
                   : l.settingsPartnerNotJoined,
             ),
           ),
+          if (ref.watch(accountServiceProvider) case final account?)
+            ListTile(
+              key: const Key('settings.account'),
+              title: Text(l.accountSettingsTile),
+              subtitle: Text(
+                account.links.isEmpty
+                    ? l.accountGuestSubtitle
+                    : account.links
+                          .map((a) => a.email ?? a.provider.name)
+                          .join(l.listSeparator),
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const AccountScreen()),
+              ),
+            ),
           if (!pair.isUnpaired) const _CalendarSyncTile(),
           const _AppLockTile(),
           const Divider(),

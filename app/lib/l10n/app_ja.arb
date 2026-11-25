@@ -838,5 +838,49 @@
   "datePickUsesCalendars": "ふたりのカレンダーで予定がある日は除いています",
   "@datePickUsesCalendars": {
     "description": "日付を選ぶ画面: 端末カレンダーの予定ありの日を除いていることの説明"
+  },
+  "accountTitle": "アカウント",
+  "@accountTitle": {
+    "description": "設定: アカウントの画面の見出し"
+  },
+  "accountSettingsTile": "アカウント",
+  "@accountSettingsTile": {
+    "description": "設定: アカウントの項目"
+  },
+  "accountGuestSubtitle": "ゲスト (アプリを消すとデータに戻れません)",
+  "@accountGuestSubtitle": {
+    "description": "設定: アカウントにつないでいないときの説明"
+  },
+  "accountGuestBody": "いまはゲストとして使っています。アプリを消したり機種を変えたりするとデータに戻れなくなるので、Apple か Google のアカウントにつないでおいてください。いまのデータはそのまま引き継ぎます。",
+  "@accountGuestBody": {
+    "description": "アカウントの画面: つないでいないときの説明"
+  },
+  "accountLinkedBody": "アカウントにつないであります。アプリを入れ直したり機種を変えたりしたときは、最初の画面で同じアカウントでログインするとデータに戻れます。",
+  "@accountLinkedBody": {
+    "description": "アカウントの画面: つないであるときの説明"
+  },
+  "accountContinueWithApple": "Apple で続ける",
+  "@accountContinueWithApple": {
+    "description": "Apple のログインのボタン"
+  },
+  "accountContinueWithGoogle": "Google で続ける",
+  "@accountContinueWithGoogle": {
+    "description": "Google のログインのボタン"
+  },
+  "accountLinked": "アカウントにつなぎました",
+  "@accountLinked": {
+    "description": "アカウントにつないだときの通知"
+  },
+  "accountAlreadyInUse": "このアカウントは、ほかのデータにつないであります。前のデータに戻るには、アプリを入れ直して最初の画面からログインしてください",
+  "@accountAlreadyInUse": {
+    "description": "つなごうとしたアカウントがほかの uid で使われているとき"
+  },
+  "accountLinkFailed": "ログインできませんでした。通信の状態を確かめて、もう一度お試しください",
+  "@accountLinkFailed": {
+    "description": "ログインに失敗したとき"
+  },
+  "accountRestoreHint": "前に使っていたアカウントでログインすると、そのデータに戻れます",
+  "@accountRestoreHint": {
+    "description": "ペアリングの画面: 前のアカウントでログインする説明"
   }
 }

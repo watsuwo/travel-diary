@@ -8,8 +8,8 @@ abstract interface class AuthService {
 
 /// Firebase Authentication でのログイン。
 ///
-/// いまは匿名ログインだけ。匿名のアカウントはアプリを消すと戻せないので、
-/// ストアに出す前に Apple・Google のログイン (設計書「システム構成」) に置き換え、匿名のアカウントをそこへ引き継ぐ。
+/// はじめは匿名でログインする。匿名のアカウントはアプリを消すと戻せないので、設定の「アカウント」で
+/// Apple・Google のアカウントにつなぐ (firebase_account_service.dart。uid とデータはそのまま引き継ぐ)。
 class FirebaseAuthService implements AuthService {
   FirebaseAuthService(this._auth);
 

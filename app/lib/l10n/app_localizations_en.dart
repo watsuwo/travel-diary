@@ -678,4 +678,43 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get datePickUsesCalendars =>
       'Days with events in your calendars are left out';
+
+  @override
+  String get accountTitle => 'Account';
+
+  @override
+  String get accountSettingsTile => 'Account';
+
+  @override
+  String get accountGuestSubtitle =>
+      'Guest (you\'ll lose your data if you delete the app)';
+
+  @override
+  String get accountGuestBody =>
+      'You\'re using the app as a guest. If you delete the app or change phones, you won\'t be able to get your data back, so please connect an Apple or Google account. Your current data stays as it is.';
+
+  @override
+  String get accountLinkedBody =>
+      'Your account is connected. If you reinstall the app or change phones, sign in with the same account on the first screen to get your data back.';
+
+  @override
+  String get accountContinueWithApple => 'Continue with Apple';
+
+  @override
+  String get accountContinueWithGoogle => 'Continue with Google';
+
+  @override
+  String get accountLinked => 'Account connected';
+
+  @override
+  String get accountAlreadyInUse =>
+      'This account is already connected to other data. To go back to that data, reinstall the app and sign in from the first screen.';
+
+  @override
+  String get accountLinkFailed =>
+      'Couldn\'t sign in. Check your connection and try again.';
+
+  @override
+  String get accountRestoreHint =>
+      'Sign in with the account you used before to get your data back';
 }
