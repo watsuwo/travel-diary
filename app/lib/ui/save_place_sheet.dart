@@ -1,12 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/place_previewer.dart';
 import '../domain/models.dart';
+import '../domain/place_preview.dart';
 import '../state/app_controller.dart';
 import 'l10n.dart';
 
 /// 03 保存シート。共有元の URL・名前・タグ・ひとことメモで行きたい場所を保存する。
-/// 共有シート (Instagram などからの共有) と URL からの名前の読み取り (OGP) は、ネイティブの拡張と Cloud Functions ができてから。
+/// 新しく保存するとき、URL を入れると名前を読み取り、名前が空なら入れる (Firebase につないだ版だけ)。
+/// 共有シート (Instagram などからの共有) で受け取るのは、ネイティブの拡張ができてから。
 Future<void> showSavePlaceSheet(BuildContext context, {Place? editing}) {
   return showModalBottomSheet<void>(
     context: context,
@@ -33,12 +38,63 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
   late final _memo = TextEditingController(text: widget.editing?.memo);
   late var _tag = widget.editing?.tag ?? PlaceTag.food;
 
+  /// 名前の読み取りの状態。
+  Timer? _previewTimer;
+  bool _previewing = false;
+  bool _previewFailed = false;
+
+  /// 最後に読み取りを始めた URL (同じ URL を何度も読まないように)。
+  String? _previewedUrl;
+
   @override
   void dispose() {
+    _previewTimer?.cancel();
     for (final c in [_name, _url, _address, _memo]) {
       c.dispose();
     }
     super.dispose();
+  }
+
+  /// URL が変わったら、打ち終わるのを少し待ってから名前を読み取る。
+  void _onUrlChanged(String text) {
+    _previewTimer?.cancel();
+    if (_previewFailed) setState(() => _previewFailed = false);
+    _previewTimer = Timer(
+      const Duration(milliseconds: 600),
+      () => _preview(text),
+    );
+  }
+
+  /// 編集中でなく、名前が空で、読み取れる版のときだけ読む。結果は、名前がまだ空のときだけ入れる (打った名前は消さない)。
+  /// 説明文ごと貼られたら、URL の欄は URL だけにする。
+  Future<void> _preview(String text) async {
+    final previewer = ref.read(placePreviewerProvider);
+    final url = extractUrl(text);
+    if (previewer == null ||
+        widget.editing != null ||
+        url == null ||
+        url == _previewedUrl ||
+        _name.text.trim().isNotEmpty) {
+      return;
+    }
+    _previewedUrl = url;
+    if (text.trim() != url) _url.text = url;
+    setState(() => _previewing = true);
+    PlacePreview? result;
+    try {
+      result = await previewer(url);
+    } on Exception {
+      result = null;
+    }
+    if (!mounted) return;
+    // 読んでいる間に URL を書き換えられたら、結果は使わない
+    final stale = _url.text.trim() != url;
+    final title = stale ? null : result?.title;
+    setState(() {
+      _previewing = false;
+      _previewFailed = !stale && title == null;
+      if (title != null && _name.text.trim().isEmpty) _name.text = title;
+    });
   }
 
   Future<void> _save() async {
@@ -108,9 +164,27 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
               ],
             ),
             TextField(
+              key: const Key('save.url'),
               controller: _url,
               keyboardType: TextInputType.url,
-              decoration: InputDecoration(labelText: l.savePlaceUrlLabel),
+              onChanged: _onUrlChanged,
+              decoration: InputDecoration(
+                labelText: l.savePlaceUrlLabel,
+                helperText: _previewing
+                    ? l.savePlaceReadingUrl
+                    : _previewFailed
+                    ? l.savePlaceReadUrlFailed
+                    : null,
+                suffixIcon: _previewing
+                    ? const Padding(
+                        padding: EdgeInsets.all(14),
+                        child: SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      )
+                    : null,
+              ),
             ),
             TextField(
               controller: _address,

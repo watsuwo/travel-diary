@@ -1,7 +1,7 @@
 // Cloud Functions の入口。関数はここから export したものだけがデプロイされる (deploy-backend.yml)。
 // 予定している関数 (docs/PRODUCT.md「システム構成」):
 //   - 招待コードでペアに加わる (joinPair。判定は join.ts)
-//   - 共有 URL の OGP の読み取り (外部サイトへのアクセスはここに閉じ込める)
+//   - 共有 URL の OGP の読み取り (fetchPlacePreview。外部サイトへのアクセスはここに閉じ込める)
 //   - 通知の送信 (相手の保存・ハート・予定の確認)
 //   - 翌朝の「思い出にする？」通知 (定期実行)
 import { initializeApp } from 'firebase-admin/app';
@@ -52,3 +52,4 @@ export const joinPair = onCall({ region }, async (request) => {
 });
 
 export { purgeUnpairedPairs } from './purgeUnpairedPairs.js';
+export { fetchPlacePreview } from './fetchPlacePreview.js';

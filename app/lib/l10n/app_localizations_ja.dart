@@ -284,6 +284,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get savePlaceUrlLabel => 'URL(Instagram・Google マップなど。なくてもよい)';
 
   @override
+  String get savePlaceReadingUrl => 'URL から名前を読み取っています…';
+
+  @override
+  String get savePlaceReadUrlFailed => '名前を読み取れませんでした。手で入れてください';
+
+  @override
   String get savePlaceAddressLabel => '住所・エリア';
 
   @override

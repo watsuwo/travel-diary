@@ -352,6 +352,14 @@
   "@savePlaceUrlLabel": {
     "description": "場所の URL の入力欄"
   },
+  "savePlaceReadingUrl": "URL から名前を読み取っています…",
+  "@savePlaceReadingUrl": {
+    "description": "URL から場所の名前を読み取っている間の、URL の欄の下の文"
+  },
+  "savePlaceReadUrlFailed": "名前を読み取れませんでした。手で入れてください",
+  "@savePlaceReadUrlFailed": {
+    "description": "URL から場所の名前を読み取れなかったときの、URL の欄の下の文"
+  },
   "savePlaceAddressLabel": "住所・エリア",
   "@savePlaceAddressLabel": {
     "description": "場所の住所の入力欄"
