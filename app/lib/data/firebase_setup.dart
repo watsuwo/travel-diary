@@ -9,10 +9,12 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
+import '../domain/place_preview.dart';
 import '../state/app_controller.dart';
 import 'auth_service.dart';
 import 'firestore_app_repository.dart';
 import 'photo_store.dart';
+import 'place_previewer.dart';
 
 /// Firebase につないで使うか。
 const useFirebase = bool.fromEnvironment('USE_FIREBASE');
@@ -47,5 +49,11 @@ Future<List<Override>> firebaseOverrides(
     photoStoreProvider.overrideWithValue(
       FirebasePhotoStore(docs, FirebaseStorage.instance),
     ),
+    placePreviewerProvider.overrideWithValue((url) async {
+      final res = await functions
+          .httpsCallable('fetchPlacePreview')
+          .call<Map<Object?, Object?>>({'url': url});
+      return PlacePreview.fromJson(res.data);
+    }),
   ];
 }

@@ -294,6 +294,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savePlaceUrlLabel => 'URL (Instagram, Google Maps, etc. Optional)';
 
   @override
+  String get savePlaceReadingUrl => 'Reading the name from the URL…';
+
+  @override
+  String get savePlaceReadUrlFailed =>
+      'Couldn\'t read the name. Please type it in.';
+
+  @override
   String get savePlaceAddressLabel => 'Address or area';
 
   @override

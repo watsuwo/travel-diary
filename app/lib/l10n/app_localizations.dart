@@ -501,6 +501,18 @@ abstract class AppLocalizations {
   /// **'URL(Instagram・Google マップなど。なくてもよい)'**
   String get savePlaceUrlLabel;
 
+  /// URL から場所の名前を読み取っている間の、URL の欄の下の文
+  ///
+  /// In ja, this message translates to:
+  /// **'URL から名前を読み取っています…'**
+  String get savePlaceReadingUrl;
+
+  /// URL から場所の名前を読み取れなかったときの、URL の欄の下の文
+  ///
+  /// In ja, this message translates to:
+  /// **'名前を読み取れませんでした。手で入れてください'**
+  String get savePlaceReadUrlFailed;
+
   /// 場所の住所の入力欄
   ///
   /// In ja, this message translates to:

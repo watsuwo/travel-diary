@@ -67,6 +67,8 @@
   "savePlaceEditTitle": "Edit place",
   "savePlaceNameLabel": "Name (shop or place)",
   "savePlaceUrlLabel": "URL (Instagram, Google Maps, etc. Optional)",
+  "savePlaceReadingUrl": "Reading the name from the URL…",
+  "savePlaceReadUrlFailed": "Couldn't read the name. Please type it in.",
   "savePlaceAddressLabel": "Address or area",
   "savePlaceMemoLabel": "Short memo",
   "placeDeleted": "This place was deleted",
