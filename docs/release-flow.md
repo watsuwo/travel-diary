@@ -1,6 +1,6 @@
 # ブランチとリリースの運用(CI/CD・Claude による自動化)
 
-おでかけ手帳を iOS / Android のストアへ、小さな更新を続けて出すための運用を定める。バックエンド(Firebase)の変更も同じ流れで `main` に入れて出す。parry-break と同じ運用にそろえている。人が判断する場面を **4つ**(`dev` 向けの PR の Approve、リリース PR のマージ、実機での確認、本番への昇格)に絞り、実装・テスト・レビューは CI と Claude に任せる。
+おでかけ手帳を iOS / Android のストアへ、小さな更新を続けて出すための運用を定める。バックエンド(Firebase)の変更も同じ流れで `main` に入れて出す。人が判断する場面を **4つ**(`dev` 向けの PR の Approve、リリース PR のマージ、実機での確認、本番への昇格)に絞り、実装・テスト・レビューは CI と Claude に任せる。
 
 ```
 Issue を書く ─▶ @claude とコメント ─▶ 🤖 実装・テスト・エミュレーターで確認 ─▶ 🤖 PR ─▶ ⚙️🤖 チェック・レビュー ─▶ 🧑 Approve ─▶ dev
@@ -192,9 +192,9 @@ TestFlight / Play の内部テストから入れて、次を確かめる(10分�
 
 CI のマシンには Xcode のアカウントがないので、配布用の証明書とプロファイルを暗号化して別の非公開リポジトリに置き、CI はそこから読む。
 
-1. 証明書の保管先は parry-break と同じ非公開リポジトリ(`watsuwo/certificates`)を使える(match はアプリごとにプロファイルを分けて入れる)。`MATCH_*` のシークレットは parry-break と同じ値でよい。
+1. 証明書の保管先にする非公開リポジトリを用意する(match はアプリごとにプロファイルを分けて入れる)。
 2. 先に Apple Developer で App ID `com.watsuwo.odekaketecho` を作り、App Store Connect でアプリを作る。Mac のリポジトリ直下で `bundle install && cd app/ios && bundle exec fastlane match appstore` を実行する(fastlane の `Gemfile` はリポジトリ直下にある)。リポジトリの URL と、暗号化のパスワード(= `MATCH_PASSWORD`)を聞かれる。Ruby は Homebrew などで 3.3 を入れる(macOS 標準の 2.6 では fastlane が動かない)。
-3. `MATCH_GIT_BASIC_AUTHORIZATION` は、`certificates` を読める fine-grained トークンを使って `echo -n "watsuwo:<トークン>" | base64` で作る。
+3. `MATCH_GIT_BASIC_AUTHORIZATION` は、保管先のリポジトリを読める fine-grained トークンを使って `echo -n "watsuwo:<トークン>" | base64` で作る。
 4. 手元で Xcode からアーカイブする場合は、これまでどおり自動署名のままでよい(CI だけビルド時に手動署名に切り替える)。
 
 ### 9.3 Android
@@ -223,7 +223,7 @@ CI のマシンには Xcode のアカウントがないので、配布用の証�
 
 非公開リポジトリでは、GitHub Actions の macOS のマシンは Linux の10倍の時間として数える(無料枠は月2000分)。iOS のビルドは1回15〜20分なので、無料枠でテスト配信できるのは月10回ほど。iOS のビルドは `main` に入れたとき(リリース)だけで、PR では動かさない。PR のチェック(Firebase のエミュレーターでのテストを含め数分)と Claude のレビューは Linux で動く。Firebase へのデプロイも Linux で動く。
 
-エミュレーターも Linux で動かす(iOS シミュレータは macOS が要るので使わない)。目安は、`main` 向けの PR 1つの `e2e` が17分ほど(`dev` 向けの PR では動かさない)、Issue 1つの `implement.yml` が30〜60分(Claude の作業の長さによる)。非公開リポジトリの Linux のマシンは 2 コア・8GB なので、`e2e` の大半は準備にかかる(parry-break での実測、キャッシュなし: Gradle のビルド 8 分、SDK のイメージと NDK の用意 4 分、ディスクの片付け 1 分、エミュレーターの起動 1 分、スモークテスト 2 分)。Gradle と SDK のキャッシュは、成功した実行のあとにできる。PR のキャッシュはその PR の中でしか使えず、PR をまたいで使えるのは `dev` で作ったもの(`implement.yml` の実行)だけ。Issue から PR まで1件あたり Linux で1時間前後なので、他の CI と合わせて月20〜30件ほどが無料枠に収まる。
+エミュレーターも Linux で動かす(iOS シミュレータは macOS が要るので使わない)。目安は、`main` 向けの PR 1つの `e2e` が17分ほど(`dev` 向けの PR では動かさない)、Issue 1つの `implement.yml` が30〜60分(Claude の作業の長さによる)。非公開リポジトリの Linux のマシンは 2 コア・8GB なので、`e2e` の大半は準備にかかる(キャッシュなしの目安: Gradle のビルド 8 分、SDK のイメージと NDK の用意 4 分、ディスクの片付け 1 分、エミュレーターの起動 1 分、スモークテスト 2 分)。Gradle と SDK のキャッシュは、成功した実行のあとにできる。PR のキャッシュはその PR の中でしか使えず、PR をまたいで使えるのは `dev` で作ったもの(`implement.yml` の実行)だけ。Issue から PR まで1件あたり Linux で1時間前後なので、他の CI と合わせて月20〜30件ほどが無料枠に収まる。
 
 ## 10. 後回しにしたこと
 

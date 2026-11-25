@@ -1,4 +1,4 @@
-// ペア解除から 30 日たったペアのデータを消す (毎日 1 回)。docs/service-design.md「プライバシーと別れた時の設計」。
+// ペア解除から 30 日たったペアのデータを消す (毎日 1 回)。docs/PRODUCT.md「プライバシーと別れた時の設計」。
 // どれを消すかは purge.ts で決める。ここは Firestore と Storage を呼ぶだけにする。
 // unpairedAt はアプリ (FirestoreAppRepository.unpair) がサーバーの時刻 (Timestamp) で書く。ルールもそれだけを許す。
 import { onSchedule } from 'firebase-functions/v2/scheduler';

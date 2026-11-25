@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
@@ -13,6 +15,12 @@ import 'ui/app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // 入れているフォントのライセンスを、ライセンスの一覧に載せる
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(const [
+      'Noto Sans JP',
+    ], await rootBundle.loadString('assets/fonts/OFL.txt'));
+  });
   final docs = await getApplicationDocumentsDirectory();
   final prefs = await SharedPreferences.getInstance();
   final overrides = [

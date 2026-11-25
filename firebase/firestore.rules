@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// ふたり (ペア) のデータは、そのペアの 2 人だけが読み書きできる (docs/service-design.md「システム構成」)。
+// ふたり (ペア) のデータは、そのペアの 2 人だけが読み書きできる (docs/PRODUCT.md「システム構成」)。
 // ここにない場所は読めも書けもしない。変えたら tests/firestore.rules.test.mjs も直す。
 service cloud.firestore {
   match /databases/{database}/documents {

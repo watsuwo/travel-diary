@@ -6,14 +6,13 @@ import 'app_lock_gate.dart';
 import 'home_shell.dart';
 import 'l10n.dart';
 import 'pairing_screen.dart';
+import 'theme.dart';
 
 /// おでかけ手帳。ペアがなければ 01 ペアリング、あれば下部タブの画面。
 /// アプリロックがオンなら、すべての画面の上にロック画面を重ねる。
 /// 言語は端末に合わせる (日本語・英語。どちらでもなければ日本語)。
 class OdekakeApp extends StatelessWidget {
   const OdekakeApp({super.key, this.locale});
-
-  static const seed = Color(0xFFE8826B);
 
   /// 端末の言語によらず、この言語で出す (テスト用)。null なら端末に合わせる。
   final Locale? locale;
@@ -31,13 +30,8 @@ class OdekakeApp extends StatelessWidget {
       ],
       // 先頭の日本語が、端末の言語に合うものがないときの既定になる
       supportedLocales: AppLocalizations.supportedLocales,
-      theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: seed)),
-      darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: seed,
-          brightness: Brightness.dark,
-        ),
-      ),
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
       builder: (context, child) => AppLockGate(child: child!),
       home: const _Root(),
     );

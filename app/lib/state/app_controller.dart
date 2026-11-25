@@ -299,7 +299,7 @@ class AppController extends AsyncNotifier<AppData> {
         );
   }
 
-  /// ペアを解除する。相手の承認は要らない (docs/service-design.md)。
+  /// ペアを解除する。相手の承認は要らない (docs/PRODUCT.md)。
   /// 解除したあとは、30 日たつまで自分の投稿を書き出せる。相手の画面にも watch() から届く。
   Future<void> unpair() {
     final at = _now();
