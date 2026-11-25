@@ -168,6 +168,7 @@ class AppController extends AsyncNotifier<AppData> {
     String url = '',
     String address = '',
     String memo = '',
+    PlaceLocation? location,
   }) async {
     final place = Place(
       id: newId(),
@@ -179,6 +180,7 @@ class AppController extends AsyncNotifier<AppData> {
       address: address,
       memo: memo,
       hearts: {_data.uid},
+      location: location,
     );
     await _update(
       (d) => d.copyWith(places: [...d.places, place]),

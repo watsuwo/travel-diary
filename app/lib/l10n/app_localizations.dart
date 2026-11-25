@@ -1004,6 +1004,60 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'書き出せませんでした。もう一度お試しください'**
   String get exportFailed;
+
+  /// 行きたい場所を地図で見るボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'地図で見る'**
+  String get placesShowMap;
+
+  /// 行きたい場所をリストで見るボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'リストで見る'**
+  String get placesShowList;
+
+  /// 行きたい場所の地図で、位置がわからず地図に出ていない場所の数
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, other{{count} 件はまだ地図に置かれていません。場所の画面の「地図で位置を決める」から置けます}}'**
+  String placesMapUnplaced(int count);
+
+  /// 場所の位置がまだないときの、位置を決めるボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'地図で位置を決める'**
+  String get placeSetLocation;
+
+  /// 場所の位置を直すボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'位置を直す'**
+  String get placeChangeLocation;
+
+  /// 場所の位置を決める画面の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'地図で位置を決める'**
+  String get mapPickTitle;
+
+  /// 場所の位置を決める画面の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'「{name}」の場所を地図で押してください'**
+  String mapPickHint(String name);
+
+  /// 場所の位置を決める画面の保存ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'この位置にする'**
+  String get mapPickSave;
+
+  /// 場所の位置を消すボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'位置を消す'**
+  String get mapPickClear;
 }
 
 class _AppLocalizationsDelegate

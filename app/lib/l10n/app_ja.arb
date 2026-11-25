@@ -760,5 +760,51 @@
   "exportFailed": "書き出せませんでした。もう一度お試しください",
   "@exportFailed": {
     "description": "書き出しに失敗したときの通知"
+  },
+  "placesShowMap": "地図で見る",
+  "@placesShowMap": {
+    "description": "行きたい場所を地図で見るボタン"
+  },
+  "placesShowList": "リストで見る",
+  "@placesShowList": {
+    "description": "行きたい場所をリストで見るボタン"
+  },
+  "placesMapUnplaced": "{count, plural, other{{count} 件はまだ地図に置かれていません。場所の画面の「地図で位置を決める」から置けます}}",
+  "@placesMapUnplaced": {
+    "description": "行きたい場所の地図で、位置がわからず地図に出ていない場所の数",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "placeSetLocation": "地図で位置を決める",
+  "@placeSetLocation": {
+    "description": "場所の位置がまだないときの、位置を決めるボタン"
+  },
+  "placeChangeLocation": "位置を直す",
+  "@placeChangeLocation": {
+    "description": "場所の位置を直すボタン"
+  },
+  "mapPickTitle": "地図で位置を決める",
+  "@mapPickTitle": {
+    "description": "場所の位置を決める画面の見出し"
+  },
+  "mapPickHint": "「{name}」の場所を地図で押してください",
+  "@mapPickHint": {
+    "description": "場所の位置を決める画面の説明",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mapPickSave": "この位置にする",
+  "@mapPickSave": {
+    "description": "場所の位置を決める画面の保存ボタン"
+  },
+  "mapPickClear": "位置を消す",
+  "@mapPickClear": {
+    "description": "場所の位置を消すボタン"
   }
 }

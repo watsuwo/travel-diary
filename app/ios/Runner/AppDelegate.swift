@@ -1,4 +1,5 @@
 import Flutter
+import GoogleMaps
 import UIKit
 
 @main
@@ -7,6 +8,9 @@ import UIKit
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    // 地図 (google_maps_flutter)。鍵は Maps SDK for iOS だけに使え、このアプリのバンドル ID からだけ使える
+    // (Google Cloud の「認証情報」で制限している。docs/release-flow.md 9.5)
+    GMSServices.provideAPIKey("AIzaSyA1Ma2yGPNATsGuBTo0sH6iupvIyytz-tU")
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 

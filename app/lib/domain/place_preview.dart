@@ -1,8 +1,9 @@
 // 共有された URL から読み取った、行きたい場所の名前の候補 (Cloud Functions の fetchPlacePreview が返すもの)。
+import 'models.dart';
 
 /// URL から読み取ったもの。読めなかった項目は null。
 class PlacePreview {
-  const PlacePreview({this.title, this.siteName});
+  const PlacePreview({this.title, this.siteName, this.location});
 
   /// 場所の名前の候補。サイト名だけの題名 (ログインしないと見えないページ) は入らない。
   final String? title;
@@ -10,9 +11,19 @@ class PlacePreview {
   /// サイトの名前 (食べログ・Google Maps など)。
   final String? siteName;
 
+  /// 場所の緯度経度 (Google マップの URL・ページに書かれていれば)。
+  final PlaceLocation? location;
+
   factory PlacePreview.fromJson(Map<Object?, Object?> json) => PlacePreview(
     title: _nonEmpty(json['title']),
     siteName: _nonEmpty(json['siteName']),
+    location: switch (json['location']) {
+      final Map<Object?, Object?> loc => PlaceLocation.tryParse(
+        loc['lat'],
+        loc['lng'],
+      ),
+      _ => null,
+    },
   );
 
   static String? _nonEmpty(Object? v) =>

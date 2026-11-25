@@ -12,6 +12,7 @@ import {
   charsetOf,
   checkUrl,
   extractPreview,
+  googleMapsLocation,
   googleMapsPlaceName,
   isPublicAddress,
   parsePreviewRequest,
@@ -25,7 +26,7 @@ const USER_AGENT = 'Mozilla/5.0 (compatible; OdekakeTechoPreview/1.0)';
 
 /**
  * URL から名前の候補を読む。呼ぶ人はログインしていること。
- * 入力: { url }。返り値: { title, siteName } (読めなかったものは null)。
+ * 入力: { url }。返り値: { title, siteName, location: { lat, lng } } (読めなかったものは null)。
  * 費用が膨らまないよう、同時に動く数を絞る。
  */
 export const fetchPlacePreview = onCall(
@@ -62,7 +63,7 @@ export async function fetchPreview(start: URL): Promise<PlacePreview> {
     if (res.status >= 400 || !/html/i.test(type)) {
       // ページが読めなくても、Google マップの場所の URL なら名前はわかる
       const title = googleMapsPlaceName(url);
-      if (title) return { title, siteName: null };
+      if (title) return { title, siteName: null, location: googleMapsLocation(url) };
       throw new PreviewError('not-found', 'ページに名前がなかった');
     }
     const html = new TextDecoder(charsetOf(type, res.body)).decode(res.body);

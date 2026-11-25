@@ -132,6 +132,7 @@ class Place {
     this.address = '',
     this.memo = '',
     this.hearts = const {},
+    this.location,
   });
 
   final String id;
@@ -148,6 +149,9 @@ class Place {
   /// ハートした人の uid。
   final Set<String> hearts;
 
+  /// 地図に置く位置。共有元の URL から読み取るか、地図で決める。わからなければ null (地図には出ない)。
+  final PlaceLocation? location;
+
   /// ふたりともハートした (マッチ)。
   bool isMatchedIn(Pair pair) =>
       pair.isComplete && pair.members.every(hearts.contains);
@@ -159,6 +163,8 @@ class Place {
     String? address,
     String? memo,
     Set<String>? hearts,
+    PlaceLocation? location,
+    bool clearLocation = false,
   }) => Place(
     id: id,
     name: name ?? this.name,
@@ -169,6 +175,7 @@ class Place {
     address: address ?? this.address,
     memo: memo ?? this.memo,
     hearts: hearts ?? this.hearts,
+    location: clearLocation ? null : location ?? this.location,
   );
 
   Map<String, Object?> toJson() => {
@@ -181,6 +188,9 @@ class Place {
     'address': address,
     'memo': memo,
     'hearts': hearts.toList()..sort(),
+    // 位置がないときも null を書く (書き換えで位置を消せるように)。古い版は読まずに無視する
+    'lat': location?.lat,
+    'lng': location?.lng,
   };
 
   factory Place.fromJson(Map<String, Object?> j) => Place(
@@ -193,7 +203,36 @@ class Place {
     address: j['address'] as String? ?? '',
     memo: j['memo'] as String? ?? '',
     hearts: {...(j['hearts'] as List<Object?>? ?? const []).cast<String>()},
+    location: PlaceLocation.tryParse(j['lat'], j['lng']),
   );
+}
+
+/// 緯度経度。
+class PlaceLocation {
+  const PlaceLocation(this.lat, this.lng);
+
+  final double lat;
+  final double lng;
+
+  /// 緯度経度として正しければ PlaceLocation、そうでなければ null (保存データ・関数の返り値を読むとき)。
+  static PlaceLocation? tryParse(Object? lat, Object? lng) {
+    if (lat is! num || lng is! num) return null;
+    final la = lat.toDouble(), ln = lng.toDouble();
+    if (!la.isFinite || !ln.isFinite || la.abs() > 90 || ln.abs() > 180) {
+      return null;
+    }
+    return PlaceLocation(la, ln);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is PlaceLocation && other.lat == lat && other.lng == lng;
+
+  @override
+  int get hashCode => Object.hash(lat, lng);
+
+  @override
+  String toString() => 'PlaceLocation($lat, $lng)';
 }
 
 /// ふたりの予定。

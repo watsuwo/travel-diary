@@ -613,4 +613,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportFailed => 'Couldn\'t export. Please try again';
+
+  @override
+  String get placesShowMap => 'Show map';
+
+  @override
+  String get placesShowList => 'Show list';
+
+  @override
+  String placesMapUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count places aren\'t on the map yet. Use \"Set location on map\" on the place\'s page',
+      one: '1 place isn\'t on the map yet. Use \"Set location on map\" on the place\'s page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get placeSetLocation => 'Set location on map';
+
+  @override
+  String get placeChangeLocation => 'Change location';
+
+  @override
+  String get mapPickTitle => 'Set location on map';
+
+  @override
+  String mapPickHint(String name) {
+    return 'Tap the map where \"$name\" is';
+  }
+
+  @override
+  String get mapPickSave => 'Use this location';
+
+  @override
+  String get mapPickClear => 'Remove location';
 }

@@ -19,6 +19,13 @@ export interface PlacePreview {
   title: string | null;
   /** サイトの名前 (og:site_name)。 */
   siteName: string | null;
+  /** 場所の緯度経度。ページや URL に書かれていれば。 */
+  location: GeoLocation | null;
+}
+
+export interface GeoLocation {
+  lat: number;
+  lng: number;
 }
 
 export const MAX_URL_LENGTH = 2048;
@@ -141,7 +148,60 @@ export function extractPreview(html: string, pageUrl: URL): PlacePreview {
   const rawTitle =
     meta.get('og:title') ?? meta.get('twitter:title') ?? /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1];
   const title = googleMapsPlaceName(pageUrl) ?? stripSiteName(clean(rawTitle), siteName);
-  return { title: isGenericTitle(title, siteName) ? null : title, siteName };
+  return {
+    title: isGenericTitle(title, siteName) ? null : title,
+    siteName,
+    location: googleMapsLocation(pageUrl) ?? locationFromMeta(meta) ?? locationFromJsonLd(html),
+  };
+}
+
+/** 緯度経度として正しい値か。0,0 (値がないのと同じことが多い) は外す。 */
+export function toLocation(lat: unknown, lng: unknown): GeoLocation | null {
+  const la = typeof lat === 'number' ? lat : parseFloat(String(lat ?? ''));
+  const ln = typeof lng === 'number' ? lng : parseFloat(String(lng ?? ''));
+  if (!Number.isFinite(la) || !Number.isFinite(ln)) return null;
+  if (Math.abs(la) > 90 || Math.abs(ln) > 180 || (la === 0 && ln === 0)) return null;
+  return { lat: la, lng: ln };
+}
+
+/**
+ * Google マップの URL の緯度経度。場所そのものの座標 (!3d…!4d…) を、地図の中心 (@…,…) より先に使う。
+ */
+export function googleMapsLocation(url: URL): GeoLocation | null {
+  if (!isGoogleHost(url.hostname) || !url.pathname.startsWith('/maps')) return null;
+  const href = decodeURIComponent(url.href);
+  const pin = /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/.exec(href);
+  if (pin) return toLocation(pin[1], pin[2]);
+  const center = /@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/.exec(href);
+  if (center) return toLocation(center[1], center[2]);
+  const q = url.searchParams.get('q') ?? url.searchParams.get('ll') ?? '';
+  const m = /^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/.exec(q);
+  return m ? toLocation(m[1], m[2]) : null;
+}
+
+/** meta タグの緯度経度 (place:location・og:latitude・geo.position・ICBM)。 */
+function locationFromMeta(meta: Map<string, string>): GeoLocation | null {
+  for (const [lat, lng] of [
+    ['place:location:latitude', 'place:location:longitude'],
+    ['og:latitude', 'og:longitude'],
+  ]) {
+    const loc = toLocation(meta.get(lat), meta.get(lng));
+    if (loc) return loc;
+  }
+  for (const key of ['geo.position', 'icbm']) {
+    const parts = meta.get(key)?.split(/[;,]/);
+    if (parts?.length === 2) {
+      const loc = toLocation(parts[0], parts[1]);
+      if (loc) return loc;
+    }
+  }
+  return null;
+}
+
+/** schema.org の JSON-LD などに書かれた "latitude": …, "longitude": … (食べログなど)。 */
+function locationFromJsonLd(html: string): GeoLocation | null {
+  const m = /"latitude"\s*:\s*"?(-?\d+(?:\.\d+)?)"?\s*,\s*"longitude"\s*:\s*"?(-?\d+(?:\.\d+)?)/.exec(html);
+  return m ? toLocation(m[1], m[2]) : null;
 }
 
 /** ログインしていないと中身を見せないサイトが返す、サイト名だけの題名。名前としては使わない。 */
@@ -155,8 +215,7 @@ function isGenericTitle(title: string | null, siteName: string | null): boolean 
 
 /** Google マップの場所の URL (…/maps/place/<名前>/…) から名前を読む。違う URL なら null。 */
 export function googleMapsPlaceName(url: URL): string | null {
-  // www.google.com・google.co.jp など。google.com.evil.example のような名前は外す
-  if (!/^(www\.|maps\.)?google\.(com|[a-z]{2}|com?\.[a-z]{2})$/.test(url.hostname)) return null;
+  if (!isGoogleHost(url.hostname)) return null;
   const m = /^\/maps\/place\/([^/]+)/.exec(url.pathname);
   if (!m) return null;
   try {
@@ -164,6 +223,11 @@ export function googleMapsPlaceName(url: URL): string | null {
   } catch {
     return null;
   }
+}
+
+/** www.google.com・google.co.jp など。google.com.evil.example のような名前は外す。 */
+function isGoogleHost(hostname: string): boolean {
+  return /^(www\.|maps\.)?google\.(com|[a-z]{2}|com?\.[a-z]{2})$/.test(hostname);
 }
 
 /** meta タグの property / name と content の組。最初に出たものを使う。 */
