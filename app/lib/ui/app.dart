@@ -47,13 +47,25 @@ class _Root extends ConsumerWidget {
     return switch (data) {
       AsyncData(:final value) =>
         value.pair == null ? const PairingScreen() : const HomeShell(),
+      // 行き止まりにしない。圏外などで読めなかったら、もう一度読み込めるようにする (docs/DESIGN.md「使いやすさ」)
       AsyncError(:final error) => Scaffold(
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Text(
-              context.l10n.loadError('$error'),
-              textAlign: TextAlign.center,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  context.l10n.loadError('$error'),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  key: const Key('load.retry'),
+                  onPressed: () => ref.invalidate(appControllerProvider),
+                  child: Text(context.l10n.loadRetry),
+                ),
+              ],
             ),
           ),
         ),

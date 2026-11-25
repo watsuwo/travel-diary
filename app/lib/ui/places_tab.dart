@@ -72,7 +72,10 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
             child: _showMap
                 ? _PlacesMap(places: places, onOpen: _openDetail)
                 : places.isEmpty
-                ? const _Empty()
+                ? _Empty(
+                    tag: data.places.isEmpty ? null : _tag,
+                    onShowAll: () => setState(() => _tag = null),
+                  )
                 : ListView.builder(
                     padding: const EdgeInsets.only(bottom: 88),
                     itemCount: places.length,
@@ -117,11 +120,14 @@ class PlaceTile extends ConsumerWidget {
           PlaceTag.outing => Icons.park,
         }, color: matched ? Theme.of(context).colorScheme.onPrimary : null),
       ),
+      // 選んでいるか (ハートしたか) も読み上げる
       trailing: IconButton(
         tooltip: hearted ? l.placesUnheartTooltip : l.placesHeartTooltip,
-        icon: Icon(
-          hearted ? Icons.favorite : Icons.favorite_border,
-          color: hearted ? Theme.of(context).colorScheme.primary : null,
+        isSelected: hearted,
+        icon: const Icon(Icons.favorite_border),
+        selectedIcon: Icon(
+          Icons.favorite,
+          color: Theme.of(context).colorScheme.primary,
         ),
         onPressed: () =>
             ref.read(appControllerProvider.notifier).toggleHeart(place.id),
@@ -182,15 +188,39 @@ class _PlacesMap extends ConsumerWidget {
   }
 }
 
+/// 行きたい場所がないとき。はじめてなのか、タグで絞り込んだからなのかで、書くことを変える。
 class _Empty extends StatelessWidget {
-  const _Empty();
+  const _Empty({required this.tag, required this.onShowAll});
+
+  /// 絞り込んでいるタグ。場所が 1 つもない (はじめて) なら null。
+  final PlaceTag? tag;
+  final VoidCallback onShowAll;
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+    final tag = this.tag;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
-        child: Text(context.l10n.placesEmpty, textAlign: TextAlign.center),
+        child: tag == null
+            ? Text(l.placesEmpty, textAlign: TextAlign.center)
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    l.placesEmptyTag(placeTagLabel(l, tag)),
+                    key: const Key('places.emptyTag'),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 8),
+                  TextButton(
+                    key: const Key('places.showAll'),
+                    onPressed: onShowAll,
+                    child: Text(l.placesShowAll),
+                  ),
+                ],
+              ),
       ),
     );
   }

@@ -82,6 +82,12 @@ class HomeShellState extends ConsumerState<HomeShell> {
   /// ほかの画面からタブを切り替える (ホームの「行きたい場所を見る」など)。
   void select(int index) => setState(() => _index = index);
 
+  /// カレンダーのタブにして、その日を選ぶ (ホームの次のおでかけから)。
+  void showOnCalendar(DateTime day) {
+    select(1);
+    _calendar.currentState?.show(day);
+  }
+
   Widget? _fab(BuildContext context) => switch (_index) {
     1 => FloatingActionButton(
       key: const Key('calendar.add'),
