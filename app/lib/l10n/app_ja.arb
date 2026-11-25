@@ -17,6 +17,10 @@
       }
     }
   },
+  "loadRetry": "もう一度読み込む",
+  "@loadRetry": {
+    "description": "データを読み込めなかったときの、読み込み直すボタン"
+  },
   "commonCancel": "やめる",
   "@commonCancel": {
     "description": "ダイアログなどの取り消しボタン"
@@ -279,6 +283,22 @@
   "@calendarNoPlans": {
     "description": "選んだ日に予定がないとき"
   },
+  "calendarLegendPlan": "ふたりの予定",
+  "@calendarLegendPlan": {
+    "description": "カレンダーの点の凡例と読み上げ: ふたりの予定がある日"
+  },
+  "calendarLegendSpecial": "記念日",
+  "@calendarLegendSpecial": {
+    "description": "カレンダーの点の凡例と読み上げ: 付き合った日の記念日・誕生日などがある日"
+  },
+  "calendarLegendBusy": "予定あり",
+  "@calendarLegendBusy": {
+    "description": "カレンダーの点の凡例と読み上げ: どちらかの端末カレンダーに予定がある日 (中身は出さない)"
+  },
+  "calendarToday": "今日",
+  "@calendarToday": {
+    "description": "カレンダーの日付の読み上げで、今日であることを伝える"
+  },
   "calendarMakeMemoryTooltip": "思い出にする",
   "@calendarMakeMemoryTooltip": {
     "description": "終わった予定を思い出にするボタンのツールチップ"
@@ -335,6 +355,19 @@
   "placesEmpty": "行きたい場所はまだありません。\nInstagram や Google マップで見つけたお店を「保存」から貯めましょう。",
   "@placesEmpty": {
     "description": "行きたい場所がまだないとき"
+  },
+  "placesEmptyTag": "「{tag}」の行きたい場所はまだありません。",
+  "@placesEmptyTag": {
+    "description": "タグで絞り込んで 1 件もないとき。tag はタグの名前 (ご飯・旅行・おでかけ)",
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "placesShowAll": "すべての場所を見る",
+  "@placesShowAll": {
+    "description": "タグで絞り込んで 1 件もないときに、絞り込みを外すボタン"
   },
   "savePlaceNewTitle": "行きたい場所を保存",
   "@savePlaceNewTitle": {

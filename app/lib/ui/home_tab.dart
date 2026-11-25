@@ -103,6 +103,7 @@ class HomeTab extends ConsumerWidget {
           ),
           Card(
             child: ListTile(
+              key: const Key('home.nextPlan'),
               leading: const Icon(Icons.event),
               title: Text(next == null ? l.homeNoNextPlan : next.title),
               subtitle: Text(
@@ -110,12 +111,16 @@ class HomeTab extends ConsumerWidget {
                     ? l.homeNoNextPlanHint
                     : formatDateWithRelative(l, next.date, today),
               ),
-              trailing: next == null ? const Icon(Icons.chevron_right) : null,
-              onTap: next == null
-                  ? () => context
-                        .findAncestorStateOfType<HomeShellState>()
-                        ?.select(2)
-                  : null,
+              trailing: const Icon(Icons.chevron_right),
+              // 未定なら行きたい場所から決める。決まっていればカレンダーのその日を開く
+              onTap: () {
+                final shell = context.findAncestorStateOfType<HomeShellState>();
+                if (next == null) {
+                  shell?.select(2);
+                } else {
+                  shell?.showOnCalendar(next.date);
+                }
+              },
             ),
           ),
           if (!pair.isComplete) _InviteCard(pair: pair),

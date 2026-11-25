@@ -23,6 +23,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get loadRetry => 'もう一度読み込む';
+
+  @override
   String get commonCancel => 'やめる';
 
   @override
@@ -230,6 +233,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get calendarNoPlans => '予定はありません';
 
   @override
+  String get calendarLegendPlan => 'ふたりの予定';
+
+  @override
+  String get calendarLegendSpecial => '記念日';
+
+  @override
+  String get calendarLegendBusy => '予定あり';
+
+  @override
+  String get calendarToday => '今日';
+
+  @override
   String get calendarMakeMemoryTooltip => '思い出にする';
 
   @override
@@ -270,6 +285,14 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get placesEmpty =>
       '行きたい場所はまだありません。\nInstagram や Google マップで見つけたお店を「保存」から貯めましょう。';
+
+  @override
+  String placesEmptyTag(String tag) {
+    return '「$tag」の行きたい場所はまだありません。';
+  }
+
+  @override
+  String get placesShowAll => 'すべての場所を見る';
 
   @override
   String get savePlaceNewTitle => '行きたい場所を保存';

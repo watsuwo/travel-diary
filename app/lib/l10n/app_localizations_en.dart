@@ -24,6 +24,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get loadRetry => 'Try again';
+
+  @override
   String get commonCancel => 'Cancel';
 
   @override
@@ -240,6 +243,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarNoPlans => 'No plans';
 
   @override
+  String get calendarLegendPlan => 'Your plans';
+
+  @override
+  String get calendarLegendSpecial => 'Anniversary';
+
+  @override
+  String get calendarLegendBusy => 'Busy';
+
+  @override
+  String get calendarToday => 'Today';
+
+  @override
   String get calendarMakeMemoryTooltip => 'Make a memory';
 
   @override
@@ -280,6 +295,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get placesEmpty =>
       'No places yet.\nSave spots you find on Instagram or Google Maps with \"Save\".';
+
+  @override
+  String placesEmptyTag(String tag) {
+    return 'No \"$tag\" places yet.';
+  }
+
+  @override
+  String get placesShowAll => 'Show all places';
 
   @override
   String get savePlaceNewTitle => 'Save a place';

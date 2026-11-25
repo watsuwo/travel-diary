@@ -117,6 +117,12 @@ abstract class AppLocalizations {
   /// **'データを読み込めませんでした。\n{error}'**
   String loadError(String error);
 
+  /// データを読み込めなかったときの、読み込み直すボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'もう一度読み込む'**
+  String get loadRetry;
+
   /// ダイアログなどの取り消しボタン
   ///
   /// In ja, this message translates to:
@@ -399,6 +405,30 @@ abstract class AppLocalizations {
   /// **'予定はありません'**
   String get calendarNoPlans;
 
+  /// カレンダーの点の凡例と読み上げ: ふたりの予定がある日
+  ///
+  /// In ja, this message translates to:
+  /// **'ふたりの予定'**
+  String get calendarLegendPlan;
+
+  /// カレンダーの点の凡例と読み上げ: 付き合った日の記念日・誕生日などがある日
+  ///
+  /// In ja, this message translates to:
+  /// **'記念日'**
+  String get calendarLegendSpecial;
+
+  /// カレンダーの点の凡例と読み上げ: どちらかの端末カレンダーに予定がある日 (中身は出さない)
+  ///
+  /// In ja, this message translates to:
+  /// **'予定あり'**
+  String get calendarLegendBusy;
+
+  /// カレンダーの日付の読み上げで、今日であることを伝える
+  ///
+  /// In ja, this message translates to:
+  /// **'今日'**
+  String get calendarToday;
+
   /// 終わった予定を思い出にするボタンのツールチップ
   ///
   /// In ja, this message translates to:
@@ -476,6 +506,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'行きたい場所はまだありません。\nInstagram や Google マップで見つけたお店を「保存」から貯めましょう。'**
   String get placesEmpty;
+
+  /// タグで絞り込んで 1 件もないとき。tag はタグの名前 (ご飯・旅行・おでかけ)
+  ///
+  /// In ja, this message translates to:
+  /// **'「{tag}」の行きたい場所はまだありません。'**
+  String placesEmptyTag(String tag);
+
+  /// タグで絞り込んで 1 件もないときに、絞り込みを外すボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'すべての場所を見る'**
+  String get placesShowAll;
 
   /// 場所を保存するシートの見出し (新しく保存)
   ///

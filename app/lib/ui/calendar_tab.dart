@@ -12,7 +12,8 @@ import 'make_memory_screen.dart';
 import 'text_input_dialog.dart';
 
 /// 07 カレンダー。ふたりの予定と記念日を月の表に出し、選んだ日の予定を下に並べる。
-/// 個人の予定 (端末カレンダーの「予定あり」) は灰色の点で出す (設定で読み取りをオンにした人の分)。
+/// 個人の予定 (端末カレンダーの「予定あり」) は灰色の輪で出す (設定で読み取りをオンにした人の分)。
+/// 点は色だけで見分けなくてよいよう、形を変え、月の表の下に凡例を置く (docs/DESIGN.md「07 カレンダーの点」)。
 class CalendarTab extends ConsumerStatefulWidget {
   const CalendarTab({super.key});
 
@@ -31,6 +32,12 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
     _month = DateTime(today.year, today.month);
     _selected = today;
   }
+
+  /// その日の月を開いて、その日を選ぶ (ホームの次のおでかけから)。
+  void show(DateTime day) => setState(() {
+    _selected = dateOnly(day);
+    _month = DateTime(day.year, day.month);
+  });
 
   /// 選んでいる日に予定を足す (下部タブの画面の追加ボタンから呼ぶ)。
   Future<void> addPlan() async {
@@ -113,6 +120,7 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
             busyDays: data.busyDays,
             onSelect: (d) => setState(() => _selected = d),
           ),
+          _Legend(showBusy: data.busy.isNotEmpty),
           const Divider(),
           ListTile(
             title: Text(formatDate(l, _selected)),
@@ -265,52 +273,136 @@ class _MonthGrid extends StatelessWidget {
   }
 
   Widget _cell(BuildContext context, ColorScheme scheme, DateTime d) {
+    final l = context.l10n;
     final isSelected = d == selected;
     final isToday = d == today;
-    return InkWell(
-      key: Key('calendar.day.${d.month}-${d.day}'),
-      customBorder: const CircleBorder(),
+    final hasPlan = planDays.contains(d);
+    final hasAnniversary = anniversaryDays.contains(d);
+    final isBusy = busyDays.contains(d);
+    // 読み上げでは、点の意味を言葉で読む (「5月4日(土)、今日、ふたりの予定」)
+    final label = [
+      formatDate(l, d),
+      if (isToday) l.calendarToday,
+      if (hasPlan) l.calendarLegendPlan,
+      if (hasAnniversary) l.calendarLegendSpecial,
+      if (isBusy) l.calendarLegendBusy,
+    ].join(l.listSeparator);
+    return Semantics(
+      label: label,
+      button: true,
+      selected: isSelected,
+      excludeSemantics: true,
       onTap: () => onSelect(d),
-      child: Container(
-        margin: const EdgeInsets.all(2),
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: isSelected ? scheme.primary : null,
-          border: isToday && !isSelected
-              ? Border.all(color: scheme.primary)
-              : null,
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              '${d.day}',
-              style: TextStyle(color: isSelected ? scheme.onPrimary : null),
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+      child: InkWell(
+        key: Key('calendar.day.${d.month}-${d.day}'),
+        customBorder: const CircleBorder(),
+        onTap: () => onSelect(d),
+        child: Container(
+          margin: const EdgeInsets.all(2),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: isSelected ? scheme.primary : null,
+            border: isToday && !isSelected
+                ? Border.all(color: scheme.primary)
+                : null,
+          ),
+          // 文字を大きくしても丸からはみ出さないよう、丸の中で縮める
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                if (planDays.contains(d))
-                  _dot(isSelected ? scheme.onPrimary : scheme.primary),
-                if (anniversaryDays.contains(d)) _dot(scheme.tertiary),
-                if (busyDays.contains(d))
-                  _dot(
-                    isSelected ? scheme.onPrimary : scheme.outline,
-                    key: Key('calendar.busy.${ymd(d)}'),
-                  ),
+                Text(
+                  '${d.day}',
+                  style: TextStyle(color: isSelected ? scheme.onPrimary : null),
+                ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (hasPlan)
+                      CalendarDot.plan(
+                        isSelected ? scheme.onPrimary : scheme.primary,
+                      ),
+                    if (hasAnniversary) CalendarDot.plan(scheme.tertiary),
+                    if (isBusy)
+                      CalendarDot.busy(
+                        isSelected ? scheme.onPrimary : scheme.outline,
+                        key: Key('calendar.busy.${ymd(d)}'),
+                      ),
+                  ],
+                ),
+                // 点がない日も高さをそろえる (日付の位置がずれないように)
+                if (!hasPlan && !hasAnniversary && !isBusy)
+                  const SizedBox(height: CalendarDot.size),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// カレンダーの点。ふたりの予定・記念日は塗った丸、個人の「予定あり」は輪にする
+/// (選んだ日は点がどれも白くなるので、形で見分ける)。
+class CalendarDot extends StatelessWidget {
+  const CalendarDot.plan(this.color, {super.key}) : hollow = false;
+  const CalendarDot.busy(this.color, {super.key}) : hollow = true;
+
+  static const size = 5.0;
+
+  final Color color;
+  final bool hollow;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    margin: const EdgeInsets.symmetric(horizontal: 1),
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: hollow ? null : color,
+      border: hollow ? Border.all(color: color, width: 1.2) : null,
+    ),
+  );
+}
+
+/// 点の凡例。予定ありは、端末カレンダーの読み取りをオンにした人がいるときだけ出す。
+/// 点そのものは読み上げない (日付ごとに意味を読むので)。
+class _Legend extends StatelessWidget {
+  const _Legend({required this.showBusy});
+
+  final bool showBusy;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final style = Theme.of(context).textTheme.labelSmall
+        ?.copyWith(color: scheme.onSurfaceVariant);
+    Widget item(Widget dot, String text) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        dot,
+        const SizedBox(width: 4),
+        Text(text, style: style),
+      ],
+    );
+    return ExcludeSemantics(
+      child: Padding(
+        key: const Key('calendar.legend'),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+        child: Wrap(
+          spacing: 16,
+          runSpacing: 4,
+          children: [
+            item(CalendarDot.plan(scheme.primary), l.calendarLegendPlan),
+            item(CalendarDot.plan(scheme.tertiary), l.calendarLegendSpecial),
+            if (showBusy)
+              item(CalendarDot.busy(scheme.outline), l.calendarLegendBusy),
           ],
         ),
       ),
     );
   }
-
-  Widget _dot(Color color, {Key? key}) => Container(
-    key: key,
-    width: 5,
-    height: 5,
-    margin: const EdgeInsets.symmetric(horizontal: 1),
-    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-  );
 }
