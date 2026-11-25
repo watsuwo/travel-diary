@@ -2,10 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../state/app_controller.dart';
+import 'app_lock_gate.dart';
 import 'home_shell.dart';
 import 'pairing_screen.dart';
 
 /// おでかけ手帳。ペアがなければ 01 ペアリング、あれば下部タブの画面。
+/// アプリロックがオンなら、すべての画面の上にロック画面を重ねる。
 class OdekakeApp extends StatelessWidget {
   const OdekakeApp({super.key});
 
@@ -22,6 +24,7 @@ class OdekakeApp extends StatelessWidget {
           brightness: Brightness.dark,
         ),
       ),
+      builder: (context, child) => AppLockGate(child: child!),
       home: const _Root(),
     );
   }
