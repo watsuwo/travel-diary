@@ -2,7 +2,7 @@
 
 ふたりの「行きたい場所」を「予定」に変え、終わったおでかけが「思い出」として残る、カップル向けのアプリ。Flutter で iOS / Android に、バックエンドは Firebase。
 
-- サービスの設計: [docs/service-design.md](docs/service-design.md)(正は Claude Docs の設計書。リンクは中に)
+- サービス設計書: [docs/service-design.md](docs/service-design.md)(Claude Docs の設計書を写したもの。図は元の設計書にある)
 - ブランチとリリースの運用 (CI/CD・Claude による自動化): [docs/release-flow.md](docs/release-flow.md)
 - アプリ本体: [app/](app/)
 - Firebase (セキュリティルール・Cloud Functions): [firebase/](firebase/)
