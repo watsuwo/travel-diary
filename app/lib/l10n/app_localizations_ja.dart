@@ -647,4 +647,40 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get datePickUsesCalendars => 'ふたりのカレンダーで予定がある日は除いています';
+
+  @override
+  String get accountTitle => 'アカウント';
+
+  @override
+  String get accountSettingsTile => 'アカウント';
+
+  @override
+  String get accountGuestSubtitle => 'ゲスト (アプリを消すとデータに戻れません)';
+
+  @override
+  String get accountGuestBody =>
+      'いまはゲストとして使っています。アプリを消したり機種を変えたりするとデータに戻れなくなるので、Apple か Google のアカウントにつないでおいてください。いまのデータはそのまま引き継ぎます。';
+
+  @override
+  String get accountLinkedBody =>
+      'アカウントにつないであります。アプリを入れ直したり機種を変えたりしたときは、最初の画面で同じアカウントでログインするとデータに戻れます。';
+
+  @override
+  String get accountContinueWithApple => 'Apple で続ける';
+
+  @override
+  String get accountContinueWithGoogle => 'Google で続ける';
+
+  @override
+  String get accountLinked => 'アカウントにつなぎました';
+
+  @override
+  String get accountAlreadyInUse =>
+      'このアカウントは、ほかのデータにつないであります。前のデータに戻るには、アプリを入れ直して最初の画面からログインしてください';
+
+  @override
+  String get accountLinkFailed => 'ログインできませんでした。通信の状態を確かめて、もう一度お試しください';
+
+  @override
+  String get accountRestoreHint => '前に使っていたアカウントでログインすると、そのデータに戻れます';
 }

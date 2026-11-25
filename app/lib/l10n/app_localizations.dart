@@ -1106,6 +1106,72 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'ふたりのカレンダーで予定がある日は除いています'**
   String get datePickUsesCalendars;
+
+  /// 設定: アカウントの画面の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'アカウント'**
+  String get accountTitle;
+
+  /// 設定: アカウントの項目
+  ///
+  /// In ja, this message translates to:
+  /// **'アカウント'**
+  String get accountSettingsTile;
+
+  /// 設定: アカウントにつないでいないときの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'ゲスト (アプリを消すとデータに戻れません)'**
+  String get accountGuestSubtitle;
+
+  /// アカウントの画面: つないでいないときの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'いまはゲストとして使っています。アプリを消したり機種を変えたりするとデータに戻れなくなるので、Apple か Google のアカウントにつないでおいてください。いまのデータはそのまま引き継ぎます。'**
+  String get accountGuestBody;
+
+  /// アカウントの画面: つないであるときの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'アカウントにつないであります。アプリを入れ直したり機種を変えたりしたときは、最初の画面で同じアカウントでログインするとデータに戻れます。'**
+  String get accountLinkedBody;
+
+  /// Apple のログインのボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'Apple で続ける'**
+  String get accountContinueWithApple;
+
+  /// Google のログインのボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'Google で続ける'**
+  String get accountContinueWithGoogle;
+
+  /// アカウントにつないだときの通知
+  ///
+  /// In ja, this message translates to:
+  /// **'アカウントにつなぎました'**
+  String get accountLinked;
+
+  /// つなごうとしたアカウントがほかの uid で使われているとき
+  ///
+  /// In ja, this message translates to:
+  /// **'このアカウントは、ほかのデータにつないであります。前のデータに戻るには、アプリを入れ直して最初の画面からログインしてください'**
+  String get accountAlreadyInUse;
+
+  /// ログインに失敗したとき
+  ///
+  /// In ja, this message translates to:
+  /// **'ログインできませんでした。通信の状態を確かめて、もう一度お試しください'**
+  String get accountLinkFailed;
+
+  /// ペアリングの画面: 前のアカウントでログインする説明
+  ///
+  /// In ja, this message translates to:
+  /// **'前に使っていたアカウントでログインすると、そのデータに戻れます'**
+  String get accountRestoreHint;
 }
 
 class _AppLocalizationsDelegate

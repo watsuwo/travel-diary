@@ -40,7 +40,19 @@
 				<string>odekaketecho</string>
 			</array>
 		</dict>
+		<!-- Google のログイン (google_sign_in) が戻ってくる URL。GoogleService-Info.plist の REVERSED_CLIENT_ID -->
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.77091809642-i4dapppn6j4n6c9037k8hvhr0ngf2ies</string>
+			</array>
+		</dict>
 	</array>
+	<!-- Google のログイン。GoogleService-Info.plist の CLIENT_ID (秘密ではない) -->
+	<key>GIDClientID</key>
+	<string>77091809642-i4dapppn6j4n6c9037k8hvhr0ngf2ies.apps.googleusercontent.com</string>
 	<!-- 上の URL を Flutter の画面遷移 (Navigator のルート) として扱わない -->
 	<key>FlutterDeepLinkingEnabled</key>
 	<false/>

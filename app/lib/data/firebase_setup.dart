@@ -11,7 +11,9 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 
 import '../domain/place_preview.dart';
 import '../state/app_controller.dart';
+import 'account_service.dart';
 import 'auth_service.dart';
+import 'firebase_account_service.dart';
 import 'firestore_app_repository.dart';
 import 'photo_store.dart';
 import 'place_previewer.dart';
@@ -48,6 +50,12 @@ Future<List<Override>> firebaseOverrides(
     ),
     photoStoreProvider.overrideWithValue(
       FirebasePhotoStore(docs, FirebaseStorage.instance),
+    ),
+    accountServiceProvider.overrideWithValue(
+      FirebaseAccountService(
+        FirebaseAuth.instance,
+        available: platformAccountProviders(),
+      ),
     ),
     placePreviewerProvider.overrideWithValue((url) async {
       final res = await functions
