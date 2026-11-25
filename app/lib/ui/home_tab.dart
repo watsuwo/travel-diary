@@ -12,8 +12,10 @@ import 'home_shell.dart';
 import 'make_memory_screen.dart';
 import 'memory_detail_screen.dart';
 import 'settings_screen.dart';
+import 'unpair_screen.dart';
 
 /// 02 ホーム。付き合って◯日、次のおでかけまで、思い出にする催促、1年前の今日。
+/// ペアを解除したあとは、これらを出さずに、削除までの日数と書き出しだけを出す。
 class HomeTab extends ConsumerWidget {
   const HomeTab({super.key});
 
@@ -22,6 +24,18 @@ class HomeTab extends ConsumerWidget {
     final data = ref.watch(appControllerProvider).requireValue;
     final today = ref.watch(clockProvider)();
     final pair = data.pair!;
+    if (pair.isUnpaired) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('おでかけ手帳'),
+          actions: [_settingsButton(context)],
+        ),
+        body: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [UnpairedCard(pair: pair)],
+        ),
+      );
+    }
     final theme = Theme.of(context);
     final next = nextPlan(data.plans, today);
     final anniversary = nextAnniversary(pair.startedOn, today);
@@ -31,15 +45,7 @@ class HomeTab extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('おでかけ手帳'),
-        actions: [
-          IconButton(
-            tooltip: '設定',
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
-            ),
-          ),
-        ],
+        actions: [_settingsButton(context)],
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -116,6 +122,13 @@ class HomeTab extends ConsumerWidget {
     );
   }
 }
+
+Widget _settingsButton(BuildContext context) => IconButton(
+  tooltip: '設定',
+  icon: const Icon(Icons.settings_outlined),
+  onPressed: () => Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
+);
 
 /// 相手が未参加のとき、招待コードを見せて LINE で送れるようにする。
 class _InviteCard extends ConsumerWidget {

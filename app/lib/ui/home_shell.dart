@@ -1,4 +1,7 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../state/app_controller.dart';
 
 import 'calendar_tab.dart';
 import 'home_tab.dart';
@@ -10,14 +13,15 @@ import 'save_place_sheet.dart';
 /// 下部タブ (ホーム・カレンダー・行きたい・思い出)。
 /// 追加ボタンはタブの中ではなくここに置く。通知 (SnackBar) はいちばん外の Scaffold に出るので、
 /// タブの中に置くと通知がボタンに重なって押せなくなる。
-class HomeShell extends StatefulWidget {
+/// ペアを解除したあとは、30 日後に消えるので、新しく足すボタンは出さない (見ることはできる)。
+class HomeShell extends ConsumerStatefulWidget {
   const HomeShell({super.key});
 
   @override
-  State<HomeShell> createState() => HomeShellState();
+  ConsumerState<HomeShell> createState() => HomeShellState();
 }
 
-class HomeShellState extends State<HomeShell> {
+class HomeShellState extends ConsumerState<HomeShell> {
   static const _tabs = [
     (label: 'ホーム', icon: Icons.home_outlined, selected: Icons.home),
     (
@@ -65,6 +69,8 @@ class HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
+    final unpaired =
+        ref.watch(appControllerProvider).value?.pair?.isUnpaired ?? false;
     return Scaffold(
       body: IndexedStack(
         index: _index,
@@ -75,7 +81,7 @@ class HomeShellState extends State<HomeShell> {
           const MemoriesTab(),
         ],
       ),
-      floatingActionButton: _fab(context),
+      floatingActionButton: unpaired ? null : _fab(context),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: select,

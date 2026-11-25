@@ -64,4 +64,40 @@ void main() {
     expect(back.pair, isNull);
     expect(back.plans, isEmpty);
   });
+
+  test('ペアの解除は JSON にして戻しても残る', () {
+    final pair = Pair(
+      id: 'p',
+      members: const ['a', 'b'],
+      names: const {'a': 'さき'},
+      startedOn: DateTime(2024, 4, 1),
+      inviteCode: 'ABC123',
+    ).unpair(by: 'b', at: DateTime(2024, 5, 1, 10, 30));
+    final back = Pair.fromJson(pair.toJson());
+    expect(back.isUnpaired, isTrue);
+    expect(back.unpairedAt, DateTime(2024, 5, 1, 10, 30));
+    expect(back.unpairedBy, 'b');
+    expect(back.toJson(), pair.toJson());
+  });
+
+  test('解除の項目がない前の版のペアは、解除していないとして読める', () {
+    final back = AppData.fromJson({
+      'version': 1,
+      'uid': 'a',
+      'pair': {
+        'id': 'p',
+        'members': ['a', 'b'],
+        'names': {'a': 'さき', 'b': 'けんた'},
+        'startedOn': '2024-04-01',
+        'inviteCode': 'ABC123',
+      },
+    });
+    final pair = back.pair!;
+    expect(pair.isUnpaired, isFalse);
+    expect(pair.unpairedAt, isNull);
+    expect(pair.unpairedBy, isNull);
+    expect(pair.members, ['a', 'b']);
+    // 名前を変えても解除の状態は変わらない
+    expect(pair.copyWith(startedOn: DateTime(2024, 4, 2)).isUnpaired, isFalse);
+  });
 }

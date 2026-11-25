@@ -10,6 +10,7 @@ import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/state/app_controller.dart';
 import 'package:odekake_techo/ui/app.dart';
 import 'package:odekake_techo/ui/make_memory_screen.dart';
+import 'package:odekake_techo/ui/unpair_screen.dart';
 
 class MemoryAppRepository implements AppRepository {
   MemoryAppRepository([this.data]);
@@ -47,6 +48,8 @@ List<Override> testOverrides({
   DateTime? now,
   Directory? photoRoot,
   List<String> pickedPhotos = const [],
+  Directory? exportRoot,
+  List<List<String>>? shared,
 }) => [
   appRepositoryProvider.overrideWithValue(repo),
   photoStoreProvider.overrideWithValue(
@@ -54,6 +57,13 @@ List<Override> testOverrides({
   ),
   clockProvider.overrideWithValue(() => now ?? fixedToday),
   photoPickerProvider.overrideWithValue(() async => pickedPhotos),
+  exportDirectoryProvider.overrideWithValue(
+    () async => exportRoot ?? Directory.systemTemp.createTempSync('export'),
+  ),
+  // 共有シートは開かずに、渡したファイルを shared に記録する
+  shareFilesProvider.overrideWithValue(
+    (paths, origin) async => shared?.add(paths),
+  ),
 ];
 
 Widget testApp(List<Override> overrides) =>

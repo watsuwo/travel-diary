@@ -33,6 +33,8 @@ class Pair {
     required this.names,
     required this.startedOn,
     required this.inviteCode,
+    this.unpairedAt,
+    this.unpairedBy,
   });
 
   final String id;
@@ -47,7 +49,15 @@ class Pair {
   /// 相手に送る招待コード。
   final String inviteCode;
 
+  /// ペアを解除した時刻。解除していなければ null。ここから 30 日後にデータを消す (retention.dart)。
+  final DateTime? unpairedAt;
+
+  /// 解除した人の uid。解除は一方だけでできる (相手の承認は要らない)。
+  final String? unpairedBy;
+
   bool get isComplete => members.length >= 2;
+
+  bool get isUnpaired => unpairedAt != null;
 
   String? partnerOf(String uid) {
     for (final m in members) {
@@ -66,6 +76,19 @@ class Pair {
     names: names ?? this.names,
     startedOn: startedOn ?? this.startedOn,
     inviteCode: inviteCode,
+    unpairedAt: unpairedAt,
+    unpairedBy: unpairedBy,
+  );
+
+  /// by が at に解除したペア。
+  Pair unpair({required String by, required DateTime at}) => Pair(
+    id: id,
+    members: members,
+    names: names,
+    startedOn: startedOn,
+    inviteCode: inviteCode,
+    unpairedAt: at,
+    unpairedBy: by,
   );
 
   Map<String, Object?> toJson() => {
@@ -74,6 +97,8 @@ class Pair {
     'names': names,
     'startedOn': _ymd(startedOn),
     'inviteCode': inviteCode,
+    'unpairedAt': unpairedAt?.toIso8601String(),
+    'unpairedBy': unpairedBy,
   };
 
   factory Pair.fromJson(Map<String, Object?> j) => Pair(
@@ -84,6 +109,12 @@ class Pair {
     ),
     startedOn: _parseYmd(j['startedOn']! as String),
     inviteCode: j['inviteCode'] as String? ?? '',
+    // 解除の項目は後から足した。古いデータにはないので null (解除していない) として読む
+    unpairedAt: switch (j['unpairedAt']) {
+      final String s => DateTime.parse(s),
+      _ => null,
+    },
+    unpairedBy: j['unpairedBy'] as String?,
   );
 }
 

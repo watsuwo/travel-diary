@@ -4,9 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../state/app_controller.dart';
 import 'format.dart';
 import 'text_input_dialog.dart';
+import 'unpair_screen.dart';
 
-/// 設定。呼び名・付き合った日・招待コード。
-/// ペア解除・アプリロック・端末カレンダーの読み取りは、サーバーとつないだあとに足す。
+/// 設定。呼び名・付き合った日・招待コード・ペアの解除。
+/// アプリロック・端末カレンダーの読み取りは、サーバーとつないだあとに足す。
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -62,6 +63,24 @@ class SettingsScreen extends ConsumerWidget {
                   : 'まだ参加していません',
             ),
           ),
+          const Divider(),
+          if (pair.unpairedAt case final at?)
+            ListTile(
+              title: const Text('ペアは解除済みです'),
+              subtitle: Text('${formatDateWithYear(at)}に解除しました'),
+            )
+          else
+            ListTile(
+              key: const Key('settings.unpair'),
+              title: Text(
+                'ペアを解除する',
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const UnpairScreen()),
+              ),
+            ),
         ],
       ),
     );

@@ -34,4 +34,10 @@ class PhotoStore {
     final dir = Directory(p.join(root.path, 'photos', memoryId));
     if (await dir.exists()) await dir.delete(recursive: true);
   }
+
+  /// 思い出の写真をすべて消す (ペア解除後に、はじめからやり直すとき・30 日たったとき)。
+  Future<void> deleteAll() async {
+    final dir = Directory(p.join(root.path, 'photos'));
+    if (await dir.exists()) await dir.delete(recursive: true);
+  }
 }
