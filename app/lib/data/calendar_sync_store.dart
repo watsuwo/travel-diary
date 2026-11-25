@@ -3,15 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 端末カレンダーの読み取りの設定。
-class CalendarSyncSettings {
-  const CalendarSyncSettings({this.enabled = false, this.calendarIds});
-
+class const CalendarSyncSettings({
   /// 読み取りがオンか。保存していなければオフ。
-  final bool enabled;
+  final bool enabled = false,
 
   /// 読むカレンダー。null なら、はじめに読むもの (自分で書き込める・隠していないカレンダー)。
-  final Set<String>? calendarIds;
-
+  final Set<String>? calendarIds,
+}) {
   CalendarSyncSettings copyWith({bool? enabled, Set<String>? calendarIds}) =>
       CalendarSyncSettings(
         enabled: enabled ?? this.enabled,
@@ -25,11 +23,8 @@ abstract interface class CalendarSyncStore {
   Future<void> save(CalendarSyncSettings settings);
 }
 
-class LocalCalendarSyncStore implements CalendarSyncStore {
-  LocalCalendarSyncStore(this._prefs);
-
-  final SharedPreferences _prefs;
-
+class LocalCalendarSyncStore(final SharedPreferences _prefs)
+    implements CalendarSyncStore {
   /// 保存のキー。変えると設定が消える (pr-review 2.2)。
   static const enabledKey = 'settings.calendarSync.enabled.v1';
   static const calendarsKey = 'settings.calendarSync.calendars.v1';

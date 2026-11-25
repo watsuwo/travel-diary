@@ -18,7 +18,7 @@ class MemoryDetailScreen extends ConsumerWidget {
     final controller = ref.read(appControllerProvider.notifier);
     final data = ref.read(appControllerProvider).requireValue;
     final l = context.l10n;
-    final place = data.places.where((p) => p.id == m.placeId).firstOrNull;
+    final place = data.placeById(m.placeId);
     if (place == null) {
       await controller.addPlace(
         name: m.title,
@@ -37,7 +37,7 @@ class MemoryDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(appControllerProvider).requireValue;
-    final memory = data.memories.where((m) => m.id == memoryId).firstOrNull;
+    final memory = data.memoryById(memoryId);
     final l = context.l10n;
     if (memory == null) {
       return Scaffold(

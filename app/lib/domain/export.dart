@@ -7,15 +7,13 @@ import 'models.dart';
 /// 書き出す JSON のファイル名。
 const exportJsonName = 'odekake-techo.json';
 
-class OwnPostsExport {
-  const OwnPostsExport({required this.json, required this.photos});
-
+class const OwnPostsExport({
   /// 書き出す JSON。思い出の photos は、書き出した写真のファイル名に置き換えてある。
-  final Map<String, Object?> json;
+  required final Map<String, Object?> json,
 
   /// 書き出す写真のファイル名 → アプリのフォルダからの相対パス。
-  final Map<String, String> photos;
-}
+  required final Map<String, String> photos,
+});
 
 /// 自分が作った行きたい場所・予定・思い出 (と思い出の写真) を書き出す形にする。
 /// 行きたい場所のハートも、自分の分だけを残す (相手が何にハートしたかは相手の情報なので)。

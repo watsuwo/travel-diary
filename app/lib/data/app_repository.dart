@@ -274,11 +274,8 @@ abstract class WholeAppRepository implements AppRepository {
   );
 }
 
-class LocalAppRepository extends WholeAppRepository {
-  LocalAppRepository(this._prefs);
-
-  final SharedPreferences _prefs;
-
+class LocalAppRepository(final SharedPreferences _prefs)
+    extends WholeAppRepository {
   /// 保存のキー。変えると前のデータが読めなくなる (pr-review 2.2)。
   static const key = 'app.v1';
 

@@ -8,11 +8,8 @@ abstract interface class AppLockStore {
   Future<void> save(bool enabled);
 }
 
-class LocalAppLockStore implements AppLockStore {
-  LocalAppLockStore(this._prefs);
-
-  final SharedPreferences _prefs;
-
+class LocalAppLockStore(final SharedPreferences _prefs)
+    implements AppLockStore {
   /// 保存のキー。変えるとロックの設定が消える (pr-review 2.2)。
   static const key = 'settings.appLock.v1';
 

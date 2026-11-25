@@ -2,19 +2,17 @@
 import 'models.dart';
 
 /// URL から読み取ったもの。読めなかった項目は null。
-class PlacePreview {
-  const PlacePreview({this.title, this.siteName, this.location});
-
+class const PlacePreview({
   /// 場所の名前の候補。サイト名だけの題名 (ログインしないと見えないページ) は入らない。
-  final String? title;
+  final String? title,
 
   /// サイトの名前 (食べログ・Google Maps など)。
-  final String? siteName;
+  final String? siteName,
 
   /// 場所の緯度経度 (Google マップの URL・ページに書かれていれば)。
-  final PlaceLocation? location;
-
-  factory PlacePreview.fromJson(Map<Object?, Object?> json) => PlacePreview(
+  final PlaceLocation? location,
+}) {
+  factory fromJson(Map<Object?, Object?> json) => PlacePreview(
     title: _nonEmpty(json['title']),
     siteName: _nonEmpty(json['siteName']),
     location: switch (json['location']) {

@@ -9,11 +9,7 @@ abstract interface class HintStore {
   Future<void> dismiss(String hint);
 }
 
-class LocalHintStore implements HintStore {
-  LocalHintStore(this._prefs);
-
-  final SharedPreferences _prefs;
-
+class LocalHintStore(final SharedPreferences _prefs) implements HintStore {
   /// 保存のキーの頭。変えると、閉じた案内がまた出る (pr-review 2.2)。
   static const prefix = 'hint.dismissed.v1.';
 

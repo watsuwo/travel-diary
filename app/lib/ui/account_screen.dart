@@ -105,13 +105,16 @@ class _RestoreAccountButtonsState extends ConsumerState<RestoreAccountButtons> {
     final outcome = await service.signInWith(p);
     if (!mounted) return;
     setState(() => _busy = false);
-    if (outcome == LinkOutcome.linked) {
-      // uid が変わったので、新しいアカウントのデータを読み直す
-      ref.invalidate(appControllerProvider);
-    } else if (outcome == LinkOutcome.failed) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.accountLinkFailed)));
+    switch (outcome) {
+      case LinkOutcome.linked:
+        // uid が変わったので、新しいアカウントのデータを読み直す
+        ref.invalidate(appControllerProvider);
+      case LinkOutcome.failed:
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.accountLinkFailed)));
+      case LinkOutcome.cancelled || LinkOutcome.alreadyInUse:
+        break;
     }
   }
 

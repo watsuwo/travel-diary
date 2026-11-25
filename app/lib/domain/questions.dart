@@ -66,12 +66,7 @@ enum QuestionStage {
   revealed,
 }
 
-class TodayQuestion {
-  const TodayQuestion(this.question, this.stage);
-
-  final Question question;
-  final QuestionStage stage;
-}
+class const TodayQuestion(final Question question, final QuestionStage stage);
 
 /// ふたりが答え終えた日 (2 人の答えた日のうち遅いほう)。まだなら null。
 DateTime? _completedOn(Map<String, DateTime>? answered, String a, String b) {
@@ -127,19 +122,12 @@ Answer? answerOf(AppData data, String questionId, String uid) {
 }
 
 /// 答え合わせが済んだ質問。
-class AnsweredQuestion {
-  const AnsweredQuestion({
-    required this.question,
-    required this.completedOn,
-    required this.mine,
-    required this.partner,
-  });
-
-  final Question question;
-  final DateTime completedOn;
-  final Answer mine;
-  final Answer partner;
-}
+class const AnsweredQuestion({
+  required final Question question,
+  required final DateTime completedOn,
+  required final Answer mine,
+  required final Answer partner,
+});
 
 /// ふたりとも答えた質問を、答え終えた日の新しい順に (同じ日なら後ろの質問を先に)。
 /// 相手の答えをまだ読めていない質問は入れない。

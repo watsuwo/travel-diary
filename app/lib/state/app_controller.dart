@@ -97,12 +97,12 @@ class AppController extends AsyncNotifier<AppData> {
   AppData get _data => state.requireValue;
 
   /// 解除から 30 日たったペア。なければ null。
-  Pair? _expired(AppData data) {
-    final pair = data.pair;
-    final at = pair?.unpairedAt;
-    if (pair == null || at == null || !isDeletable(at, _now())) return null;
-    return pair;
-  }
+  Pair? _expired(AppData data) => switch (data.pair) {
+    final Pair pair && Pair(unpairedAt: final at?)
+        when isDeletable(at, _now()) =>
+      pair,
+    _ => null,
+  };
 
   /// この端末にあるペアの写真を消して、ペアから抜ける。
   Future<void> _leave(Pair pair) async {
@@ -208,7 +208,7 @@ class AppController extends AsyncNotifier<AppData> {
 
   Future<void> toggleHeart(String placeId) {
     final uid = _data.uid;
-    final place = _data.places.where((p) => p.id == placeId).firstOrNull;
+    final place = _data.placeById(placeId);
     if (place == null) return Future.value();
     final on = !place.hearts.contains(uid);
     return _update(
@@ -335,7 +335,7 @@ class AppController extends AsyncNotifier<AppData> {
   }
 
   Future<void> deleteMemory(String memoryId) async {
-    final memory = _data.memories.where((m) => m.id == memoryId).firstOrNull;
+    final memory = _data.memoryById(memoryId);
     await _update(
       (d) =>
           d.copyWith(memories: [...d.memories.where((m) => m.id != memoryId)]),

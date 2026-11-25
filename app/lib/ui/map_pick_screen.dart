@@ -45,7 +45,7 @@ class _MapPickScreenState extends ConsumerState<MapPickScreen> {
   @override
   Widget build(BuildContext context) {
     final data = ref.watch(appControllerProvider).requireValue;
-    final place = data.places.where((p) => p.id == widget.placeId).firstOrNull;
+    final place = data.placeById(widget.placeId);
     final l = context.l10n;
     if (place == null) {
       return Scaffold(

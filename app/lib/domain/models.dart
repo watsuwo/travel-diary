@@ -26,35 +26,25 @@ enum PlaceTag {
 }
 
 /// ふたり。members は 1 人 (相手が未参加) か 2 人。
-class Pair {
-  const Pair({
-    required this.id,
-    required this.members,
-    required this.names,
-    required this.startedOn,
-    required this.inviteCode,
-    this.unpairedAt,
-    this.unpairedBy,
-  });
-
-  final String id;
-  final List<String> members;
+class const Pair({
+  required final String id,
+  required final List<String> members,
 
   /// uid → 表示名。
-  final Map<String, String> names;
+  required final Map<String, String> names,
 
   /// 付き合った日。記念日はここから表示のときに計算する (データとして持たない)。
-  final DateTime startedOn;
+  required final DateTime startedOn,
 
   /// 相手に送る招待コード。
-  final String inviteCode;
+  required final String inviteCode,
 
   /// ペアを解除した時刻。解除していなければ null。ここから 30 日後にデータを消す (retention.dart)。
-  final DateTime? unpairedAt;
+  final DateTime? unpairedAt,
 
   /// 解除した人の uid。解除は一方だけでできる (相手の承認は要らない)。
-  final String? unpairedBy;
-
+  final String? unpairedBy,
+}) {
   bool get isComplete => members.length >= 2;
 
   bool get isUnpaired => unpairedAt != null;
@@ -102,7 +92,7 @@ class Pair {
     'unpairedBy': ?unpairedBy,
   };
 
-  factory Pair.fromJson(Map<String, Object?> j) => Pair(
+  factory fromJson(Map<String, Object?> j) => Pair(
     id: j['id']! as String,
     members: (j['members']! as List<Object?>).cast<String>(),
     names: (j['names'] as Map<String, Object?>? ?? const {}).map(
@@ -122,37 +112,24 @@ class Pair {
 }
 
 /// 行きたい場所。
-class Place {
-  const Place({
-    required this.id,
-    required this.name,
-    required this.tag,
-    required this.addedBy,
-    required this.createdAt,
-    this.url = '',
-    this.address = '',
-    this.memo = '',
-    this.hearts = const {},
-    this.location,
-  });
-
-  final String id;
-  final String name;
-  final PlaceTag tag;
-  final String addedBy;
-  final DateTime createdAt;
+class const Place({
+  required final String id,
+  required final String name,
+  required final PlaceTag tag,
+  required final String addedBy,
+  required final DateTime createdAt,
 
   /// 共有元の URL (Instagram・Google マップなど)。
-  final String url;
-  final String address;
-  final String memo;
+  final String url = '',
+  final String address = '',
+  final String memo = '',
 
   /// ハートした人の uid。
-  final Set<String> hearts;
+  final Set<String> hearts = const {},
 
   /// 地図に置く位置。共有元の URL から読み取るか、地図で決める。わからなければ null (地図には出ない)。
-  final PlaceLocation? location;
-
+  final PlaceLocation? location,
+}) {
   /// ふたりともハートした (マッチ)。
   bool isMatchedIn(Pair pair) =>
       pair.isComplete && pair.members.every(hearts.contains);
@@ -194,7 +171,7 @@ class Place {
     'lng': location?.lng,
   };
 
-  factory Place.fromJson(Map<String, Object?> j) => Place(
+  factory fromJson(Map<String, Object?> j) => Place(
     id: j['id']! as String,
     name: j['name']! as String,
     tag: PlaceTag.fromName(j['tag'] as String?),
@@ -209,12 +186,7 @@ class Place {
 }
 
 /// 緯度経度。
-class PlaceLocation {
-  const PlaceLocation(this.lat, this.lng);
-
-  final double lat;
-  final double lng;
-
+class const PlaceLocation(final double lat, final double lng) {
   /// 緯度経度として正しければ PlaceLocation、そうでなければ null (保存データ・関数の返り値を読むとき)。
   static PlaceLocation? tryParse(Object? lat, Object? lng) {
     if (lat is! num || lng is! num) return null;
@@ -237,27 +209,17 @@ class PlaceLocation {
 }
 
 /// ふたりの予定。
-class Plan {
-  const Plan({
-    required this.id,
-    required this.title,
-    required this.date,
-    required this.createdBy,
-    this.placeId,
-    this.address = '',
-    this.memo = '',
-  });
-
-  final String id;
-  final String title;
-  final DateTime date;
-  final String createdBy;
+class const Plan({
+  required final String id,
+  required final String title,
+  required final DateTime date,
+  required final String createdBy,
 
   /// 行きたい場所から予定にしたときの元の場所。
-  final String? placeId;
-  final String address;
-  final String memo;
-
+  final String? placeId,
+  final String address = '',
+  final String memo = '',
+}) {
   Map<String, Object?> toJson() => {
     'id': id,
     'title': title,
@@ -268,7 +230,7 @@ class Plan {
     'memo': memo,
   };
 
-  factory Plan.fromJson(Map<String, Object?> j) => Plan(
+  factory fromJson(Map<String, Object?> j) => Plan(
     id: j['id']! as String,
     title: j['title']! as String,
     date: _parseYmd(j['date']! as String),
@@ -280,31 +242,20 @@ class Plan {
 }
 
 /// 思い出。予定から作るか、単独で作る。
-class Memory {
-  const Memory({
-    required this.id,
-    required this.title,
-    required this.date,
-    required this.createdBy,
-    this.planId,
-    this.placeId,
-    this.note = '',
-    this.photos = const [],
-  });
-
-  final String id;
-  final String title;
-  final DateTime date;
-  final String createdBy;
-  final String? planId;
-  final String? placeId;
+class const Memory({
+  required final String id,
+  required final String title,
+  required final DateTime date,
+  required final String createdBy,
+  final String? planId,
+  final String? placeId,
 
   /// ひとこと日記。
-  final String note;
+  final String note = '',
 
   /// 写真。アプリのフォルダからの相対パス (iOS は更新でコンテナのパスが変わるので、絶対パスを持たない)。
-  final List<String> photos;
-
+  final List<String> photos = const [],
+}) {
   Map<String, Object?> toJson() => {
     'id': id,
     'title': title,
@@ -316,7 +267,7 @@ class Memory {
     'photos': photos,
   };
 
-  factory Memory.fromJson(Map<String, Object?> j) => Memory(
+  factory fromJson(Map<String, Object?> j) => Memory(
     id: j['id']! as String,
     title: j['title']! as String,
     date: _parseYmd(j['date']! as String),
@@ -330,21 +281,14 @@ class Memory {
 
 /// 答え合わせの質問への答え (domain/questions.dart)。書き直しはしない
 /// (相手に見せたあとで書き換えられないように。firestore.rules も書き直しを拒む)。
-class Answer {
-  const Answer({
-    required this.questionId,
-    required this.uid,
-    required this.text,
-    required this.answeredAt,
-  });
-
-  final String questionId;
+class const Answer({
+  required final String questionId,
 
   /// 答えた人。
-  final String uid;
-  final String text;
-  final DateTime answeredAt;
-
+  required final String uid,
+  required final String text,
+  required final DateTime answeredAt,
+}) {
   /// 答えの上限の文字数。firestore.rules と合わせる。
   static const maxLength = 200;
 
@@ -355,7 +299,7 @@ class Answer {
     'answeredAt': answeredAt.toIso8601String(),
   };
 
-  factory Answer.fromJson(Map<String, Object?> j) => Answer(
+  factory fromJson(Map<String, Object?> j) => Answer(
     questionId: j['questionId']! as String,
     uid: j['uid']! as String,
     text: j['text'] as String? ?? '',
@@ -365,29 +309,20 @@ class Answer {
 
 /// 付き合った日のほかの記念日 (誕生日・初めて会った日・結婚記念日など)。ふたりで共有する。
 /// 保存するのは日付だけ。毎年の分は表示のときに計算する (設計書「カレンダーの作り方」)。
-class SpecialDay {
-  const SpecialDay({
-    required this.id,
-    required this.kind,
-    required this.title,
-    required this.date,
-    required this.createdBy,
-    this.yearly = true,
-  });
-
-  final String id;
-  final SpecialDayKind kind;
+class const SpecialDay({
+  required final String id,
+  required final SpecialDayKind kind,
 
   /// birthday は祝う人の名前、other は記念日の名前。
-  final String title;
+  required final String title,
 
   /// 誕生日は生まれた日、ほかは記念日になった日 (年も持つ。「◯歳」「◯周年」を数える)。
-  final DateTime date;
-  final String createdBy;
+  required final DateTime date,
+  required final String createdBy,
 
   /// 毎年くり返すか。誕生日はいつもくり返す。
-  final bool yearly;
-
+  final bool yearly = true,
+}) {
   SpecialDay copyWith({
     SpecialDayKind? kind,
     String? title,
@@ -411,7 +346,7 @@ class SpecialDay {
     'yearly': yearly,
   };
 
-  factory SpecialDay.fromJson(Map<String, Object?> j) {
+  factory fromJson(Map<String, Object?> j) {
     final kind = SpecialDayKind.fromName(j['kind'] as String?);
     return SpecialDay(
       id: j['id']! as String,
@@ -434,42 +369,37 @@ enum SpecialDayKind {
 }
 
 /// アプリのデータ全体。
-class AppData {
-  const AppData({
-    required this.uid,
-    this.pair,
-    this.places = const [],
-    this.plans = const [],
-    this.memories = const [],
-    this.specialDays = const [],
-    this.busy = const {},
-    this.answers = const [],
-    this.questionProgress = const {},
-  });
-
+class const AppData({
   /// この端末の利用者。
-  final String uid;
-  final Pair? pair;
-  final List<Place> places;
-  final List<Plan> plans;
-  final List<Memory> memories;
+  required final String uid,
+  final Pair? pair,
+  final List<Place> places = const [],
+  final List<Plan> plans = const [],
+  final List<Memory> memories = const [],
 
   /// 付き合った日のほかの記念日 (誕生日など)。
-  final List<SpecialDay> specialDays;
+  final List<SpecialDay> specialDays = const [],
 
   /// ふたりそれぞれの「予定あり」の日 (uid → 日付)。端末カレンダーの読み取りをオンにした人の分だけある。
   /// 日付だけで、予定の中身は持たない (docs/PRODUCT.md「カレンダーの作り方」)。
-  final Map<String, Set<DateTime>> busy;
-
-  /// ふたりのどちらかに「予定あり」の日。
-  Set<DateTime> get busyDays => {for (final days in busy.values) ...days};
+  final Map<String, Set<DateTime>> busy = const {},
 
   /// 答え合わせの質問の答え。自分の答えと、自分も答えたあとで見られるようになった相手の答え。
-  final List<Answer> answers;
+  final List<Answer> answers = const [],
 
   /// 答え合わせの質問に、だれがいつ答えたか (質問の ID → uid → 答えた日)。答えの中身は持たない。
   /// 相手も読めるので、「相手はもう答えました」を出せる。
-  final Map<String, Map<String, DateTime>> questionProgress;
+  final Map<String, Map<String, DateTime>> questionProgress = const {},
+}) {
+  /// ふたりのどちらかに「予定あり」の日。
+  Set<DateTime> get busyDays => {for (final days in busy.values) ...days};
+
+  /// その ID の行きたい場所。消えていれば (相手が消したときなど) null。
+  Place? placeById(String? id) => places.where((p) => p.id == id).firstOrNull;
+
+  /// その ID の思い出。消えていれば null。
+  Memory? memoryById(String? id) =>
+      memories.where((m) => m.id == id).firstOrNull;
 
   static const version = 1;
 
@@ -513,7 +443,7 @@ class AppData {
     },
   };
 
-  factory AppData.fromJson(Map<String, Object?> j) {
+  factory fromJson(Map<String, Object?> j) {
     List<T> list<T>(String key, T Function(Map<String, Object?>) f) => [
       for (final e in (j[key] as List<Object?>? ?? const []))
         f(e! as Map<String, Object?>),
