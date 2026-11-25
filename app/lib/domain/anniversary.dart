@@ -25,13 +25,8 @@ class Anniversary {
   final AnniversaryKind kind;
 
   /// monthly: 何か月、yearly: 何年、hundredDays: 何日 (100 の倍数)。
+  /// 表示名 (「3か月記念日」「1周年」など) は画面の側で、端末の言語に合わせて作る (ui/labels.dart)。
   final int count;
-
-  String get label => switch (kind) {
-    AnniversaryKind.yearly => '$count周年',
-    AnniversaryKind.monthly => '$countか月記念日',
-    AnniversaryKind.hundredDays => '$count日目',
-  };
 }
 
 /// startedOn から months か月後の日。その月にその日がなければ月末にする (1/31 → 2/28)。

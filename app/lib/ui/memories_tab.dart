@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/models.dart';
 import '../state/app_controller.dart';
 import 'format.dart';
+import 'l10n.dart';
 import 'memory_detail_screen.dart';
 import 'memory_photo.dart';
 
@@ -17,6 +18,7 @@ class MemoriesTab extends ConsumerWidget {
     final data = ref.watch(appControllerProvider).requireValue;
     final memories = [...data.memories]
       ..sort((a, b) => b.date.compareTo(a.date));
+    final l = context.l10n;
 
     final children = <Widget>[];
     DateTime? month;
@@ -28,7 +30,7 @@ class MemoriesTab extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
             child: Text(
-              formatMonth(mMonth),
+              formatMonth(l, mMonth),
               style: Theme.of(context).textTheme.titleSmall,
             ),
           ),
@@ -38,15 +40,12 @@ class MemoriesTab extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('思い出')),
+      appBar: AppBar(title: Text(l.memoriesTitle)),
       body: memories.isEmpty
-          ? const Center(
+          ? Center(
               child: Padding(
-                padding: EdgeInsets.all(32),
-                child: Text(
-                  '思い出はまだありません。\nおでかけした翌日に「思い出にする？」から残せます。',
-                  textAlign: TextAlign.center,
-                ),
+                padding: const EdgeInsets.all(32),
+                child: Text(l.memoriesEmpty, textAlign: TextAlign.center),
               ),
             )
           : ListView(
@@ -64,6 +63,7 @@ class _MemoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       clipBehavior: Clip.antiAlias,
@@ -85,10 +85,11 @@ class _MemoryCard extends StatelessWidget {
               title: Text(memory.title),
               subtitle: Text(
                 [
-                  formatDate(memory.date),
-                  if (memory.photos.length > 1) '写真${memory.photos.length}枚',
+                  formatDate(l, memory.date),
+                  if (memory.photos.length > 1)
+                    l.memoriesPhotoCount(memory.photos.length),
                   if (memory.note.isNotEmpty) memory.note,
-                ].join('・'),
+                ].join(l.listSeparator),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),

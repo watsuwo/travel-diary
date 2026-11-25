@@ -64,9 +64,10 @@ class AppLockController extends Notifier<AppLockState> {
 
   /// 設定をオンにする。オンにする前に、本人確認ができる端末か・本人かを確かめる
   /// (確かめずにオンにすると、開けなくなるおそれがある)。
-  Future<EnableResult> enable() async {
+  /// [reason] は OS の本人確認の画面に出す理由 (端末の言語に合わせて画面の側で作る)。
+  Future<EnableResult> enable({required String reason}) async {
     if (!await _auth.canAuthenticate()) return EnableResult.unavailable;
-    switch (await _authenticate('アプリロックをオンにするために、本人確認をします')) {
+    switch (await _authenticate(reason)) {
       case AuthResult.success:
         await _store.save(true);
         state = const AppLockState(enabled: true, locked: false);
@@ -84,9 +85,9 @@ class AppLockController extends Notifier<AppLockState> {
     state = const AppLockState(enabled: false, locked: false);
   }
 
-  /// ロックを解除する。失敗したらロックしたまま。
-  Future<AuthResult> unlock() async {
-    final result = await _authenticate('おでかけ手帳のロックを解除します');
+  /// ロックを解除する。失敗したらロックしたまま。[reason] は OS の本人確認の画面に出す理由。
+  Future<AuthResult> unlock({required String reason}) async {
+    final result = await _authenticate(reason);
     switch (result) {
       case AuthResult.success:
         state = AppLockState(enabled: state.enabled, locked: false);

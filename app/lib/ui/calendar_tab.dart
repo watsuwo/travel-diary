@@ -6,6 +6,7 @@ import '../domain/models.dart';
 import '../state/app_controller.dart';
 import 'confirm.dart';
 import 'format.dart';
+import 'l10n.dart';
 import 'make_memory_screen.dart';
 import 'text_input_dialog.dart';
 
@@ -32,11 +33,12 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
 
   /// 選んでいる日に予定を足す (下部タブの画面の追加ボタンから呼ぶ)。
   Future<void> addPlan() async {
+    final l = context.l10n;
     final text = await showTextInputDialog(
       context,
-      title: '${formatDate(_selected)} の予定',
-      label: 'なにをする？',
-      submitLabel: '追加',
+      title: l.calendarAddPlanTitle(formatDate(l, _selected)),
+      label: l.calendarAddPlanLabel,
+      submitLabel: l.calendarAddPlanSubmit,
       fieldKey: const Key('calendar.title'),
       submitKey: const Key('calendar.save'),
     );
@@ -51,23 +53,24 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
     final data = ref.watch(appControllerProvider).requireValue;
     final today = dateOnly(ref.watch(clockProvider)());
     final pair = data.pair!;
+    final l = context.l10n;
     final plansByDay = <DateTime, List<Plan>>{};
     for (final p in data.plans) {
       (plansByDay[p.date] ??= []).add(p);
     }
-    final anniversaryDays = _anniversariesIn(pair.startedOn, _month);
+    final anniversaryDays = _anniversariesIn(l, pair.startedOn, _month);
     final dayPlans = plansByDay[_selected] ?? const [];
     final doneMemoryPlans = {for (final m in data.memories) m.planId};
 
     return Scaffold(
-      appBar: AppBar(title: const Text('カレンダー')),
+      appBar: AppBar(title: Text(l.calendarTitle)),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 88),
         children: [
           Row(
             children: [
               IconButton(
-                tooltip: '前の月',
+                tooltip: l.calendarPrevMonth,
                 icon: const Icon(Icons.chevron_left),
                 onPressed: () => setState(
                   () => _month = DateTime(_month.year, _month.month - 1),
@@ -75,13 +78,13 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
               ),
               Expanded(
                 child: Text(
-                  formatMonth(_month),
+                  formatMonth(l, _month),
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
               IconButton(
-                tooltip: '次の月',
+                tooltip: l.calendarNextMonth,
                 icon: const Icon(Icons.chevron_right),
                 onPressed: () => setState(
                   () => _month = DateTime(_month.year, _month.month + 1),
@@ -99,15 +102,15 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
           ),
           const Divider(),
           ListTile(
-            title: Text(formatDate(_selected)),
+            title: Text(formatDate(l, _selected)),
             subtitle: anniversaryDays[_selected] == null
                 ? null
                 : Text(anniversaryDays[_selected]!),
           ),
           if (dayPlans.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Text('予定はありません'),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(l.calendarNoPlans),
             ),
           for (final p in dayPlans)
             ListTile(
@@ -116,7 +119,10 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
               subtitle: p.address.isEmpty && p.memo.isEmpty
                   ? null
                   : Text(
-                      [p.address, p.memo].where((s) => s.isNotEmpty).join('・'),
+                      [
+                        p.address,
+                        p.memo,
+                      ].where((s) => s.isNotEmpty).join(l.listSeparator),
                     ),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -124,7 +130,7 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
                   if (p.date.isBefore(today.add(const Duration(days: 1))) &&
                       !doneMemoryPlans.contains(p.id))
                     IconButton(
-                      tooltip: '思い出にする',
+                      tooltip: l.calendarMakeMemoryTooltip,
                       icon: const Icon(Icons.photo_camera_outlined),
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
@@ -133,12 +139,12 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
                       ),
                     ),
                   IconButton(
-                    tooltip: '削除',
+                    tooltip: l.commonDeleteTooltip,
                     icon: const Icon(Icons.delete_outline),
                     onPressed: () async {
                       if (await confirmDelete(
                         context,
-                        '「${p.title}」の予定を削除しますか？',
+                        l.calendarDeletePlanConfirm(p.title),
                       )) {
                         await ref
                             .read(appControllerProvider.notifier)
@@ -155,7 +161,11 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
   }
 
   /// その月にある記念日 (日付 → 表示名)。
-  Map<DateTime, String> _anniversariesIn(DateTime startedOn, DateTime month) {
+  Map<DateTime, String> _anniversariesIn(
+    AppLocalizations l,
+    DateTime startedOn,
+    DateTime month,
+  ) {
     final result = <DateTime, String>{};
     final first = DateTime(month.year, month.month);
     final last = DateTime(month.year, month.month + 1, 0);
@@ -163,7 +173,7 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
     while (!d.isAfter(last)) {
       final a = nextAnniversary(startedOn, d);
       if (a.date.isAfter(last)) break;
-      result[a.date] = a.label;
+      result[a.date] = anniversaryLabel(l, a);
       d = a.date.add(const Duration(days: 1));
       d = DateTime(d.year, d.month, d.day);
     }
@@ -196,7 +206,8 @@ class _MonthGrid extends StatelessWidget {
     final leading = first.weekday % 7;
     final daysInMonth = DateTime(month.year, month.month + 1, 0).day;
     final cells = leading + daysInMonth;
-    const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
+    // 日曜から土曜の 1 文字 (日 月 火… / S M T…)
+    final weekdays = MaterialLocalizations.of(context).narrowWeekdays;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),

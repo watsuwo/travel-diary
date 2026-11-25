@@ -63,12 +63,16 @@ class FakeAuthenticator implements Authenticator {
   AuthResult result;
   var calls = 0;
 
+  /// 本人確認の画面に出すよう渡された理由 (呼ばれた順)。
+  final reasons = <String>[];
+
   @override
   Future<bool> canAuthenticate() async => available;
 
   @override
   Future<AuthResult> authenticate(String reason) async {
     calls++;
+    reasons.add(reason);
     return result;
   }
 }
@@ -116,5 +120,12 @@ List<Override> testOverrides({
   ),
 ];
 
-Widget testApp(List<Override> overrides) =>
-    ProviderScope(overrides: overrides, child: const OdekakeApp());
+/// テストのアプリ。端末 (テストの既定は en-US・CI のエミュレーターも英語) の言語によらず、
+/// 既定では日本語で出す。英語の画面を確かめるときは locale に Locale('en') を渡す。
+Widget testApp(
+  List<Override> overrides, {
+  Locale locale = const Locale('ja'),
+}) => ProviderScope(
+  overrides: overrides,
+  child: OdekakeApp(locale: locale),
+);

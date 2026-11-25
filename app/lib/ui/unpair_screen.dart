@@ -7,6 +7,7 @@ import '../domain/retention.dart';
 import '../state/app_controller.dart';
 import 'confirm.dart';
 import 'format.dart';
+import 'l10n.dart';
 
 /// ファイルを OS の共有シートで渡す。origin は iPad で共有シートを出す位置。テストでは差し替える。
 final shareFilesProvider =
@@ -25,28 +26,29 @@ final shareFilesProvider =
 class UnpairScreen extends ConsumerWidget {
   const UnpairScreen({super.key});
 
-  static const _consequences = [
-    (Icons.link_off, '相手との共有が止まります。「1年前の今日」や「思い出にする？」も出なくなります。'),
-    (Icons.person_off_outlined, '相手の承認はいりません。解除すると元に戻せません。'),
-    (Icons.delete_outline, '$retentionDays日後に、ふたりの行きたい場所・予定・思い出・写真をすべて削除します。'),
-    (Icons.ios_share, 'それまでは、自分が作った行きたい場所・予定・思い出と写真を書き出せます。相手が作ったものは書き出せません。'),
+  static List<(IconData, String)> _consequences(AppLocalizations l) => [
+    (Icons.link_off, l.unpairConsequenceSharing),
+    (Icons.person_off_outlined, l.unpairConsequenceNoApproval),
+    (Icons.delete_outline, l.unpairConsequenceDeletion(retentionDays)),
+    (Icons.ios_share, l.unpairConsequenceExport),
   ];
 
   Future<void> _unpair(BuildContext context, WidgetRef ref) async {
+    final l = context.l10n;
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('ペアを解除しますか？'),
-        content: const Text('解除すると元に戻せません。'),
+        title: Text(l.unpairConfirmTitle),
+        content: Text(l.unpairConfirmBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('やめる'),
+            child: Text(l.commonCancel),
           ),
           TextButton(
             key: const Key('unpair.confirm'),
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('解除する'),
+            child: Text(l.unpairConfirmSubmit),
           ),
         ],
       ),
@@ -61,14 +63,15 @@ class UnpairScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('ペアを解除する')),
+      appBar: AppBar(title: Text(l.unpairTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text('解除すると、次のようになります。', style: theme.textTheme.titleMedium),
+          Text(l.unpairIntro, style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
-          for (final (icon, text) in _consequences)
+          for (final (icon, text) in _consequences(l))
             ListTile(leading: Icon(icon), title: Text(text)),
           const SizedBox(height: 24),
           FilledButton(
@@ -78,12 +81,12 @@ class UnpairScreen extends ConsumerWidget {
               foregroundColor: theme.colorScheme.onError,
             ),
             onPressed: () => _unpair(context, ref),
-            child: const Text('ペアを解除する'),
+            child: Text(l.unpairSubmit),
           ),
           const SizedBox(height: 8),
           OutlinedButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('やめる'),
+            child: Text(l.commonCancel),
           ),
         ],
       ),
@@ -98,6 +101,7 @@ class UnpairedCard extends ConsumerWidget {
   final Pair pair;
 
   Future<void> _export(BuildContext context, WidgetRef ref) async {
+    final l = context.l10n;
     final box = context.findRenderObject() as RenderBox?;
     final origin = box == null
         ? null
@@ -108,19 +112,14 @@ class UnpairedCard extends ConsumerWidget {
           .exportMyPosts();
       if (result.missingPhotos > 0 && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              '写真${result.missingPhotos}枚を取ってこられませんでした。通信できる場所で、もう一度書き出してください',
-            ),
-          ),
+          SnackBar(content: Text(l.exportMissingPhotos(result.missingPhotos))),
         );
       }
       await ref.read(shareFilesProvider)(result.paths, origin);
     } on Object {
       if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('書き出せませんでした。もう一度お試しください')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l.exportFailed)));
       }
     }
   }
@@ -128,8 +127,7 @@ class UnpairedCard extends ConsumerWidget {
   Future<void> _startOver(BuildContext context, WidgetRef ref) async {
     final ok = await confirmDelete(
       context,
-      'この端末の行きたい場所・予定・思い出・写真をすべて削除して、はじめからやり直します。'
-      '書き出していない投稿は戻せません。',
+      context.l10n.unpairedStartOverConfirm,
     );
     if (ok) await ref.read(appControllerProvider.notifier).startOver();
   }
@@ -140,30 +138,28 @@ class UnpairedCard extends ConsumerWidget {
     final at = pair.unpairedAt!;
     final days = daysUntilDeletion(at, now);
     final theme = Theme.of(context);
+    final l = context.l10n;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('ペアを解除しました', style: theme.textTheme.titleLarge),
+            Text(l.unpairedTitle, style: theme.textTheme.titleLarge),
             const SizedBox(height: 8),
             Text(
-              days > 0 ? 'あと$days日' : 'まもなく削除します',
+              days > 0 ? l.unpairedDaysLeft(days) : l.unpairedDeletingSoon,
               key: const Key('home.daysUntilDeletion'),
               style: theme.textTheme.displaySmall,
             ),
             const SizedBox(height: 4),
-            Text(
-              '${formatDateWithYear(deletableAt(at))}に、ふたりの行きたい場所・予定・思い出・写真を削除します。'
-              'それまでは、自分が作ったものを書き出せます。',
-            ),
+            Text(l.unpairedBody(formatDateWithYear(l, deletableAt(at)))),
             const SizedBox(height: 16),
             Builder(
               builder: (context) => FilledButton.icon(
                 key: const Key('home.export'),
                 icon: const Icon(Icons.ios_share),
-                label: const Text('自分の投稿を書き出す'),
+                label: Text(l.unpairedExport),
                 onPressed: () => _export(context, ref),
               ),
             ),
@@ -171,7 +167,7 @@ class UnpairedCard extends ConsumerWidget {
             OutlinedButton(
               key: const Key('home.startOver'),
               onPressed: () => _startOver(context, ref),
-              child: const Text('はじめからやり直す'),
+              child: Text(l.unpairedStartOver),
             ),
           ],
         ),

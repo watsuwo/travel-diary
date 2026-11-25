@@ -5,6 +5,7 @@ import '../state/app_controller.dart';
 
 import 'calendar_tab.dart';
 import 'home_tab.dart';
+import 'l10n.dart';
 import 'make_memory_screen.dart';
 import 'memories_tab.dart';
 import 'places_tab.dart';
@@ -22,16 +23,18 @@ class HomeShell extends ConsumerStatefulWidget {
 }
 
 class HomeShellState extends ConsumerState<HomeShell> {
-  static const _tabs = [
-    (label: 'ホーム', icon: Icons.home_outlined, selected: Icons.home),
+  static List<({String label, IconData icon, IconData selected})> _tabs(
+    AppLocalizations l,
+  ) => [
+    (label: l.tabHome, icon: Icons.home_outlined, selected: Icons.home),
     (
-      label: 'カレンダー',
+      label: l.tabCalendar,
       icon: Icons.calendar_month_outlined,
       selected: Icons.calendar_month,
     ),
-    (label: '行きたい', icon: Icons.favorite_border, selected: Icons.favorite),
+    (label: l.tabPlaces, icon: Icons.favorite_border, selected: Icons.favorite),
     (
-      label: '思い出',
+      label: l.tabMemories,
       icon: Icons.photo_library_outlined,
       selected: Icons.photo_library,
     ),
@@ -46,19 +49,19 @@ class HomeShellState extends ConsumerState<HomeShell> {
   Widget? _fab(BuildContext context) => switch (_index) {
     1 => FloatingActionButton(
       key: const Key('calendar.add'),
-      tooltip: '予定を追加',
+      tooltip: context.l10n.addPlanTooltip,
       onPressed: () => _calendar.currentState?.addPlan(),
       child: const Icon(Icons.add),
     ),
     2 => FloatingActionButton.extended(
       key: const Key('places.add'),
       icon: const Icon(Icons.add),
-      label: const Text('保存'),
+      label: Text(context.l10n.savePlaceButton),
       onPressed: () => showSavePlaceSheet(context),
     ),
     3 => FloatingActionButton(
       key: const Key('memories.add'),
-      tooltip: '思い出を追加',
+      tooltip: context.l10n.addMemoryTooltip,
       onPressed: () => Navigator.of(
         context,
       ).push(MaterialPageRoute<void>(builder: (_) => const MakeMemoryScreen())),
@@ -86,7 +89,7 @@ class HomeShellState extends ConsumerState<HomeShell> {
         selectedIndex: _index,
         onDestinationSelected: select,
         destinations: [
-          for (final t in _tabs)
+          for (final t in _tabs(context.l10n))
             NavigationDestination(
               icon: Icon(t.icon),
               selectedIcon: Icon(t.selected),

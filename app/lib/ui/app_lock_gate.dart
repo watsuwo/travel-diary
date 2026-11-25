@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/authenticator.dart';
 import '../state/app_lock_controller.dart';
+import 'l10n.dart';
 
 /// アプリロックがオンなら、ロック中は中身を隠してロック画面を出す。
 /// アプリの切り替え画面に中身が映らないよう、裏に回るときも覆いをかける。
@@ -99,11 +100,12 @@ class _LockScreenState extends ConsumerState<LockScreen> {
   Future<void> _unlock() async {
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.maybeOf(context);
-    final result = await ref.read(appLockProvider.notifier).unlock();
+    final l = context.l10n;
+    final result = await ref
+        .read(appLockProvider.notifier)
+        .unlock(reason: l.appLockUnlockReason);
     if (result == AuthResult.unavailable) {
-      messenger?.showSnackBar(
-        const SnackBar(content: Text('端末に画面ロックがないため、アプリロックをオフにしました')),
-      );
+      messenger?.showSnackBar(SnackBar(content: Text(l.lockScreenTurnedOff)));
     }
     if (!mounted) return;
     setState(() {
@@ -115,6 +117,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     return Material(
       key: const Key('lock.screen'),
       color: theme.colorScheme.surface,
@@ -131,20 +134,20 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                   color: theme.colorScheme.primary,
                 ),
                 const SizedBox(height: 16),
-                Text('おでかけ手帳', style: theme.textTheme.titleLarge),
+                Text(l.appTitle, style: theme.textTheme.titleLarge),
                 const SizedBox(height: 8),
-                const Text('ロックしています'),
+                Text(l.lockScreenLocked),
                 const SizedBox(height: 24),
                 FilledButton.icon(
                   key: const Key('lock.unlock'),
                   onPressed: _busy ? null : _unlock,
                   icon: const Icon(Icons.fingerprint),
-                  label: const Text('ロックを解除'),
+                  label: Text(l.lockScreenUnlock),
                 ),
                 if (_failed) ...[
                   const SizedBox(height: 16),
                   Text(
-                    '解除できませんでした。もう一度お試しください。',
+                    l.lockScreenFailed,
                     style: TextStyle(color: theme.colorScheme.error),
                     textAlign: TextAlign.center,
                   ),

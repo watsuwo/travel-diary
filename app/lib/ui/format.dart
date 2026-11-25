@@ -1,25 +1,34 @@
-// 日付の表示。日本語だけ (多言語にするときは intl の DateFormat と .arb に移す)。
+// 日付の表示。intl の DateFormat に端末の言語 (AppLocalizations.localeName) を渡して作る。
+// 日本語は 5月4日(土)・2024年5月4日(土)・2024年5月、英語は Sat, May 4・Sat, May 4, 2024・May 2024。
+// 日付の書式のデータは、アプリでは flutter_localizations の delegate が読み込む。
+import 'package:intl/intl.dart';
+
 import '../domain/anniversary.dart';
+import '../l10n/app_localizations.dart';
 
-const _weekdays = ['月', '火', '水', '木', '金', '土', '日'];
+/// 5月4日(土) / Sat, May 4
+String formatDate(AppLocalizations l, DateTime d) =>
+    DateFormat.MMMEd(l.localeName).format(d);
 
-/// 5月4日(土)
-String formatDate(DateTime d) =>
-    '${d.month}月${d.day}日(${_weekdays[d.weekday - 1]})';
+/// 2024年5月4日(土) / Sat, May 4, 2024
+String formatDateWithYear(AppLocalizations l, DateTime d) =>
+    DateFormat.yMMMEd(l.localeName).format(d);
 
-/// 2024年5月4日(土)
-String formatDateWithYear(DateTime d) => '${d.year}年${formatDate(d)}';
-
-/// 2024年5月
-String formatMonth(DateTime d) => '${d.year}年${d.month}月';
+/// 2024年5月 / May 2024
+String formatMonth(AppLocalizations l, DateTime d) =>
+    DateFormat.yMMMM(l.localeName).format(d);
 
 /// 今日 / 明日 / あと3日 / 3日前
-String formatRelative(DateTime d, DateTime today) {
+String formatRelative(AppLocalizations l, DateTime d, DateTime today) {
   final n = daysUntil(d, today);
   return switch (n) {
-    0 => '今日',
-    1 => '明日',
-    > 1 => 'あと$n日',
-    _ => '${-n}日前',
+    0 => l.relativeToday,
+    1 => l.relativeTomorrow,
+    > 1 => l.relativeInDays(n),
+    _ => l.relativeDaysAgo(-n),
   };
 }
+
+/// 5月4日(土)・あと3日
+String formatDateWithRelative(AppLocalizations l, DateTime d, DateTime today) =>
+    l.dateWithRelative(formatDate(l, d), formatRelative(l, d, today));

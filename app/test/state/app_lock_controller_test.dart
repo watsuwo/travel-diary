@@ -38,8 +38,9 @@ void main() {
 
   test('オンにするときは本人確認をして、通れば保存する (すぐにはロックしない)', () async {
     final (c, lock, store, auth) = make();
-    expect(await lock.enable(), EnableResult.enabled);
+    expect(await lock.enable(reason: 'オンにする'), EnableResult.enabled);
     expect(auth.calls, 1);
+    expect(auth.reasons, ['オンにする']);
     expect(store.enabled, isTrue);
     expect(c.read(appLockProvider).locked, isFalse);
   });
@@ -47,7 +48,7 @@ void main() {
   test('本人確認に失敗したら、オフのまま', () async {
     final (c, lock, store, auth) = make();
     auth.result = AuthResult.failed;
-    expect(await lock.enable(), EnableResult.failed);
+    expect(await lock.enable(reason: 'オンにする'), EnableResult.failed);
     expect(store.enabled, isFalse);
     expect(c.read(appLockProvider).enabled, isFalse);
   });
@@ -55,7 +56,7 @@ void main() {
   test('生体認証もパスコードもない端末では、確認せずにオフのまま', () async {
     final (c, lock, store, auth) = make();
     auth.available = false;
-    expect(await lock.enable(), EnableResult.unavailable);
+    expect(await lock.enable(reason: 'オンにする'), EnableResult.unavailable);
     expect(auth.calls, 0);
     expect(store.enabled, isFalse);
   });
@@ -63,17 +64,17 @@ void main() {
   test('解除に失敗したらロックしたまま、成功したら解除する', () async {
     final (c, lock, _, auth) = make(enabled: true);
     auth.result = AuthResult.failed;
-    expect(await lock.unlock(), AuthResult.failed);
+    expect(await lock.unlock(reason: '解除する'), AuthResult.failed);
     expect(c.read(appLockProvider).locked, isTrue);
     auth.result = AuthResult.success;
-    expect(await lock.unlock(), AuthResult.success);
+    expect(await lock.unlock(reason: '解除する'), AuthResult.success);
     expect(c.read(appLockProvider).locked, isFalse);
   });
 
   test('端末のパスコードを外していたら、閉じ込めずにロックを外して設定もオフにする', () async {
     final (c, lock, store, auth) = make(enabled: true);
     auth.result = AuthResult.unavailable;
-    await lock.unlock();
+    await lock.unlock(reason: '解除する');
     expect(c.read(appLockProvider).locked, isFalse);
     expect(c.read(appLockProvider).enabled, isFalse);
     expect(store.enabled, isFalse);
@@ -82,7 +83,7 @@ void main() {
   group('裏に回って戻ったとき', () {
     Future<(ProviderContainer, AppLockController)> unlocked() async {
       final (c, lock, _, _) = make(enabled: true);
-      await lock.unlock();
+      await lock.unlock(reason: '解除する');
       return (c, lock);
     }
 

@@ -1,0 +1,609 @@
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Odekake Techo';
+
+  @override
+  String get appTagline =>
+      'Turn your \"want to go\" into plans, and plans into memories.';
+
+  @override
+  String loadError(String error) {
+    return 'Couldn\'t load your data.\n$error';
+  }
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get commonDeleteTooltip => 'Delete';
+
+  @override
+  String get commonConfirmDelete => 'Delete';
+
+  @override
+  String get commonSave => 'Save';
+
+  @override
+  String get commonEditTooltip => 'Edit';
+
+  @override
+  String get listSeparator => ' · ';
+
+  @override
+  String dateWithRelative(String date, String relative) {
+    return '$date · $relative';
+  }
+
+  @override
+  String get relativeToday => 'Today';
+
+  @override
+  String get relativeTomorrow => 'Tomorrow';
+
+  @override
+  String relativeInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count days',
+      one: 'In 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String relativeDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String anniversaryMonthly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count-month anniversary',
+      one: '1-month anniversary',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String anniversaryYearly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count-year anniversary',
+      one: '1-year anniversary',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String anniversaryHundredDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Day $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get placeTagFood => 'Food';
+
+  @override
+  String get placeTagTrip => 'Trip';
+
+  @override
+  String get placeTagOuting => 'Outing';
+
+  @override
+  String get placeTagAll => 'All';
+
+  @override
+  String get tabHome => 'Home';
+
+  @override
+  String get tabCalendar => 'Calendar';
+
+  @override
+  String get tabPlaces => 'Places';
+
+  @override
+  String get tabMemories => 'Memories';
+
+  @override
+  String get addPlanTooltip => 'Add plan';
+
+  @override
+  String get savePlaceButton => 'Save';
+
+  @override
+  String get addMemoryTooltip => 'Add memory';
+
+  @override
+  String get settingsTooltip => 'Settings';
+
+  @override
+  String get homeTogether => 'Together for';
+
+  @override
+  String homeDaysTogether(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeNextAnniversary(String anniversary, String date, String relative) {
+    return 'Next: $anniversary ($date · $relative)';
+  }
+
+  @override
+  String get homeNoNextPlan => 'No outing planned yet';
+
+  @override
+  String get homeNoNextPlanHint =>
+      'Pick a place and tap \"Go on this day\" to make a plan';
+
+  @override
+  String homeMakeMemoryPrompt(String title) {
+    return 'Turn \"$title\" into a memory?';
+  }
+
+  @override
+  String homeOnThisDay(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years years ago today',
+      one: '1 year ago today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inviteTitle => 'Invite your partner';
+
+  @override
+  String invitePlacesSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places saved so far',
+      one: '1 place saved so far',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inviteSendLine => 'Send via LINE';
+
+  @override
+  String get inviteCopy => 'Copy';
+
+  @override
+  String get inviteCopied => 'Invitation copied';
+
+  @override
+  String get inviteServerNote =>
+      'Your partner can join once the app is connected to the server.';
+
+  @override
+  String inviteMessage(String code) {
+    return 'Let\'s save places we want to go together in Odekake Techo. Invite code: $code';
+  }
+
+  @override
+  String get calendarTitle => 'Calendar';
+
+  @override
+  String get calendarPrevMonth => 'Previous month';
+
+  @override
+  String get calendarNextMonth => 'Next month';
+
+  @override
+  String calendarAddPlanTitle(String date) {
+    return 'Plan for $date';
+  }
+
+  @override
+  String get calendarAddPlanLabel => 'What will you do?';
+
+  @override
+  String get calendarAddPlanSubmit => 'Add';
+
+  @override
+  String get calendarNoPlans => 'No plans';
+
+  @override
+  String get calendarMakeMemoryTooltip => 'Make a memory';
+
+  @override
+  String calendarDeletePlanConfirm(String title) {
+    return 'Delete the plan \"$title\"?';
+  }
+
+  @override
+  String get makeMemoryTitle => 'Make a memory';
+
+  @override
+  String get makeMemoryTitleLabel => 'Title';
+
+  @override
+  String get makeMemoryNoteLabel => 'A short note';
+
+  @override
+  String get makeMemoryRemovePhoto => 'Remove';
+
+  @override
+  String get makeMemoryPhotosHint => 'Only the photos you pick are saved.';
+
+  @override
+  String get makeMemorySave => 'Save memory';
+
+  @override
+  String get placesTitle => 'Places';
+
+  @override
+  String get placesBothWant => 'You both want to go';
+
+  @override
+  String get placesHeartTooltip => 'Want to go';
+
+  @override
+  String get placesUnheartTooltip => 'Remove heart';
+
+  @override
+  String get placesEmpty =>
+      'No places yet.\nSave spots you find on Instagram or Google Maps with \"Save\".';
+
+  @override
+  String get savePlaceNewTitle => 'Save a place';
+
+  @override
+  String get savePlaceEditTitle => 'Edit place';
+
+  @override
+  String get savePlaceNameLabel => 'Name (shop or place)';
+
+  @override
+  String get savePlaceUrlLabel => 'URL (Instagram, Google Maps, etc. Optional)';
+
+  @override
+  String get savePlaceAddressLabel => 'Address or area';
+
+  @override
+  String get savePlaceMemoLabel => 'Short memo';
+
+  @override
+  String get placeDeleted => 'This place was deleted';
+
+  @override
+  String get placePartnerFallback => 'Partner';
+
+  @override
+  String placeDeleteConfirm(String name) {
+    return 'Delete \"$name\" from your places?';
+  }
+
+  @override
+  String placeWantedBy(String names) {
+    return 'Wants to go: $names';
+  }
+
+  @override
+  String get placeBothWant => 'You both want to go here';
+
+  @override
+  String get placeMemoHeading => 'Memo';
+
+  @override
+  String get placeAddressHeading => 'Address or area';
+
+  @override
+  String get placeOpenMap => 'Open in Maps';
+
+  @override
+  String get placeOpenSource => 'Open source link';
+
+  @override
+  String get placeSchedule => 'Go on this day';
+
+  @override
+  String datePickTitle(String name) {
+    return 'When will you go to \"$name\"?';
+  }
+
+  @override
+  String get datePickFreeDays => 'Free days';
+
+  @override
+  String get datePickOther => 'Pick another day';
+
+  @override
+  String datePickScheduled(String date, String name) {
+    return 'Planned \"$name\" for $date';
+  }
+
+  @override
+  String get memoriesTitle => 'Memories';
+
+  @override
+  String get memoriesEmpty =>
+      'No memories yet.\nThe day after an outing, save one from \"Turn into a memory?\".';
+
+  @override
+  String memoriesPhotoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos',
+      one: '1 photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryDeleted => 'This memory was deleted';
+
+  @override
+  String memoryDeleteConfirm(String title) {
+    return 'Delete the memory \"$title\" and its photos? This can\'t be undone.';
+  }
+
+  @override
+  String memoryAuthor(String name) {
+    return 'Saved by $name';
+  }
+
+  @override
+  String get memoryAgain => 'Go again';
+
+  @override
+  String get memoryAgainMemo => 'Want to go again';
+
+  @override
+  String memoryAgainAdded(String title) {
+    return 'Added \"$title\" to your places';
+  }
+
+  @override
+  String get pairingNameLabel => 'Your nickname';
+
+  @override
+  String get pairingStartedOnHelp => 'Day you started dating';
+
+  @override
+  String get pairingPickStartedOn => 'Pick the day you started dating';
+
+  @override
+  String pairingStartedOn(String date) {
+    return 'Started dating: $date';
+  }
+
+  @override
+  String get pairingStart => 'Get started';
+
+  @override
+  String get pairingStartHint =>
+      'After you start, send the invite code to your partner. You can save places even before they join.';
+
+  @override
+  String get pairingJoinHint =>
+      'If your partner sent you an invite code, enter your nickname and then join.';
+
+  @override
+  String get pairingJoin => 'Join with invite code';
+
+  @override
+  String get pairingJoinDialogTitle => 'Join with invite code';
+
+  @override
+  String get pairingCodeLabel => '6-character code from your partner';
+
+  @override
+  String get pairingJoinSubmit => 'Join';
+
+  @override
+  String get pairJoinServerRequired =>
+      'Joining with an invite code requires the server-connected version.';
+
+  @override
+  String get pairJoinNotFound =>
+      'Invite code not found. Please check it and try again.';
+
+  @override
+  String get pairJoinPairFull => 'This pair already has two people.';
+
+  @override
+  String get pairJoinAlreadyPaired => 'You\'re already in a pair.';
+
+  @override
+  String get pairJoinUnavailable =>
+      'Couldn\'t join. Please try again with a network connection.';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsMyName => 'Your nickname';
+
+  @override
+  String get settingsStartedOn => 'Day you started dating';
+
+  @override
+  String get settingsInviteCode => 'Invite code';
+
+  @override
+  String get settingsPartner => 'Partner';
+
+  @override
+  String get settingsPartnerJoined => 'Joined';
+
+  @override
+  String get settingsPartnerNotJoined => 'Not joined yet';
+
+  @override
+  String get settingsUnpaired => 'This pair has been dissolved';
+
+  @override
+  String settingsUnpairedOn(String date) {
+    return 'Dissolved on $date';
+  }
+
+  @override
+  String get settingsUnpair => 'Dissolve pair';
+
+  @override
+  String get appLockTitle => 'App lock (Face ID, fingerprint, etc.)';
+
+  @override
+  String get appLockSubtitle =>
+      'Asks you to verify it\'s you when opening the app and after 30 seconds or more in other apps. Applies to this device only.';
+
+  @override
+  String get appLockEnabled => 'App lock turned on';
+
+  @override
+  String get appLockEnableFailed =>
+      'Couldn\'t verify it\'s you, so app lock stays off';
+
+  @override
+  String get appLockUnavailableTitle => 'App lock isn\'t available';
+
+  @override
+  String get appLockUnavailableBody =>
+      'This device has no screen lock such as Face ID, fingerprint, or a passcode. Set one up in your device settings, then turn this on again.';
+
+  @override
+  String get appLockEnableReason => 'Verify it\'s you to turn on app lock';
+
+  @override
+  String get appLockUnlockReason => 'Unlock Odekake Techo';
+
+  @override
+  String get lockScreenLocked => 'Locked';
+
+  @override
+  String get lockScreenUnlock => 'Unlock';
+
+  @override
+  String get lockScreenFailed => 'Couldn\'t unlock. Please try again.';
+
+  @override
+  String get lockScreenTurnedOff =>
+      'App lock was turned off because this device has no screen lock';
+
+  @override
+  String get unpairTitle => 'Dissolve pair';
+
+  @override
+  String get unpairIntro => 'If you dissolve the pair:';
+
+  @override
+  String get unpairConsequenceSharing =>
+      'Sharing with your partner stops. \"1 year ago today\" and \"Turn into a memory?\" will no longer appear.';
+
+  @override
+  String get unpairConsequenceNoApproval =>
+      'Your partner\'s approval isn\'t needed. This can\'t be undone.';
+
+  @override
+  String unpairConsequenceDeletion(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other:
+          'After $days days, all of your shared places, plans, memories, and photos will be deleted.',
+      one: 'After 1 day, all of your shared places, plans, memories, and photos will be deleted.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unpairConsequenceExport =>
+      'Until then, you can export the places, plans, memories, and photos you created. You can\'t export your partner\'s.';
+
+  @override
+  String get unpairConfirmTitle => 'Dissolve the pair?';
+
+  @override
+  String get unpairConfirmBody => 'This can\'t be undone.';
+
+  @override
+  String get unpairConfirmSubmit => 'Dissolve';
+
+  @override
+  String get unpairSubmit => 'Dissolve pair';
+
+  @override
+  String get unpairedTitle => 'Pair dissolved';
+
+  @override
+  String unpairedDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days left',
+      one: '1 day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unpairedDeletingSoon => 'Deleting soon';
+
+  @override
+  String unpairedBody(String date) {
+    return 'On $date, all of your shared places, plans, memories, and photos will be deleted. Until then, you can export what you created.';
+  }
+
+  @override
+  String get unpairedExport => 'Export my posts';
+
+  @override
+  String get unpairedStartOver => 'Start over';
+
+  @override
+  String get unpairedStartOverConfirm =>
+      'All places, plans, memories, and photos on this device will be deleted and you\'ll start over. Posts you haven\'t exported can\'t be recovered.';
+
+  @override
+  String exportMissingPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Couldn\'t download $count photos. Please export again with a network connection',
+      one: 'Couldn\'t download 1 photo. Please export again with a network connection',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportFailed => 'Couldn\'t export. Please try again';
+}

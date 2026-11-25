@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/models.dart';
 import '../state/app_controller.dart';
 import 'format.dart';
+import 'l10n.dart';
 
 /// 写真を選ぶ処理。テストで差し替える。
 final photoPickerProvider = Provider<Future<List<String>> Function()>(
@@ -66,21 +67,22 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('思い出にする')),
+      appBar: AppBar(title: Text(l.makeMemoryTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           TextField(
             key: const Key('memory.title'),
             controller: _title,
-            decoration: const InputDecoration(labelText: 'タイトル'),
+            decoration: InputDecoration(labelText: l.makeMemoryTitleLabel),
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
             icon: const Icon(Icons.event),
-            label: Text(formatDateWithYear(_date)),
+            label: Text(formatDateWithYear(l, _date)),
             onPressed: () async {
               final picked = await showDatePicker(
                 context: context,
@@ -96,7 +98,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
             key: const Key('memory.note'),
             controller: _note,
             maxLines: 4,
-            decoration: const InputDecoration(labelText: 'ひとこと日記'),
+            decoration: InputDecoration(labelText: l.makeMemoryNoteLabel),
           ),
           const SizedBox(height: 16),
           Wrap(
@@ -120,7 +122,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
                       top: 0,
                       child: IconButton.filledTonal(
                         visualDensity: VisualDensity.compact,
-                        tooltip: '外す',
+                        tooltip: l.makeMemoryRemovePhoto,
                         icon: const Icon(Icons.close, size: 16),
                         onPressed: () => setState(() => _photos.removeAt(i)),
                       ),
@@ -139,7 +141,10 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
             ],
           ),
           const SizedBox(height: 8),
-          Text('選んだ写真だけを残します。', style: Theme.of(context).textTheme.bodySmall),
+          Text(
+            l.makeMemoryPhotosHint,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
         ],
       ),
       bottomNavigationBar: SafeArea(
@@ -148,7 +153,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
           child: FilledButton(
             key: const Key('memory.save'),
             onPressed: _title.text.trim().isEmpty || _saving ? null : _save,
-            child: const Text('思い出に残す'),
+            child: Text(l.makeMemorySave),
           ),
         ),
       ),

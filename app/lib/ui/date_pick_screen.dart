@@ -5,6 +5,7 @@ import '../domain/models.dart';
 import '../domain/planning.dart';
 import '../state/app_controller.dart';
 import 'format.dart';
+import 'l10n.dart';
 
 /// 06 日付を選ぶ。予定の入っていない週末を 3 つ提案する。
 /// 相手の「予定あり」(端末カレンダー) の重ね合わせは、サーバーとつないだあとに足す。
@@ -22,8 +23,11 @@ class DatePickScreen extends ConsumerWidget {
         .read(appControllerProvider.notifier)
         .addPlan(title: place.name, date: date, fromPlace: place);
     if (!context.mounted) return;
+    final l = context.l10n;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('${formatDate(date)} に「${place.name}」を予定に入れました')),
+      SnackBar(
+        content: Text(l.datePickScheduled(formatDate(l, date), place.name)),
+      ),
     );
     Navigator.of(context).popUntil((r) => r.isFirst);
   }
@@ -34,21 +38,22 @@ class DatePickScreen extends ConsumerWidget {
     final today = ref.watch(clockProvider)();
     final busy = {for (final p in data.plans) p.date};
     final suggestions = suggestDates(today, busy);
+    final l = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: Text('「${place.name}」にいつ行く？')),
+      appBar: AppBar(title: Text(l.datePickTitle(place.name))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text('予定の入っていない日'),
+          Text(l.datePickFreeDays),
           const SizedBox(height: 8),
           for (final (i, d) in suggestions.indexed)
             Card(
               child: ListTile(
                 key: Key('datePick.suggestion$i'),
                 leading: const Icon(Icons.event),
-                title: Text(formatDate(d)),
-                subtitle: Text(formatRelative(d, today)),
+                title: Text(formatDate(l, d)),
+                subtitle: Text(formatRelative(l, d, today)),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => _schedule(context, ref, d),
               ),
@@ -56,7 +61,7 @@ class DatePickScreen extends ConsumerWidget {
           const SizedBox(height: 16),
           OutlinedButton.icon(
             icon: const Icon(Icons.calendar_month),
-            label: const Text('ほかの日を選ぶ'),
+            label: Text(l.datePickOther),
             onPressed: () async {
               final picked = await showDatePicker(
                 context: context,
