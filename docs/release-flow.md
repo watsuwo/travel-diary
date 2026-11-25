@@ -219,7 +219,15 @@ CI のマシンには Xcode のアカウントがないので、配布用の証�
 6. 手元で試すときは、`cd firebase && npm ci && npm test`(Java 21 が要る)。Functions だけなら `cd firebase/functions && npm ci && npm test`。
 7. 招待コードでの参加は Cloud Functions の `joinPair`(`asia-northeast1`、呼び出し可能な関数)で行う。5. のデプロイで一緒に出る。アプリは関数を呼ぶので、Functions のデプロイが済むまで参加はできない(エラーの文が出る)。
 
-### 9.5 費用の目安
+### 9.5 地図(Google Maps)
+
+1. Google Cloud で「Maps SDK for Android」「Maps SDK for iOS」を有効にし、それぞれに API キーを作る(済み。プロジェクト `odekake-techo` の「認証情報」)。
+   - iOS のキーは Maps SDK for iOS だけに使え、バンドル ID `com.watsuwo.odekaketecho` からだけ使えるように制限している。`app/ios/Runner/AppDelegate.swift` の `GMSServices.provideAPIKey` に入れる。
+   - Android のキーは Maps SDK for Android だけに使えるように制限している。`app/android/app/src/main/AndroidManifest.xml` の `com.google.android.geo.API_KEY` に入れる。アプリでの制限(パッケージ名と署名の SHA-1)は、アップロード鍵と Play のアプリ署名鍵の SHA-1 がそろってから、デバッグ用の鍵の分と合わせて足す(足す前に足りない鍵で作ったビルドは地図が出なくなる)。
+   - どちらのキーもアプリに入るので秘密ではない(守りは上の制限で行う)。モバイルの SDK で地図を出すのは無料。
+2. 場所の検索(Places API)と住所からの位置の検索(Geocoding API)は従量課金なので使わない。位置は共有元の URL(Google マップの URL・ページに書かれた緯度経度)から Cloud Functions の `fetchPlacePreview` で読み取るか、場所の画面の「地図で位置を決める」で地図を押して決める。
+
+### 9.6 費用の目安
 
 非公開リポジトリでは、GitHub Actions の macOS のマシンは Linux の10倍の時間として数える(無料枠は月2000分)。iOS のビルドは1回15〜20分なので、無料枠でテスト配信できるのは月10回ほど。iOS のビルドは `main` に入れたとき(リリース)だけで、PR では動かさない。PR のチェック(Firebase のエミュレーターでのテストを含め数分)と Claude のレビューは Linux で動く。Firebase へのデプロイも Linux で動く。
 

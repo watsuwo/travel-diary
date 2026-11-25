@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/domain/place_preview.dart';
 
 void main() {
@@ -36,5 +37,23 @@ void main() {
     expect(p.title, '喫茶 ふたり');
     expect(p.siteName, isNull);
     expect(PlacePreview.fromJson({}).title, isNull);
+  });
+
+  test('関数の返り値の位置を読む。形が違えば null', () {
+    expect(
+      PlacePreview.fromJson({
+        'title': 'a',
+        'location': {'lat': 35.6, 'lng': 139.7},
+      }).location,
+      const PlaceLocation(35.6, 139.7),
+    );
+    expect(PlacePreview.fromJson({'location': null}).location, isNull);
+    expect(PlacePreview.fromJson({'location': 'x'}).location, isNull);
+    expect(
+      PlacePreview.fromJson({
+        'location': {'lat': 200, 'lng': 0},
+      }).location,
+      isNull,
+    );
   });
 }

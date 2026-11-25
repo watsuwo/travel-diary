@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { fetchPreview } from './fetchPlacePreview.js';
 import {
   PreviewError,
+  googleMapsLocation,
+  toLocation,
   charsetOf,
   decodeEntities,
   extractPreview,
@@ -60,6 +62,7 @@ test('og:title を名前にし、後ろに付いたサイト名は除く', () =>
   assert.deepEqual(extractPreview(html, new URL('https://tabelog.com/x')), {
     title: '喫茶 ふたり (渋谷/喫茶店)',
     siteName: '食べログ',
+    location: null,
   });
 });
 
@@ -67,7 +70,7 @@ test('og:title がなければ twitter:title、それもなければ title を�
   const u = new URL('https://example.com/');
   assert.equal(extractPreview(`<meta name="twitter:title" content="海の見えるカフェ">`, u).title, '海の見えるカフェ');
   assert.equal(extractPreview(`<title>\n  山の  宿\n</title>`, u).title, '山の 宿');
-  assert.deepEqual(extractPreview(`<p>なにもない</p>`, u), { title: null, siteName: null });
+  assert.deepEqual(extractPreview(`<p>なにもない</p>`, u), { title: null, siteName: null, location: null });
 });
 
 test('サイト名だけの題名 (ログインしないと見えないページ) は名前にしない', () => {
@@ -109,4 +112,39 @@ test('名前を引いた先が手元 (localhost) なら取りに行かない', a
     fetchPreview(new URL('http://localhost/')),
     (e: unknown) => e instanceof PreviewError && e.code === 'invalid-argument',
   );
+});
+
+test('Google マップの URL の緯度経度。場所の座標 (!3d!4d) を地図の中心 (@) より先に使う', () => {
+  const place = new URL(
+    'https://www.google.com/maps/place/%E6%9D%B1%E4%BA%AC%E3%82%BF%E3%83%AF%E3%83%BC/@35.6585805,139.7428579,17z/data=!3m1!4b1!4m6!3m5!1s0x0:0x0!8m2!3d35.6585805!4d139.7454329',
+  );
+  assert.deepEqual(googleMapsLocation(place), { lat: 35.6585805, lng: 139.7454329 });
+  assert.deepEqual(googleMapsLocation(new URL('https://www.google.com/maps/@35.1,139.2,15z')), { lat: 35.1, lng: 139.2 });
+  assert.deepEqual(googleMapsLocation(new URL('https://maps.google.com/maps?q=35.5,139.5')), { lat: 35.5, lng: 139.5 });
+  assert.equal(googleMapsLocation(new URL('https://www.google.com/search?q=35.5,139.5')), null);
+  assert.equal(googleMapsLocation(new URL('https://evil.example/maps/@35.1,139.2,15z')), null);
+  assert.deepEqual(extractPreview('', place).location, { lat: 35.6585805, lng: 139.7454329 });
+});
+
+test('meta タグと JSON-LD の緯度経度を読む', () => {
+  const u = new URL('https://example.com/');
+  assert.deepEqual(
+    extractPreview('<meta property="place:location:latitude" content="35.1"><meta property="place:location:longitude" content="139.2">', u).location,
+    { lat: 35.1, lng: 139.2 },
+  );
+  assert.deepEqual(extractPreview('<meta name="geo.position" content="35.3;139.4">', u).location, { lat: 35.3, lng: 139.4 });
+  assert.deepEqual(extractPreview('<meta name="ICBM" content="35.5, 139.6">', u).location, { lat: 35.5, lng: 139.6 });
+  assert.deepEqual(
+    extractPreview('<script type="application/ld+json">{"geo":{"@type":"GeoCoordinates","latitude":35.67273120872231,"longitude":139.76922080429665}}</script>', u).location,
+    { lat: 35.67273120872231, lng: 139.76922080429665 },
+  );
+});
+
+test('範囲の外・0,0・数でない緯度経度は使わない', () => {
+  assert.equal(toLocation(91, 0), null);
+  assert.equal(toLocation(0, 181), null);
+  assert.equal(toLocation(0, 0), null);
+  assert.equal(toLocation('abc', '1'), null);
+  assert.equal(toLocation(undefined, undefined), null);
+  assert.deepEqual(toLocation('-33.8', '151.2'), { lat: -33.8, lng: 151.2 });
 });

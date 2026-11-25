@@ -100,4 +100,58 @@ void main() {
     // 名前を変えても解除の状態は変わらない
     expect(pair.copyWith(startedOn: DateTime(2024, 4, 2)).isUnpaired, isFalse);
   });
+
+  test('行きたい場所の位置は lat・lng で保存し、ない・おかしい値は null として読む', () {
+    final p = Place(
+      id: 'p',
+      name: '喫茶 ふたり',
+      tag: PlaceTag.food,
+      addedBy: 'me',
+      createdAt: DateTime(2024, 4, 1),
+      location: const PlaceLocation(35.66, 139.7),
+    );
+    final json = p.toJson();
+    expect(json['lat'], 35.66);
+    expect(json['lng'], 139.7);
+    expect(Place.fromJson(json).location, const PlaceLocation(35.66, 139.7));
+
+    // 位置のない場所も lat・lng を null で書く (書き換えで消せるように)
+    final none = p.copyWith(clearLocation: true).toJson();
+    expect(none.containsKey('lat'), isTrue);
+    expect(none['lat'], isNull);
+    expect(Place.fromJson(none).location, isNull);
+
+    // 前の版のデータ (lat・lng がない)
+    expect(
+      Place.fromJson(
+        {...json}
+          ..remove('lat')
+          ..remove('lng'),
+      ).location,
+      isNull,
+    );
+    // 整数でも読み、範囲の外は読まない
+    expect(
+      Place.fromJson({...json, 'lat': 35, 'lng': 139}).location,
+      const PlaceLocation(35, 139),
+    );
+    expect(Place.fromJson({...json, 'lat': 95.0}).location, isNull);
+    expect(Place.fromJson({...json, 'lat': '35.6'}).location, isNull);
+  });
+
+  test('copyWith は位置を変えなければ残す', () {
+    final p = Place(
+      id: 'p',
+      name: 'a',
+      tag: PlaceTag.food,
+      addedBy: 'me',
+      createdAt: DateTime(2024, 4, 1),
+      location: const PlaceLocation(1, 2),
+    );
+    expect(p.copyWith(name: 'b').location, const PlaceLocation(1, 2));
+    expect(
+      p.copyWith(location: const PlaceLocation(3, 4)).location,
+      const PlaceLocation(3, 4),
+    );
+  });
 }

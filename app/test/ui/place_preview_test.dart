@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/data/place_previewer.dart';
+import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/domain/place_preview.dart';
 
 import '../support/fakes.dart';
@@ -35,7 +36,11 @@ void main() {
 
   Future<PlacePreview> found(String url) async {
     asked.add(url);
-    return const PlacePreview(title: '喫茶 ふたり', siteName: '食べログ');
+    return const PlacePreview(
+      title: '喫茶 ふたり',
+      siteName: '食べログ',
+      location: PlaceLocation(35.67, 139.77),
+    );
   }
 
   testWidgets('説明文ごと貼った URL から名前を読み、URL の欄は URL だけにする', (t) async {
@@ -56,6 +61,8 @@ void main() {
     final place = repo.data!.places.single;
     expect(place.name, '喫茶 ふたり');
     expect(place.url, 'https://tabelog.com/a/');
+    // 読み取った位置も保存する
+    expect(place.location, const PlaceLocation(35.67, 139.77));
   });
 
   testWidgets('先に打った名前は書き換えない (読みにも行かない)', (t) async {

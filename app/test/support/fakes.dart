@@ -13,6 +13,7 @@ import 'package:odekake_techo/state/app_controller.dart';
 import 'package:odekake_techo/state/app_lock_controller.dart';
 import 'package:odekake_techo/ui/app.dart';
 import 'package:odekake_techo/ui/make_memory_screen.dart';
+import 'package:odekake_techo/ui/map_view.dart';
 import 'package:odekake_techo/ui/unpair_screen.dart';
 
 class MemoryAppRepository extends WholeAppRepository {
@@ -114,6 +115,8 @@ List<Override> testOverrides({
   exportDirectoryProvider.overrideWithValue(
     () async => exportRoot ?? Directory.systemTemp.createTempSync('export'),
   ),
+  // 地図はネイティブの部品なので、代わりの部品を出す
+  mapViewBuilderProvider.overrideWithValue((c) => FakeMapView(config: c)),
   // 共有シートは開かずに、渡したファイルを shared に記録する
   shareFilesProvider.overrideWithValue(
     (paths, origin) async => shared?.add(paths),
@@ -129,3 +132,33 @@ Widget testApp(
   overrides: overrides,
   child: OdekakeApp(locale: locale),
 );
+
+/// テスト用の地図。ピンをボタンとして並べ (押すと onPinTap)、
+/// 「地図を押す」ボタン (map.tap) で [fakeMapTapLocation] を押したことにする。
+class FakeMapView extends StatelessWidget {
+  const FakeMapView({super.key, required this.config});
+
+  final MapViewConfig config;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      for (final pin in config.pins)
+        TextButton(
+          key: Key('map.pin.${pin.id}'),
+          onPressed: config.onPinTap == null
+              ? null
+              : () => config.onPinTap!(pin.id),
+          child: Text('pin:${pin.title}'),
+        ),
+      if (config.onMapTap != null)
+        TextButton(
+          key: const Key('map.tap'),
+          onPressed: () => config.onMapTap!(fakeMapTapLocation),
+          child: const Text('tap map'),
+        ),
+    ],
+  );
+}
+
+const fakeMapTapLocation = PlaceLocation(35.0, 139.0);

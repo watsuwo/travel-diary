@@ -1,0 +1,95 @@
+// 行きたい場所を地図で見る・地図で位置を決める。
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:odekake_techo/domain/models.dart';
+
+import '../support/fakes.dart';
+import 'flow_test.dart' show openTab;
+
+Place place(String id, String name, {PlaceLocation? at}) => Place(
+  id: id,
+  name: name,
+  tag: PlaceTag.food,
+  addedBy: 'me',
+  createdAt: DateTime(2024, 4, 1),
+  location: at,
+);
+
+void main() {
+  testWidgets('地図に切り替えると、位置がわかる場所だけピンが立ち、押すと詳細が開く', (t) async {
+    final data = seededData();
+    final repo = MemoryAppRepository(
+      data.copyWith(
+        places: [
+          place('a', '喫茶 ふたり', at: const PlaceLocation(35.66, 139.70)),
+          place('b', '海辺のカフェ'),
+        ],
+      ),
+    );
+    await t.pumpWidget(testApp(testOverrides(repo: repo)));
+    await t.pumpAndSettle();
+    await openTab(t, '行きたい');
+
+    await t.tap(find.byKey(const Key('places.viewToggle')));
+    await t.pumpAndSettle();
+
+    expect(find.byKey(const Key('map.pin.a')), findsOneWidget);
+    expect(find.byKey(const Key('map.pin.b')), findsNothing);
+    expect(find.textContaining('1 件はまだ地図に置かれていません'), findsOneWidget);
+
+    await t.tap(find.byKey(const Key('map.pin.a')));
+    await t.pumpAndSettle();
+    expect(find.text('位置を直す'), findsOneWidget);
+  });
+
+  testWidgets('位置のない場所は、詳細から地図を押して位置を決められる', (t) async {
+    final data = seededData();
+    final repo = MemoryAppRepository(
+      data.copyWith(places: [place('b', '海辺のカフェ')]),
+    );
+    await t.pumpWidget(testApp(testOverrides(repo: repo)));
+    await t.pumpAndSettle();
+    await openTab(t, '行きたい');
+    await t.tap(find.text('海辺のカフェ'));
+    await t.pumpAndSettle();
+
+    await t.tap(find.byKey(const Key('place.pickLocation')));
+    await t.pumpAndSettle();
+    expect(find.text('「海辺のカフェ」の場所を地図で押してください'), findsOneWidget);
+    // まだ押していないので保存できない
+    expect(
+      t.widget<FilledButton>(find.byKey(const Key('mapPick.save'))).onPressed,
+      isNull,
+    );
+
+    await t.tap(find.byKey(const Key('map.tap')));
+    await t.pump();
+    await t.tap(find.byKey(const Key('mapPick.save')));
+    await t.pumpAndSettle();
+
+    expect(repo.data!.places.single.location, fakeMapTapLocation);
+    // 詳細に戻り、小さな地図にピンが出る
+    expect(find.byKey(const Key('map.pin.b')), findsOneWidget);
+  });
+
+  testWidgets('位置を消せる', (t) async {
+    final data = seededData();
+    final repo = MemoryAppRepository(
+      data.copyWith(
+        places: [place('a', '喫茶 ふたり', at: const PlaceLocation(35.66, 139.70))],
+      ),
+    );
+    await t.pumpWidget(testApp(testOverrides(repo: repo)));
+    await t.pumpAndSettle();
+    await openTab(t, '行きたい');
+    await t.tap(find.text('喫茶 ふたり'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('place.pickLocation')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('mapPick.clear')));
+    await t.pumpAndSettle();
+
+    expect(repo.data!.places.single.location, isNull);
+    expect(find.text('地図で位置を決める'), findsOneWidget);
+  });
+}

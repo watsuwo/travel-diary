@@ -6,9 +6,11 @@ import '../state/app_controller.dart';
 import 'confirm.dart';
 import 'date_pick_screen.dart';
 import 'l10n.dart';
+import 'map_pick_screen.dart';
+import 'map_view.dart';
 import 'save_place_sheet.dart';
 
-/// 05 場所詳細。メモ・地図へのリンク。「この日行く」で予定にする。
+/// 05 場所詳細。メモ・地図 (位置がわかれば小さな地図、なければ地図で位置を決める)。「この日行く」で予定にする。
 class PlaceDetailScreen extends ConsumerWidget {
   const PlaceDetailScreen({super.key, required this.placeId});
 
@@ -30,9 +32,16 @@ class PlaceDetailScreen extends ConsumerWidget {
     final heartNames = [
       for (final uid in place.hearts) pair.names[uid] ?? l.placePartnerFallback,
     ];
-    final mapQuery = place.address.isNotEmpty
+    // 位置がわかれば、その位置で Google マップを開く
+    final location = place.location;
+    final mapQuery = location != null
+        ? '${location.lat},${location.lng}'
+        : place.address.isNotEmpty
         ? '${place.name} ${place.address}'
         : place.name;
+    void pickLocation() => Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => MapPickScreen(placeId: place.id)),
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -101,9 +110,38 @@ class PlaceDetailScreen extends ConsumerWidget {
             Text(place.address),
             const SizedBox(height: 16),
           ],
+          if (location != null) ...[
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: SizedBox(
+                height: 180,
+                child: ref.watch(mapViewBuilderProvider)(
+                  MapViewConfig(
+                    pins: [
+                      MapPin(
+                        id: place.id,
+                        title: place.name,
+                        location: location,
+                      ),
+                    ],
+                    interactive: false,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
           Wrap(
             spacing: 8,
             children: [
+              OutlinedButton.icon(
+                key: const Key('place.pickLocation'),
+                icon: const Icon(Icons.push_pin_outlined),
+                label: Text(
+                  location == null ? l.placeSetLocation : l.placeChangeLocation,
+                ),
+                onPressed: pickLocation,
+              ),
               OutlinedButton.icon(
                 icon: const Icon(Icons.map_outlined),
                 label: Text(l.placeOpenMap),

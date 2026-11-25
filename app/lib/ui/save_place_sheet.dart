@@ -54,6 +54,9 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
   /// 最後に読み取りを始めた URL (同じ URL を何度も読まないように)。
   String? _previewedUrl;
 
+  /// URL から読み取った位置。新しく保存するときに使う (編集では位置は地図の画面で変える)。
+  PlaceLocation? _location;
+
   @override
   void initState() {
     super.initState();
@@ -83,6 +86,8 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
   void _onUrlChanged(String text) {
     _previewTimer?.cancel();
     if (_previewFailed) setState(() => _previewFailed = false);
+    // 読み取った URL から変わったら、その URL の位置は使わない
+    if (extractUrl(text) != _previewedUrl) _location = null;
     _previewTimer = Timer(
       const Duration(milliseconds: 600),
       () => _preview(text),
@@ -116,6 +121,7 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
     final title = stale ? null : result?.title;
     setState(() {
       _previewing = false;
+      if (!stale) _location = result?.location;
       _previewFailed = !stale && title == null;
       if (title != null && _name.text.trim().isEmpty) _name.text = title;
     });
@@ -131,6 +137,7 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
         url: _url.text.trim(),
         address: _address.text.trim(),
         memo: _memo.text.trim(),
+        location: _location,
       );
     } else {
       await controller.updatePlace(

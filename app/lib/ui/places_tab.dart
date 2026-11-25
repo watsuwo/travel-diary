@@ -5,9 +5,11 @@ import '../domain/models.dart';
 import '../domain/planning.dart';
 import '../state/app_controller.dart';
 import 'l10n.dart';
+import 'map_view.dart';
 import 'place_detail_screen.dart';
 
 /// 04 行きたい。マッチした場所を上に固定し、タグで絞り込める。
+/// 右上で地図に切り替えられる (位置がわかる場所だけピンを立てる)。
 class PlacesTab extends ConsumerStatefulWidget {
   const PlacesTab({super.key});
 
@@ -17,6 +19,13 @@ class PlacesTab extends ConsumerStatefulWidget {
 
 class _PlacesTabState extends ConsumerState<PlacesTab> {
   PlaceTag? _tag;
+  var _showMap = false;
+
+  void _openDetail(String placeId) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => PlaceDetailScreen(placeId: placeId),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +36,17 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
     );
     final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l.placesTitle)),
+      appBar: AppBar(
+        title: Text(l.placesTitle),
+        actions: [
+          IconButton(
+            key: const Key('places.viewToggle'),
+            tooltip: _showMap ? l.placesShowList : l.placesShowMap,
+            icon: Icon(_showMap ? Icons.list : Icons.map_outlined),
+            onPressed: () => setState(() => _showMap = !_showMap),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           SingleChildScrollView(
@@ -50,7 +69,9 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
             ),
           ),
           Expanded(
-            child: places.isEmpty
+            child: _showMap
+                ? _PlacesMap(places: places, onOpen: _openDetail)
+                : places.isEmpty
                 ? const _Empty()
                 : ListView.builder(
                     padding: const EdgeInsets.only(bottom: 88),
@@ -110,6 +131,53 @@ class PlaceTile extends ConsumerWidget {
           builder: (_) => PlaceDetailScreen(placeId: place.id),
         ),
       ),
+    );
+  }
+}
+
+/// 行きたい場所の地図。位置がわからない場所の数は上に出す (詳細の画面で地図に置ける)。
+class _PlacesMap extends ConsumerWidget {
+  const _PlacesMap({required this.places, required this.onOpen});
+
+  final List<Place> places;
+  final void Function(String placeId) onOpen;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final pair = ref.watch(appControllerProvider).requireValue.pair;
+    final placed = [
+      for (final p in places)
+        if (p.location != null) p,
+    ];
+    final unplaced = places.length - placed.length;
+    return Column(
+      children: [
+        if (unplaced > 0)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: Text(
+              context.l10n.placesMapUnplaced(unplaced),
+              key: const Key('places.mapUnplaced'),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+        Expanded(
+          child: ref.watch(mapViewBuilderProvider)(
+            MapViewConfig(
+              pins: [
+                for (final p in placed)
+                  MapPin(
+                    id: p.id,
+                    title: p.name,
+                    location: p.location!,
+                    highlighted: pair != null && p.isMatchedIn(pair),
+                  ),
+              ],
+              onPinTap: onOpen,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

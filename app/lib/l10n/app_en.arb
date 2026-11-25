@@ -150,5 +150,14 @@
   "unpairedStartOver": "Start over",
   "unpairedStartOverConfirm": "All places, plans, memories, and photos on this device will be deleted and you'll start over. Posts you haven't exported can't be recovered.",
   "exportMissingPhotos": "{count, plural, =1{Couldn't download 1 photo. Please export again with a network connection} other{Couldn't download {count} photos. Please export again with a network connection}}",
-  "exportFailed": "Couldn't export. Please try again"
+  "exportFailed": "Couldn't export. Please try again",
+  "placesShowMap": "Show map",
+  "placesShowList": "Show list",
+  "placesMapUnplaced": "{count, plural, =1{1 place isn't on the map yet. Use \"Set location on map\" on the place's page} other{{count} places aren't on the map yet. Use \"Set location on map\" on the place's page}}",
+  "placeSetLocation": "Set location on map",
+  "placeChangeLocation": "Change location",
+  "mapPickTitle": "Set location on map",
+  "mapPickHint": "Tap the map where \"{name}\" is",
+  "mapPickSave": "Use this location",
+  "mapPickClear": "Remove location"
 }

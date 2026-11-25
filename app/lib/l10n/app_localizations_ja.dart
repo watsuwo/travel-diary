@@ -587,4 +587,40 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get exportFailed => '書き出せませんでした。もう一度お試しください';
+
+  @override
+  String get placesShowMap => '地図で見る';
+
+  @override
+  String get placesShowList => 'リストで見る';
+
+  @override
+  String placesMapUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件はまだ地図に置かれていません。場所の画面の「地図で位置を決める」から置けます',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get placeSetLocation => '地図で位置を決める';
+
+  @override
+  String get placeChangeLocation => '位置を直す';
+
+  @override
+  String get mapPickTitle => '地図で位置を決める';
+
+  @override
+  String mapPickHint(String name) {
+    return '「$name」の場所を地図で押してください';
+  }
+
+  @override
+  String get mapPickSave => 'この位置にする';
+
+  @override
+  String get mapPickClear => '位置を消す';
 }
