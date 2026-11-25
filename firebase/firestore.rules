@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // ふたり (ペア) のデータは、そのペアの 2 人だけが読み書きできる (docs/service-design.md「システム構成」)。
-// ここにない場所は読めも書けもしない。変えたら tests/firestore.rules.test.ts も直す。
+// ここにない場所は読めも書けもしない。変えたら tests/firestore.rules.test.mjs も直す。
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() {
@@ -13,7 +13,8 @@ service cloud.firestore {
         request.auth.uid in get(/databases/$(database)/documents/pairs/$(pairId)).data.members;
     }
 
-    // ユーザー自身の情報 (表示名・通知のトークンなど)。本人だけ
+    // ユーザー自身の情報 (入っているペア pairId・通知のトークンなど)。本人だけ。
+    // pairId はペアを作ったときはアプリが、招待コードで加わったときは Cloud Functions (joinPair) が書く
     match /users/{uid} {
       allow read, write: if signedIn() && request.auth.uid == uid;
     }
@@ -24,9 +25,10 @@ service cloud.firestore {
       // 作るのは自分だけが入ったペア (相手は招待で加わる。招待の処理は Cloud Functions で行う)
       allow create: if signedIn() &&
         request.resource.data.members == [request.auth.uid];
-      // members はアプリから変えられない (参加・解除は Cloud Functions で行う)
+      // members はアプリから変えられない (参加・解除は Cloud Functions で行う)。
+      // 招待コードも変えられない (invites/{code} と食い違わないように)
       allow update: if isMember(pairId) &&
-        request.resource.data.members == resource.data.members;
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['members', 'inviteCode']);
       allow delete: if false;
 
       // 行きたい場所・予定・思い出など、ペアの下のものはすべて。
@@ -34,6 +36,21 @@ service cloud.firestore {
       match /{collection}/{document=**} {
         allow read, write: if isMember(pairId);
       }
+    }
+
+    // 招待コード → ペアの索引 { pairId, createdBy }。相手は Cloud Functions (joinPair) を通して加わる。
+    // だれも読めない (コードを総当たりで探したり、一覧したりできないように)。joinPair は管理者の権限で読む。
+    // 作れるのは、自分だけが入っていて招待コードが code のペアを指すものだけ (ペアと同じ書き込みで作る)。
+    // すでにあるコードへの書き込みは update になり拒まれるので、コードは重ならない
+    match /invites/{code} {
+      allow read: if false;
+      allow create: if signedIn() &&
+        request.resource.data.keys().hasOnly(['pairId', 'createdBy']) &&
+        request.resource.data.createdBy == request.auth.uid &&
+        request.resource.data.pairId is string &&
+        getAfter(/databases/$(database)/documents/pairs/$(request.resource.data.pairId)).data.members == [request.auth.uid] &&
+        getAfter(/databases/$(database)/documents/pairs/$(request.resource.data.pairId)).data.inviteCode == code;
+      allow update, delete: if false;
     }
   }
 }
