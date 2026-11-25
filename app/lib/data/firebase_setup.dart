@@ -12,7 +12,6 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
 import '../domain/place_preview.dart';
-import '../firebase_options.dart';
 import '../state/app_controller.dart';
 import 'account_service.dart';
 import 'auth_service.dart';
@@ -46,12 +45,18 @@ abstract final class EmulatorPorts {
 /// (debug の AndroidManifest.xml で、このホストへの暗号化しない通信を許している)。
 String get emulatorHost => Platform.isAndroid ? '10.0.2.2' : '127.0.0.1';
 
-/// エミュレーターにつなぐときの設定。アプリの ID などは本番の設定を借り、プロジェクトだけ demo にする。
-FirebaseOptions get emulatorOptions =>
-    DefaultFirebaseOptions.currentPlatform.copyWith(
-      projectId: emulatorProjectId,
-      storageBucket: '$emulatorProjectId.appspot.com',
-    );
+/// エミュレーターにつなぐときの設定。エミュレーターは API キーやアプリの ID を確かめないので、
+/// demo のプロジェクト用の決まった値にする (本番の設定 lib/firebase_options.dart はコミットしないので使わない)。
+/// iOS の SDK は値の形だけを確かめるので、形は本物に合わせる
+/// (API キーは「AIza」で始まる 39 文字、アプリの ID は「1:番号:ios:16 進」)。
+FirebaseOptions get emulatorOptions => FirebaseOptions(
+  apiKey: 'AIzaSyDemo0EmulatorOnly0NotARealKey0000',
+  appId:
+      '1:000000000000:${Platform.isAndroid ? 'android' : 'ios'}:0000000000000000',
+  messagingSenderId: '000000000000',
+  projectId: emulatorProjectId,
+  storageBucket: '$emulatorProjectId.appspot.com',
+);
 
 /// [app] の Auth・Firestore・Storage・Functions を、手元のエミュレーターにつなぐ。
 /// どれかを使う前に呼ぶ (使ったあとではつなぎ替えられない)。
