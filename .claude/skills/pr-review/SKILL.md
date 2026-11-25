@@ -15,7 +15,7 @@ gh pr diff <番号>
 ```
 
 - 差分だけで判断しない。変更した関数の呼び出し元・テストは、チェックアウトしたファイルを読んで確かめる(CI ではチェックアウトが PR の内容になっている)。
-- `flutter analyze` / `flutter test`、Firebase のテスト(`npm test`)は `check.yml` が、スモークテスト(`integration_test/smoke_test.dart`)は `implement.yml` と `main` 向けの PR の `pr.yml` の `e2e` が別に動かすので、ここでは実行しない。テストが **足りないか** だけを見る。
+- `flutter analyze` / `flutter test`、Firebase のテスト(`npm test`)は `check.yml` が、スモークテスト(`integration_test/smoke_test.dart`)は `implement.yml` と `main` 向けの PR の `pr.yml` の `e2e` が、Firebase の結合テスト(`integration_test/firebase_emulator_test.dart`)は同じ `e2e` が別に動かすので、ここでは実行しない。テストが **足りないか** だけを見る。
 - 生成物(`app/lib/l10n/app_localizations*.dart`、`*.g.dart`、`*.freezed.dart` など)は中身を読まず、元のファイル(`.arb`・モデル)と合っているかだけを見る。
 
 ## 2. 観点
@@ -87,10 +87,11 @@ UI・ロジック・データの層に分ける(Flutter 公式の dart-flutter �
 
 | 変更 | 求めるテスト |
 | --- | --- |
-| ロジック(記念日の日数、空き日の提案、並べ替え) | `app/test/` の単体テスト。境界値(当日・前日、うるう年、0 件)を含む |
+| ロジック(記念日の日数、空き日の提案、並べ替え) | `app/test/` のユニットテスト。境界値(当日・前日、うるう年、0 件)を含む |
 | 保存データの形式・スキーマ | 古い形式のデータを読めるテスト |
-| セキュリティルール | `firebase/tests/` に、許すことと拒むこと(ペアでない人・ログインしていない人)の両方のテスト |
+| セキュリティルール | `firebase/tests/` に、許すことと拒むこと(ペアでない人・別のペアの人・ログインしていない人)の両方のテスト。ペアの下に置き場所を足したら、「他の人のデータは見えない」の一覧と、結合テストの別のペアの人のテストにも足す(`docs/testing.md`) |
 | Cloud Functions | `firebase/functions/src/*.test.ts` の単体テスト |
+| Firebase との読み書き(`FirestoreAppRepository`・`FirebasePhotoStore`・文書の項目・ルール・Functions の呼び方) | `app/integration_test/firebase_emulator_test.dart` の結合テスト(エミュレーターにつなぐ)。偽物の Firestore のユニットテストだけでは足りない(ルール・サーバーの時刻・`hasPendingWrites` が本物と違う)。分け方は `docs/testing.md` |
 | 画面の入力と表示の流れ(作る・編集する・消す) | ウィジェットテスト |
 | 不具合の修正 | 直す前に落ちるテスト(回帰テスト) |
 

@@ -26,6 +26,9 @@ Node.js 22 と、エミュレーター用に Java 21 が要る。
 ```sh
 cd firebase/functions && npm ci && npm test   # Cloud Functions のテスト
 cd firebase && npm ci && npm test             # セキュリティルールのテスト (エミュレーターを起動して動かす)
+cd firebase && DEVICE=<デバイス ID> npm run test:app  # アプリの結合テスト (端末からエミュレーターにつなぐ)
 ```
+
+テストの分け方 (ユニット・結合・E2E) は [docs/testing.md](docs/testing.md)。
 
 デプロイは `main` に入ったときに CI (`deploy-backend.yml`) が行う。手元からはデプロイしない。

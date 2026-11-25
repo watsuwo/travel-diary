@@ -4,4 +4,6 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Firebase Local Emulator Suite (10.0.2.2) につなぐため (res/xml/network_security_config.xml) -->
+    <application android:networkSecurityConfig="@xml/network_security_config"/>
 </manifest>

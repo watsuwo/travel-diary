@@ -272,6 +272,95 @@ describe('firestore.rules', () => {
     });
   });
 
+  // 他の人 (ペアでない人・別のペアの人・ログインしていない人) から、ペアのデータが見えないこと。
+  // 1 件ずつ読む (get) だけでなく、一覧・全体の検索 (collectionGroup)・ほかの人の users も確かめる
+  describe('他の人のデータは見えない', () => {
+    // アプリがペアの下に置くもの (firestore_app_repository.dart の先頭の一覧)
+    const COLLECTIONS = ['places', 'plans', 'memories', 'specialDays', 'busy', 'answers', 'questions'];
+    const OTHER = 'pair2';
+
+    beforeEach(async () => {
+      await env.withSecurityRulesDisabled(async (ctx) => {
+        const fs = ctx.firestore();
+        await fs.doc(`users/${ALICE}`).set({ pairId: PAIR });
+        await fs.doc(`users/${BOB}`).set({ pairId: PAIR });
+        for (const c of COLLECTIONS) {
+          await fs.doc(`pairs/${PAIR}/${c}/d1`).set({ uid: ALICE, questionId: 'q001', name: 'ふたりだけのもの' });
+        }
+        // EVE は別のペアに入っている (どのペアにも入っていない人より、取り違えが起きやすい)
+        await fs.doc(`pairs/${OTHER}`).set({ members: [EVE] });
+        await fs.doc(`users/${EVE}`).set({ pairId: OTHER });
+        await fs.doc(`pairs/${OTHER}/places/e1`).set({ name: 'イブの場所' });
+      });
+    });
+
+    it('ペアの下のどの文書も、1 件ずつ読めない', async () => {
+      for (const uid of [EVE, null]) {
+        await assertFails(db(uid).doc(`pairs/${PAIR}`).get());
+        for (const c of COLLECTIONS) {
+          await assertFails(db(uid).doc(`pairs/${PAIR}/${c}/d1`).get(), `${uid} が ${c} を読めた`);
+        }
+      }
+    });
+
+    it('ペアの下のどの一覧も読めない', async () => {
+      for (const uid of [EVE, null]) {
+        for (const c of COLLECTIONS) {
+          await assertFails(db(uid).collection(`pairs/${PAIR}/${c}`).get(), `${uid} が ${c} の一覧を読めた`);
+        }
+      }
+    });
+
+    it('ペアの一覧・ユーザーの一覧は、だれも読めない (ペアの人でも)', async () => {
+      for (const uid of [ALICE, EVE, null]) {
+        await assertFails(db(uid).collection('pairs').get());
+        await assertFails(db(uid).collection('users').get());
+      }
+      // 自分が入っているペアを検索で探すこともできない (アプリは users/{uid} の pairId から読む)
+      await assertFails(db(EVE).collection('pairs').where('members', 'array-contains', ALICE).get());
+    });
+
+    it('ペアをまたいで集める検索 (collectionGroup) は、だれもできない (ペアの人でも)', async () => {
+      for (const uid of [ALICE, EVE, null]) {
+        for (const c of COLLECTIONS) {
+          await assertFails(db(uid).collectionGroup(c).get(), `${uid} が ${c} をペアをまたいで集められた`);
+        }
+      }
+    });
+
+    it('ほかの人の users は、ペアの相手でも読めず書けない (入っているペアがわからないように)', async () => {
+      await assertFails(db(BOB).doc(`users/${ALICE}`).get());
+      await assertFails(db(EVE).doc(`users/${ALICE}`).get());
+      await assertFails(db(null).doc(`users/${ALICE}`).get());
+      // 人の users の pairId を書き換えて、そのペアに入り込むこともできない
+      await assertFails(db(EVE).doc(`users/${ALICE}`).set({ pairId: OTHER }));
+    });
+
+    it('自分の users の pairId を人のペアにしても、そのペアは読めない', async () => {
+      await assertSucceeds(db(EVE).doc(`users/${EVE}`).set({ pairId: PAIR }));
+      await assertFails(db(EVE).doc(`pairs/${PAIR}`).get());
+      await assertFails(db(EVE).collection(`pairs/${PAIR}/places`).get());
+    });
+
+    it('ペアの人も、別のペアのデータは読めない', async () => {
+      await assertFails(db(ALICE).doc(`pairs/${OTHER}`).get());
+      await assertFails(db(ALICE).doc(`pairs/${OTHER}/places/e1`).get());
+      await assertFails(db(ALICE).collection(`pairs/${OTHER}/places`).get());
+      // 自分のペアのものは読める (上の失敗が、ルールが全部を拒んでいるせいでないことを確かめる)
+      await assertSucceeds(db(ALICE).doc(`pairs/${PAIR}/places/d1`).get());
+      await assertSucceeds(db(EVE).doc(`pairs/${OTHER}/places/e1`).get());
+    });
+
+    it('人のペアに書き込んだり、人のペアの文書を自分のペアに作ったりはできない', async () => {
+      for (const c of COLLECTIONS) {
+        await assertFails(db(EVE).doc(`pairs/${PAIR}/${c}/x`).set({ name: 'x' }), `${c} に書けた`);
+        await assertFails(db(EVE).doc(`pairs/${PAIR}/${c}/d1`).delete(), `${c} を消せた`);
+      }
+      // 人のペアの ID で、自分だけのペアを作り直すこともできない (すでにあるペアの上書きは update になる)
+      await assertFails(db(EVE).doc(`pairs/${PAIR}`).set({ members: [EVE] }));
+    });
+  });
+
   it('ルールにない場所は読めない', async () => {
     await assertFails(db(ALICE).doc('others/x').get());
   });
