@@ -4,7 +4,8 @@
 /// 日付だけを扱う (時刻は 0 時にそろえる)。予定・記念日・思い出の日付に使う。
 DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
-String _ymd(DateTime d) =>
+/// 日付を `yyyy-MM-dd` の文字列にする。保存データの日付の形 (端末の中・Firestore で同じ)。
+String ymd(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
 DateTime _parseYmd(String s) {
@@ -72,7 +73,7 @@ class Pair {
     'id': id,
     'members': members,
     'names': names,
-    'startedOn': _ymd(startedOn),
+    'startedOn': ymd(startedOn),
     'inviteCode': inviteCode,
   };
 
@@ -188,7 +189,7 @@ class Plan {
   Map<String, Object?> toJson() => {
     'id': id,
     'title': title,
-    'date': _ymd(date),
+    'date': ymd(date),
     'createdBy': createdBy,
     'placeId': placeId,
     'address': address,
@@ -235,7 +236,7 @@ class Memory {
   Map<String, Object?> toJson() => {
     'id': id,
     'title': title,
-    'date': _ymd(date),
+    'date': ymd(date),
     'createdBy': createdBy,
     'planId': planId,
     'placeId': placeId,

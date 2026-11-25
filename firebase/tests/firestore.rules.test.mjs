@@ -1,5 +1,6 @@
 // firestore.rules のテスト。ペアの 2 人だけが読み書きでき、メンバーはアプリから変えられないこと。
 import { after, before, beforeEach, describe, it } from 'node:test';
+import assert from 'node:assert/strict';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import { ALICE, BOB, EVE, PAIR, seedPair, setup } from './helpers.mjs';
 
@@ -34,9 +35,11 @@ describe('firestore.rules', () => {
     }
   });
 
-  it('ペアのメンバーはアプリから変えられない', async () => {
+  it('ペアのメンバーと招待コードはアプリから変えられない', async () => {
     await assertFails(db(ALICE).doc(`pairs/${PAIR}`).update({ members: [ALICE, EVE] }));
+    await assertFails(db(ALICE).doc(`pairs/${PAIR}`).update({ inviteCode: 'ZZZ999' }));
     await assertSucceeds(db(ALICE).doc(`pairs/${PAIR}`).update({ startedOn: '2024-04-01' }));
+    await assertSucceeds(db(ALICE).doc(`pairs/${PAIR}`).update({ [`names.${ALICE}`]: 'さき' }));
     await assertFails(db(ALICE).doc(`pairs/${PAIR}`).delete());
   });
 
@@ -48,6 +51,59 @@ describe('firestore.rules', () => {
   it('ユーザーの情報は本人だけ', async () => {
     await assertSucceeds(db(ALICE).doc(`users/${ALICE}`).set({ name: 'さき' }));
     await assertFails(db(BOB).doc(`users/${ALICE}`).get());
+  });
+
+  describe('招待コード (invites)', () => {
+    // アプリ (FirestoreAppRepository.createPair) と同じ形で、ペア・招待コード・自分のペアを 1 回で書く
+    const createPair = (uid, pairId, code, invite = { pairId, createdBy: uid }) => {
+      const fs = db(uid);
+      const batch = fs.batch();
+      batch.set(fs.doc(`pairs/${pairId}`), { members: [uid], names: { [uid]: 'え' }, startedOn: '2024-04-01', inviteCode: code });
+      batch.set(fs.doc(`invites/${code}`), invite);
+      batch.set(fs.doc(`users/${uid}`), { pairId }, { merge: true });
+      return batch.commit();
+    };
+
+    it('ペアを作るときに、そのペアを指す招待コードを作れる', async () => {
+      await assertSucceeds(createPair(EVE, 'new1', 'XYZ789'));
+    });
+
+    it('招待コードはだれも読めず、一覧もできない (作った本人・ペアの人でも)', async () => {
+      await createPair(EVE, 'new1', 'XYZ789');
+      for (const uid of [EVE, ALICE, null]) {
+        await assertFails(db(uid).doc('invites/XYZ789').get());
+        await assertFails(db(uid).collection('invites').get());
+        await assertFails(db(uid).collection('invites').where('pairId', '==', 'new1').get());
+      }
+    });
+
+    it('すでにあるコードは上書きできず、ペアも作られない', async () => {
+      await createPair(EVE, 'new1', 'XYZ789');
+      await assertFails(createPair(BOB, 'new2', 'XYZ789'));
+      let exists;
+      await env.withSecurityRulesDisabled(async (ctx) => {
+        exists = (await ctx.firestore().doc('pairs/new2').get()).exists;
+      });
+      assert.equal(exists, false);
+    });
+
+    it('人のペアや、コードの違うペアを指す招待コードは作れない', async () => {
+      // EVE が入っていないペア (ALICE と BOB のペア) を指す
+      await assertFails(db(EVE).doc('invites/QQQ222').set({ pairId: PAIR, createdBy: EVE }));
+      // ペアの inviteCode と違うコード
+      await createPair(EVE, 'new1', 'XYZ789');
+      await assertFails(db(EVE).doc('invites/QQQ333').set({ pairId: 'new1', createdBy: EVE }));
+      // 作った人を偽る・余計な項目
+      await assertFails(createPair(EVE, 'new3', 'RRR333', { pairId: 'new3', createdBy: ALICE }));
+      await assertFails(createPair(EVE, 'new4', 'SSS444', { pairId: 'new4', createdBy: EVE, members: [EVE] }));
+      // ログインしていない
+      await assertFails(db(null).doc('invites/TTT555').set({ pairId: 'x', createdBy: 'x' }));
+    });
+
+    it('招待コードは消せない (使い終わったものは joinPair が消す)', async () => {
+      await createPair(EVE, 'new1', 'XYZ789');
+      await assertFails(db(EVE).doc('invites/XYZ789').delete());
+    });
   });
 
   it('ルールにない場所は読めない', async () => {

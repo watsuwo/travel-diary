@@ -14,11 +14,23 @@ import 'package:odekake_techo/state/app_lock_controller.dart';
 import 'package:odekake_techo/ui/app.dart';
 import 'package:odekake_techo/ui/make_memory_screen.dart';
 
-class MemoryAppRepository implements AppRepository {
-  MemoryAppRepository([this.data]);
+class MemoryAppRepository extends WholeAppRepository {
+  MemoryAppRepository([this.data, this.joinPairCall]);
 
   AppData? data;
   var saves = 0;
+
+  /// 招待コードでの参加を試すときに渡す (渡さなければ、サーバーにつないでいない版と同じ)。
+  final Future<void> Function(String code, String myName)? joinPairCall;
+
+  @override
+  bool get canJoinByCode => joinPairCall != null;
+
+  @override
+  Future<void> joinPair({required String code, required String myName}) =>
+      joinPairCall == null
+      ? super.joinPair(code: code, myName: myName)
+      : joinPairCall!(code, myName);
 
   @override
   Future<AppData?> load() async => data;
@@ -76,7 +88,7 @@ AppData seededData({bool withPartner = false}) => AppData(
 );
 
 List<Override> testOverrides({
-  required MemoryAppRepository repo,
+  required AppRepository repo,
   DateTime? now,
   Directory? photoRoot,
   List<String> pickedPhotos = const [],
@@ -86,7 +98,7 @@ List<Override> testOverrides({
 }) => [
   appRepositoryProvider.overrideWithValue(repo),
   photoStoreProvider.overrideWithValue(
-    PhotoStore(photoRoot ?? Directory.systemTemp.createTempSync('photos')),
+    LocalPhotoStore(photoRoot ?? Directory.systemTemp.createTempSync('photos')),
   ),
   clockProvider.overrideWithValue(clock ?? () => now ?? fixedToday),
   photoPickerProvider.overrideWithValue(() async => pickedPhotos),

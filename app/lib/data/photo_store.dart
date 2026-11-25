@@ -1,26 +1,53 @@
 // 思い出の写真の置き場所。選んだ写真をアプリのフォルダに写し、そこからの相対パスで持つ
 // (写真ライブラリや一時フォルダを指したままだと、あとで消えることがある)。
+// Firebase につないだ版は Cloud Storage にも上げ、相手の端末では Storage から取ってきてアプリのフォルダに置く。
+import 'dart:async';
 import 'dart:io';
 
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
-class PhotoStore {
-  PhotoStore(this.root);
+abstract interface class PhotoStore {
+  /// [sources] (選んだ写真のパス) を写し、思い出に保存するパスを返す。
+  Future<List<String>> import({
+    required String pairId,
+    required String memoryId,
+    required List<String> sources,
+  });
+
+  /// 保存したパスの写真を表示するためのファイル。手元になければ取ってくる。
+  Future<File> open(String path);
+
+  /// 思い出の写真をすべて消す。
+  Future<void> deleteMemory({
+    required String pairId,
+    required String memoryId,
+    required List<String> photos,
+  });
+}
+
+/// 端末の中だけに置く。パスは `photos/<memoryId>/<n>.<拡張子>`。
+class LocalPhotoStore implements PhotoStore {
+  LocalPhotoStore(this.root);
 
   /// アプリのフォルダ (getApplicationDocumentsDirectory)。
   final Directory root;
 
-  /// sources を `photos/<memoryId>/` に写し、相対パスを返す。
-  Future<List<String>> import(String memoryId, List<String> sources) async {
+  @override
+  Future<List<String>> import({
+    required String pairId,
+    required String memoryId,
+    required List<String> sources,
+  }) async {
     final dir = Directory(p.join(root.path, 'photos', memoryId));
     await dir.create(recursive: true);
     final result = <String>[];
     for (var i = 0; i < sources.length; i++) {
-      final ext = p.extension(sources[i]).toLowerCase();
       final rel = p.join(
         'photos',
         memoryId,
-        '${i + 1}${ext.isEmpty ? '.jpg' : ext}',
+        '${i + 1}${_extension(sources[i])}',
       );
       await File(sources[i]).copy(p.join(root.path, rel));
       result.add(rel);
@@ -30,8 +57,120 @@ class PhotoStore {
 
   File resolve(String relativePath) => File(p.join(root.path, relativePath));
 
-  Future<void> deleteMemory(String memoryId) async {
+  @override
+  Future<File> open(String path) async => resolve(path);
+
+  @override
+  Future<void> deleteMemory({
+    required String pairId,
+    required String memoryId,
+    required List<String> photos,
+  }) async {
     final dir = Directory(p.join(root.path, 'photos', memoryId));
+    if (await dir.exists()) await dir.delete(recursive: true);
+  }
+}
+
+/// 拡張子 (小文字、`.` 付き)。なければ `.jpg`。
+String _extension(String source) {
+  final ext = p.extension(source).toLowerCase();
+  return ext.isEmpty ? '.jpg' : ext;
+}
+
+/// 思い出の写真の Storage のパス。firebase/storage.rules の `pairs/{pairId}/` の下に置く。
+/// アプリのフォルダにも同じ相対パスで置く。
+String storagePhotoPath({
+  required String pairId,
+  required String memoryId,
+  required int index,
+  required String source,
+}) => 'pairs/$pairId/memories/$memoryId/${index + 1}${_extension(source)}';
+
+/// 上げるときの Content-Type。storage.rules は画像 (image/*) しか受け付けない。
+String photoContentType(String path) => switch (p.extension(path)) {
+  '.png' => 'image/png',
+  '.heic' => 'image/heic',
+  '.heif' => 'image/heif',
+  '.webp' => 'image/webp',
+  '.gif' => 'image/gif',
+  _ => 'image/jpeg',
+};
+
+/// Cloud Storage にも上げる。アプリのフォルダには Storage と同じパスで置く (キャッシュではなく、消えない場所)。
+class FirebasePhotoStore implements PhotoStore {
+  FirebasePhotoStore(
+    this.root,
+    this._storage, {
+    void Function(Object error, StackTrace stack)? onError,
+  }) : _onError = onError ?? _logError;
+
+  final Directory root;
+  final FirebaseStorage _storage;
+  final void Function(Object, StackTrace) _onError;
+
+  static void _logError(Object error, StackTrace stack) {
+    debugPrint('Cloud Storage の操作に失敗した: $error');
+  }
+
+  File _local(String path) => File(p.join(root.path, path));
+
+  @override
+  Future<List<String>> import({
+    required String pairId,
+    required String memoryId,
+    required List<String> sources,
+  }) async {
+    final result = <String>[];
+    for (var i = 0; i < sources.length; i++) {
+      final path = storagePhotoPath(
+        pairId: pairId,
+        memoryId: memoryId,
+        index: i,
+        source: sources[i],
+      );
+      final local = _local(path);
+      await local.parent.create(recursive: true);
+      await File(sources[i]).copy(local.path);
+      // 上げ終わるのを待たない (圏外で画面を止めない)。手元には写してあるので、自分の端末ではすぐ見える
+      final upload = _storage
+          .ref(path)
+          .putFile(
+            local,
+            SettableMetadata(contentType: photoContentType(path)),
+          );
+      unawaited(upload.then((_) {}, onError: _onError));
+      result.add(path);
+    }
+    return result;
+  }
+
+  @override
+  Future<File> open(String path) async {
+    final local = _local(path);
+    if (await local.exists()) return local;
+    await local.parent.create(recursive: true);
+    try {
+      await _storage.ref(path).writeToFile(local);
+    } on Object {
+      // 途中まで書いたファイルを残さない (次に開いたときに取り直す)
+      if (await local.exists()) await local.delete();
+      rethrow;
+    }
+    return local;
+  }
+
+  @override
+  Future<void> deleteMemory({
+    required String pairId,
+    required String memoryId,
+    required List<String> photos,
+  }) async {
+    for (final path in photos) {
+      unawaited(_storage.ref(path).delete().catchError(_onError));
+    }
+    final dir = Directory(
+      p.join(root.path, 'pairs', pairId, 'memories', memoryId),
+    );
     if (await dir.exists()) await dir.delete(recursive: true);
   }
 }

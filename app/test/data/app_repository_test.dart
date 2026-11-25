@@ -20,4 +20,75 @@ void main() {
     expect(prefs.getString(LocalAppRepository.brokenKey), '{broken');
     expect(prefs.getString(LocalAppRepository.key), '{broken');
   });
+
+  group('1 件ずつの書き込み', () {
+    late LocalAppRepository repo;
+    late List<AppData> seen;
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      repo = LocalAppRepository(await SharedPreferences.getInstance());
+      seen = [];
+      repo.watch().listen(seen.add);
+      await pumpEventQueue();
+    });
+
+    Place place(Set<String> hearts) => Place(
+      id: 'p1',
+      name: 'カフェ',
+      tag: PlaceTag.food,
+      addedBy: 'x',
+      createdAt: DateTime(2024, 5, 1),
+      hearts: hearts,
+    );
+
+    test('初めての起動で uid を作って保存し、書くたびに流れる', () async {
+      final uid = seen.single.uid;
+      expect(uid, hasLength(20));
+      expect((await repo.load())!.uid, uid);
+      await repo.addPlace(place({'x'}));
+      expect(seen.last.places.single.name, 'カフェ');
+      expect((await repo.load())!.places.single.name, 'カフェ');
+    });
+
+    test('ハートは自分の分だけ。中身の書き換えでハートは変わらない', () async {
+      final me = seen.single.uid;
+      await repo.addPlace(place({'x'}));
+      await repo.setHeart('p1', on: true);
+      expect(seen.last.places.single.hearts, {'x', me});
+      await repo.updatePlace(place(const {}).copyWith(memo: 'メモ'));
+      expect(seen.last.places.single.memo, 'メモ');
+      expect(seen.last.places.single.hearts, {'x', me});
+      await repo.setHeart('p1', on: false);
+      expect(seen.last.places.single.hearts, {'x'});
+    });
+
+    test('招待コードでの参加は、サーバーにつないでいないのでできない', () async {
+      expect(repo.canJoinByCode, isFalse);
+      await expectLater(
+        repo.joinPair(code: 'ABC234', myName: 'けんた'),
+        throwsA(
+          isA<PairJoinException>().having(
+            (e) => e.error,
+            'error',
+            PairJoinError.serverRequired,
+          ),
+        ),
+      );
+    });
+  });
+
+  test('読めないデータがあると watch はエラーにし、上書きしない', () async {
+    SharedPreferences.setMockInitialValues({LocalAppRepository.key: '{broken'});
+    final prefs = await SharedPreferences.getInstance();
+    final repo = LocalAppRepository(prefs);
+    await expectLater(repo.watch().first, throwsA(anything));
+    await expectLater(
+      repo.addPlan(
+        Plan(id: 'x', title: 't', date: DateTime(2024), createdBy: 'me'),
+      ),
+      throwsA(anything),
+    );
+    expect(prefs.getString(LocalAppRepository.key), '{broken');
+  });
 }
