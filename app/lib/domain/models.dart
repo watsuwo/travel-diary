@@ -10,8 +10,8 @@ String ymd(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
 DateTime _parseYmd(String s) {
-  final p = s.split('-').map(int.parse).toList();
-  return DateTime(p[0], p[1], p[2]);
+  final [y, m, d] = s.split('-').map(int.parse).toList();
+  return DateTime(y, m, d);
 }
 
 /// 行きたい場所のタグ (設計書: ご飯・旅行・おでかけ)。名前 (name) を保存データに書く。
@@ -553,12 +553,5 @@ Map<String, String> questionProgressToJson(Map<String, DateTime> answeredOn) =>
 Map<String, DateTime> questionProgressFromJson(Object? json) => {
   if (json is Map)
     for (final MapEntry(:key, :value) in json.entries)
-      if (key is String && value is String && _tryParseYmd(value) != null)
-        key: _tryParseYmd(value)!,
+      if (key is String) key: ?parseDayKey(value),
 };
-
-DateTime? _tryParseYmd(String s) {
-  final m = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$').firstMatch(s);
-  if (m == null) return null;
-  return DateTime(int.parse(m[1]!), int.parse(m[2]!), int.parse(m[3]!));
-}

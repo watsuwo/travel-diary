@@ -6,14 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 enum AccountProvider { apple, google }
 
 /// つないだアカウント。
-class AccountLink {
-  const AccountLink(this.provider, {this.email});
-
-  final AccountProvider provider;
+class const AccountLink(
+  final AccountProvider provider, {
 
   /// 画面に出すメールアドレス (Apple で「メールを非公開」にしたときは中継用のアドレス・なし)。
-  final String? email;
-}
+  final String? email,
+});
 
 enum LinkOutcome {
   linked,

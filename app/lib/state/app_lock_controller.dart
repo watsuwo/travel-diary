@@ -20,15 +20,13 @@ final appLockProvider = NotifierProvider<AppLockController, AppLockState>(
   AppLockController.new,
 );
 
-class AppLockState {
-  const AppLockState({required this.enabled, required this.locked});
-
+class const AppLockState({
   /// 設定でアプリロックをオンにしているか。
-  final bool enabled;
+  required final bool enabled,
 
   /// いま中身を隠して、解除を待っているか。
-  final bool locked;
-}
+  required final bool locked,
+});
 
 /// 設定をオンにしようとした結果。
 enum EnableResult {

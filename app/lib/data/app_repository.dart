@@ -86,11 +86,7 @@ enum PairJoinError {
   unavailable,
 }
 
-class PairJoinException implements Exception {
-  const PairJoinException(this.error);
-
-  final PairJoinError error;
-
+class const PairJoinException(final PairJoinError error) implements Exception {
   @override
   String toString() => 'PairJoinException(${error.name})';
 }
