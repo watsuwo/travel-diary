@@ -8,7 +8,7 @@ import 'format.dart';
 import 'l10n.dart';
 
 /// 06 日付を選ぶ。予定の入っていない週末を 3 つ提案する。
-/// 相手の「予定あり」(端末カレンダー) の重ね合わせは、サーバーとつないだあとに足す。
+/// ふたりそれぞれの「予定あり」(端末カレンダーの読み取りをオンにした人の分) も除く。
 class DatePickScreen extends ConsumerWidget {
   const DatePickScreen({super.key, required this.place});
 
@@ -36,7 +36,8 @@ class DatePickScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(appControllerProvider).requireValue;
     final today = ref.watch(clockProvider)();
-    final busy = {for (final p in data.plans) p.date};
+    // ふたりの予定と、ふたりそれぞれの「予定あり」(端末カレンダー) の日を除く
+    final busy = {for (final p in data.plans) p.date, ...data.busyDays};
     final suggestions = suggestDates(today, busy);
     final l = context.l10n;
 
@@ -46,6 +47,12 @@ class DatePickScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: [
           Text(l.datePickFreeDays),
+          if (data.busy.isNotEmpty)
+            Text(
+              l.datePickUsesCalendars,
+              key: const Key('datePick.usesCalendars'),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
           const SizedBox(height: 8),
           for (final (i, d) in suggestions.indexed)
             Card(

@@ -7,6 +7,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/data/app_lock_store.dart';
 import 'package:odekake_techo/data/app_repository.dart';
 import 'package:odekake_techo/data/authenticator.dart';
+import 'package:odekake_techo/data/calendar_sync_store.dart';
+import 'package:odekake_techo/data/device_calendar_source.dart';
+import 'package:odekake_techo/domain/busy_days.dart';
 import 'package:odekake_techo/data/photo_store.dart';
 import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/state/app_controller.dart';
@@ -102,6 +105,8 @@ List<Override> testOverrides({
   MemoryAppLockStore? lockStore,
   FakeAuthenticator? authenticator,
   Directory? exportRoot,
+  FakeCalendarSource? calendar,
+  MemoryCalendarSyncStore? calendarSync,
   List<List<String>>? shared,
 }) => [
   appRepositoryProvider.overrideWithValue(repo),
@@ -114,6 +119,10 @@ List<Override> testOverrides({
   authenticatorProvider.overrideWithValue(authenticator ?? FakeAuthenticator()),
   exportDirectoryProvider.overrideWithValue(
     () async => exportRoot ?? Directory.systemTemp.createTempSync('export'),
+  ),
+  calendarSourceProvider.overrideWithValue(calendar ?? FakeCalendarSource()),
+  calendarSyncStoreProvider.overrideWithValue(
+    calendarSync ?? MemoryCalendarSyncStore(),
   ),
   // 地図はネイティブの部品なので、代わりの部品を出す
   mapViewBuilderProvider.overrideWithValue((c) => FakeMapView(config: c)),
@@ -162,3 +171,56 @@ class FakeMapView extends StatelessWidget {
 }
 
 const fakeMapTapLocation = PlaceLocation(35.0, 139.0);
+
+/// 中身を決めておける端末カレンダー。
+class FakeCalendarSource implements CalendarSource {
+  FakeCalendarSource({
+    this.access = false,
+    this.grant = true,
+    this.list = const [
+      DeviceCalendarInfo(id: 'home', name: 'ホーム'),
+      DeviceCalendarInfo(id: 'holidays', name: '日本の祝日', readOnly: true),
+    ],
+    Map<String, List<CalendarSpan>>? events,
+  }) : events = events ?? {};
+
+  /// 読む許可があるか。
+  bool access;
+
+  /// 許可を求めたら許可されるか。
+  bool grant;
+  List<DeviceCalendarInfo> list;
+
+  /// カレンダーの id → 予定。
+  Map<String, List<CalendarSpan>> events;
+  var requests = 0;
+  var settingsOpened = 0;
+
+  /// spans を読んだときのカレンダー (読んだ順)。
+  final read = <List<String>>[];
+
+  @override
+  Future<bool> hasAccess() async => access;
+
+  @override
+  Future<bool> requestAccess() async {
+    requests++;
+    return access = grant;
+  }
+
+  @override
+  Future<void> openSettings() async => settingsOpened++;
+
+  @override
+  Future<List<DeviceCalendarInfo>> calendars() async => list;
+
+  @override
+  Future<List<CalendarSpan>> spans(
+    DateTime from,
+    DateTime to, {
+    required List<String> calendarIds,
+  }) async {
+    read.add([...calendarIds]..sort());
+    return [for (final id in calendarIds) ...?events[id]];
+  }
+}

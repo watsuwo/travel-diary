@@ -239,6 +239,35 @@ void main() {
     });
   });
 
+  test('「予定あり」の日は自分の文書 (busy/{uid}) に日付だけを書き、相手の分も届く。null で消す', () async {
+    final alice = repo('alice');
+    final aliceNow = await follow(alice);
+    await alice.createPair(_pair);
+    await settle();
+    final bob = repo('bob');
+    final bobNow = await follow(bob);
+    await bob.joinPair(code: 'ABC234', myName: 'けんた');
+    await settle();
+
+    await alice.setBusyDays({DateTime(2024, 5, 5), DateTime(2024, 5, 4)});
+    await settle();
+    final doc = (await db.doc('pairs/pair1/busy/alice').get()).data()!;
+    expect(doc['days'], ['2024-05-04', '2024-05-05']);
+    expect(doc.keys.toSet(), {'days', 'updatedAt'});
+    expect(bobNow().busy['alice'], {
+      DateTime(2024, 5, 4),
+      DateTime(2024, 5, 5),
+    });
+
+    await bob.setBusyDays({DateTime(2024, 5, 11)});
+    await alice.setBusyDays(null);
+    await settle();
+    expect(aliceNow().busy, {
+      'bob': {DateTime(2024, 5, 11)},
+    });
+    expect((await db.doc('pairs/pair1/busy/alice').get()).exists, isFalse);
+  });
+
   test('ハートは自分の分だけを付け外しし、相手のハートを消さない', () async {
     final alice = repo('alice');
     final aliceNow = await follow(alice);

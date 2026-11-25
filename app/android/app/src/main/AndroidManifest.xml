@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- アプリロック: 生体認証でアプリを開くため (local_auth) -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
+    <!-- 空き日の提案: 設定でオンにしたときだけ、端末カレンダーの予定のある日を読む (書かない) -->
+    <uses-permission android:name="android.permission.READ_CALENDAR"/>
     <application
         android:label="@string/app_name"
         android:name="${applicationName}"

@@ -54,6 +54,10 @@ abstract interface class AppRepository {
   /// 解除したペアから抜けて、ペアリングの前に戻る (はじめからやり直す・解除から 30 日たった)。
   /// ペアのデータそのものは消さない (サーバーの分は解除から 30 日後に Cloud Functions が消す)。
   Future<void> leavePair();
+
+  /// 自分の「予定あり」の日 (端末カレンダーから作ったもの) を置き換える。null なら消す (読み取りをオフにした)。
+  /// 相手の分には触らない。
+  Future<void> setBusyDays(Set<DateTime>? days);
 }
 
 /// 招待コードで参加できなかった理由。画面に出す文は ui/labels.dart で端末の言語に合わせて作る。
@@ -217,6 +221,17 @@ abstract class WholeAppRepository implements AppRepository {
   /// 端末の中のデータは、この端末にしかないので、ここで行きたい場所・予定・思い出ごと消す。uid は残す。
   @override
   Future<void> leavePair() => _mutate((d) => AppData(uid: d.uid));
+
+  @override
+  Future<void> setBusyDays(Set<DateTime>? days) => _mutate(
+    (d) => d.copyWith(
+      busy: {
+        for (final e in d.busy.entries)
+          if (e.key != d.uid) e.key: e.value,
+        d.uid: ?days,
+      },
+    ),
+  );
 }
 
 class LocalAppRepository extends WholeAppRepository {

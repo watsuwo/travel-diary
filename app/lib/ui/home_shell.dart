@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/share_receiver.dart';
 import '../state/app_controller.dart';
+import '../state/calendar_sync_controller.dart';
 
 import 'calendar_tab.dart';
 import 'home_tab.dart';
@@ -47,9 +48,19 @@ class HomeShellState extends ConsumerState<HomeShell> {
   var _index = 0;
   StreamSubscription<String>? _shared;
 
+  /// アプリに戻ってきたとき、端末カレンダーを読み直す (予定が増えているかもしれない)。
+  AppLifecycleListener? _lifecycle;
+
   @override
   void initState() {
     super.initState();
+    // 端末カレンダーの読み取りがオンなら、開いたときに「予定あり」の日を作り直す
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(calendarSyncProvider.notifier).sync();
+    });
+    _lifecycle = AppLifecycleListener(
+      onResume: () => ref.read(calendarSyncProvider.notifier).sync(),
+    );
     // 共有シートで届いたら、「行きたい」タブにして保存シートを開く。
     // ペアを解除したあとは新しく足せないので、受け取っても開かない
     _shared = ref.read(sharedTextsProvider)().listen((text) {
@@ -63,6 +74,7 @@ class HomeShellState extends ConsumerState<HomeShell> {
 
   @override
   void dispose() {
+    _lifecycle?.dispose();
     _shared?.cancel();
     super.dispose();
   }

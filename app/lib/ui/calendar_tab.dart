@@ -11,7 +11,7 @@ import 'make_memory_screen.dart';
 import 'text_input_dialog.dart';
 
 /// 07 カレンダー。ふたりの予定と記念日を月の表に出し、選んだ日の予定を下に並べる。
-/// 個人の予定 (端末カレンダーの「予定あり」) の点は、設定で読み取りをオンにしたときに足す。
+/// 個人の予定 (端末カレンダーの「予定あり」) は灰色の点で出す (設定で読み取りをオンにした人の分)。
 class CalendarTab extends ConsumerStatefulWidget {
   const CalendarTab({super.key});
 
@@ -98,6 +98,7 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
             selected: _selected,
             planDays: plansByDay.keys.toSet(),
             anniversaryDays: anniversaryDays.keys.toSet(),
+            busyDays: data.busyDays,
             onSelect: (d) => setState(() => _selected = d),
           ),
           const Divider(),
@@ -188,6 +189,7 @@ class _MonthGrid extends StatelessWidget {
     required this.selected,
     required this.planDays,
     required this.anniversaryDays,
+    this.busyDays = const {},
     required this.onSelect,
   });
 
@@ -195,6 +197,9 @@ class _MonthGrid extends StatelessWidget {
   final DateTime today;
   final DateTime selected;
   final Set<DateTime> planDays;
+
+  /// ふたりのどちらかに「予定あり」の日 (端末カレンダー。中身は出さない)。
+  final Set<DateTime> busyDays;
   final Set<DateTime> anniversaryDays;
   final ValueChanged<DateTime> onSelect;
 
@@ -276,6 +281,11 @@ class _MonthGrid extends StatelessWidget {
                 if (planDays.contains(d))
                   _dot(isSelected ? scheme.onPrimary : scheme.primary),
                 if (anniversaryDays.contains(d)) _dot(scheme.tertiary),
+                if (busyDays.contains(d))
+                  _dot(
+                    isSelected ? scheme.onPrimary : scheme.outline,
+                    key: Key('calendar.busy.${ymd(d)}'),
+                  ),
               ],
             ),
           ],
@@ -284,7 +294,8 @@ class _MonthGrid extends StatelessWidget {
     );
   }
 
-  Widget _dot(Color color) => Container(
+  Widget _dot(Color color, {Key? key}) => Container(
+    key: key,
     width: 5,
     height: 5,
     margin: const EdgeInsets.symmetric(horizontal: 1),

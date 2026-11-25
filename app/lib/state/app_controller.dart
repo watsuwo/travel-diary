@@ -122,6 +122,18 @@ class AppController extends AsyncNotifier<AppData> {
     await write(_repo);
   }
 
+  /// 自分の「予定あり」の日を置き換える (端末カレンダーから作ったもの)。null なら消す。
+  Future<void> setBusyDays(Set<DateTime>? days) => _update(
+    (d) => d.copyWith(
+      busy: {
+        for (final e in d.busy.entries)
+          if (e.key != d.uid) e.key: e.value,
+        d.uid: ?days,
+      },
+    ),
+    (repo) => repo.setBusyDays(days),
+  );
+
   /// 招待コードでの参加ができるか (サーバーにつないだ版だけ)。
   bool get canJoinByCode => _repo.canJoinByCode;
 

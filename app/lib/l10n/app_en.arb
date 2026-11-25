@@ -159,5 +159,13 @@
   "mapPickTitle": "Set location on map",
   "mapPickHint": "Tap the map where \"{name}\" is",
   "mapPickSave": "Use this location",
-  "mapPickClear": "Remove location"
+  "mapPickClear": "Remove location",
+  "calendarSyncTitle": "Use calendar events to suggest free days",
+  "calendarSyncSubtitle": "Only the days you have plans are shared with your partner. Event names and times are never sent.",
+  "calendarSyncDenied": "Calendar access isn't allowed",
+  "calendarSyncOpenSettings": "Open Settings",
+  "calendarPickTitle": "Calendars to read",
+  "calendarPickHint": "Days with events in the checked calendars count as busy",
+  "calendarPickFailed": "Couldn't read your calendars",
+  "datePickUsesCalendars": "Days with events in your calendars are left out"
 }

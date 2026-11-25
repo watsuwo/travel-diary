@@ -154,4 +154,27 @@ void main() {
       const PlaceLocation(3, 4),
     );
   });
+
+  test('ふたりの「予定あり」の日を保存し、読み戻せる。前の版のデータ (busy がない) も読める', () {
+    final data = AppData(
+      uid: 'me',
+      busy: {
+        'me': {DateTime(2024, 5, 5), DateTime(2024, 5, 4)},
+        'you': {DateTime(2024, 5, 11)},
+      },
+    );
+    final json = data.toJson();
+    expect(json['busy'], {
+      'me': ['2024-05-04', '2024-05-05'],
+      'you': ['2024-05-11'],
+    });
+    final back = AppData.fromJson(json);
+    expect(back.busy, data.busy);
+    expect(back.busyDays, {
+      DateTime(2024, 5, 4),
+      DateTime(2024, 5, 5),
+      DateTime(2024, 5, 11),
+    });
+    expect(AppData.fromJson({...json}..remove('busy')).busy, isEmpty);
+  });
 }

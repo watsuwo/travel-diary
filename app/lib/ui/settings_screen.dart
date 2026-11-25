@@ -1,15 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/device_calendar_source.dart';
 import '../state/app_controller.dart';
 import '../state/app_lock_controller.dart';
+import '../state/calendar_sync_controller.dart';
+import 'calendar_pick_screen.dart';
 import 'format.dart';
 import 'l10n.dart';
 import 'text_input_dialog.dart';
 import 'unpair_screen.dart';
 
-/// 設定。呼び名・付き合った日・招待コード・アプリロック・ペアの解除。
-/// 端末カレンダーの読み取りは、サーバーとつないだあとに足す。
+/// 設定。呼び名・付き合った日・招待コード・端末カレンダーの読み取り・アプリロック・ペアの解除。
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -67,6 +69,7 @@ class SettingsScreen extends ConsumerWidget {
                   : l.settingsPartnerNotJoined,
             ),
           ),
+          if (!pair.isUnpaired) const _CalendarSyncTile(),
           const _AppLockTile(),
           const Divider(),
           if (pair.unpairedAt case final at?)
@@ -88,6 +91,62 @@ class SettingsScreen extends ConsumerWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// 端末カレンダーの読み取りのオン・オフと、読むカレンダー。この端末だけの設定。
+/// オンにすると、予定のある日 (日付だけ) を相手と共有し、ふたりの空き日の提案に使う。
+class _CalendarSyncTile extends ConsumerWidget {
+  const _CalendarSyncTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final enabled = ref.watch(calendarSyncProvider.select((s) => s.enabled));
+    final l = context.l10n;
+    return Column(
+      children: [
+        SwitchListTile(
+          key: const Key('settings.calendarSync'),
+          title: Text(l.calendarSyncTitle),
+          subtitle: Text(l.calendarSyncSubtitle),
+          value: enabled,
+          onChanged: (on) async {
+            final sync = ref.read(calendarSyncProvider.notifier);
+            if (!on) {
+              await sync.disable();
+              return;
+            }
+            if (await sync.enable() || !context.mounted) return;
+            // 許可を断られた (前に断っていた)。端末の設定で許可してもらう
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(l.calendarSyncDenied),
+                action: SnackBarAction(
+                  label: l.calendarSyncOpenSettings,
+                  onPressed: () =>
+                      ref.read(calendarSourceProvider).openSettings(),
+                ),
+              ),
+            );
+          },
+        ),
+        if (enabled)
+          ListTile(
+            key: const Key('settings.calendarPick'),
+            contentPadding: const EdgeInsetsDirectional.only(
+              start: 32,
+              end: 24,
+            ),
+            title: Text(l.calendarPickTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const CalendarPickScreen(),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

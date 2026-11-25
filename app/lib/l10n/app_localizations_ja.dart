@@ -623,4 +623,28 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mapPickClear => '位置を消す';
+
+  @override
+  String get calendarSyncTitle => 'カレンダーの予定を空き日の提案に使う';
+
+  @override
+  String get calendarSyncSubtitle => '予定のある日だけを相手と共有します。予定の名前や時間は送りません';
+
+  @override
+  String get calendarSyncDenied => 'カレンダーへのアクセスが許可されていません';
+
+  @override
+  String get calendarSyncOpenSettings => '設定を開く';
+
+  @override
+  String get calendarPickTitle => '読むカレンダー';
+
+  @override
+  String get calendarPickHint => 'チェックしたカレンダーに予定がある日を「予定あり」にします';
+
+  @override
+  String get calendarPickFailed => 'カレンダーを読めませんでした';
+
+  @override
+  String get datePickUsesCalendars => 'ふたりのカレンダーで予定がある日は除いています';
 }
