@@ -1,0 +1,96 @@
+name: 改善要望
+description: 新しい機能の提案や、使いやすさ・見た目などの改善を要望する
+title: "[要望] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        要望ありがとうございます。困っていることや、こうなったら嬉しいことを書いてください。
+
+        起票したあと `@claude` を付けてコメントすると、Claude がこの Issue をもとに実装し、Android エミュレーターで確かめてから PR を作ります。人は PR のレビューの所見と確かめた結果を見て Approve するだけなので、**「こうなってほしい」と「完了条件」は 1 つに決めて** 書いてください。決めきれないことは「決めていないこと」に書きます。
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 困っていること・きっかけ
+      description: どんな場面で、何が不便・物足りないと感じたかを書いてください。
+      placeholder: 例) 保存した行きたい場所が増えて、近場のものを探しにくい
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: こうなってほしい
+      description: 実装してほしい内容を 1 つに決めて書いてください。案が複数あるなら、選んだものだけを書き、残りは「ほかに考えた案」に書きます。
+      placeholder: 例) 行きたいタブの地図で、いまいる場所の近くの保存先を一覧にする
+    validations:
+      required: true
+
+  - type: textarea
+    id: done
+    attributes:
+      label: 完了条件
+      description: できたと言える条件を、確かめられる形で箇条書きにしてください。実装の PR はこれを満たすように作り、レビューもこれで確かめます。「○○したとき△△が表示される」のように画面で確かめられる形だと、Claude がエミュレーターで確かめます。やらないこと(範囲の外)もあれば書きます。
+      placeholder: |
+        - [ ] 地図の下に、表示中の範囲にある行きたい場所が近い順に並ぶ
+        - [ ] 一覧の項目を押すと、05 場所詳細が開く
+        - [ ] 位置情報の許可がなければ、地図の中心からの近い順にする
+        - やらないこと: 経路・移動時間の表示
+    validations:
+      required: true
+
+  - type: textarea
+    id: open_questions
+    attributes:
+      label: 決めていないこと
+      description: 迷っていることがあれば書き、それぞれ「任せる」(Claude が決めて PR の本文に書く)か「先に聞いてほしい」(着手する前に Issue で質問する)かを添えてください。なければ空欄で構いません。
+      placeholder: |
+        - 一覧の見た目 → 任せる
+        - 何件まで出すか → 先に聞いてほしい
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 関係する部分
+      multiple: true
+      options:
+        - ペアリング・ログイン
+        - 行きたい場所
+        - 予定・カレンダー
+        - 思い出・写真
+        - 通知
+        - 見た目・UI
+        - 設定
+        - 開発の仕組み(CI・リリース・ストア)
+        - その他
+    validations:
+      required: false
+
+  - type: textarea
+    id: code
+    attributes:
+      label: 関係しそうなコード
+      description: 手を入れる場所の見当がついていれば、ファイル・関数・設定値を書いてください。わからなければ空欄で構いません。
+      placeholder: 例) 行きたい場所の一覧は app/lib/ の ...
+    validations:
+      required: false
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: ほかに考えた案
+      description: 別のやり方や、似たことをしている他のアプリがあれば書いてください。ここに書いた案は実装しません。
+    validations:
+      required: false
+
+  - type: textarea
+    id: attachments
+    attributes:
+      label: 参考画像・動画
+      description: イメージがあれば貼り付けてください。Claude は動画を見られないので、動画でわかることは「こうなってほしい」にも文章で書いてください。
+    validations:
+      required: false

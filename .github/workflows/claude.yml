@@ -1,0 +1,57 @@
+# PR のコメントで @claude と書くと、Claude が依頼に応える (レビューの指摘の修正など)。
+# Issue のコメントの @claude は implement.yml が受ける (実装・エミュレーターでの確認・PR の作成)。
+name: claude
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+
+# GITHUB_TOKEN は既定で読み取りだけにする。書き込みが要るジョブは、ジョブの permissions で広げる
+permissions:
+  contents: read
+
+jobs:
+  respond:
+    if: >-
+      (github.event_name == 'pull_request_review_comment' || github.event.issue.pull_request) &&
+      contains(github.event.comment.body, '@claude') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # 同じ PR への依頼は 1 つずつ動かす (2 つの Claude が同じブランチに push しないように)。
+    # 動いている間に来た依頼は待つ。待ちは 1 つだけで、さらに来ると前の待ちが取り消される
+    concurrency:
+      group: claude-pr-${{ github.event.issue.number || github.event.pull_request.number }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      # 直したあとに flutter analyze / flutter test を回してから push できるように入れる
+      - uses: subosito/flutter-action@v2
+        with:
+          # 版は app/pubspec.yaml の environment.flutter で決める
+          flutter-version-file: app/pubspec.yaml
+          channel: stable
+          cache: true
+      # Cloud Functions (firebase/functions) の npm test を回せるように入れる。
+      # セキュリティルールのテストは Java のエミュレーターが要るので、ここでは回さず check.yml の backend に任せる
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: anthropics/claude-code-action@v1
+        env:
+          # flutter test は既定の 2 分を超えうる
+          BASH_DEFAULT_TIMEOUT_MS: '600000'
+          BASH_MAX_TIMEOUT_MS: '1200000'
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          base_branch: dev
+          # pr.yml の fix の一覧を元にする。push はアクションが PR のブランチへの分を許す。ラベル・マージに使えるコマンドは許さない
+          claude_args: >-
+            --allowedTools "Skill,Read,Write,Edit,Glob,Grep,TodoWrite,Bash(flutter:*),Bash(dart:*),Bash(npm ci),Bash(npm test),Bash(npm run build),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git add:*),Bash(git commit:*),Bash(git checkout --:*),Bash(git rev-parse:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(gh issue view:*),Bash(cat:*),Bash(ls:*),Bash(cd:*),Bash(wc:*),Bash(grep:*)"
