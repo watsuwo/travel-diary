@@ -5,7 +5,6 @@ import '../domain/models.dart';
 import '../domain/planning.dart';
 import '../state/app_controller.dart';
 import 'place_detail_screen.dart';
-import 'save_place_sheet.dart';
 
 /// 04 行きたい。マッチした場所を上に固定し、タグで絞り込める。
 class PlacesTab extends ConsumerStatefulWidget {
@@ -27,13 +26,6 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
     );
     return Scaffold(
       appBar: AppBar(title: const Text('行きたい')),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const Key('places.add'),
-        heroTag: 'places.add',
-        icon: const Icon(Icons.add),
-        label: const Text('保存'),
-        onPressed: () => showSavePlaceSheet(context),
-      ),
       body: Column(
         children: [
           SingleChildScrollView(

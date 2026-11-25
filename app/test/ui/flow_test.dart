@@ -49,6 +49,13 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('5月4日(土)・あと3日'), findsOneWidget);
+
+    // 予定に入れたときの通知が出ている間も、追加ボタンが通知に隠れず押せる
+    expect(find.byType(SnackBar), findsOneWidget);
+    await openTab(t, '思い出');
+    await t.tap(find.byKey(const Key('memories.add')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('memory.title')), findsOneWidget);
   });
 
   testWidgets('終わった予定は、ホームの「思い出にする？」から思い出にできる', (t) async {

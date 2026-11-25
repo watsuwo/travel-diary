@@ -15,10 +15,10 @@ class CalendarTab extends ConsumerStatefulWidget {
   const CalendarTab({super.key});
 
   @override
-  ConsumerState<CalendarTab> createState() => _CalendarTabState();
+  ConsumerState<CalendarTab> createState() => CalendarTabState();
 }
 
-class _CalendarTabState extends ConsumerState<CalendarTab> {
+class CalendarTabState extends ConsumerState<CalendarTab> {
   late DateTime _month;
   late DateTime _selected;
 
@@ -30,7 +30,8 @@ class _CalendarTabState extends ConsumerState<CalendarTab> {
     _selected = today;
   }
 
-  Future<void> _addPlan() async {
+  /// 選んでいる日に予定を足す (下部タブの画面の追加ボタンから呼ぶ)。
+  Future<void> addPlan() async {
     final text = await showTextInputDialog(
       context,
       title: '${formatDate(_selected)} の予定',
@@ -60,13 +61,6 @@ class _CalendarTabState extends ConsumerState<CalendarTab> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('カレンダー')),
-      floatingActionButton: FloatingActionButton(
-        key: const Key('calendar.add'),
-        heroTag: 'calendar.add',
-        tooltip: '予定を追加',
-        onPressed: _addPlan,
-        child: const Icon(Icons.add),
-      ),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 88),
         children: [

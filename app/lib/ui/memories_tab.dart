@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/models.dart';
 import '../state/app_controller.dart';
 import 'format.dart';
-import 'make_memory_screen.dart';
 import 'memory_detail_screen.dart';
 import 'memory_photo.dart';
 
@@ -40,15 +39,6 @@ class MemoriesTab extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('思い出')),
-      floatingActionButton: FloatingActionButton(
-        key: const Key('memories.add'),
-        heroTag: 'memories.add',
-        tooltip: '思い出を追加',
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const MakeMemoryScreen()),
-        ),
-        child: const Icon(Icons.add),
-      ),
       body: memories.isEmpty
           ? const Center(
               child: Padding(
