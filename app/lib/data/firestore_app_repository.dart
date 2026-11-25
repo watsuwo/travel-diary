@@ -6,6 +6,10 @@
 //   pairs/{pairId}/places/{id}      Place.toJson() から id を除いたもの
 //   pairs/{pairId}/plans/{id}       Plan.toJson() から id を除いたもの
 //   pairs/{pairId}/memories/{id}    Memory.toJson() から id を除いたもの (photos は Storage のパス)
+//   pairs/{pairId}/busy/{uid}       { days, updatedAt }            「予定あり」の日。本人だけが書ける
+//   pairs/{pairId}/answers/{questionId}_{uid}  Answer.toJson()      答え合わせの質問の答え。書き直せない。
+//                                   相手の答えは、自分が同じ質問に答えたあとだけ読める
+//   pairs/{pairId}/questions/{questionId}  { answeredOn: { uid: 'yyyy-MM-dd' } }  だれがいつ答えたか (中身は入れない)
 //   pairs/{pairId}/specialDays/{id} SpecialDay.toJson() から id を除いたもの (誕生日などの記念日)
 //   invites/{code}                  { pairId, createdBy }          作るだけ。読めない (参加は Cloud Functions の joinPair)
 // 項目名は端末の中に保存する JSON と同じにする。消したり名前を変えたりすると、出ている版のアプリが読めなくなる (pr-review 2.5)。
@@ -17,6 +21,7 @@ import 'package:flutter/foundation.dart';
 import '../domain/ids.dart';
 import '../domain/busy_days.dart';
 import '../domain/models.dart';
+import '../domain/questions.dart';
 import 'app_repository.dart';
 import 'auth_service.dart';
 
@@ -162,8 +167,15 @@ class FirestoreAppRepository implements AppRepository {
     List<Memory>? memories;
     List<SpecialDay>? specialDays;
     Map<String, Set<DateTime>>? busy;
+    Map<String, Map<String, DateTime>>? progress;
+    List<Answer>? myAnswers;
+    // 自分の答えのうち、サーバーが受け取ったものの質問 ID
+    var myAnswersOnServer = <String>{};
+    // 読めた相手の答え (質問の ID → 答え)。答えは書き直せないので、一度読めば読み直さない
+    final partnerAnswers = <String, Answer>{};
+    final fetching = <String>{};
 
-    // 6 つがそろってから流す (途中でペアがない画面を出さない)
+    // 8 つがそろってから流す (途中でペアがない画面を出さない)。相手の答えは待たない
     void emit() {
       // ペアから抜けた ([leavePair])・別のペアを作ったあとは、前のペアの変更を流さない
       // (users/{uid} の変更がサーバーに届くまで、前のペアの購読は残っている)
@@ -173,7 +185,9 @@ class FirestoreAppRepository implements AppRepository {
           plans == null ||
           memories == null ||
           specialDays == null ||
-          busy == null) {
+          busy == null ||
+          progress == null ||
+          myAnswers == null) {
         return;
       }
       out.add(
@@ -185,8 +199,47 @@ class FirestoreAppRepository implements AppRepository {
           memories: memories!,
           specialDays: specialDays!,
           busy: busy!,
+          answers: [...myAnswers!, ...partnerAnswers.values],
+          questionProgress: progress!,
         ),
       );
+    }
+
+    // 自分も相手も答えた質問の、相手の答えを読む。ルールは「自分の答えがサーバーにあること」を求めるので、
+    // 自分の答えをサーバーが受け取ってから読む (受け取ると自分の答えの購読がもう一度流れて、ここに来る)。
+    // 読めなかったときはログだけ残し、次に購読が流れたときに読み直す (アプリ全体はエラーにしない)
+    void fetchPartnerAnswers() {
+      final partner = pair?.partnerOf(uid);
+      final p = progress;
+      if (partner == null || p == null) return;
+      for (final MapEntry(key: qid, value: who) in p.entries) {
+        if (!who.containsKey(partner) ||
+            !myAnswersOnServer.contains(qid) ||
+            partnerAnswers.containsKey(qid) ||
+            !fetching.add(qid)) {
+          continue;
+        }
+        unawaited(
+          pairRef
+              .collection('answers')
+              .doc(answerDocId(qid, partner))
+              .get()
+              .then(
+                (s) {
+                  fetching.remove(qid);
+                  final json = s.data();
+                  if (json == null) return;
+                  partnerAnswers[qid] = Answer.fromJson(json);
+                  emit();
+                },
+                onError: (Object e, StackTrace _) {
+                  fetching.remove(qid);
+                  // 中身は出さない。エラーだけ
+                  debugPrint('相手の答えを読めなかった: $e');
+                },
+              ),
+        );
+      }
     }
 
     List<T> docs<T>(
@@ -200,6 +253,7 @@ class FirestoreAppRepository implements AppRepository {
           pair = s.exists ? pairFromSnapshot(s) : null;
           pairLoaded = true;
           emit();
+          fetchPartnerAnswers();
         }, onError: out.addError),
       )
       ..add(
@@ -238,6 +292,35 @@ class FirestoreAppRepository implements AppRepository {
           };
           emit();
         }, onError: out.addError),
+      )
+      // 答え合わせの質問に、だれがいつ答えたか。文書の id は質問の ID
+      ..add(
+        pairRef.collection('questions').snapshots().listen((q) {
+          progress = {
+            for (final d in q.docs)
+              d.id: questionProgressFromJson(d.data()['answeredOn']),
+          };
+          emit();
+          fetchPartnerAnswers();
+        }, onError: out.addError),
+      )
+      // 自分の答え。ルールは自分の答えの一覧しか許さないので、uid で絞る。
+      // サーバーが受け取ったか (hasPendingWrites) が変わったときも流れるようにして、相手の答えを読みに行く
+      ..add(
+        pairRef
+            .collection('answers')
+            .where('uid', isEqualTo: uid)
+            .snapshots(includeMetadataChanges: true)
+            .listen((q) {
+              myAnswers = [for (final d in q.docs) Answer.fromJson(d.data())];
+              myAnswersOnServer = {
+                for (final d in q.docs)
+                  if (!d.metadata.hasPendingWrites)
+                    d.data()['questionId'] as String,
+              };
+              emit();
+              fetchPartnerAnswers();
+            }, onError: out.addError),
       );
   }
 
@@ -358,7 +441,6 @@ class FirestoreAppRepository implements AppRepository {
     );
   }
 
-  /// users/{uid} の pairId を消す。watch() がそれを受けてペアリングの前の状態を流す。
   @override
   Future<void> setBusyDays(Set<DateTime>? days) {
     final ref = _pair.collection('busy').doc(_me);
@@ -371,6 +453,24 @@ class FirestoreAppRepository implements AppRepository {
     );
   }
 
+  /// 答えと「だれがいつ答えたか」を 1 つのバッチで書く (ルールは、同じ書き込みで自分の答えができることを求める)。
+  /// answeredOn は自分のキーだけを merge で書くので、相手が同時に答えても消し合わない。
+  @override
+  Future<void> answerQuestion(Answer answer) {
+    final batch = _db.batch()
+      ..set(
+        _pair
+            .collection('answers')
+            .doc(answerDocId(answer.questionId, answer.uid)),
+        answer.toJson(),
+      )
+      ..set(_pair.collection('questions').doc(answer.questionId), {
+        'answeredOn': {answer.uid: ymd(answer.answeredAt)},
+      }, SetOptions(merge: true));
+    return _fire(batch.commit());
+  }
+
+  /// users/{uid} の pairId を消す。watch() がそれを受けてペアリングの前の状態を流す。
   @override
   Future<void> leavePair() {
     final uid = _me;

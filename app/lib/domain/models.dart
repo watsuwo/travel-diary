@@ -328,6 +328,41 @@ class Memory {
   );
 }
 
+/// 答え合わせの質問への答え (domain/questions.dart)。書き直しはしない
+/// (相手に見せたあとで書き換えられないように。firestore.rules も書き直しを拒む)。
+class Answer {
+  const Answer({
+    required this.questionId,
+    required this.uid,
+    required this.text,
+    required this.answeredAt,
+  });
+
+  final String questionId;
+
+  /// 答えた人。
+  final String uid;
+  final String text;
+  final DateTime answeredAt;
+
+  /// 答えの上限の文字数。firestore.rules と合わせる。
+  static const maxLength = 200;
+
+  Map<String, Object?> toJson() => {
+    'questionId': questionId,
+    'uid': uid,
+    'text': text,
+    'answeredAt': answeredAt.toIso8601String(),
+  };
+
+  factory Answer.fromJson(Map<String, Object?> j) => Answer(
+    questionId: j['questionId']! as String,
+    uid: j['uid']! as String,
+    text: j['text'] as String? ?? '',
+    answeredAt: DateTime.parse(j['answeredAt']! as String),
+  );
+}
+
 /// 付き合った日のほかの記念日 (誕生日・初めて会った日・結婚記念日など)。ふたりで共有する。
 /// 保存するのは日付だけ。毎年の分は表示のときに計算する (設計書「カレンダーの作り方」)。
 class SpecialDay {
@@ -408,6 +443,8 @@ class AppData {
     this.memories = const [],
     this.specialDays = const [],
     this.busy = const {},
+    this.answers = const [],
+    this.questionProgress = const {},
   });
 
   /// この端末の利用者。
@@ -427,6 +464,13 @@ class AppData {
   /// ふたりのどちらかに「予定あり」の日。
   Set<DateTime> get busyDays => {for (final days in busy.values) ...days};
 
+  /// 答え合わせの質問の答え。自分の答えと、自分も答えたあとで見られるようになった相手の答え。
+  final List<Answer> answers;
+
+  /// 答え合わせの質問に、だれがいつ答えたか (質問の ID → uid → 答えた日)。答えの中身は持たない。
+  /// 相手も読めるので、「相手はもう答えました」を出せる。
+  final Map<String, Map<String, DateTime>> questionProgress;
+
   static const version = 1;
 
   AppData copyWith({
@@ -436,6 +480,8 @@ class AppData {
     List<Memory>? memories,
     List<SpecialDay>? specialDays,
     Map<String, Set<DateTime>>? busy,
+    List<Answer>? answers,
+    Map<String, Map<String, DateTime>>? questionProgress,
   }) => AppData(
     uid: uid,
     pair: pair ?? this.pair,
@@ -444,6 +490,8 @@ class AppData {
     memories: memories ?? this.memories,
     specialDays: specialDays ?? this.specialDays,
     busy: busy ?? this.busy,
+    answers: answers ?? this.answers,
+    questionProgress: questionProgress ?? this.questionProgress,
   );
 
   Map<String, Object?> toJson() => {
@@ -457,6 +505,11 @@ class AppData {
     'busy': {
       for (final MapEntry(:key, :value) in busy.entries)
         key: [for (final d in value) ymd(d)]..sort(),
+    },
+    'answers': [for (final a in answers) a.toJson()],
+    'questionProgress': {
+      for (final MapEntry(:key, :value) in questionProgress.entries)
+        key: questionProgressToJson(value),
     },
   };
 
@@ -479,6 +532,33 @@ class AppData {
             in (j['busy'] as Map<String, Object?>? ?? const {}).entries)
           key: busyDaysFromJson(value),
       },
+      // 答え合わせの質問は後から足した。古いデータにはないので空として読む
+      answers: list('answers', Answer.fromJson),
+      questionProgress: {
+        for (final MapEntry(:key, :value)
+            in (j['questionProgress'] as Map<String, Object?>? ?? const {})
+                .entries)
+          key: questionProgressFromJson(value),
+      },
     );
   }
+}
+
+/// 1 つの質問に、だれがいつ答えたか (uid → 日付) を保存する形 (uid → `yyyy-MM-dd`) にする。
+/// Firestore の questions/{id} の answeredOn も同じ形。
+Map<String, String> questionProgressToJson(Map<String, DateTime> answeredOn) =>
+    {for (final MapEntry(:key, :value) in answeredOn.entries) key: ymd(value)};
+
+/// [questionProgressToJson] の形を読む。日付として読めないものは除く。
+Map<String, DateTime> questionProgressFromJson(Object? json) => {
+  if (json is Map)
+    for (final MapEntry(:key, :value) in json.entries)
+      if (key is String && value is String && _tryParseYmd(value) != null)
+        key: _tryParseYmd(value)!,
+};
+
+DateTime? _tryParseYmd(String s) {
+  final m = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$').firstMatch(s);
+  if (m == null) return null;
+  return DateTime(int.parse(m[1]!), int.parse(m[2]!), int.parse(m[3]!));
 }

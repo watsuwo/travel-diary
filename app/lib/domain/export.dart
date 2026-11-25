@@ -19,7 +19,12 @@ class OwnPostsExport {
 
 /// 自分が作った行きたい場所・予定・思い出 (と思い出の写真) を書き出す形にする。
 /// 行きたい場所のハートも、自分の分だけを残す (相手が何にハートしたかは相手の情報なので)。
-OwnPostsExport buildOwnPostsExport(AppData data, DateTime now) {
+/// 答え合わせの質問も、自分の答えだけ。[questionText] があれば質問の文を添える。
+OwnPostsExport buildOwnPostsExport(
+  AppData data,
+  DateTime now, {
+  String Function(String questionId)? questionText,
+}) {
   final uid = data.uid;
   final photos = <String, String>{};
   final memories = <Map<String, Object?>>[];
@@ -54,6 +59,14 @@ OwnPostsExport buildOwnPostsExport(AppData data, DateTime now) {
           if (pn.createdBy == uid) pn.toJson(),
       ],
       'memories': memories,
+      'answers': [
+        for (final a in data.answers)
+          if (a.uid == uid)
+            {
+              ...a.toJson(),
+              if (questionText != null) 'question': questionText(a.questionId),
+            },
+      ],
       'specialDays': [
         for (final d in data.specialDays)
           if (d.createdBy == uid) d.toJson(),

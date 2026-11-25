@@ -109,7 +109,7 @@ class UnpairedCard extends ConsumerWidget {
     try {
       final result = await ref
           .read(appControllerProvider.notifier)
-          .exportMyPosts();
+          .exportMyPosts(questionText: l.question);
       if (result.missingPhotos > 0 && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l.exportMissingPhotos(result.missingPhotos))),

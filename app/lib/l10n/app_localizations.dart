@@ -1316,6 +1316,78 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'あとで'**
   String get homeBirthdayPromptLater;
+
+  /// 答え合わせの質問の文。id は質問の ID (domain/questions.dart)。質問を足したら、ここにも足す
+  ///
+  /// In ja, this message translates to:
+  /// **'{id, select, q001{子どもの頃の旅行で、いちばん覚えている場所は？} q002{休みの日の理想の朝ごはんは？} q003{もう一度行きたいお店は？} q004{旅先で必ずすることは？} q005{いつか泊まってみたい宿は？} q006{雨の日に行きたくなる場所は？} q007{最後の晩ごはんを選ぶなら？} q008{好きな季節と、その季節にしたいことは？} q009{地元でいちばん好きな場所は？} q010{ひとりの休日は、どう過ごす？} q011{苦手な食べ物と、その理由は？} q012{一度は行ってみたい国や町は？} q013{学生の頃によく行った場所は？} q014{おでかけの日は、何時に起きる？} q015{旅行は計画する派？ 行ってから決める派？} q016{好きなおやつは？} q017{最近行って、よかった場所は？} q018{少し遠くても食べに行きたいものは？} q019{子どもの頃の夢は？} q020{疲れたときに行きたい場所は？} q021{これまででいちばん楽しかったおでかけは？} q022{夏になったら行きたい場所は？} q023{ドライブや散歩で通りたい道は？} q024{家でいちばん落ち着く場所は？} q025{景色がきれいだと思った場所は？} q026{人にすすめたい本や映画は？} q027{誕生日にしてみたいことは？} q028{冬になったら行きたい場所は？} q029{子どもの頃に好きだった食べ物は？} q030{いっしょに行きたいけど、まだ言っていない場所は？} other{}}'**
+  String question(String id);
+
+  /// ホームの質問のカードと、答える画面の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'今日の質問'**
+  String get questionTodayTitle;
+
+  /// ふたりとも答えた日の、ホームのカードの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'今日の答え合わせ'**
+  String get questionRevealedTitle;
+
+  /// 質問に答えるボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'答える'**
+  String get questionAnswer;
+
+  /// 相手が先に答えたときの案内。name は相手の呼び名
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}はもう答えました。答えると見られます'**
+  String questionPartnerAnswered(String name);
+
+  /// 自分だけ答えたときの案内。name は相手の呼び名
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}の答えを待っています'**
+  String questionWaitingPartner(String name);
+
+  /// 答え合わせのカードの、次の質問がいつ出るかの案内
+  ///
+  /// In ja, this message translates to:
+  /// **'次の質問は明日'**
+  String get questionNextTomorrow;
+
+  /// 答え合わせが済んだ質問の一覧へ進むボタンと、その画面の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'これまでの質問'**
+  String get questionHistory;
+
+  /// これまでの質問が空のとき
+  ///
+  /// In ja, this message translates to:
+  /// **'答え合わせした質問は、まだありません'**
+  String get questionHistoryEmpty;
+
+  /// 相手の答えを行きたい場所として保存するボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'行きたいに入れる'**
+  String get questionAddToPlaces;
+
+  /// 答える画面の入力欄
+  ///
+  /// In ja, this message translates to:
+  /// **'答え'**
+  String get questionAnswerLabel;
+
+  /// 答える画面の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'ふたりとも答えると、お互いの答えが見られます。答えはあとから変えられません。'**
+  String get questionAnswerNote;
 }
 
 class _AppLocalizationsDelegate
