@@ -70,5 +70,7 @@
 	<string>思い出に残す写真を選ぶために使います。選んだ写真だけを保存します。</string>
 	<key>NSCameraUsageDescription</key>
 	<string>思い出に残す写真を撮るために使います。</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>アプリロックをオンにしたとき、おでかけ手帳を開くのがご本人かを確かめるために使います。</string>
 </dict>
 </plist>

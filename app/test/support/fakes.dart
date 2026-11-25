@@ -1,13 +1,16 @@
-// テストの共通部分: メモリの中に保存する AppRepository、日付を固定したアプリ。
+// テストの共通部分: メモリの中に保存する AppRepository、日付を固定したアプリ、偽物の本人確認。
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';
+import 'package:odekake_techo/data/app_lock_store.dart';
 import 'package:odekake_techo/data/app_repository.dart';
+import 'package:odekake_techo/data/authenticator.dart';
 import 'package:odekake_techo/data/photo_store.dart';
 import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/state/app_controller.dart';
+import 'package:odekake_techo/state/app_lock_controller.dart';
 import 'package:odekake_techo/ui/app.dart';
 import 'package:odekake_techo/ui/make_memory_screen.dart';
 
@@ -24,6 +27,36 @@ class MemoryAppRepository implements AppRepository {
   Future<void> save(AppData data) async {
     this.data = data;
     saves++;
+  }
+}
+
+class MemoryAppLockStore implements AppLockStore {
+  MemoryAppLockStore([this.enabled = false]);
+
+  bool enabled;
+
+  @override
+  bool load() => enabled;
+
+  @override
+  Future<void> save(bool enabled) async => this.enabled = enabled;
+}
+
+/// 結果を決めておける本人確認。
+class FakeAuthenticator implements Authenticator {
+  FakeAuthenticator({this.available = true, this.result = AuthResult.success});
+
+  bool available;
+  AuthResult result;
+  var calls = 0;
+
+  @override
+  Future<bool> canAuthenticate() async => available;
+
+  @override
+  Future<AuthResult> authenticate(String reason) async {
+    calls++;
+    return result;
   }
 }
 
@@ -47,13 +80,18 @@ List<Override> testOverrides({
   DateTime? now,
   Directory? photoRoot,
   List<String> pickedPhotos = const [],
+  DateTime Function()? clock,
+  MemoryAppLockStore? lockStore,
+  FakeAuthenticator? authenticator,
 }) => [
   appRepositoryProvider.overrideWithValue(repo),
   photoStoreProvider.overrideWithValue(
     PhotoStore(photoRoot ?? Directory.systemTemp.createTempSync('photos')),
   ),
-  clockProvider.overrideWithValue(() => now ?? fixedToday),
+  clockProvider.overrideWithValue(clock ?? () => now ?? fixedToday),
   photoPickerProvider.overrideWithValue(() async => pickedPhotos),
+  appLockStoreProvider.overrideWithValue(lockStore ?? MemoryAppLockStore()),
+  authenticatorProvider.overrideWithValue(authenticator ?? FakeAuthenticator()),
 ];
 
 Widget testApp(List<Override> overrides) =>
