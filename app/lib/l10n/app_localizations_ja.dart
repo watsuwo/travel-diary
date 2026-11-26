@@ -159,6 +159,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get homeNextPlanHeading => '次のおでかけ';
+
+  @override
   String get homeNoNextPlan => '次のおでかけは未定';
 
   @override

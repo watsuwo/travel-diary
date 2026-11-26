@@ -33,6 +33,7 @@
   "homeTogether": "Together for",
   "homeDaysTogether": "{count, plural, =1{1 day} other{{count} days}}",
   "homeNextAnniversary": "Next: {anniversary} ({date} · {relative})",
+  "homeNextPlanHeading": "Next outing",
   "homeNoNextPlan": "No outing planned yet",
   "homeNoNextPlanHint": "Pick a place and tap \"Go on this day\" to make a plan",
   "homeMakeMemoryPrompt": "Turn \"{title}\" into a memory?",

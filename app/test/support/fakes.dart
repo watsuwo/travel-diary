@@ -119,6 +119,7 @@ List<Override> testOverrides({
   MemoryNotificationSettingsStore? notificationSettings,
   FakeNotificationService? notifications,
   FakePhotoLibrary? photoLibrary,
+  MapViewBuilder? mapView,
 }) => [
   appRepositoryProvider.overrideWithValue(repo),
   photoStoreProvider.overrideWithValue(
@@ -148,7 +149,9 @@ List<Override> testOverrides({
     photoLibrary ?? FakePhotoLibrary(supported: false),
   ),
   // 地図はネイティブの部品なので、代わりの部品を出す
-  mapViewBuilderProvider.overrideWithValue((c) => FakeMapView(config: c)),
+  mapViewBuilderProvider.overrideWithValue(
+    mapView ?? (c) => FakeMapView(config: c),
+  ),
   // 共有シートは開かずに、渡したファイルを shared に記録する
   shareFilesProvider.overrideWithValue(
     (paths, origin) async => shared?.add(paths),

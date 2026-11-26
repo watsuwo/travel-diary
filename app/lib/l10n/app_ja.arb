@@ -186,6 +186,10 @@
       }
     }
   },
+  "homeNextPlanHeading": "次のおでかけ",
+  "@homeNextPlanHeading": {
+    "description": "ホームの、次の予定の見出し"
+  },
   "homeNoNextPlan": "次のおでかけは未定",
   "@homeNoNextPlan": {
     "description": "次の予定がないとき"

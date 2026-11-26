@@ -165,6 +165,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get homeNextPlanHeading => 'Next outing';
+
+  @override
   String get homeNoNextPlan => 'No outing planned yet';
 
   @override

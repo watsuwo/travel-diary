@@ -48,7 +48,7 @@ void main() {
       find.descendant(of: find.byType(HomeTab), matching: find.text('海辺のカフェ')),
       findsOneWidget,
     );
-    expect(find.text('5月4日(土)・あと3日'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('5月4日\\(土\\)・あと3日')), findsOneWidget);
 
     // 予定に入れたときの通知が出ている間も、追加ボタンが通知に隠れず押せる
     expect(find.byType(SnackBar), findsOneWidget);
@@ -78,6 +78,11 @@ void main() {
       testApp(testOverrides(repo: repo, now: DateTime(2024, 5, 2, 8))),
     );
     await t.pumpAndSettle();
+    await t.scrollUntilVisible(
+      find.text('「水族館」を思い出にする？'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('「水族館」を思い出にする？'), findsOneWidget);
 
     await t.tap(find.text('「水族館」を思い出にする？'));
