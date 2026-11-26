@@ -1201,5 +1201,42 @@
   "notificationPromptEnable": "オンにする",
   "@notificationPromptEnable": {
     "description": "ホームの、通知の許可を求めるカードのボタン"
+  },
+  "makeMemoryCandidatesTitle": "その日の写真",
+  "@makeMemoryCandidatesTitle": {
+    "description": "思い出にする画面: 予定の日に撮った写真の候補の見出し"
+  },
+  "makeMemoryCandidatesShow": "その日の写真を見る",
+  "@makeMemoryCandidatesShow": {
+    "description": "思い出にする画面: 予定の日の写真の候補を出すボタン (押すと、はじめてのときだけ写真の許可を聞く)"
+  },
+  "makeMemoryCandidatesEmpty": "その日の写真はありません。",
+  "@makeMemoryCandidatesEmpty": {
+    "description": "思い出にする画面: 予定の日に撮った写真がないとき"
+  },
+  "makeMemoryCandidatesDenied": "写真へのアクセスが許可されていません。",
+  "@makeMemoryCandidatesDenied": {
+    "description": "思い出にする画面: 写真の許可を断られているとき"
+  },
+  "makeMemoryCandidatesOpenSettings": "設定を開く",
+  "@makeMemoryCandidatesOpenSettings": {
+    "description": "思い出にする画面: 写真の許可を変える端末の設定を開くボタン"
+  },
+  "makeMemoryCandidateLabel": "{index}枚目の写真",
+  "@makeMemoryCandidateLabel": {
+    "description": "思い出にする画面: 候補の写真の読み上げ。index は何枚目か",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "makeMemoryPickPhotos": "写真を選ぶ",
+  "@makeMemoryPickPhotos": {
+    "description": "思い出にする画面: 写真選びの画面を開くボタンの読み上げ (候補がないとき)"
+  },
+  "makeMemoryPickOtherPhotos": "ほかの写真を選ぶ",
+  "@makeMemoryPickOtherPhotos": {
+    "description": "思い出にする画面: 写真選びの画面を開くボタンの読み上げ (候補があるとき)"
   }
 }

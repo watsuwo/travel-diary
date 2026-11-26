@@ -1,0 +1,211 @@
+// 思い出にするときの、その日の写真の候補 (docs/DESIGN.md の「08 思い出にする: その日の写真の候補」)。
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:odekake_techo/data/photo_library.dart';
+import 'package:odekake_techo/domain/models.dart';
+import 'package:odekake_techo/domain/photo_candidates.dart';
+import 'package:odekake_techo/ui/make_memory_screen.dart';
+
+import '../support/fakes.dart';
+
+/// 鎌倉の海辺のカフェ (行きたい場所の位置)。
+const cafe = PlaceLocation(35.3070, 139.5500);
+
+/// カフェから 500m・5km の位置。
+const nearCafe = PlaceLocation(35.3110, 139.5530);
+const farAway = PlaceLocation(35.3500, 139.5500);
+
+final plan = Plan(
+  id: 'plan1',
+  title: '海辺のカフェ',
+  date: DateTime(2024, 5, 4),
+  createdBy: 'me',
+  placeId: 'p1',
+);
+
+final place = Place(
+  id: 'p1',
+  name: '海辺のカフェ',
+  tag: PlaceTag.food,
+  addedBy: 'me',
+  createdAt: DateTime(2024, 4, 1),
+  location: cafe,
+);
+
+/// 5/4 に撮った 3 枚 (朝の駅・昼のカフェ・夜の駅) と、5/3 の 1 枚。
+List<PhotoCandidate> photos() => [
+  PhotoCandidate(
+    id: 'morning',
+    takenAt: DateTime(2024, 5, 4, 9),
+    location: farAway,
+  ),
+  PhotoCandidate(
+    id: 'cafe',
+    takenAt: DateTime(2024, 5, 4, 13),
+    location: nearCafe,
+  ),
+  PhotoCandidate(id: 'night', takenAt: DateTime(2024, 5, 4, 20)),
+  PhotoCandidate(id: 'dayBefore', takenAt: DateTime(2024, 5, 3, 12)),
+];
+
+void main() {
+  late Directory tmp;
+  setUp(() => tmp = Directory.systemTemp.createTempSync('candidates'));
+  tearDown(() => tmp.deleteSync(recursive: true));
+
+  Map<String, String> files() => {
+    for (final id in ['morning', 'cafe', 'night'])
+      id: (File('${tmp.path}/$id.jpg')..writeAsBytesSync([1, 2, 3])).path,
+  };
+
+  Future<MemoryAppRepository> open(
+    WidgetTester t,
+    FakePhotoLibrary library, {
+    Plan? fromPlan,
+  }) async {
+    final repo = MemoryAppRepository(
+      seededData(withPartner: true).copyWith(places: [place], plans: [plan]),
+    );
+    t.view.physicalSize = const Size(390, 844) * 3;
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      testApp(testOverrides(repo: repo, photoLibrary: library, photoRoot: tmp)),
+    );
+    await t.pumpAndSettle();
+    final nav = Navigator.of(t.element(find.byKey(const Key('home.days'))));
+    nav.push(
+      MaterialPageRoute<void>(
+        builder: (_) => MakeMemoryScreen(fromPlan: fromPlan),
+      ),
+    );
+    await t.pumpAndSettle();
+    return repo;
+  }
+
+  testWidgets('予定から思い出にすると、押したときに許可を求め、その日の写真を場所の近くから並べる', (t) async {
+    final library = FakePhotoLibrary(photos: photos(), files: files());
+    await open(t, library, fromPlan: plan);
+    // 開いただけでは許可を聞かない
+    expect(library.requests, 0);
+    expect(find.text('その日の写真'), findsOneWidget);
+
+    await t.tap(find.byKey(const Key('memory.candidates.show')));
+    await t.pumpAndSettle();
+    expect(library.requests, 1);
+    expect(library.asked, [DateTime(2024, 5, 4)]);
+
+    // カフェの近く → そのほかは時刻の順。前の日の写真は出さない
+    final shown = [
+      for (final e
+          in find
+              .byWidgetPredicate(
+                (w) =>
+                    w.key is ValueKey<String> &&
+                    (w.key! as ValueKey<String>).value.startsWith(
+                      'memory.candidate.',
+                    ),
+              )
+              .evaluate())
+        (e.widget.key! as ValueKey<String>).value.replaceFirst(
+          'memory.candidate.',
+          '',
+        ),
+    ];
+    expect(shown, ['cafe', 'morning', 'night']);
+  });
+
+  testWidgets('選んだ写真だけを思い出に残す', (t) async {
+    final library = FakePhotoLibrary(photos: photos(), files: files());
+    final repo = await open(t, library, fromPlan: plan);
+    await t.tap(find.byKey(const Key('memory.candidates.show')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('memory.candidate.cafe')));
+    await t.tap(find.byKey(const Key('memory.candidate.night')));
+    // 押し直すと外れる
+    await t.tap(find.byKey(const Key('memory.candidate.morning')));
+    await t.tap(find.byKey(const Key('memory.candidate.morning')));
+    await t.pump();
+    // 写真のファイルを写すのは本物のファイルの操作なので、本物の時間で待つ
+    await t.runAsync(() async {
+      await t.tap(find.byKey(const Key('memory.save')));
+      for (var i = 0; i < 50 && repo.data!.memories.isEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    });
+    await t.pumpAndSettle();
+
+    final memory = repo.data!.memories.single;
+    expect(memory.planId, 'plan1');
+    expect(memory.photos, hasLength(2));
+  });
+
+  testWidgets('選んだ候補は、選んだことを読み上げる', (t) async {
+    final handle = t.ensureSemantics();
+    final library = FakePhotoLibrary(photos: photos(), files: files());
+    await open(t, library, fromPlan: plan);
+    await t.tap(find.byKey(const Key('memory.candidates.show')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('memory.candidate.cafe')));
+    await t.pump();
+    expect(
+      t.getSemantics(find.byKey(const Key('memory.candidate.cafe'))),
+      isSemantics(label: '1枚目の写真', isSelected: true, isButton: true),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('その日の写真がなければ、そう書く', (t) async {
+    final library = FakePhotoLibrary(photos: [photos().last]);
+    await open(t, library, fromPlan: plan);
+    await t.tap(find.byKey(const Key('memory.candidates.show')));
+    await t.pumpAndSettle();
+    expect(find.text('その日の写真はありません。'), findsOneWidget);
+    // ほかの写真は選べる
+    expect(find.byTooltip('ほかの写真を選ぶ'), findsOneWidget);
+  });
+
+  testWidgets('断られたら、設定を開けるようにする', (t) async {
+    final library = FakePhotoLibrary(
+      access: PhotoAccess.denied,
+      photos: photos(),
+    );
+    await open(t, library, fromPlan: plan);
+    await t.tap(find.byKey(const Key('memory.candidates.show')));
+    await t.pumpAndSettle();
+    expect(find.text('写真へのアクセスが許可されていません。'), findsOneWidget);
+    expect(library.asked, isEmpty);
+    await t.tap(find.byKey(const Key('memory.candidates.settings')));
+    expect(library.settingsOpened, 1);
+  });
+
+  testWidgets('予定のない思い出と、候補を出せない端末 (Android) では出さない', (t) async {
+    await open(t, FakePhotoLibrary(photos: photos()));
+    expect(find.text('その日の写真'), findsNothing);
+    expect(find.byTooltip('写真を選ぶ'), findsOneWidget);
+
+    await t.pumpWidget(const SizedBox());
+    await open(
+      t,
+      FakePhotoLibrary(supported: false, photos: photos()),
+      fromPlan: plan,
+    );
+    expect(find.text('その日の写真'), findsNothing);
+  });
+
+  test('並べ方: 場所の 1km 以内を先に、そのほかは撮った時刻の順。場所がなければ時刻の順', () {
+    expect(distanceMeters(cafe, nearCafe), lessThan(1000));
+    expect(distanceMeters(cafe, farAway), greaterThan(4000));
+    final ps = photos().take(3).toList();
+    expect(
+      [for (final p in rankCandidates(ps, near: cafe)) p.id],
+      ['cafe', 'morning', 'night'],
+    );
+    expect(
+      [for (final p in rankCandidates(ps)) p.id],
+      ['morning', 'cafe', 'night'],
+    );
+  });
+}
