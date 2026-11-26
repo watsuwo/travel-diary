@@ -1076,4 +1076,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String homePartnerNewsMemory(String relative) {
     return 'Saved a memory · $relative';
   }
+
+  @override
+  String get pairJoinTooManyAttempts =>
+      'Too many failed attempts. Please wait about an hour and try again.';
 }

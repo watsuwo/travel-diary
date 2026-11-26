@@ -6,6 +6,26 @@ import firebase from 'firebase/compat/app';
 import 'firebase/compat/firestore';
 import { ALICE, BOB, EVE, PAIR, seedPair, setup } from './helpers.mjs';
 
+// アプリ (lib/domain/models.dart の toJson) と同じ形の文書
+const place = (by, extra = {}) => ({
+  name: 'カフェ', tag: 'food', addedBy: by, createdAt: '2024-05-01T10:00:00.000', url: '', address: '', memo: '',
+  hearts: [by], lat: null, lng: null, ...extra,
+});
+const plan = (by, extra = {}) => ({ title: '水族館', date: '2024-05-04', createdBy: by, placeId: null, address: '', memo: '', ...extra });
+const memory = (by, extra = {}) => ({
+  title: '水族館', date: '2024-05-04', createdBy: by, planId: null, placeId: null, note: '', photos: [], ...extra,
+});
+const specialDay = (by, extra = {}) => ({ kind: 'birthday', title: 'さき', date: '1999-05-04', createdBy: by, yearly: true, ...extra });
+// コレクションごとの、ペアの人なら書ける文書 (ペアでない人で失敗するのが、形のせいでないように)
+const validDoc = (c, uid) =>
+  ({
+    places: place(uid), plans: plan(uid), memories: memory(uid), specialDays: specialDay(uid), proposals: { title: 'x' },
+    busy: { days: ['2024-05-04'] },
+    answers: { questionId: 'q001', uid, text: 'こたえ', answeredAt: '2024-05-01T10:00:00.000' },
+    questions: { answeredOn: { [uid]: '2024-05-01' } },
+  })[c];
+const newPair = (uid, extra = {}) => ({ members: [uid], names: { [uid]: 'え' }, startedOn: '2024-04-01', inviteCode: 'XYZ789', ...extra });
+
 describe('firestore.rules', () => {
   let env;
   before(async () => {
@@ -24,20 +44,27 @@ describe('firestore.rules', () => {
   it('ペアの 2 人は、ペアと下のデータを読み書きできる', async () => {
     for (const uid of [ALICE, BOB]) {
       await assertSucceeds(db(uid).doc(`pairs/${PAIR}`).get());
-      await assertSucceeds(db(uid).doc(`pairs/${PAIR}/places/p1`).set({ name: 'カフェ', by: uid }));
-      await assertSucceeds(db(uid).doc(`pairs/${PAIR}/places/p1`).get());
-      await assertSucceeds(db(uid).doc(`pairs/${PAIR}/specialDays/s1`).set({ kind: 'birthday', title: 'さき', date: '1999-05-04', createdBy: uid, yearly: true }));
-      await assertSucceeds(db(uid).doc(`pairs/${PAIR}/specialDays/s1`).get());
+      await assertSucceeds(db(uid).doc(`pairs/${PAIR}/places/${uid}`).set(place(uid)));
+      await assertSucceeds(db(uid).doc(`pairs/${PAIR}/places/${uid}`).get());
+      await assertSucceeds(db(uid).doc(`pairs/${PAIR}/plans/${uid}`).set(plan(uid)));
+      await assertSucceeds(db(uid).doc(`pairs/${PAIR}/memories/${uid}`).set(memory(uid)));
+      await assertSucceeds(db(uid).doc(`pairs/${PAIR}/specialDays/${uid}`).set(specialDay(uid)));
+      await assertSucceeds(db(uid).doc(`pairs/${PAIR}/specialDays/${uid}`).get());
     }
+    // 相手が作ったものも直せる (作った人はそのまま)
+    await assertSucceeds(db(BOB).doc(`pairs/${PAIR}/specialDays/${ALICE}`).set(specialDay(ALICE, { title: 'さきちゃん' })));
+    await assertSucceeds(db(BOB).doc(`pairs/${PAIR}/places/${ALICE}`).update({ name: '海辺のカフェ', memo: 'テラス席' }));
+    // 相手が作ったものも消せる
+    await assertSucceeds(db(BOB).doc(`pairs/${PAIR}/plans/${ALICE}`).delete());
   });
 
   it('ペアでない人・ログインしていない人は読めも書けもしない', async () => {
     for (const uid of [EVE, null]) {
       await assertFails(db(uid).doc(`pairs/${PAIR}`).get());
       await assertFails(db(uid).doc(`pairs/${PAIR}/places/p1`).get());
-      await assertFails(db(uid).doc(`pairs/${PAIR}/places/p1`).set({ name: 'x' }));
+      await assertFails(db(uid).doc(`pairs/${PAIR}/places/p1`).set(place(uid ?? 'x')));
       await assertFails(db(uid).doc(`pairs/${PAIR}/specialDays/s1`).get());
-      await assertFails(db(uid).doc(`pairs/${PAIR}/specialDays/s1`).set({ title: 'x' }));
+      await assertFails(db(uid).doc(`pairs/${PAIR}/specialDays/s1`).set(specialDay(uid ?? 'x')));
     }
   });
 
@@ -50,12 +77,12 @@ describe('firestore.rules', () => {
   });
 
   it('ペアは自分だけが入った形でしか作れない', async () => {
-    await assertSucceeds(db(EVE).doc('pairs/new1').set({ members: [EVE] }));
-    await assertFails(db(EVE).doc('pairs/new2').set({ members: [EVE, ALICE] }));
+    await assertSucceeds(db(EVE).doc('pairs/new1').set(newPair(EVE)));
+    await assertFails(db(EVE).doc('pairs/new2').set(newPair(EVE, { members: [EVE, ALICE] })));
   });
 
   it('ユーザーの情報は本人だけ', async () => {
-    await assertSucceeds(db(ALICE).doc(`users/${ALICE}`).set({ name: 'さき' }));
+    await assertSucceeds(db(ALICE).doc(`users/${ALICE}`).set({ notifications: { lang: 'ja' } }));
     await assertFails(db(BOB).doc(`users/${ALICE}`).get());
   });
 
@@ -82,16 +109,16 @@ describe('firestore.rules', () => {
     });
 
     it('解除したあとは、解除の取り消しもペアの変更も、下のデータの書き込みもできない。読むことはできる', async () => {
-      await assertSucceeds(db(ALICE).doc(`pairs/${PAIR}/places/p1`).set({ name: 'カフェ' }));
+      await assertSucceeds(db(ALICE).doc(`pairs/${PAIR}/places/p1`).set(place(ALICE)));
       await assertSucceeds(unpair(ALICE));
       for (const uid of [ALICE, BOB]) {
         const pair = db(uid).doc(`pairs/${PAIR}`);
         await assertFails(pair.update({ unpairedAt: null, unpairedBy: null }));
         await assertFails(pair.update({ unpairedAt: serverTimestamp(), unpairedBy: uid }));
         await assertFails(pair.update({ startedOn: '2024-04-02' }));
-        await assertFails(db(uid).doc(`pairs/${PAIR}/places/p2`).set({ name: 'ラーメン' }));
+        await assertFails(db(uid).doc(`pairs/${PAIR}/places/p2`).set(place(uid, { name: 'ラーメン' })));
         await assertFails(db(uid).doc(`pairs/${PAIR}/places/p1`).delete());
-        await assertFails(db(uid).doc(`pairs/${PAIR}/specialDays/s2`).set({ title: '誕生日' }));
+        await assertFails(db(uid).doc(`pairs/${PAIR}/specialDays/s2`).set(specialDay(uid)));
         await assertSucceeds(pair.get());
         await assertSucceeds(db(uid).doc(`pairs/${PAIR}/places/p1`).get());
       }
@@ -336,8 +363,9 @@ describe('firestore.rules', () => {
       await assertFails(db(EVE).doc(`users/${ALICE}`).set({ pairId: OTHER }));
     });
 
-    it('自分の users の pairId を人のペアにしても、そのペアは読めない', async () => {
-      await assertSucceeds(db(EVE).doc(`users/${EVE}`).set({ pairId: PAIR }));
+    it('自分の users の pairId を人のペアにはできず、そのペアも読めない', async () => {
+      await assertFails(db(EVE).doc(`users/${EVE}`).set({ pairId: PAIR }));
+      await assertFails(db(EVE).doc(`users/${EVE}`).update({ pairId: PAIR }));
       await assertFails(db(EVE).doc(`pairs/${PAIR}`).get());
       await assertFails(db(EVE).collection(`pairs/${PAIR}/places`).get());
     });
@@ -353,7 +381,7 @@ describe('firestore.rules', () => {
 
     it('人のペアに書き込んだり、人のペアの文書を自分のペアに作ったりはできない', async () => {
       for (const c of COLLECTIONS) {
-        await assertFails(db(EVE).doc(`pairs/${PAIR}/${c}/x`).set({ name: 'x' }), `${c} に書けた`);
+        await assertFails(db(EVE).doc(`pairs/${PAIR}/${c}/x`).set(validDoc(c, EVE)), `${c} に書けた`);
         await assertFails(db(EVE).doc(`pairs/${PAIR}/${c}/d1`).delete(), `${c} を消せた`);
       }
       // 人のペアの ID で、自分だけのペアを作り直すこともできない (すでにあるペアの上書きは update になる)
@@ -395,7 +423,109 @@ describe('firestore.rules', () => {
     });
   });
 
+  // アプリを通さず、Firestore に直接書かれたとき (App-to-Backend 攻撃。docs/security.md)。
+  // ペアの人でも、相手になりすましたり、決まった形でないものを書いたりはできない
+  describe('ペアの中でのなりすまし・形の違う書き込み', () => {
+    const ref = (uid, c, id) => db(uid).doc(`pairs/${PAIR}/${c}/${id}`);
+
+    it('ルールにないコレクション (やめた proposals など) は、ペアの人でも読み書きできない', async () => {
+      await assertFails(ref(ALICE, 'proposals', 'x').set({ title: '海辺のカフェ', createdBy: ALICE }));
+      await assertFails(ref(ALICE, 'anything', 'x').set({ a: 1 }));
+      await env.withSecurityRulesDisabled(async (ctx) => {
+        await ctx.firestore().doc(`pairs/${PAIR}/proposals/old`).set({ title: '前のデータ', createdBy: BOB });
+      });
+      await assertFails(ref(ALICE, 'proposals', 'old').get());
+      await assertFails(ref(ALICE, 'proposals', 'old').delete());
+    });
+
+    it('作った人 (addedBy・createdBy) を相手にして作れない', async () => {
+      await assertFails(ref(ALICE, 'places', 'x').set(place(BOB)));
+      await assertFails(ref(ALICE, 'plans', 'x').set(plan(BOB)));
+      await assertFails(ref(ALICE, 'memories', 'x').set(memory(BOB)));
+      await assertFails(ref(ALICE, 'specialDays', 'x').set(specialDay(BOB)));
+      // 作った人の項目がないものも作れない
+      const { addedBy: _a, ...noAuthor } = place(ALICE);
+      await assertFails(ref(ALICE, 'places', 'x').set(noAuthor));
+    });
+
+    it('作った人をあとから書き換えられない', async () => {
+      await assertSucceeds(ref(BOB, 'places', 'b').set(place(BOB)));
+      await assertSucceeds(ref(BOB, 'memories', 'b').set(memory(BOB)));
+      await assertSucceeds(ref(BOB, 'specialDays', 'b').set(specialDay(BOB)));
+      await assertFails(ref(ALICE, 'places', 'b').update({ addedBy: ALICE }));
+      await assertFails(ref(ALICE, 'places', 'b').update({ createdAt: '2020-01-01T00:00:00.000' }));
+      await assertFails(ref(ALICE, 'memories', 'b').update({ createdBy: ALICE }));
+      await assertFails(ref(ALICE, 'specialDays', 'b').set(specialDay(ALICE)));
+    });
+
+    it('ハートは自分の分だけ付け外しできる (相手のハートを付けて「ふたりとも行きたい」にできない)', async () => {
+      const { FieldValue } = firebase.firestore;
+      await assertSucceeds(ref(ALICE, 'places', 'a').set(place(ALICE)));
+      // 作るときに相手のハートを付けておく
+      await assertFails(ref(ALICE, 'places', 'x').set(place(ALICE, { hearts: [ALICE, BOB] })));
+      // 相手のハートを付ける・外す
+      await assertFails(ref(ALICE, 'places', 'a').update({ hearts: FieldValue.arrayUnion(BOB) }));
+      await assertSucceeds(ref(BOB, 'places', 'a').update({ hearts: FieldValue.arrayUnion(BOB) }));
+      await assertFails(ref(ALICE, 'places', 'a').update({ hearts: FieldValue.arrayRemove(BOB) }));
+      await assertFails(ref(ALICE, 'places', 'a').update({ hearts: [] }));
+      // 自分の分は付け外しできる
+      await assertSucceeds(ref(ALICE, 'places', 'a').update({ hearts: FieldValue.arrayRemove(ALICE) }));
+      await assertSucceeds(ref(ALICE, 'places', 'a').update({ hearts: FieldValue.arrayUnion(ALICE) }));
+      // ペアにいない人の uid は付けられない
+      await assertFails(ref(ALICE, 'places', 'a').update({ hearts: FieldValue.arrayUnion(EVE) }));
+    });
+
+    it('相手の呼び名は書き換えられない (自分の分だけ)', async () => {
+      await env.withSecurityRulesDisabled(async (ctx) => {
+        await ctx.firestore().doc(`pairs/${PAIR}`).update({ names: { [ALICE]: 'さき', [BOB]: 'けんた' } });
+      });
+      await assertFails(db(ALICE).doc(`pairs/${PAIR}`).update({ [`names.${BOB}`]: 'にせもの' }));
+      // 呼び名をまるごと置き換えて、相手の分を消すこともできない
+      await assertFails(db(ALICE).doc(`pairs/${PAIR}`).update({ names: { [ALICE]: 'さき' } }));
+      await assertSucceeds(db(ALICE).doc(`pairs/${PAIR}`).update({ [`names.${ALICE}`]: 'さき' }));
+      await assertFails(db(ALICE).doc(`pairs/${PAIR}`).update({ [`names.${ALICE}`]: 'あ'.repeat(41) }));
+      // 決まっていない項目は足せない
+      await assertFails(db(ALICE).doc(`pairs/${PAIR}`).update({ admin: true }));
+    });
+
+    it('ペアは、相手の呼び名・解除の項目・形の違う招待コードを付けて作れない', async () => {
+      await assertFails(db(EVE).doc('pairs/n1').set(newPair(EVE, { names: { [EVE]: 'え', [ALICE]: 'さき' } })));
+      await assertFails(db(EVE).doc('pairs/n2').set(newPair(EVE, { unpairedAt: '2020-01-01', unpairedBy: EVE })));
+      await assertFails(db(EVE).doc('pairs/n3').set(newPair(EVE, { inviteCode: 'abc' })));
+      await assertFails(db(EVE).doc('pairs/n4').set(newPair(EVE, { extra: 'x' })));
+    });
+
+    it('決まっていない項目・形の違う値・大きすぎる値は書けない', async () => {
+      await assertFails(ref(ALICE, 'places', 'x').set(place(ALICE, { admin: true })));
+      await assertFails(ref(ALICE, 'places', 'x').set(place(ALICE, { tag: 'secret' })));
+      await assertFails(ref(ALICE, 'places', 'x').set(place(ALICE, { name: '' })));
+      await assertFails(ref(ALICE, 'places', 'x').set(place(ALICE, { name: 'あ'.repeat(201) })));
+      await assertFails(ref(ALICE, 'places', 'x').set(place(ALICE, { memo: 'あ'.repeat(1001) })));
+      await assertFails(ref(ALICE, 'places', 'x').set(place(ALICE, { url: 'h'.repeat(2049) })));
+      await assertFails(ref(ALICE, 'places', 'x').set(place(ALICE, { lat: '35.0' })));
+      await assertFails(ref(ALICE, 'plans', 'x').set(plan(ALICE, { date: 'tomorrow' })));
+      await assertFails(ref(ALICE, 'memories', 'x').set(memory(ALICE, { note: 'あ'.repeat(2001) })));
+      await assertFails(ref(ALICE, 'memories', 'x').set(memory(ALICE, { photos: Array.from({ length: 101 }, (_, i) => `p${i}`) })));
+      await assertFails(ref(ALICE, 'specialDays', 'x').set(specialDay(ALICE, { kind: 'admin' })));
+    });
+
+    it('users には決まった項目しか書けない', async () => {
+      await assertFails(db(ALICE).doc(`users/${ALICE}`).set({ role: 'admin' }));
+      await assertFails(db(ALICE).doc(`users/${ALICE}`).set({ notifications: 'all' }));
+      // 自分が入っているペアは書ける
+      await assertSucceeds(db(ALICE).doc(`users/${ALICE}`).set({ pairId: PAIR }));
+    });
+  });
+
   it('ルールにない場所は読めない', async () => {
     await assertFails(db(ALICE).doc('others/x').get());
+  });
+
+  it('呼べる回数の記録 (rateLimits) は、本人も読めず書けない (消して数え直させない)', async () => {
+    for (const uid of [ALICE, null]) {
+      await assertFails(db(uid).doc(`rateLimits/uid_${ALICE}`).get());
+      await assertFails(db(uid).doc(`rateLimits/uid_${ALICE}`).set({ joinFailures: { count: 0, since: 0 } }));
+      await assertFails(db(uid).doc(`rateLimits/uid_${ALICE}`).delete());
+    }
   });
 });

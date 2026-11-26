@@ -84,6 +84,9 @@ enum PairJoinError {
 
   /// 通信できない・サーバーの不具合。
   unavailable,
+
+  /// コードを何度も間違えたので、しばらく参加できない (総当たりを防ぐ回数の上限。docs/security.md)。
+  tooManyAttempts,
 }
 
 class const PairJoinException(final PairJoinError error) implements Exception {

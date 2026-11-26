@@ -1,0 +1,93 @@
+# セキュリティ
+
+アプリを開いて取り出せるものはすべて相手に知られている、という前提で守る。2026-11-26 に見直した。
+
+## 想定する攻撃: App-to-Backend (A2B) 攻撃
+
+NICT のサイバー攻撃分析チーム (LETTICE) が 2026-10-13 に注意を呼びかけた攻撃 ([報道発表](https://www.nict.go.jp/press/2026/10/13-1.html)・[注意喚起](https://cynex.nict.go.jp/library/261013-01.html))。
+
+1. 公開されているアプリ (Android の APK・iOS の IPA) を取り出して、静的・動的に調べる
+2. 中からサーバーの宛先・API の形・パラメーター・ログインのしかたを抜き出す
+3. アプリを通さず、サーバーを直接呼ぶ (AI で自動化されていることが多い)。ふつうのログインが要る API も狙われる
+4. ねらうのは SSRF・RCE・SQL インジェクション・IDOR/BOLA (ID を書き換えて、ほかの人のデータを読む・変える)
+
+このアプリから取り出せるもの:
+
+- Firebase の設定 (プロジェクト ID・API キー・Storage のバケット)
+- Cloud Functions の名前と、渡す値の形 (`joinPair`・`fetchPlacePreview`)
+- Firestore と Storage のパス (`pairs/{pairId}/places/…`・`pairs/{pairId}/memories/…` など)
+- Google マップの API キー
+
+これを使えば、だれでもゲスト (匿名) でログインして、Firestore・Storage・Functions を直接呼べる。**アプリの画面で防いでいるだけのことは、守りにならない**。守りはすべてサーバー側 (セキュリティルールと Cloud Functions) に置く。アプリの難読化は主な守りにしない。
+
+## どこで何を守っているか
+
+### Firestore (`firebase/firestore.rules`)
+
+| 守ること | 決まり | テスト (`firebase/tests/firestore.rules.test.mjs`) |
+| --- | --- | --- |
+| ほかのペア・ほかの人のデータ (IDOR/BOLA) | ペアの下は、`pairs/{pairId}.members` に入っている 2 人だけが読み書きできる。`pairId` や uid を書き換えても、members に入っていなければ読めない。ペア・ユーザーの一覧や、ペアをまたぐ検索 (collectionGroup) はだれもできない | 「他の人のデータは見えない」 |
+| `users/{uid}` (入っているペア・通知の設定・通知の端末) | 本人だけ。決まった項目 (`pairId`・`notifications`) だけ。`pairId` に書けるのは自分が入っているペアだけ。通知のまとめの状態・ためた通知は本人も読めない | 「ユーザーの情報は本人だけ」「通知 (users/{uid} の下)」「users には決まった項目しか書けない」 |
+| ペアのメンバー・招待コード | アプリから変えられない (参加は `joinPair` だけ)。ペアは自分 1 人で、自分の呼び名だけを付けて作る | 「ペアのメンバーと招待コードはアプリから変えられない」「ペアは自分だけが入った形でしか作れない」 |
+| 相手へのなりすまし | 作った人 (`addedBy`・`createdBy`) は自分にしかできず、あとから変えられない。ハートは自分の分だけ付け外しできる (相手のハートを付けて「ふたりとも行きたい」にできない)。呼び名は自分の分だけ変えられる。答えは本人の分だけ、書き直せない。相手の答えは自分が答えたあとだけ読める。「予定あり」の日は本人の分だけ | 「ペアの中でのなりすまし・形の違う書き込み」「答え合わせの質問」「予定あり」の日 (busy)」 |
+| 形の違う値・大きすぎる値 (使いすぎ) | 行きたい場所・予定・思い出・記念日は、決まった項目・型・長さ (名前 200 字、メモ 1,000 字、日記 2,000 字、写真 100 枚まで など) だけ | 「決まっていない項目・形の違う値・大きすぎる値は書けない」 |
+| 解除したペア | 書き込みは止まる (読むのは書き出しのためにできる)。解除の時刻はサーバーの時刻だけ | 「ペアの解除」 |
+| 招待コードの索引 (`invites/{code}`) | だれも読めず、一覧もできない。作れるのは自分のペアを指すものだけ | 「招待コード (invites)」 |
+| 呼べる回数の記録 (`rateLimits/{key}`) | アプリからは読めず、書けず、消せない (消して数え直させない) | 「呼べる回数の記録 (rateLimits) は…」 |
+
+ペアの下で読めるのは、アプリが使うコレクション (places・plans・memories・specialDays・busy、答えと質問は専用の規則) だけで、書けるのはコレクションごとの規則があるものだけ。ルールにないコレクション (やめた「この日どう？」の `proposals` など) は、ペアの人でも読み書きできない。
+
+### Storage (`firebase/storage.rules`)
+
+- 写真は `pairs/{pairId}/` の下に置き、そのペアの 2 人だけが読み書きできる (Firestore の members を見る)
+- 上げられるのは写真の種類 (JPEG・PNG・HEIC/HEIF・WebP・GIF) で 10MB 未満だけ。SVG・HTML などスクリプトを含められるものは断る
+- 解除したペアには上げられない
+- テストは `firebase/tests/storage.rules.test.mjs`
+
+### Cloud Functions (公開している関数の一覧)
+
+外から呼べるのは、アプリが呼ぶ 2 つ (`onCall`) だけ。HTTP でだれでも呼べる関数 (`onRequest`)・管理用・デバッグ用の関数はない。
+
+| 関数 | 種類 | 守り |
+| --- | --- | --- |
+| `joinPair` | 呼び出し (onCall) | ログインが要る。コード・呼び名の形と長さを確かめる。ペアのメンバーの変更はトランザクションで、2 人そろったペア・解除したペアには加われない。呼んだ人がもう入っているペアは `users/{uid}.pairId` (本人が書き換えられる) だけでなく、members で探して確かめる。**コードが見つからない失敗を 1 人 1 時間 10 回・同じ IP から 1 時間 50 回までに絞る** (招待コードは 32 文字 × 6 桁 ≒ 10 億通り。総当たりで、相手を待っているペアに入り込めないように)。同時に動く数は 10 まで |
+| `fetchPlacePreview` | 呼び出し (onCall) | ログインが要る。SSRF を防ぐ: http・https だけ、ポートの指定・ID とパスワードを含む URL は断る。名前を引いた結果の IP が 1 つでも公開されていないもの (10/8・172.16/12・192.168/16・127/8・169.254/16 (メタデータサーバー)・::1・fc00::/7・fe80::/10 など) なら断り、接続もその結果の IP にだけする (DNS リバインディングを防ぐ)。リダイレクト先も毎回同じように確かめ、5 回まで。8 秒・先頭 512KB まで。**1 人 1 時間 60 回まで**。同時に動く数は 5 まで |
+| `notifyPlaceSaved`・`notifyMatched`・`notifyPlanAdded`・`notifyMemoryAdded`・`notifyProposalReceived`・`notifyProposalDeclined`・`notifyPairChanged`・`notifyQuestionAnswered` | Firestore の変化で動く | 外から直接は呼べない。送り先はいつもそのペアの members から決める (ほかのペアの人には送れない) |
+| `flushNotificationQueue`・`sendScheduledNotifications`・`purgeUnpairedPairs` | 時刻で動く (onSchedule) | Cloud Scheduler だけが呼ぶ。ペアは members から読む (`users/{uid}.pairId` は使わない) |
+
+呼べる回数は `rateLimits/{uid_… か ip_…}` に数える (IP はハッシュにして残す)。決まりは `firebase/functions/src/rateLimit.ts`、テストは `rateLimit.test.ts`・`join.test.ts`。
+
+### RCE・SQL インジェクション
+
+Cloud Functions とアプリのどちらも、シェル (`child_process`)・`eval`・`new Function`・SQL を使っていない (2026-11-26 に確かめた)。データベースは Firestore だけで、問い合わせは SDK で組み立てる。
+
+### アプリ (`app/lib`)
+
+- 行きたい場所の保存元 (url) は、相手が書いた値でもある。開くのは http・https の URL だけ (`webUrl`)。`intent:`・`tel:`・ほかのアプリの独自のスキーム・`javascript:`・`file:` は開かない
+- 通知を押したときの行き先は、決まった画面の名前と ID だけを読み、ほかは無視してホームにする (`notification_route.dart`)。開いた画面は自分のペアのデータだけを読む
+- 秘密の値 (サービスアカウント・署名の鍵など) はリポジトリに置かない。CI の秘密は GitHub の Secrets
+- アプリに入っている API キー (Firebase・Google マップ) は、取り出される前提のもの。守りは下の「キーの制限」で行う
+
+## 利用者がすること (コンソールでの設定)
+
+コードでは決められないので、Firebase / Google Cloud のコンソールで設定する。
+
+1. **App Check を入れる**: 正規のアプリ以外からの呼び出しを断る。A2B 攻撃にいちばん効く
+   - Firebase コンソールの App Check で、iOS は App Attest (DeviceCheck)、Android は Play Integrity を登録する
+   - アプリに `firebase_app_check` を入れて起動時に `FirebaseAppCheck.instance.activate()` を呼ぶ。開発中・エミュレーターではデバッグ用のプロバイダーにする (デバッグトークンをコンソールに登録)
+   - しばらく「監視」で、正規のアプリからの呼び出しが通ることを確かめてから、Firestore・Storage・Functions の「適用」をオンにする。Functions は `onCall({ enforceAppCheck: true })` にする (エミュレーターでは確かめないので、結合テストは壊れない)
+2. **API キーを制限する** (Google Cloud コンソールの「認証情報」)
+   - Google マップのキー (`AppDelegate.swift`・`AndroidManifest.xml`): アプリの制限を iOS のバンドル ID・Android のパッケージ名と署名の SHA-1 に。API の制限を Maps SDK for iOS / Android だけに
+   - Firebase のキー (`GoogleService-Info.plist`・`google-services.json`): API の制限を、Firebase が使う API (Identity Toolkit・Firestore・Storage・Cloud Functions・FCM・Installations など) だけに
+3. **ゲスト (匿名) のログインの作りすぎを防ぐ**: Authentication の設定で、同じ IP からの新規作成の上限 (既定では 1 時間 100) を確かめる。使い捨てのゲストで回数の上限をすり抜ける総当たりを、IP ごとの上限と合わせて抑える
+4. **`rateLimits` に TTL を設定する**: Firestore の TTL ポリシーで、コレクション `rateLimits` の `expiresAt` を有効にする (古い記録を自動で消す)
+5. **ログを見返す**: Cloud Logging と Firestore の監査ログ (データアクセスのログ) を、**2026 年 8 月以降**について確かめる
+   - 同じ uid・IP からの `joinPair` の大量の失敗 (`not-found`)
+   - `fetchPlacePreview` の大量の呼び出しや、公開されていない宛先を断った警告
+   - ペアの外の uid からの読み取りの拒否 (`PERMISSION_DENIED`) が続いているもの (ID を書き換えて試している跡)
+   - 監査ログ (データアクセス) が無効なら、IAM と管理 →「監査ログ」で Cloud Firestore のデータ読み取り・書き込みを有効にする
+
+## 変えるときは
+
+- ルールを変えたら、攻撃が断られることをテストで確かめる (「ペアでない人が読めない」「相手になりすませない」など、失敗するべきこと)。`cd firebase && npm test`
+- 関数を足すときは、ログイン・メンバーかどうか・入力の形を確かめ、ここの一覧に足す。外から何回でも呼べてしまうものには回数の上限を付ける

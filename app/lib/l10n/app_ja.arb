@@ -1361,5 +1361,9 @@
         "type": "String"
       }
     }
+  },
+  "pairJoinTooManyAttempts": "何度も参加に失敗したため、しばらく参加できません。1時間ほどたってから、もう一度試してください。",
+  "@pairJoinTooManyAttempts": {
+    "description": "招待コードでの参加: コードを何度も間違えて、回数の上限に達したとき (総当たりを防ぐ)"
   }
 }

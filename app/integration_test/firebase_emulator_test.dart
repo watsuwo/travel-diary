@@ -488,19 +488,11 @@ void main() {
       deniedByRules,
     );
 
-    // 自分の users の pairId を人のペアに書き換え、アプリにそのペアを読ませても、中身は出ない
-    await eve.db.doc('users/${eve.uid}').set({'pairId': pair.id});
-    await eventually(
-      () => eve.streamErrors.isNotEmpty,
-      reason: () => '人のペアを読もうとして拒まれる',
-    );
-    expect(
-      eve.streamErrors.first,
-      isA<FirebaseException>().having(
-        (e) => e.code,
-        'code',
-        'permission-denied',
-      ),
+    // 自分の users の pairId を人のペアに書き換えることもできない (自分が入っているペアしか書けない。
+    // docs/security.md)。書き換えられないので、アプリが人のペアを読みに行くこともない
+    await expectLater(
+      eve.db.doc('users/${eve.uid}').set({'pairId': pair.id}),
+      deniedByRules,
     );
     expect(eve.now.places.map((p) => p.id), isNot(contains('p1')));
     expect(eve.now.pair?.id, isNot(pair.id));

@@ -56,4 +56,5 @@ String pairJoinErrorMessage(AppLocalizations l, PairJoinError e) => switch (e) {
   PairJoinError.pairFull => l.pairJoinPairFull,
   PairJoinError.alreadyPaired => l.pairJoinAlreadyPaired,
   PairJoinError.unavailable => l.pairJoinUnavailable,
+  PairJoinError.tooManyAttempts => l.pairJoinTooManyAttempts,
 };

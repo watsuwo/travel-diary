@@ -68,3 +68,12 @@ test('解除したペアの招待コードでは加われない (メンバーだ
   fails(() => decideJoin({ uid: 'bob', invite, pair: unpaired, user: undefined }), 'not-found');
   fails(() => decideJoin({ uid: 'alice', invite, pair: unpaired, user: undefined }), 'not-found');
 });
+
+test('users の pairId を消していても、解除していない別のペアに入っていれば加われない', () => {
+  // users/{uid}.pairId は本人が書き換えられるので、ペアの members から探した結果も見る
+  fails(() => decideJoin({ uid: 'bob', invite, pair: waiting, user: {}, activePairIds: ['other'] }), 'already-exists');
+  // 加わろうとしているペアそのものなら、やり直しとして通す
+  assert.equal(decideJoin({ uid: 'alice', invite, pair: waiting, user: {}, activePairIds: ['pair1'] }).kind, 'already-member');
+  // 解除したペアは activePairIds に入らない (index.ts が除く) ので、新しいペアに加われる
+  assert.equal(decideJoin({ uid: 'bob', invite, pair: waiting, user: {}, activePairIds: [] }).kind, 'join');
+});

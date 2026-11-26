@@ -4,3 +4,6 @@ xcuserdata/
 # Bundler (fastlane 用。手元で gem を vendor/bundle に入れるため)
 /.bundle/
 /vendor/bundle/
+
+# Claude Code のエージェントが使う作業用の worktree
+.claude/worktrees/

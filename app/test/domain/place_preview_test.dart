@@ -56,4 +56,25 @@ void main() {
       isNull,
     );
   });
+
+  test('保存元として開くのは http・https の URL だけ (相手が書いた値なので、ほかのアプリを動かす URL は開かない)', () {
+    expect(
+      webUrl('https://www.instagram.com/p/abc/'),
+      Uri.parse('https://www.instagram.com/p/abc/'),
+    );
+    expect(webUrl(' http://example.com '), Uri.parse('http://example.com'));
+    for (final bad in [
+      'javascript:alert(1)',
+      'intent://scan/#Intent;scheme=zxing;end',
+      'tel:0120000000',
+      'sms:0120000000',
+      'file:///etc/passwd',
+      'someapp://pay?amount=1000',
+      'https:///nohost',
+      '',
+      'ただの文',
+    ]) {
+      expect(webUrl(bad), isNull, reason: bad);
+    }
+  });
 }

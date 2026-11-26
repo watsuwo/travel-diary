@@ -5,16 +5,21 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     match /pairs/{pairId}/{allPaths=**} {
+      function pair() {
+        return firestore.get(/databases/(default)/documents/pairs/$(pairId)).data;
+      }
+
       function isMember() {
-        return request.auth != null &&
-          request.auth.uid in firestore.get(/databases/(default)/documents/pairs/$(pairId)).data.members;
+        return request.auth != null && request.auth.uid in pair().members;
       }
 
       allow read: if isMember();
-      // 画像だけ、端末で縮小してから上げる前提で 10MB まで
-      allow write: if isMember() &&
+      // 写真だけ (アプリの photoContentType と同じ種類。SVG などスクリプトを含められるものは断る)、
+      // 端末で縮小してから上げる前提で 10MB まで。解除したペアには上げられない (Firestore と同じく、共有が止まる)
+      allow create, update: if isMember() &&
+        pair().get('unpairedAt', null) == null &&
         request.resource.size < 10 * 1024 * 1024 &&
-        request.resource.contentType.matches('image/.*');
+        request.resource.contentType.matches('image/(jpeg|png|heic|heif|webp|gif)');
       allow delete: if isMember();
     }
   }

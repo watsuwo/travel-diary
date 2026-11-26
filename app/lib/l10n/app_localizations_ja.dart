@@ -1027,4 +1027,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String homePartnerNewsMemory(String relative) {
     return '思い出を残しました・$relative';
   }
+
+  @override
+  String get pairJoinTooManyAttempts =>
+      '何度も参加に失敗したため、しばらく参加できません。1時間ほどたってから、もう一度試してください。';
 }

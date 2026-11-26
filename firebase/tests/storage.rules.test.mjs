@@ -26,8 +26,22 @@ describe('storage.rules', () => {
     await assertSucceeds(r.getMetadata());
   });
 
-  it('画像でないものは上げられない', async () => {
+  it('画像でないもの・スクリプトを含められる画像 (SVG) は上げられない', async () => {
     await assertFails(ref(ALICE, `pairs/${PAIR}/a.txt`).put(jpeg, { contentType: 'text/plain' }));
+    await assertFails(ref(ALICE, `pairs/${PAIR}/a.svg`).put(jpeg, { contentType: 'image/svg+xml' }));
+    await assertFails(ref(ALICE, `pairs/${PAIR}/a.html`).put(jpeg, { contentType: 'text/html' }));
+    for (const type of ['image/png', 'image/heic', 'image/webp']) {
+      await assertSucceeds(ref(ALICE, `pairs/${PAIR}/a`).put(jpeg, { contentType: type }));
+    }
+  });
+
+  it('解除したペアには上げられない (読むことはできる)', async () => {
+    await assertSucceeds(ref(ALICE, `pairs/${PAIR}/memories/m1/1.jpg`).put(jpeg, { contentType: 'image/jpeg' }));
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx.firestore().doc(`pairs/${PAIR}`).update({ unpairedAt: new Date(), unpairedBy: ALICE });
+    });
+    await assertFails(ref(ALICE, `pairs/${PAIR}/memories/m2/1.jpg`).put(jpeg, { contentType: 'image/jpeg' }));
+    await assertSucceeds(ref(ALICE, `pairs/${PAIR}/memories/m1/1.jpg`).getMetadata());
   });
 
   it('ペアでない人は読めも上げられもしない', async () => {

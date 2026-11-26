@@ -1712,6 +1712,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'思い出を残しました・{relative}'**
   String homePartnerNewsMemory(String relative);
+
+  /// 招待コードでの参加: コードを何度も間違えて、回数の上限に達したとき (総当たりを防ぐ)
+  ///
+  /// In ja, this message translates to:
+  /// **'何度も参加に失敗したため、しばらく参加できません。1時間ほどたってから、もう一度試してください。'**
+  String get pairJoinTooManyAttempts;
 }
 
 class _AppLocalizationsDelegate
