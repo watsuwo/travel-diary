@@ -1,0 +1,217 @@
+// 時刻で送る通知 (予定の前日・翌朝の「思い出にする？」・記念日・誕生日の予告・1年前の今日・削除の予告) の決まり。
+// docs/DESIGN.md の「通知」。どの日が何に当たるかは、アプリ (app/lib/domain/anniversary.dart・special_days.dart・
+// planning.dart の memoriesOnThisDay) と同じに数える。送るのは scheduledNotifications.ts。
+import type { Lang, MessageVars, NotificationKind } from './notify.js';
+import { routeFor } from './notify.js';
+
+/** 朝の知らせを送る時 (その人の時間帯)。 */
+export const MORNING_HOUR = 9;
+/** 予定の前日の知らせを送る時。 */
+export const EVENING_HOUR = 20;
+/** 解除から何日目に、削除の予告を送るか (30 日で消すので 3 日前)。 */
+export const DELETION_NOTICE_DAY = 27;
+/** 相手の誕生日の、何日前に知らせるか。 */
+export const BIRTHDAY_NOTICE_DAYS = [7, 1];
+
+/** その人の時間帯での今日 (yyyy-MM-dd)。 */
+export function localYmd(now: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+}
+
+function parse(ymd: string): [number, number, number] {
+  const [y, m, d] = ymd.split('-').map(Number);
+  return [y, m, d];
+}
+
+function fmt(y: number, m: number, d: number): string {
+  const t = new Date(Date.UTC(y, m - 1, d));
+  return `${t.getUTCFullYear().toString().padStart(4, '0')}-${String(t.getUTCMonth() + 1).padStart(2, '0')}-${String(t.getUTCDate()).padStart(2, '0')}`;
+}
+
+export function addDays(ymd: string, n: number): string {
+  const [y, m, d] = parse(ymd);
+  return fmt(y, m, d + n);
+}
+
+function dayNumber(ymd: string): number {
+  const [y, m, d] = parse(ymd);
+  return Date.UTC(y, m - 1, d) / 86_400_000;
+}
+
+/** 付き合って何日目か (付き合った日が 1 日目)。前なら 0。 */
+export function daysTogether(startedOn: string, today: string): number {
+  const diff = dayNumber(today) - dayNumber(startedOn);
+  return diff < 0 ? 0 : diff + 1;
+}
+
+/** months か月後の日。その月にその日がなければ月末 (1/31 → 2/28)。 */
+export function addMonthsClamped(startedOn: string, months: number): string {
+  const [y0, m0, d0] = parse(startedOn);
+  const y = y0 + Math.floor((m0 - 1 + months) / 12);
+  const m = ((m0 - 1 + months) % 12) + 1;
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return fmt(y, m, Math.min(d0, last));
+}
+
+export interface CoupleAnniversary {
+  kind: 'monthly' | 'yearly' | 'hundredDays';
+  count: number;
+}
+
+/** 今日が付き合った日からの記念日なら、その記念日。重なれば周年 > 月 > 100 日 (アプリの nextAnniversary と同じ)。 */
+export function anniversaryOn(startedOn: string, today: string): CoupleAnniversary | null {
+  if (dayNumber(today) <= dayNumber(startedOn)) return null;
+  const [sy, sm] = parse(startedOn);
+  const [ty, tm] = parse(today);
+  const months = (ty - sy) * 12 + (tm - sm);
+  for (const i of [months - 1, months, months + 1]) {
+    if (i >= 1 && addMonthsClamped(startedOn, i) === today) {
+      return i % 12 === 0 ? { kind: 'yearly', count: i / 12 } : { kind: 'monthly', count: i };
+    }
+  }
+  const days = daysTogether(startedOn, today);
+  return days % 100 === 0 ? { kind: 'hundredDays', count: days } : null;
+}
+
+/** 記念日の表示名。アプリの anniversaryMonthly・anniversaryYearly・anniversaryHundredDays と同じ言い方。 */
+export function anniversaryLabel(a: CoupleAnniversary, lang: Lang): string {
+  if (lang === 'ja') {
+    return a.kind === 'monthly' ? `${a.count}か月記念日` : a.kind === 'yearly' ? `${a.count}周年` : `付き合って${a.count}日目`;
+  }
+  if (a.kind === 'monthly') return a.count === 1 ? '1-month anniversary' : `${a.count}-month anniversary`;
+  if (a.kind === 'yearly') return a.count === 1 ? '1-year anniversary' : `${a.count}-year anniversary`;
+  return `Day ${a.count} together`;
+}
+
+/** 記念日 (pairs/{pairId}/specialDays)。誕生日は登録した本人のもの (アプリはホームで本人に登録をすすめる)。 */
+export interface SpecialDayDoc {
+  kind: 'birthday' | 'other';
+  title: string;
+  date: string;
+  createdBy: string;
+  yearly: boolean;
+}
+
+function inYear(date: string, year: number): string {
+  const [, m, d] = parse(date);
+  const last = new Date(Date.UTC(year, m, 0)).getUTCDate();
+  return fmt(year, m, Math.min(d, last));
+}
+
+/** その記念日が、その日に当たるか (アプリの fallsOn と同じ。2/29 はうるう年でない年は 2/28)。 */
+export function specialDayFallsOn(day: SpecialDayDoc, ymd: string): boolean {
+  if (!day.yearly) return ymd === day.date;
+  const [y] = parse(ymd);
+  return y >= parse(day.date)[0] && inYear(day.date, y) === ymd;
+}
+
+/** 記念日の表示名 (アプリの specialDayLabel と同じ言い方)。 */
+export function specialDayLabel(day: SpecialDayDoc, ymd: string, lang: Lang): string {
+  const years = day.yearly ? parse(ymd)[0] - parse(day.date)[0] : 0;
+  if (day.kind === 'birthday') {
+    if (lang === 'ja') return years > 0 ? `${day.title}の${years}歳の誕生日` : `${day.title}の誕生日`;
+    return years > 0 ? `${day.title}'s birthday (turns ${years})` : `${day.title}'s birthday`;
+  }
+  if (years <= 0) return day.title;
+  if (lang === 'ja') return `${day.title}(${years}周年)`;
+  return `${day.title} (${years === 1 ? '1 year' : `${years} years`})`;
+}
+
+/** 1 年以上前の同じ月日 (2/29 はうるう年でない年は 2/28) の思い出の、いちばん新しいもの。 */
+export function onThisDay<T extends { date: string }>(memories: T[], today: string): T | null {
+  const [ty, tm, td] = parse(today);
+  const leap = new Date(Date.UTC(ty, 1, 29)).getUTCMonth() === 1;
+  const hits = memories.filter((m) => {
+    const [y, mo, d] = parse(m.date);
+    if (y >= ty) return false;
+    if (mo === 2 && d === 29) return tm === 2 && td === (leap ? 29 : 28);
+    return mo === tm && d === td;
+  });
+  hits.sort((a, b) => (a.date < b.date ? 1 : -1));
+  return hits[0] ?? null;
+}
+
+/** 時刻で送る通知を決めるのに要る、ペアの中身。 */
+export interface PairSnapshot {
+  members: string[];
+  names: Record<string, string>;
+  /** yyyy-MM-dd。 */
+  startedOn: string;
+  unpairedAt: Date | null;
+  plans: { id: string; title: string; date: string }[];
+  memories: { id: string; title: string; date: string; planId?: string | null }[];
+  specialDays: SpecialDayDoc[];
+}
+
+export interface ScheduledItem {
+  kind: NotificationKind;
+  vars: MessageVars;
+  route: string;
+}
+
+/**
+ * [uid] に、いま ([hour] 時・[today]) 送る時刻の通知。朝は 1 つだけにする
+ * (記念日 → 誕生日の予告 → 思い出にする？ → 1年前の今日 の順)。
+ */
+export function scheduledFor(
+  uid: string,
+  pair: PairSnapshot,
+  opts: { hour: number; today: string; lang: Lang; timeZone: string },
+): ScheduledItem[] {
+  const { hour, today, lang, timeZone } = opts;
+  const partner = pair.members.find((m) => m !== uid) ?? null;
+  const partnerName = (partner && pair.names[partner]?.trim()) || (lang === 'ja' ? '相手' : 'Your partner');
+
+  if (pair.unpairedAt) {
+    if (hour !== MORNING_HOUR) return [];
+    const unpairedDay = localYmd(pair.unpairedAt, timeZone);
+    return today === addDays(unpairedDay, DELETION_NOTICE_DAY)
+      ? [{ kind: 'deletionSoon', vars: { partner: partnerName }, route: routeFor('deletionSoon', {}) }]
+      : [];
+  }
+  if (partner === null) return [];
+
+  if (hour === EVENING_HOUR) {
+    const tomorrow = addDays(today, 1);
+    const plan = pair.plans.filter((p) => p.date === tomorrow).sort((a, b) => (a.title < b.title ? -1 : 1))[0];
+    return plan
+      ? [{ kind: 'planTomorrow', vars: { partner: partnerName, plan: plan.title, date: plan.date }, route: routeFor('planTomorrow', { date: plan.date }) }]
+      : [];
+  }
+  if (hour !== MORNING_HOUR) return [];
+
+  // 記念日: 付き合った日からのもの、ふたりの記念日、相手の誕生日 (自分の誕生日は自分に送らない)
+  const couple = anniversaryOn(pair.startedOn, today);
+  const special = pair.specialDays.find(
+    (d) => specialDayFallsOn(d, today) && !(d.kind === 'birthday' && d.createdBy === uid),
+  );
+  if (couple || special) {
+    const label = couple ? anniversaryLabel(couple, lang) : specialDayLabel(special!, today, lang);
+    return [
+      { kind: 'specialDay', vars: { partner: partnerName, label, days: couple?.kind === 'hundredDays' ? undefined : daysTogether(pair.startedOn, today) }, route: routeFor('specialDay', {}) },
+    ];
+  }
+
+  // 相手の誕生日の予告 (7 日前・前日)
+  for (const n of BIRTHDAY_NOTICE_DAYS) {
+    const day = addDays(today, n);
+    const birthday = pair.specialDays.find((d) => d.kind === 'birthday' && d.createdBy === partner && specialDayFallsOn(d, day));
+    if (birthday) {
+      return [{ kind: 'specialDaySoon', vars: { partner: birthday.title, days: n, date: day }, route: routeFor('specialDaySoon', {}) }];
+    }
+  }
+
+  // 昨日の予定で、まだ思い出にしていないもの
+  const yesterday = addDays(today, -1);
+  const remembered = new Set(pair.memories.map((m) => m.planId).filter((p): p is string => typeof p === 'string'));
+  const plan = pair.plans.find((p) => p.date === yesterday && !remembered.has(p.id));
+  if (plan) {
+    return [{ kind: 'makeMemory', vars: { partner: partnerName, plan: plan.title }, route: routeFor('makeMemory', { planId: plan.id }) }];
+  }
+
+  const memory = onThisDay(pair.memories, today);
+  if (memory) {
+    return [{ kind: 'onThisDay', vars: { partner: partnerName, memory: memory.title }, route: routeFor('onThisDay', { memoryId: memory.id }) }];
+  }
+  return [];
+}

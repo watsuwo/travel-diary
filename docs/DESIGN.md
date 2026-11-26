@@ -247,7 +247,7 @@
 
 ## 通知
 
-2026-11-26 に設計した。相手の動きの通知(参加・保存・ふたりとも行きたい・予定・思い出・今日の質問・解除)と、許可のカード・設定の「通知」・押したときの画面は作った。時刻で送る通知(予定の前日・翌朝の「思い出にする？」・記念日・1年前の今日・削除の予告)はまだ。プッシュ通知は Cloud Functions から Cloud Messaging で送る([PRODUCT.md](PRODUCT.md) の「システム構成」)。アプリの中で一瞬出る知らせ(SnackBar)はここに入れない。
+2026-11-26 に設計した。一覧の通知はすべて作った。相手の動き(参加・保存・ふたりとも行きたい・予定・思い出・今日の質問・解除)は書き込みを受けて、時刻で送るもの(予定の前日・翌朝の「思い出にする？」・記念日・誕生日の予告・1年前の今日・削除の予告)は毎時の `sendScheduledNotifications` が各自の時間帯の 9 時・20 時に送る。プッシュ通知は Cloud Functions から Cloud Messaging で送る([PRODUCT.md](PRODUCT.md) の「システム構成」)。アプリの中で一瞬出る知らせ(SnackBar)はここに入れない。
 
 ### 方針
 
@@ -337,7 +337,7 @@
 
 ### 作りのメモ
 
-- 何をだれにどの文で送るかは `firebase/functions/src/notify.ts`(テストは `notify.test.ts`)、送るのは `notifications.ts`。アプリは `lib/data/notification_service.dart`・`lib/state/notification_controller.dart`
+- 何をだれにどの文で送るかは `firebase/functions/src/notify.ts`(テストは `notify.test.ts`)、送るのは `notifications.ts`。時刻で送るものの決まりは `schedule.ts`(記念日・1年前の今日の数え方はアプリと同じ。テストは `schedule.test.ts`)、送るのは `scheduledNotifications.ts`。アプリは `lib/data/notification_service.dart`・`lib/state/notification_controller.dart`
 - 端末は Firebase のインストール ID(FID)で登録する(`users/{uid}/devices/{fid}`)。トークンでの登録は firebase_messaging で非推奨になった
 - 押したときの行き先は `data.route`(`home`・`places`・`place:{id}`・`calendar:{yyyy-MM-dd}`・`memory:{id}`・`makeMemory:{planId}`)。アプリは `lib/domain/notification_route.dart` で読む。知らない行き先はホームを開く
 - iOS で届けるには、人の手で次の 2 つが要る(コードでは済まない)
