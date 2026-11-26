@@ -36,15 +36,20 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      # スモークテストと結合テストのアプリは、エミュレーターを起動する前にビルドしておき、
+      # flutter drive --use-application-binary でそのまま動かす (エミュレーターを動かしながら Gradle を走らせない)
       - uses: ./.github/actions/android-emulator
+        with:
+          prebuild: integration_test/smoke_test.dart integration_test/firebase_emulator_test.dart
       - name: スモークテスト
         working-directory: app
         timeout-minutes: 15
         run: >-
           SHOT_DIR=build/smoke flutter drive -d emulator-5554
+          --use-application-binary=build/prebuilt/smoke_test.apk
           --driver=test_driver/integration_test.dart --target=integration_test/smoke_test.dart
       # 結合テスト: アプリを Firebase Local Emulator Suite (Auth・Firestore・Storage・Functions) につなぐ。
-      # 分け方は docs/testing.md。エミュレーターは Java 21 で動かし、アプリのビルドは android-emulator が入れた Java 17 のまま
+      # 分け方は docs/testing.md。Firebase のエミュレーターは Java 21 で動かす (アプリはもうビルドしてあるので Gradle は動かない)
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -63,6 +68,9 @@ jobs:
       - name: Firebase のエミュレーターを起動する
         working-directory: firebase
         timeout-minutes: 10
+        env:
+          # Firestore などのエミュレーターの Java が使うメモリに上限を付ける (Android エミュレーターと同じマシンで動かすため)
+          JAVA_TOOL_OPTIONS: -Xmx1g
         run: |
           npm ci
           npm --prefix functions ci
@@ -78,9 +86,10 @@ jobs:
       - name: 結合テスト (Firebase エミュレーター)
         working-directory: app
         timeout-minutes: 15
-        env:
-          JAVA_HOME: ${{ env.JAVA_HOME_17_X64 }}
-        run: flutter test integration_test/firebase_emulator_test.dart -d emulator-5554
+        run: >-
+          flutter drive -d emulator-5554
+          --use-application-binary=build/prebuilt/firebase_emulator_test.apk
+          --driver=test_driver/integration_test.dart --target=integration_test/firebase_emulator_test.dart
       - if: always()
         run: |
           # 端末がないと adb logcat は待ち続けるので、上限を付ける。エミュレーター自体のログも残す
