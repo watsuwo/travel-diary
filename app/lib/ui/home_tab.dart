@@ -579,7 +579,7 @@ class _NextOutingHero extends StatelessWidget {
     final l = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final on = scheme.onPrimary;
+    final on = scheme.onPrimaryContainer;
     final p = plan;
     final soft = on.withValues(alpha: 0.85);
 
@@ -674,7 +674,7 @@ class _NextOutingHero extends StatelessWidget {
 
     return Material(
       key: const Key('home.hero'),
-      color: scheme.primary,
+      color: scheme.primaryContainer,
       borderRadius: BorderRadius.circular(24),
       clipBehavior: Clip.antiAlias,
       child: Column(

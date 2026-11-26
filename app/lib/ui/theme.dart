@@ -17,6 +17,9 @@ abstract final class AppTheme {
       ColorScheme.fromSeed(seedColor: terracotta).copyWith(
         primary: terracotta,
         onPrimary: const Color(0xFFFFFFFF),
+        // 大きなテラコッタの面 (ホームの次のおでかけ・はじめの画面)。ライトはメインの色と同じ
+        primaryContainer: terracotta,
+        onPrimaryContainer: const Color(0xFFFFFFFF),
         secondaryContainer: const Color(0xFFF7E6D2),
         onSecondaryContainer: const Color(0xFF4D2A12),
         // 差し色 (からし)。記念日の点に使う
@@ -41,6 +44,9 @@ abstract final class AppTheme {
       ).copyWith(
         primary: const Color(0xFFE58B72),
         onPrimary: const Color(0xFF3A1408),
+        // ダークでは大きな面を明るくしすぎないよう、深いテラコッタに明るい文字
+        primaryContainer: const Color(0xFF7E3A2A),
+        onPrimaryContainer: const Color(0xFFFBE7DE),
         secondaryContainer: const Color(0xFF4A3324),
         onSecondaryContainer: const Color(0xFFF7E0C8),
         tertiary: const Color(0xFFE5B85C),
@@ -73,6 +79,12 @@ abstract final class AppTheme {
     bodyMedium: base.bodyMedium?.copyWith(height: 1.6),
     labelLarge: base.labelLarge?.copyWith(fontWeight: FontWeight.w700),
   );
+
+  static OutlineInputBorder _field(Color color, [double width = 1]) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: color, width: width),
+      );
 
   static ThemeData _build(ColorScheme scheme) {
     final base = ThemeData(colorScheme: scheme, fontFamily: fontFamily);
@@ -111,6 +123,17 @@ abstract final class AppTheme {
                 : scheme.onSurfaceVariant,
           ),
         ),
+      ),
+      // 入力欄: 白い地に細い線、角の丸み 14。選んでいる欄はテラコッタの線
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: scheme.surfaceContainerLowest,
+        border: _field(scheme.outlineVariant),
+        enabledBorder: _field(scheme.outlineVariant),
+        focusedBorder: _field(scheme.primary, 2),
+        errorBorder: _field(scheme.error),
+        focusedErrorBorder: _field(scheme.error, 2),
+        disabledBorder: _field(scheme.outlineVariant.withValues(alpha: 0.5)),
       ),
       dividerTheme: DividerThemeData(color: scheme.outlineVariant, space: 1),
       // 影で浮かせず、生成りの上に細い線で置く (紙に貼ったカードのように)

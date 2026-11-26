@@ -35,44 +35,55 @@ class SpecialDaysScreen extends ConsumerWidget {
         onPressed: () => showSpecialDaySheet(context),
       ),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: 88),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
         children: [
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
             child: Text(
               l.specialDaysShared,
-              style: Theme.of(context).textTheme.bodySmall,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
           if (days.isEmpty)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Text(l.specialDaysEmpty),
             ),
           for (final d in days)
-            ListTile(
-              key: Key('specialDays.item.${d.id}'),
-              leading: Icon(
-                d.kind == SpecialDayKind.birthday
-                    ? Icons.cake_outlined
-                    : Icons.favorite_border,
-              ),
-              title: Text(specialDayLabel(l, d)),
-              subtitle: Text(formatDateWithYear(l, d.date)),
-              onTap: () => showSpecialDaySheet(context, editing: d),
-              trailing: IconButton(
-                tooltip: l.commonDeleteTooltip,
-                icon: const Icon(Icons.delete_outline),
-                onPressed: () async {
-                  if (await confirmDelete(
-                    context,
-                    l.specialDayDeleteConfirm(d.title),
-                  )) {
-                    await ref
-                        .read(appControllerProvider.notifier)
-                        .deleteSpecialDay(d.id);
-                  }
-                },
+            Card(
+              child: ListTile(
+                key: Key('specialDays.item.${d.id}'),
+                leading: CircleAvatar(
+                  backgroundColor: Theme.of(context)
+                      .colorScheme
+                      .secondaryContainer,
+                  child: Icon(
+                    // ハートでは飾らない (DESIGN.md の方針)
+                    d.kind == SpecialDayKind.birthday
+                        ? Icons.cake_outlined
+                        : Icons.flag_outlined,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+                title: Text(specialDayLabel(l, d)),
+                subtitle: Text(formatDateWithYear(l, d.date)),
+                onTap: () => showSpecialDaySheet(context, editing: d),
+                trailing: IconButton(
+                  tooltip: l.commonDeleteTooltip,
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () async {
+                    if (await confirmDelete(
+                      context,
+                      l.specialDayDeleteConfirm(d.title),
+                    )) {
+                      await ref
+                          .read(appControllerProvider.notifier)
+                          .deleteSpecialDay(d.id);
+                    }
+                  },
+                ),
               ),
             ),
         ],

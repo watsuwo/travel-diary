@@ -34,6 +34,13 @@ void main() {
         );
       });
 
+      test('大きなテラコッタの面の上の文字が読める', () {
+        expect(
+          contrast(scheme.onPrimaryContainer, scheme.primaryContainer),
+          greaterThanOrEqualTo(4.5),
+        );
+      });
+
       test('強調の面の上の文字が読める', () {
         expect(
           contrast(scheme.onSecondaryContainer, scheme.secondaryContainer),

@@ -168,4 +168,28 @@ void main() {
       1,
     );
   });
+
+  testWidgets('思い出の詳細で、写真が何枚あって何枚目かが分かる。めくると変わる', (t) async {
+    await open(t);
+    // アルバムの 2 枚目 (初めてのカフェの 1 枚目) から開く
+    await show(t, 'アルバム');
+    await t.tap(find.byKey(const Key('memories.album.1')));
+    await t.pumpAndSettle();
+    expect(find.byType(MemoryDetailScreen), findsOneWidget);
+    expect(find.text('1 / 2'), findsOneWidget);
+    expect(find.bySemanticsLabel('写真 2枚中1枚目'), findsOneWidget);
+    await t.drag(find.byKey(const Key('memory.photos')), const Offset(-400, 0));
+    await t.pumpAndSettle();
+    expect(find.text('2 / 2'), findsOneWidget);
+    // 行った場所と、そこへのリンク
+    expect(find.text('行った場所'), findsOneWidget);
+    expect(find.text('海辺のカフェ'), findsOneWidget);
+  });
+
+  testWidgets('写真が 1 枚なら、何枚目かは出さない', (t) async {
+    await open(t);
+    await t.tap(find.text('また海辺のカフェ'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('memory.photoCounter')), findsNothing);
+  });
 }

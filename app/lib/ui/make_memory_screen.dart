@@ -11,6 +11,7 @@ import '../domain/photo_candidates.dart';
 import '../state/app_controller.dart';
 import 'format.dart';
 import 'l10n.dart';
+import 'section_heading.dart';
 
 /// 写真を選ぶ処理。テストで差し替える。
 final photoPickerProvider = Provider<Future<List<String>> Function()>(
@@ -113,19 +114,23 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l.makeMemoryTitle)),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           TextField(
             key: const Key('memory.title'),
             controller: _title,
-            decoration: InputDecoration(labelText: l.makeMemoryTitleLabel),
+            style: Theme.of(context).textTheme.titleMedium,
+            decoration: InputDecoration(
+              labelText: l.makeMemoryTitleLabel,
+              prefixIcon: const Icon(Icons.bookmark_border),
+            ),
             onChanged: (_) => setState(() {}),
           ),
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            icon: const Icon(Icons.event),
-            label: Text(formatDateWithYear(l, _date)),
-            onPressed: () async {
+          const SizedBox(height: 12),
+          // 日付は、入力欄と同じ形の欄を押して選ぶ
+          InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () async {
               final picked = await showDatePicker(
                 context: context,
                 initialDate: _date,
@@ -134,24 +139,33 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
               );
               if (picked != null) setState(() => _date = picked);
             },
+            child: InputDecorator(
+              decoration: const InputDecoration(
+                prefixIcon: Icon(Icons.event),
+                suffixIcon: Icon(Icons.expand_more),
+              ),
+              child: Text(
+                formatDateWithYear(l, _date),
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+            ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           TextField(
             key: const Key('memory.note'),
             controller: _note,
-            maxLines: 4,
-            decoration: InputDecoration(labelText: l.makeMemoryNoteLabel),
-          ),
-          const SizedBox(height: 16),
-          if (_showCandidates) ...[
-            Text(
-              l.makeMemoryCandidatesTitle,
-              style: Theme.of(context).textTheme.titleSmall,
+            minLines: 3,
+            maxLines: 6,
+            decoration: InputDecoration(
+              labelText: l.makeMemoryNoteLabel,
+              alignLabelWithHint: true,
             ),
-            const SizedBox(height: 8),
+          ),
+          if (_showCandidates) ...[
+            SectionHeading(l.makeMemoryCandidatesTitle),
             _candidateSection(context),
-            const SizedBox(height: 16),
           ],
+          SectionHeading(l.makeMemoryPhotosHeading),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -160,7 +174,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
                 Stack(
                   children: [
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(14),
                       child: Image.file(
                         File(path),
                         width: 96,
@@ -189,6 +203,17 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
                       : l.makeMemoryPickOtherPhotos,
                   child: OutlinedButton(
                     key: const Key('memory.addPhotos'),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: Theme.of(context)
+                          .colorScheme
+                          .surfaceContainerLowest,
+                      side: BorderSide(
+                        color: Theme.of(context).colorScheme.outlineVariant,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
                     onPressed: _pickPhotos,
                     child: const Icon(Icons.add_photo_alternate_outlined),
                   ),
@@ -199,7 +224,9 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
           const SizedBox(height: 8),
           Text(
             l.makeMemoryPhotosHint,
-            style: Theme.of(context).textTheme.bodySmall,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),
@@ -208,6 +235,9 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
           padding: const EdgeInsets.all(16),
           child: FilledButton(
             key: const Key('memory.save'),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+            ),
             onPressed: _title.text.trim().isEmpty || _saving ? null : _save,
             child: Text(l.makeMemorySave),
           ),

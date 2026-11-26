@@ -232,6 +232,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get calendarLegendBusy => '予定あり';
 
   @override
+  String get calendarLegendProposal => 'この日どう？の候補';
+
+  @override
   String get calendarToday => '今日';
 
   @override
@@ -250,6 +253,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get makeMemoryNoteLabel => 'ひとこと日記';
+
+  @override
+  String get makeMemoryPhotosHeading => '残す写真';
 
   @override
   String get makeMemoryRemovePhoto => '外す';
@@ -392,6 +398,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String memoryAuthor(String name) {
     return '$nameが残した思い出';
   }
+
+  @override
+  String memoryPhotoCounter(int index, int count) {
+    return '$index / $count';
+  }
+
+  @override
+  String memoryPhotoLabel(int index, int count) {
+    return '写真 $count枚中$index枚目';
+  }
+
+  @override
+  String get memoryNoteHeading => 'ひとこと日記';
+
+  @override
+  String get memoryPlaceHeading => '行った場所';
 
   @override
   String get memoryAgain => 'また行きたい';

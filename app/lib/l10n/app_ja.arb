@@ -286,6 +286,10 @@
   "@calendarLegendBusy": {
     "description": "カレンダーの点の凡例と読み上げ: どちらかの端末カレンダーに予定がある日 (中身は出さない)"
   },
+  "calendarLegendProposal": "この日どう？の候補",
+  "@calendarLegendProposal": {
+    "description": "カレンダーの点の凡例と読み上げ: 「この日どう？」で聞いている・聞かれている候補の日"
+  },
   "calendarToday": "今日",
   "@calendarToday": {
     "description": "カレンダーの日付の読み上げで、今日であることを伝える"
@@ -314,6 +318,10 @@
   "makeMemoryNoteLabel": "ひとこと日記",
   "@makeMemoryNoteLabel": {
     "description": "思い出のひとこと日記の入力欄"
+  },
+  "makeMemoryPhotosHeading": "残す写真",
+  "@makeMemoryPhotosHeading": {
+    "description": "思い出にする画面の、選んだ写真の見出し"
   },
   "makeMemoryRemovePhoto": "外す",
   "@makeMemoryRemovePhoto": {
@@ -517,6 +525,30 @@
         "type": "String"
       }
     }
+  },
+  "memoryPhotoCounter": "{index} / {count}",
+  "@memoryPhotoCounter": {
+    "description": "写真の何枚目か (思い出の詳細の写真の右上)",
+    "placeholders": {
+      "index": {"type": "int"},
+      "count": {"type": "int"}
+    }
+  },
+  "memoryPhotoLabel": "写真 {count}枚中{index}枚目",
+  "@memoryPhotoLabel": {
+    "description": "写真の読み上げ",
+    "placeholders": {
+      "index": {"type": "int"},
+      "count": {"type": "int"}
+    }
+  },
+  "memoryNoteHeading": "ひとこと日記",
+  "@memoryNoteHeading": {
+    "description": "思い出の詳細の、日記の見出し"
+  },
+  "memoryPlaceHeading": "行った場所",
+  "@memoryPlaceHeading": {
+    "description": "思い出の詳細の、場所の見出し"
   },
   "memoryAgain": "また行きたい",
   "@memoryAgain": {
