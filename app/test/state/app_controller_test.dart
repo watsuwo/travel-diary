@@ -40,6 +40,19 @@ void main() {
     expect(pair.inviteCode, matches(RegExp(r'^[A-HJKMNP-Z2-9]{6}$')));
   });
 
+  test('招待コードを再発行すると、新しいコードと発行した時刻になる', () async {
+    final (_, ctrl, repo) = await make(const AppData(uid: 'me'));
+    await ctrl.createPair(myName: 'さき', startedOn: DateTime(2024, 4, 1));
+    final before = repo.data!.pair!;
+    expect(before.inviteIssuedAt, isNotNull);
+    expect(before.inviteExpired(DateTime.now()), isFalse);
+    await ctrl.reissueInviteCode();
+    final after = repo.data!.pair!;
+    expect(after.inviteCode, isNot(before.inviteCode));
+    expect(after.inviteCode, matches(RegExp(r'^[A-HJKMNP-Z2-9]{6}$')));
+    expect(after.inviteIssuedAt!.isBefore(before.inviteIssuedAt!), isFalse);
+  });
+
   test('ハートは付け外しできる', () async {
     final (_, ctrl, repo) = await make(seededData());
     final place = await ctrl.addPlace(name: 'カフェ', tag: PlaceTag.food);

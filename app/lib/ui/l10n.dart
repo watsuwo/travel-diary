@@ -53,6 +53,7 @@ String placeTagLabel(AppLocalizations l, PlaceTag tag) => switch (tag) {
 String pairJoinErrorMessage(AppLocalizations l, PairJoinError e) => switch (e) {
   PairJoinError.serverRequired => l.pairJoinServerRequired,
   PairJoinError.notFound => l.pairJoinNotFound,
+  PairJoinError.expired => l.pairJoinExpired,
   PairJoinError.pairFull => l.pairJoinPairFull,
   PairJoinError.alreadyPaired => l.pairJoinAlreadyPaired,
   PairJoinError.unavailable => l.pairJoinUnavailable,

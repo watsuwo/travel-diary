@@ -14,6 +14,10 @@ String formatDate(AppLocalizations l, DateTime d) =>
 String formatDateWithYear(AppLocalizations l, DateTime d) =>
     DateFormat.yMMMEd(l.localeName).format(d);
 
+/// 5月4日(土) 15:00 / Sat, May 4 15:00
+String formatDateTime(AppLocalizations l, DateTime d) =>
+    DateFormat.MMMEd(l.localeName).add_Hm().format(d);
+
 /// 2024年5月 / May 2024
 String formatMonth(AppLocalizations l, DateTime d) =>
     DateFormat.yMMMM(l.localeName).format(d);

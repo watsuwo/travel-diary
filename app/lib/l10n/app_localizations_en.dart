@@ -203,6 +203,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your partner can join once the app is connected to the server.';
 
   @override
+  String inviteExpiresAt(String date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String get inviteExpired => 'This invite code has expired. Issue a new one.';
+
+  @override
+  String get inviteReissue => 'New code';
+
+  @override
+  String get inviteReissued => 'Issued a new invite code';
+
+  @override
   String inviteMessage(String code) {
     return 'Let\'s save places we want to go together in Odekake Techo. Invite code: $code';
   }
@@ -512,6 +526,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pairJoinNotFound =>
       'Invite code not found. Please check it and try again.';
+
+  @override
+  String get pairJoinExpired =>
+      'This invite code has expired. Ask your partner to issue a new one.';
 
   @override
   String get pairJoinPairFull => 'This pair already has two people.';

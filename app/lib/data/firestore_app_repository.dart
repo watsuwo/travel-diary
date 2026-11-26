@@ -11,7 +11,8 @@
 //                                   相手の答えは、自分が同じ質問に答えたあとだけ読める
 //   pairs/{pairId}/questions/{questionId}  { answeredOn: { uid: 'yyyy-MM-dd' } }  だれがいつ答えたか (中身は入れない)
 //   pairs/{pairId}/specialDays/{id} SpecialDay.toJson() から id を除いたもの (誕生日などの記念日)
-//   invites/{code}                  { pairId, createdBy }          作るだけ。読めない (参加は Cloud Functions の joinPair)
+//   invites/{code}                  { pairId, createdBy }          作るだけ。読めない (参加は Cloud Functions の joinPair)。
+//                                                                  再発行のときに古いものを消す。作ってから 7 日で使えなくなる
 // 項目名は端末の中に保存する JSON と同じにする。消したり名前を変えたりすると、出ている版のアプリが読めなくなる (pr-review 2.5)。
 import 'dart:async';
 
@@ -35,6 +36,7 @@ typedef JoinPairCall = Future<void> Function({
 PairJoinError pairJoinErrorFromCode(String code) => switch (code) {
   'invalid-argument' || 'not-found' => PairJoinError.notFound,
   'failed-precondition' => PairJoinError.pairFull,
+  'permission-denied' => PairJoinError.expired,
   'already-exists' => PairJoinError.alreadyPaired,
   'resource-exhausted' => PairJoinError.tooManyAttempts,
   _ => PairJoinError.unavailable,
@@ -85,6 +87,12 @@ class FirestoreAppRepository implements AppRepository {
     json['unpairedAt'] = switch (json['unpairedAt']) {
       final Timestamp t => t.toDate(),
       null when json['unpairedBy'] != null => DateTime.now(),
+      final other => other,
+    };
+    // 発行した時刻もサーバーの時刻。決まるまでは端末の時刻で出す
+    json['inviteIssuedAt'] = switch (json['inviteIssuedAt']) {
+      final Timestamp t => t.toDate(),
+      null when s.metadata.hasPendingWrites => DateTime.now(),
       final other => other,
     };
     return Pair.fromJson(json);
@@ -335,7 +343,11 @@ class FirestoreAppRepository implements AppRepository {
   Future<void> createPair(Pair pair) {
     final uid = _me;
     final batch = _db.batch()
-      ..set(_db.doc('pairs/${pair.id}'), _withoutId(pair.toJson()))
+      // 招待コードを発行した時刻は、サーバーの時刻にする (ルールも request.time との一致を求める)
+      ..set(_db.doc('pairs/${pair.id}'), {
+        ..._withoutId(pair.toJson()),
+        'inviteIssuedAt': FieldValue.serverTimestamp(),
+      })
       // 招待コードから相手がペアを探すための索引。コードが重なったら作れず (ルールで拒まれ)、
       // users/{uid} も戻るのでペアリングの画面に戻る。もう一度はじめると別のコードになる
       ..set(_db.doc('invites/${pair.inviteCode}'), {
@@ -346,6 +358,26 @@ class FirestoreAppRepository implements AppRepository {
         'pairId': pair.id,
       }, SetOptions(merge: true));
     _pairId = pair.id;
+    return _fire(batch.commit());
+  }
+
+  /// 新しいコードの索引を作り、ペアのコードを書き換え、古いコードの索引を消す (1 回の書き込みで)。
+  /// 相手が加わったあとはルールで拒まれる。
+  @override
+  Future<void> reissueInviteCode({
+    required String oldCode,
+    required String newCode,
+  }) {
+    final uid = _me;
+    final batch = _db.batch()
+      ..set(_db.doc('invites/$newCode'), {'pairId': _pairId, 'createdBy': uid})
+      ..update(_pair, {
+        'inviteCode': newCode,
+        'inviteIssuedAt': FieldValue.serverTimestamp(),
+      });
+    if (isInviteCode(oldCode) && oldCode != newCode) {
+      batch.delete(_db.doc('invites/$oldCode'));
+    }
     return _fire(batch.commit());
   }
 

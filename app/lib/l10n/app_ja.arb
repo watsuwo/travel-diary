@@ -227,6 +227,28 @@
   "@inviteServerNote": {
     "description": "サーバーにつないでいない版での注意"
   },
+  "inviteExpiresAt": "{date}まで使えます",
+  "@inviteExpiresAt": {
+    "description": "招待コードの有効期限 (発行から7日)",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "12月4日(金) 15:00"
+      }
+    }
+  },
+  "inviteExpired": "招待コードの有効期限が切れました。新しいコードを発行してください。",
+  "@inviteExpired": {
+    "description": "招待コードの有効期限が切れたときの案内"
+  },
+  "inviteReissue": "コードを再発行",
+  "@inviteReissue": {
+    "description": "招待コードを新しくするボタン"
+  },
+  "inviteReissued": "新しい招待コードを発行しました",
+  "@inviteReissued": {
+    "description": "招待コードを新しくしたときの知らせ"
+  },
   "inviteMessage": "おでかけ手帳でいっしょに行きたい場所を貯めよう。招待コード: {code}",
   "@inviteMessage": {
     "description": "LINE などで相手に送る招待のメッセージ",
@@ -661,6 +683,10 @@
   "pairJoinNotFound": "招待コードが見つかりません。もう一度確かめてください。",
   "@pairJoinNotFound": {
     "description": "参加できなかった理由: コードが見つからない"
+  },
+  "pairJoinExpired": "この招待コードは有効期限が切れています。相手に新しいコードを発行してもらってください。",
+  "@pairJoinExpired": {
+    "description": "参加できなかった理由: コードの有効期限 (発行から7日) が切れている"
   },
   "pairJoinPairFull": "このペアには、すでに2人が参加しています。",
   "@pairJoinPairFull": {

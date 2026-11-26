@@ -6,10 +6,12 @@ import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/misc.dart' show Override;
 
 import '../domain/place_preview.dart';
@@ -76,6 +78,21 @@ Future<void> connectToEmulators(FirebaseApp app, {String? host}) async {
   ).useFunctionsEmulator(h, EmulatorPorts.functions);
 }
 
+/// App Check を始める。Cloud Functions・Firestore・Storage を呼ぶたびに、本物のアプリからの呼び出しである印
+/// (トークン) が付く。サーバーが印を求めるかは、コンソールの「適用」と関数の ENFORCE_APP_CHECK で決める
+/// (docs/security.md)。デバッグ版は端末の証明が通らないので、デバッグ用のプロバイダーにする
+/// (初回の起動でログに出るデバッグトークンを、コンソールに登録する)。
+/// エミュレーターは印を確かめないので、エミュレーターにつなぐときは呼ばない。
+Future<void> activateAppCheck(FirebaseApp app) =>
+    FirebaseAppCheck.instanceFor(app: app).activate(
+      providerAndroid: kDebugMode
+          ? const AndroidDebugProvider()
+          : const AndroidPlayIntegrityProvider(),
+      providerApple: kDebugMode
+          ? const AppleDebugProvider()
+          : const AppleAppAttestWithDeviceCheckFallbackProvider(),
+    );
+
 /// Firestore に保存する置き場所。アプリと結合テストで同じ組み立てを使う
 /// (結合テストが、アプリと同じつなぎ方の Cloud Functions の joinPair を通るように)。
 FirestoreAppRepository firestoreAppRepository(
@@ -111,7 +128,11 @@ Future<List<Override>> firebaseOverrides(
   final app = await Firebase.initializeApp(
     options: options ?? (useFirebaseEmulator ? emulatorOptions : null),
   );
-  if (useFirebaseEmulator) await connectToEmulators(app);
+  if (useFirebaseEmulator) {
+    await connectToEmulators(app);
+  } else {
+    await activateAppCheck(app);
+  }
   final functions = FirebaseFunctions.instanceFor(region: functionsRegion);
   return [
     appRepositoryProvider.overrideWithValue(firestoreAppRepository(app)),

@@ -10,4 +10,10 @@ void main() {
     expect(e, PairJoinError.tooManyAttempts);
     expect(pairJoinErrorMessage(AppLocalizationsJa(), e), contains('1時間ほど'));
   });
+
+  test('期限切れの招待コード (permission-denied) は、相手に再発行を頼むよう知らせる', () {
+    final e = pairJoinErrorFromCode('permission-denied');
+    expect(e, PairJoinError.expired);
+    expect(pairJoinErrorMessage(AppLocalizationsJa(), e), contains('有効期限'));
+  });
 }

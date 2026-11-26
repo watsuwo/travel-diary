@@ -351,6 +351,30 @@ abstract class AppLocalizations {
   /// **'この版では、相手はまだ参加できません。'**
   String get inviteServerNote;
 
+  /// 招待コードの有効期限 (発行から7日)
+  ///
+  /// In ja, this message translates to:
+  /// **'{date}まで使えます'**
+  String inviteExpiresAt(String date);
+
+  /// 招待コードの有効期限が切れたときの案内
+  ///
+  /// In ja, this message translates to:
+  /// **'招待コードの有効期限が切れました。新しいコードを発行してください。'**
+  String get inviteExpired;
+
+  /// 招待コードを新しくするボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'コードを再発行'**
+  String get inviteReissue;
+
+  /// 招待コードを新しくしたときの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'新しい招待コードを発行しました'**
+  String get inviteReissued;
+
   /// LINE などで相手に送る招待のメッセージ
   ///
   /// In ja, this message translates to:
@@ -884,6 +908,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'招待コードが見つかりません。もう一度確かめてください。'**
   String get pairJoinNotFound;
+
+  /// 参加できなかった理由: コードの有効期限 (発行から7日) が切れている
+  ///
+  /// In ja, this message translates to:
+  /// **'この招待コードは有効期限が切れています。相手に新しいコードを発行してもらってください。'**
+  String get pairJoinExpired;
 
   /// 参加できなかった理由: ペアがもう 2 人そろっている
   ///

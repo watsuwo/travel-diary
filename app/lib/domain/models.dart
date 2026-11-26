@@ -25,6 +25,10 @@ enum PlaceTag {
       values.firstWhere((t) => t.name == name, orElse: () => outing);
 }
 
+/// 招待コードが使える期間 (発行してから)。過ぎたら発行し直す。
+/// サーバーの判定 (firebase/functions/src/join.ts の INVITE_TTL_MS) と合わせる。
+const inviteCodeLifetime = Duration(days: 7);
+
 /// ふたり。members は 1 人 (相手が未参加) か 2 人。
 class const Pair({
   required final String id,
@@ -39,6 +43,10 @@ class const Pair({
   /// 相手に送る招待コード。
   required final String inviteCode,
 
+  /// 招待コードを発行した時刻。[inviteCodeLifetime] のあいだ使える。
+  /// 後から足した項目なので、古いデータにはない (null)。
+  final DateTime? inviteIssuedAt,
+
   /// ペアを解除した時刻。解除していなければ null。ここから 30 日後にデータを消す (retention.dart)。
   final DateTime? unpairedAt,
 
@@ -48,6 +56,13 @@ class const Pair({
   bool get isComplete => members.length >= 2;
 
   bool get isUnpaired => unpairedAt != null;
+
+  /// 招待コードが使えなくなる時刻。発行した時刻が分からなければ null。
+  DateTime? get inviteExpiresAt => inviteIssuedAt?.add(inviteCodeLifetime);
+
+  /// [now] の時点で、招待コードの期限が切れているか (発行した時刻が分からなければ、切れているとみなす)。
+  bool inviteExpired(DateTime now) =>
+      inviteExpiresAt == null || !now.isBefore(inviteExpiresAt!);
 
   String? partnerOf(String uid) {
     for (final m in members) {
@@ -60,12 +75,15 @@ class const Pair({
     List<String>? members,
     Map<String, String>? names,
     DateTime? startedOn,
+    String? inviteCode,
+    DateTime? inviteIssuedAt,
   }) => Pair(
     id: id,
     members: members ?? this.members,
     names: names ?? this.names,
     startedOn: startedOn ?? this.startedOn,
-    inviteCode: inviteCode,
+    inviteCode: inviteCode ?? this.inviteCode,
+    inviteIssuedAt: inviteIssuedAt ?? this.inviteIssuedAt,
     unpairedAt: unpairedAt,
     unpairedBy: unpairedBy,
   );
@@ -77,6 +95,7 @@ class const Pair({
     names: names,
     startedOn: startedOn,
     inviteCode: inviteCode,
+    inviteIssuedAt: inviteIssuedAt,
     unpairedAt: at,
     unpairedBy: by,
   );
@@ -87,6 +106,7 @@ class const Pair({
     'names': names,
     'startedOn': ymd(startedOn),
     'inviteCode': inviteCode,
+    if (inviteIssuedAt case final at?) 'inviteIssuedAt': at.toIso8601String(),
     // 解除していなければ書かない (Firestore では、項目がないペアは定期削除の検索に出てこない)
     if (unpairedAt case final at?) 'unpairedAt': at.toIso8601String(),
     'unpairedBy': ?unpairedBy,
@@ -100,6 +120,11 @@ class const Pair({
     ),
     startedOn: _parseYmd(j['startedOn']! as String),
     inviteCode: j['inviteCode'] as String? ?? '',
+    inviteIssuedAt: switch (j['inviteIssuedAt']) {
+      final String s => DateTime.parse(s),
+      final DateTime d => d,
+      _ => null,
+    },
     // 解除の項目は後から足した。古いデータにはないので null (解除していない) として読む。
     // 端末の中の JSON は ISO 8601 の文字列、Firestore からは DateTime (Timestamp を置き換えたもの) で届く
     unpairedAt: switch (j['unpairedAt']) {
