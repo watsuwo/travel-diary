@@ -146,10 +146,24 @@ class AppController extends AsyncNotifier<AppData> {
       names: {_data.uid: myName},
       startedOn: dateOnly(startedOn),
       inviteCode: newInviteCode(),
+      inviteIssuedAt: DateTime.now(),
     );
     return _update(
       (d) => d.copyWith(pair: pair),
       (repo) => repo.createPair(pair),
+    );
+  }
+
+  /// 招待コードを発行し直す (期限が切れた・人に見られたとき)。相手が加わる前だけ。
+  Future<void> reissueInviteCode() {
+    final oldCode = _data.pair!.inviteCode;
+    final newCode = newInviteCode();
+    final now = DateTime.now();
+    return _update(
+      (d) => d.copyWith(
+        pair: d.pair!.copyWith(inviteCode: newCode, inviteIssuedAt: now),
+      ),
+      (repo) => repo.reissueInviteCode(oldCode: oldCode, newCode: newCode),
     );
   }
 

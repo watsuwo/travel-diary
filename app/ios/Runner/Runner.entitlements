@@ -11,5 +11,9 @@
 	<array>
 		<string>Default</string>
 	</array>
+	<!-- App Check の App Attest (本物のアプリからの呼び出しかをサーバーが確かめる。docs/security.md)。
+	     App ID にも App Attest の機能が要る。配布用は production にする -->
+	<key>com.apple.developer.devicecheck.appattest-environment</key>
+	<string>development</string>
 </dict>
 </plist>

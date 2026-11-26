@@ -6,6 +6,7 @@ import http from 'node:http';
 import https from 'node:https';
 import { logger } from 'firebase-functions';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
+import { enforceAppCheck } from './appCheck.js';
 import { assertNotLimited, byUser, count } from './limits.js';
 import { PREVIEWS_PER_USER } from './rateLimit.js';
 import {
@@ -32,7 +33,7 @@ const USER_AGENT = 'Mozilla/5.0 (compatible; OdekakeTechoPreview/1.0)';
  * 費用が膨らまないよう、同時に動く数と、1 人が呼べる回数を絞る (rateLimit.ts)。
  */
 export const fetchPlacePreview = onCall(
-  { region: 'asia-northeast1', maxInstances: 5, timeoutSeconds: 20, memory: '256MiB' },
+  { region: 'asia-northeast1', maxInstances: 5, timeoutSeconds: 20, memory: '256MiB', enforceAppCheck },
   async (request): Promise<PlacePreview> => {
     const uid = request.auth?.uid;
     if (!uid) {

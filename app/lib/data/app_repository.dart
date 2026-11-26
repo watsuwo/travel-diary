@@ -26,6 +26,12 @@ abstract interface class AppRepository {
   /// 自分の呼び名・付き合った日を変える。null のものは変えない。
   Future<void> updatePair({String? myName, DateTime? startedOn});
 
+  /// 招待コードを [oldCode] から [newCode] に発行し直す (相手が加わる前だけ)。古いコードは使えなくなる。
+  Future<void> reissueInviteCode({
+    required String oldCode,
+    required String newCode,
+  });
+
   /// 招待コードで相手のペアに加わる。失敗したら [PairJoinException]。
   Future<void> joinPair({required String code, required String myName});
 
@@ -75,6 +81,9 @@ enum PairJoinError {
 
   /// コードの形が違う・見つからない。
   notFound,
+
+  /// コードの有効期限が切れている (発行から 7 日)。
+  expired,
 
   /// 相手のペアがもう 2 人そろっている。
   pairFull,
@@ -151,6 +160,19 @@ abstract class WholeAppRepository implements AppRepository {
 
   @override
   Future<void> createPair(Pair pair) => _mutate((d) => d.copyWith(pair: pair));
+
+  @override
+  Future<void> reissueInviteCode({
+    required String oldCode,
+    required String newCode,
+  }) => _mutate(
+    (d) => d.copyWith(
+      pair: d.pair!.copyWith(
+        inviteCode: newCode,
+        inviteIssuedAt: DateTime.now(),
+      ),
+    ),
+  );
 
   @override
   Future<void> updatePair({String? myName, DateTime? startedOn}) =>

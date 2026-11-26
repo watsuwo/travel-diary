@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { decideJoin, JoinError, parseJoinRequest } from './join.js';
+import { decideJoin, INVITE_TTL_MS, JoinError, parseJoinRequest } from './join.js';
 
 const fails = (fn: () => unknown, code: string) =>
   assert.throws(fn, (e: unknown) => e instanceof JoinError && e.code === code);
@@ -25,30 +25,33 @@ test('形の違うコード・呼び名は受け付けない', () => {
 });
 
 const invite = { pairId: 'pair1' };
-const waiting = { members: ['alice'] };
+const now = new Date('2026-11-27T12:00:00Z');
+/** 入力したコードと、きのう作った招待コード。 */
+const fresh = { code: 'ABC234', inviteCreatedAt: new Date(now.getTime() - 24 * 60 * 60 * 1000), now };
+const waiting = { members: ['alice'], inviteCode: 'ABC234' };
 
 test('相手が 1 人で待っているペアに加われる', () => {
-  assert.deepEqual(decideJoin({ uid: 'bob', invite, pair: waiting, user: undefined }), {
+  assert.deepEqual(decideJoin({ ...fresh, uid: 'bob', invite, pair: waiting, user: undefined }), {
     kind: 'join',
     pairId: 'pair1',
   });
 });
 
 test('コードがない・ペアがないときは見つからない', () => {
-  fails(() => decideJoin({ uid: 'bob', invite: undefined, pair: undefined, user: undefined }), 'not-found');
-  fails(() => decideJoin({ uid: 'bob', invite, pair: undefined, user: undefined }), 'not-found');
-  fails(() => decideJoin({ uid: 'bob', invite: {}, pair: waiting, user: undefined }), 'not-found');
+  fails(() => decideJoin({ ...fresh, uid: 'bob', invite: undefined, pair: undefined, user: undefined }), 'not-found');
+  fails(() => decideJoin({ ...fresh, uid: 'bob', invite, pair: undefined, user: undefined }), 'not-found');
+  fails(() => decideJoin({ ...fresh, uid: 'bob', invite: {}, pair: waiting, user: undefined }), 'not-found');
 });
 
 test('2 人そろったペアには加われない', () => {
   fails(
-    () => decideJoin({ uid: 'eve', invite, pair: { members: ['alice', 'bob'] }, user: undefined }),
+    () => decideJoin({ ...fresh, uid: 'eve', invite, pair: { members: ['alice', 'bob'], inviteCode: 'ABC234' }, user: undefined }),
     'failed-precondition',
   );
 });
 
 test('自分のコードで自分のペアに加わろうとしても、メンバーは増やさない', () => {
-  assert.deepEqual(decideJoin({ uid: 'alice', invite, pair: waiting, user: { pairId: 'pair1' } }), {
+  assert.deepEqual(decideJoin({ ...fresh, uid: 'alice', invite, pair: waiting, user: { pairId: 'pair1' } }), {
     kind: 'already-member',
     pairId: 'pair1',
   });
@@ -56,24 +59,40 @@ test('自分のコードで自分のペアに加わろうとしても、メン�
 
 test('もう別のペアに入っている人は加われない', () => {
   fails(
-    () => decideJoin({ uid: 'bob', invite, pair: waiting, user: { pairId: 'other' } }),
+    () => decideJoin({ ...fresh, uid: 'bob', invite, pair: waiting, user: { pairId: 'other' } }),
     'already-exists',
   );
   // users/{uid} はあるがペアがない (pairId がない) なら加われる
-  assert.equal(decideJoin({ uid: 'bob', invite, pair: waiting, user: {} }).kind, 'join');
+  assert.equal(decideJoin({ ...fresh, uid: 'bob', invite, pair: waiting, user: {} }).kind, 'join');
 });
 
 test('解除したペアの招待コードでは加われない (メンバーだった人も)', () => {
-  const unpaired = { members: ['alice'], unpairedAt: new Date('2026-01-01T00:00:00Z') };
-  fails(() => decideJoin({ uid: 'bob', invite, pair: unpaired, user: undefined }), 'not-found');
-  fails(() => decideJoin({ uid: 'alice', invite, pair: unpaired, user: undefined }), 'not-found');
+  const unpaired = { members: ['alice'], inviteCode: 'ABC234', unpairedAt: new Date('2026-01-01T00:00:00Z') };
+  fails(() => decideJoin({ ...fresh, uid: 'bob', invite, pair: unpaired, user: undefined }), 'not-found');
+  fails(() => decideJoin({ ...fresh, uid: 'alice', invite, pair: unpaired, user: undefined }), 'not-found');
 });
 
 test('users の pairId を消していても、解除していない別のペアに入っていれば加われない', () => {
   // users/{uid}.pairId は本人が書き換えられるので、ペアの members から探した結果も見る
-  fails(() => decideJoin({ uid: 'bob', invite, pair: waiting, user: {}, activePairIds: ['other'] }), 'already-exists');
+  fails(() => decideJoin({ ...fresh, uid: 'bob', invite, pair: waiting, user: {}, activePairIds: ['other'] }), 'already-exists');
   // 加わろうとしているペアそのものなら、やり直しとして通す
-  assert.equal(decideJoin({ uid: 'alice', invite, pair: waiting, user: {}, activePairIds: ['pair1'] }).kind, 'already-member');
+  assert.equal(decideJoin({ ...fresh, uid: 'alice', invite, pair: waiting, user: {}, activePairIds: ['pair1'] }).kind, 'already-member');
   // 解除したペアは activePairIds に入らない (index.ts が除く) ので、新しいペアに加われる
-  assert.equal(decideJoin({ uid: 'bob', invite, pair: waiting, user: {}, activePairIds: [] }).kind, 'join');
+  assert.equal(decideJoin({ ...fresh, uid: 'bob', invite, pair: waiting, user: {}, activePairIds: [] }).kind, 'join');
+});
+
+test('作ってから 7 日を過ぎた招待コードでは加われない (メンバーのやり直しは通す)', () => {
+  const at = (ms: number) => ({ ...fresh, inviteCreatedAt: new Date(now.getTime() - ms) });
+  assert.equal(decideJoin({ ...at(INVITE_TTL_MS), uid: 'bob', invite, pair: waiting, user: undefined }).kind, 'join');
+  fails(() => decideJoin({ ...at(INVITE_TTL_MS + 1), uid: 'bob', invite, pair: waiting, user: undefined }), 'permission-denied');
+  fails(() => decideJoin({ ...fresh, inviteCreatedAt: undefined, uid: 'bob', invite, pair: waiting, user: undefined }), 'permission-denied');
+  assert.equal(
+    decideJoin({ ...at(INVITE_TTL_MS + 1), uid: 'alice', invite, pair: waiting, user: { pairId: 'pair1' } }).kind,
+    'already-member',
+  );
+});
+
+test('発行し直す前の古い招待コードでは加われない (消しそこねて残っていても)', () => {
+  fails(() => decideJoin({ ...fresh, code: 'OLD234', uid: 'bob', invite, pair: waiting, user: undefined }), 'not-found');
+  fails(() => decideJoin({ ...fresh, uid: 'bob', invite, pair: { members: ['alice'] }, user: undefined }), 'not-found');
 });

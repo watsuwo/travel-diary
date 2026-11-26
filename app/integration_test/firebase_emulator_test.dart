@@ -276,7 +276,17 @@ void main() {
     final pairDoc = await saki.db
         .doc('pairs/${pair.id}')
         .get(const GetOptions(source: Source.server));
-    expect(pairDoc.data(), {...pair.toJson()}..remove('id'));
+    // 招待コードを発行した時刻は、サーバーの時刻 (ルールも request.time との一致を求める)
+    final issuedAt = pairDoc.data()!['inviteIssuedAt'];
+    expect(issuedAt, isA<Timestamp>());
+    expect(
+      (issuedAt as Timestamp).toDate().difference(DateTime.now()).abs(),
+      lessThan(const Duration(minutes: 5)),
+    );
+    expect(
+      {...pairDoc.data()!}..remove('inviteIssuedAt'),
+      {...pair.toJson()}..remove('id'),
+    );
     // 招待コードの索引は、作った本人にも読めない (総当たりで探せないように)
     await expectLater(
       saki.db
@@ -583,6 +593,44 @@ void main() {
     await expectLater(
       saki.repo.joinPair(code: evePair.inviteCode, myName: 'さき'),
       joinError(PairJoinError.alreadyPaired),
+    );
+  });
+
+  testWidgets('招待コードを再発行すると、古いコードでは加われず、新しいコードで加われる', (t) async {
+    final saki = await device('saki');
+    final pair = newPair(saki);
+    await saki.repo.createPair(pair);
+    await saki.until((d) => d.pair != null);
+    final newCode = newInviteCode();
+    await saki.repo.reissueInviteCode(
+      oldCode: pair.inviteCode,
+      newCode: newCode,
+    );
+    await saki.until(
+      (d) => d.pair!.inviteCode == newCode && d.pair!.inviteIssuedAt != null,
+      reason: '新しいコード',
+    );
+
+    final kenta = await device('kenta');
+    await expectLater(
+      kenta.repo.joinPair(code: pair.inviteCode, myName: 'けんた'),
+      throwsA(
+        isA<PairJoinException>().having(
+          (e) => e.error,
+          'error',
+          PairJoinError.notFound,
+        ),
+      ),
+    );
+    await kenta.repo.joinPair(code: newCode, myName: 'けんた');
+    await kenta.until((d) => d.pair?.isComplete ?? false, reason: 'けんたが加わる');
+    // 相手が加わったあとは、再発行できない (ルールで拒まれる)
+    await expectLater(
+      saki.db.doc('pairs/${pair.id}').update({
+        'inviteCode': newInviteCode(),
+        'inviteIssuedAt': FieldValue.serverTimestamp(),
+      }),
+      deniedByRules,
     );
   });
 

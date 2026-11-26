@@ -31,6 +31,19 @@ service cloud.firestore {
           request.resource.data.unpairedBy == request.auth.uid);
     }
 
+    // 招待コードを変えないか、正しく発行し直すか。発行し直せるのは、相手が加わる前 (自分だけのペア) だけ。
+    // 新しいコードの索引 invites/{code} を同じ書き込みで作り、発行した時刻はサーバーの時刻だけ
+    // (joinPair は索引を作った時刻から 7 日で断る。ここの時刻はアプリで期限を見せるためのもの)
+    function keepsOrReissuesInvite(pairId) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['inviteCode', 'inviteIssuedAt']) ||
+        (resource.data.members == [request.auth.uid] &&
+          request.resource.data.inviteCode is string &&
+          request.resource.data.inviteCode.matches('^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$') &&
+          request.resource.data.inviteCode != resource.data.inviteCode &&
+          request.resource.data.inviteIssuedAt == request.time &&
+          getAfter(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.pairId == pairId);
+    }
+
     // ---- 書き込む値の確かめ (アプリを通さず直接書かれても、形と大きさを守る。docs/security.md) ----
 
     // 文字列で、長さが min〜max
@@ -89,28 +102,30 @@ service cloud.firestore {
       // 作るのは自分だけが入ったペア (相手は招待で加わる。招待の処理は Cloud Functions で行う)。
       // 呼び名は自分の分だけ。解除の項目は作るときには書けない
       allow create: if signedIn() &&
-        request.resource.data.keys().hasOnly(['members', 'names', 'startedOn', 'inviteCode']) &&
+        request.resource.data.keys().hasOnly(['members', 'names', 'startedOn', 'inviteCode', 'inviteIssuedAt']) &&
         request.resource.data.members == [request.auth.uid] &&
         request.resource.data.names is map &&
         request.resource.data.names.keys().hasOnly([request.auth.uid]) &&
         str(request.resource.data.names.get(request.auth.uid, ''), 1, 40) &&
         day(request.resource.data.startedOn) &&
         request.resource.data.inviteCode is string &&
-        request.resource.data.inviteCode.matches('^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$');
+        request.resource.data.inviteCode.matches('^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$') &&
+        request.resource.data.inviteIssuedAt == request.time;
       // members はアプリから変えられない (参加・解除は Cloud Functions で行う)。
-      // 招待コードも変えられない (invites/{code} と食い違わないように)
+      // 招待コードは、相手が加わる前に発行し直すときだけ変えられる (invites/{code} と食い違わないように。keepsOrReissuesInvite)
       // 解除は一方だけでできる (相手の承認は要らない)。解除したあとは、解除の取り消しも含めて何も変えられない
       // 呼び名は自分の分だけ変えられる (相手の呼び名を書き換えて、相手になりすませないように)
       allow update: if isMember(pairId) &&
         !isUnpaired(resource.data) &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['names', 'startedOn', 'unpairedAt', 'unpairedBy']) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['names', 'startedOn', 'unpairedAt', 'unpairedBy', 'inviteCode', 'inviteIssuedAt']) &&
         (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['names']) ||
           (request.resource.data.names is map &&
             request.resource.data.names.diff(resource.data.get('names', {})).affectedKeys().hasOnly([request.auth.uid]) &&
             str(request.resource.data.names.get(request.auth.uid, ''), 1, 40))) &&
         (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['startedOn']) ||
           day(request.resource.data.startedOn)) &&
-        keepsOrUnpairs();
+        keepsOrUnpairs() &&
+        keepsOrReissuesInvite(pairId);
       allow delete: if false;
 
       // 行きたい場所・予定・思い出など、ペアの下のものはすべて。
@@ -251,7 +266,8 @@ service cloud.firestore {
     // 招待コード → ペアの索引 { pairId, createdBy }。相手は Cloud Functions (joinPair) を通して加わる。
     // だれも読めない (コードを総当たりで探したり、一覧したりできないように)。joinPair は管理者の権限で読む。
     // 作れるのは、自分だけが入っていて招待コードが code のペアを指すものだけ (ペアと同じ書き込みで作る)。
-    // すでにあるコードへの書き込みは update になり拒まれるので、コードは重ならない
+    // すでにあるコードへの書き込みは update になり拒まれるので、コードは重ならない。
+    // 消せるのは作った人だけで、発行し直してペアのコードでなくなった古いコードだけ (発行し直しと同じ書き込みで消す)
     match /invites/{code} {
       allow read: if false;
       allow create: if signedIn() &&
@@ -260,7 +276,10 @@ service cloud.firestore {
         request.resource.data.pairId is string &&
         getAfter(/databases/$(database)/documents/pairs/$(request.resource.data.pairId)).data.members == [request.auth.uid] &&
         getAfter(/databases/$(database)/documents/pairs/$(request.resource.data.pairId)).data.inviteCode == code;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if signedIn() &&
+        resource.data.createdBy == request.auth.uid &&
+        getAfter(/databases/$(database)/documents/pairs/$(resource.data.pairId)).data.inviteCode != code;
     }
   }
 }

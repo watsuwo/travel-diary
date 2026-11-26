@@ -195,6 +195,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get inviteServerNote => 'この版では、相手はまだ参加できません。';
 
   @override
+  String inviteExpiresAt(String date) {
+    return '$dateまで使えます';
+  }
+
+  @override
+  String get inviteExpired => '招待コードの有効期限が切れました。新しいコードを発行してください。';
+
+  @override
+  String get inviteReissue => 'コードを再発行';
+
+  @override
+  String get inviteReissued => '新しい招待コードを発行しました';
+
+  @override
   String inviteMessage(String code) {
     return 'おでかけ手帳でいっしょに行きたい場所を貯めよう。招待コード: $code';
   }
@@ -496,6 +510,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pairJoinNotFound => '招待コードが見つかりません。もう一度確かめてください。';
+
+  @override
+  String get pairJoinExpired => 'この招待コードは有効期限が切れています。相手に新しいコードを発行してもらってください。';
 
   @override
   String get pairJoinPairFull => 'このペアには、すでに2人が参加しています。';

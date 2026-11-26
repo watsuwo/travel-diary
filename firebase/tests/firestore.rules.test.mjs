@@ -24,7 +24,10 @@ const validDoc = (c, uid) =>
     answers: { questionId: 'q001', uid, text: 'こたえ', answeredAt: '2024-05-01T10:00:00.000' },
     questions: { answeredOn: { [uid]: '2024-05-01' } },
   })[c];
-const newPair = (uid, extra = {}) => ({ members: [uid], names: { [uid]: 'え' }, startedOn: '2024-04-01', inviteCode: 'XYZ789', ...extra });
+const now = () => firebase.firestore.FieldValue.serverTimestamp();
+const newPair = (uid, extra = {}) => ({
+  members: [uid], names: { [uid]: 'え' }, startedOn: '2024-04-01', inviteCode: 'XYZ789', inviteIssuedAt: now(), ...extra,
+});
 
 describe('firestore.rules', () => {
   let env;
@@ -251,7 +254,7 @@ describe('firestore.rules', () => {
     const createPair = (uid, pairId, code, invite = { pairId, createdBy: uid }) => {
       const fs = db(uid);
       const batch = fs.batch();
-      batch.set(fs.doc(`pairs/${pairId}`), { members: [uid], names: { [uid]: 'え' }, startedOn: '2024-04-01', inviteCode: code });
+      batch.set(fs.doc(`pairs/${pairId}`), newPair(uid, { inviteCode: code }));
       batch.set(fs.doc(`invites/${code}`), invite);
       batch.set(fs.doc(`users/${uid}`), { pairId }, { merge: true });
       return batch.commit();
@@ -293,9 +296,66 @@ describe('firestore.rules', () => {
       await assertFails(db(null).doc('invites/TTT555').set({ pairId: 'x', createdBy: 'x' }));
     });
 
-    it('招待コードは消せない (使い終わったものは joinPair が消す)', async () => {
+    it('いまのコードは消せない (使い終わったものは joinPair が消す)', async () => {
       await createPair(EVE, 'new1', 'XYZ789');
       await assertFails(db(EVE).doc('invites/XYZ789').delete());
+    });
+
+    // アプリ (FirestoreAppRepository.reissueInviteCode) と同じ形で、新しいコードを作り、ペアを書き換え、古いコードを消す
+    const reissue = (uid, pairId, oldCode, code, { pair = {}, invite = { pairId, createdBy: uid }, deleteOld = true } = {}) => {
+      const fs = db(uid);
+      const batch = fs.batch();
+      batch.set(fs.doc(`invites/${code}`), invite);
+      batch.update(fs.doc(`pairs/${pairId}`), { inviteCode: code, inviteIssuedAt: now(), ...pair });
+      if (deleteOld) batch.delete(fs.doc(`invites/${oldCode}`));
+      return batch.commit();
+    };
+
+    it('相手が加わる前なら、招待コードを発行し直せる (古いコードも消える)', async () => {
+      await createPair(EVE, 'new1', 'XYZ789');
+      await assertSucceeds(reissue(EVE, 'new1', 'XYZ789', 'NEW234'));
+      await env.withSecurityRulesDisabled(async (ctx) => {
+        const fs = ctx.firestore();
+        assert.equal((await fs.doc('pairs/new1').get()).get('inviteCode'), 'NEW234');
+        assert.equal((await fs.doc('invites/NEW234').get()).get('pairId'), 'new1');
+        assert.equal((await fs.doc('invites/XYZ789').get()).exists, false);
+      });
+    });
+
+    it('発行し直しは、決まった形でしか行えない', async () => {
+      await createPair(EVE, 'new1', 'XYZ789');
+      // 索引を作らずにペアのコードだけ変える
+      await assertFails(db(EVE).doc('pairs/new1').update({ inviteCode: 'NEW234', inviteIssuedAt: now() }));
+      // 時刻を端末の値にする・時刻だけ変える
+      await assertFails(reissue(EVE, 'new1', 'XYZ789', 'NEW234', { pair: { inviteIssuedAt: new Date('2030-01-01') } }));
+      await assertFails(db(EVE).doc('pairs/new1').update({ inviteIssuedAt: now() }));
+      // 形の違うコード
+      await assertFails(reissue(EVE, 'new1', 'XYZ789', 'new234'));
+      // 人のペアを指す索引
+      await assertFails(reissue(EVE, 'new1', 'XYZ789', 'NEW234', { invite: { pairId: PAIR, createdBy: EVE } }));
+    });
+
+    it('相手が加わったあとや、解除したあとは、招待コードを発行し直せない', async () => {
+      await createPair(EVE, 'new1', 'XYZ789');
+      await env.withSecurityRulesDisabled(async (ctx) => {
+        await ctx.firestore().doc('pairs/new1').update({ members: [EVE, BOB] });
+      });
+      await assertFails(reissue(EVE, 'new1', 'XYZ789', 'NEW234'));
+      await assertFails(reissue(BOB, 'new1', 'XYZ789', 'NEW234'));
+
+      await createPair(ALICE, 'new2', 'AAA222');
+      await env.withSecurityRulesDisabled(async (ctx) => {
+        await ctx.firestore().doc('pairs/new2').update({ unpairedAt: new Date(), unpairedBy: ALICE });
+      });
+      await assertFails(reissue(ALICE, 'new2', 'AAA222', 'NEW345'));
+    });
+
+    it('人の招待コードは消せない', async () => {
+      await createPair(EVE, 'new1', 'XYZ789');
+      await reissue(EVE, 'new1', 'XYZ789', 'NEW234', { deleteOld: false });
+      // 古いコードでも、作った人でなければ消せない
+      await assertFails(db(ALICE).doc('invites/XYZ789').delete());
+      await assertSucceeds(db(EVE).doc('invites/XYZ789').delete());
     });
   });
 
@@ -493,6 +553,10 @@ describe('firestore.rules', () => {
       await assertFails(db(EVE).doc('pairs/n2').set(newPair(EVE, { unpairedAt: '2020-01-01', unpairedBy: EVE })));
       await assertFails(db(EVE).doc('pairs/n3').set(newPair(EVE, { inviteCode: 'abc' })));
       await assertFails(db(EVE).doc('pairs/n4').set(newPair(EVE, { extra: 'x' })));
+      // 招待コードを発行した時刻は、サーバーの時刻だけ (端末の時刻で期限をずらせないように)
+      await assertFails(db(EVE).doc('pairs/n5').set(newPair(EVE, { inviteIssuedAt: new Date('2030-01-01') })));
+      const { inviteIssuedAt: _, ...withoutIssuedAt } = newPair(EVE);
+      await assertFails(db(EVE).doc('pairs/n6').set(withoutIssuedAt));
     });
 
     it('決まっていない項目・形の違う値・大きすぎる値は書けない', async () => {

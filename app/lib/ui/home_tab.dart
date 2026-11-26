@@ -332,6 +332,7 @@ class _BirthdayPromptCard extends ConsumerWidget {
 }
 
 /// 相手が未参加のとき、招待コードを見せて LINE で送れるようにする。
+/// サーバーにつないだ版では、コードの有効期限 (発行から 7 日) を見せ、再発行できるようにする。
 class _InviteCard extends ConsumerWidget {
   const _InviteCard({required this.pair});
 
@@ -340,7 +341,12 @@ class _InviteCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final places = ref.watch(appControllerProvider).requireValue.places.length;
+    final controller = ref.read(appControllerProvider.notifier);
+    final online = controller.canJoinByCode;
+    final expired = online && pair.inviteExpired(DateTime.now());
+    final expiresAt = pair.inviteExpiresAt;
     final l = context.l10n;
+    final small = Theme.of(context).textTheme.bodySmall;
     final message = l.inviteMessage(pair.inviteCode);
     return Card(
       child: Padding(
@@ -353,43 +359,76 @@ class _InviteCard extends ConsumerWidget {
             SelectableText(
               pair.inviteCode,
               key: const Key('home.inviteCode'),
-              style: Theme.of(context).textTheme.headlineSmall
-                  ?.copyWith(letterSpacing: 4),
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                letterSpacing: 4,
+                decoration: expired ? TextDecoration.lineThrough : null,
+              ),
             ),
+            if (expired)
+              Text(
+                l.inviteExpired,
+                key: const Key('home.inviteExpired'),
+                style: small?.copyWith(
+                  color: Theme.of(context).colorScheme.error,
+                ),
+              )
+            else if (online && expiresAt != null)
+              Text(
+                l.inviteExpiresAt(formatDateTime(l, expiresAt)),
+                key: const Key('home.inviteExpiresAt'),
+                style: small,
+              ),
             if (places > 0) Text(l.invitePlacesSaved(places)),
             const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              children: [
-                FilledButton.icon(
-                  icon: const Icon(Icons.send),
-                  label: Text(l.inviteSendLine),
-                  onPressed: () => launchUrl(
-                    Uri.parse(
-                      'https://line.me/R/share?text=${Uri.encodeComponent(message)}',
+            if (!expired)
+              Wrap(
+                spacing: 8,
+                children: [
+                  FilledButton.icon(
+                    icon: const Icon(Icons.send),
+                    label: Text(l.inviteSendLine),
+                    onPressed: () => launchUrl(
+                      Uri.parse(
+                        'https://line.me/R/share?text=${Uri.encodeComponent(message)}',
+                      ),
+                      mode: LaunchMode.externalApplication,
                     ),
-                    mode: LaunchMode.externalApplication,
                   ),
-                ),
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.copy),
-                  label: Text(l.inviteCopy),
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.copy),
+                    label: Text(l.inviteCopy),
+                    onPressed: () async {
+                      await Clipboard.setData(ClipboardData(text: message));
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(
+                          context,
+                        ).showSnackBar(SnackBar(content: Text(l.inviteCopied)));
+                      }
+                    },
+                  ),
+                ],
+              ),
+            if (online)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  key: const Key('home.inviteReissue'),
+                  icon: const Icon(Icons.refresh),
+                  label: Text(l.inviteReissue),
                   onPressed: () async {
-                    await Clipboard.setData(ClipboardData(text: message));
+                    await controller.reissueInviteCode();
                     if (context.mounted) {
                       ScaffoldMessenger.of(
                         context,
-                      ).showSnackBar(SnackBar(content: Text(l.inviteCopied)));
+                      ).showSnackBar(SnackBar(content: Text(l.inviteReissued)));
                     }
                   },
                 ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              l.inviteServerNote,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+              )
+            else ...[
+              const SizedBox(height: 4),
+              Text(l.inviteServerNote, style: small),
+            ],
           ],
         ),
       ),

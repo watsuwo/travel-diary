@@ -177,4 +177,29 @@ void main() {
     });
     expect(AppData.fromJson({...json}..remove('busy')).busy, isEmpty);
   });
+
+  test('招待コードは発行から 7 日で期限が切れる。発行した時刻のない古いペアは切れているとみなす', () {
+    final issued = DateTime(2026, 11, 1, 15);
+    final pair = Pair(
+      id: 'p',
+      members: const ['me'],
+      names: const {'me': 'さき'},
+      startedOn: DateTime(2024, 4, 1),
+      inviteCode: 'ABC234',
+      inviteIssuedAt: issued,
+    );
+    expect(pair.inviteExpiresAt, DateTime(2026, 11, 8, 15));
+    expect(pair.inviteExpired(DateTime(2026, 11, 8, 14, 59)), isFalse);
+    expect(pair.inviteExpired(DateTime(2026, 11, 8, 15)), isTrue);
+    // JSON にして戻しても残る
+    expect(Pair.fromJson(pair.toJson()).inviteIssuedAt, issued);
+    final old = Pair.fromJson({
+      'id': 'p',
+      'members': ['me'],
+      'startedOn': '2024-04-01',
+      'inviteCode': 'ABC234',
+    });
+    expect(old.inviteIssuedAt, isNull);
+    expect(old.inviteExpired(DateTime(2026, 11, 1)), isTrue);
+  });
 }

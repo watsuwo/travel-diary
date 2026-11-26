@@ -28,11 +28,11 @@ NICT のサイバー攻撃分析チーム (LETTICE) が 2026-10-13 に注意を�
 | --- | --- | --- |
 | ほかのペア・ほかの人のデータ (IDOR/BOLA) | ペアの下は、`pairs/{pairId}.members` に入っている 2 人だけが読み書きできる。`pairId` や uid を書き換えても、members に入っていなければ読めない。ペア・ユーザーの一覧や、ペアをまたぐ検索 (collectionGroup) はだれもできない | 「他の人のデータは見えない」 |
 | `users/{uid}` (入っているペア・通知の設定・通知の端末) | 本人だけ。決まった項目 (`pairId`・`notifications`) だけ。`pairId` に書けるのは自分が入っているペアだけ。通知のまとめの状態・ためた通知は本人も読めない | 「ユーザーの情報は本人だけ」「通知 (users/{uid} の下)」「users には決まった項目しか書けない」 |
-| ペアのメンバー・招待コード | アプリから変えられない (参加は `joinPair` だけ)。ペアは自分 1 人で、自分の呼び名だけを付けて作る | 「ペアのメンバーと招待コードはアプリから変えられない」「ペアは自分だけが入った形でしか作れない」 |
+| ペアのメンバー・招待コード | メンバーはアプリから変えられない (参加は `joinPair` だけ)。ペアは自分 1 人で、自分の呼び名だけを付けて作る。招待コードは、相手が加わる前に、新しい索引と同じ書き込みでだけ再発行できる。発行した時刻 (`inviteIssuedAt`) はサーバーの時刻だけ | 「ペアのメンバーと招待コードはアプリから変えられない」「ペアは自分だけが入った形でしか作れない」「相手が加わる前なら、招待コードを発行し直せる」「発行し直しは、決まった形でしか行えない」「相手が加わったあとや、解除したあとは、招待コードを発行し直せない」 |
 | 相手へのなりすまし | 作った人 (`addedBy`・`createdBy`) は自分にしかできず、あとから変えられない。ハートは自分の分だけ付け外しできる (相手のハートを付けて「ふたりとも行きたい」にできない)。呼び名は自分の分だけ変えられる。答えは本人の分だけ、書き直せない。相手の答えは自分が答えたあとだけ読める。「予定あり」の日は本人の分だけ | 「ペアの中でのなりすまし・形の違う書き込み」「答え合わせの質問」「予定あり」の日 (busy)」 |
 | 形の違う値・大きすぎる値 (使いすぎ) | 行きたい場所・予定・思い出・記念日は、決まった項目・型・長さ (名前 200 字、メモ 1,000 字、日記 2,000 字、写真 100 枚まで など) だけ | 「決まっていない項目・形の違う値・大きすぎる値は書けない」 |
 | 解除したペア | 書き込みは止まる (読むのは書き出しのためにできる)。解除の時刻はサーバーの時刻だけ | 「ペアの解除」 |
-| 招待コードの索引 (`invites/{code}`) | だれも読めず、一覧もできない。作れるのは自分のペアを指すものだけ | 「招待コード (invites)」 |
+| 招待コードの索引 (`invites/{code}`) | だれも読めず、一覧もできない。作れるのは自分のペアを指すものだけ。消せるのは作った人だけで、再発行してペアのコードでなくなった古いものだけ | 「招待コード (invites)」 |
 | 呼べる回数の記録 (`rateLimits/{key}`) | アプリからは読めず、書けず、消せない (消して数え直させない) | 「呼べる回数の記録 (rateLimits) は…」 |
 
 ペアの下で読めるのは、アプリが使うコレクション (places・plans・memories・specialDays・busy、答えと質問は専用の規則) だけで、書けるのはコレクションごとの規則があるものだけ。ルールにないコレクション (やめた「この日どう？」の `proposals` など) は、ペアの人でも読み書きできない。
@@ -50,7 +50,7 @@ NICT のサイバー攻撃分析チーム (LETTICE) が 2026-10-13 に注意を�
 
 | 関数 | 種類 | 守り |
 | --- | --- | --- |
-| `joinPair` | 呼び出し (onCall) | ログインが要る。コード・呼び名の形と長さを確かめる。ペアのメンバーの変更はトランザクションで、2 人そろったペア・解除したペアには加われない。呼んだ人がもう入っているペアは `users/{uid}.pairId` (本人が書き換えられる) だけでなく、members で探して確かめる。**コードが見つからない失敗を 1 人 1 時間 10 回・同じ IP から 1 時間 50 回までに絞る** (招待コードは 32 文字 × 6 桁 ≒ 10 億通り。総当たりで、相手を待っているペアに入り込めないように)。同時に動く数は 10 まで |
+| `joinPair` | 呼び出し (onCall) | ログインが要る。コード・呼び名の形と長さを確かめる。ペアのメンバーの変更はトランザクションで、2 人そろったペア・解除したペアには加われない。呼んだ人がもう入っているペアは `users/{uid}.pairId` (本人が書き換えられる) だけでなく、members で探して確かめる。**コードが見つからない失敗を 1 人 1 時間 10 回・同じ IP から 1 時間 50 回までに絞る** (招待コードは 32 文字 × 6 桁 ≒ 10 億通り。総当たりで、相手を待っているペアに入り込めないように)。**招待コードは索引を作ってから 7 日で使えなくなり** (`permission-denied`。時刻は Firestore が付ける文書の作成時刻なので、アプリから延ばせない)、再発行する前の古いコード (ペアの `inviteCode` と違うもの) も使えない。期限切れも失敗として数える。同時に動く数は 10 まで |
 | `fetchPlacePreview` | 呼び出し (onCall) | ログインが要る。SSRF を防ぐ: http・https だけ、ポートの指定・ID とパスワードを含む URL は断る。名前を引いた結果の IP が 1 つでも公開されていないもの (10/8・172.16/12・192.168/16・127/8・169.254/16 (メタデータサーバー)・::1・fc00::/7・fe80::/10 など) なら断り、接続もその結果の IP にだけする (DNS リバインディングを防ぐ)。リダイレクト先も毎回同じように確かめ、5 回まで。8 秒・先頭 512KB まで。**1 人 1 時間 60 回まで**。同時に動く数は 5 まで |
 | `notifyPlaceSaved`・`notifyMatched`・`notifyPlanAdded`・`notifyMemoryAdded`・`notifyProposalReceived`・`notifyProposalDeclined`・`notifyPairChanged`・`notifyQuestionAnswered` | Firestore の変化で動く | 外から直接は呼べない。送り先はいつもそのペアの members から決める (ほかのペアの人には送れない) |
 | `flushNotificationQueue`・`sendScheduledNotifications`・`purgeUnpairedPairs` | 時刻で動く (onSchedule) | Cloud Scheduler だけが呼ぶ。ペアは members から読む (`users/{uid}.pairId` は使わない) |
@@ -74,8 +74,9 @@ Cloud Functions とアプリのどちらも、シェル (`child_process`)・`eva
 
 1. **App Check を入れる**: 正規のアプリ以外からの呼び出しを断る。A2B 攻撃にいちばん効く
    - Firebase コンソールの App Check で、iOS は App Attest (DeviceCheck)、Android は Play Integrity を登録する
-   - アプリに `firebase_app_check` を入れて起動時に `FirebaseAppCheck.instance.activate()` を呼ぶ。開発中・エミュレーターではデバッグ用のプロバイダーにする (デバッグトークンをコンソールに登録)
-   - しばらく「監視」で、正規のアプリからの呼び出しが通ることを確かめてから、Firestore・Storage・Functions の「適用」をオンにする。Functions は `onCall({ enforceAppCheck: true })` にする (エミュレーターでは確かめないので、結合テストは壊れない)
+   - アプリは起動時に App Check を始める (`activateAppCheck`、`app/lib/data/firebase_setup.dart`)。リリース版は App Attest (使えない iOS では DeviceCheck)・Play Integrity、デバッグ版はデバッグ用のプロバイダー。デバッグ版を初めて起動したときにログに出るデバッグトークンを、コンソールに登録する。エミュレーターにつなぐときは始めない
+   - iOS は App ID に App Attest の機能を付ける (`Runner.entitlements` の `appattest-environment`。配布用は `production`)
+   - しばらく「監視」で、正規のアプリからの呼び出しが通ることを確かめてから、Firestore・Storage の「適用」をオンにし、`firebase/functions/.env` の `ENFORCE_APP_CHECK` を `true` にしてデプロイする (`joinPair`・`fetchPlacePreview` が App Check のトークンを求める。`src/appCheck.ts`)。エミュレーターでは確かめないので、結合テストは壊れない
 2. **API キーを制限する** (Google Cloud コンソールの「認証情報」)
    - Google マップのキー (`AppDelegate.swift`・`AndroidManifest.xml`): アプリの制限を iOS のバンドル ID・Android のパッケージ名と署名の SHA-1 に。API の制限を Maps SDK for iOS / Android だけに
    - Firebase のキー (`GoogleService-Info.plist`・`google-services.json`): API の制限を、Firebase が使う API (Identity Toolkit・Firestore・Storage・Cloud Functions・FCM・Installations など) だけに
