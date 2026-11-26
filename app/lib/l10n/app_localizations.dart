@@ -1430,6 +1430,126 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'ふたりとも答えると、お互いの答えが見られます。答えはあとから変えられません。'**
   String get questionAnswerNote;
+
+  /// 設定: 通知の項目と、通知の設定の画面の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'通知'**
+  String get notificationsTitle;
+
+  /// 設定: 通知の項目の説明 (端末の設定で通知が断られているとき)
+  ///
+  /// In ja, this message translates to:
+  /// **'端末の設定でオフになっています'**
+  String get notificationsDeniedShort;
+
+  /// 通知の設定: 端末の設定で通知が断られているときの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'端末の設定で、通知がオフになっています。'**
+  String get notificationsDenied;
+
+  /// 通知の設定: 端末の設定を開くボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'設定を開く'**
+  String get notificationsOpenSettings;
+
+  /// 通知の設定: まだ許可を聞いていないときの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'通知はまだオンになっていません。'**
+  String get notificationsNotDetermined;
+
+  /// 通知の設定: 通知の許可を求めるボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'通知をオンにする'**
+  String get notificationsEnable;
+
+  /// 通知の種類: 相手の保存・ふたりとも行きたい・予定・思い出
+  ///
+  /// In ja, this message translates to:
+  /// **'相手の動き'**
+  String get notificationsCategoryPartner;
+
+  /// 通知の種類「相手の動き」の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'保存・ふたりとも行きたい・予定・思い出'**
+  String get notificationsCategoryPartnerDetail;
+
+  /// 通知の種類: 予定の前日
+  ///
+  /// In ja, this message translates to:
+  /// **'予定の前日'**
+  String get notificationsCategoryPlanReminder;
+
+  /// 通知の種類: 予定の翌朝の「思い出にする？」
+  ///
+  /// In ja, this message translates to:
+  /// **'思い出にする？'**
+  String get notificationsCategoryMakeMemory;
+
+  /// 通知の種類: 記念日・誕生日
+  ///
+  /// In ja, this message translates to:
+  /// **'記念日・誕生日'**
+  String get notificationsCategorySpecialDays;
+
+  /// 通知の種類: 相手が今日の質問に答えた・答え合わせができた
+  ///
+  /// In ja, this message translates to:
+  /// **'今日の質問'**
+  String get notificationsCategoryQuestions;
+
+  /// 通知の種類: 1年前の今日の思い出
+  ///
+  /// In ja, this message translates to:
+  /// **'1年前の今日'**
+  String get notificationsCategoryOnThisDay;
+
+  /// 通知の設定: 通知に場所や予定の名前を出すスイッチ
+  ///
+  /// In ja, this message translates to:
+  /// **'通知に中身を出す'**
+  String get notificationsShowContent;
+
+  /// 通知の設定: 中身を出すスイッチの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'オフにすると、場所や予定の名前を出さずに知らせます。アプリロックがオンのときは出しません。'**
+  String get notificationsShowContentDetail;
+
+  /// 通知の設定: 夜は鳴らさないことの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'22時から8時のあいだの相手の動きは、8時にまとめて知らせます。'**
+  String get notificationsQuietNote;
+
+  /// ホームの、通知の許可を求めるカードの見出し。name は相手の呼び名
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}が保存したら知らせる？'**
+  String notificationPromptTitle(String name);
+
+  /// ホームの、通知の許可を求めるカードの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'行きたい場所・予定・思い出が増えたときに通知します。夜は鳴らさず、朝にまとめて送ります。'**
+  String get notificationPromptBody;
+
+  /// ホームの、通知の許可を求めるカードを閉じるボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'あとで'**
+  String get notificationPromptLater;
+
+  /// ホームの、通知の許可を求めるカードのボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'オンにする'**
+  String get notificationPromptEnable;
 }
 
 class _AppLocalizationsDelegate

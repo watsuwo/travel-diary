@@ -866,4 +866,68 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get questionAnswerNote => 'ふたりとも答えると、お互いの答えが見られます。答えはあとから変えられません。';
+
+  @override
+  String get notificationsTitle => '通知';
+
+  @override
+  String get notificationsDeniedShort => '端末の設定でオフになっています';
+
+  @override
+  String get notificationsDenied => '端末の設定で、通知がオフになっています。';
+
+  @override
+  String get notificationsOpenSettings => '設定を開く';
+
+  @override
+  String get notificationsNotDetermined => '通知はまだオンになっていません。';
+
+  @override
+  String get notificationsEnable => '通知をオンにする';
+
+  @override
+  String get notificationsCategoryPartner => '相手の動き';
+
+  @override
+  String get notificationsCategoryPartnerDetail => '保存・ふたりとも行きたい・予定・思い出';
+
+  @override
+  String get notificationsCategoryPlanReminder => '予定の前日';
+
+  @override
+  String get notificationsCategoryMakeMemory => '思い出にする？';
+
+  @override
+  String get notificationsCategorySpecialDays => '記念日・誕生日';
+
+  @override
+  String get notificationsCategoryQuestions => '今日の質問';
+
+  @override
+  String get notificationsCategoryOnThisDay => '1年前の今日';
+
+  @override
+  String get notificationsShowContent => '通知に中身を出す';
+
+  @override
+  String get notificationsShowContentDetail =>
+      'オフにすると、場所や予定の名前を出さずに知らせます。アプリロックがオンのときは出しません。';
+
+  @override
+  String get notificationsQuietNote => '22時から8時のあいだの相手の動きは、8時にまとめて知らせます。';
+
+  @override
+  String notificationPromptTitle(String name) {
+    return '$nameが保存したら知らせる？';
+  }
+
+  @override
+  String get notificationPromptBody =>
+      '行きたい場所・予定・思い出が増えたときに通知します。夜は鳴らさず、朝にまとめて送ります。';
+
+  @override
+  String get notificationPromptLater => 'あとで';
+
+  @override
+  String get notificationPromptEnable => 'オンにする';
 }

@@ -1,6 +1,9 @@
 package com.watsuwo.odekaketecho
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -33,6 +36,7 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        createNotificationChannels()
         // 画面の回転などで作り直したときは、同じ共有をもう一度受け取らない
         if (savedInstanceState == null) receive(intent)
     }
@@ -59,5 +63,25 @@ class MainActivity : FlutterFragmentActivity() {
     private companion object {
         // iOS の共有拡張と同じ上限
         const val MAX_LENGTH = 2000
+    }
+
+    // 通知のチャンネル。id はサーバーが送る channelId (firebase/functions/src/notify.ts の CATEGORY) と同じ。
+    // 種類ごとに分けておくと、端末の設定からも種類ごとに止められる。何度呼んでも、すでにあるものはそのまま
+    private fun createNotificationChannels() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val manager = getSystemService(NotificationManager::class.java) ?: return
+        listOf(
+            "partner" to R.string.notification_channel_partner,
+            "planReminder" to R.string.notification_channel_plan_reminder,
+            "makeMemory" to R.string.notification_channel_make_memory,
+            "specialDays" to R.string.notification_channel_special_days,
+            "questions" to R.string.notification_channel_questions,
+            "onThisDay" to R.string.notification_channel_on_this_day,
+            "always" to R.string.notification_channel_always,
+        ).forEach { (id, name) ->
+            manager.createNotificationChannel(
+                NotificationChannel(id, getString(name), NotificationManager.IMPORTANCE_DEFAULT),
+            )
+        }
     }
 }

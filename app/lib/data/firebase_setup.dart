@@ -8,6 +8,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
@@ -17,6 +18,7 @@ import 'account_service.dart';
 import 'auth_service.dart';
 import 'firebase_account_service.dart';
 import 'firestore_app_repository.dart';
+import 'notification_service.dart';
 import 'photo_store.dart';
 import 'place_previewer.dart';
 
@@ -115,6 +117,13 @@ Future<List<Override>> firebaseOverrides(
     appRepositoryProvider.overrideWithValue(firestoreAppRepository(app)),
     photoStoreProvider.overrideWithValue(
       FirebasePhotoStore(docs, FirebaseStorage.instance),
+    ),
+    notificationServiceProvider.overrideWithValue(
+      FirebaseNotificationService(
+        messaging: FirebaseMessaging.instance,
+        db: FirebaseFirestore.instanceFor(app: app),
+        auth: FirebaseAuth.instanceFor(app: app),
+      ),
     ),
     accountServiceProvider.overrideWithValue(
       FirebaseAccountService(

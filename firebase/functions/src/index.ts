@@ -2,8 +2,8 @@
 // 予定している関数 (docs/PRODUCT.md「システム構成」):
 //   - 招待コードでペアに加わる (joinPair。判定は join.ts)
 //   - 共有 URL の OGP の読み取り (fetchPlacePreview。外部サイトへのアクセスはここに閉じ込める)
-//   - 通知の送信 (相手の保存・ハート・予定の確認)
-//   - 翌朝の「思い出にする？」通知 (定期実行)
+//   - 通知の送信 (相手の動き。notifications.ts。決まりは notify.ts・docs/DESIGN.md の「通知」)
+//   - 時刻で送る通知 (予定の前日・翌朝の「思い出にする？」など。次に作る)
 import { initializeApp } from 'firebase-admin/app';
 import { FieldPath, FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
@@ -53,3 +53,12 @@ export const joinPair = onCall({ region }, async (request) => {
 
 export { purgeUnpairedPairs } from './purgeUnpairedPairs.js';
 export { fetchPlacePreview } from './fetchPlacePreview.js';
+export {
+  notifyPlaceSaved,
+  notifyMatched,
+  notifyPlanAdded,
+  notifyMemoryAdded,
+  notifyPairChanged,
+  notifyQuestionAnswered,
+  flushNotificationQueue,
+} from './notifications.js';

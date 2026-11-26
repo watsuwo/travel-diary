@@ -9,7 +9,10 @@ import '../state/calendar_sync_controller.dart';
 import 'account_screen.dart';
 import 'calendar_pick_screen.dart';
 import 'format.dart';
+import '../data/notification_service.dart';
+import '../state/notification_controller.dart';
 import 'l10n.dart';
+import 'notification_settings_screen.dart';
 import 'special_days_screen.dart';
 import 'text_input_dialog.dart';
 import 'unpair_screen.dart';
@@ -100,6 +103,7 @@ class SettingsScreen extends ConsumerWidget {
                 MaterialPageRoute<void>(builder: (_) => const AccountScreen()),
               ),
             ),
+          if (!pair.isUnpaired) const _NotificationsTile(),
           if (!pair.isUnpaired) const _CalendarSyncTile(),
           const _AppLockTile(),
           const Divider(),
@@ -121,6 +125,35 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// 設定の「通知」へ。通知を使えない版 (Firebase につないでいない) では出さない。
+class _NotificationsTile extends ConsumerWidget {
+  const _NotificationsTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final permission = ref.watch(
+      notificationsProvider.select((s) => s.permission),
+    );
+    if (permission == NotificationPermission.unavailable) {
+      return const SizedBox.shrink();
+    }
+    final l = context.l10n;
+    return ListTile(
+      key: const Key('settings.notifications'),
+      title: Text(l.notificationsTitle),
+      subtitle: permission == NotificationPermission.denied
+          ? Text(l.notificationsDeniedShort)
+          : null,
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => const NotificationSettingsScreen(),
+        ),
       ),
     );
   }

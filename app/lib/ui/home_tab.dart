@@ -10,6 +10,7 @@ import '../domain/questions.dart';
 import '../domain/special_days.dart';
 import '../data/hint_store.dart';
 import '../state/app_controller.dart';
+import '../state/notification_controller.dart';
 import 'format.dart';
 import 'home_shell.dart';
 import 'l10n.dart';
@@ -58,6 +59,10 @@ class HomeTab extends ConsumerWidget {
     final awaiting = plansAwaitingMemory(data.plans, data.memories, today);
     final onThisDay = memoriesOnThisDay(data.memories, today);
     final question = todayQuestion(data, today);
+    ref.watch(notificationsProvider); // 許可・閉じたことが変わったら出し直す
+    final showNotificationPrompt = ref
+        .read(notificationsProvider.notifier)
+        .shouldShowPrompt(pairComplete: pair.isComplete);
 
     return Scaffold(
       appBar: AppBar(
@@ -124,6 +129,13 @@ class HomeTab extends ConsumerWidget {
             ),
           ),
           if (!pair.isComplete) _InviteCard(pair: pair),
+          // 相手が加わって、知らせる意味が出てから聞く (はじめて開いたときには聞かない)
+          if (showNotificationPrompt)
+            _NotificationPromptCard(
+              partner:
+                  pair.names[pair.partnerOf(data.uid)] ??
+                  l.placePartnerFallback,
+            ),
           for (final plan in awaiting.take(3))
             Card(
               color: theme.colorScheme.secondaryContainer,
@@ -177,6 +189,52 @@ Widget _settingsButton(BuildContext context) => IconButton(
   onPressed: () => Navigator.of(context)
       .push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
 );
+
+/// 通知の許可を求めるカード。「オンにする」を押してから、システムの許可のダイアログを出す。
+class _NotificationPromptCard extends ConsumerWidget {
+  const _NotificationPromptCard({required this.partner});
+
+  final String partner;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final ctrl = ref.read(notificationsProvider.notifier);
+    return Card(
+      key: const Key('home.notificationPrompt'),
+      color: Theme.of(context).colorScheme.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l.notificationPromptTitle(partner),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 4),
+            Text(l.notificationPromptBody),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  key: const Key('home.notificationPrompt.later'),
+                  onPressed: ctrl.dismissPrompt,
+                  child: Text(l.notificationPromptLater),
+                ),
+                FilledButton(
+                  key: const Key('home.notificationPrompt.enable'),
+                  onPressed: ctrl.requestPermission,
+                  child: Text(l.notificationPromptEnable),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 /// 閉じた案内の名前 (端末に記録する)。変えると、閉じた案内がまた出る。
 const birthdayPromptHint = 'birthdayPrompt';

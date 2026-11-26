@@ -47,6 +47,10 @@ dependencies:
   google_maps_flutter_ios_sdk9: ^2.19.0
   device_calendar_plus: ^0.12.0
   google_sign_in: ^7.2.0
+  # プッシュ通知。iOS の Firebase SDK の版 (firebase_storage 14.0.1 などと同じ 13.1.1) をそろえるため、版を固定する。
+  # ほかの Firebase のパッケージを上げるときに、いっしょに上げる (17.1.0 は SDK 13.2.0 を求める)
+  firebase_messaging: 17.0.1
+  flutter_timezone: ^5.1.1
 
 dev_dependencies:
   flutter_test:

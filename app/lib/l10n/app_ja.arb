@@ -1116,5 +1116,90 @@
   "questionAnswerNote": "ふたりとも答えると、お互いの答えが見られます。答えはあとから変えられません。",
   "@questionAnswerNote": {
     "description": "答える画面の説明"
+  },
+  "notificationsTitle": "通知",
+  "@notificationsTitle": {
+    "description": "設定: 通知の項目と、通知の設定の画面の見出し"
+  },
+  "notificationsDeniedShort": "端末の設定でオフになっています",
+  "@notificationsDeniedShort": {
+    "description": "設定: 通知の項目の説明 (端末の設定で通知が断られているとき)"
+  },
+  "notificationsDenied": "端末の設定で、通知がオフになっています。",
+  "@notificationsDenied": {
+    "description": "通知の設定: 端末の設定で通知が断られているときの説明"
+  },
+  "notificationsOpenSettings": "設定を開く",
+  "@notificationsOpenSettings": {
+    "description": "通知の設定: 端末の設定を開くボタン"
+  },
+  "notificationsNotDetermined": "通知はまだオンになっていません。",
+  "@notificationsNotDetermined": {
+    "description": "通知の設定: まだ許可を聞いていないときの説明"
+  },
+  "notificationsEnable": "通知をオンにする",
+  "@notificationsEnable": {
+    "description": "通知の設定: 通知の許可を求めるボタン"
+  },
+  "notificationsCategoryPartner": "相手の動き",
+  "@notificationsCategoryPartner": {
+    "description": "通知の種類: 相手の保存・ふたりとも行きたい・予定・思い出"
+  },
+  "notificationsCategoryPartnerDetail": "保存・ふたりとも行きたい・予定・思い出",
+  "@notificationsCategoryPartnerDetail": {
+    "description": "通知の種類「相手の動き」の説明"
+  },
+  "notificationsCategoryPlanReminder": "予定の前日",
+  "@notificationsCategoryPlanReminder": {
+    "description": "通知の種類: 予定の前日"
+  },
+  "notificationsCategoryMakeMemory": "思い出にする？",
+  "@notificationsCategoryMakeMemory": {
+    "description": "通知の種類: 予定の翌朝の「思い出にする？」"
+  },
+  "notificationsCategorySpecialDays": "記念日・誕生日",
+  "@notificationsCategorySpecialDays": {
+    "description": "通知の種類: 記念日・誕生日"
+  },
+  "notificationsCategoryQuestions": "今日の質問",
+  "@notificationsCategoryQuestions": {
+    "description": "通知の種類: 相手が今日の質問に答えた・答え合わせができた"
+  },
+  "notificationsCategoryOnThisDay": "1年前の今日",
+  "@notificationsCategoryOnThisDay": {
+    "description": "通知の種類: 1年前の今日の思い出"
+  },
+  "notificationsShowContent": "通知に中身を出す",
+  "@notificationsShowContent": {
+    "description": "通知の設定: 通知に場所や予定の名前を出すスイッチ"
+  },
+  "notificationsShowContentDetail": "オフにすると、場所や予定の名前を出さずに知らせます。アプリロックがオンのときは出しません。",
+  "@notificationsShowContentDetail": {
+    "description": "通知の設定: 中身を出すスイッチの説明"
+  },
+  "notificationsQuietNote": "22時から8時のあいだの相手の動きは、8時にまとめて知らせます。",
+  "@notificationsQuietNote": {
+    "description": "通知の設定: 夜は鳴らさないことの説明"
+  },
+  "notificationPromptTitle": "{name}が保存したら知らせる？",
+  "@notificationPromptTitle": {
+    "description": "ホームの、通知の許可を求めるカードの見出し。name は相手の呼び名",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationPromptBody": "行きたい場所・予定・思い出が増えたときに通知します。夜は鳴らさず、朝にまとめて送ります。",
+  "@notificationPromptBody": {
+    "description": "ホームの、通知の許可を求めるカードの説明"
+  },
+  "notificationPromptLater": "あとで",
+  "@notificationPromptLater": {
+    "description": "ホームの、通知の許可を求めるカードを閉じるボタン"
+  },
+  "notificationPromptEnable": "オンにする",
+  "@notificationPromptEnable": {
+    "description": "ホームの、通知の許可を求めるカードのボタン"
   }
 }

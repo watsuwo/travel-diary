@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | ユニット | `app/test/` | ロジック (日付・提案・記念日)、保存データの形と古い形の読み方、状態の変わり方、画面の操作と表示 | 偽物 | `flutter test` | PR ごと (`check / check`) |
 | Firebase のユニット | `firebase/tests/`・`firebase/functions/src/*.test.ts` | セキュリティルールの許す・拒む (ペアでない人・ログインしていない人を含む)、Cloud Functions の判定 | ルールはエミュレーター、Functions は判定だけ | `cd firebase && npm test`、`cd firebase/functions && npm test` | PR ごと (`check / backend`) |
-| 結合 | `app/integration_test/firebase_emulator_test.dart` | アプリの Firebase の部分を本物の SDK でエミュレーターにつないだときに、ルール・joinPair・サーバーの時刻・Storage とかみ合い、相手の変更が届くこと | 本物 (Local Emulator Suite) | 下の「結合テストの動かし方」 | main 向けの PR と手動 (`e2e`) |
+| 結合 | `app/integration_test/firebase_emulator_test.dart` | アプリの Firebase の部分を本物の SDK でエミュレーターにつないだときに、ルール・joinPair・サーバーの時刻・Storage とかみ合い、相手の変更が届くこと。通知の Functions が、まとめる・夜は朝まで取っておく、をすること(実際の送信はエミュレーターにないので、Functions が書く文書を見る) | 本物 (Local Emulator Suite) | 下の「結合テストの動かし方」 | main 向けの PR と手動 (`e2e`) |
 | E2E (スモーク) | `app/integration_test/smoke_test.dart` | 端末の上で、起動から主な画面を一周して落ちないこと | 偽物 | `flutter drive` (ファイルの先頭のコメント) | main 向けの PR と手動 (`e2e`)。Issue から作る PR は `implement.yml` |
 
 ## 偽物 (テストダブル) とは

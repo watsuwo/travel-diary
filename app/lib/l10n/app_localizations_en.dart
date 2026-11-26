@@ -912,4 +912,71 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get questionAnswerNote =>
       'Once you\'ve both answered, you can see each other\'s answers. You can\'t change your answer later.';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsDeniedShort => 'Off in device settings';
+
+  @override
+  String get notificationsDenied =>
+      'Notifications are turned off in your device settings.';
+
+  @override
+  String get notificationsOpenSettings => 'Open settings';
+
+  @override
+  String get notificationsNotDetermined => 'Notifications are not on yet.';
+
+  @override
+  String get notificationsEnable => 'Turn on notifications';
+
+  @override
+  String get notificationsCategoryPartner => 'Partner activity';
+
+  @override
+  String get notificationsCategoryPartnerDetail =>
+      'Saves, places you both want, plans, memories';
+
+  @override
+  String get notificationsCategoryPlanReminder => 'Day before a plan';
+
+  @override
+  String get notificationsCategoryMakeMemory => 'Make a memory?';
+
+  @override
+  String get notificationsCategorySpecialDays => 'Special days and birthdays';
+
+  @override
+  String get notificationsCategoryQuestions => 'Today\'s question';
+
+  @override
+  String get notificationsCategoryOnThisDay => 'A year ago today';
+
+  @override
+  String get notificationsShowContent => 'Show details in notifications';
+
+  @override
+  String get notificationsShowContentDetail =>
+      'When off, notifications don\'t include place or plan names. They\'re never shown while app lock is on.';
+
+  @override
+  String get notificationsQuietNote =>
+      'Partner activity between 10 p.m. and 8 a.m. is sent together at 8 a.m.';
+
+  @override
+  String notificationPromptTitle(String name) {
+    return 'Get notified when $name saves a place?';
+  }
+
+  @override
+  String get notificationPromptBody =>
+      'We\'ll let you know when places, plans or memories are added. Nothing at night; it\'s sent together in the morning.';
+
+  @override
+  String get notificationPromptLater => 'Later';
+
+  @override
+  String get notificationPromptEnable => 'Turn on';
 }

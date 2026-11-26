@@ -35,6 +35,15 @@ service cloud.firestore {
     // pairId はペアを作ったときはアプリが、招待コードで加わったときは Cloud Functions (joinPair) が書く
     match /users/{uid} {
       allow read, write: if signedIn() && request.auth.uid == uid;
+
+      // 通知を受け取る端末 { platform, updatedAt }。文書の id は Firebase のインストール ID (FID)。本人だけ。
+      // 通知のまとめの状態 (notifyState)・夜のあいだにためた通知 (notifyQueue) は Cloud Functions だけが使うので、ここに書かない (読めも書けもしない)
+      match /devices/{token} {
+        allow read, delete: if signedIn() && request.auth.uid == uid;
+        allow create, update: if signedIn() && request.auth.uid == uid &&
+          request.resource.data.keys().hasOnly(['platform', 'updatedAt']) &&
+          request.resource.data.platform in ['ios', 'android'];
+      }
     }
 
     // ペア。members に 2 人の uid を持つ
