@@ -44,7 +44,7 @@ function db() {
 const DEAD_TOKEN = new Set(['messaging/registration-token-not-registered', 'messaging/invalid-registration-token', 'messaging/invalid-argument']);
 
 /** 1 人に、1 つの通知をすぐ送る。設定と言語で文を作る。 */
-async function sendNow(uid: string, kind: NotificationKind, vars: MessageVars, route: string, settingsRaw?: unknown): Promise<void> {
+export async function sendNow(uid: string, kind: NotificationKind, vars: MessageVars, route: string, settingsRaw?: unknown): Promise<void> {
   const fs = db();
   const settings = parseSettings(settingsRaw ?? (await fs.doc(`users/${uid}`).get()).get('notifications'));
   const devices = await fs.collection(`users/${uid}/devices`).get();
