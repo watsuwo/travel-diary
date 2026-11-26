@@ -361,6 +361,40 @@ describe('firestore.rules', () => {
     });
   });
 
+  describe('通知 (users/{uid} の下)', () => {
+    const { FieldValue } = firebase.firestore;
+    const device = (uid, owner = uid) => db(uid).doc(`users/${owner}/devices/token-1`);
+
+    it('通知を受け取る端末は、本人だけが書け・読め・消せる', async () => {
+      await assertSucceeds(device(ALICE).set({ platform: 'ios', updatedAt: FieldValue.serverTimestamp() }));
+      await assertSucceeds(device(ALICE).get());
+      for (const uid of [BOB, EVE, null]) {
+        await assertFails(device(uid, ALICE).get());
+        await assertFails(device(uid, ALICE).set({ platform: 'ios' }));
+        await assertFails(device(uid, ALICE).delete());
+      }
+      await assertSucceeds(device(ALICE).delete());
+    });
+
+    it('端末には、決まった項目と決まった種類しか書けない', async () => {
+      await assertFails(device(ALICE).set({ platform: 'ios', name: 'さきの iPhone' }));
+      await assertFails(device(ALICE).set({ platform: 'web' }));
+    });
+
+    it('通知のまとめの状態と、ためた通知は、本人も読めず書けない (Cloud Functions だけが使う)', async () => {
+      for (const c of ['notifyState', 'notifyQueue']) {
+        await assertFails(db(ALICE).doc(`users/${ALICE}/${c}/x`).get());
+        await assertFails(db(ALICE).doc(`users/${ALICE}/${c}/x`).set({ count: 1 }));
+        await assertFails(db(BOB).collection(`users/${ALICE}/${c}`).get());
+      }
+    });
+
+    it('通知の設定 (users/{uid}.notifications) は本人だけ。相手からは見えない', async () => {
+      await assertSucceeds(db(ALICE).doc(`users/${ALICE}`).set({ notifications: { lang: 'ja', hideContent: true } }, { merge: true }));
+      await assertFails(db(BOB).doc(`users/${ALICE}`).get());
+    });
+  });
+
   it('ルールにない場所は読めない', async () => {
     await assertFails(db(ALICE).doc('others/x').get());
   });

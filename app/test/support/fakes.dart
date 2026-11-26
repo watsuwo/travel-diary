@@ -1,4 +1,5 @@
 // テストの共通部分: メモリの中に保存する AppRepository、日付を固定したアプリ、偽物の本人確認。
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +11,8 @@ import 'package:odekake_techo/data/authenticator.dart';
 import 'package:odekake_techo/data/calendar_sync_store.dart';
 import 'package:odekake_techo/data/device_calendar_source.dart';
 import 'package:odekake_techo/data/hint_store.dart';
+import 'package:odekake_techo/data/notification_service.dart';
+import 'package:odekake_techo/data/notification_settings_store.dart';
 import 'package:odekake_techo/domain/busy_days.dart';
 import 'package:odekake_techo/data/photo_store.dart';
 import 'package:odekake_techo/domain/models.dart';
@@ -110,6 +113,8 @@ List<Override> testOverrides({
   MemoryCalendarSyncStore? calendarSync,
   MemoryHintStore? hints,
   List<List<String>>? shared,
+  MemoryNotificationSettingsStore? notificationSettings,
+  FakeNotificationService? notifications,
 }) => [
   appRepositoryProvider.overrideWithValue(repo),
   photoStoreProvider.overrideWithValue(
@@ -127,6 +132,13 @@ List<Override> testOverrides({
     calendarSync ?? MemoryCalendarSyncStore(),
   ),
   hintStoreProvider.overrideWithValue(hints ?? MemoryHintStore()),
+  notificationSettingsStoreProvider.overrideWithValue(
+    notificationSettings ?? MemoryNotificationSettingsStore(),
+  ),
+  // 通知は、渡さなければ使えない版 (Firebase につないでいない) と同じにする
+  notificationServiceProvider.overrideWithValue(
+    notifications ?? const NoNotificationService(),
+  ),
   // 地図はネイティブの部品なので、代わりの部品を出す
   mapViewBuilderProvider.overrideWithValue((c) => FakeMapView(config: c)),
   // 共有シートは開かずに、渡したファイルを shared に記録する
@@ -226,4 +238,42 @@ class FakeCalendarSource implements CalendarSource {
     read.add([...calendarIds]..sort());
     return [for (final id in calendarIds) ...?events[id]];
   }
+}
+
+/// 許可の答えと、押された通知を決めておける通知。サーバーに写した設定を [registered] に残す。
+class FakeNotificationService implements NotificationService {
+  FakeNotificationService({
+    this.current = NotificationPermission.notDetermined,
+    this.answer = NotificationPermission.granted,
+  });
+
+  NotificationPermission current;
+
+  /// 許可のダイアログで選ぶ答え。
+  NotificationPermission answer;
+  var requests = 0;
+
+  /// register で写した設定 (時間帯は Asia/Tokyo とする)。
+  final registered = <Map<String, Object?>>[];
+  final _opened = StreamController<String>.broadcast();
+
+  /// 通知を押したことにする。
+  void open(String route) => _opened.add(route);
+
+  @override
+  Future<NotificationPermission> permission() async => current;
+
+  @override
+  Future<NotificationPermission> requestPermission() async {
+    requests++;
+    return current = answer;
+  }
+
+  @override
+  Future<void> register(
+    Map<String, Object?> Function(String timeZone) settings,
+  ) async => registered.add(settings('Asia/Tokyo'));
+
+  @override
+  Stream<String> get openedRoutes => _opened.stream;
 }

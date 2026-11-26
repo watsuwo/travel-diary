@@ -12,6 +12,7 @@
 // 端末 2 台の代わりに、名前の違う Firebase アプリを 2 つ (さき・けんた) 立て、それぞれ匿名でログインする。
 // 書き込みがルールで拒まれたら writeErrors に入るので、各テストの終わりに空であることを確かめる。
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -57,6 +58,35 @@ Future<void> clearEmulators() async {
   } finally {
     client.close();
   }
+}
+
+/// Firestore のエミュレーターの文書を、ルールを通さずに (管理者として) 読む。なければ null。
+/// Cloud Functions だけが書く文書 (通知のまとめの状態など) を確かめるのに使う。
+Future<Map<String, Object?>?> adminGet(String path) async {
+  final client = HttpClient();
+  try {
+    final req = await client.getUrl(
+      Uri.parse(
+        'http://$emulatorHost:${EmulatorPorts.firestore}/v1/projects/$emulatorProjectId/databases/(default)/documents/$path',
+      ),
+    );
+    req.headers.set('Authorization', 'Bearer owner');
+    final res = await req.close();
+    final body = await res.transform(utf8.decoder).join();
+    if (res.statusCode == 404) return null;
+    return (jsonDecode(body) as Map<String, Object?>)['fields']
+        as Map<String, Object?>?;
+  } finally {
+    client.close();
+  }
+}
+
+/// その人の時間帯での、いまの時が [hour] になる時間帯 (Etc/GMT-9 は UTC+9)。
+String timeZoneWhereHourIs(int hour) {
+  final offset = (hour - DateTime.now().toUtc().hour + 24) % 24;
+  // Etc/GMT は符号が逆。+14 から -12 の範囲に入れる
+  final o = offset > 14 ? offset - 24 : offset;
+  return o == 0 ? 'Etc/GMT' : (o > 0 ? 'Etc/GMT-$o' : 'Etc/GMT+${-o}');
 }
 
 /// [ok] を満たすまで待つ。サーバーを通るので、すぐには届かない。
@@ -474,6 +504,66 @@ void main() {
     );
     expect(eve.now.places.map((p) => p.id), isNot(contains('p1')));
     expect(eve.now.pair?.id, isNot(pair.id));
+  });
+
+  testWidgets('通知 (Functions): 相手が続けて保存すると、1 つの通知にまとめて件数を増やす', (t) async {
+    final (saki, kenta, _) = await paired();
+    // けんたの時間帯を昼にする (夜だと朝まで待たせるので)
+    await kenta.db.doc('users/${kenta.uid}').set({
+      'notifications': {'lang': 'ja', 'timeZone': timeZoneWhereHourIs(12)},
+    }, SetOptions(merge: true));
+    await saki.repo.addPlace(place(saki, 'p1'));
+    await saki.repo.addPlace(place(saki, 'p2'));
+
+    Map<String, Object?>? state;
+    final deadline = DateTime.now().add(const Duration(seconds: 20));
+    while (true) {
+      state = await adminGet('users/${kenta.uid}/notifyState/placeSaved');
+      final count = (state?['count'] as Map?)?['integerValue'];
+      if (count == '2') break;
+      if (DateTime.now().isAfter(deadline)) fail('まとめた件数が 2 にならない: $state');
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    }
+    expect((state!['firstPlace']! as Map)['stringValue'], 'カフェ');
+    // 保存した本人 (さき) には送らない
+    expect(await adminGet('users/${saki.uid}/notifyState/placeSaved'), isNull);
+  });
+
+  testWidgets('通知 (Functions): 受け取る人の時間帯で夜なら、送らずに朝まで取っておく', (t) async {
+    final (saki, kenta, _) = await paired();
+    await kenta.db.doc('users/${kenta.uid}').set({
+      'notifications': {'lang': 'ja', 'timeZone': timeZoneWhereHourIs(23)},
+    }, SetOptions(merge: true));
+    await saki.repo.addPlan(
+      Plan(
+        id: 'plan1',
+        title: '水族館',
+        date: DateTime(2024, 5, 4),
+        createdBy: saki.uid,
+      ),
+    );
+    final client = HttpClient();
+    addTearDown(client.close);
+    // 朝まで取っておく通知 (notifyQueue) に、予定の知らせが入る
+    final deadline = DateTime.now().add(const Duration(seconds: 20));
+    while (true) {
+      final req = await client.getUrl(
+        Uri.parse(
+          'http://$emulatorHost:${EmulatorPorts.firestore}/v1/projects/$emulatorProjectId/databases/(default)/documents/users/${kenta.uid}/notifyQueue',
+        ),
+      );
+      req.headers.set('Authorization', 'Bearer owner');
+      final body = await (await req.close()).transform(utf8.decoder).join();
+      final docs =
+          (jsonDecode(body) as Map<String, Object?>)['documents'] as List?;
+      final kinds = [
+        for (final d in docs ?? const [])
+          (((d as Map)['fields'] as Map)['kind'] as Map)['stringValue'],
+      ];
+      if (kinds.contains('planAdded')) break;
+      if (DateTime.now().isAfter(deadline)) fail('朝まで取っておく通知に入らない: $kinds');
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    }
   });
 
   testWidgets('joinPair が断ると、理由がアプリのエラーになる', (t) async {

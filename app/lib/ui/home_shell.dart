@@ -3,15 +3,20 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/notification_service.dart';
 import '../data/share_receiver.dart';
+import '../domain/notification_route.dart';
 import '../state/app_controller.dart';
 import '../state/calendar_sync_controller.dart';
+import '../state/notification_controller.dart';
 
 import 'calendar_tab.dart';
 import 'home_tab.dart';
 import 'l10n.dart';
 import 'make_memory_screen.dart';
+import 'memory_detail_screen.dart';
 import 'memories_tab.dart';
+import 'place_detail_screen.dart';
 import 'places_tab.dart';
 import 'save_place_sheet.dart';
 
@@ -47,6 +52,7 @@ class HomeShellState extends ConsumerState<HomeShell> {
   final _calendar = GlobalKey<CalendarTabState>();
   var _index = 0;
   StreamSubscription<String>? _shared;
+  StreamSubscription<String>? _opened;
 
   /// アプリに戻ってきたとき、端末カレンダーを読み直す (予定が増えているかもしれない)。
   AppLifecycleListener? _lifecycle;
@@ -56,8 +62,18 @@ class HomeShellState extends ConsumerState<HomeShell> {
     super.initState();
     // 端末カレンダーの読み取りがオンなら、開いたときに「予定あり」の日を作り直す
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) ref.read(calendarSyncProvider.notifier).sync();
+      if (!mounted) return;
+      ref.read(calendarSyncProvider.notifier).sync();
+      // 通知の許可を読み、この端末と設定をサーバーに登録する (通知の文は端末の言語で作る)
+      ref
+          .read(notificationsProvider.notifier)
+          .start(lang: Localizations.localeOf(context).languageCode);
     });
+    // 押された通知の画面を開く
+    _opened = ref
+        .read(notificationServiceProvider)
+        .openedRoutes
+        .listen((r) => openRoute(NotificationRoute.parse(r)));
     _lifecycle = AppLifecycleListener(
       onResume: () => ref.read(calendarSyncProvider.notifier).sync(),
     );
@@ -76,7 +92,41 @@ class HomeShellState extends ConsumerState<HomeShell> {
   void dispose() {
     _lifecycle?.dispose();
     _shared?.cancel();
+    _opened?.cancel();
     super.dispose();
+  }
+
+  /// 押された通知の画面を開く。開く前に、ほかの画面を閉じて下部タブに戻る。
+  /// 消えていた (相手が消した) 場所・思い出・予定は、それぞれの画面が「削除されました」と出す。
+  void openRoute(NotificationRoute route) {
+    if (!mounted) return;
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    void push(Widget screen) =>
+        Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => screen));
+    switch (route) {
+      case HomeRoute():
+        select(0);
+      case PlacesRoute():
+        select(2);
+      case PlaceRoute(:final placeId):
+        select(2);
+        push(PlaceDetailScreen(placeId: placeId));
+      case CalendarRoute(:final day):
+        showOnCalendar(day);
+      case MemoryRoute(:final memoryId):
+        select(3);
+        push(MemoryDetailScreen(memoryId: memoryId));
+      case MakeMemoryRoute(:final planId):
+        final plan = ref
+            .read(appControllerProvider)
+            .value
+            ?.plans
+            .where((p) => p.id == planId)
+            .firstOrNull;
+        select(0);
+        if (plan != null) push(MakeMemoryScreen(fromPlan: plan));
+    }
   }
 
   /// ほかの画面からタブを切り替える (ホームの「行きたい場所を見る」など)。
@@ -91,18 +141,23 @@ class HomeShellState extends ConsumerState<HomeShell> {
   Widget? _fab(BuildContext context) => switch (_index) {
     1 => FloatingActionButton(
       key: const Key('calendar.add'),
+      // タブを切り替えた直後に画面を開くと (通知を押したときなど)、切り替わりの途中で古いボタンと新しいボタンが
+      // 同時にあり、同じ名札 (Hero のタグ) だと例外になる。タブごとに分ける
+      heroTag: 'fab.calendar',
       tooltip: context.l10n.addPlanTooltip,
       onPressed: () => _calendar.currentState?.addPlan(),
       child: const Icon(Icons.add),
     ),
     2 => FloatingActionButton.extended(
       key: const Key('places.add'),
+      heroTag: 'fab.places',
       icon: const Icon(Icons.add),
       label: Text(context.l10n.savePlaceButton),
       onPressed: () => showSavePlaceSheet(context),
     ),
     3 => FloatingActionButton(
       key: const Key('memories.add'),
+      heroTag: 'fab.memories',
       tooltip: context.l10n.addMemoryTooltip,
       onPressed: () => Navigator.of(
         context,
