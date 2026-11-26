@@ -1598,6 +1598,54 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'ほかの写真を選ぶ'**
   String get makeMemoryPickOtherPhotos;
+
+  /// 思い出のタブの見方の切り替え: タイムライン
+  ///
+  /// In ja, this message translates to:
+  /// **'タイムライン'**
+  String get memoriesViewTimeline;
+
+  /// 思い出のタブの見方の切り替え: 写真だけを並べるアルバム
+  ///
+  /// In ja, this message translates to:
+  /// **'アルバム'**
+  String get memoriesViewAlbum;
+
+  /// 思い出のタブの見方の切り替え: 行った場所の地図
+  ///
+  /// In ja, this message translates to:
+  /// **'地図'**
+  String get memoriesViewMap;
+
+  /// アルバムで、写真のある思い出がないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'写真のある思い出はまだありません。'**
+  String get memoriesAlbumEmpty;
+
+  /// 思い出の地図で、地図に置けない思い出 (行きたい場所に位置がない) の数
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, other{位置のない思い出が{count}件あります。}}'**
+  String memoriesMapUnplaced(int count);
+
+  /// 思い出の地図のピンの名前 (同じ場所の思い出が 2 つ以上のとき)。name は場所の名前
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}({count}件)'**
+  String memoriesPinTitle(String name, int count);
+
+  /// 思い出の地図でピンを押したときの、その場所の思い出の一覧の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}の思い出'**
+  String memoriesAtPlace(String name);
+
+  /// アルバムの写真の読み上げ。title は思い出の題、date は日付
+  ///
+  /// In ja, this message translates to:
+  /// **'{title}・{date}'**
+  String memoriesAlbumPhotoLabel(String title, String date);
 }
 
 class _AppLocalizationsDelegate

@@ -1,28 +1,108 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/memory_views.dart';
 import '../domain/models.dart';
 import '../state/app_controller.dart';
 import 'format.dart';
 import 'l10n.dart';
+import 'map_view.dart';
 import 'memory_detail_screen.dart';
 import 'memory_photo.dart';
 
-/// 09 思い出。新しい順のタイムライン。月ごとに見出しを付ける。
-/// アルバム・思い出マップの切り替えはあとで足す。
-class MemoriesTab extends ConsumerWidget {
+/// 09 思い出。タイムライン (月ごとの見出しを付けた新しい順)・アルバム (写真だけ)・地図 (行った場所) を切り替える。
+/// 見方は覚えず、開くたびにタイムラインから始める (docs/DESIGN.md の「09 思い出: タイムライン・アルバム・思い出マップ」)。
+class MemoriesTab extends ConsumerStatefulWidget {
   const MemoriesTab({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final data = ref.watch(appControllerProvider).requireValue;
-    final memories = [...data.memories]
-      ..sort((a, b) => b.date.compareTo(a.date));
-    final l = context.l10n;
+  ConsumerState<MemoriesTab> createState() => _MemoriesTabState();
+}
 
+enum _View { timeline, album, map }
+
+class _MemoriesTabState extends ConsumerState<MemoriesTab> {
+  var _view = _View.timeline;
+
+  void _openMemory(String memoryId) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => MemoryDetailScreen(memoryId: memoryId),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final data = ref.watch(appControllerProvider).requireValue;
+    final l = context.l10n;
+    return Scaffold(
+      appBar: AppBar(title: Text(l.memoriesTitle)),
+      body: data.memories.isEmpty
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Text(l.memoriesEmpty, textAlign: TextAlign.center),
+              ),
+            )
+          : Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<_View>(
+                      key: const Key('memories.view'),
+                      showSelectedIcon: false,
+                      segments: [
+                        ButtonSegment(
+                          value: _View.timeline,
+                          label: Text(l.memoriesViewTimeline),
+                        ),
+                        ButtonSegment(
+                          value: _View.album,
+                          label: Text(l.memoriesViewAlbum),
+                        ),
+                        ButtonSegment(
+                          value: _View.map,
+                          label: Text(l.memoriesViewMap),
+                        ),
+                      ],
+                      selected: {_view},
+                      onSelectionChanged: (v) =>
+                          setState(() => _view = v.single),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: switch (_view) {
+                    _View.timeline => _Timeline(memories: data.memories),
+                    _View.album => _Album(
+                      memories: data.memories,
+                      onOpen: _openMemory,
+                    ),
+                    _View.map => _MemoryMap(
+                      memories: data.memories,
+                      places: data.places,
+                      onOpen: _openMemory,
+                    ),
+                  },
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+class _Timeline extends StatelessWidget {
+  const _Timeline({required this.memories});
+
+  final List<Memory> memories;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
     final children = <Widget>[];
     DateTime? month;
-    for (final m in memories) {
+    for (final m in newestFirst(memories)) {
       final mMonth = DateTime(m.date.year, m.date.month);
       if (mMonth != month) {
         month = mMonth;
@@ -38,20 +118,154 @@ class MemoriesTab extends ConsumerWidget {
       }
       children.add(_MemoryCard(memory: m));
     }
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 88),
+      children: children,
+    );
+  }
+}
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l.memoriesTitle)),
-      body: memories.isEmpty
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Text(l.memoriesEmpty, textAlign: TextAlign.center),
-              ),
-            )
-          : ListView(
-              padding: const EdgeInsets.only(bottom: 88),
-              children: children,
+/// 思い出の写真だけを 3 列で並べる。押すと、その写真の思い出を開く。
+class _Album extends StatelessWidget {
+  const _Album({required this.memories, required this.onOpen});
+
+  final List<Memory> memories;
+  final void Function(String memoryId) onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final photos = albumPhotos(memories);
+    if (photos.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Text(
+            l.memoriesAlbumEmpty,
+            key: const Key('memories.album.empty'),
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
+    }
+    return GridView.builder(
+      key: const Key('memories.album'),
+      padding: const EdgeInsets.fromLTRB(2, 0, 2, 88),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        mainAxisSpacing: 2,
+        crossAxisSpacing: 2,
+      ),
+      itemCount: photos.length,
+      itemBuilder: (context, i) {
+        final (:memory, :path) = photos[i];
+        // 写真だけでは何か分からないので、思い出の題と日付を読む
+        return Semantics(
+          label: l.memoriesAlbumPhotoLabel(
+            memory.title,
+            formatDate(l, memory.date),
+          ),
+          button: true,
+          excludeSemantics: true,
+          onTap: () => onOpen(memory.id),
+          child: InkWell(
+            key: Key('memories.album.$i'),
+            onTap: () => onOpen(memory.id),
+            child: MemoryPhoto(path),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// 行った場所の地図。同じ場所の思い出は 1 本のピンにまとめる。
+class _MemoryMap extends ConsumerWidget {
+  const _MemoryMap({
+    required this.memories,
+    required this.places,
+    required this.onOpen,
+  });
+
+  final List<Memory> memories;
+  final List<Place> places;
+  final void Function(String memoryId) onOpen;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final (:pins, :unplaced) = memoryPins(memories, places);
+    final byPlace = {for (final p in pins) p.place.id: p};
+    return Column(
+      children: [
+        if (unplaced > 0)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Text(
+              l.memoriesMapUnplaced(unplaced),
+              key: const Key('memories.mapUnplaced'),
+              style: Theme.of(context).textTheme.bodySmall,
             ),
+          ),
+        Expanded(
+          child: ref.watch(mapViewBuilderProvider)(
+            MapViewConfig(
+              pins: [
+                for (final p in pins)
+                  MapPin(
+                    id: p.place.id,
+                    title: p.memories.length > 1
+                        ? l.memoriesPinTitle(p.place.name, p.memories.length)
+                        : p.place.name,
+                    location: p.location,
+                  ),
+              ],
+              onPinTap: (placeId) {
+                final pin = byPlace[placeId];
+                if (pin == null) return;
+                if (pin.memories.length == 1) {
+                  onOpen(pin.memories.single.id);
+                } else {
+                  _showPlaceMemories(context, pin);
+                }
+              },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _showPlaceMemories(BuildContext context, MemoryPin pin) {
+    final l = context.l10n;
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Text(
+                l.memoriesAtPlace(pin.place.name),
+                style: Theme.of(sheet).textTheme.titleMedium,
+              ),
+            ),
+            for (final m in pin.memories)
+              ListTile(
+                key: Key('memories.atPlace.${m.id}'),
+                title: Text(m.title),
+                subtitle: Text(formatDate(l, m.date)),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () {
+                  Navigator.of(sheet).pop();
+                  onOpen(m.id);
+                },
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

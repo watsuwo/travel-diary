@@ -249,5 +249,13 @@
   "makeMemoryCandidatesOpenSettings": "Open settings",
   "makeMemoryCandidateLabel": "Photo {index}",
   "makeMemoryPickPhotos": "Choose photos",
-  "makeMemoryPickOtherPhotos": "Choose other photos"
+  "makeMemoryPickOtherPhotos": "Choose other photos",
+  "memoriesViewTimeline": "Timeline",
+  "memoriesViewAlbum": "Album",
+  "memoriesViewMap": "Map",
+  "memoriesAlbumEmpty": "No memories with photos yet.",
+  "memoriesMapUnplaced": "{count, plural, =1{1 memory has no location.} other{{count} memories have no location.}}",
+  "memoriesPinTitle": "{name} ({count})",
+  "memoriesAtPlace": "Memories at {name}",
+  "memoriesAlbumPhotoLabel": "{title}, {date}"
 }

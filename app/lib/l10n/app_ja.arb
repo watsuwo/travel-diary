@@ -1238,5 +1238,63 @@
   "makeMemoryPickOtherPhotos": "ほかの写真を選ぶ",
   "@makeMemoryPickOtherPhotos": {
     "description": "思い出にする画面: 写真選びの画面を開くボタンの読み上げ (候補があるとき)"
+  },
+  "memoriesViewTimeline": "タイムライン",
+  "@memoriesViewTimeline": {
+    "description": "思い出のタブの見方の切り替え: タイムライン"
+  },
+  "memoriesViewAlbum": "アルバム",
+  "@memoriesViewAlbum": {
+    "description": "思い出のタブの見方の切り替え: 写真だけを並べるアルバム"
+  },
+  "memoriesViewMap": "地図",
+  "@memoriesViewMap": {
+    "description": "思い出のタブの見方の切り替え: 行った場所の地図"
+  },
+  "memoriesAlbumEmpty": "写真のある思い出はまだありません。",
+  "@memoriesAlbumEmpty": {
+    "description": "アルバムで、写真のある思い出がないとき"
+  },
+  "memoriesMapUnplaced": "{count, plural, other{位置のない思い出が{count}件あります。}}",
+  "@memoriesMapUnplaced": {
+    "description": "思い出の地図で、地図に置けない思い出 (行きたい場所に位置がない) の数",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memoriesPinTitle": "{name}({count}件)",
+  "@memoriesPinTitle": {
+    "description": "思い出の地図のピンの名前 (同じ場所の思い出が 2 つ以上のとき)。name は場所の名前",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memoriesAtPlace": "{name}の思い出",
+  "@memoriesAtPlace": {
+    "description": "思い出の地図でピンを押したときの、その場所の思い出の一覧の見出し",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "memoriesAlbumPhotoLabel": "{title}・{date}",
+  "@memoriesAlbumPhotoLabel": {
+    "description": "アルバムの写真の読み上げ。title は思い出の題、date は日付",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }
