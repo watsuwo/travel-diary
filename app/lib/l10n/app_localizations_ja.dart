@@ -192,7 +192,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get inviteCopied => '招待のメッセージをコピーしました';
 
   @override
-  String get inviteServerNote => '相手の参加は、サーバーとつないだあとに使えるようになります。';
+  String get inviteServerNote => 'この版では、相手はまだ参加できません。';
 
   @override
   String inviteMessage(String code) {
@@ -232,7 +232,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get calendarLegendBusy => '予定あり';
 
   @override
-  String get calendarLegendProposal => 'この日どう？の候補';
+  String get calendarLegendProposal => '候補の日';
 
   @override
   String get calendarToday => '今日';
@@ -280,7 +280,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get placesEmpty =>
-      '行きたい場所はまだありません。\nInstagram や Google マップで見つけたお店を「保存」から貯めましょう。';
+      '行きたい場所はまだありません。\nInstagram や Google マップで見つけた場所を「保存」から貯めましょう。';
 
   @override
   String placesEmptyTag(String tag) {
@@ -355,9 +355,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get placeSchedule => 'この日行く';
 
   @override
-  String datePickTitle(String name) {
-    return '「$name」にいつ行く？';
-  }
+  String get datePickTitle => 'いつ行く？';
 
   @override
   String get datePickFreeDays => '予定の入っていない日';
@@ -406,7 +404,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String memoryPhotoLabel(int index, int count) {
-    return '写真 $count枚中$index枚目';
+    return '写真($count枚中$index枚目)';
   }
 
   @override
@@ -463,13 +461,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pairingJoinSubmit => '参加';
 
   @override
-  String get pairJoinServerRequired => '招待コードでの参加は、サーバーにつないだ版で使えます。';
+  String get pairJoinServerRequired => 'この版では、招待コードで参加できません。';
 
   @override
   String get pairJoinNotFound => '招待コードが見つかりません。もう一度確かめてください。';
 
   @override
-  String get pairJoinPairFull => 'このペアは、もう 2 人そろっています。';
+  String get pairJoinPairFull => 'このペアは、もう2人そろっています。';
 
   @override
   String get pairJoinAlreadyPaired => 'すでにペアに入っています。';
@@ -541,7 +539,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appLockUnlockReason => 'おでかけ手帳のロックを解除します';
 
   @override
-  String get lockScreenLocked => 'ロックしています';
+  String get lockScreenLocked => 'ロック中';
 
   @override
   String get lockScreenUnlock => 'ロックを解除';
@@ -627,7 +625,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '写真$count枚を取ってこられませんでした。通信できる場所で、もう一度書き出してください。',
+      other: '写真$count枚を読み込めませんでした。通信できる場所で、もう一度書き出してください。',
     );
     return '$_temp0';
   }
@@ -662,7 +660,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String mapPickHint(String name) {
-    return '「$name」の場所を地図で押してください';
+    return '「$name」の位置を地図で押してください。';
   }
 
   @override
@@ -672,7 +670,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mapPickClear => '位置を削除';
 
   @override
-  String get calendarSyncTitle => 'カレンダーの予定を空き日の提案に使う';
+  String get calendarSyncTitle => '端末のカレンダーを空き日の提案に使う';
 
   @override
   String get calendarSyncSubtitle => '予定のある日だけを相手と共有します。予定の名前や時間は送りません。';
@@ -693,7 +691,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get calendarPickFailed => 'カレンダーを読めませんでした。時間をおいて、もう一度開いてください。';
 
   @override
-  String get datePickUsesCalendars => 'ふたりのカレンダーで予定がある日は除いています。';
+  String get datePickUsesCalendars => 'ふたりの端末のカレンダーで予定がある日は除いています。';
 
   @override
   String get accountTitle => 'アカウント';
@@ -702,7 +700,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get accountSettingsTile => 'アカウント';
 
   @override
-  String get accountGuestSubtitle => 'ゲスト (アプリを消すとデータに戻れません)';
+  String get accountGuestSubtitle => 'ゲスト(アプリを消すとデータに戻れません)';
 
   @override
   String get accountGuestBody =>
@@ -865,7 +863,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String questionPartnerAnswered(String name) {
-    return '$nameはもう答えました。答えると見られます。';
+    return '$nameはもう答えました。答えると、$nameの答えを見られます。';
   }
 
   @override
@@ -883,13 +881,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get questionHistoryEmpty => '答え合わせした質問は、まだありません';
 
   @override
-  String get questionAddToPlaces => '行きたいに入れる';
+  String get questionAddToPlaces => '行きたい場所に保存';
 
   @override
   String get questionAnswerLabel => '答え';
 
   @override
-  String get questionAnswerNote => 'ふたりとも答えると、お互いの答えが見られます。答えはあとから変えられません。';
+  String get questionAnswerNote => 'ふたりとも答えると、お互いの答えを見られます。答えはあとから変えられません。';
 
   @override
   String get notificationsTitle => '通知';
@@ -913,13 +911,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get notificationsCategoryPartner => '相手の動き';
 
   @override
-  String get notificationsCategoryPartnerDetail => '保存・ふたりとも行きたい・予定・思い出';
+  String get notificationsCategoryPartnerDetail => '保存・ふたりとも行きたい・行く日の相談・予定・思い出';
 
   @override
   String get notificationsCategoryPlanReminder => '予定の前日';
 
   @override
-  String get notificationsCategoryMakeMemory => '思い出にする？';
+  String get notificationsCategoryMakeMemory => 'おでかけの翌朝';
 
   @override
   String get notificationsCategorySpecialDays => '記念日・誕生日';
@@ -1034,30 +1032,32 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get datePickChooseHint => '候補を押して選びます(3日まで)。';
+  String datePickChooseHint(String name) {
+    return '行けそうな日を3日まで選んで、$nameに聞けます。';
+  }
 
   @override
-  String datePickAsk(int count) {
+  String datePickAsk(int count, String name) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'この日どう？と聞く($count日)',
-      zero: 'この日どう？と聞く',
+      other: '$nameに聞く($count日)',
+      zero: '$nameに聞く',
     );
     return '$_temp0';
   }
 
   @override
-  String get datePickDecide => '決めて予定に入れる';
+  String get datePickDecide => '聞かずに予定に入れる';
 
   @override
   String datePickAsked(String name) {
-    return '$nameに「この日どう？」と聞きました';
+    return '$nameに行く日を聞きました';
   }
 
   @override
   String homeProposalReceived(String name) {
-    return '$nameから「この日どう？」';
+    return '$nameから、行く日の相談';
   }
 
   @override
@@ -1083,7 +1083,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String homeProposalDeclined(String name) {
-    return '$nameは、どの日も都合が悪いようです';
+    return '$nameは、どの日も都合が合いませんでした';
   }
 
   @override

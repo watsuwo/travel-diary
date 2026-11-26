@@ -348,7 +348,7 @@ abstract class AppLocalizations {
   /// サーバーにつないでいない版での注意
   ///
   /// In ja, this message translates to:
-  /// **'相手の参加は、サーバーとつないだあとに使えるようになります。'**
+  /// **'この版では、相手はまだ参加できません。'**
   String get inviteServerNote;
 
   /// LINE などで相手に送る招待のメッセージ
@@ -417,10 +417,10 @@ abstract class AppLocalizations {
   /// **'予定あり'**
   String get calendarLegendBusy;
 
-  /// カレンダーの点の凡例と読み上げ: 「この日どう？」で聞いている・聞かれている候補の日
+  /// カレンダーの点の凡例と読み上げ: 行く日の相談で聞いている・聞かれている候補の日
   ///
   /// In ja, this message translates to:
-  /// **'この日どう？の候補'**
+  /// **'候補の日'**
   String get calendarLegendProposal;
 
   /// カレンダーの日付の読み上げで、今日であることを伝える
@@ -510,7 +510,7 @@ abstract class AppLocalizations {
   /// 行きたい場所がまだないとき
   ///
   /// In ja, this message translates to:
-  /// **'行きたい場所はまだありません。\nInstagram や Google マップで見つけたお店を「保存」から貯めましょう。'**
+  /// **'行きたい場所はまだありません。\nInstagram や Google マップで見つけた場所を「保存」から貯めましょう。'**
   String get placesEmpty;
 
   /// タグで絞り込んで 1 件もないとき。tag はタグの名前 (ご飯・旅行・おでかけ)
@@ -645,11 +645,11 @@ abstract class AppLocalizations {
   /// **'この日行く'**
   String get placeSchedule;
 
-  /// 日付を選ぶ画面の見出し
+  /// 日付を選ぶ画面の見出し (行きたい場所の名前は、画面のいちばん上に出す)
   ///
   /// In ja, this message translates to:
-  /// **'「{name}」にいつ行く？'**
-  String datePickTitle(String name);
+  /// **'いつ行く？'**
+  String get datePickTitle;
 
   /// 予定のない週末の候補の見出し
   ///
@@ -714,7 +714,7 @@ abstract class AppLocalizations {
   /// 写真の読み上げ
   ///
   /// In ja, this message translates to:
-  /// **'写真 {count}枚中{index}枚目'**
+  /// **'写真({count}枚中{index}枚目)'**
   String memoryPhotoLabel(int index, int count);
 
   /// 思い出の詳細の、日記の見出し
@@ -816,7 +816,7 @@ abstract class AppLocalizations {
   /// 参加できなかった理由: サーバーにつないでいない版
   ///
   /// In ja, this message translates to:
-  /// **'招待コードでの参加は、サーバーにつないだ版で使えます。'**
+  /// **'この版では、招待コードで参加できません。'**
   String get pairJoinServerRequired;
 
   /// 参加できなかった理由: コードが見つからない
@@ -828,7 +828,7 @@ abstract class AppLocalizations {
   /// 参加できなかった理由: ペアがもう 2 人そろっている
   ///
   /// In ja, this message translates to:
-  /// **'このペアは、もう 2 人そろっています。'**
+  /// **'このペアは、もう2人そろっています。'**
   String get pairJoinPairFull;
 
   /// 参加できなかった理由: 自分がもうペアに入っている
@@ -966,7 +966,7 @@ abstract class AppLocalizations {
   /// ロック画面の説明
   ///
   /// In ja, this message translates to:
-  /// **'ロックしています'**
+  /// **'ロック中'**
   String get lockScreenLocked;
 
   /// ロック画面の解除ボタン
@@ -1092,7 +1092,7 @@ abstract class AppLocalizations {
   /// 書き出しで写真を取ってこられなかったときの知らせ (画面の下に一瞬出るもの)
   ///
   /// In ja, this message translates to:
-  /// **'{count, plural, other{写真{count}枚を取ってこられませんでした。通信できる場所で、もう一度書き出してください。}}'**
+  /// **'{count, plural, other{写真{count}枚を読み込めませんでした。通信できる場所で、もう一度書き出してください。}}'**
   String exportMissingPhotos(int count);
 
   /// 書き出しに失敗したときの知らせ (画面の下に一瞬出るもの)
@@ -1140,7 +1140,7 @@ abstract class AppLocalizations {
   /// 場所の位置を決める画面の説明
   ///
   /// In ja, this message translates to:
-  /// **'「{name}」の場所を地図で押してください'**
+  /// **'「{name}」の位置を地図で押してください。'**
   String mapPickHint(String name);
 
   /// 場所の位置を決める画面の保存ボタン
@@ -1158,7 +1158,7 @@ abstract class AppLocalizations {
   /// 設定: 端末カレンダーの読み取りのスイッチ
   ///
   /// In ja, this message translates to:
-  /// **'カレンダーの予定を空き日の提案に使う'**
+  /// **'端末のカレンダーを空き日の提案に使う'**
   String get calendarSyncTitle;
 
   /// 設定: 端末カレンダーの読み取りの説明
@@ -1200,7 +1200,7 @@ abstract class AppLocalizations {
   /// 日付を選ぶ画面: 端末カレンダーの予定ありの日を除いていることの説明
   ///
   /// In ja, this message translates to:
-  /// **'ふたりのカレンダーで予定がある日は除いています。'**
+  /// **'ふたりの端末のカレンダーで予定がある日は除いています。'**
   String get datePickUsesCalendars;
 
   /// 設定: アカウントの画面の見出し
@@ -1218,7 +1218,7 @@ abstract class AppLocalizations {
   /// 設定: アカウントにつないでいないときの説明
   ///
   /// In ja, this message translates to:
-  /// **'ゲスト (アプリを消すとデータに戻れません)'**
+  /// **'ゲスト(アプリを消すとデータに戻れません)'**
   String get accountGuestSubtitle;
 
   /// アカウントの画面: つないでいないときの説明
@@ -1440,7 +1440,7 @@ abstract class AppLocalizations {
   /// 相手が先に答えたときの案内。name は相手の呼び名
   ///
   /// In ja, this message translates to:
-  /// **'{name}はもう答えました。答えると見られます。'**
+  /// **'{name}はもう答えました。答えると、{name}の答えを見られます。'**
   String questionPartnerAnswered(String name);
 
   /// 自分だけ答えたときの案内。name は相手の呼び名
@@ -1470,7 +1470,7 @@ abstract class AppLocalizations {
   /// 相手の答えを行きたい場所として保存するボタン
   ///
   /// In ja, this message translates to:
-  /// **'行きたいに入れる'**
+  /// **'行きたい場所に保存'**
   String get questionAddToPlaces;
 
   /// 答える画面の入力欄
@@ -1482,7 +1482,7 @@ abstract class AppLocalizations {
   /// 答える画面の説明
   ///
   /// In ja, this message translates to:
-  /// **'ふたりとも答えると、お互いの答えが見られます。答えはあとから変えられません。'**
+  /// **'ふたりとも答えると、お互いの答えを見られます。答えはあとから変えられません。'**
   String get questionAnswerNote;
 
   /// 設定: 通知の項目と、通知の設定の画面の見出し
@@ -1530,7 +1530,7 @@ abstract class AppLocalizations {
   /// 通知の種類「相手の動き」の説明
   ///
   /// In ja, this message translates to:
-  /// **'保存・ふたりとも行きたい・予定・思い出'**
+  /// **'保存・ふたりとも行きたい・行く日の相談・予定・思い出'**
   String get notificationsCategoryPartnerDetail;
 
   /// 通知の種類: 予定の前日
@@ -1542,7 +1542,7 @@ abstract class AppLocalizations {
   /// 通知の種類: 予定の翌朝の「思い出にする？」
   ///
   /// In ja, this message translates to:
-  /// **'思い出にする？'**
+  /// **'おでかけの翌朝'**
   String get notificationsCategoryMakeMemory;
 
   /// 通知の種類: 記念日・誕生日
@@ -1719,79 +1719,79 @@ abstract class AppLocalizations {
   /// **'思い出を残しました・{relative}'**
   String homePartnerNewsMemory(String relative);
 
-  /// 日付を選ぶ画面: 候補を選ぶ説明 (相手がいるとき)
+  /// 日付を選ぶ画面: 候補の日を選ぶ説明 (相手がいるとき)
   ///
   /// In ja, this message translates to:
-  /// **'候補を押して選びます(3日まで)。'**
-  String get datePickChooseHint;
+  /// **'行けそうな日を3日まで選んで、{name}に聞けます。'**
+  String datePickChooseHint(String name);
 
-  /// 日付を選ぶ画面: 選んだ日を相手に聞くボタン
+  /// 日付を選ぶ画面: 選んだ候補の日を相手に聞くボタン
   ///
   /// In ja, this message translates to:
-  /// **'{count, plural, =0{この日どう？と聞く} other{この日どう？と聞く({count}日)}}'**
-  String datePickAsk(int count);
+  /// **'{count, plural, =0{{name}に聞く} other{{name}に聞く({count}日)}}'**
+  String datePickAsk(int count, String name);
 
   /// 日付を選ぶ画面: 相手に聞かずに、選んだ 1 日で予定に入れるボタン
   ///
   /// In ja, this message translates to:
-  /// **'決めて予定に入れる'**
+  /// **'聞かずに予定に入れる'**
   String get datePickDecide;
 
   /// 相手に聞いたときの知らせ (画面の下に一瞬出るもの)
   ///
   /// In ja, this message translates to:
-  /// **'{name}に「この日どう？」と聞きました'**
+  /// **'{name}に行く日を聞きました'**
   String datePickAsked(String name);
 
-  /// ホーム: 相手から届いた「この日どう？」のカードの見出し
+  /// ホーム: 相手から届いた行く日の相談のカードの見出し
   ///
   /// In ja, this message translates to:
-  /// **'{name}から「この日どう？」'**
+  /// **'{name}から、行く日の相談'**
   String homeProposalReceived(String name);
 
-  /// ホーム: 相手から届いた「この日どう？」を断るボタン
+  /// ホーム: 相手から届いた行く日の相談を断るボタン
   ///
   /// In ja, this message translates to:
   /// **'どの日も都合が悪い'**
   String get homeProposalDecline;
 
-  /// ホーム: 自分が送った「この日どう？」のカードの見出し
+  /// ホーム: 自分が送った行く日の相談のカードの見出し
   ///
   /// In ja, this message translates to:
   /// **'{name}の返事を待っています'**
   String homeProposalWaiting(String name);
 
-  /// ホーム: 「この日どう？」の場所と日付 (1 日のとき)
+  /// ホーム: 行く日の相談の場所と日付 (1 日のとき)
   ///
   /// In ja, this message translates to:
   /// **'{title}・{date}'**
   String homeProposalOne(String title, String date);
 
-  /// ホーム: 「この日どう？」の場所と日付 (2 日以上のとき。最初の日だけ出す)
+  /// ホーム: 行く日の相談の場所と日付 (2 日以上のとき。最初の日だけ出す)
   ///
   /// In ja, this message translates to:
   /// **'{title}・{date}ほか'**
   String homeProposalMany(String title, String date);
 
-  /// ホーム: 自分が送った「この日どう？」を取り消すボタン
+  /// ホーム: 自分が送った行く日の相談を取り消すボタン
   ///
   /// In ja, this message translates to:
   /// **'取り消す'**
   String get homeProposalCancel;
 
-  /// ホーム: 送った「この日どう？」を断られたときのカードの見出し
+  /// ホーム: 送った行く日の相談を断られたときのカードの見出し
   ///
   /// In ja, this message translates to:
-  /// **'{name}は、どの日も都合が悪いようです'**
+  /// **'{name}は、どの日も都合が合いませんでした'**
   String homeProposalDeclined(String name);
 
-  /// ホーム: 断られた「この日どう？」から、日付を選ぶ画面を開くボタン
+  /// ホーム: 断られた行く日の相談から、日付を選ぶ画面を開くボタン
   ///
   /// In ja, this message translates to:
   /// **'別の日を探す'**
   String get homeProposalFindAnother;
 
-  /// ホーム: 断られた「この日どう？」のカードを閉じるボタン
+  /// ホーム: 断られた行く日の相談のカードを閉じるボタン
   ///
   /// In ja, this message translates to:
   /// **'閉じる'**

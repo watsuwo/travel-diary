@@ -118,7 +118,10 @@ class PlaceTile extends ConsumerWidget {
             : Theme.of(context).colorScheme.surfaceContainerHighest,
         child: Icon(
           placeTagIcon(place.tag),
-          color: matched ? Theme.of(context).colorScheme.onPrimary : null,
+          // 色を必ず指定する (指定しないと onPrimaryContainer になり、ライトでは白で見えない)
+          color: matched
+              ? Theme.of(context).colorScheme.onPrimary
+              : Theme.of(context).colorScheme.primary,
         ),
       ),
       // 選んでいるか (ハートしたか) も読み上げる

@@ -207,12 +207,12 @@ export function buildMessage(kind: NotificationKind, v: MessageVars, opts: { lan
       // 候補が 2 日以上なら、最初の日に「ほか」を付ける
       const more = (v.count ?? 1) > 1;
       return ja
-        ? { title: `${p}から「この日どう？」が届きました`, body: hide ? '' : `${v.place}・${day}${more ? 'ほか' : ''}` }
-        : { title: `${p} asks "How about this day?"`, body: hide ? '' : `${v.place} · ${day}${more ? ' and more' : ''}` };
+        ? { title: `${p}から行く日の相談が届きました`, body: hide ? '' : `${v.place}・${day}${more ? 'ほか' : ''}` }
+        : { title: `${p} wants to pick a day with you`, body: hide ? '' : `${v.place} · ${day}${more ? ' and more' : ''}` };
     }
     case 'proposalDeclined':
       return ja
-        ? { title: `${p}は、どの日も都合が悪いようです`, body: hide ? '' : `${v.place}` }
+        ? { title: `${p}は、どの日も都合が合いませんでした`, body: hide ? '' : `${v.place}` }
         : { title: `None of the days work for ${p}`, body: hide ? '' : `${v.place}` };
     case 'partnerAnswered':
       return ja

@@ -181,7 +181,7 @@ Widget _settingsButton(BuildContext context) => IconButton(
       .push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
 );
 
-/// 「この日どう？」のカード (docs/DESIGN.md の「06 日付を選ぶ: この日どう？」)。
+/// 「この日どう？」のカード (docs/DESIGN.md の「06 日付を選ぶ: 行く日の相談」)。
 /// 相手から届いたもの: 日付を押すと予定に入る。自分が送ったもの: 返事を待つあいだは取り消せる。断られたら、別の日を探すか閉じる。
 class _ProposalCard extends ConsumerWidget {
   const _ProposalCard({

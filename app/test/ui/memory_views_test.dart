@@ -177,7 +177,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(MemoryDetailScreen), findsOneWidget);
     expect(find.text('1 / 2'), findsOneWidget);
-    expect(find.bySemanticsLabel('写真 2枚中1枚目'), findsOneWidget);
+    expect(find.bySemanticsLabel('写真(2枚中1枚目)'), findsOneWidget);
     await t.drag(find.byKey(const Key('memory.photos')), const Offset(-400, 0));
     await t.pumpAndSettle();
     expect(find.text('2 / 2'), findsOneWidget);
