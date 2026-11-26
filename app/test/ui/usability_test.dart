@@ -42,7 +42,7 @@ void main() {
 
     await t.tap(find.byKey(const Key('load.retry')));
     await t.pumpAndSettle();
-    expect(find.byKey(const Key('home.days')), findsOneWidget);
+    expect(find.byKey(const Key('home.hero')), findsOneWidget);
   });
 
   testWidgets('ホームの次のおでかけを押すと、カレンダーのその日が開く', (t) async {

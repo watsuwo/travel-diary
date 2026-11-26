@@ -36,7 +36,7 @@ void main() {
   }
 
   Future<void> openDatePick(WidgetTester t) async {
-    Navigator.of(t.element(find.byKey(const Key('home.days')))).push(
+    Navigator.of(t.element(find.byKey(const Key('home.hero')))).push(
       MaterialPageRoute<void>(builder: (_) => DatePickScreen(place: cafe)),
     );
     await t.pumpAndSettle();

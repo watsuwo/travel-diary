@@ -56,7 +56,7 @@ void main() {
     expect(find.textContaining('2024年5月31日'), findsOneWidget);
     expect(find.text('1年前の今日'), findsNothing);
     expect(find.text('「映画」を思い出にする？'), findsNothing);
-    expect(find.byKey(const Key('home.days')), findsNothing);
+    expect(find.byKey(const Key('home.hero')), findsNothing);
 
     // 解除したあとは、新しく足すボタンを出さない
     await t.tap(

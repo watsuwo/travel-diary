@@ -55,7 +55,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('pairing.start')));
     await t.pumpAndSettle();
-    expect(find.byKey(const Key('home.days')), findsOneWidget);
+    expect(find.byKey(const Key('home.hero')), findsOneWidget);
     await shot(t, 'smoke_02_home');
 
     await openTab(t, '行きたい');

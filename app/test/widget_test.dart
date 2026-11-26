@@ -19,9 +19,9 @@ void main() {
     await t.tap(find.byKey(const Key('pairing.start')));
     await t.pumpAndSettle();
 
-    // 付き合った日 = 今日 なので 1 日目
-    expect(find.byKey(const Key('home.days')), findsOneWidget);
-    expect(find.text('1日目'), findsOneWidget);
+    expect(find.byKey(const Key('home.hero')), findsOneWidget);
+    // 付き合った日数は出さない
+    expect(find.textContaining('日目'), findsNothing);
     expect(find.byKey(const Key('home.inviteCode')), findsOneWidget);
     expect(repo.data!.pair!.names[repo.data!.uid], 'さき');
   });
@@ -31,8 +31,7 @@ void main() {
       testApp(testOverrides(repo: MemoryAppRepository(seededData()))),
     );
     await t.pumpAndSettle();
-    // 2024-04-01 から 2024-05-01 は 31 日目
-    expect(find.text('31日目'), findsOneWidget);
+    expect(find.byKey(const Key('home.hero')), findsOneWidget);
 
     for (final (label, title) in [
       ('カレンダー', 'カレンダー'),

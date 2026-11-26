@@ -141,19 +141,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsTooltip => '設定';
 
   @override
-  String get homeTogether => '付き合って';
-
-  @override
-  String homeDaysTogether(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count日目',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String homeNextAnniversary(String anniversary, String date, String relative) {
     return '次は$anniversary($date・$relative)';
   }
