@@ -54,6 +54,11 @@ export interface JoinState {
   pair: { members?: unknown; unpairedAt?: unknown } | undefined;
   /** users/{uid} */
   user: { pairId?: unknown } | undefined;
+  /**
+   * 呼んだ人が members に入っている、解除していないペアの ID (pairs を members で検索した結果)。
+   * users/{uid}.pairId は本人が書き換えられるので、それだけを信じない (docs/security.md)
+   */
+  activePairIds?: readonly string[];
 }
 
 export type JoinDecision =
@@ -63,7 +68,7 @@ export type JoinDecision =
   | { kind: 'already-member'; pairId: string };
 
 /** 加わってよいかを決める。だめなら JoinError。 */
-export function decideJoin({ uid, invite, pair, user }: JoinState): JoinDecision {
+export function decideJoin({ uid, invite, pair, user, activePairIds = [] }: JoinState): JoinDecision {
   const pairId = invite?.pairId;
   if (typeof pairId !== 'string' || pair === undefined) {
     throw new JoinError('not-found', '招待コードが見つからない');
@@ -76,7 +81,7 @@ export function decideJoin({ uid, invite, pair, user }: JoinState): JoinDecision
   if (members.includes(uid)) {
     return { kind: 'already-member', pairId };
   }
-  if (typeof user?.pairId === 'string' && user.pairId !== pairId) {
+  if ((typeof user?.pairId === 'string' && user.pairId !== pairId) || activePairIds.some((id) => id !== pairId)) {
     throw new JoinError('already-exists', 'もう別のペアに入っている');
   }
   if (members.length !== 1) {

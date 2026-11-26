@@ -6,6 +6,8 @@ import http from 'node:http';
 import https from 'node:https';
 import { logger } from 'firebase-functions';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
+import { assertNotLimited, byUser, count } from './limits.js';
+import { PREVIEWS_PER_USER } from './rateLimit.js';
 import {
   PlacePreview,
   PreviewError,
@@ -27,14 +29,19 @@ const USER_AGENT = 'Mozilla/5.0 (compatible; OdekakeTechoPreview/1.0)';
 /**
  * URL から名前の候補を読む。呼ぶ人はログインしていること。
  * 入力: { url }。返り値: { title, siteName, location: { lat, lng } } (読めなかったものは null)。
- * 費用が膨らまないよう、同時に動く数を絞る。
+ * 費用が膨らまないよう、同時に動く数と、1 人が呼べる回数を絞る (rateLimit.ts)。
  */
 export const fetchPlacePreview = onCall(
   { region: 'asia-northeast1', maxInstances: 5, timeoutSeconds: 20, memory: '256MiB' },
   async (request): Promise<PlacePreview> => {
-    if (!request.auth?.uid) {
+    const uid = request.auth?.uid;
+    if (!uid) {
       throw new HttpsError('unauthenticated', 'ログインが要る');
     }
+    // 外のサイトを読む踏み台にしたり、費用を膨らませたりできないよう、1 人あたりの回数を絞る
+    const subjects = [byUser(uid, PREVIEWS_PER_USER)];
+    await assertNotLimited('previews', subjects);
+    await count('previews', subjects);
     try {
       return await fetchPreview(parsePreviewRequest(request.data));
     } catch (e) {

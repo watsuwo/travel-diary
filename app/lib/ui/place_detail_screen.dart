@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../domain/place_preview.dart';
 import '../state/app_controller.dart';
 import 'confirm.dart';
 import 'date_pick_screen.dart';
@@ -202,14 +203,13 @@ class PlaceDetailScreen extends ConsumerWidget {
                   mode: LaunchMode.externalApplication,
                 ),
               ),
-              if (Uri.tryParse(place.url)?.hasScheme ?? false)
+              // http・https の URL だけを開く (相手が書いた値なので、ほかのアプリを動かす URL は開かない)
+              if (webUrl(place.url) case final source?)
                 OutlinedButton.icon(
                   icon: const Icon(Icons.open_in_new),
                   label: Text(l.placeOpenSource),
-                  onPressed: () => launchUrl(
-                    Uri.parse(place.url),
-                    mode: LaunchMode.externalApplication,
-                  ),
+                  onPressed: () =>
+                      launchUrl(source, mode: LaunchMode.externalApplication),
                 ),
             ],
           ),

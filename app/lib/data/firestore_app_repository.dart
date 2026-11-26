@@ -36,6 +36,7 @@ PairJoinError pairJoinErrorFromCode(String code) => switch (code) {
   'invalid-argument' || 'not-found' => PairJoinError.notFound,
   'failed-precondition' => PairJoinError.pairFull,
   'already-exists' => PairJoinError.alreadyPaired,
+  'resource-exhausted' => PairJoinError.tooManyAttempts,
   _ => PairJoinError.unavailable,
 };
 

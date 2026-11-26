@@ -268,5 +268,6 @@
   "memoriesAlbumPhotoLabel": "{title}, {date}",
   "homePartnerNewsTitle": "From {name}",
   "homePartnerNewsPlace": "Saved · {relative}",
-  "homePartnerNewsMemory": "Saved a memory · {relative}"
+  "homePartnerNewsMemory": "Saved a memory · {relative}",
+  "pairJoinTooManyAttempts": "Too many failed attempts. Please wait about an hour and try again."
 }

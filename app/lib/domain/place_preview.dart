@@ -47,3 +47,12 @@ String? extractUrl(String text) {
   final uri = Uri.tryParse(url);
   return uri != null && uri.host.isNotEmpty ? url : null;
 }
+
+/// 行きたい場所の保存元 (url) として開いてよい URL。http・https で、ホストがあるものだけ。
+/// 相手が書いた値でもあるので、ほかのアプリを動かす URL (intent:・tel:・独自のスキーム) や
+/// javascript:・file: は開かない (docs/security.md)。開けなければ null。
+Uri? webUrl(String text) {
+  final uri = Uri.tryParse(text.trim());
+  if (uri == null || uri.host.isEmpty) return null;
+  return uri.scheme == 'http' || uri.scheme == 'https' ? uri : null;
+}
