@@ -297,6 +297,12 @@ abstract class AppLocalizations {
   /// **'次は{anniversary}({date}・{relative})'**
   String homeNextAnniversary(String anniversary, String date, String relative);
 
+  /// ホームの、次の予定の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'次のおでかけ'**
+  String get homeNextPlanHeading;
+
   /// 次の予定がないとき
   ///
   /// In ja, this message translates to:

@@ -71,6 +71,21 @@ abstract final class AppTheme {
         side: BorderSide(color: scheme.outlineVariant),
       ),
     ),
+    // 見出しは左に寄せて太く。スクロールしても色を変えず、生成りのまま
+    appBarTheme: AppBarTheme(
+      centerTitle: false,
+      backgroundColor: scheme.surface,
+      foregroundColor: scheme.onSurface,
+      scrolledUnderElevation: 0,
+      surfaceTintColor: Colors.transparent,
+      titleSpacing: 20,
+      titleTextStyle: TextStyle(
+        fontFamily: fontFamily,
+        fontSize: 22,
+        fontWeight: FontWeight.w700,
+        color: scheme.onSurface,
+      ),
+    ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: scheme.primary,
       foregroundColor: scheme.onPrimary,
