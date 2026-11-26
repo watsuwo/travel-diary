@@ -165,10 +165,10 @@ test('解除したペアには、解除と削除の予告のほかは送らな�
   assert.equal(pairAllows(undefined, 'placeSaved'), false);
 });
 
-test('この日どう？: 届いた文は最初の日に「ほか」を付け、断られたら提案した人に送る', () => {
+test('行く日の相談: 届いた文は最初の日に「ほか」を付け、断られたら提案した人に送る', () => {
   assert.deepEqual(
     buildMessage('proposalReceived', { partner: 'さき', place: '海辺のカフェ', date: '2024-05-04', count: 2 }, ja),
-    { title: 'さきから「この日どう？」が届きました', body: '海辺のカフェ・5月4日(土)ほか' },
+    { title: 'さきから行く日の相談が届きました', body: '海辺のカフェ・5月4日(土)ほか' },
   );
   assert.equal(buildMessage('proposalReceived', { partner: 'さき', place: '海辺のカフェ', date: '2024-05-04', count: 1 }, ja).body, '海辺のカフェ・5月4日(土)');
   assert.deepEqual(proposalDeclinedTarget({ createdBy: 'a' }, { createdBy: 'a', declinedAt: '2024-05-01T10:00:00' }, ['a', 'b']), { to: 'a', kind: 'proposalDeclined' });

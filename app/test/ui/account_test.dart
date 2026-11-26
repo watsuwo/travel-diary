@@ -48,7 +48,7 @@ void main() {
   Future<void> openAccount(WidgetTester t) async {
     await t.tap(find.byTooltip('設定'));
     await t.pumpAndSettle();
-    expect(find.text('ゲスト (アプリを消すとデータに戻れません)'), findsOneWidget);
+    expect(find.text('ゲスト(アプリを消すとデータに戻れません)'), findsOneWidget);
     await t.tap(find.byKey(const Key('settings.account')));
     await t.pumpAndSettle();
   }

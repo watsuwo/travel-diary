@@ -241,7 +241,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarLegendBusy => 'Busy';
 
   @override
-  String get calendarLegendProposal => 'Suggested';
+  String get calendarLegendProposal => 'Suggested days';
 
   @override
   String get calendarToday => 'Today';
@@ -365,9 +365,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeSchedule => 'Go on this day';
 
   @override
-  String datePickTitle(String name) {
-    return 'When will you go to \"$name\"?';
-  }
+  String get datePickTitle => 'When to go?';
 
   @override
   String get datePickFreeDays => 'Free days';
@@ -960,7 +958,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsCategoryPartnerDetail =>
-      'Saves, places you both want, plans, memories';
+      'Saves, places you both want, day suggestions, plans, memories';
 
   @override
   String get notificationsCategoryPlanReminder => 'Day before a plan';
@@ -1083,31 +1081,33 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get datePickChooseHint => 'Tap to choose (up to 3 days).';
+  String datePickChooseHint(String name) {
+    return 'Choose up to 3 days that work for you and ask $name.';
+  }
 
   @override
-  String datePickAsk(int count) {
+  String datePickAsk(int count, String name) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Ask \"How about these $count days?\"',
-      one: 'Ask \"How about this day?\"',
-      zero: 'Ask \"How about this day?\"',
+      other: 'Ask $name ($count days)',
+      one: 'Ask $name (1 day)',
+      zero: 'Ask $name',
     );
     return '$_temp0';
   }
 
   @override
-  String get datePickDecide => 'Decide and add the plan';
+  String get datePickDecide => 'Add the plan without asking';
 
   @override
   String datePickAsked(String name) {
-    return 'Asked $name \"How about this day?\"';
+    return 'Asked $name which day works';
   }
 
   @override
   String homeProposalReceived(String name) {
-    return '$name asks \"How about this day?\"';
+    return '$name wants to pick a day';
   }
 
   @override
@@ -1133,7 +1133,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String homeProposalDeclined(String name) {
-    return 'None of the days work for $name';
+    return 'None of the days worked for $name';
   }
 
   @override

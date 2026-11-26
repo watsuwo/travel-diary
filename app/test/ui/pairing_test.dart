@@ -28,7 +28,7 @@ void main() {
     await enterName(t);
     await t.tap(find.byKey(const Key('pairing.join')));
     await t.pumpAndSettle();
-    expect(find.text('招待コードでの参加は、サーバーにつないだ版で使えます。'), findsOneWidget);
+    expect(find.text('この版では、招待コードで参加できません。'), findsOneWidget);
     expect(find.byKey(const Key('pairing.code')), findsNothing);
   });
 
@@ -48,7 +48,7 @@ void main() {
     await t.pumpAndSettle();
 
     expect(calls, [('abc234', 'けんた')]);
-    expect(find.text('このペアは、もう 2 人そろっています。'), findsOneWidget);
+    expect(find.text('このペアは、もう2人そろっています。'), findsOneWidget);
     // 失敗してもペアリングの画面のまま、もう一度押せる
     expect(
       t

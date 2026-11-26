@@ -55,7 +55,7 @@ void main() {
 
     await t.tap(find.byKey(const Key('place.pickLocation')));
     await t.pumpAndSettle();
-    expect(find.text('「海辺のカフェ」の場所を地図で押してください'), findsOneWidget);
+    expect(find.text('「海辺のカフェ」の位置を地図で押してください。'), findsOneWidget);
     // まだ押していないので保存できない
     expect(
       t.widget<FilledButton>(find.byKey(const Key('mapPick.save'))).onPressed,
@@ -91,5 +91,22 @@ void main() {
 
     expect(repo.data!.places.single.location, isNull);
     expect(find.text('地図で位置を決める'), findsOneWidget);
+  });
+
+  testWidgets('一覧のタグのアイコンは、地の色に埋もれない色で出る', (t) async {
+    final repo = MemoryAppRepository(
+      seededData().copyWith(places: [place('a', '喫茶 ふたり')]),
+    );
+    await t.pumpWidget(testApp(testOverrides(repo: repo)));
+    await t.pumpAndSettle();
+    await openTab(t, '行きたい');
+    final icon = t.widget<Icon>(
+      find.descendant(
+        of: find.byType(CircleAvatar),
+        matching: find.byIcon(Icons.restaurant),
+      ),
+    );
+    final scheme = Theme.of(t.element(find.byType(CircleAvatar))).colorScheme;
+    expect(icon.color, scheme.primary);
   });
 }

@@ -12,7 +12,7 @@ import 'l10n.dart';
 /// ふたりそれぞれの「予定あり」(端末カレンダーの読み取りをオンにした人の分) も除く。
 ///
 /// 相手がいるときは、候補を押して選び (3 日まで)、相手に「この日どう？」と聞く。1 日だけなら聞かずに決めてもよい。
-/// 相手がまだいないときは、押した日にすぐ予定に入れる (docs/DESIGN.md の「06 日付を選ぶ: この日どう？」)。
+/// 相手がまだいないときは、押した日にすぐ予定に入れる (docs/DESIGN.md の「06 日付を選ぶ: 行く日の相談」)。
 class DatePickScreen extends ConsumerStatefulWidget {
   const DatePickScreen({super.key, required this.place});
 
@@ -82,10 +82,27 @@ class _DatePickScreenState extends ConsumerState<DatePickScreen> {
     ];
 
     return Scaffold(
-      appBar: AppBar(title: Text(l.datePickTitle(place.name))),
+      appBar: AppBar(title: Text(l.datePickTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          // どの場所の日を選んでいるか (見出しが長くならないよう、名前はここに出す)
+          Row(
+            children: [
+              Icon(
+                placeTagIcon(place.tag),
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  place.name,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
           Text(
             l.datePickFreeDays,
             style: Theme.of(context).textTheme.titleMedium,
@@ -98,7 +115,7 @@ class _DatePickScreenState extends ConsumerState<DatePickScreen> {
             ),
           if (canAsk)
             Text(
-              l.datePickChooseHint,
+              l.datePickChooseHint(partner),
               style: Theme.of(context).textTheme.bodySmall,
             ),
           const SizedBox(height: 8),
@@ -158,7 +175,7 @@ class _DatePickScreenState extends ConsumerState<DatePickScreen> {
                         minimumSize: const Size.fromHeight(52),
                       ),
                       onPressed: _chosen.isEmpty ? null : () => _ask(partner),
-                      child: Text(l.datePickAsk(_chosen.length)),
+                      child: Text(l.datePickAsk(_chosen.length, partner)),
                     ),
                     TextButton(
                       key: const Key('datePick.decide'),

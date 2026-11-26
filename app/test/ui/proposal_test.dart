@@ -1,4 +1,4 @@
-// この日どう？ (docs/DESIGN.md の「06 日付を選ぶ: この日どう？」)。
+// 行く日の相談 (docs/DESIGN.md の「06 日付を選ぶ: 行く日の相談」)。
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/domain/models.dart';
@@ -57,7 +57,7 @@ void main() {
       await t.tap(find.byKey(Key('datePick.suggestion$i')));
     }
     await t.pump();
-    expect(find.text('この日どう？と聞く(3日)'), findsOneWidget);
+    expect(find.text('けんたに聞く(3日)'), findsOneWidget);
     // 3 日選ぶと、ほかの日は「ほかの日を選ぶ」で足しても選ばれない
     expect(
       t.widget<FilledButton>(find.byKey(const Key('datePick.ask'))).onPressed,
@@ -79,7 +79,7 @@ void main() {
     // 2024-05-01 (水) の次の週末から 2 日
     expect(p.dates, [DateTime(2024, 5, 4), DateTime(2024, 5, 5)]);
     expect(repo.data!.plans, isEmpty);
-    final askedNotice = find.text('けんたに「この日どう？」と聞きました');
+    final askedNotice = find.text('けんたに行く日を聞きました');
     expect(askedNotice, findsOneWidget);
     // ホームに返事を待っているカード
     expect(find.text('けんたの返事を待っています'), findsOneWidget);
@@ -133,7 +133,7 @@ void main() {
       seededData(withPartner: true)
           .copyWith(places: [cafe], proposals: [proposal()]),
     );
-    expect(find.text('けんたから「この日どう？」'), findsOneWidget);
+    expect(find.text('けんたから、行く日の相談'), findsOneWidget);
     await t.tap(find.byKey(const Key('home.proposal.pr1.2024-05-11')));
     await t.pumpAndSettle();
     final plan = repo.data!.plans.single;
@@ -164,7 +164,7 @@ void main() {
         proposals: [proposal(by: 'me', declinedAt: DateTime(2024, 5, 1))],
       ),
     );
-    expect(find.text('けんたは、どの日も都合が悪いようです'), findsOneWidget);
+    expect(find.text('けんたは、どの日も都合が合いませんでした'), findsOneWidget);
     await t.tap(find.byKey(const Key('home.proposal.pr1.another')));
     await t.pumpAndSettle();
     expect(find.byType(DatePickScreen), findsOneWidget);
@@ -225,12 +225,12 @@ void main() {
       find.byKey(const Key('calendar.proposal.2024-05-11')),
       findsOneWidget,
     );
-    expect(find.text('この日どう？の候補'), findsOneWidget);
+    expect(find.text('候補の日'), findsOneWidget);
 
     await t.tap(find.byKey(const Key('calendar.day.5-4')));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('calendar.proposal.pr1')), findsOneWidget);
-    expect(find.text('けんたから「この日どう？」'), findsWidgets);
+    expect(find.text('けんたから、行く日の相談'), findsWidgets);
   });
 
   testWidgets('断られた候補には、カレンダーの点を付けない', (t) async {
