@@ -1,8 +1,12 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- アプリロック: 生体認証でアプリを開くため (local_auth) -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <!-- 空き日の提案: 設定でオンにしたときだけ、端末カレンダーの予定のある日を読む (書かない) -->
     <uses-permission android:name="android.permission.READ_CALENDAR"/>
+    <!-- 写真の候補 (photo_manager) は iOS だけで使う。Android は写真選びの画面を使うので、写真ライブラリ全体を読む許可は持たない
+         (Google Play の写真と動画の許可の決まり。docs/DESIGN.md の「08 思い出にする: その日の写真の候補」) -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove"/>
     <application
         android:label="@string/app_name"
         android:name="${applicationName}"

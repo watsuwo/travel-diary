@@ -1,10 +1,13 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/photo_library.dart';
 import '../domain/models.dart';
+import '../domain/photo_candidates.dart';
 import '../state/app_controller.dart';
 import 'format.dart';
 import 'l10n.dart';
@@ -21,7 +24,7 @@ final photoPickerProvider = Provider<Future<List<String>> Function()>(
 );
 
 /// 08 思い出にする。写真は自動で上げず、本人が選んだものだけを残す。
-/// その日・その場所の写真を候補に出すのは、写真ライブラリの読み取りを足してから。
+/// 予定から思い出にするときは、その日の写真を候補に並べる (iOS だけ。docs/DESIGN.md の「08 思い出にする: その日の写真の候補」)。
 class MakeMemoryScreen extends ConsumerStatefulWidget {
   const MakeMemoryScreen({super.key, this.fromPlan});
 
@@ -39,6 +42,40 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
   final _photos = <String>[];
   var _saving = false;
 
+  /// その日の写真の候補。まだ見ていなければ null。
+  List<PhotoCandidate>? _candidates;
+  var _loadingCandidates = false;
+  var _denied = false;
+  final _chosen = <String>{};
+  final _thumbs = <String, Future<Uint8List?>>{};
+
+  PhotoLibrary get _library => ref.read(photoLibraryProvider);
+  bool get _showCandidates => widget.fromPlan != null && _library.supported;
+
+  Future<void> _loadCandidates() async {
+    setState(() => _loadingCandidates = true);
+    final access = await _library.requestAccess();
+    if (access == PhotoAccess.denied) {
+      setState(() {
+        _denied = true;
+        _loadingCandidates = false;
+      });
+      return;
+    }
+    final photos = await _library.photosOn(widget.fromPlan!.date);
+    final near = ref
+        .read(appControllerProvider)
+        .value
+        ?.placeById(widget.fromPlan!.placeId)
+        ?.location;
+    if (!mounted) return;
+    setState(() {
+      _denied = false;
+      _candidates = rankCandidates(photos, near: near);
+      _loadingCandidates = false;
+    });
+  }
+
   @override
   void dispose() {
     _title.dispose();
@@ -53,6 +90,11 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
 
   Future<void> _save() async {
     setState(() => _saving = true);
+    // 選んだ候補だけをファイルにして残す (選ばなかった写真は読まない・送らない)
+    final chosen = <String>[
+      for (final c in _candidates ?? const <PhotoCandidate>[])
+        if (_chosen.contains(c.id)) ?await _library.filePath(c.id),
+    ];
     await ref
         .read(appControllerProvider.notifier)
         .addMemory(
@@ -60,7 +102,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
           date: _date,
           fromPlan: widget.fromPlan,
           note: _note.text.trim(),
-          photoSources: _photos,
+          photoSources: [...chosen, ..._photos],
         );
     if (mounted) Navigator.of(context).pop();
   }
@@ -101,6 +143,15 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
             decoration: InputDecoration(labelText: l.makeMemoryNoteLabel),
           ),
           const SizedBox(height: 16),
+          if (_showCandidates) ...[
+            Text(
+              l.makeMemoryCandidatesTitle,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: 8),
+            _candidateSection(context),
+            const SizedBox(height: 16),
+          ],
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -132,10 +183,15 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
               SizedBox(
                 width: 96,
                 height: 96,
-                child: OutlinedButton(
-                  key: const Key('memory.addPhotos'),
-                  onPressed: _pickPhotos,
-                  child: const Icon(Icons.add_photo_alternate_outlined),
+                child: Tooltip(
+                  message: _candidates == null
+                      ? l.makeMemoryPickPhotos
+                      : l.makeMemoryPickOtherPhotos,
+                  child: OutlinedButton(
+                    key: const Key('memory.addPhotos'),
+                    onPressed: _pickPhotos,
+                    child: const Icon(Icons.add_photo_alternate_outlined),
+                  ),
                 ),
               ),
             ],
@@ -159,4 +215,113 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
       ),
     );
   }
+
+  Widget _candidateSection(BuildContext context) {
+    final l = context.l10n;
+    final candidates = _candidates;
+    if (_denied) {
+      return Row(
+        children: [
+          Expanded(child: Text(l.makeMemoryCandidatesDenied)),
+          TextButton(
+            key: const Key('memory.candidates.settings'),
+            onPressed: _library.openSettings,
+            child: Text(l.makeMemoryCandidatesOpenSettings),
+          ),
+        ],
+      );
+    }
+    if (candidates == null) {
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: OutlinedButton.icon(
+          key: const Key('memory.candidates.show'),
+          icon: _loadingCandidates
+              ? const SizedBox.square(
+                  dimension: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.photo_library_outlined),
+          label: Text(l.makeMemoryCandidatesShow),
+          onPressed: _loadingCandidates ? null : _loadCandidates,
+        ),
+      );
+    }
+    if (candidates.isEmpty) {
+      return Text(
+        l.makeMemoryCandidatesEmpty,
+        key: const Key('memory.candidates.empty'),
+      );
+    }
+    final scheme = Theme.of(context).colorScheme;
+    return SizedBox(
+      height: 96,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: candidates.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, i) {
+          final c = candidates[i];
+          final chosen = _chosen.contains(c.id);
+          return Semantics(
+            label: l.makeMemoryCandidateLabel(i + 1),
+            selected: chosen,
+            button: true,
+            excludeSemantics: true,
+            onTap: () => _toggle(c.id),
+            child: InkWell(
+              key: Key('memory.candidate.${c.id}'),
+              borderRadius: BorderRadius.circular(8),
+              onTap: () => _toggle(c.id),
+              child: Stack(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: SizedBox.square(
+                      dimension: 96,
+                      child: FutureBuilder(
+                        future: _thumbs[c.id] ??= _library.thumbnail(c.id),
+                        builder: (context, snap) => switch (snap.data) {
+                          final Uint8List bytes => Image.memory(
+                            bytes,
+                            fit: BoxFit.cover,
+                          ),
+                          _ => ColoredBox(color: scheme.surfaceContainerHigh),
+                        },
+                      ),
+                    ),
+                  ),
+                  // 選んだものは、枠と印で分かるようにする (色だけに頼らない)
+                  if (chosen)
+                    Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: scheme.primary, width: 3),
+                        ),
+                      ),
+                    ),
+                  Positioned(
+                    right: 4,
+                    top: 4,
+                    child: Icon(
+                      chosen
+                          ? Icons.check_circle
+                          : Icons.radio_button_unchecked,
+                      color: chosen ? scheme.primary : scheme.surface,
+                      size: 22,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  void _toggle(String id) => setState(
+    () => _chosen.contains(id) ? _chosen.remove(id) : _chosen.add(id),
+  );
 }

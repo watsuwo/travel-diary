@@ -241,5 +241,13 @@
   "notificationPromptTitle": "Get notified when {name} saves a place?",
   "notificationPromptBody": "We'll let you know when places, plans or memories are added. Nothing at night; it's sent together in the morning.",
   "notificationPromptLater": "Later",
-  "notificationPromptEnable": "Turn on"
+  "notificationPromptEnable": "Turn on",
+  "makeMemoryCandidatesTitle": "Photos from that day",
+  "makeMemoryCandidatesShow": "Show photos from that day",
+  "makeMemoryCandidatesEmpty": "No photos from that day.",
+  "makeMemoryCandidatesDenied": "Photo access isn't allowed.",
+  "makeMemoryCandidatesOpenSettings": "Open settings",
+  "makeMemoryCandidateLabel": "Photo {index}",
+  "makeMemoryPickPhotos": "Choose photos",
+  "makeMemoryPickOtherPhotos": "Choose other photos"
 }

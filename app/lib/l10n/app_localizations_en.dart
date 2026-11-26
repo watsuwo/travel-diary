@@ -979,4 +979,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationPromptEnable => 'Turn on';
+
+  @override
+  String get makeMemoryCandidatesTitle => 'Photos from that day';
+
+  @override
+  String get makeMemoryCandidatesShow => 'Show photos from that day';
+
+  @override
+  String get makeMemoryCandidatesEmpty => 'No photos from that day.';
+
+  @override
+  String get makeMemoryCandidatesDenied => 'Photo access isn\'t allowed.';
+
+  @override
+  String get makeMemoryCandidatesOpenSettings => 'Open settings';
+
+  @override
+  String makeMemoryCandidateLabel(int index) {
+    return 'Photo $index';
+  }
+
+  @override
+  String get makeMemoryPickPhotos => 'Choose photos';
+
+  @override
+  String get makeMemoryPickOtherPhotos => 'Choose other photos';
 }

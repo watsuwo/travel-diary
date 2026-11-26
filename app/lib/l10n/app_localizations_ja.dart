@@ -930,4 +930,30 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get notificationPromptEnable => 'オンにする';
+
+  @override
+  String get makeMemoryCandidatesTitle => 'その日の写真';
+
+  @override
+  String get makeMemoryCandidatesShow => 'その日の写真を見る';
+
+  @override
+  String get makeMemoryCandidatesEmpty => 'その日の写真はありません。';
+
+  @override
+  String get makeMemoryCandidatesDenied => '写真へのアクセスが許可されていません。';
+
+  @override
+  String get makeMemoryCandidatesOpenSettings => '設定を開く';
+
+  @override
+  String makeMemoryCandidateLabel(int index) {
+    return '$index枚目の写真';
+  }
+
+  @override
+  String get makeMemoryPickPhotos => '写真を選ぶ';
+
+  @override
+  String get makeMemoryPickOtherPhotos => 'ほかの写真を選ぶ';
 }

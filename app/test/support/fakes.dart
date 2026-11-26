@@ -1,6 +1,7 @@
 // テストの共通部分: メモリの中に保存する AppRepository、日付を固定したアプリ、偽物の本人確認。
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -12,6 +13,8 @@ import 'package:odekake_techo/data/calendar_sync_store.dart';
 import 'package:odekake_techo/data/device_calendar_source.dart';
 import 'package:odekake_techo/data/hint_store.dart';
 import 'package:odekake_techo/data/notification_service.dart';
+import 'package:odekake_techo/data/photo_library.dart';
+import 'package:odekake_techo/domain/photo_candidates.dart';
 import 'package:odekake_techo/data/notification_settings_store.dart';
 import 'package:odekake_techo/domain/busy_days.dart';
 import 'package:odekake_techo/data/photo_store.dart';
@@ -115,6 +118,7 @@ List<Override> testOverrides({
   List<List<String>>? shared,
   MemoryNotificationSettingsStore? notificationSettings,
   FakeNotificationService? notifications,
+  FakePhotoLibrary? photoLibrary,
 }) => [
   appRepositoryProvider.overrideWithValue(repo),
   photoStoreProvider.overrideWithValue(
@@ -138,6 +142,10 @@ List<Override> testOverrides({
   // 通知は、渡さなければ使えない版 (Firebase につないでいない) と同じにする
   notificationServiceProvider.overrideWithValue(
     notifications ?? const NoNotificationService(),
+  ),
+  // 写真の候補は、渡さなければ出せない端末 (Android) と同じにする
+  photoLibraryProvider.overrideWithValue(
+    photoLibrary ?? FakePhotoLibrary(supported: false),
   ),
   // 地図はネイティブの部品なので、代わりの部品を出す
   mapViewBuilderProvider.overrideWithValue((c) => FakeMapView(config: c)),
@@ -276,4 +284,49 @@ class FakeNotificationService implements NotificationService {
 
   @override
   Stream<String> get openedRoutes => _opened.stream;
+}
+
+/// 中身を決めておける写真ライブラリ。[files] は写真の ID → 写真のファイルのパス。
+class FakePhotoLibrary implements PhotoLibrary {
+  FakePhotoLibrary({
+    this.supported = true,
+    this.access = PhotoAccess.granted,
+    this.photos = const [],
+    this.files = const {},
+  });
+
+  @override
+  final bool supported;
+  PhotoAccess access;
+  List<PhotoCandidate> photos;
+  Map<String, String> files;
+  var requests = 0;
+  var settingsOpened = 0;
+
+  /// photosOn で聞かれた日。
+  final asked = <DateTime>[];
+
+  @override
+  Future<PhotoAccess> requestAccess() async {
+    requests++;
+    return access;
+  }
+
+  @override
+  Future<List<PhotoCandidate>> photosOn(DateTime day) async {
+    asked.add(day);
+    return [
+      for (final p in photos)
+        if (dateOnly(p.takenAt) == dateOnly(day)) p,
+    ];
+  }
+
+  @override
+  Future<Uint8List?> thumbnail(String id) async => null;
+
+  @override
+  Future<String?> filePath(String id) async => files[id];
+
+  @override
+  Future<void> openSettings() async => settingsOpened++;
 }

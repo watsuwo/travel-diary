@@ -51,6 +51,7 @@ dependencies:
   # ほかの Firebase のパッケージを上げるときに、いっしょに上げる (17.1.0 は SDK 13.2.0 を求める)
   firebase_messaging: 17.0.1
   flutter_timezone: ^5.1.1
+  photo_manager: ^3.12.0
 
 dev_dependencies:
   flutter_test:

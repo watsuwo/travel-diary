@@ -1550,6 +1550,54 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'オンにする'**
   String get notificationPromptEnable;
+
+  /// 思い出にする画面: 予定の日に撮った写真の候補の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'その日の写真'**
+  String get makeMemoryCandidatesTitle;
+
+  /// 思い出にする画面: 予定の日の写真の候補を出すボタン (押すと、はじめてのときだけ写真の許可を聞く)
+  ///
+  /// In ja, this message translates to:
+  /// **'その日の写真を見る'**
+  String get makeMemoryCandidatesShow;
+
+  /// 思い出にする画面: 予定の日に撮った写真がないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'その日の写真はありません。'**
+  String get makeMemoryCandidatesEmpty;
+
+  /// 思い出にする画面: 写真の許可を断られているとき
+  ///
+  /// In ja, this message translates to:
+  /// **'写真へのアクセスが許可されていません。'**
+  String get makeMemoryCandidatesDenied;
+
+  /// 思い出にする画面: 写真の許可を変える端末の設定を開くボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'設定を開く'**
+  String get makeMemoryCandidatesOpenSettings;
+
+  /// 思い出にする画面: 候補の写真の読み上げ。index は何枚目か
+  ///
+  /// In ja, this message translates to:
+  /// **'{index}枚目の写真'**
+  String makeMemoryCandidateLabel(int index);
+
+  /// 思い出にする画面: 写真選びの画面を開くボタンの読み上げ (候補がないとき)
+  ///
+  /// In ja, this message translates to:
+  /// **'写真を選ぶ'**
+  String get makeMemoryPickPhotos;
+
+  /// 思い出にする画面: 写真選びの画面を開くボタンの読み上げ (候補があるとき)
+  ///
+  /// In ja, this message translates to:
+  /// **'ほかの写真を選ぶ'**
+  String get makeMemoryPickOtherPhotos;
 }
 
 class _AppLocalizationsDelegate
