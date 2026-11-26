@@ -12,9 +12,13 @@ void main() {
     expect(find.text('はじめる'), findsOneWidget);
     await t.enterText(find.byKey(const Key('pairing.name')), 'さき');
     await t.pump();
+    await t.ensureVisible(find.byKey(const Key('pairing.startedOn')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('pairing.startedOn')));
     await t.pumpAndSettle();
     await t.tap(find.text('OK'));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.byKey(const Key('pairing.start')));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('pairing.start')));
     await t.pumpAndSettle();

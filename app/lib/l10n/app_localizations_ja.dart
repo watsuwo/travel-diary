@@ -15,7 +15,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appTitle => 'おでかけ手帳';
 
   @override
-  String get appTagline => 'ふたりの「行きたい」を予定に、予定を思い出に。';
+  String get appTagline => 'ふたりの「行きたい」を予定に、\n予定を思い出に。';
 
   @override
   String loadError(String error) {
@@ -420,6 +420,40 @@ class AppLocalizationsJa extends AppLocalizations {
   String memoryAgainAdded(String title) {
     return '「$title」を行きたい場所に保存しました';
   }
+
+  @override
+  String get pairingFeaturesHeading => 'ふたりでできること';
+
+  @override
+  String get pairingFeaturePlacesLabel => 'いつか';
+
+  @override
+  String get pairingFeaturePlacesTitle => '行きたい場所を貯める';
+
+  @override
+  String get pairingFeaturePlacesBody =>
+      'Instagram や Google マップで見つけたお店を、ふたりで保存できます。';
+
+  @override
+  String get pairingFeaturePlansLabel => 'これから';
+
+  @override
+  String get pairingFeaturePlansTitle => '予定にする';
+
+  @override
+  String get pairingFeaturePlansBody => 'ふたりとも空いている日を出すので、行く日をすぐ決められます。';
+
+  @override
+  String get pairingFeatureMemoriesLabel => 'これまで';
+
+  @override
+  String get pairingFeatureMemoriesTitle => '思い出に残す';
+
+  @override
+  String get pairingFeatureMemoriesBody => '行った日の写真とひとことを、ふたりのアルバムに残せます。';
+
+  @override
+  String get pairingFormHeading => '手帳の作成';
 
   @override
   String get pairingNameLabel => 'あなたの呼び名';

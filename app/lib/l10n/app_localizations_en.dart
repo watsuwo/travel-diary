@@ -434,6 +434,42 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get pairingFeaturesHeading => 'What you can do together';
+
+  @override
+  String get pairingFeaturePlacesLabel => 'Someday';
+
+  @override
+  String get pairingFeaturePlacesTitle => 'Collect places to go';
+
+  @override
+  String get pairingFeaturePlacesBody =>
+      'Save spots you find on Instagram or Google Maps, together.';
+
+  @override
+  String get pairingFeaturePlansLabel => 'Next';
+
+  @override
+  String get pairingFeaturePlansTitle => 'Make plans';
+
+  @override
+  String get pairingFeaturePlansBody =>
+      'See the days you\'re both free and pick one right away.';
+
+  @override
+  String get pairingFeatureMemoriesLabel => 'So far';
+
+  @override
+  String get pairingFeatureMemoriesTitle => 'Keep memories';
+
+  @override
+  String get pairingFeatureMemoriesBody =>
+      'Keep photos and a note from each outing in your shared album.';
+
+  @override
+  String get pairingFormHeading => 'Create your notebook';
+
+  @override
   String get pairingNameLabel => 'Your nickname';
 
   @override

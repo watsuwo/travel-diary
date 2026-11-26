@@ -105,10 +105,10 @@ abstract class AppLocalizations {
   /// **'おでかけ手帳'**
   String get appTitle;
 
-  /// ペアリング画面の、アプリ名の下のひとこと
+  /// ペアリング画面の、アプリ名の下のひとこと (読点のあとで改行する)
   ///
   /// In ja, this message translates to:
-  /// **'ふたりの「行きたい」を予定に、予定を思い出に。'**
+  /// **'ふたりの「行きたい」を予定に、\n予定を思い出に。'**
   String get appTagline;
 
   /// 起動時にデータを読み込めなかったときの文。error は例外の文字列
@@ -740,6 +740,72 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'「{title}」を行きたい場所に保存しました'**
   String memoryAgainAdded(String title);
+
+  /// はじめの画面: アプリでできることの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'ふたりでできること'**
+  String get pairingFeaturesHeading;
+
+  /// はじめの画面: できることの 1 つ目の小見出し (コンセプトの「いつか」)
+  ///
+  /// In ja, this message translates to:
+  /// **'いつか'**
+  String get pairingFeaturePlacesLabel;
+
+  /// はじめの画面: できることの 1 つ目
+  ///
+  /// In ja, this message translates to:
+  /// **'行きたい場所を貯める'**
+  String get pairingFeaturePlacesTitle;
+
+  /// はじめの画面: できることの 1 つ目の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'Instagram や Google マップで見つけたお店を、ふたりで保存できます。'**
+  String get pairingFeaturePlacesBody;
+
+  /// はじめの画面: できることの 2 つ目の小見出し (コンセプトの「これから」)
+  ///
+  /// In ja, this message translates to:
+  /// **'これから'**
+  String get pairingFeaturePlansLabel;
+
+  /// はじめの画面: できることの 2 つ目
+  ///
+  /// In ja, this message translates to:
+  /// **'予定にする'**
+  String get pairingFeaturePlansTitle;
+
+  /// はじめの画面: できることの 2 つ目の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'ふたりとも空いている日を出すので、行く日をすぐ決められます。'**
+  String get pairingFeaturePlansBody;
+
+  /// はじめの画面: できることの 3 つ目の小見出し (コンセプトの「これまで」)
+  ///
+  /// In ja, this message translates to:
+  /// **'これまで'**
+  String get pairingFeatureMemoriesLabel;
+
+  /// はじめの画面: できることの 3 つ目
+  ///
+  /// In ja, this message translates to:
+  /// **'思い出に残す'**
+  String get pairingFeatureMemoriesTitle;
+
+  /// はじめの画面: できることの 3 つ目の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'行った日の写真とひとことを、ふたりのアルバムに残せます。'**
+  String get pairingFeatureMemoriesBody;
+
+  /// はじめの画面: 呼び名と付き合った日を入れるところの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'手帳の作成'**
+  String get pairingFormHeading;
 
   /// ペアリング画面の呼び名の入力欄
   ///
