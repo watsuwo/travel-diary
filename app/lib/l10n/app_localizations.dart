@@ -531,11 +531,23 @@ abstract class AppLocalizations {
   /// **'名前(お店・場所)'**
   String get savePlaceNameLabel;
 
+  /// 保存シートの、タグを選ぶところの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'タグ'**
+  String get savePlaceTagLabel;
+
   /// 場所の URL の入力欄
   ///
   /// In ja, this message translates to:
-  /// **'URL(Instagram・Google マップなど。なくてもよい)'**
+  /// **'URL(なくてもよい)'**
   String get savePlaceUrlLabel;
+
+  /// 場所の URL の入力欄に、打つ前に薄く出す例
+  ///
+  /// In ja, this message translates to:
+  /// **'Instagram・Google マップなどのリンク'**
+  String get savePlaceUrlHint;
 
   /// URL から場所の名前を読み取っている間の、URL の欄の下の文
   ///

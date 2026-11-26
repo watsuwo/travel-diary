@@ -372,9 +372,17 @@
   "@savePlaceNameLabel": {
     "description": "場所の名前の入力欄"
   },
-  "savePlaceUrlLabel": "URL(Instagram・Google マップなど。なくてもよい)",
+  "savePlaceTagLabel": "タグ",
+  "@savePlaceTagLabel": {
+    "description": "保存シートの、タグを選ぶところの見出し"
+  },
+  "savePlaceUrlLabel": "URL(なくてもよい)",
   "@savePlaceUrlLabel": {
     "description": "場所の URL の入力欄"
+  },
+  "savePlaceUrlHint": "Instagram・Google マップなどのリンク",
+  "@savePlaceUrlHint": {
+    "description": "場所の URL の入力欄に、打つ前に薄く出す例"
   },
   "savePlaceReadingUrl": "URL から名前を読み取っています…",
   "@savePlaceReadingUrl": {
