@@ -79,10 +79,22 @@ void main() {
     // 2024-05-01 (水) の次の週末から 2 日
     expect(p.dates, [DateTime(2024, 5, 4), DateTime(2024, 5, 5)]);
     expect(repo.data!.plans, isEmpty);
-    expect(find.text('けんたに「この日どう？」と聞きました'), findsOneWidget);
+    final askedNotice = find.text('けんたに「この日どう？」と聞きました');
+    expect(askedNotice, findsOneWidget);
     // ホームに返事を待っているカード
     expect(find.text('けんたの返事を待っています'), findsOneWidget);
     expect(find.text('海辺のカフェ・5月4日(土)ほか'), findsOneWidget);
+
+    // 聞いたことの知らせは、タブを移っても数秒で消える (出たままにならない)
+    await t.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('思い出'),
+      ),
+    );
+    await t.pump(const Duration(seconds: 5));
+    await t.pumpAndSettle();
+    expect(askedNotice, findsNothing);
   });
 
   testWidgets('1 日だけなら、聞かずに決めて予定に入れられる', (t) async {
@@ -190,5 +202,52 @@ void main() {
     // 「この日どう？」を足す前のデータ
     final old = seededData().toJson()..remove('proposals');
     expect(AppData.fromJson(old).proposals, isEmpty);
+  });
+
+  testWidgets('カレンダーで、「この日どう？」の候補の日に四角い点が付き、その日を選ぶと候補が出る', (t) async {
+    await openHome(
+      t,
+      seededData(withPartner: true)
+          .copyWith(places: [cafe], proposals: [proposal()]),
+    );
+    await t.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('カレンダー'),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(
+      find.byKey(const Key('calendar.proposal.2024-05-04')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('calendar.proposal.2024-05-11')),
+      findsOneWidget,
+    );
+    expect(find.text('この日どう？の候補'), findsOneWidget);
+
+    await t.tap(find.byKey(const Key('calendar.day.5-4')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('calendar.proposal.pr1')), findsOneWidget);
+    expect(find.text('けんたから「この日どう？」'), findsWidgets);
+  });
+
+  testWidgets('断られた候補には、カレンダーの点を付けない', (t) async {
+    await openHome(
+      t,
+      seededData(withPartner: true).copyWith(
+        places: [cafe],
+        proposals: [proposal(by: 'me', declinedAt: DateTime(2024, 4, 30, 18))],
+      ),
+    );
+    await t.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('カレンダー'),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('calendar.proposal.2024-05-04')), findsNothing);
   });
 }

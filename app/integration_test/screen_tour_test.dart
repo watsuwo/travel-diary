@@ -360,4 +360,61 @@ void main() {
     await shot(t, 'make_memory');
     await back(t);
   });
+
+  testWidgets('ダークモード', (t) async {
+    t.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
+    final root = Directory.systemTemp.createTempSync('tour-dark');
+    await t.runAsync(() async {
+      var seed = 0;
+      for (final m in tourData().memories) {
+        for (final p in m.photos) {
+          await paintPhoto(File('${root.path}/$p'), seed++);
+        }
+      }
+    });
+    final repo = MemoryAppRepository(tourData());
+    await t.pumpWidget(
+      testApp(
+        testOverrides(
+          repo: repo,
+          now: now,
+          photoRoot: root,
+          mapView: Platform.isIOS || Platform.isAndroid
+              ? (c) => GoogleMapView(config: c)
+              : null,
+        ),
+      ),
+    );
+    await shot(t, 'dark_home');
+    await t.drag(find.byType(Scrollable).first, const Offset(0, -500));
+    await shot(t, 'dark_home_scrolled');
+    await tab(t, 'カレンダー');
+    await t.tap(find.byKey(const Key('calendar.day.11-29')));
+    await shot(t, 'dark_calendar');
+    await tab(t, '行きたい');
+    await shot(t, 'dark_places');
+    await t.tap(find.text('海辺のカフェ'));
+    await shot(t, 'dark_place_detail', wait: 3);
+    await t.tap(find.byKey(const Key('place.schedule')));
+    await settle(t);
+    await t.tap(find.byKey(const Key('datePick.suggestion0')));
+    await shot(t, 'dark_date_pick');
+    await back(t);
+    await back(t);
+    await t.tap(find.byKey(const Key('places.add')));
+    await shot(t, 'dark_save_place');
+    await back(t);
+    await settle(t, 1);
+    await tab(t, '思い出');
+    await shot(t, 'dark_memories');
+    await t.tap(find.text('アルバム'));
+    await settle(t);
+    await t.tap(find.byKey(const Key('memories.album.0')));
+    await shot(t, 'dark_memory_detail');
+    await back(t);
+    await tab(t, 'ホーム');
+    await t.tap(find.byIcon(Icons.settings_outlined));
+    await shot(t, 'dark_settings');
+  });
 }

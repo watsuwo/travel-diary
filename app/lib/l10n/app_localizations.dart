@@ -417,6 +417,12 @@ abstract class AppLocalizations {
   /// **'予定あり'**
   String get calendarLegendBusy;
 
+  /// カレンダーの点の凡例と読み上げ: 「この日どう？」で聞いている・聞かれている候補の日
+  ///
+  /// In ja, this message translates to:
+  /// **'この日どう？の候補'**
+  String get calendarLegendProposal;
+
   /// カレンダーの日付の読み上げで、今日であることを伝える
   ///
   /// In ja, this message translates to:
@@ -452,6 +458,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'ひとこと日記'**
   String get makeMemoryNoteLabel;
+
+  /// 思い出にする画面の、選んだ写真の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'残す写真'**
+  String get makeMemoryPhotosHeading;
 
   /// 選んだ写真を外すボタンのツールチップ
   ///
@@ -692,6 +704,30 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{name}が残した思い出'**
   String memoryAuthor(String name);
+
+  /// 写真の何枚目か (思い出の詳細の写真の右上)
+  ///
+  /// In ja, this message translates to:
+  /// **'{index} / {count}'**
+  String memoryPhotoCounter(int index, int count);
+
+  /// 写真の読み上げ
+  ///
+  /// In ja, this message translates to:
+  /// **'写真 {count}枚中{index}枚目'**
+  String memoryPhotoLabel(int index, int count);
+
+  /// 思い出の詳細の、日記の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'ひとこと日記'**
+  String get memoryNoteHeading;
+
+  /// 思い出の詳細の、場所の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'行った場所'**
+  String get memoryPlaceHeading;
 
   /// 思い出の場所を行きたい場所に戻すボタン
   ///

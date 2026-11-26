@@ -55,6 +55,7 @@ class _NotificationSettingsScreenState
     return Scaffold(
       appBar: AppBar(title: Text(l.notificationsTitle)),
       body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [
           if (state.permission == NotificationPermission.denied)
             _Banner(
@@ -71,27 +72,36 @@ class _NotificationSettingsScreenState
               action: l.notificationsEnable,
               onPressed: ctrl.requestPermission,
             ),
-          for (final c in NotificationCategory.values)
-            SwitchListTile(
-              key: Key('notifications.category.${c.name}'),
-              title: Text(_label(l, c)),
-              subtitle: c == NotificationCategory.partner
-                  ? Text(l.notificationsCategoryPartnerDetail)
-                  : null,
-              value: state.settings.isOn(c),
-              // 許可がないあいだも選べる (許可したら、選んだとおりに届く)
-              onChanged: (on) => ctrl.setCategory(c, on: on),
+          // 種類ごとのスイッチと、通知の中身の出し方を、白いカードに分けてのせる
+          Card(
+            child: Column(
+              children: [
+                for (final c in NotificationCategory.values)
+                  SwitchListTile(
+                    key: Key('notifications.category.${c.name}'),
+                    title: Text(_label(l, c)),
+                    subtitle: c == NotificationCategory.partner
+                        ? Text(l.notificationsCategoryPartnerDetail)
+                        : null,
+                    value: state.settings.isOn(c),
+                    // 許可がないあいだも選べる (許可したら、選んだとおりに届く)
+                    onChanged: (on) => ctrl.setCategory(c, on: on),
+                  ),
+              ],
             ),
-          const Divider(),
-          SwitchListTile(
-            key: const Key('notifications.showContent'),
-            title: Text(l.notificationsShowContent),
-            subtitle: Text(l.notificationsShowContentDetail),
-            value: state.settings.showContent,
-            onChanged: (on) => ctrl.setShowContent(on: on),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: SwitchListTile(
+              key: const Key('notifications.showContent'),
+              title: Text(l.notificationsShowContent),
+              subtitle: Text(l.notificationsShowContentDetail),
+              value: state.settings.showContent,
+              onChanged: (on) => ctrl.setShowContent(on: on),
+            ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
             child: Text(
               l.notificationsQuietNote,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -119,7 +129,7 @@ class _Banner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-    margin: const EdgeInsets.all(16),
+    margin: const EdgeInsets.only(top: 8, bottom: 12),
     color: Theme.of(context).colorScheme.secondaryContainer,
     child: Padding(
       padding: const EdgeInsets.all(16),

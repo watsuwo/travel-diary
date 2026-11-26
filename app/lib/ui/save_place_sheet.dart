@@ -306,27 +306,15 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
     );
   }
 
-  /// 入力欄の形。白い地に細い線、角の丸み 14、左にアイコン (はじめの画面の欄と同じ)。
+  /// 入力欄の形 (地・線・角はテーマ)。左に何の欄かのアイコンを置く。
   static InputDecoration _decoration(
     ColorScheme scheme, {
     required String label,
     required IconData icon,
-  }) {
-    OutlineInputBorder border(Color color, [double width = 1]) =>
-        OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: color, width: width),
-        );
-    return InputDecoration(
-      labelText: label,
-      prefixIcon: Icon(icon, color: scheme.onSurfaceVariant),
-      filled: true,
-      fillColor: scheme.surfaceContainerLowest,
-      border: border(scheme.outlineVariant),
-      enabledBorder: border(scheme.outlineVariant),
-      focusedBorder: border(scheme.primary, 2),
-    );
-  }
+  }) => InputDecoration(
+    labelText: label,
+    prefixIcon: Icon(icon, color: scheme.onSurfaceVariant),
+  );
 }
 
 /// 小さな見出し。

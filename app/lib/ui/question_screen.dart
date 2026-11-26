@@ -219,11 +219,21 @@ class _AnswerScreenState extends ConsumerState<AnswerScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(
-            l.question(widget.question.id),
-            style: theme.textTheme.titleLarge,
+          // 問いは、ホームの質問のカードと同じ強調の面にのせる
+          Card(
+            color: theme.colorScheme.secondaryContainer,
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Text(
+                l.question(widget.question.id),
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: theme.colorScheme.onSecondaryContainer,
+                  height: 1.5,
+                ),
+              ),
+            ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
           TextField(
             key: const Key('question.field'),
             controller: _text,
@@ -231,16 +241,21 @@ class _AnswerScreenState extends ConsumerState<AnswerScreen> {
             minLines: 1,
             maxLines: 4,
             maxLength: Answer.maxLength,
-            decoration: InputDecoration(
-              labelText: l.questionAnswerLabel,
-              border: const OutlineInputBorder(),
-            ),
+            decoration: InputDecoration(labelText: l.questionAnswerLabel),
             onChanged: (_) => setState(() {}),
           ),
-          Text(l.questionAnswerNote, style: theme.textTheme.bodySmall),
-          const SizedBox(height: 16),
+          Text(
+            l.questionAnswerNote,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 20),
           FilledButton(
             key: const Key('question.submit'),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+            ),
             onPressed: _text.text.trim().isEmpty || _sending ? null : _submit,
             child: Text(l.questionAnswer),
           ),
@@ -268,31 +283,39 @@ class QuestionHistoryScreen extends ConsumerWidget {
           : ListView.separated(
               padding: const EdgeInsets.all(16),
               itemCount: items.length,
-              separatorBuilder: (_, _) => const Divider(height: 32),
+              separatorBuilder: (_, _) => const SizedBox(height: 4),
               itemBuilder: (context, i) {
                 final item = items[i];
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      formatDate(l, item.completedOn),
-                      style: theme.textTheme.bodySmall,
+                // 1 問ずつ白いカードにのせる
+                return Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          formatDate(l, item.completedOn),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          l.question(item.question.id),
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 4),
+                        AnswerRow(name: _myName(data), text: item.mine.text),
+                        AnswerRow(
+                          name: partnerName,
+                          text: item.partner.text,
+                          addToPlaces: item.question.place
+                              ? item.partner.text
+                              : null,
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      l.question(item.question.id),
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 4),
-                    AnswerRow(name: _myName(data), text: item.mine.text),
-                    AnswerRow(
-                      name: partnerName,
-                      text: item.partner.text,
-                      addToPlaces: item.question.place
-                          ? item.partner.text
-                          : null,
-                    ),
-                  ],
+                  ),
                 );
               },
             ),

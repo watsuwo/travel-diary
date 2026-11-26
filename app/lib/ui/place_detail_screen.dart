@@ -6,6 +6,7 @@ import '../state/app_controller.dart';
 import 'confirm.dart';
 import 'date_pick_screen.dart';
 import 'l10n.dart';
+import 'section_heading.dart';
 import 'map_pick_screen.dart';
 import 'map_view.dart';
 import 'save_place_sheet.dart';
@@ -34,6 +35,9 @@ class PlaceDetailScreen extends ConsumerWidget {
     ];
     // 位置がわかれば、その位置で Google マップを開く
     final location = place.location;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final matched = place.isMatchedIn(pair);
     final mapQuery = location != null
         ? '${location.lat},${location.lng}'
         : place.address.isNotEmpty
@@ -71,68 +75,113 @@ class PlaceDetailScreen extends ConsumerWidget {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          Row(
-            children: [
-              Chip(label: Text(placeTagLabel(l, place.tag))),
-              const Spacer(),
-              IconButton.filledTonal(
-                icon: Icon(hearted ? Icons.favorite : Icons.favorite_border),
-                color: hearted ? Theme.of(context).colorScheme.primary : null,
-                onPressed: () => ref
-                    .read(appControllerProvider.notifier)
-                    .toggleHeart(place.id),
-              ),
-            ],
-          ),
-          if (heartNames.isNotEmpty)
-            Text(l.placeWantedBy(heartNames.join(l.listSeparator))),
-          if (place.isMatchedIn(pair))
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(l.placeBothWant),
-            ),
-          const SizedBox(height: 16),
-          if (place.memo.isNotEmpty) ...[
-            Text(
-              l.placeMemoHeading,
-              style: Theme.of(context).textTheme.labelLarge,
-            ),
-            Text(place.memo),
-            const SizedBox(height: 16),
-          ],
-          if (place.address.isNotEmpty) ...[
-            Text(
-              l.placeAddressHeading,
-              style: Theme.of(context).textTheme.labelLarge,
-            ),
-            Text(place.address),
-            const SizedBox(height: 16),
-          ],
-          if (location != null) ...[
-            ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: SizedBox(
-                height: 180,
-                child: ref.watch(mapViewBuilderProvider)(
-                  MapViewConfig(
-                    pins: [
-                      MapPin(
-                        id: place.id,
-                        title: place.name,
-                        location: location,
-                      ),
-                    ],
-                    interactive: false,
+          // タグと、だれが行きたいか。ハートはここで押す
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    backgroundColor: matched
+                        ? scheme.primary
+                        : scheme.secondaryContainer,
+                    child: Icon(
+                      placeTagIcon(place.tag),
+                      color: matched ? scheme.onPrimary : scheme.primary,
+                    ),
                   ),
-                ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          placeTagLabel(l, place.tag),
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        if (heartNames.isNotEmpty)
+                          Text(
+                            l.placeWantedBy(heartNames.join(l.listSeparator)),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        if (matched)
+                          Text(
+                            l.placeBothWant,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: scheme.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    iconSize: 28,
+                    icon: Icon(
+                      hearted ? Icons.favorite : Icons.favorite_border,
+                    ),
+                    color: scheme.primary,
+                    onPressed: () => ref
+                        .read(appControllerProvider.notifier)
+                        .toggleHeart(place.id),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 8),
+          ),
+          if (place.memo.isNotEmpty) ...[
+            SectionHeading(l.placeMemoHeading),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(place.memo, style: theme.textTheme.bodyLarge),
+              ),
+            ),
           ],
+          if (place.address.isNotEmpty || location != null)
+            SectionHeading(l.placeAddressHeading),
+          if (place.address.isNotEmpty || location != null)
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (location != null)
+                    SizedBox(
+                      height: 180,
+                      child: ref.watch(mapViewBuilderProvider)(
+                        MapViewConfig(
+                          pins: [
+                            MapPin(
+                              id: place.id,
+                              title: place.name,
+                              location: location,
+                            ),
+                          ],
+                          interactive: false,
+                        ),
+                      ),
+                    ),
+                  if (place.address.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                      child: Text(
+                        place.address,
+                        style: theme.textTheme.bodyLarge,
+                      ),
+                    ),
+                  const SizedBox(height: 8),
+                ],
+              ),
+            ),
+          const SizedBox(height: 12),
           Wrap(
             spacing: 8,
+            runSpacing: 8,
             children: [
               OutlinedButton.icon(
                 key: const Key('place.pickLocation'),
@@ -171,6 +220,9 @@ class PlaceDetailScreen extends ConsumerWidget {
           padding: const EdgeInsets.all(16),
           child: FilledButton.icon(
             key: const Key('place.schedule'),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+            ),
             icon: const Icon(Icons.event_available),
             label: Text(l.placeSchedule),
             onPressed: () => Navigator.of(context).push(

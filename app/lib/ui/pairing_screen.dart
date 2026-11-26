@@ -200,26 +200,10 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
     );
   }
 
+  /// 入力欄の形 (地・線・角はテーマ)。
   static InputDecoration _fieldDecoration(ColorScheme scheme) =>
-      InputDecoration(
-        filled: true,
-        fillColor: scheme.surfaceContainerLowest,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 16,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: scheme.outlineVariant),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: scheme.outlineVariant),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: scheme.primary, width: 2),
-        ),
+      const InputDecoration(
+        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       );
 }
 
@@ -231,10 +215,10 @@ class _Welcome extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l = context.l10n;
-    final on = theme.colorScheme.onPrimary;
+    final on = theme.colorScheme.onPrimaryContainer;
     return Container(
       decoration: BoxDecoration(
-        color: theme.colorScheme.primary,
+        color: theme.colorScheme.primaryContainer,
         borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32)),
       ),
       child: SafeArea(

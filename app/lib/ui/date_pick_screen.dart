@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/models.dart';
@@ -85,7 +86,10 @@ class _DatePickScreenState extends ConsumerState<DatePickScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(l.datePickFreeDays),
+          Text(
+            l.datePickFreeDays,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           if (data.busy.isNotEmpty)
             Text(
               l.datePickUsesCalendars,
@@ -99,32 +103,24 @@ class _DatePickScreenState extends ConsumerState<DatePickScreen> {
             ),
           const SizedBox(height: 8),
           for (final (i, d) in days.indexed)
-            Card(
-              child: canAsk
-                  ? CheckboxListTile(
-                      key: Key('datePick.suggestion$i'),
-                      value: _chosen.contains(d),
-                      // 3 日選んだら、ほかは選べない (外すことはできる)
-                      onChanged:
-                          _chosen.contains(d) ||
-                              _chosen.length < Proposal.maxDates
-                          ? (_) => _toggle(d)
-                          : null,
-                      title: Text(formatDate(l, d)),
-                      subtitle: Text(formatRelative(l, d, today)),
-                    )
-                  : ListTile(
-                      key: Key('datePick.suggestion$i'),
-                      leading: const Icon(Icons.event),
-                      title: Text(formatDate(l, d)),
-                      subtitle: Text(formatRelative(l, d, today)),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => _schedule(d),
-                    ),
+            _DayTile(
+              key: Key('datePick.suggestion$i'),
+              day: d,
+              today: today,
+              // 聞けるときは選ぶ (3 日まで。選んだものは外せる)。聞けないときは押すと予定にする
+              checked: canAsk ? _chosen.contains(d) : null,
+              onTap: !canAsk
+                  ? () => _schedule(d)
+                  : _chosen.contains(d) || _chosen.length < Proposal.maxDates
+                  ? () => _toggle(d)
+                  : null,
             ),
           const SizedBox(height: 16),
           OutlinedButton.icon(
             key: const Key('datePick.other'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+            ),
             icon: const Icon(Icons.calendar_month),
             label: Text(l.datePickOther),
             onPressed: () async {
@@ -158,6 +154,9 @@ class _DatePickScreenState extends ConsumerState<DatePickScreen> {
                   children: [
                     FilledButton(
                       key: const Key('datePick.ask'),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(52),
+                      ),
                       onPressed: _chosen.isEmpty ? null : () => _ask(partner),
                       child: Text(l.datePickAsk(_chosen.length)),
                     ),
@@ -173,6 +172,134 @@ class _DatePickScreenState extends ConsumerState<DatePickScreen> {
               ),
             )
           : null,
+    );
+  }
+}
+
+/// 候補の日。左に日付を大きく (月・日・曜日)、右に「あと◯日」。
+/// [checked] が null なら押すと予定にする行 (右に矢印)、そうでなければ選ぶ行 (右にチェック)。
+class _DayTile extends StatelessWidget {
+  const _DayTile({
+    super.key,
+    required this.day,
+    required this.today,
+    required this.checked,
+    required this.onTap,
+  });
+
+  final DateTime day;
+  final DateTime today;
+  final bool? checked;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final on = checked ?? false;
+    final locale = l.localeName;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Semantics(
+        button: checked == null,
+        checked: checked,
+        enabled: onTap != null,
+        label: '${formatDate(l, day)}、${formatRelative(l, day, today)}',
+        excludeSemantics: true,
+        child: Material(
+          color: on ? scheme.secondaryContainer : scheme.surfaceContainerLow,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(
+              color: on ? scheme.primary : scheme.outlineVariant,
+              width: on ? 2 : 1,
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Opacity(
+              opacity: onTap == null ? 0.5 : 1,
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 56,
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      decoration: BoxDecoration(
+                        color: on ? scheme.primary : scheme.secondaryContainer,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Column(
+                        children: [
+                          Text(
+                            DateFormat.MMM(locale).format(day),
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: on
+                                  ? scheme.onPrimary
+                                  : scheme.onSecondaryContainer,
+                            ),
+                          ),
+                          Text(
+                            DateFormat.d(locale)
+                                .format(day)
+                                .replaceAll('日', ''),
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              color: on ? scheme.onPrimary : scheme.primary,
+                              height: 1.1,
+                            ),
+                          ),
+                          Text(
+                            DateFormat.E(locale).format(day),
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: on
+                                  ? scheme.onPrimary
+                                  : scheme.onSecondaryContainer,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            formatDate(l, day),
+                            style: theme.textTheme.titleMedium,
+                          ),
+                          Text(
+                            formatRelative(l, day, today),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: Icon(
+                        checked == null
+                            ? Icons.chevron_right
+                            : on
+                            ? Icons.check_circle
+                            : Icons.radio_button_unchecked,
+                        color: checked == null || !on
+                            ? scheme.onSurfaceVariant
+                            : scheme.primary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

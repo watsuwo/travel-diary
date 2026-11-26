@@ -9,6 +9,7 @@ import 'confirm.dart';
 import 'format.dart';
 import 'l10n.dart';
 import 'make_memory_screen.dart';
+import 'section_heading.dart';
 import 'text_input_dialog.dart';
 
 /// 07 カレンダー。ふたりの予定と記念日を月の表に出し、選んだ日の予定を下に並べる。
@@ -79,101 +80,167 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
       ].join(l.listSeparator);
     }
     final dayPlans = plansByDay[_selected] ?? const [];
+    // 「この日どう？」の候補の日 (断られたものは除く)
+    final proposals = [
+      for (final p in data.proposals)
+        if (!p.isDeclined) p,
+    ];
+    final proposalDays = {
+      for (final p in proposals)
+        for (final d in p.dates) dateOnly(d),
+    };
+    final dayProposals = [
+      for (final p in proposals)
+        if (p.dates.any((d) => dateOnly(d) == _selected)) p,
+    ];
+    final partner =
+        pair.names[pair.partnerOf(data.uid)] ?? l.placePartnerFallback;
+    final theme = Theme.of(context);
     final doneMemoryPlans = {for (final m in data.memories) m.planId};
 
     return Scaffold(
       appBar: AppBar(title: Text(l.calendarTitle)),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: 88),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
         children: [
-          Row(
-            children: [
-              IconButton(
-                tooltip: l.calendarPrevMonth,
-                icon: const Icon(Icons.chevron_left),
-                onPressed: () => setState(
-                  () => _month = DateTime(_month.year, _month.month - 1),
-                ),
-              ),
-              Expanded(
-                child: Text(
-                  formatMonth(l, _month),
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
-              IconButton(
-                tooltip: l.calendarNextMonth,
-                icon: const Icon(Icons.chevron_right),
-                onPressed: () => setState(
-                  () => _month = DateTime(_month.year, _month.month + 1),
-                ),
-              ),
-            ],
-          ),
-          _MonthGrid(
-            month: _month,
-            today: today,
-            selected: _selected,
-            planDays: plansByDay.keys.toSet(),
-            anniversaryDays: anniversaryDays.keys.toSet(),
-            busyDays: data.busyDays,
-            onSelect: (d) => setState(() => _selected = d),
-          ),
-          _Legend(showBusy: data.busy.isNotEmpty),
-          const Divider(),
-          ListTile(
-            title: Text(formatDate(l, _selected)),
-            subtitle: anniversaryDays[_selected] == null
-                ? null
-                : Text(anniversaryDays[_selected]!),
-          ),
-          if (dayPlans.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(l.calendarNoPlans),
-            ),
-          for (final p in dayPlans)
-            ListTile(
-              leading: const Icon(Icons.event),
-              title: Text(p.title),
-              subtitle: p.address.isEmpty && p.memo.isEmpty
-                  ? null
-                  : Text(
-                      [
-                        p.address,
-                        p.memo,
-                      ].where((s) => s.isNotEmpty).join(l.listSeparator),
-                    ),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
+          // 月の表は白いカードにのせる
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+              child: Column(
                 children: [
-                  if (p.date.isBefore(today.add(const Duration(days: 1))) &&
-                      !doneMemoryPlans.contains(p.id))
-                    IconButton(
-                      tooltip: l.calendarMakeMemoryTooltip,
-                      icon: const Icon(Icons.photo_camera_outlined),
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => MakeMemoryScreen(fromPlan: p),
+                  Row(
+                    children: [
+                      IconButton(
+                        tooltip: l.calendarPrevMonth,
+                        icon: const Icon(Icons.chevron_left),
+                        onPressed: () => setState(
+                          () =>
+                              _month = DateTime(_month.year, _month.month - 1),
                         ),
                       ),
-                    ),
-                  IconButton(
-                    tooltip: l.commonDeleteTooltip,
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () async {
-                      if (await confirmDelete(
-                        context,
-                        l.calendarDeletePlanConfirm(p.title),
-                      )) {
-                        await ref
-                            .read(appControllerProvider.notifier)
-                            .deletePlan(p.id);
-                      }
-                    },
+                      Expanded(
+                        child: Text(
+                          formatMonth(l, _month),
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: l.calendarNextMonth,
+                        icon: const Icon(Icons.chevron_right),
+                        onPressed: () => setState(
+                          () =>
+                              _month = DateTime(_month.year, _month.month + 1),
+                        ),
+                      ),
+                    ],
+                  ),
+                  _MonthGrid(
+                    month: _month,
+                    today: today,
+                    selected: _selected,
+                    planDays: plansByDay.keys.toSet(),
+                    anniversaryDays: anniversaryDays.keys.toSet(),
+                    busyDays: data.busyDays,
+                    proposalDays: proposalDays,
+                    onSelect: (d) => setState(() => _selected = d),
+                  ),
+                  _Legend(
+                    showBusy: data.busy.isNotEmpty,
+                    showProposal: proposalDays.isNotEmpty,
                   ),
                 ],
+              ),
+            ),
+          ),
+          SectionHeading(formatDate(l, _selected)),
+          if (anniversaryDays[_selected] case final a?)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.flag_outlined,
+                    size: 18,
+                    color: theme.colorScheme.tertiary,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(child: Text(a)),
+                ],
+              ),
+            ),
+          if (dayPlans.isEmpty && dayProposals.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Text(
+                l.calendarNoPlans,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          for (final p in dayPlans)
+            Card(
+              child: ListTile(
+                leading: Icon(Icons.event, color: theme.colorScheme.primary),
+                title: Text(p.title),
+                subtitle: p.address.isEmpty && p.memo.isEmpty
+                    ? null
+                    : Text(
+                        [
+                          p.address,
+                          p.memo,
+                        ].where((s) => s.isNotEmpty).join(l.listSeparator),
+                      ),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (p.date.isBefore(today.add(const Duration(days: 1))) &&
+                        !doneMemoryPlans.contains(p.id))
+                      IconButton(
+                        tooltip: l.calendarMakeMemoryTooltip,
+                        icon: const Icon(Icons.photo_camera_outlined),
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => MakeMemoryScreen(fromPlan: p),
+                          ),
+                        ),
+                      ),
+                    IconButton(
+                      tooltip: l.commonDeleteTooltip,
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () async {
+                        if (await confirmDelete(
+                          context,
+                          l.calendarDeletePlanConfirm(p.title),
+                        )) {
+                          await ref
+                              .read(appControllerProvider.notifier)
+                              .deletePlan(p.id);
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          // 「この日どう？」の候補になっている日。返事はホームのカードでする
+          for (final p in dayProposals)
+            Card(
+              key: Key('calendar.proposal.${p.id}'),
+              color: theme.colorScheme.secondaryContainer,
+              child: ListTile(
+                leading: Icon(
+                  Icons.help_outline,
+                  color: theme.colorScheme.primary,
+                ),
+                title: Text(p.title),
+                subtitle: Text(
+                  p.createdBy == data.uid
+                      ? l.homeProposalWaiting(partner)
+                      : l.homeProposalReceived(partner),
+                ),
               ),
             ),
         ],
@@ -210,8 +277,12 @@ class _MonthGrid extends StatelessWidget {
     required this.planDays,
     required this.anniversaryDays,
     this.busyDays = const {},
+    this.proposalDays = const {},
     required this.onSelect,
   });
+
+  /// 「この日どう？」の候補の日。
+  final Set<DateTime> proposalDays;
 
   final DateTime month;
   final DateTime today;
@@ -279,6 +350,7 @@ class _MonthGrid extends StatelessWidget {
     final hasPlan = planDays.contains(d);
     final hasAnniversary = anniversaryDays.contains(d);
     final isBusy = busyDays.contains(d);
+    final isProposal = proposalDays.contains(d);
     // 読み上げでは、点の意味を言葉で読む (「5月4日(土)、今日、ふたりの予定」)
     final label = [
       formatDate(l, d),
@@ -286,6 +358,7 @@ class _MonthGrid extends StatelessWidget {
       if (hasPlan) l.calendarLegendPlan,
       if (hasAnniversary) l.calendarLegendSpecial,
       if (isBusy) l.calendarLegendBusy,
+      if (isProposal) l.calendarLegendProposal,
     ].join(l.listSeparator);
     return Semantics(
       label: label,
@@ -329,10 +402,15 @@ class _MonthGrid extends StatelessWidget {
                         isSelected ? scheme.onPrimary : scheme.outline,
                         key: Key('calendar.busy.${ymd(d)}'),
                       ),
+                    if (isProposal)
+                      CalendarDot.proposal(
+                        isSelected ? scheme.onPrimary : scheme.primary,
+                        key: Key('calendar.proposal.${ymd(d)}'),
+                      ),
                   ],
                 ),
                 // 点がない日も高さをそろえる (日付の位置がずれないように)
-                if (!hasPlan && !hasAnniversary && !isBusy)
+                if (!hasPlan && !hasAnniversary && !isBusy && !isProposal)
                   const SizedBox(height: CalendarDot.size),
               ],
             ),
@@ -343,16 +421,25 @@ class _MonthGrid extends StatelessWidget {
   }
 }
 
-/// カレンダーの点。ふたりの予定・記念日は塗った丸、個人の「予定あり」は輪にする
+/// カレンダーの点。ふたりの予定・記念日は塗った丸、個人の「予定あり」は輪、
+/// 「この日どう？」の候補は四角 (アイコンの道の点と同じ形) にする
 /// (選んだ日は点がどれも白くなるので、形で見分ける)。
 class CalendarDot extends StatelessWidget {
-  const CalendarDot.plan(this.color, {super.key}) : hollow = false;
-  const CalendarDot.busy(this.color, {super.key}) : hollow = true;
+  const CalendarDot.plan(this.color, {super.key})
+    : hollow = false,
+      square = false;
+  const CalendarDot.busy(this.color, {super.key})
+    : hollow = true,
+      square = false;
+  const CalendarDot.proposal(this.color, {super.key})
+    : hollow = false,
+      square = true;
 
   static const size = 5.0;
 
   final Color color;
   final bool hollow;
+  final bool square;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -360,7 +447,7 @@ class CalendarDot extends StatelessWidget {
     height: size,
     margin: const EdgeInsets.symmetric(horizontal: 1),
     decoration: BoxDecoration(
-      shape: BoxShape.circle,
+      shape: square ? BoxShape.rectangle : BoxShape.circle,
       color: hollow ? null : color,
       border: hollow ? Border.all(color: color, width: 1.2) : null,
     ),
@@ -370,9 +457,12 @@ class CalendarDot extends StatelessWidget {
 /// 点の凡例。予定ありは、端末カレンダーの読み取りをオンにした人がいるときだけ出す。
 /// 点そのものは読み上げない (日付ごとに意味を読むので)。
 class _Legend extends StatelessWidget {
-  const _Legend({required this.showBusy});
+  const _Legend({required this.showBusy, this.showProposal = false});
 
   final bool showBusy;
+
+  /// 「この日どう？」の候補があるときだけ出す。
+  final bool showProposal;
 
   @override
   Widget build(BuildContext context) {
@@ -400,6 +490,11 @@ class _Legend extends StatelessWidget {
             item(CalendarDot.plan(scheme.tertiary), l.calendarLegendSpecial),
             if (showBusy)
               item(CalendarDot.busy(scheme.outline), l.calendarLegendBusy),
+            if (showProposal)
+              item(
+                CalendarDot.proposal(scheme.primary),
+                l.calendarLegendProposal,
+              ),
           ],
         ),
       ),

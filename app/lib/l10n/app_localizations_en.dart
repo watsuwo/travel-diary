@@ -241,6 +241,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarLegendBusy => 'Busy';
 
   @override
+  String get calendarLegendProposal => 'Suggested';
+
+  @override
   String get calendarToday => 'Today';
 
   @override
@@ -259,6 +262,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get makeMemoryNoteLabel => 'A short note';
+
+  @override
+  String get makeMemoryPhotosHeading => 'Photos to keep';
 
   @override
   String get makeMemoryRemovePhoto => 'Remove';
@@ -404,6 +410,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String memoryAuthor(String name) {
     return 'Saved by $name';
   }
+
+  @override
+  String memoryPhotoCounter(int index, int count) {
+    return '$index / $count';
+  }
+
+  @override
+  String memoryPhotoLabel(int index, int count) {
+    return 'Photo $index of $count';
+  }
+
+  @override
+  String get memoryNoteHeading => 'Note';
+
+  @override
+  String get memoryPlaceHeading => 'Place';
 
   @override
   String get memoryAgain => 'Go again';
