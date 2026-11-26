@@ -276,7 +276,7 @@ describe('firestore.rules', () => {
   // 1 件ずつ読む (get) だけでなく、一覧・全体の検索 (collectionGroup)・ほかの人の users も確かめる
   describe('他の人のデータは見えない', () => {
     // アプリがペアの下に置くもの (firestore_app_repository.dart の先頭の一覧)
-    const COLLECTIONS = ['places', 'plans', 'memories', 'specialDays', 'proposals', 'busy', 'answers', 'questions'];
+    const COLLECTIONS = ['places', 'plans', 'memories', 'specialDays', 'busy', 'answers', 'questions'];
     const OTHER = 'pair2';
 
     beforeEach(async () => {

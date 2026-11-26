@@ -58,8 +58,6 @@ export {
   notifyMatched,
   notifyPlanAdded,
   notifyMemoryAdded,
-  notifyProposalReceived,
-  notifyProposalDeclined,
   notifyPairChanged,
   notifyQuestionAnswered,
   flushNotificationQueue,

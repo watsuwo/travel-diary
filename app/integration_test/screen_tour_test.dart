@@ -190,16 +190,6 @@ AppData tourData() {
         createdBy: 'me',
       ),
     ],
-    proposals: [
-      Proposal(
-        id: 'q1',
-        title: '谷中の古書店',
-        placeId: 'books',
-        dates: [DateTime(2026, 11, 29), DateTime(2026, 12, 13)],
-        createdBy: 'you',
-        createdAt: ago(0),
-      ),
-    ],
   );
 }
 
@@ -271,14 +261,6 @@ void main() {
     );
     await shot(t, 'home_scrolled');
 
-    // 届いた「この日どう？」
-    await t.scrollUntilVisible(
-      find.byKey(const Key('home.proposal.q1')),
-      -300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await shot(t, 'home_proposal');
-
     await t.drag(find.byType(Scrollable).first, const Offset(0, 2000));
     await settle(t);
 
@@ -327,22 +309,10 @@ void main() {
     await shot(t, 'place_detail', wait: 3);
     await t.tap(find.byKey(const Key('place.schedule')));
     await shot(t, 'date_pick');
+    // 日を押すと予定に入り、行きたいに戻る
     await t.tap(find.byKey(const Key('datePick.suggestion0')));
-    await t.tap(find.byKey(const Key('datePick.suggestion1')));
-    await shot(t, 'date_pick_selected');
-    await t.tap(find.byKey(const Key('datePick.ask')));
     await settle(t);
-    await shot(t, 'after_ask');
-
-    // ホームの「この日どう？」で日を選ぶ
-    await tab(t, 'ホーム');
-    final pick = find.byKey(const Key('home.proposal.q1.2026-12-13'));
-    if (pick.evaluate().isNotEmpty) {
-      await t.ensureVisible(pick);
-      await settle(t);
-      await t.tap(pick);
-      await shot(t, 'proposal_accepted');
-    }
+    await shot(t, 'after_schedule');
 
     // 思い出
     await tab(t, '思い出');
@@ -397,8 +367,6 @@ void main() {
     await t.tap(find.text('海辺のカフェ'));
     await shot(t, 'dark_place_detail', wait: 3);
     await t.tap(find.byKey(const Key('place.schedule')));
-    await settle(t);
-    await t.tap(find.byKey(const Key('datePick.suggestion0')));
     await shot(t, 'dark_date_pick');
     await back(t);
     await back(t);

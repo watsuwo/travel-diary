@@ -417,12 +417,6 @@ abstract class AppLocalizations {
   /// **'予定あり'**
   String get calendarLegendBusy;
 
-  /// カレンダーの点の凡例と読み上げ: 行く日の相談で聞いている・聞かれている候補の日
-  ///
-  /// In ja, this message translates to:
-  /// **'候補の日'**
-  String get calendarLegendProposal;
-
   /// カレンダーの日付の読み上げで、今日であることを伝える
   ///
   /// In ja, this message translates to:
@@ -744,7 +738,7 @@ abstract class AppLocalizations {
   /// 思い出を行きたい場所に戻したときの知らせ (画面の下に一瞬出るもの)
   ///
   /// In ja, this message translates to:
-  /// **'「{title}」を行きたい場所に入れました'**
+  /// **'「{title}」を行きたい場所に保存しました'**
   String memoryAgainAdded(String title);
 
   /// ペアリング画面の呼び名の入力欄
@@ -828,13 +822,13 @@ abstract class AppLocalizations {
   /// 参加できなかった理由: ペアがもう 2 人そろっている
   ///
   /// In ja, this message translates to:
-  /// **'このペアは、もう2人そろっています。'**
+  /// **'このペアには、すでに2人が参加しています。'**
   String get pairJoinPairFull;
 
   /// 参加できなかった理由: 自分がもうペアに入っている
   ///
   /// In ja, this message translates to:
-  /// **'すでにペアに入っています。'**
+  /// **'すでにペアに参加しています。'**
   String get pairJoinAlreadyPaired;
 
   /// 参加できなかった理由: 通信できない・サーバーの不具合
@@ -1530,7 +1524,7 @@ abstract class AppLocalizations {
   /// 通知の種類「相手の動き」の説明
   ///
   /// In ja, this message translates to:
-  /// **'保存・ふたりとも行きたい・行く日の相談・予定・思い出'**
+  /// **'保存・ふたりとも行きたい・予定・思い出'**
   String get notificationsCategoryPartnerDetail;
 
   /// 通知の種類: 予定の前日
@@ -1572,19 +1566,19 @@ abstract class AppLocalizations {
   /// 通知の設定: 中身を出すスイッチの説明
   ///
   /// In ja, this message translates to:
-  /// **'オフにすると、場所や予定の名前を出さずに知らせます。アプリロックがオンのときは出しません。'**
+  /// **'オフにすると、場所・予定・思い出の名前を出さずに通知します。アプリロックがオンのときも、名前は出しません。'**
   String get notificationsShowContentDetail;
 
   /// 通知の設定: 夜は鳴らさないことの説明
   ///
   /// In ja, this message translates to:
-  /// **'22時から8時のあいだの相手の動きは、8時にまとめて知らせます。'**
+  /// **'22時から8時のあいだの相手の動きは、8時にまとめて通知します。'**
   String get notificationsQuietNote;
 
   /// ホームの、通知の許可を求めるカードの見出し。name は相手の呼び名
   ///
   /// In ja, this message translates to:
-  /// **'{name}が保存したら知らせる？'**
+  /// **'{name}が保存したら通知する？'**
   String notificationPromptTitle(String name);
 
   /// ホームの、通知の許可を求めるカードの説明
@@ -1718,84 +1712,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'思い出を残しました・{relative}'**
   String homePartnerNewsMemory(String relative);
-
-  /// 日付を選ぶ画面: 候補の日を選ぶ説明 (相手がいるとき)
-  ///
-  /// In ja, this message translates to:
-  /// **'行けそうな日を3日まで選んで、{name}に聞けます。'**
-  String datePickChooseHint(String name);
-
-  /// 日付を選ぶ画面: 選んだ候補の日を相手に聞くボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'{count, plural, =0{{name}に聞く} other{{name}に聞く({count}日)}}'**
-  String datePickAsk(int count, String name);
-
-  /// 日付を選ぶ画面: 相手に聞かずに、選んだ 1 日で予定に入れるボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'聞かずに予定に入れる'**
-  String get datePickDecide;
-
-  /// 相手に聞いたときの知らせ (画面の下に一瞬出るもの)
-  ///
-  /// In ja, this message translates to:
-  /// **'{name}に行く日を聞きました'**
-  String datePickAsked(String name);
-
-  /// ホーム: 相手から届いた行く日の相談のカードの見出し
-  ///
-  /// In ja, this message translates to:
-  /// **'{name}から、行く日の相談'**
-  String homeProposalReceived(String name);
-
-  /// ホーム: 相手から届いた行く日の相談を断るボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'どの日も都合が悪い'**
-  String get homeProposalDecline;
-
-  /// ホーム: 自分が送った行く日の相談のカードの見出し
-  ///
-  /// In ja, this message translates to:
-  /// **'{name}の返事を待っています'**
-  String homeProposalWaiting(String name);
-
-  /// ホーム: 行く日の相談の場所と日付 (1 日のとき)
-  ///
-  /// In ja, this message translates to:
-  /// **'{title}・{date}'**
-  String homeProposalOne(String title, String date);
-
-  /// ホーム: 行く日の相談の場所と日付 (2 日以上のとき。最初の日だけ出す)
-  ///
-  /// In ja, this message translates to:
-  /// **'{title}・{date}ほか'**
-  String homeProposalMany(String title, String date);
-
-  /// ホーム: 自分が送った行く日の相談を取り消すボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'取り消す'**
-  String get homeProposalCancel;
-
-  /// ホーム: 送った行く日の相談を断られたときのカードの見出し
-  ///
-  /// In ja, this message translates to:
-  /// **'{name}は、どの日も都合が合いませんでした'**
-  String homeProposalDeclined(String name);
-
-  /// ホーム: 断られた行く日の相談から、日付を選ぶ画面を開くボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'別の日を探す'**
-  String get homeProposalFindAnother;
-
-  /// ホーム: 断られた行く日の相談のカードを閉じるボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'閉じる'**
-  String get homeProposalClose;
 }
 
 class _AppLocalizationsDelegate

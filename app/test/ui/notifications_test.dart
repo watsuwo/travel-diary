@@ -46,7 +46,7 @@ void main() {
       );
       await t.pumpAndSettle();
       expect(find.byKey(prompt), findsOneWidget);
-      expect(find.text('けんたが保存したら知らせる？'), findsOneWidget);
+      expect(find.text('けんたが保存したら通知する？'), findsOneWidget);
       // カードを出しただけでは、システムの許可のダイアログは出さない
       expect(service.requests, 0);
     });

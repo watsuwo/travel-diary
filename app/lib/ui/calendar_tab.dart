@@ -80,21 +80,6 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
       ].join(l.listSeparator);
     }
     final dayPlans = plansByDay[_selected] ?? const [];
-    // 「この日どう？」の候補の日 (断られたものは除く)
-    final proposals = [
-      for (final p in data.proposals)
-        if (!p.isDeclined) p,
-    ];
-    final proposalDays = {
-      for (final p in proposals)
-        for (final d in p.dates) dateOnly(d),
-    };
-    final dayProposals = [
-      for (final p in proposals)
-        if (p.dates.any((d) => dateOnly(d) == _selected)) p,
-    ];
-    final partner =
-        pair.names[pair.partnerOf(data.uid)] ?? l.placePartnerFallback;
     final theme = Theme.of(context);
     final doneMemoryPlans = {for (final m in data.memories) m.planId};
 
@@ -143,13 +128,9 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
                     planDays: plansByDay.keys.toSet(),
                     anniversaryDays: anniversaryDays.keys.toSet(),
                     busyDays: data.busyDays,
-                    proposalDays: proposalDays,
                     onSelect: (d) => setState(() => _selected = d),
                   ),
-                  _Legend(
-                    showBusy: data.busy.isNotEmpty,
-                    showProposal: proposalDays.isNotEmpty,
-                  ),
+                  _Legend(showBusy: data.busy.isNotEmpty),
                 ],
               ),
             ),
@@ -170,7 +151,7 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
                 ],
               ),
             ),
-          if (dayPlans.isEmpty && dayProposals.isEmpty)
+          if (dayPlans.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Text(
@@ -225,24 +206,6 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
                 ),
               ),
             ),
-          // 「この日どう？」の候補になっている日。返事はホームのカードでする
-          for (final p in dayProposals)
-            Card(
-              key: Key('calendar.proposal.${p.id}'),
-              color: theme.colorScheme.secondaryContainer,
-              child: ListTile(
-                leading: Icon(
-                  Icons.help_outline,
-                  color: theme.colorScheme.primary,
-                ),
-                title: Text(p.title),
-                subtitle: Text(
-                  p.createdBy == data.uid
-                      ? l.homeProposalWaiting(partner)
-                      : l.homeProposalReceived(partner),
-                ),
-              ),
-            ),
         ],
       ),
     );
@@ -277,12 +240,8 @@ class _MonthGrid extends StatelessWidget {
     required this.planDays,
     required this.anniversaryDays,
     this.busyDays = const {},
-    this.proposalDays = const {},
     required this.onSelect,
   });
-
-  /// 「この日どう？」の候補の日。
-  final Set<DateTime> proposalDays;
 
   final DateTime month;
   final DateTime today;
@@ -350,7 +309,6 @@ class _MonthGrid extends StatelessWidget {
     final hasPlan = planDays.contains(d);
     final hasAnniversary = anniversaryDays.contains(d);
     final isBusy = busyDays.contains(d);
-    final isProposal = proposalDays.contains(d);
     // 読み上げでは、点の意味を言葉で読む (「5月4日(土)、今日、ふたりの予定」)
     final label = [
       formatDate(l, d),
@@ -358,7 +316,6 @@ class _MonthGrid extends StatelessWidget {
       if (hasPlan) l.calendarLegendPlan,
       if (hasAnniversary) l.calendarLegendSpecial,
       if (isBusy) l.calendarLegendBusy,
-      if (isProposal) l.calendarLegendProposal,
     ].join(l.listSeparator);
     return Semantics(
       label: label,
@@ -402,15 +359,10 @@ class _MonthGrid extends StatelessWidget {
                         isSelected ? scheme.onPrimary : scheme.outline,
                         key: Key('calendar.busy.${ymd(d)}'),
                       ),
-                    if (isProposal)
-                      CalendarDot.proposal(
-                        isSelected ? scheme.onPrimary : scheme.primary,
-                        key: Key('calendar.proposal.${ymd(d)}'),
-                      ),
                   ],
                 ),
                 // 点がない日も高さをそろえる (日付の位置がずれないように)
-                if (!hasPlan && !hasAnniversary && !isBusy && !isProposal)
+                if (!hasPlan && !hasAnniversary && !isBusy)
                   const SizedBox(height: CalendarDot.size),
               ],
             ),
@@ -421,25 +373,16 @@ class _MonthGrid extends StatelessWidget {
   }
 }
 
-/// カレンダーの点。ふたりの予定・記念日は塗った丸、個人の「予定あり」は輪、
-/// 「この日どう？」の候補は四角 (アイコンの道の点と同じ形) にする
+/// カレンダーの点。ふたりの予定・記念日は塗った丸、個人の「予定あり」は輪にする
 /// (選んだ日は点がどれも白くなるので、形で見分ける)。
 class CalendarDot extends StatelessWidget {
-  const CalendarDot.plan(this.color, {super.key})
-    : hollow = false,
-      square = false;
-  const CalendarDot.busy(this.color, {super.key})
-    : hollow = true,
-      square = false;
-  const CalendarDot.proposal(this.color, {super.key})
-    : hollow = false,
-      square = true;
+  const CalendarDot.plan(this.color, {super.key}) : hollow = false;
+  const CalendarDot.busy(this.color, {super.key}) : hollow = true;
 
   static const size = 5.0;
 
   final Color color;
   final bool hollow;
-  final bool square;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -447,7 +390,7 @@ class CalendarDot extends StatelessWidget {
     height: size,
     margin: const EdgeInsets.symmetric(horizontal: 1),
     decoration: BoxDecoration(
-      shape: square ? BoxShape.rectangle : BoxShape.circle,
+      shape: BoxShape.circle,
       color: hollow ? null : color,
       border: hollow ? Border.all(color: color, width: 1.2) : null,
     ),
@@ -457,12 +400,9 @@ class CalendarDot extends StatelessWidget {
 /// 点の凡例。予定ありは、端末カレンダーの読み取りをオンにした人がいるときだけ出す。
 /// 点そのものは読み上げない (日付ごとに意味を読むので)。
 class _Legend extends StatelessWidget {
-  const _Legend({required this.showBusy, this.showProposal = false});
+  const _Legend({required this.showBusy});
 
   final bool showBusy;
-
-  /// 「この日どう？」の候補があるときだけ出す。
-  final bool showProposal;
 
   @override
   Widget build(BuildContext context) {
@@ -490,11 +430,6 @@ class _Legend extends StatelessWidget {
             item(CalendarDot.plan(scheme.tertiary), l.calendarLegendSpecial),
             if (showBusy)
               item(CalendarDot.busy(scheme.outline), l.calendarLegendBusy),
-            if (showProposal)
-              item(
-                CalendarDot.proposal(scheme.primary),
-                l.calendarLegendProposal,
-              ),
           ],
         ),
       ),
