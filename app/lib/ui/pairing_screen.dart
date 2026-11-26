@@ -6,6 +6,7 @@ import '../data/app_repository.dart';
 import '../state/app_controller.dart';
 import 'account_screen.dart';
 import 'app_mark.dart';
+import 'section_heading.dart';
 import 'format.dart';
 import 'l10n.dart';
 import 'text_input_dialog.dart';
@@ -104,6 +105,37 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  // どういうアプリかを、いつか・これから・これまでの流れで見せる
+                  SectionHeading(
+                    l.pairingFeaturesHeading,
+                    padding: const EdgeInsets.fromLTRB(2, 0, 2, 14),
+                  ),
+                  _FeatureRoute(
+                    features: [
+                      (
+                        icon: Icons.favorite_border,
+                        label: l.pairingFeaturePlacesLabel,
+                        title: l.pairingFeaturePlacesTitle,
+                        body: l.pairingFeaturePlacesBody,
+                      ),
+                      (
+                        icon: Icons.event_available_outlined,
+                        label: l.pairingFeaturePlansLabel,
+                        title: l.pairingFeaturePlansTitle,
+                        body: l.pairingFeaturePlansBody,
+                      ),
+                      (
+                        icon: Icons.photo_library_outlined,
+                        label: l.pairingFeatureMemoriesLabel,
+                        title: l.pairingFeatureMemoriesTitle,
+                        body: l.pairingFeatureMemoriesBody,
+                      ),
+                    ],
+                  ),
+                  SectionHeading(
+                    l.pairingFormHeading,
+                    padding: const EdgeInsets.fromLTRB(2, 28, 2, 14),
+                  ),
                   _Step(number: 1, label: l.pairingNameLabel),
                   TextField(
                     key: const Key('pairing.name'),
@@ -300,4 +332,102 @@ class _Step extends StatelessWidget {
       ),
     );
   }
+}
+
+/// できることの 3 つ。左に丸いアイコンを縦に並べ、あいだをアイコンの道と同じ四角い点でつなぐ。
+class _FeatureRoute extends StatelessWidget {
+  const _FeatureRoute({required this.features});
+
+  final List<({IconData icon, String label, String title, String body})>
+  features;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Column(
+      children: [
+        for (final (i, f) in features.indexed)
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  width: 44,
+                  child: Column(
+                    children: [
+                      ExcludeSemantics(
+                        child: CircleAvatar(
+                          radius: 22,
+                          backgroundColor: scheme.secondaryContainer,
+                          child: Icon(f.icon, color: scheme.primary),
+                        ),
+                      ),
+                      if (i < features.length - 1)
+                        Expanded(
+                          child: CustomPaint(
+                            size: const Size(4, double.infinity),
+                            painter: _VerticalRoute(
+                              scheme.primary.withValues(alpha: 0.5),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      top: 2,
+                      bottom: i < features.length - 1 ? 18 : 0,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          f.label,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: scheme.primary,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1,
+                          ),
+                        ),
+                        Text(f.title, style: theme.textTheme.titleMedium),
+                        const SizedBox(height: 2),
+                        Text(
+                          f.body,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// 縦の四角い点の道。
+class _VerticalRoute extends CustomPainter {
+  _VerticalRoute(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    final x = size.width / 2 - 2;
+    for (var y = 6.0; y + 4 <= size.height - 2; y += 9) {
+      canvas.drawRect(Rect.fromLTWH(x, y, 4, 4), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_VerticalRoute oldDelegate) => oldDelegate.color != color;
 }

@@ -230,6 +230,8 @@ void main() {
       testApp(testOverrides(repo: MemoryAppRepository(), now: now)),
     );
     await shot(t, 'pairing');
+    await t.drag(find.byType(Scrollable).first, const Offset(0, -600));
+    await shot(t, 'pairing_scrolled');
   });
 
   testWidgets('ふたりそろったあと', (t) async {

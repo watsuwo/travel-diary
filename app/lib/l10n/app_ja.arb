@@ -4,9 +4,9 @@
   "@appTitle": {
     "description": "アプリの名前。ペアリング・ホーム・ロック画面の見出し"
   },
-  "appTagline": "ふたりの「行きたい」を予定に、予定を思い出に。",
+  "appTagline": "ふたりの「行きたい」を予定に、\n予定を思い出に。",
   "@appTagline": {
-    "description": "ペアリング画面の、アプリ名の下のひとこと"
+    "description": "ペアリング画面の、アプリ名の下のひとこと (読点のあとで改行する)"
   },
   "loadError": "データを読み込めませんでした。通信できる場所で、もう一度読み込んでください。\n{error}",
   "@loadError": {
@@ -565,6 +565,50 @@
         "type": "String"
       }
     }
+  },
+  "pairingFeaturesHeading": "ふたりでできること",
+  "@pairingFeaturesHeading": {
+    "description": "はじめの画面: アプリでできることの見出し"
+  },
+  "pairingFeaturePlacesLabel": "いつか",
+  "@pairingFeaturePlacesLabel": {
+    "description": "はじめの画面: できることの 1 つ目の小見出し (コンセプトの「いつか」)"
+  },
+  "pairingFeaturePlacesTitle": "行きたい場所を貯める",
+  "@pairingFeaturePlacesTitle": {
+    "description": "はじめの画面: できることの 1 つ目"
+  },
+  "pairingFeaturePlacesBody": "Instagram や Google マップで見つけたお店を、ふたりで保存できます。",
+  "@pairingFeaturePlacesBody": {
+    "description": "はじめの画面: できることの 1 つ目の説明"
+  },
+  "pairingFeaturePlansLabel": "これから",
+  "@pairingFeaturePlansLabel": {
+    "description": "はじめの画面: できることの 2 つ目の小見出し (コンセプトの「これから」)"
+  },
+  "pairingFeaturePlansTitle": "予定にする",
+  "@pairingFeaturePlansTitle": {
+    "description": "はじめの画面: できることの 2 つ目"
+  },
+  "pairingFeaturePlansBody": "ふたりとも空いている日を出すので、行く日をすぐ決められます。",
+  "@pairingFeaturePlansBody": {
+    "description": "はじめの画面: できることの 2 つ目の説明"
+  },
+  "pairingFeatureMemoriesLabel": "これまで",
+  "@pairingFeatureMemoriesLabel": {
+    "description": "はじめの画面: できることの 3 つ目の小見出し (コンセプトの「これまで」)"
+  },
+  "pairingFeatureMemoriesTitle": "思い出に残す",
+  "@pairingFeatureMemoriesTitle": {
+    "description": "はじめの画面: できることの 3 つ目"
+  },
+  "pairingFeatureMemoriesBody": "行った日の写真とひとことを、ふたりのアルバムに残せます。",
+  "@pairingFeatureMemoriesBody": {
+    "description": "はじめの画面: できることの 3 つ目の説明"
+  },
+  "pairingFormHeading": "手帳の作成",
+  "@pairingFormHeading": {
+    "description": "はじめの画面: 呼び名と付き合った日を入れるところの見出し"
   },
   "pairingNameLabel": "あなたの呼び名",
   "@pairingNameLabel": {
