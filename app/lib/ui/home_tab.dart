@@ -23,6 +23,7 @@ import 'question_screen.dart';
 import 'settings_screen.dart';
 import 'special_days_screen.dart';
 import 'app_mark.dart';
+import 'section_heading.dart';
 import 'unpair_screen.dart';
 
 /// 02 ホーム。次のおでかけ、思い出にする催促、1年前の今日、今日の質問。
@@ -301,7 +302,7 @@ class _PartnerNewsCard extends StatelessWidget {
       key: const Key('home.partnerNews'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _SectionHeading(l.homePartnerNewsTitle(partner)),
+        SectionHeading(l.homePartnerNewsTitle(partner)),
         Card(
           child: Column(
             children: [
@@ -522,31 +523,6 @@ class _HomeTitle extends StatelessWidget {
       Text(context.l10n.appTitle),
     ],
   );
-}
-
-/// ホームの節の見出し。
-class _SectionHeading extends StatelessWidget {
-  const _SectionHeading(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
-      child: Semantics(
-        header: true,
-        child: Text(
-          text,
-          style: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// 四角い点の道 (アイコンの道と同じ形の点)。

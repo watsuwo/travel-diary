@@ -459,6 +459,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsTitle => '設定';
 
   @override
+  String get settingsGroupPair => 'ふたり';
+
+  @override
+  String get settingsGroupApp => 'アプリ';
+
+  @override
   String get settingsMyName => 'あなたの呼び名';
 
   @override

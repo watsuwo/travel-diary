@@ -12,6 +12,7 @@ import 'format.dart';
 import '../data/notification_service.dart';
 import '../state/notification_controller.dart';
 import 'l10n.dart';
+import 'section_heading.dart';
 import 'notification_settings_screen.dart';
 import 'special_days_screen.dart';
 import 'text_input_dialog.dart';
@@ -29,105 +30,130 @@ class SettingsScreen extends ConsumerWidget {
     final l = context.l10n;
     return Scaffold(
       appBar: AppBar(title: Text(l.settingsTitle)),
+      // ふたりのこと・アプリのこと・ペアの解除を、見出しと白いカードで分ける
       body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
         children: [
-          ListTile(
-            title: Text(l.settingsMyName),
-            subtitle: Text(pair.names[data.uid] ?? ''),
-            trailing: const Icon(Icons.edit_outlined),
-            onTap: () async {
-              final name = await showTextInputDialog(
-                context,
-                title: l.settingsMyName,
-                initial: pair.names[data.uid] ?? '',
-              );
-              if (name != null && name.isNotEmpty) {
-                await controller.updatePair(myName: name);
-              }
-            },
-          ),
-          ListTile(
-            title: Text(l.settingsStartedOn),
-            subtitle: Text(formatDateWithYear(l, pair.startedOn)),
-            trailing: const Icon(Icons.edit_outlined),
-            onTap: () async {
-              final picked = await showDatePicker(
-                context: context,
-                initialDate: pair.startedOn,
-                firstDate: DateTime(1950),
-                lastDate: ref.read(clockProvider)(),
-              );
-              if (picked != null) {
-                await controller.updatePair(startedOn: picked);
-              }
-            },
-          ),
-          if (!pair.isUnpaired)
+          SectionHeading(l.settingsGroupPair),
+          _Group([
             ListTile(
-              key: const Key('settings.specialDays'),
-              title: Text(l.specialDaysTitle),
-              subtitle: Text(l.specialDaysTileSubtitle),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const SpecialDaysScreen(),
+              title: Text(l.settingsMyName),
+              subtitle: Text(pair.names[data.uid] ?? ''),
+              trailing: const Icon(Icons.edit_outlined),
+              onTap: () async {
+                final name = await showTextInputDialog(
+                  context,
+                  title: l.settingsMyName,
+                  initial: pair.names[data.uid] ?? '',
+                );
+                if (name != null && name.isNotEmpty) {
+                  await controller.updatePair(myName: name);
+                }
+              },
+            ),
+            ListTile(
+              title: Text(l.settingsStartedOn),
+              subtitle: Text(formatDateWithYear(l, pair.startedOn)),
+              trailing: const Icon(Icons.edit_outlined),
+              onTap: () async {
+                final picked = await showDatePicker(
+                  context: context,
+                  initialDate: pair.startedOn,
+                  firstDate: DateTime(1950),
+                  lastDate: ref.read(clockProvider)(),
+                );
+                if (picked != null) {
+                  await controller.updatePair(startedOn: picked);
+                }
+              },
+            ),
+            if (!pair.isUnpaired)
+              ListTile(
+                key: const Key('settings.specialDays'),
+                title: Text(l.specialDaysTitle),
+                subtitle: Text(l.specialDaysTileSubtitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const SpecialDaysScreen(),
+                  ),
                 ),
               ),
-            ),
-          ListTile(
-            title: Text(l.settingsInviteCode),
-            subtitle: SelectableText(pair.inviteCode),
-          ),
-          ListTile(
-            title: Text(l.settingsPartner),
-            subtitle: Text(
-              pair.isComplete
-                  ? pair.names[pair.partnerOf(data.uid)] ??
-                        l.settingsPartnerJoined
-                  : l.settingsPartnerNotJoined,
-            ),
-          ),
-          if (ref.watch(accountServiceProvider) case final account?)
             ListTile(
-              key: const Key('settings.account'),
-              title: Text(l.accountSettingsTile),
+              title: Text(l.settingsInviteCode),
+              subtitle: SelectableText(pair.inviteCode),
+            ),
+            ListTile(
+              title: Text(l.settingsPartner),
               subtitle: Text(
-                account.links.isEmpty
-                    ? l.accountGuestSubtitle
-                    : account.links
-                          .map((a) => a.email ?? a.provider.name)
-                          .join(l.listSeparator),
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const AccountScreen()),
+                pair.isComplete
+                    ? pair.names[pair.partnerOf(data.uid)] ??
+                          l.settingsPartnerJoined
+                    : l.settingsPartnerNotJoined,
               ),
             ),
-          if (!pair.isUnpaired) const _NotificationsTile(),
-          if (!pair.isUnpaired) const _CalendarSyncTile(),
-          const _AppLockTile(),
-          const Divider(),
-          if (pair.unpairedAt case final at?)
-            ListTile(
-              title: Text(l.settingsUnpaired),
-              subtitle: Text(l.settingsUnpairedOn(formatDateWithYear(l, at))),
-            )
-          else
-            ListTile(
-              key: const Key('settings.unpair'),
-              title: Text(
-                l.settingsUnpair,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ]),
+          SectionHeading(l.settingsGroupApp),
+          _Group([
+            if (ref.watch(accountServiceProvider) case final account?)
+              ListTile(
+                key: const Key('settings.account'),
+                title: Text(l.accountSettingsTile),
+                subtitle: Text(
+                  account.links.isEmpty
+                      ? l.accountGuestSubtitle
+                      : account.links
+                            .map((a) => a.email ?? a.provider.name)
+                            .join(l.listSeparator),
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const AccountScreen(),
+                  ),
+                ),
               ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const UnpairScreen()),
+            if (!pair.isUnpaired) const _NotificationsTile(),
+            if (!pair.isUnpaired) const _CalendarSyncTile(),
+            const _AppLockTile(),
+          ]),
+          const SizedBox(height: 24),
+          _Group([
+            if (pair.unpairedAt case final at?)
+              ListTile(
+                title: Text(l.settingsUnpaired),
+                subtitle: Text(l.settingsUnpairedOn(formatDateWithYear(l, at))),
+              )
+            else
+              ListTile(
+                key: const Key('settings.unpair'),
+                title: Text(
+                  l.settingsUnpair,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const UnpairScreen()),
+                ),
               ),
-            ),
+          ]),
         ],
       ),
     );
   }
+}
+
+/// 設定のまとまり。白いカードにのせる。
+class _Group extends StatelessWidget {
+  const _Group(this.children);
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    clipBehavior: Clip.antiAlias,
+    child: Column(children: children),
+  );
 }
 
 /// 設定の「通知」へ。通知を使えない版 (Firebase につないでいない) では出さない。

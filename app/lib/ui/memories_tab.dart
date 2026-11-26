@@ -6,6 +6,7 @@ import '../domain/models.dart';
 import '../state/app_controller.dart';
 import 'format.dart';
 import 'l10n.dart';
+import 'section_heading.dart';
 import 'map_view.dart';
 import 'memory_detail_screen.dart';
 import 'memory_photo.dart';
@@ -107,12 +108,9 @@ class _Timeline extends StatelessWidget {
       if (mMonth != month) {
         month = mMonth;
         children.add(
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-            child: Text(
-              formatMonth(l, mMonth),
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
+          SectionHeading(
+            formatMonth(l, mMonth),
+            padding: const EdgeInsets.fromLTRB(20, 20, 16, 8),
           ),
         );
       }

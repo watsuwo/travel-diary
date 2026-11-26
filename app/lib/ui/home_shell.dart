@@ -182,17 +182,27 @@ class HomeShellState extends ConsumerState<HomeShell> {
         ],
       ),
       floatingActionButton: unpaired ? null : _fab(context),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: select,
-        destinations: [
-          for (final t in _tabs(context.l10n))
-            NavigationDestination(
-              icon: Icon(t.icon),
-              selectedIcon: Icon(t.selected),
-              label: t.label,
+      // 下のタブは白い地にして、上に細い線を引き、画面の地 (生成り) と分ける
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(
+              color: Theme.of(context).colorScheme.outlineVariant,
             ),
-        ],
+          ),
+        ),
+        child: NavigationBar(
+          selectedIndex: _index,
+          onDestinationSelected: select,
+          destinations: [
+            for (final t in _tabs(context.l10n))
+              NavigationDestination(
+                icon: Icon(t.icon),
+                selectedIcon: Icon(t.selected),
+                label: t.label,
+              ),
+          ],
+        ),
       ),
     );
   }

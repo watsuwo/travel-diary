@@ -119,6 +119,8 @@
   "pairJoinAlreadyPaired": "You're already in a pair.",
   "pairJoinUnavailable": "Couldn't join. Please try again with a network connection.",
   "settingsTitle": "Settings",
+  "settingsGroupPair": "You two",
+  "settingsGroupApp": "App",
   "settingsMyName": "Your nickname",
   "settingsStartedOn": "Day you started dating",
   "settingsInviteCode": "Invite code",
