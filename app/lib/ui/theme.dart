@@ -22,16 +22,16 @@ abstract final class AppTheme {
         // 差し色 (からし)。記念日の点に使う
         tertiary: const Color(0xFFD9A441),
         onTertiary: const Color(0xFF3A2A00),
-        // 背景は生成り、カードは白
-        surface: const Color(0xFFFBF8F1),
-        onSurface: const Color(0xFF3A302A),
-        onSurfaceVariant: const Color(0xFF7A6C62),
+        // 背景は生成り、カードは白。地を少し濃くして、白いカードとの差をはっきりさせる
+        surface: const Color(0xFFF6F0E5),
+        onSurface: const Color(0xFF2E2621),
+        onSurfaceVariant: const Color(0xFF72645A),
         surfaceContainerLowest: const Color(0xFFFFFFFF),
         surfaceContainerLow: const Color(0xFFFFFFFF),
-        surfaceContainer: const Color(0xFFF7F1E7),
-        surfaceContainerHigh: const Color(0xFFF2EADF),
-        surfaceContainerHighest: const Color(0xFFECE3D6),
-        outlineVariant: const Color(0xFFEADFD2),
+        surfaceContainer: const Color(0xFFFFFFFF),
+        surfaceContainerHigh: const Color(0xFFEFE7DA),
+        surfaceContainerHighest: const Color(0xFFE8DECF),
+        outlineVariant: const Color(0xFFE3D6C4),
       );
 
   static final ColorScheme darkScheme =
@@ -59,36 +59,89 @@ abstract final class AppTheme {
   static ThemeData get light => _build(lightScheme);
   static ThemeData get dark => _build(darkScheme);
 
-  static ThemeData _build(ColorScheme scheme) => ThemeData(
-    colorScheme: scheme,
-    fontFamily: fontFamily,
-    // 影で浮かせず、生成りの上に細い線で置く (紙に貼ったカードのように)
-    cardTheme: CardThemeData(
-      elevation: 0,
-      color: scheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: scheme.outlineVariant),
-      ),
-    ),
-    // 見出しは左に寄せて太く。スクロールしても色を変えず、生成りのまま
-    appBarTheme: AppBarTheme(
-      centerTitle: false,
-      backgroundColor: scheme.surface,
-      foregroundColor: scheme.onSurface,
-      scrolledUnderElevation: 0,
-      surfaceTintColor: Colors.transparent,
-      titleSpacing: 20,
-      titleTextStyle: TextStyle(
-        fontFamily: fontFamily,
-        fontSize: 22,
-        fontWeight: FontWeight.w700,
-        color: scheme.onSurface,
-      ),
-    ),
-    floatingActionButtonTheme: FloatingActionButtonThemeData(
-      backgroundColor: scheme.primary,
-      foregroundColor: scheme.onPrimary,
-    ),
+  /// 文字の大きさと太さ。見出しは太く(700)、本文はふつう(400)にして、差をはっきりさせる。
+  /// 日本語の本文は行の間を少し広げる (ほぼ日のサイトのように、ゆったり読めるように)。
+  static TextTheme _text(TextTheme base) => base.copyWith(
+    displayLarge: base.displayLarge?.copyWith(fontWeight: FontWeight.w700),
+    headlineLarge: base.headlineLarge?.copyWith(fontWeight: FontWeight.w700),
+    headlineMedium: base.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
+    headlineSmall: base.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+    titleLarge: base.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+    titleMedium: base.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+    titleSmall: base.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+    bodyLarge: base.bodyLarge?.copyWith(height: 1.6),
+    bodyMedium: base.bodyMedium?.copyWith(height: 1.6),
+    labelLarge: base.labelLarge?.copyWith(fontWeight: FontWeight.w700),
   );
+
+  static ThemeData _build(ColorScheme scheme) {
+    final base = ThemeData(colorScheme: scheme, fontFamily: fontFamily);
+    return base.copyWith(
+      textTheme: _text(base.textTheme),
+      // 一覧の行: 名前は少し太く、補足は細く薄く
+      listTileTheme: ListTileThemeData(
+        titleTextStyle: base.textTheme.bodyLarge?.copyWith(
+          fontWeight: FontWeight.w500,
+          color: scheme.onSurface,
+        ),
+        subtitleTextStyle: base.textTheme.bodyMedium?.copyWith(
+          color: scheme.onSurfaceVariant,
+        ),
+      ),
+      // 下のタブ: 白い地。選んだタブの名前は太く、テラコッタ
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: scheme.surfaceContainer,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        indicatorColor: scheme.secondaryContainer,
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => base.textTheme.labelMedium?.copyWith(
+            fontWeight: states.contains(WidgetState.selected)
+                ? FontWeight.w700
+                : FontWeight.w400,
+            color: states.contains(WidgetState.selected)
+                ? scheme.primary
+                : scheme.onSurfaceVariant,
+          ),
+        ),
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected)
+                ? scheme.primary
+                : scheme.onSurfaceVariant,
+          ),
+        ),
+      ),
+      dividerTheme: DividerThemeData(color: scheme.outlineVariant, space: 1),
+      // 影で浮かせず、生成りの上に細い線で置く (紙に貼ったカードのように)
+      cardTheme: CardThemeData(
+        elevation: 0,
+        color: scheme.surfaceContainerLow,
+        margin: const EdgeInsets.symmetric(vertical: 5),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
+      ),
+      // 見出しは左に寄せて太く。スクロールしても色を変えず、生成りのまま
+      appBarTheme: AppBarTheme(
+        centerTitle: false,
+        backgroundColor: scheme.surface,
+        foregroundColor: scheme.onSurface,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
+        titleSpacing: 20,
+        titleTextStyle: TextStyle(
+          fontFamily: fontFamily,
+          fontSize: 22,
+          fontWeight: FontWeight.w700,
+          color: scheme.onSurface,
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: scheme.primary,
+        foregroundColor: scheme.onPrimary,
+      ),
+    );
+  }
 }

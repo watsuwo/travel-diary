@@ -813,6 +813,18 @@ abstract class AppLocalizations {
   /// **'設定'**
   String get settingsTitle;
 
+  /// 設定の、呼び名・付き合った日・記念日・招待コード・相手のまとまりの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'ふたり'**
+  String get settingsGroupPair;
+
+  /// 設定の、通知・カレンダー・アプリロックなどのまとまりの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリ'**
+  String get settingsGroupApp;
+
   /// 設定: 自分の呼び名
   ///
   /// In ja, this message translates to:

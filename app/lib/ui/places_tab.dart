@@ -76,10 +76,12 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
                     tag: data.places.isEmpty ? null : _tag,
                     onShowAll: () => setState(() => _tag = null),
                   )
+                // 1 つずつ白いカードにのせて、生成りの地から浮かせる
                 : ListView.builder(
-                    padding: const EdgeInsets.only(bottom: 88),
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 88),
                     itemCount: places.length,
-                    itemBuilder: (context, i) => PlaceTile(place: places[i]),
+                    itemBuilder: (context, i) =>
+                        Card(child: PlaceTile(place: places[i])),
                   ),
           ),
         ],

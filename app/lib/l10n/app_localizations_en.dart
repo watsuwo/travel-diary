@@ -475,6 +475,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTitle => 'Settings';
 
   @override
+  String get settingsGroupPair => 'You two';
+
+  @override
+  String get settingsGroupApp => 'App';
+
+  @override
   String get settingsMyName => 'Your nickname';
 
   @override

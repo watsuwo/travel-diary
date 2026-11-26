@@ -608,6 +608,14 @@
   "@settingsTitle": {
     "description": "設定画面の見出し"
   },
+  "settingsGroupPair": "ふたり",
+  "@settingsGroupPair": {
+    "description": "設定の、呼び名・付き合った日・記念日・招待コード・相手のまとまりの見出し"
+  },
+  "settingsGroupApp": "アプリ",
+  "@settingsGroupApp": {
+    "description": "設定の、通知・カレンダー・アプリロックなどのまとまりの見出し"
+  },
   "settingsMyName": "あなたの呼び名",
   "@settingsMyName": {
     "description": "設定: 自分の呼び名"
