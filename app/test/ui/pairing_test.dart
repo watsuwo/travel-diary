@@ -48,7 +48,7 @@ void main() {
     await t.pumpAndSettle();
 
     expect(calls, [('abc234', 'けんた')]);
-    expect(find.text('このペアは、もう2人そろっています。'), findsOneWidget);
+    expect(find.text('このペアには、すでに2人が参加しています。'), findsOneWidget);
     // 失敗してもペアリングの画面のまま、もう一度押せる
     expect(
       t

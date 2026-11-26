@@ -52,11 +52,6 @@ abstract interface class AppRepository {
 
   Future<void> deleteMemory(String memoryId);
 
-  /// 「この日どう？」を足す・同じ id のものを書き換える (どの日も都合が悪い、を付けるとき)。
-  Future<void> saveProposal(Proposal proposal);
-
-  Future<void> deleteProposal(String proposalId);
-
   /// 自分の側からペアを解除する (相手の承認は要らない)。解除した時刻と人をペアに書く。
   /// [at] は端末の時刻。サーバーにつないだ版は、時刻をずらせないようサーバーの時刻を書く。
   Future<void> unpair({required DateTime at});
@@ -235,24 +230,6 @@ abstract class WholeAppRepository implements AppRepository {
   @override
   Future<void> deleteMemory(String memoryId) => _mutate(
     (d) => d.copyWith(memories: [...d.memories.where((m) => m.id != memoryId)]),
-  );
-
-  @override
-  Future<void> saveProposal(Proposal proposal) => _mutate(
-    (d) => d.copyWith(
-      proposals: [
-        for (final p in d.proposals)
-          if (p.id != proposal.id) p,
-        proposal,
-      ],
-    ),
-  );
-
-  @override
-  Future<void> deleteProposal(String proposalId) => _mutate(
-    (d) => d.copyWith(
-      proposals: [...d.proposals.where((p) => p.id != proposalId)],
-    ),
   );
 
   @override

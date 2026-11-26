@@ -107,6 +107,6 @@
 	<key>NSCameraUsageDescription</key>
 	<string>思い出に残す写真を撮るために使います。</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>アプリロックをオンにしたとき、おでかけ手帳を開くのが本人かどうかを確かめるために使います。</string>
+	<string>アプリロックがオンのとき、おでかけ手帳を開くときに本人確認をするために使います。</string>
 </dict>
 </plist>

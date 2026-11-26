@@ -286,10 +286,6 @@
   "@calendarLegendBusy": {
     "description": "カレンダーの点の凡例と読み上げ: どちらかの端末カレンダーに予定がある日 (中身は出さない)"
   },
-  "calendarLegendProposal": "候補の日",
-  "@calendarLegendProposal": {
-    "description": "カレンダーの点の凡例と読み上げ: 行く日の相談で聞いている・聞かれている候補の日"
-  },
   "calendarToday": "今日",
   "@calendarToday": {
     "description": "カレンダーの日付の読み上げで、今日であることを伝える"
@@ -525,16 +521,24 @@
   "@memoryPhotoCounter": {
     "description": "写真の何枚目か (思い出の詳細の写真の右上)",
     "placeholders": {
-      "index": {"type": "int"},
-      "count": {"type": "int"}
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
     }
   },
   "memoryPhotoLabel": "写真({count}枚中{index}枚目)",
   "@memoryPhotoLabel": {
     "description": "写真の読み上げ",
     "placeholders": {
-      "index": {"type": "int"},
-      "count": {"type": "int"}
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
     }
   },
   "memoryNoteHeading": "ひとこと日記",
@@ -553,7 +557,7 @@
   "@memoryAgainMemo": {
     "description": "思い出から行きたい場所に戻したときに、場所に付けるメモ (保存される)"
   },
-  "memoryAgainAdded": "「{title}」を行きたい場所に入れました",
+  "memoryAgainAdded": "「{title}」を行きたい場所に保存しました",
   "@memoryAgainAdded": {
     "description": "思い出を行きたい場所に戻したときの知らせ (画面の下に一瞬出るもの)",
     "placeholders": {
@@ -619,11 +623,11 @@
   "@pairJoinNotFound": {
     "description": "参加できなかった理由: コードが見つからない"
   },
-  "pairJoinPairFull": "このペアは、もう2人そろっています。",
+  "pairJoinPairFull": "このペアには、すでに2人が参加しています。",
   "@pairJoinPairFull": {
     "description": "参加できなかった理由: ペアがもう 2 人そろっている"
   },
-  "pairJoinAlreadyPaired": "すでにペアに入っています。",
+  "pairJoinAlreadyPaired": "すでにペアに参加しています。",
   "@pairJoinAlreadyPaired": {
     "description": "参加できなかった理由: 自分がもうペアに入っている"
   },
@@ -1179,7 +1183,7 @@
   "@notificationsCategoryPartner": {
     "description": "通知の種類: 相手の保存・ふたりとも行きたい・予定・思い出"
   },
-  "notificationsCategoryPartnerDetail": "保存・ふたりとも行きたい・行く日の相談・予定・思い出",
+  "notificationsCategoryPartnerDetail": "保存・ふたりとも行きたい・予定・思い出",
   "@notificationsCategoryPartnerDetail": {
     "description": "通知の種類「相手の動き」の説明"
   },
@@ -1207,15 +1211,15 @@
   "@notificationsShowContent": {
     "description": "通知の設定: 通知に場所や予定の名前を出すスイッチ"
   },
-  "notificationsShowContentDetail": "オフにすると、場所や予定の名前を出さずに知らせます。アプリロックがオンのときは出しません。",
+  "notificationsShowContentDetail": "オフにすると、場所・予定・思い出の名前を出さずに通知します。アプリロックがオンのときも、名前は出しません。",
   "@notificationsShowContentDetail": {
     "description": "通知の設定: 中身を出すスイッチの説明"
   },
-  "notificationsQuietNote": "22時から8時のあいだの相手の動きは、8時にまとめて知らせます。",
+  "notificationsQuietNote": "22時から8時のあいだの相手の動きは、8時にまとめて通知します。",
   "@notificationsQuietNote": {
     "description": "通知の設定: 夜は鳴らさないことの説明"
   },
-  "notificationPromptTitle": "{name}が保存したら知らせる？",
+  "notificationPromptTitle": "{name}が保存したら通知する？",
   "@notificationPromptTitle": {
     "description": "ホームの、通知の許可を求めるカードの見出し。name は相手の呼び名",
     "placeholders": {
@@ -1357,106 +1361,5 @@
         "type": "String"
       }
     }
-  },
-  "datePickChooseHint": "行けそうな日を3日まで選んで、{name}に聞けます。",
-  "@datePickChooseHint": {
-    "description": "日付を選ぶ画面: 候補の日を選ぶ説明 (相手がいるとき)",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "datePickAsk": "{count, plural, =0{{name}に聞く} other{{name}に聞く({count}日)}}",
-  "@datePickAsk": {
-    "description": "日付を選ぶ画面: 選んだ候補の日を相手に聞くボタン",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "datePickDecide": "聞かずに予定に入れる",
-  "@datePickDecide": {
-    "description": "日付を選ぶ画面: 相手に聞かずに、選んだ 1 日で予定に入れるボタン"
-  },
-  "datePickAsked": "{name}に行く日を聞きました",
-  "@datePickAsked": {
-    "description": "相手に聞いたときの知らせ (画面の下に一瞬出るもの)",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "homeProposalReceived": "{name}から、行く日の相談",
-  "@homeProposalReceived": {
-    "description": "ホーム: 相手から届いた行く日の相談のカードの見出し",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "homeProposalDecline": "どの日も都合が悪い",
-  "@homeProposalDecline": {
-    "description": "ホーム: 相手から届いた行く日の相談を断るボタン"
-  },
-  "homeProposalWaiting": "{name}の返事を待っています",
-  "@homeProposalWaiting": {
-    "description": "ホーム: 自分が送った行く日の相談のカードの見出し",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "homeProposalOne": "{title}・{date}",
-  "@homeProposalOne": {
-    "description": "ホーム: 行く日の相談の場所と日付 (1 日のとき)",
-    "placeholders": {
-      "title": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "homeProposalMany": "{title}・{date}ほか",
-  "@homeProposalMany": {
-    "description": "ホーム: 行く日の相談の場所と日付 (2 日以上のとき。最初の日だけ出す)",
-    "placeholders": {
-      "title": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "homeProposalCancel": "取り消す",
-  "@homeProposalCancel": {
-    "description": "ホーム: 自分が送った行く日の相談を取り消すボタン"
-  },
-  "homeProposalDeclined": "{name}は、どの日も都合が合いませんでした",
-  "@homeProposalDeclined": {
-    "description": "ホーム: 送った行く日の相談を断られたときのカードの見出し",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "homeProposalFindAnother": "別の日を探す",
-  "@homeProposalFindAnother": {
-    "description": "ホーム: 断られた行く日の相談から、日付を選ぶ画面を開くボタン"
-  },
-  "homeProposalClose": "閉じる",
-  "@homeProposalClose": {
-    "description": "ホーム: 断られた行く日の相談のカードを閉じるボタン"
   }
 }

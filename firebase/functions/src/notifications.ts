@@ -24,7 +24,6 @@ import {
   pairTargets,
   parseSettings,
   partnerName,
-  proposalDeclinedTarget,
   questionTargets,
   routeFor,
   wants,
@@ -146,36 +145,6 @@ export const notifyMemoryAdded = onDocumentCreated({ document: 'pairs/{pairId}/m
     { partner: partnerName(pair?.names, memory.createdBy, lang), memory: String(memory.title ?? '') },
     routeFor('memoryAdded', { memoryId: event.params.memoryId }),
   );
-});
-
-/** 相手が「この日どう？」を送った。 */
-export const notifyProposalReceived = onDocumentCreated({ document: 'pairs/{pairId}/proposals/{proposalId}', region }, async (event) => {
-  const proposal = event.data?.data();
-  const pair = await pairOf(event.params.pairId);
-  if (!proposal || !pairAllows(pair, 'proposalReceived')) return;
-  const t = creationTarget(proposal.createdBy, pair?.members, 'proposalReceived');
-  if (!t) return;
-  const lang = parseSettings((await db().doc(`users/${t.to}`).get()).get('notifications')).lang;
-  const dates = Array.isArray(proposal.dates) ? proposal.dates.filter((d): d is string => typeof d === 'string').sort() : [];
-  await deliver(
-    t.to,
-    'proposalReceived',
-    { partner: partnerName(pair?.names, proposal.createdBy, lang), place: String(proposal.title ?? ''), date: dates[0], count: dates.length },
-    routeFor('proposalReceived', {}),
-  );
-});
-
-/** 相手が「どの日も都合が悪い」を押した。 */
-export const notifyProposalDeclined = onDocumentUpdated({ document: 'pairs/{pairId}/proposals/{proposalId}', region }, async (event) => {
-  const before = event.data?.before.data();
-  const after = event.data?.after.data();
-  const pair = await pairOf(event.params.pairId);
-  if (!pairAllows(pair, 'proposalDeclined')) return;
-  const t = proposalDeclinedTarget(before, after, pair?.members);
-  if (!t) return;
-  const lang = parseSettings((await db().doc(`users/${t.to}`).get()).get('notifications')).lang;
-  const other = (pair?.members as string[] | undefined)?.find((u) => u !== t.to) ?? '';
-  await deliver(t.to, 'proposalDeclined', { partner: partnerName(pair?.names, other, lang), place: String(after?.title ?? '') }, routeFor('proposalDeclined', {}));
 });
 
 /** 相手が加わった・解除された。 */

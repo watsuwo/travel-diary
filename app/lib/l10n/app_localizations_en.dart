@@ -241,9 +241,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarLegendBusy => 'Busy';
 
   @override
-  String get calendarLegendProposal => 'Suggested days';
-
-  @override
   String get calendarToday => 'Today';
 
   @override
@@ -958,7 +955,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsCategoryPartnerDetail =>
-      'Saves, places you both want, day suggestions, plans, memories';
+      'Saves, places you both want, plans, memories';
 
   @override
   String get notificationsCategoryPlanReminder => 'Day before a plan';
@@ -1079,66 +1076,4 @@ class AppLocalizationsEn extends AppLocalizations {
   String homePartnerNewsMemory(String relative) {
     return 'Saved a memory · $relative';
   }
-
-  @override
-  String datePickChooseHint(String name) {
-    return 'Choose up to 3 days that work for you and ask $name.';
-  }
-
-  @override
-  String datePickAsk(int count, String name) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Ask $name ($count days)',
-      one: 'Ask $name (1 day)',
-      zero: 'Ask $name',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get datePickDecide => 'Add the plan without asking';
-
-  @override
-  String datePickAsked(String name) {
-    return 'Asked $name which day works';
-  }
-
-  @override
-  String homeProposalReceived(String name) {
-    return '$name wants to pick a day';
-  }
-
-  @override
-  String get homeProposalDecline => 'None of these work';
-
-  @override
-  String homeProposalWaiting(String name) {
-    return 'Waiting for $name';
-  }
-
-  @override
-  String homeProposalOne(String title, String date) {
-    return '$title · $date';
-  }
-
-  @override
-  String homeProposalMany(String title, String date) {
-    return '$title · $date and more';
-  }
-
-  @override
-  String get homeProposalCancel => 'Cancel request';
-
-  @override
-  String homeProposalDeclined(String name) {
-    return 'None of the days worked for $name';
-  }
-
-  @override
-  String get homeProposalFindAnother => 'Find another day';
-
-  @override
-  String get homeProposalClose => 'Dismiss';
 }

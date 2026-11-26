@@ -241,66 +241,6 @@ class const Plan({
   );
 }
 
-/// 「この日どう？」。行きたい場所に行く日の候補 (3 日まで) を相手に聞く (docs/DESIGN.md の「06 日付を選ぶ: 行く日の相談」)。
-/// 相手が 1 日を選ぶと予定になり、これは消える。決まる前の相談なので、ペア解除のあとの書き出しには入れない。
-class const Proposal({
-  required final String id,
-
-  /// 行く場所の名前 (予定の題になる)。
-  required final String title,
-
-  /// 行きたい場所から聞いたときの元の場所。同じ場所の「この日どう？」は 1 つまで。
-  final String? placeId,
-
-  /// 候補の日 (日付だけ、早い順)。
-  required final List<DateTime> dates,
-  required final String createdBy,
-  required final DateTime createdAt,
-
-  /// 相手が「どの日も都合が悪い」を押した時刻。まだなら null。
-  final DateTime? declinedAt,
-}) {
-  /// 候補の日の上限。
-  static const maxDates = 3;
-
-  bool get isDeclined => declinedAt != null;
-
-  Proposal decline(DateTime at) => Proposal(
-    id: id,
-    title: title,
-    placeId: placeId,
-    dates: dates,
-    createdBy: createdBy,
-    createdAt: createdAt,
-    declinedAt: at,
-  );
-
-  Map<String, Object?> toJson() => {
-    'id': id,
-    'title': title,
-    'placeId': placeId,
-    'dates': [for (final d in dates) ymd(d)],
-    'createdBy': createdBy,
-    'createdAt': createdAt.toIso8601String(),
-    if (declinedAt case final at?) 'declinedAt': at.toIso8601String(),
-  };
-
-  factory fromJson(Map<String, Object?> j) => Proposal(
-    id: j['id']! as String,
-    title: j['title'] as String? ?? '',
-    placeId: j['placeId'] as String?,
-    dates: [
-      for (final d in j['dates'] as List<Object?>? ?? const []) ?parseDayKey(d),
-    ]..sort(),
-    createdBy: j['createdBy'] as String? ?? '',
-    createdAt: DateTime.parse(j['createdAt']! as String),
-    declinedAt: switch (j['declinedAt']) {
-      final String s => DateTime.parse(s),
-      _ => null,
-    },
-  );
-}
-
 /// 思い出。予定から作るか、単独で作る。
 class const Memory({
   required final String id,
@@ -450,9 +390,6 @@ class const AppData({
   /// 答え合わせの質問に、だれがいつ答えたか (質問の ID → uid → 答えた日)。答えの中身は持たない。
   /// 相手も読めるので、「相手はもう答えました」を出せる。
   final Map<String, Map<String, DateTime>> questionProgress = const {},
-
-  /// 「この日どう？」(相手の返事を待っているもの・断られたもの)。
-  final List<Proposal> proposals = const [],
 }) {
   /// ふたりのどちらかに「予定あり」の日。
   Set<DateTime> get busyDays => {for (final days in busy.values) ...days};
@@ -475,7 +412,6 @@ class const AppData({
     Map<String, Set<DateTime>>? busy,
     List<Answer>? answers,
     Map<String, Map<String, DateTime>>? questionProgress,
-    List<Proposal>? proposals,
   }) => AppData(
     uid: uid,
     pair: pair ?? this.pair,
@@ -486,7 +422,6 @@ class const AppData({
     busy: busy ?? this.busy,
     answers: answers ?? this.answers,
     questionProgress: questionProgress ?? this.questionProgress,
-    proposals: proposals ?? this.proposals,
   );
 
   Map<String, Object?> toJson() => {
@@ -506,7 +441,6 @@ class const AppData({
       for (final MapEntry(:key, :value) in questionProgress.entries)
         key: questionProgressToJson(value),
     },
-    'proposals': [for (final p in proposals) p.toJson()],
   };
 
   factory fromJson(Map<String, Object?> j) {
@@ -536,8 +470,6 @@ class const AppData({
                 .entries)
           key: questionProgressFromJson(value),
       },
-      // 「この日どう？」は後から足した。古いデータにはないので空として読む
-      proposals: list('proposals', Proposal.fromJson),
     );
   }
 }

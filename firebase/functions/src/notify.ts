@@ -9,8 +9,6 @@ export type NotificationKind =
   | 'matched'
   | 'planAdded'
   | 'memoryAdded'
-  | 'proposalReceived'
-  | 'proposalDeclined'
   | 'partnerAnswered'
   | 'revealed'
   | 'unpaired'
@@ -37,8 +35,6 @@ export const CATEGORY: Record<NotificationKind, NotificationCategory> = {
   matched: 'partner',
   planAdded: 'partner',
   memoryAdded: 'partner',
-  proposalReceived: 'partner',
-  proposalDeclined: 'partner',
   partnerAnswered: 'questions',
   revealed: 'questions',
   unpaired: 'always',
@@ -56,8 +52,6 @@ export const DEFERRABLE: ReadonlySet<NotificationKind> = new Set([
   'matched',
   'planAdded',
   'memoryAdded',
-  'proposalReceived',
-  'proposalDeclined',
   'partnerAnswered',
   'revealed',
   'partnerJoined',
@@ -203,17 +197,6 @@ export function buildMessage(kind: NotificationKind, v: MessageVars, opts: { lan
       return ja
         ? { title: `${p}が思い出を残しました`, body: hide ? '' : `${v.memory}` }
         : { title: `${p} saved a memory`, body: hide ? '' : `${v.memory}` };
-    case 'proposalReceived': {
-      // 候補が 2 日以上なら、最初の日に「ほか」を付ける
-      const more = (v.count ?? 1) > 1;
-      return ja
-        ? { title: `${p}から行く日の相談が届きました`, body: hide ? '' : `${v.place}・${day}${more ? 'ほか' : ''}` }
-        : { title: `${p} wants to pick a day with you`, body: hide ? '' : `${v.place} · ${day}${more ? ' and more' : ''}` };
-    }
-    case 'proposalDeclined':
-      return ja
-        ? { title: `${p}は、どの日も都合が合いませんでした`, body: hide ? '' : `${v.place}` }
-        : { title: `None of the days work for ${p}`, body: hide ? '' : `${v.place}` };
     case 'partnerAnswered':
       return ja
         ? { title: `${p}が今日の質問に答えました`, body: `答えると、${p}の答えが見られます。` }
@@ -412,18 +395,4 @@ export function pairAllows(pair: Record<string, unknown> | undefined, kind: Noti
   if (!pair) return false;
   const unpaired = pair.unpairedAt !== undefined && pair.unpairedAt !== null;
   return !unpaired || kind === 'unpaired' || kind === 'deletionSoon';
-}
-
-/** 「この日どう？」の更新 (proposals の更新)。この更新で断られたら、提案した人に送る。 */
-export function proposalDeclinedTarget(
-  before: Record<string, unknown> | undefined,
-  after: Record<string, unknown> | undefined,
-  members: unknown,
-): Target | null {
-  if (!before || !after) return null;
-  const was = before.declinedAt !== undefined && before.declinedAt !== null;
-  const now = after.declinedAt !== undefined && after.declinedAt !== null;
-  if (was || !now || typeof after.createdBy !== 'string') return null;
-  if (!Array.isArray(members) || !members.includes(after.createdBy)) return null;
-  return { to: after.createdBy, kind: 'proposalDeclined' };
 }

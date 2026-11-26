@@ -11,7 +11,6 @@
 //                                   相手の答えは、自分が同じ質問に答えたあとだけ読める
 //   pairs/{pairId}/questions/{questionId}  { answeredOn: { uid: 'yyyy-MM-dd' } }  だれがいつ答えたか (中身は入れない)
 //   pairs/{pairId}/specialDays/{id} SpecialDay.toJson() から id を除いたもの (誕生日などの記念日)
-//   pairs/{pairId}/proposals/{id}   Proposal.toJson() から id を除いたもの (「この日どう？」)
 //   invites/{code}                  { pairId, createdBy }          作るだけ。読めない (参加は Cloud Functions の joinPair)
 // 項目名は端末の中に保存する JSON と同じにする。消したり名前を変えたりすると、出ている版のアプリが読めなくなる (pr-review 2.5)。
 import 'dart:async';
@@ -173,7 +172,6 @@ class FirestoreAppRepository implements AppRepository {
     List<Plan>? plans;
     List<Memory>? memories;
     List<SpecialDay>? specialDays;
-    List<Proposal>? proposals;
     Map<String, Set<DateTime>>? busy;
     Map<String, Map<String, DateTime>>? progress;
     List<Answer>? myAnswers;
@@ -183,7 +181,7 @@ class FirestoreAppRepository implements AppRepository {
     final partnerAnswers = <String, Answer>{};
     final fetching = <String>{};
 
-    // 9 つがそろってから流す (途中でペアがない画面を出さない)。相手の答えは待たない
+    // 8 つがそろってから流す (途中でペアがない画面を出さない)。相手の答えは待たない
     void emit() {
       // ペアから抜けた ([leavePair])・別のペアを作ったあとは、前のペアの変更を流さない
       // (users/{uid} の変更がサーバーに届くまで、前のペアの購読は残っている)
@@ -193,7 +191,6 @@ class FirestoreAppRepository implements AppRepository {
           plans == null ||
           memories == null ||
           specialDays == null ||
-          proposals == null ||
           busy == null ||
           progress == null ||
           myAnswers == null) {
@@ -207,7 +204,6 @@ class FirestoreAppRepository implements AppRepository {
           plans: plans!,
           memories: memories!,
           specialDays: specialDays!,
-          proposals: proposals!,
           busy: busy!,
           answers: [...myAnswers!, ...partnerAnswers.values],
           questionProgress: progress!,
@@ -293,15 +289,6 @@ class FirestoreAppRepository implements AppRepository {
           specialDays = docs(q, SpecialDay.fromJson);
           emit();
         }, onError: out.addError),
-      )
-      ..add(
-        pairRef.collection('proposals').orderBy('createdAt').snapshots().listen(
-          (q) {
-            proposals = docs(q, Proposal.fromJson);
-            emit();
-          },
-          onError: out.addError,
-        ),
       )
       // 「予定あり」の日。文書の id は uid (本人だけが書ける。firestore.rules)
       ..add(
@@ -446,18 +433,6 @@ class FirestoreAppRepository implements AppRepository {
   @override
   Future<void> deleteMemory(String memoryId) =>
       _fire(_pair.collection('memories').doc(memoryId).delete());
-
-  @override
-  Future<void> saveProposal(Proposal proposal) => _fire(
-    _pair
-        .collection('proposals')
-        .doc(proposal.id)
-        .set(_withoutId(proposal.toJson())),
-  );
-
-  @override
-  Future<void> deleteProposal(String proposalId) =>
-      _fire(_pair.collection('proposals').doc(proposalId).delete());
 
   /// unpairedAt はサーバーの時刻にする。ルールも request.time との一致を求める
   /// (端末の時刻をずらして、相手が書き出せる 30 日を縮められないように)。

@@ -232,9 +232,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get calendarLegendBusy => '予定あり';
 
   @override
-  String get calendarLegendProposal => '候補の日';
-
-  @override
   String get calendarToday => '今日';
 
   @override
@@ -421,7 +418,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String memoryAgainAdded(String title) {
-    return '「$title」を行きたい場所に入れました';
+    return '「$title」を行きたい場所に保存しました';
   }
 
   @override
@@ -467,10 +464,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pairJoinNotFound => '招待コードが見つかりません。もう一度確かめてください。';
 
   @override
-  String get pairJoinPairFull => 'このペアは、もう2人そろっています。';
+  String get pairJoinPairFull => 'このペアには、すでに2人が参加しています。';
 
   @override
-  String get pairJoinAlreadyPaired => 'すでにペアに入っています。';
+  String get pairJoinAlreadyPaired => 'すでにペアに参加しています。';
 
   @override
   String get pairJoinUnavailable => '参加できませんでした。通信できる場所で、もう一度試してください。';
@@ -911,7 +908,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get notificationsCategoryPartner => '相手の動き';
 
   @override
-  String get notificationsCategoryPartnerDetail => '保存・ふたりとも行きたい・行く日の相談・予定・思い出';
+  String get notificationsCategoryPartnerDetail => '保存・ふたりとも行きたい・予定・思い出';
 
   @override
   String get notificationsCategoryPlanReminder => '予定の前日';
@@ -933,14 +930,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get notificationsShowContentDetail =>
-      'オフにすると、場所や予定の名前を出さずに知らせます。アプリロックがオンのときは出しません。';
+      'オフにすると、場所・予定・思い出の名前を出さずに通知します。アプリロックがオンのときも、名前は出しません。';
 
   @override
-  String get notificationsQuietNote => '22時から8時のあいだの相手の動きは、8時にまとめて知らせます。';
+  String get notificationsQuietNote => '22時から8時のあいだの相手の動きは、8時にまとめて通知します。';
 
   @override
   String notificationPromptTitle(String name) {
-    return '$nameが保存したら知らせる？';
+    return '$nameが保存したら通知する？';
   }
 
   @override
@@ -1030,65 +1027,4 @@ class AppLocalizationsJa extends AppLocalizations {
   String homePartnerNewsMemory(String relative) {
     return '思い出を残しました・$relative';
   }
-
-  @override
-  String datePickChooseHint(String name) {
-    return '行けそうな日を3日まで選んで、$nameに聞けます。';
-  }
-
-  @override
-  String datePickAsk(int count, String name) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$nameに聞く($count日)',
-      zero: '$nameに聞く',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get datePickDecide => '聞かずに予定に入れる';
-
-  @override
-  String datePickAsked(String name) {
-    return '$nameに行く日を聞きました';
-  }
-
-  @override
-  String homeProposalReceived(String name) {
-    return '$nameから、行く日の相談';
-  }
-
-  @override
-  String get homeProposalDecline => 'どの日も都合が悪い';
-
-  @override
-  String homeProposalWaiting(String name) {
-    return '$nameの返事を待っています';
-  }
-
-  @override
-  String homeProposalOne(String title, String date) {
-    return '$title・$date';
-  }
-
-  @override
-  String homeProposalMany(String title, String date) {
-    return '$title・$dateほか';
-  }
-
-  @override
-  String get homeProposalCancel => '取り消す';
-
-  @override
-  String homeProposalDeclined(String name) {
-    return '$nameは、どの日も都合が合いませんでした';
-  }
-
-  @override
-  String get homeProposalFindAnother => '別の日を探す';
-
-  @override
-  String get homeProposalClose => '閉じる';
 }
