@@ -27,9 +27,7 @@ void main() {
     );
     await t.pumpAndSettle();
 
-    // 2024-04-01 から 2024-05-01 は 31 日目。今日が 1 か月の記念日
-    expect(find.text('Together for'), findsOneWidget);
-    expect(find.text('31 days'), findsOneWidget);
+    // 2024-04-01 から 2024-05-01 は、今日が 1 か月の記念日
     expect(
       find.text('Next: 1-month anniversary (Wed, May 1 · Today)'),
       findsOneWidget,
@@ -85,6 +83,6 @@ void main() {
     expect(find.textContaining('No memories yet.'), findsOneWidget);
 
     await openTab('Home');
-    expect(find.text('31 days'), findsOneWidget);
+    expect(find.text('No outing planned yet'), findsOneWidget);
   });
 }

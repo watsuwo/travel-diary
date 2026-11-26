@@ -1,7 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../domain/anniversary.dart';
@@ -23,10 +22,10 @@ import 'place_detail_screen.dart';
 import 'question_screen.dart';
 import 'settings_screen.dart';
 import 'special_days_screen.dart';
-import 'theme.dart';
+import 'app_mark.dart';
 import 'unpair_screen.dart';
 
-/// 02 ホーム。付き合って◯日、次のおでかけまで、思い出にする催促、1年前の今日、今日の質問。
+/// 02 ホーム。次のおでかけ、思い出にする催促、1年前の今日、今日の質問。
 /// ペアを解除したあとは、これらを出さずに、削除までの日数と書き出しだけを出す。
 class HomeTab extends ConsumerWidget {
   const HomeTab({super.key});
@@ -80,8 +79,9 @@ class HomeTab extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
-          _DaysHero(
-            days: daysTogether(pair.startedOn, today),
+          _NextOutingHero(
+            plan: next,
+            today: today,
             anniversary: l.homeNextAnniversary(
               anniversaryLabel(l, anniversary),
               formatDate(l, anniversary.date),
@@ -95,11 +95,6 @@ class HomeTab extends ConsumerWidget {
                     formatRelative(l, special.date, today),
                   )
                 : null,
-          ),
-          _SectionHeading(l.homeNextPlanHeading),
-          _NextPlanCard(
-            plan: next,
-            today: today,
             // 未定なら行きたい場所から決める。決まっていればカレンダーのその日を開く
             onTap: () {
               final shell = context.findAncestorStateOfType<HomeShellState>();
@@ -529,73 +524,6 @@ class _HomeTitle extends StatelessWidget {
   );
 }
 
-/// アプリのアイコン「てくてく」と同じ図柄 (テラコッタの地に、四角い点の道と、からしのピン)。
-/// 元の図柄は assets/icon/icon.svg (100 x 100)。
-class AppMark extends StatelessWidget {
-  const AppMark({super.key, this.size = 28});
-
-  final double size;
-
-  @override
-  Widget build(BuildContext context) =>
-      CustomPaint(size: Size.square(size), painter: const _AppMarkPainter());
-}
-
-class _AppMarkPainter extends CustomPainter {
-  const _AppMarkPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final k = size.width / 100;
-    canvas.scale(k);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(0, 0, 100, 100),
-        const Radius.circular(24),
-      ),
-      Paint()..color = AppTheme.terracotta,
-    );
-    // 道: assets/icon/icon.svg と同じく (30,80)→(46,80)→(46,56)→(66,56)→(66,52) に 8 おきの四角い点。
-    // 小さく出すので、点はアイコン (4) より大きくする
-    final paper = Paint()..color = const Color(0xFFFBF8F1);
-    const points = [
-      Offset(30, 80),
-      Offset(38, 80),
-      Offset(46, 80),
-      Offset(46, 72),
-      Offset(46, 64),
-      Offset(46, 56),
-      Offset(54, 56),
-      Offset(62, 56),
-      Offset(66, 52),
-    ];
-    for (final p in points) {
-      canvas.drawRect(Rect.fromCenter(center: p, width: 6, height: 6), paper);
-    }
-    // 出発点の四角
-    canvas.drawRect(const Rect.fromLTWH(16, 76, 8, 8), paper);
-    // ピン: 先が (66,50)、上は半径 14 の円
-    final pin = Path()
-      ..moveTo(66, 50)
-      ..lineTo(54, 27)
-      ..arcToPoint(
-        const Offset(78, 27),
-        radius: const Radius.circular(14),
-        largeArc: true,
-      )
-      ..close();
-    canvas.drawPath(pin, Paint()..color = const Color(0xFFD9A441));
-    canvas.drawCircle(
-      const Offset(66, 20),
-      5,
-      Paint()..color = AppTheme.terracotta,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_AppMarkPainter oldDelegate) => false;
-}
-
 /// ホームの節の見出し。
 class _SectionHeading extends StatelessWidget {
   const _SectionHeading(this.text);
@@ -616,97 +544,6 @@ class _SectionHeading extends StatelessWidget {
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// 付き合って◯日目。アイコンと同じテラコッタの地に、四角い点の道で次の記念日へつなぐ。
-class _DaysHero extends StatelessWidget {
-  const _DaysHero({
-    required this.days,
-    required this.anniversary,
-    this.special,
-  });
-
-  final int days;
-  final String anniversary;
-  final String? special;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final theme = Theme.of(context);
-    final on = theme.colorScheme.onPrimary;
-    final label = l.homeDaysTogether(days);
-    // 「594日目」の数字だけを大きくする (英語などでも数字の部分を探して大きくする)
-    final number = RegExp(r'\d[\d,]*').firstMatch(label);
-    final big = theme.textTheme.displayLarge?.copyWith(
-      color: on,
-      fontWeight: FontWeight.w700,
-      height: 1.05,
-      letterSpacing: -1,
-    );
-    final unit = theme.textTheme.titleLarge?.copyWith(
-      color: on,
-      fontWeight: FontWeight.w700,
-    );
-    Widget line(IconData icon, String text, Key? key) => Row(
-      key: key,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 2),
-          child: Icon(icon, size: 18, color: theme.colorScheme.tertiary),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            text,
-            style: theme.textTheme.bodyMedium?.copyWith(color: on),
-          ),
-        ),
-      ],
-    );
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.primary,
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l.homeTogether,
-            style: theme.textTheme.titleSmall?.copyWith(
-              color: on.withValues(alpha: 0.85),
-            ),
-          ),
-          Text.rich(
-            key: const Key('home.days'),
-            number == null
-                ? TextSpan(text: label, style: unit)
-                : TextSpan(
-                    children: [
-                      TextSpan(
-                        text: label.substring(0, number.start),
-                        style: unit,
-                      ),
-                      TextSpan(text: number.group(0), style: big),
-                      TextSpan(text: label.substring(number.end), style: unit),
-                    ],
-                  ),
-          ),
-          const SizedBox(height: 14),
-          _Route(color: on.withValues(alpha: 0.55)),
-          const SizedBox(height: 14),
-          line(Icons.flag_outlined, anniversary, null),
-          if (special case final s?) ...[
-            const SizedBox(height: 6),
-            line(Icons.cake_outlined, s, const Key('home.nextSpecialDay')),
-          ],
-        ],
       ),
     );
   }
@@ -743,16 +580,22 @@ class _RoutePainter extends CustomPainter {
   bool shouldRepaint(_RoutePainter oldDelegate) => oldDelegate.color != color;
 }
 
-/// 次のおでかけ。日付をめくりカレンダーのように左に大きく出す。未定なら行きたい場所へ誘う。
-class _NextPlanCard extends StatelessWidget {
-  const _NextPlanCard({
+/// ホームのいちばん上。次のおでかけを、アイコンと同じテラコッタの地に大きく出す。
+/// 四角い点の道で区切り、その下に次の記念日と、1 か月以内の誕生日などを並べる。
+/// 押すと、決まっていればカレンダーのその日、未定なら行きたい場所を開く。
+class _NextOutingHero extends StatelessWidget {
+  const _NextOutingHero({
     required this.plan,
     required this.today,
+    required this.anniversary,
     required this.onTap,
+    this.special,
   });
 
   final Plan? plan;
   final DateTime today;
+  final String anniversary;
+  final String? special;
   final VoidCallback onTap;
 
   @override
@@ -760,99 +603,154 @@ class _NextPlanCard extends StatelessWidget {
     final l = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final on = scheme.onPrimary;
     final p = plan;
-    if (p == null) {
-      return Card(
-        child: ListTile(
-          key: const Key('home.nextPlan'),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 6,
-          ),
-          leading: Icon(Icons.event_available_outlined, color: scheme.primary),
-          title: Text(l.homeNoNextPlan),
-          subtitle: Text(l.homeNoNextPlanHint),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: onTap,
+    final soft = on.withValues(alpha: 0.85);
+
+    Widget line(IconData icon, String text, Key? key) => Row(
+      key: key,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Icon(icon, size: 18, color: scheme.tertiary),
         ),
-      );
-    }
-    final locale = l.localeName;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      // 読み上げは「タイトル、5月4日(土)・あと3日」とまとめて読む
-      child: Semantics(
-        button: true,
-        label: '${p.title}、${formatDateWithRelative(l, p.date, today)}',
-        excludeSemantics: true,
-        child: InkWell(
-          key: const Key('home.nextPlan'),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            text,
+            style: theme.textTheme.bodyMedium?.copyWith(color: on),
+          ),
+        ),
+      ],
+    );
+
+    final outing = p == null
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l.homeNoNextPlan,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  color: on,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                l.homeNoNextPlanHint,
+                style: theme.textTheme.bodyMedium?.copyWith(color: soft),
+              ),
+            ],
+          )
+        : Semantics(
+            // 読み上げは「場所、5月4日(土)・あと3日」とまとめて読む
+            label: '${p.title}、${formatDateWithRelative(l, p.date, today)}',
+            excludeSemantics: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 64,
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  decoration: BoxDecoration(
-                    color: scheme.secondaryContainer,
-                    borderRadius: BorderRadius.circular(12),
+                Text(
+                  p.title,
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    color: on,
+                    fontWeight: FontWeight.w700,
+                    height: 1.25,
                   ),
-                  child: Column(
-                    children: [
-                      Text(
-                        DateFormat.MMM(locale).format(p.date),
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: scheme.onSecondaryContainer,
-                        ),
-                      ),
-                      Text(
-                        DateFormat.d(locale).format(p.date).replaceAll('日', ''),
-                        style: theme.textTheme.headlineMedium?.copyWith(
-                          color: scheme.primary,
-                          fontWeight: FontWeight.w700,
-                          height: 1.1,
-                        ),
-                      ),
-                      Text(
-                        DateFormat.E(locale).format(p.date),
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: scheme.onSecondaryContainer,
-                        ),
-                      ),
-                    ],
-                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        p.title,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      formatDate(l, p.date),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: on,
+                        fontWeight: FontWeight.w500,
                       ),
-                      const SizedBox(height: 2),
-                      Text(
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: scheme.tertiary,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
                         formatRelative(l, p.date, today),
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: scheme.primary,
-                          fontWeight: FontWeight.w500,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: scheme.onTertiary,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
+              ],
+            ),
+          );
+
+    return Material(
+      key: const Key('home.hero'),
+      color: scheme.primary,
+      borderRadius: BorderRadius.circular(24),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            key: const Key('home.nextPlan'),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l.homeNextPlanHeading,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: soft,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        outing,
+                      ],
+                    ),
+                  ),
+                  Icon(Icons.chevron_right, color: soft),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _Route(color: on.withValues(alpha: 0.55)),
+                const SizedBox(height: 14),
+                line(Icons.flag_outlined, anniversary, null),
+                if (special case final s?) ...[
+                  const SizedBox(height: 6),
+                  line(
+                    Icons.cake_outlined,
+                    s,
+                    const Key('home.nextSpecialDay'),
+                  ),
+                ],
               ],
             ),
           ),
-        ),
+        ],
       ),
     );
   }

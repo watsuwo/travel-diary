@@ -75,7 +75,7 @@ void main() {
       testApp(testOverrides(repo: repo, photoLibrary: library, photoRoot: tmp)),
     );
     await t.pumpAndSettle();
-    final nav = Navigator.of(t.element(find.byKey(const Key('home.days'))));
+    final nav = Navigator.of(t.element(find.byKey(const Key('home.hero'))));
     nav.push(
       MaterialPageRoute<void>(
         builder: (_) => MakeMemoryScreen(fromPlan: fromPlan),

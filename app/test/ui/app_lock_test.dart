@@ -27,7 +27,7 @@ const toForeground = [
 ];
 
 void main() {
-  final home = find.byKey(const Key('home.days'));
+  final home = find.byKey(const Key('home.hero'));
   final lockScreen = find.byKey(const Key('lock.screen'));
   final unlockButton = find.byKey(const Key('lock.unlock'));
 

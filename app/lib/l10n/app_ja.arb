@@ -158,19 +158,6 @@
   "@settingsTooltip": {
     "description": "ホームの設定ボタンのツールチップ"
   },
-  "homeTogether": "付き合って",
-  "@homeTogether": {
-    "description": "ホームの、付き合って何日目かの上の小さな文"
-  },
-  "homeDaysTogether": "{count, plural, other{{count}日目}}",
-  "@homeDaysTogether": {
-    "description": "付き合って何日目か (付き合った日が 1 日目)",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "homeNextAnniversary": "次は{anniversary}({date}・{relative})",
   "@homeNextAnniversary": {
     "description": "次の記念日。anniversary は記念日の名前、date は日付、relative は今日/明日/あとN日",
