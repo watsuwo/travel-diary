@@ -20,7 +20,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String loadError(String error) {
-    return 'Couldn\'t load your data.\n$error';
+    return 'Couldn\'t load your data. Try again where you have a connection.\n$error';
   }
 
   @override
@@ -205,7 +205,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inviteSendLine => 'Send via LINE';
 
   @override
-  String get inviteCopy => 'Copy';
+  String get inviteCopy => 'Copy message';
 
   @override
   String get inviteCopied => 'Invitation copied';
@@ -234,7 +234,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get calendarAddPlanLabel => 'What will you do?';
+  String get calendarAddPlanLabel => 'Plan name';
 
   @override
   String get calendarAddPlanSubmit => 'Add';
@@ -259,7 +259,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String calendarDeletePlanConfirm(String title) {
-    return 'Delete the plan \"$title\"?';
+    return 'Delete the plan \"$title\"? It will also disappear from your partner\'s calendar.';
   }
 
   @override
@@ -287,7 +287,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placesBothWant => 'You both want to go';
 
   @override
-  String get placesHeartTooltip => 'Want to go';
+  String get placesHeartTooltip => 'Add heart';
 
   @override
   String get placesUnheartTooltip => 'Remove heart';
@@ -337,7 +337,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String placeDeleteConfirm(String name) {
-    return 'Delete \"$name\" from your places?';
+    return 'Delete \"$name\" from your places? It will also disappear from your partner\'s list.';
   }
 
   @override
@@ -402,7 +402,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String memoryDeleteConfirm(String title) {
-    return 'Delete the memory \"$title\" and its photos? This can\'t be undone.';
+    return 'Delete the memory \"$title\" and its photos? It will also disappear for your partner. This can\'t be undone.';
   }
 
   @override
@@ -696,7 +696,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Days with events in the checked calendars count as busy';
 
   @override
-  String get calendarPickFailed => 'Couldn\'t read your calendars';
+  String get calendarPickFailed =>
+      'Couldn\'t read your calendars. Wait a moment and open this again.';
 
   @override
   String get datePickUsesCalendars =>
@@ -731,7 +732,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountAlreadyInUse =>
-      'This account is already connected to other data. To go back to that data, reinstall the app and sign in from the first screen.';
+      'This account is already used with other data. To go back to that data, reinstall the app and sign in from the first screen.';
 
   @override
   String get accountLinkFailed =>
@@ -814,7 +815,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String specialDayDeleteConfirm(String title) {
-    return 'Delete \"$title\"?';
+    return 'Delete \"$title\"? It will also disappear from your partner\'s calendar.';
   }
 
   @override
@@ -827,7 +828,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeBirthdayPromptBody =>
-      'It shows on the calendar and here as it gets close. Shared only with your partner.';
+      'Once added, it shows on the calendar and here as it gets close. Shared only with your partner.';
 
   @override
   String get homeBirthdayPromptAction => 'Add';

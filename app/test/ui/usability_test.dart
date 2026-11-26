@@ -91,10 +91,10 @@ void main() {
 
     // 保存した場所には、まだハートしていない (テストのデータ)
     expect(
-      t.getSemantics(find.byTooltip('行きたい')),
+      t.getSemantics(find.byTooltip('ハートを付ける')),
       isSemantics(hasSelectedState: true, isSelected: false),
     );
-    await t.tap(find.byTooltip('行きたい'));
+    await t.tap(find.byTooltip('ハートを付ける'));
     await t.pumpAndSettle();
     expect(
       t.getSemantics(find.byTooltip('ハートを外す')),

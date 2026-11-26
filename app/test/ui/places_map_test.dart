@@ -35,11 +35,11 @@ void main() {
 
     expect(find.byKey(const Key('map.pin.a')), findsOneWidget);
     expect(find.byKey(const Key('map.pin.b')), findsNothing);
-    expect(find.textContaining('1 件はまだ地図に置かれていません'), findsOneWidget);
+    expect(find.textContaining('1件はまだ地図に置かれていません'), findsOneWidget);
 
     await t.tap(find.byKey(const Key('map.pin.a')));
     await t.pumpAndSettle();
-    expect(find.text('位置を直す'), findsOneWidget);
+    expect(find.text('位置を変更'), findsOneWidget);
   });
 
   testWidgets('位置のない場所は、詳細から地図を押して位置を決められる', (t) async {

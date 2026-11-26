@@ -1,14 +1,21 @@
 {
+  "enabledPlugins": {
+    "ui-ux-pro-max@ui-ux-pro-max-skill": true,
+    "frontend-design@claude-plugins-official": true,
+    "ui-writing@pokutuna-plugins": true
+  },
   "extraKnownMarketplaces": {
     "ui-ux-pro-max-skill": {
       "source": {
         "source": "github",
         "repo": "nextlevelbuilder/ui-ux-pro-max-skill"
       }
+    },
+    "pokutuna-plugins": {
+      "source": {
+        "source": "github",
+        "repo": "pokutuna/claude-plugins"
+      }
     }
-  },
-  "enabledPlugins": {
-    "ui-ux-pro-max@ui-ux-pro-max-skill": true,
-    "frontend-design@claude-plugins-official": true
   }
 }
