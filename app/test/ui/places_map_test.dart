@@ -35,7 +35,7 @@ void main() {
 
     expect(find.byKey(const Key('map.pin.a')), findsOneWidget);
     expect(find.byKey(const Key('map.pin.b')), findsNothing);
-    expect(find.textContaining('1 件はまだ地図に置かれていません'), findsOneWidget);
+    expect(find.textContaining('1件はまだ地図に置かれていません'), findsOneWidget);
 
     await t.tap(find.byKey(const Key('map.pin.a')));
     await t.pumpAndSettle();

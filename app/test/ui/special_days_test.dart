@@ -181,7 +181,7 @@ void main() {
     // 消す
     await t.tap(find.byTooltip('削除'));
     await t.pumpAndSettle();
-    await t.tap(find.text('削除する'));
+    await t.tap(find.text('削除'));
     await t.pumpAndSettle();
     expect(repo.data!.specialDays, isEmpty);
     expect(find.byKey(const Key('specialDays.add')), findsOneWidget);

@@ -64,7 +64,7 @@ void main() {
     await t.pumpAndSettle();
     await _showQuestion(t);
 
-    expect(find.text('けんたはもう答えました。答えると見られます'), findsOneWidget);
+    expect(find.text('けんたはもう答えました。答えると見られます。'), findsOneWidget);
     expect(find.text('白浜'), findsNothing);
 
     await _answer(t, 'おばあちゃんちの近くの川');

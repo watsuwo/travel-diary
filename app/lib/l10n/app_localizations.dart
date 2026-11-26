@@ -114,7 +114,7 @@ abstract class AppLocalizations {
   /// 起動時にデータを読み込めなかったときの文。error は例外の文字列
   ///
   /// In ja, this message translates to:
-  /// **'データを読み込めませんでした。\n{error}'**
+  /// **'データを読み込めませんでした。通信できる場所で、もう一度読み込んでください。\n{error}'**
   String loadError(String error);
 
   /// データを読み込めなかったときの、読み込み直すボタン
@@ -138,7 +138,7 @@ abstract class AppLocalizations {
   /// 削除の確認ダイアログで、削除を確定するボタン
   ///
   /// In ja, this message translates to:
-  /// **'削除する'**
+  /// **'削除'**
   String get commonConfirmDelete;
 
   /// 入力ダイアログの既定の確定ボタン
@@ -294,7 +294,7 @@ abstract class AppLocalizations {
   /// 次の記念日。anniversary は記念日の名前、date は日付、relative は今日/明日/あとN日
   ///
   /// In ja, this message translates to:
-  /// **'次は {anniversary}({date}・{relative})'**
+  /// **'次は{anniversary}({date}・{relative})'**
   String homeNextAnniversary(String anniversary, String date, String relative);
 
   /// 次の予定がないとき
@@ -306,7 +306,7 @@ abstract class AppLocalizations {
   /// 次の予定がないときの案内
   ///
   /// In ja, this message translates to:
-  /// **'行きたい場所から「この日行く」で予定にできます'**
+  /// **'行きたい場所から「この日行く」で予定にできます。'**
   String get homeNoNextPlanHint;
 
   /// 終わった予定を思い出にするよう促すカード
@@ -324,13 +324,13 @@ abstract class AppLocalizations {
   /// 相手が未参加のときの招待カードの見出し
   ///
   /// In ja, this message translates to:
-  /// **'相手を招待する'**
+  /// **'相手の招待'**
   String get inviteTitle;
 
   /// すでに保存した行きたい場所の数
   ///
   /// In ja, this message translates to:
-  /// **'{count, plural, other{行きたい場所が {count}件 たまっています}}'**
+  /// **'{count, plural, other{行きたい場所が{count}件貯まっています}}'**
   String invitePlacesSaved(int count);
 
   /// 招待のメッセージを LINE で送るボタン
@@ -342,10 +342,10 @@ abstract class AppLocalizations {
   /// 招待のメッセージをコピーするボタン
   ///
   /// In ja, this message translates to:
-  /// **'コピー'**
+  /// **'メッセージをコピー'**
   String get inviteCopy;
 
-  /// 招待のメッセージをコピーしたときの通知
+  /// 招待のメッセージをコピーしたときの知らせ (画面の下に一瞬出るもの)
   ///
   /// In ja, this message translates to:
   /// **'招待のメッセージをコピーしました'**
@@ -384,13 +384,13 @@ abstract class AppLocalizations {
   /// 予定を足すダイアログの見出し
   ///
   /// In ja, this message translates to:
-  /// **'{date} の予定'**
+  /// **'{date}の予定'**
   String calendarAddPlanTitle(String date);
 
   /// 予定を足すダイアログの入力欄
   ///
   /// In ja, this message translates to:
-  /// **'なにをする？'**
+  /// **'予定の名前'**
   String get calendarAddPlanLabel;
 
   /// 予定を足すダイアログの確定ボタン
@@ -438,7 +438,7 @@ abstract class AppLocalizations {
   /// 予定を削除する確認
   ///
   /// In ja, this message translates to:
-  /// **'「{title}」の予定を削除しますか？'**
+  /// **'「{title}」の予定を削除しますか？相手のカレンダーからも消えます。'**
   String calendarDeletePlanConfirm(String title);
 
   /// 思い出を作る画面の見出し
@@ -492,7 +492,7 @@ abstract class AppLocalizations {
   /// ハートを付けるボタンのツールチップ
   ///
   /// In ja, this message translates to:
-  /// **'行きたい'**
+  /// **'ハートを付ける'**
   String get placesHeartTooltip;
 
   /// ハートを外すボタンのツールチップ
@@ -522,13 +522,13 @@ abstract class AppLocalizations {
   /// 場所を保存するシートの見出し (新しく保存)
   ///
   /// In ja, this message translates to:
-  /// **'行きたい場所を保存'**
+  /// **'行きたい場所の保存'**
   String get savePlaceNewTitle;
 
   /// 場所を保存するシートの見出し (編集)
   ///
   /// In ja, this message translates to:
-  /// **'行きたい場所を編集'**
+  /// **'行きたい場所の編集'**
   String get savePlaceEditTitle;
 
   /// 場所の名前の入力欄
@@ -552,7 +552,7 @@ abstract class AppLocalizations {
   /// URL から場所の名前を読み取れなかったときの、URL の欄の下の文
   ///
   /// In ja, this message translates to:
-  /// **'名前を読み取れませんでした。手で入れてください'**
+  /// **'名前を読み取れませんでした。手で入力してください。'**
   String get savePlaceReadUrlFailed;
 
   /// 場所の住所の入力欄
@@ -582,7 +582,7 @@ abstract class AppLocalizations {
   /// 場所を削除する確認
   ///
   /// In ja, this message translates to:
-  /// **'「{name}」を行きたい場所から削除しますか？'**
+  /// **'「{name}」を行きたい場所から削除しますか？相手の一覧からも消えます。'**
   String placeDeleteConfirm(String name);
 
   /// ハートを付けた人の名前 (names は区切りでつないだもの)
@@ -645,10 +645,10 @@ abstract class AppLocalizations {
   /// **'ほかの日を選ぶ'**
   String get datePickOther;
 
-  /// 予定に入れたときの通知
+  /// 予定に入れたときの知らせ (画面の下に一瞬出るもの)
   ///
   /// In ja, this message translates to:
-  /// **'{date} に「{name}」を予定に入れました'**
+  /// **'{date}に「{name}」を予定に入れました'**
   String datePickScheduled(String date, String name);
 
   /// 思い出の一覧の見出し
@@ -678,13 +678,13 @@ abstract class AppLocalizations {
   /// 思い出を削除する確認
   ///
   /// In ja, this message translates to:
-  /// **'「{title}」の思い出と写真を削除しますか？元に戻せません。'**
+  /// **'「{title}」の思い出と写真を削除しますか？相手の思い出からも消え、元に戻せません。'**
   String memoryDeleteConfirm(String title);
 
   /// 思い出を残した人
   ///
   /// In ja, this message translates to:
-  /// **'{name} が残した思い出'**
+  /// **'{name}が残した思い出'**
   String memoryAuthor(String name);
 
   /// 思い出の場所を行きたい場所に戻すボタン
@@ -699,7 +699,7 @@ abstract class AppLocalizations {
   /// **'また行きたい'**
   String get memoryAgainMemo;
 
-  /// 思い出を行きたい場所に戻したときの通知
+  /// 思い出を行きたい場所に戻したときの知らせ (画面の下に一瞬出るもの)
   ///
   /// In ja, this message translates to:
   /// **'「{title}」を行きたい場所に入れました'**
@@ -762,13 +762,13 @@ abstract class AppLocalizations {
   /// 招待コードの入力欄
   ///
   /// In ja, this message translates to:
-  /// **'相手から届いた 6 文字のコード'**
+  /// **'相手から届いた6文字のコード'**
   String get pairingCodeLabel;
 
   /// 招待コードで参加するダイアログの確定ボタン
   ///
   /// In ja, this message translates to:
-  /// **'参加する'**
+  /// **'参加'**
   String get pairingJoinSubmit;
 
   /// 参加できなかった理由: サーバーにつないでいない版
@@ -858,13 +858,13 @@ abstract class AppLocalizations {
   /// 設定: ペアを解除する画面へ
   ///
   /// In ja, this message translates to:
-  /// **'ペアを解除する'**
+  /// **'ペアの解除'**
   String get settingsUnpair;
 
   /// 設定: アプリロックのスイッチ
   ///
   /// In ja, this message translates to:
-  /// **'アプリロック（Face ID・指紋など）'**
+  /// **'アプリロック(Face ID・指紋など)'**
   String get appLockTitle;
 
   /// 設定: アプリロックの説明
@@ -873,13 +873,13 @@ abstract class AppLocalizations {
   /// **'開くときと、30秒以上ほかのアプリにいたあとに本人確認をします。この端末だけの設定です。'**
   String get appLockSubtitle;
 
-  /// アプリロックをオンにしたときの通知
+  /// アプリロックをオンにしたときの知らせ (画面の下に一瞬出るもの)
   ///
   /// In ja, this message translates to:
   /// **'アプリロックをオンにしました'**
   String get appLockEnabled;
 
-  /// オンにする前の本人確認に失敗したときの通知
+  /// オンにする前の本人確認に失敗したときの知らせ (画面の下に一瞬出るもの)
   ///
   /// In ja, this message translates to:
   /// **'本人確認ができなかったので、オフのままにしました'**
@@ -924,10 +924,10 @@ abstract class AppLocalizations {
   /// ロックの解除に失敗したとき
   ///
   /// In ja, this message translates to:
-  /// **'解除できませんでした。もう一度お試しください。'**
+  /// **'解除できませんでした。もう一度試してください。'**
   String get lockScreenFailed;
 
-  /// 端末の画面ロックが外されていて、アプリロックをオフにしたときの通知
+  /// 端末の画面ロックが外されていて、アプリロックをオフにしたときの知らせ (画面の下に一瞬出るもの)
   ///
   /// In ja, this message translates to:
   /// **'端末に画面ロックがないため、アプリロックをオフにしました'**
@@ -936,7 +936,7 @@ abstract class AppLocalizations {
   /// ペアを解除する画面の見出し
   ///
   /// In ja, this message translates to:
-  /// **'ペアを解除する'**
+  /// **'ペアの解除'**
   String get unpairTitle;
 
   /// ペアを解除する画面の説明の見出し
@@ -984,13 +984,13 @@ abstract class AppLocalizations {
   /// ペアの解除の確認ダイアログの確定ボタン
   ///
   /// In ja, this message translates to:
-  /// **'解除する'**
+  /// **'解除'**
   String get unpairConfirmSubmit;
 
   /// ペアを解除する画面の解除ボタン
   ///
   /// In ja, this message translates to:
-  /// **'ペアを解除する'**
+  /// **'ペアを解除'**
   String get unpairSubmit;
 
   /// 解除したあとのホームの見出し
@@ -1035,16 +1035,16 @@ abstract class AppLocalizations {
   /// **'この端末の行きたい場所・予定・思い出・写真をすべて削除して、はじめからやり直します。書き出していない投稿は戻せません。'**
   String get unpairedStartOverConfirm;
 
-  /// 書き出しで写真を取ってこられなかったときの通知
+  /// 書き出しで写真を取ってこられなかったときの知らせ (画面の下に一瞬出るもの)
   ///
   /// In ja, this message translates to:
-  /// **'{count, plural, other{写真{count}枚を取ってこられませんでした。通信できる場所で、もう一度書き出してください}}'**
+  /// **'{count, plural, other{写真{count}枚を取ってこられませんでした。通信できる場所で、もう一度書き出してください。}}'**
   String exportMissingPhotos(int count);
 
-  /// 書き出しに失敗したときの通知
+  /// 書き出しに失敗したときの知らせ (画面の下に一瞬出るもの)
   ///
   /// In ja, this message translates to:
-  /// **'書き出せませんでした。もう一度お試しください'**
+  /// **'書き出せませんでした。もう一度試してください。'**
   String get exportFailed;
 
   /// 行きたい場所を地図で見るボタン
@@ -1062,7 +1062,7 @@ abstract class AppLocalizations {
   /// 行きたい場所の地図で、位置がわからず地図に出ていない場所の数
   ///
   /// In ja, this message translates to:
-  /// **'{count, plural, other{{count} 件はまだ地図に置かれていません。場所の画面の「地図で位置を決める」から置けます}}'**
+  /// **'{count, plural, other{{count}件はまだ地図に置かれていません。場所の画面の「地図で位置を決める」から置けます。}}'**
   String placesMapUnplaced(int count);
 
   /// 場所の位置がまだないときの、位置を決めるボタン
@@ -1098,7 +1098,7 @@ abstract class AppLocalizations {
   /// 場所の位置を消すボタン
   ///
   /// In ja, this message translates to:
-  /// **'位置を消す'**
+  /// **'位置を削除'**
   String get mapPickClear;
 
   /// 設定: 端末カレンダーの読み取りのスイッチ
@@ -1110,10 +1110,10 @@ abstract class AppLocalizations {
   /// 設定: 端末カレンダーの読み取りの説明
   ///
   /// In ja, this message translates to:
-  /// **'予定のある日だけを相手と共有します。予定の名前や時間は送りません'**
+  /// **'予定のある日だけを相手と共有します。予定の名前や時間は送りません。'**
   String get calendarSyncSubtitle;
 
-  /// カレンダーの許可がないときの通知
+  /// カレンダーの許可がないときの知らせ (画面の下に一瞬出るもの)
   ///
   /// In ja, this message translates to:
   /// **'カレンダーへのアクセスが許可されていません'**
@@ -1134,19 +1134,19 @@ abstract class AppLocalizations {
   /// 読むカレンダーを選ぶ画面の説明
   ///
   /// In ja, this message translates to:
-  /// **'チェックしたカレンダーに予定がある日を「予定あり」にします'**
+  /// **'チェックしたカレンダーに予定がある日を「予定あり」にします。'**
   String get calendarPickHint;
 
   /// カレンダーの一覧を読めなかったとき
   ///
   /// In ja, this message translates to:
-  /// **'カレンダーを読めませんでした'**
+  /// **'カレンダーを読めませんでした。時間をおいて、もう一度開いてください。'**
   String get calendarPickFailed;
 
   /// 日付を選ぶ画面: 端末カレンダーの予定ありの日を除いていることの説明
   ///
   /// In ja, this message translates to:
-  /// **'ふたりのカレンダーで予定がある日は除いています'**
+  /// **'ふたりのカレンダーで予定がある日は除いています。'**
   String get datePickUsesCalendars;
 
   /// 設定: アカウントの画面の見出し
@@ -1176,7 +1176,7 @@ abstract class AppLocalizations {
   /// アカウントの画面: つないであるときの説明
   ///
   /// In ja, this message translates to:
-  /// **'アカウントにつないであります。アプリを入れ直したり機種を変えたりしたときは、最初の画面で同じアカウントでログインするとデータに戻れます。'**
+  /// **'アカウントにつないでいます。アプリを入れ直したり機種を変えたりしたときは、最初の画面で同じアカウントでログインするとデータに戻れます。'**
   String get accountLinkedBody;
 
   /// Apple のログインのボタン
@@ -1191,7 +1191,7 @@ abstract class AppLocalizations {
   /// **'Google で続ける'**
   String get accountContinueWithGoogle;
 
-  /// アカウントにつないだときの通知
+  /// アカウントにつないだときの知らせ (画面の下に一瞬出るもの)
   ///
   /// In ja, this message translates to:
   /// **'アカウントにつなぎました'**
@@ -1200,19 +1200,19 @@ abstract class AppLocalizations {
   /// つなごうとしたアカウントがほかの uid で使われているとき
   ///
   /// In ja, this message translates to:
-  /// **'このアカウントは、ほかのデータにつないであります。前のデータに戻るには、アプリを入れ直して最初の画面からログインしてください'**
+  /// **'このアカウントは、別のデータで使われています。そのデータに戻るには、アプリを入れ直して、最初の画面からログインしてください。'**
   String get accountAlreadyInUse;
 
   /// ログインに失敗したとき
   ///
   /// In ja, this message translates to:
-  /// **'ログインできませんでした。通信の状態を確かめて、もう一度お試しください'**
+  /// **'ログインできませんでした。通信の状態を確かめて、もう一度試してください。'**
   String get accountLinkFailed;
 
   /// ペアリングの画面: 前のアカウントでログインする説明
   ///
   /// In ja, this message translates to:
-  /// **'前に使っていたアカウントでログインすると、そのデータに戻れます'**
+  /// **'前に使っていたアカウントでログインすると、そのデータに戻れます。'**
   String get accountRestoreHint;
 
   /// 設定・画面の見出し: 付き合った日のほかの記念日 (誕生日など)
@@ -1224,31 +1224,31 @@ abstract class AppLocalizations {
   /// 設定: 記念日の説明
   ///
   /// In ja, this message translates to:
-  /// **'誕生日やふたりの大切な日をカレンダーに出します'**
+  /// **'誕生日やふたりの大切な日をカレンダーに出します。'**
   String get specialDaysTileSubtitle;
 
   /// 記念日の一覧が空のとき
   ///
   /// In ja, this message translates to:
-  /// **'まだありません。誕生日や、初めて会った日などを登録しましょう'**
+  /// **'まだありません。誕生日や、初めて会った日などを登録しましょう。'**
   String get specialDaysEmpty;
 
   /// 記念日の一覧の注意書き
   ///
   /// In ja, this message translates to:
-  /// **'登録した日付は、ふたりだけに共有されます'**
+  /// **'登録した日付は、ふたりだけに共有されます。'**
   String get specialDaysShared;
 
   /// 記念日を足すボタン
   ///
   /// In ja, this message translates to:
-  /// **'記念日を足す'**
+  /// **'記念日を追加'**
   String get specialDaysAdd;
 
   /// 記念日の編集シートの見出し
   ///
   /// In ja, this message translates to:
-  /// **'記念日を直す'**
+  /// **'記念日の編集'**
   String get specialDaysEditTitle;
 
   /// 記念日の種類
@@ -1326,7 +1326,7 @@ abstract class AppLocalizations {
   /// 記念日を削除する確認
   ///
   /// In ja, this message translates to:
-  /// **'「{title}」を削除しますか?'**
+  /// **'「{title}」を削除しますか？相手のカレンダーからも消えます。'**
   String specialDayDeleteConfirm(String title);
 
   /// ホーム: 近い記念日・誕生日
@@ -1344,13 +1344,13 @@ abstract class AppLocalizations {
   /// ホームの案内カードの説明
   ///
   /// In ja, this message translates to:
-  /// **'カレンダーに出て、ホームでも近づくとわかります。ふたりだけに共有されます'**
+  /// **'登録すると、カレンダーに出て、近づくとホームでも分かります。ふたりだけに共有されます。'**
   String get homeBirthdayPromptBody;
 
   /// ホームの案内カードのボタン
   ///
   /// In ja, this message translates to:
-  /// **'登録する'**
+  /// **'登録'**
   String get homeBirthdayPromptAction;
 
   /// ホームの案内カードを閉じるボタン
@@ -1386,7 +1386,7 @@ abstract class AppLocalizations {
   /// 相手が先に答えたときの案内。name は相手の呼び名
   ///
   /// In ja, this message translates to:
-  /// **'{name}はもう答えました。答えると見られます'**
+  /// **'{name}はもう答えました。答えると見られます。'**
   String questionPartnerAnswered(String name);
 
   /// 自分だけ答えたときの案内。name は相手の呼び名

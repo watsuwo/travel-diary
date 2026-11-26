@@ -82,7 +82,7 @@ void main() {
     await t.tap(find.byKey(const Key('account.link.apple')));
     await t.pumpAndSettle();
 
-    expect(find.textContaining('ほかのデータにつないであります'), findsOneWidget);
+    expect(find.textContaining('別のデータで使われています'), findsOneWidget);
     expect(find.byKey(const Key('account.linked.apple')), findsNothing);
   });
 

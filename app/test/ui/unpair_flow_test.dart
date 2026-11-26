@@ -90,7 +90,7 @@ void main() {
     await t.tap(find.byKey(const Key('home.startOver')));
     await t.pumpAndSettle();
     // 写真のフォルダを消すのも本物のファイル操作なので runAsync で待つ
-    await t.tap(find.text('削除する'));
+    await t.tap(find.text('削除'));
     await t.pumpAndSettle();
     await t.runAsync(() async {
       for (var i = 0; i < 50 && repo.data!.pair != null; i++) {

@@ -92,7 +92,7 @@ void main() {
     await t.pumpAndSettle();
 
     expect(fieldText(t, 'save.name'), isEmpty);
-    expect(find.text('名前を読み取れませんでした。手で入れてください'), findsOneWidget);
+    expect(find.text('名前を読み取れませんでした。手で入力してください。'), findsOneWidget);
   });
 
   testWidgets('サーバーにつないでいない版では読み取らない', (t) async {
@@ -105,6 +105,6 @@ void main() {
     await t.pumpAndSettle();
 
     expect(fieldText(t, 'save.name'), isEmpty);
-    expect(find.text('名前を読み取れませんでした。手で入れてください'), findsNothing);
+    expect(find.text('名前を読み取れませんでした。手で入力してください。'), findsNothing);
   });
 }

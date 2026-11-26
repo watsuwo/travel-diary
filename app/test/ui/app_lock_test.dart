@@ -131,7 +131,7 @@ void main() {
 
     expect(lockScreen, findsOneWidget);
     expect(home, findsNothing);
-    expect(find.text('解除できませんでした。もう一度お試しください。'), findsOneWidget);
+    expect(find.text('解除できませんでした。もう一度試してください。'), findsOneWidget);
 
     // もう一度押して通れば解除する
     auth.result = AuthResult.success;
