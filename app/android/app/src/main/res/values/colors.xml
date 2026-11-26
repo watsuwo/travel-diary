@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- アイコンの地 (テラコッタ。docs/DESIGN.md の「色」のメイン) -->
+    <color name="ic_launcher_background">#B5553E</color>
+    <!-- 通知のアイコンの色 -->
+    <color name="notification_color">#B5553E</color>
+</resources>
