@@ -631,7 +631,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get placeSetLocation => '地図で位置を決める';
 
   @override
-  String get placeChangeLocation => '位置を直す';
+  String get placeChangeLocation => '位置を変更';
 
   @override
   String get mapPickTitle => '地図で位置を決める';

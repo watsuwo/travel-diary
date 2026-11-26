@@ -32,6 +32,7 @@
   手で入れるなら `claude plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill` と `claude plugin install ui-ux-pro-max@ui-ux-pro-max-skill --scope project`。
   Flutter の実装の注意は `--stack flutter`、UX の観点は `--domain ux` で引く。
 - `ui-writing` プラグイン (https://github.com/pokutuna/claude-plugins の `ui-text` スキル): 日本語の UI 文言 (ボタン・見出し・説明・エラー・通知) を書く・直すときの決まり。文言 (`app/lib/l10n/app_ja.arb`・通知の文面・Info.plist の許可の説明) を足したり変えたりするときに読む。
+  使う言葉は `docs/glossary.md` (用語集) に合わせ、新しい言葉はそこに足す。
   このアプリでは、ボタンはサ変動詞の語幹 (「削除」「追加」)、見出しとラベルは名詞、説明と 2 文以上の文は句点まで、1 文の完了の知らせは句点なし、相手の呼び名に「さん」を付けない、変数と日本語のあいだに空白を入れない。
 - `frontend-design` プラグイン (公式の `claude-plugins-official`): 見た目の方針の立て方。もとはウェブ向けなので、考え方だけを使う。
 

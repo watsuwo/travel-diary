@@ -1074,7 +1074,7 @@ abstract class AppLocalizations {
   /// 場所の位置を直すボタン
   ///
   /// In ja, this message translates to:
-  /// **'位置を直す'**
+  /// **'位置を変更'**
   String get placeChangeLocation;
 
   /// 場所の位置を決める画面の見出し

@@ -815,7 +815,7 @@
   "@placeSetLocation": {
     "description": "場所の位置がまだないときの、位置を決めるボタン"
   },
-  "placeChangeLocation": "位置を直す",
+  "placeChangeLocation": "位置を変更",
   "@placeChangeLocation": {
     "description": "場所の位置を直すボタン"
   },
