@@ -22,6 +22,10 @@
 - `firebase.json` はリポジトリ直下ではなく `firebase/` にある。MCP は起動したディレクトリを見るので、使う前に `set_project_directory` で `firebase/` を指す。
 - プロジェクト ID は `odekake-techo`。`.firebaserc` はないので、CLI では `--project odekake-techo` を付ける。
 - セキュリティの前提 (アプリを通さずサーバーを直接呼ばれる App-to-Backend 攻撃) と、どこで何を守っているかは `docs/security.md`。ルールや関数を変えたら、そこの一覧とテストも直す。
+- 脆弱性の確認には、Anthropic 公式のプラグインを使う (`.claude/settings.json` でプロジェクトに入れてある)。
+  - `claude-security`: コード全体や、ブランチの変更を、エージェントが調べて確かめる (`/claude-security`)。大きな変更のあとやリリースの前に流す。
+  - `security-guidance`: 編集のたびに、インジェクション・XSS・SSRF・秘密の値の書き込みなどを警告する。
+  - Firestore・Storage のルールは `firebase:firebase-security-rules-auditor` スキルでも見る。
 - テストは、ユニット (偽物、`flutter test`) と結合 (Firebase Local Emulator Suite、`cd firebase && DEVICE=<ID> npm run test:app`) に分ける。分け方と置き場所は `docs/testing.md`。
 
 ## UI / UX
