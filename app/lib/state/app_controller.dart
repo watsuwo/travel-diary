@@ -350,6 +350,76 @@ class AppController extends AsyncNotifier<AppData> {
         );
   }
 
+  /// 06 日付を選ぶ: 行きたい場所に行く日の候補を、相手に「この日どう？」と聞く (3 日まで)。
+  /// 同じ場所の「この日どう？」は 1 つまで (前のものは消す)。
+  Future<Proposal> proposeDates({
+    required Place place,
+    required List<DateTime> dates,
+  }) async {
+    final days = {for (final d in dates) dateOnly(d)}.toList()..sort();
+    assert(days.isNotEmpty && days.length <= Proposal.maxDates);
+    final proposal = Proposal(
+      id: newId(),
+      title: place.name,
+      placeId: place.id,
+      dates: days.take(Proposal.maxDates).toList(),
+      createdBy: _data.uid,
+      createdAt: _now(),
+    );
+    final old = [
+      for (final p in _data.proposals)
+        if (p.placeId == place.id) p.id,
+    ];
+    for (final id in old) {
+      await _update(
+        (d) => d.copyWith(proposals: [...d.proposals.where((p) => p.id != id)]),
+        (repo) => repo.deleteProposal(id),
+      );
+    }
+    await _update(
+      (d) => d.copyWith(proposals: [...d.proposals, proposal]),
+      (repo) => repo.saveProposal(proposal),
+    );
+    return proposal;
+  }
+
+  /// 相手から届いた「この日どう？」の日を選ぶ。その日で予定を作り (作った人は自分)、「この日どう？」は消す。
+  /// 提案した人には、予定の通知が届く。
+  Future<Plan> acceptProposal(Proposal proposal, DateTime date) async {
+    final place = _data.placeById(proposal.placeId);
+    final plan = place == null
+        ? await addPlan(title: proposal.title, date: date)
+        : await addPlan(title: proposal.title, date: date, fromPlace: place);
+    await _update(
+      (d) => d.copyWith(
+        proposals: [...d.proposals.where((p) => p.id != proposal.id)],
+      ),
+      (repo) => repo.deleteProposal(proposal.id),
+    );
+    return plan;
+  }
+
+  /// 相手から届いた「この日どう？」に、どの日も都合が悪いと返す (提案した人が片づける)。
+  Future<void> declineProposal(Proposal proposal) {
+    final declined = proposal.decline(_now());
+    return _update(
+      (d) => d.copyWith(
+        proposals: [
+          for (final p in d.proposals) p.id == proposal.id ? declined : p,
+        ],
+      ),
+      (repo) => repo.saveProposal(declined),
+    );
+  }
+
+  /// 自分が送った「この日どう？」を取り消す・断られたものを閉じる。
+  Future<void> deleteProposal(String proposalId) => _update(
+    (d) => d.copyWith(
+      proposals: [...d.proposals.where((p) => p.id != proposalId)],
+    ),
+    (repo) => repo.deleteProposal(proposalId),
+  );
+
   /// ペアを解除する。相手の承認は要らない (docs/PRODUCT.md)。
   /// 解除したあとは、30 日たつまで自分の投稿を書き出せる。相手の画面にも watch() から届く。
   Future<void> unpair() {

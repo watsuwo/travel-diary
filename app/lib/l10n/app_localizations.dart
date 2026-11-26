@@ -1664,6 +1664,84 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'思い出を残しました・{relative}'**
   String homePartnerNewsMemory(String relative);
+
+  /// 日付を選ぶ画面: 候補を選ぶ説明 (相手がいるとき)
+  ///
+  /// In ja, this message translates to:
+  /// **'候補を押して選びます(3日まで)。'**
+  String get datePickChooseHint;
+
+  /// 日付を選ぶ画面: 選んだ日を相手に聞くボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, =0{この日どう？と聞く} other{この日どう？と聞く({count}日)}}'**
+  String datePickAsk(int count);
+
+  /// 日付を選ぶ画面: 相手に聞かずに、選んだ 1 日で予定に入れるボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'決めて予定に入れる'**
+  String get datePickDecide;
+
+  /// 相手に聞いたときの知らせ (画面の下に一瞬出るもの)
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}に「この日どう？」と聞きました'**
+  String datePickAsked(String name);
+
+  /// ホーム: 相手から届いた「この日どう？」のカードの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}から「この日どう？」'**
+  String homeProposalReceived(String name);
+
+  /// ホーム: 相手から届いた「この日どう？」を断るボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'どの日も都合が悪い'**
+  String get homeProposalDecline;
+
+  /// ホーム: 自分が送った「この日どう？」のカードの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}の返事を待っています'**
+  String homeProposalWaiting(String name);
+
+  /// ホーム: 「この日どう？」の場所と日付 (1 日のとき)
+  ///
+  /// In ja, this message translates to:
+  /// **'{title}・{date}'**
+  String homeProposalOne(String title, String date);
+
+  /// ホーム: 「この日どう？」の場所と日付 (2 日以上のとき。最初の日だけ出す)
+  ///
+  /// In ja, this message translates to:
+  /// **'{title}・{date}ほか'**
+  String homeProposalMany(String title, String date);
+
+  /// ホーム: 自分が送った「この日どう？」を取り消すボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'取り消す'**
+  String get homeProposalCancel;
+
+  /// ホーム: 送った「この日どう？」を断られたときのカードの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}は、どの日も都合が悪いようです'**
+  String homeProposalDeclined(String name);
+
+  /// ホーム: 断られた「この日どう？」から、日付を選ぶ画面を開くボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'別の日を探す'**
+  String get homeProposalFindAnother;
+
+  /// ホーム: 断られた「この日どう？」のカードを閉じるボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'閉じる'**
+  String get homeProposalClose;
 }
 
 class _AppLocalizationsDelegate

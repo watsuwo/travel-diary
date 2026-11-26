@@ -1323,5 +1323,98 @@
         "type": "String"
       }
     }
+  },
+  "datePickChooseHint": "候補を押して選びます(3日まで)。",
+  "@datePickChooseHint": {
+    "description": "日付を選ぶ画面: 候補を選ぶ説明 (相手がいるとき)"
+  },
+  "datePickAsk": "{count, plural, =0{この日どう？と聞く} other{この日どう？と聞く({count}日)}}",
+  "@datePickAsk": {
+    "description": "日付を選ぶ画面: 選んだ日を相手に聞くボタン",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "datePickDecide": "決めて予定に入れる",
+  "@datePickDecide": {
+    "description": "日付を選ぶ画面: 相手に聞かずに、選んだ 1 日で予定に入れるボタン"
+  },
+  "datePickAsked": "{name}に「この日どう？」と聞きました",
+  "@datePickAsked": {
+    "description": "相手に聞いたときの知らせ (画面の下に一瞬出るもの)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeProposalReceived": "{name}から「この日どう？」",
+  "@homeProposalReceived": {
+    "description": "ホーム: 相手から届いた「この日どう？」のカードの見出し",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeProposalDecline": "どの日も都合が悪い",
+  "@homeProposalDecline": {
+    "description": "ホーム: 相手から届いた「この日どう？」を断るボタン"
+  },
+  "homeProposalWaiting": "{name}の返事を待っています",
+  "@homeProposalWaiting": {
+    "description": "ホーム: 自分が送った「この日どう？」のカードの見出し",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeProposalOne": "{title}・{date}",
+  "@homeProposalOne": {
+    "description": "ホーム: 「この日どう？」の場所と日付 (1 日のとき)",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeProposalMany": "{title}・{date}ほか",
+  "@homeProposalMany": {
+    "description": "ホーム: 「この日どう？」の場所と日付 (2 日以上のとき。最初の日だけ出す)",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeProposalCancel": "取り消す",
+  "@homeProposalCancel": {
+    "description": "ホーム: 自分が送った「この日どう？」を取り消すボタン"
+  },
+  "homeProposalDeclined": "{name}は、どの日も都合が悪いようです",
+  "@homeProposalDeclined": {
+    "description": "ホーム: 送った「この日どう？」を断られたときのカードの見出し",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeProposalFindAnother": "別の日を探す",
+  "@homeProposalFindAnother": {
+    "description": "ホーム: 断られた「この日どう？」から、日付を選ぶ画面を開くボタン"
+  },
+  "homeProposalClose": "閉じる",
+  "@homeProposalClose": {
+    "description": "ホーム: 断られた「この日どう？」のカードを閉じるボタン"
   }
 }
