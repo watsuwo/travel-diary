@@ -18,9 +18,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appTagline => 'ふたりの「行きたい」を予定に、\n予定を思い出に。';
 
   @override
-  String loadError(String error) {
-    return 'データを読み込めませんでした。通信できる場所で、もう一度読み込んでください。\n$error';
-  }
+  String get loadError => 'データを読み込めませんでした。通信できる場所で、もう一度読み込んでください。';
 
   @override
   String get loadRetry => 'もう一度読み込む';

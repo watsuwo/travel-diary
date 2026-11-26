@@ -111,11 +111,11 @@ abstract class AppLocalizations {
   /// **'ふたりの「行きたい」を予定に、\n予定を思い出に。'**
   String get appTagline;
 
-  /// 起動時にデータを読み込めなかったときの文。error は例外の文字列
+  /// 起動時にデータを読み込めなかったときの文 (例外の中身は、この下に小さく別に出す)
   ///
   /// In ja, this message translates to:
-  /// **'データを読み込めませんでした。通信できる場所で、もう一度読み込んでください。\n{error}'**
-  String loadError(String error);
+  /// **'データを読み込めませんでした。通信できる場所で、もう一度読み込んでください。'**
+  String get loadError;
 
   /// データを読み込めなかったときの、読み込み直すボタン
   ///
