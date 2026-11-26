@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../domain/anniversary.dart';
 import '../domain/models.dart';
+import '../domain/partner_news.dart';
 import '../domain/planning.dart';
 import '../domain/questions.dart';
 import '../domain/special_days.dart';
@@ -16,6 +17,7 @@ import 'home_shell.dart';
 import 'l10n.dart';
 import 'make_memory_screen.dart';
 import 'memory_detail_screen.dart';
+import 'place_detail_screen.dart';
 import 'question_screen.dart';
 import 'settings_screen.dart';
 import 'special_days_screen.dart';
@@ -58,6 +60,7 @@ class HomeTab extends ConsumerWidget {
         );
     final awaiting = plansAwaitingMemory(data.plans, data.memories, today);
     final onThisDay = memoriesOnThisDay(data.memories, today);
+    final news = partnerNews(data, today);
     final question = todayQuestion(data, today);
     ref.watch(notificationsProvider); // 許可・閉じたことが変わったら出し直す
     final showNotificationPrompt = ref
@@ -128,6 +131,14 @@ class HomeTab extends ConsumerWidget {
               },
             ),
           ),
+          if (news.isNotEmpty)
+            _PartnerNewsCard(
+              partner:
+                  pair.names[pair.partnerOf(data.uid)] ??
+                  l.placePartnerFallback,
+              items: news,
+              today: today,
+            ),
           if (!pair.isComplete) _InviteCard(pair: pair),
           // 相手が加わって、知らせる意味が出てから聞く (はじめて開いたときには聞かない)
           if (showNotificationPrompt)
@@ -189,6 +200,70 @@ Widget _settingsButton(BuildContext context) => IconButton(
   onPressed: () => Navigator.of(context)
       .push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
 );
+
+/// 相手が最近保存した場所・残した思い出 (7 日以内、3 つまで)。押すとその詳細を開く。
+class _PartnerNewsCard extends StatelessWidget {
+  const _PartnerNewsCard({
+    required this.partner,
+    required this.items,
+    required this.today,
+  });
+
+  final String partner;
+  final List<NewsItem> items;
+  final DateTime today;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Card(
+      key: const Key('home.partnerNews'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+            child: Text(
+              l.homePartnerNewsTitle(partner),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+          for (final it in items)
+            ListTile(
+              key: Key('home.partnerNews.${it.id}'),
+              leading: Icon(switch (it.kind) {
+                NewsKind.place => Icons.place_outlined,
+                NewsKind.memory => Icons.photo_outlined,
+              }),
+              title: Text(
+                it.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              subtitle: Text(switch (it.kind) {
+                NewsKind.place => l.homePartnerNewsPlace(
+                  formatRelative(l, it.at, today),
+                ),
+                NewsKind.memory => l.homePartnerNewsMemory(
+                  formatRelative(l, it.at, today),
+                ),
+              }),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => switch (it.kind) {
+                    NewsKind.place => PlaceDetailScreen(placeId: it.id),
+                    NewsKind.memory => MemoryDetailScreen(memoryId: it.id),
+                  },
+                ),
+              ),
+            ),
+          const SizedBox(height: 8),
+        ],
+      ),
+    );
+  }
+}
 
 /// 通知の許可を求めるカード。「オンにする」を押してから、システムの許可のダイアログを出す。
 class _NotificationPromptCard extends ConsumerWidget {

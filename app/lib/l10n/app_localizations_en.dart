@@ -1043,4 +1043,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String memoriesAlbumPhotoLabel(String title, String date) {
     return '$title, $date';
   }
+
+  @override
+  String homePartnerNewsTitle(String name) {
+    return 'From $name';
+  }
+
+  @override
+  String homePartnerNewsPlace(String relative) {
+    return 'Saved · $relative';
+  }
+
+  @override
+  String homePartnerNewsMemory(String relative) {
+    return 'Saved a memory · $relative';
+  }
 }

@@ -993,4 +993,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String memoriesAlbumPhotoLabel(String title, String date) {
     return '$title・$date';
   }
+
+  @override
+  String homePartnerNewsTitle(String name) {
+    return '$nameの新着';
+  }
+
+  @override
+  String homePartnerNewsPlace(String relative) {
+    return '保存しました・$relative';
+  }
+
+  @override
+  String homePartnerNewsMemory(String relative) {
+    return '思い出を残しました・$relative';
+  }
 }
