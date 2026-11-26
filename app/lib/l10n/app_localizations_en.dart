@@ -1005,4 +1005,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get makeMemoryPickOtherPhotos => 'Choose other photos';
+
+  @override
+  String get memoriesViewTimeline => 'Timeline';
+
+  @override
+  String get memoriesViewAlbum => 'Album';
+
+  @override
+  String get memoriesViewMap => 'Map';
+
+  @override
+  String get memoriesAlbumEmpty => 'No memories with photos yet.';
+
+  @override
+  String memoriesMapUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count memories have no location.',
+      one: '1 memory has no location.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String memoriesPinTitle(String name, int count) {
+    return '$name ($count)';
+  }
+
+  @override
+  String memoriesAtPlace(String name) {
+    return 'Memories at $name';
+  }
+
+  @override
+  String memoriesAlbumPhotoLabel(String title, String date) {
+    return '$title, $date';
+  }
 }

@@ -956,4 +956,41 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get makeMemoryPickOtherPhotos => 'ほかの写真を選ぶ';
+
+  @override
+  String get memoriesViewTimeline => 'タイムライン';
+
+  @override
+  String get memoriesViewAlbum => 'アルバム';
+
+  @override
+  String get memoriesViewMap => '地図';
+
+  @override
+  String get memoriesAlbumEmpty => '写真のある思い出はまだありません。';
+
+  @override
+  String memoriesMapUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '位置のない思い出が$count件あります。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String memoriesPinTitle(String name, int count) {
+    return '$name($count件)';
+  }
+
+  @override
+  String memoriesAtPlace(String name) {
+    return '$nameの思い出';
+  }
+
+  @override
+  String memoriesAlbumPhotoLabel(String title, String date) {
+    return '$title・$date';
+  }
 }
