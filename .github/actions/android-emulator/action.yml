@@ -8,6 +8,15 @@
 name: android-emulator
 description: Android エミュレーターの起動と、アプリのデバッグビルド
 
+inputs:
+  prebuild:
+    description: >-
+      エミュレーターを起動する前にビルドしておくテスト (app からのパスを空白で区切る)。
+      それぞれ app/build/prebuilt/<ファイル名>.apk に置くので、flutter drive --use-application-binary で動かす。
+      空なら、アプリそのもの (lib/main.dart) をビルドしておく
+    required: false
+    default: ''
+
 runs:
   using: composite
   steps:
@@ -101,6 +110,8 @@ runs:
     - name: デバッグビルド
       shell: bash
       working-directory: app
+      env:
+        PREBUILD: ${{ inputs.prebuild }}
       run: |
         # app/android/gradle.properties の -Xmx8G のままでは、エミュレーターと合わせてメモリが足りない。
         # ホームの gradle.properties はプロジェクトのものより優先される
@@ -108,10 +119,29 @@ runs:
         echo "org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g -XX:+HeapDumpOnOutOfMemoryError" >> ~/.gradle/gradle.properties
         flutter pub get
         # エミュレーターの ABI (x86_64) だけをビルドする。止まったときにログが残るよう、ジョブの上限より先に打ち切る
-        if ! timeout 25m flutter build apk --debug --target-platform android-x64; then
-          echo "::error::デバッグビルドが失敗したか、25 分で終わらなかった"
-          exit 1
+        if [ -z "$PREBUILD" ]; then
+          if ! timeout 25m flutter build apk --debug --target-platform android-x64; then
+            echo "::error::デバッグビルドが失敗したか、25 分で終わらなかった"
+            exit 1
+          fi
+        else
+          # テストごとのアプリを、エミュレーターを起動する前に作っておく。
+          # エミュレーター (2GB) を動かしながら Gradle でビルドすると、8GB のマシンではメモリが足りず、
+          # マシンごと止められた ("The runner has received a shutdown signal")
+          mkdir -p build/prebuilt
+          for target in $PREBUILD; do
+            if ! timeout 25m flutter build apk --debug --target-platform android-x64 --target "$target"; then
+              echo "::error::$target のビルドが失敗したか、25 分で終わらなかった"
+              exit 1
+            fi
+            cp build/app/outputs/flutter-apk/app-debug.apk "build/prebuilt/$(basename "$target" .dart).apk"
+          done
+          ls -la build/prebuilt
         fi
+        # ビルドが終わったら Gradle と Kotlin のデーモンを止めて、エミュレーターのためにメモリを空ける
+        (cd android && ./gradlew --stop) || true
+        pkill -f 'GradleDaemon|KotlinCompileDaemon' || true
+        free -h
         echo "| デバッグビルド | $SECONDS |" >> "$GITHUB_STEP_SUMMARY"
         df -h /
 

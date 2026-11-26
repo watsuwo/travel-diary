@@ -198,7 +198,14 @@ class Device {
     for (final s in _subs) {
       await s.cancel();
     }
-    await app.delete();
+    if (Platform.isAndroid) {
+      // Android では、アプリを消すと、そのあとに別の名前で作ったアプリまで
+      // 「FirebaseApp was deleted」でエミュレーターにつなげなくなる。消さずにログアウトだけする
+      // (名前は毎回変えるので、次のテストが前のアプリを使うことはない)
+      await FirebaseAuth.instanceFor(app: app).signOut();
+    } else {
+      await app.delete();
+    }
   }
 }
 
