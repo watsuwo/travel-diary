@@ -43,7 +43,7 @@ hotfix/* ─PR (人がマージ)─▶ main
 
 `dev` 向けの PR は、次がすべてそろうと squash でマージされる(条件は `.github/scripts/merge-if-approved.sh`)。Approve とチェックのどちらが先に終わってもよい。
 
-- `pr.yml` の `check`(アプリの analyze・単体テストと、Firebase の Functions・セキュリティルールのテスト)・`review`(Claude のレビュー)が成功している。`e2e`(Android エミュレーターでのスモークテスト)は `dev` 向けの PR では動かさない。Issue から作った PR は `implement.yml` で Claude がエミュレーターで確かめている。人が手元で作った `feature/*` / `fix/*` の PR は、作者が手元の端末で確かめる。エミュレーターで確かめたいときは、Actions → `pr` → Run workflow でそのブランチを選んで動かす
+- `pr.yml` の `check`(アプリの analyze・単体テストと、Firebase の Functions・セキュリティルールのテスト)・`review`(Claude のレビュー)が成功している。`review` は `CLAUDE_CODE_OAUTH_TOKEN` が登録されていないとスキップになり、そのときは `check` と人の Approve だけで進む。`e2e`(Android エミュレーターでのスモークテスト)は `dev` 向けの PR では動かさない。Issue から作った PR は `implement.yml` で Claude がエミュレーターで確かめている。人が手元で作った `feature/*` / `fix/*` の PR は、作者が手元の端末で確かめる。エミュレーターで確かめたいときは、Actions → `pr` → Run workflow でそのブランチを選んで動かす
 - **人(OWNER / MEMBER / COLLABORATOR)が、いまの先頭のコミットを Approve している**。Approve のあとに push されたら(Claude が指摘を直したときなど)、Approve し直す
 - 下書き(draft)ではなく、`hold` / `needs-fix` のラベルが付いていない
 
