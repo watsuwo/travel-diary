@@ -8,6 +8,9 @@ void main() {
   Future<void> enterName(WidgetTester t) async {
     await t.enterText(find.byKey(const Key('pairing.name')), 'けんた');
     await t.pump();
+    // 参加のボタンは画面の下のほうにあるので、見えるところまで送る
+    await t.ensureVisible(find.byKey(const Key('pairing.join')));
+    await t.pumpAndSettle();
   }
 
   testWidgets('招待コードで参加は、呼び名を入れるまで押せない', (t) async {

@@ -279,23 +279,17 @@ abstract class AppLocalizations {
   /// **'設定'**
   String get settingsTooltip;
 
-  /// ホームの、付き合って何日目かの上の小さな文
-  ///
-  /// In ja, this message translates to:
-  /// **'付き合って'**
-  String get homeTogether;
-
-  /// 付き合って何日目か (付き合った日が 1 日目)
-  ///
-  /// In ja, this message translates to:
-  /// **'{count, plural, other{{count}日目}}'**
-  String homeDaysTogether(int count);
-
   /// 次の記念日。anniversary は記念日の名前、date は日付、relative は今日/明日/あとN日
   ///
   /// In ja, this message translates to:
   /// **'次は{anniversary}({date}・{relative})'**
   String homeNextAnniversary(String anniversary, String date, String relative);
+
+  /// ホームの、次の予定の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'次のおでかけ'**
+  String get homeNextPlanHeading;
 
   /// 次の予定がないとき
   ///
