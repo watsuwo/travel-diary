@@ -260,5 +260,18 @@
   "memoriesAlbumPhotoLabel": "{title}, {date}",
   "homePartnerNewsTitle": "From {name}",
   "homePartnerNewsPlace": "Saved · {relative}",
-  "homePartnerNewsMemory": "Saved a memory · {relative}"
+  "homePartnerNewsMemory": "Saved a memory · {relative}",
+  "datePickChooseHint": "Tap to choose (up to 3 days).",
+  "datePickAsk": "{count, plural, =0{Ask \"How about this day?\"} =1{Ask \"How about this day?\"} other{Ask \"How about these {count} days?\"}}",
+  "datePickDecide": "Decide and add the plan",
+  "datePickAsked": "Asked {name} \"How about this day?\"",
+  "homeProposalReceived": "{name} asks \"How about this day?\"",
+  "homeProposalDecline": "None of these work",
+  "homeProposalWaiting": "Waiting for {name}",
+  "homeProposalOne": "{title} · {date}",
+  "homeProposalMany": "{title} · {date} and more",
+  "homeProposalCancel": "Cancel request",
+  "homeProposalDeclined": "None of the days work for {name}",
+  "homeProposalFindAnother": "Find another day",
+  "homeProposalClose": "Dismiss"
 }

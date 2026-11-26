@@ -18,6 +18,7 @@ import {
   questionTargets,
   creationTarget,
   pairAllows,
+  proposalDeclinedTarget,
   type NotificationKind,
 } from './notify.js';
 
@@ -60,7 +61,7 @@ test('中身を出すときは名前を出し、出さないときは出さな�
   assert.deepEqual(buildMessage('placeSaved', v, ja), { title: 'けんたが行きたい場所を保存しました', body: '海辺のカフェ' });
   assert.deepEqual(buildMessage('planAdded', v, ja), { title: 'けんたが予定を入れました', body: '5月4日(土) 水族館' });
   assert.deepEqual(buildMessage('matched', v, ja).body, '海辺のカフェ。行く日を決めますか？');
-  for (const k of ['placeSaved', 'matched', 'planAdded', 'memoryAdded', 'planTomorrow', 'makeMemory', 'specialDaySoon', 'specialDay', 'onThisDay'] as NotificationKind[]) {
+  for (const k of ['placeSaved', 'matched', 'planAdded', 'memoryAdded', 'proposalReceived', 'proposalDeclined', 'planTomorrow', 'makeMemory', 'specialDaySoon', 'specialDay', 'onThisDay'] as NotificationKind[]) {
     const m = buildMessage(k, { ...v, label: 'けんたの誕生日', days: 7 }, jaHidden);
     const text = m.title + m.body;
     for (const secret of ['海辺のカフェ', '水族館', 'けんたの誕生日']) {
@@ -78,7 +79,7 @@ test('まとめた保存は件数を出す', () => {
 });
 
 test('文面に「さん」と「マッチ」を使わない (docs/glossary.md)', () => {
-  const kinds: NotificationKind[] = ['partnerJoined', 'placeSaved', 'matched', 'planAdded', 'memoryAdded', 'partnerAnswered', 'revealed', 'unpaired', 'planTomorrow', 'makeMemory', 'specialDaySoon', 'specialDay', 'onThisDay', 'deletionSoon'];
+  const kinds: NotificationKind[] = ['partnerJoined', 'placeSaved', 'matched', 'planAdded', 'memoryAdded', 'proposalReceived', 'proposalDeclined', 'partnerAnswered', 'revealed', 'unpaired', 'planTomorrow', 'makeMemory', 'specialDaySoon', 'specialDay', 'onThisDay', 'deletionSoon'];
   for (const k of kinds) {
     for (const hideContent of [false, true]) {
       const m = buildMessage(k, { partner: 'けんた', place: 'カフェ', plan: '水族館', memory: '水族館', date: '2024-05-04', label: '記念日', days: 7, count: 2 }, { lang: 'ja', hideContent });
@@ -162,4 +163,17 @@ test('解除したペアには、解除と削除の予告のほかは送らな�
   assert.equal(pairAllows(unpaired, 'deletionSoon'), true);
   assert.equal(pairAllows({ members: ['a', 'b'] }, 'placeSaved'), true);
   assert.equal(pairAllows(undefined, 'placeSaved'), false);
+});
+
+test('この日どう？: 届いた文は最初の日に「ほか」を付け、断られたら提案した人に送る', () => {
+  assert.deepEqual(
+    buildMessage('proposalReceived', { partner: 'さき', place: '海辺のカフェ', date: '2024-05-04', count: 2 }, ja),
+    { title: 'さきから「この日どう？」が届きました', body: '海辺のカフェ・5月4日(土)ほか' },
+  );
+  assert.equal(buildMessage('proposalReceived', { partner: 'さき', place: '海辺のカフェ', date: '2024-05-04', count: 1 }, ja).body, '海辺のカフェ・5月4日(土)');
+  assert.deepEqual(proposalDeclinedTarget({ createdBy: 'a' }, { createdBy: 'a', declinedAt: '2024-05-01T10:00:00' }, ['a', 'b']), { to: 'a', kind: 'proposalDeclined' });
+  // もう断っていた・断っていない・ペアにいない人の提案
+  assert.equal(proposalDeclinedTarget({ createdBy: 'a', declinedAt: 'x' }, { createdBy: 'a', declinedAt: 'x' }, ['a', 'b']), null);
+  assert.equal(proposalDeclinedTarget({ createdBy: 'a' }, { createdBy: 'a' }, ['a', 'b']), null);
+  assert.equal(proposalDeclinedTarget({ createdBy: 'x' }, { createdBy: 'x', declinedAt: 'y' }, ['a', 'b']), null);
 });

@@ -16,6 +16,7 @@ import 'format.dart';
 import 'home_shell.dart';
 import 'l10n.dart';
 import 'make_memory_screen.dart';
+import 'date_pick_screen.dart';
 import 'memory_detail_screen.dart';
 import 'place_detail_screen.dart';
 import 'question_screen.dart';
@@ -131,6 +132,16 @@ class HomeTab extends ConsumerWidget {
               },
             ),
           ),
+          // 「この日どう？」。相手から届いたものは返事が要るので、上のほうに置く
+          if (!pair.isUnpaired)
+            for (final p in data.proposals)
+              _ProposalCard(
+                proposal: p,
+                mine: p.createdBy == data.uid,
+                partner:
+                    pair.names[pair.partnerOf(data.uid)] ??
+                    l.placePartnerFallback,
+              ),
           if (news.isNotEmpty)
             _PartnerNewsCard(
               partner:
@@ -200,6 +211,108 @@ Widget _settingsButton(BuildContext context) => IconButton(
   onPressed: () => Navigator.of(context)
       .push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
 );
+
+/// 「この日どう？」のカード (docs/DESIGN.md の「06 日付を選ぶ: この日どう？」)。
+/// 相手から届いたもの: 日付を押すと予定に入る。自分が送ったもの: 返事を待つあいだは取り消せる。断られたら、別の日を探すか閉じる。
+class _ProposalCard extends ConsumerWidget {
+  const _ProposalCard({
+    required this.proposal,
+    required this.mine,
+    required this.partner,
+  });
+
+  final Proposal proposal;
+  final bool mine;
+  final String partner;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final ctrl = ref.read(appControllerProvider.notifier);
+    final p = proposal;
+    // 自分が送って、まだ返事がない (断られたものは下で出す)
+    final waiting = mine && !p.isDeclined;
+    // 相手から届いて断ったものは、相手が片づけるまで自分には出さない
+    if (!mine && p.isDeclined) return const SizedBox.shrink();
+    final summary = p.dates.length > 1
+        ? l.homeProposalMany(p.title, formatDate(l, p.dates.first))
+        : l.homeProposalOne(p.title, formatDate(l, p.dates.first));
+    final title = !mine
+        ? l.homeProposalReceived(partner)
+        : waiting
+        ? l.homeProposalWaiting(partner)
+        : l.homeProposalDeclined(partner);
+    return Card(
+      key: Key('home.proposal.${p.id}'),
+      color: mine ? null : theme.colorScheme.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: theme.textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text(mine ? summary : p.title),
+            if (!mine) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final d in p.dates)
+                    FilledButton(
+                      key: Key('home.proposal.${p.id}.${ymd(d)}'),
+                      onPressed: () => ctrl.acceptProposal(p, d),
+                      child: Text(formatDate(l, d)),
+                    ),
+                ],
+              ),
+            ],
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                if (!mine)
+                  TextButton(
+                    key: Key('home.proposal.${p.id}.decline'),
+                    onPressed: () => ctrl.declineProposal(p),
+                    child: Text(l.homeProposalDecline),
+                  )
+                else if (waiting)
+                  TextButton(
+                    key: Key('home.proposal.${p.id}.cancel'),
+                    onPressed: () => ctrl.deleteProposal(p.id),
+                    child: Text(l.homeProposalCancel),
+                  )
+                else ...[
+                  TextButton(
+                    key: Key('home.proposal.${p.id}.close'),
+                    onPressed: () => ctrl.deleteProposal(p.id),
+                    child: Text(l.homeProposalClose),
+                  ),
+                  if (ref
+                          .watch(appControllerProvider)
+                          .value
+                          ?.placeById(p.placeId)
+                      case final place?)
+                    FilledButton(
+                      key: Key('home.proposal.${p.id}.another'),
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => DatePickScreen(place: place),
+                        ),
+                      ),
+                      child: Text(l.homeProposalFindAnother),
+                    ),
+                ],
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 /// 相手が最近保存した場所・残した思い出 (7 日以内、3 つまで)。押すとその詳細を開く。
 class _PartnerNewsCard extends StatelessWidget {

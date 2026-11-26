@@ -1008,4 +1008,63 @@ class AppLocalizationsJa extends AppLocalizations {
   String homePartnerNewsMemory(String relative) {
     return '思い出を残しました・$relative';
   }
+
+  @override
+  String get datePickChooseHint => '候補を押して選びます(3日まで)。';
+
+  @override
+  String datePickAsk(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'この日どう？と聞く($count日)',
+      zero: 'この日どう？と聞く',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get datePickDecide => '決めて予定に入れる';
+
+  @override
+  String datePickAsked(String name) {
+    return '$nameに「この日どう？」と聞きました';
+  }
+
+  @override
+  String homeProposalReceived(String name) {
+    return '$nameから「この日どう？」';
+  }
+
+  @override
+  String get homeProposalDecline => 'どの日も都合が悪い';
+
+  @override
+  String homeProposalWaiting(String name) {
+    return '$nameの返事を待っています';
+  }
+
+  @override
+  String homeProposalOne(String title, String date) {
+    return '$title・$date';
+  }
+
+  @override
+  String homeProposalMany(String title, String date) {
+    return '$title・$dateほか';
+  }
+
+  @override
+  String get homeProposalCancel => '取り消す';
+
+  @override
+  String homeProposalDeclined(String name) {
+    return '$nameは、どの日も都合が悪いようです';
+  }
+
+  @override
+  String get homeProposalFindAnother => '別の日を探す';
+
+  @override
+  String get homeProposalClose => '閉じる';
 }

@@ -468,6 +468,7 @@ void main() {
       'plans',
       'memories',
       'specialDays',
+      'proposals',
       'busy',
       'questions',
     ]) {
@@ -564,6 +565,65 @@ void main() {
       if (DateTime.now().isAfter(deadline)) fail('朝まで取っておく通知に入らない: $kinds');
       await Future<void>.delayed(const Duration(milliseconds: 200));
     }
+  });
+
+  testWidgets('この日どう？: 相手が日を選ぶと予定になって消え、断ると印が届く (アプリの状態ごと)', (t) async {
+    final (saki, kenta, _) = await paired();
+    final sakiApp = ProviderContainer(
+      overrides: testOverrides(repo: saki.repo),
+    );
+    final kentaApp = ProviderContainer(
+      overrides: testOverrides(repo: kenta.repo),
+    );
+    addTearDown(sakiApp.dispose);
+    addTearDown(kentaApp.dispose);
+    AppData stateOf(ProviderContainer c) =>
+        c.read(appControllerProvider).requireValue;
+    await sakiApp.read(appControllerProvider.future);
+    await kentaApp.read(appControllerProvider.future);
+
+    final cafe = place(saki, 'cafe');
+    await saki.repo.addPlace(cafe);
+    await eventually(() => stateOf(sakiApp).places.length == 1);
+    await sakiApp
+        .read(appControllerProvider.notifier)
+        .proposeDates(
+          place: cafe,
+          dates: [DateTime(2024, 5, 11), DateTime(2024, 5, 4)],
+        );
+    await eventually(
+      () => stateOf(kentaApp).proposals.length == 1,
+      reason: () => 'けんたに「この日どう？」が届く',
+    );
+    final p = stateOf(kentaApp).proposals.single;
+    expect(p.dates, [DateTime(2024, 5, 4), DateTime(2024, 5, 11)]);
+
+    await kentaApp
+        .read(appControllerProvider.notifier)
+        .acceptProposal(p, DateTime(2024, 5, 11));
+    await eventually(
+      () =>
+          stateOf(sakiApp).proposals.isEmpty &&
+          stateOf(sakiApp).plans.length == 1,
+      reason: () => 'さきの側で予定になり、「この日どう？」が消える',
+    );
+    final plan = stateOf(sakiApp).plans.single;
+    expect(plan.date, DateTime(2024, 5, 11));
+    expect(plan.createdBy, kenta.uid);
+    expect(plan.placeId, 'cafe');
+
+    // もう一度聞いて、今度は断る
+    await sakiApp
+        .read(appControllerProvider.notifier)
+        .proposeDates(place: cafe, dates: [DateTime(2024, 6, 1)]);
+    await eventually(() => stateOf(kentaApp).proposals.length == 1);
+    await kentaApp
+        .read(appControllerProvider.notifier)
+        .declineProposal(stateOf(kentaApp).proposals.single);
+    await eventually(
+      () => stateOf(sakiApp).proposals.singleOrNull?.isDeclined ?? false,
+      reason: () => 'さきの側に「どの日も都合が悪い」が届く',
+    );
   });
 
   testWidgets('joinPair が断ると、理由がアプリのエラーになる', (t) async {

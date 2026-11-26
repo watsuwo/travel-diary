@@ -1058,4 +1058,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String homePartnerNewsMemory(String relative) {
     return 'Saved a memory · $relative';
   }
+
+  @override
+  String get datePickChooseHint => 'Tap to choose (up to 3 days).';
+
+  @override
+  String datePickAsk(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ask \"How about these $count days?\"',
+      one: 'Ask \"How about this day?\"',
+      zero: 'Ask \"How about this day?\"',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get datePickDecide => 'Decide and add the plan';
+
+  @override
+  String datePickAsked(String name) {
+    return 'Asked $name \"How about this day?\"';
+  }
+
+  @override
+  String homeProposalReceived(String name) {
+    return '$name asks \"How about this day?\"';
+  }
+
+  @override
+  String get homeProposalDecline => 'None of these work';
+
+  @override
+  String homeProposalWaiting(String name) {
+    return 'Waiting for $name';
+  }
+
+  @override
+  String homeProposalOne(String title, String date) {
+    return '$title · $date';
+  }
+
+  @override
+  String homeProposalMany(String title, String date) {
+    return '$title · $date and more';
+  }
+
+  @override
+  String get homeProposalCancel => 'Cancel request';
+
+  @override
+  String homeProposalDeclined(String name) {
+    return 'None of the days work for $name';
+  }
+
+  @override
+  String get homeProposalFindAnother => 'Find another day';
+
+  @override
+  String get homeProposalClose => 'Dismiss';
 }
