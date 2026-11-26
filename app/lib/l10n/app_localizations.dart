@@ -1646,6 +1646,24 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{title}・{date}'**
   String memoriesAlbumPhotoLabel(String title, String date);
+
+  /// ホームの、相手が最近保存した場所・残した思い出のカードの見出し。name は相手の呼び名
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}の新着'**
+  String homePartnerNewsTitle(String name);
+
+  /// 相手の新着: 行きたい場所を保存した。relative は今日・2日前など
+  ///
+  /// In ja, this message translates to:
+  /// **'保存しました・{relative}'**
+  String homePartnerNewsPlace(String relative);
+
+  /// 相手の新着: 思い出を残した。relative は今日・2日前など
+  ///
+  /// In ja, this message translates to:
+  /// **'思い出を残しました・{relative}'**
+  String homePartnerNewsMemory(String relative);
 }
 
 class _AppLocalizationsDelegate

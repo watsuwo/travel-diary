@@ -257,5 +257,8 @@
   "memoriesMapUnplaced": "{count, plural, =1{1 memory has no location.} other{{count} memories have no location.}}",
   "memoriesPinTitle": "{name} ({count})",
   "memoriesAtPlace": "Memories at {name}",
-  "memoriesAlbumPhotoLabel": "{title}, {date}"
+  "memoriesAlbumPhotoLabel": "{title}, {date}",
+  "homePartnerNewsTitle": "From {name}",
+  "homePartnerNewsPlace": "Saved · {relative}",
+  "homePartnerNewsMemory": "Saved a memory · {relative}"
 }
