@@ -117,13 +117,12 @@ service cloud.firestore {
       // /{document=**} だけにすると pairs/{pairId} 自身にも一致し、上の update の制限が効かなくなるので、1 段目を分ける
       // 解除したあとは書けない (相手との共有が止まる)。自分の投稿を書き出すために読むことはできる
       match /{collection}/{document=**} {
-        // 答え合わせの質問 (answers・questions) は、読むのも書くのも下の規則だけ
+        // 読めるのは、アプリが使うコレクションだけ。答え合わせの質問 (answers・questions) は、読むのも書くのも下の規則だけ
         // (ルールは OR で効くので、ここで外さないと相手の答えが読めてしまう)。
-        // 下にコレクションごとの規則があるものは、書き込みもその規則だけ (項目の形と、だれが作ったかを確かめる)。
-        // それ以外 (「この日どう？」の proposals。別の PR で機能ごと消す) は、これまでどおりペアの人が書ける
-        allow read: if !(collection in ['answers', 'questions']) && isMember(pairId);
-        allow write: if !(collection in ['busy', 'answers', 'questions', 'places', 'plans', 'memories', 'specialDays']) &&
-          isMember(pairId) && !isUnpaired(pairData(pairId));
+        // 書き込みは、下のコレクションごとの規則だけ (項目の形と、だれが作ったかを確かめる)。
+        // ここにないコレクション (やめた「この日どう？」の proposals など) は、ペアの人でも読み書きできない
+        allow read: if collection in ['places', 'plans', 'memories', 'specialDays', 'busy'] && isMember(pairId);
+        allow write: if false;
       }
 
       // ペアの下に書けるのは、ペアの人で、まだ解除していないときだけ

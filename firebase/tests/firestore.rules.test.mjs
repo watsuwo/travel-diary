@@ -428,6 +428,16 @@ describe('firestore.rules', () => {
   describe('ペアの中でのなりすまし・形の違う書き込み', () => {
     const ref = (uid, c, id) => db(uid).doc(`pairs/${PAIR}/${c}/${id}`);
 
+    it('ルールにないコレクション (やめた proposals など) は、ペアの人でも読み書きできない', async () => {
+      await assertFails(ref(ALICE, 'proposals', 'x').set({ title: '海辺のカフェ', createdBy: ALICE }));
+      await assertFails(ref(ALICE, 'anything', 'x').set({ a: 1 }));
+      await env.withSecurityRulesDisabled(async (ctx) => {
+        await ctx.firestore().doc(`pairs/${PAIR}/proposals/old`).set({ title: '前のデータ', createdBy: BOB });
+      });
+      await assertFails(ref(ALICE, 'proposals', 'old').get());
+      await assertFails(ref(ALICE, 'proposals', 'old').delete());
+    });
+
     it('作った人 (addedBy・createdBy) を相手にして作れない', async () => {
       await assertFails(ref(ALICE, 'places', 'x').set(place(BOB)));
       await assertFails(ref(ALICE, 'plans', 'x').set(plan(BOB)));
