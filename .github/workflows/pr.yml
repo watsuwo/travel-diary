@@ -99,9 +99,29 @@ jobs:
             app/build/firebase-emulators.log
           if-no-files-found: ignore
 
+  # Claude のトークン (CLAUDE_CODE_OAUTH_TOKEN) が登録されているか。ないときは review・fix を動かさない (スキップにする)。
+  # シークレットはジョブの if で直接見られないので、ここで出力にする
+  claude-token:
+    runs-on: ubuntu-latest
+    outputs:
+      present: ${{ steps.check.outputs.present }}
+    steps:
+      - id: check
+        env:
+          TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::CLAUDE_CODE_OAUTH_TOKEN が登録されていないので、Claude のレビューは動かさない"
+          fi
+
   review:
-    # フォークからの PR ではシークレットが使えないので動かさない
+    needs: claude-token
+    # フォークからの PR ではシークレットが使えないので動かさない。トークンがないときも動かさない
     if: >-
+      needs.claude-token.outputs.present == 'true' &&
       !github.event.pull_request.draft &&
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
@@ -256,7 +276,11 @@ jobs:
   # e2e は dev 向けの PR では動かない (スキップになる) ので needs に入れない
   merge:
     needs: [check, review]
+    # review がスキップ (トークンがない) でも、check が通っていれば進む (人の Approve は merge-if-approved.sh が確かめる)
     if: >-
+      always() &&
+      needs.check.result == 'success' &&
+      (needs.review.result == 'success' || needs.review.result == 'skipped') &&
       github.event.pull_request.base.ref == 'dev' &&
       !github.event.pull_request.draft &&
       github.event.pull_request.head.repo.full_name == github.repository

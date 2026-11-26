@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # dev 向けの PR を、次がすべてそろっていれば squash でマージする。どれかが欠けていれば、理由を出して何もしない。
 #   - 人 (OWNER / MEMBER / COLLABORATOR) が、いまの先頭のコミットを Approve している
-#   - pr.yml の check (アプリ・Firebase の両方)・review が、いまの先頭のコミットで成功している (e2e は main 向けの PR でしか動かないので見ない)
+#   - pr.yml の check (アプリ・Firebase の両方)・review が、いまの先頭のコミットで成功している (e2e は main 向けの PR でしか動かないので見ない。
+#     review は Claude のトークンが登録されていないとスキップになり、そのときは見ない)
 #   - hold / needs-fix のラベルが付いていない
 # pr.yml (チェックが終わったとき) と merge.yml (人が Approve したとき) から呼ぶ。順番はどちらが先でもよい。
 #
@@ -44,6 +45,10 @@ approvers=$(gh api --paginate "repos/$repo/pulls/$pr/reviews" | jq -rs --arg hea
 runs=$(gh api --paginate "repos/$repo/commits/$head/check-runs" | jq -s 'map(.check_runs) | add')
 for name in "check / check" "check / backend" review; do
   conclusion=$(jq -r --arg n "$name" 'map(select(.name == $n)) | max_by(.started_at) | .conclusion // "なし"' <<<"$runs")
+  # review は、Claude のトークンが登録されていないとスキップになる。そのときは人の Approve だけで進める
+  if [ "$name" = review ] && [ "$conclusion" = skipped ]; then
+    continue
+  fi
   [ "$conclusion" = success ] || skip "$name が成功していない ($conclusion)。終われば自動でマージする"
 done
 
