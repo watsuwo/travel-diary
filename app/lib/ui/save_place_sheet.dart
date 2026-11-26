@@ -172,82 +172,235 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        16,
+        20,
         0,
-        16,
+        20,
         16 + MediaQuery.viewInsetsOf(context).bottom,
       ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              widget.editing == null
-                  ? l.savePlaceNewTitle
-                  : l.savePlaceEditTitle,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              key: const Key('save.name'),
-              controller: _name,
-              autofocus: widget.editing == null,
-              decoration: InputDecoration(labelText: l.savePlaceNameLabel),
-              onChanged: (_) => setState(() {}),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              children: [
-                for (final t in PlaceTag.values)
-                  ChoiceChip(
-                    label: Text(placeTagLabel(l, t)),
-                    selected: _tag == t,
-                    onSelected: (_) => setState(() => _tag = t),
+      // 欄はスクロールし、保存のボタンはキーボードのすぐ上に固定する (欄が隠れても押せるように)
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Flexible(
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    widget.editing == null
+                        ? l.savePlaceNewTitle
+                        : l.savePlaceEditTitle,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-              ],
-            ),
-            TextField(
-              key: const Key('save.url'),
-              controller: _url,
-              keyboardType: TextInputType.url,
-              onChanged: _onUrlChanged,
-              decoration: InputDecoration(
-                labelText: l.savePlaceUrlLabel,
-                helperText: _previewing
-                    ? l.savePlaceReadingUrl
-                    : _previewFailed
-                    ? l.savePlaceReadUrlFailed
-                    : null,
-                suffixIcon: _previewing
-                    ? const Padding(
-                        padding: EdgeInsets.all(14),
-                        child: SizedBox.square(
-                          dimension: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                  const SizedBox(height: 16),
+                  TextField(
+                    key: const Key('save.name'),
+                    controller: _name,
+                    autofocus: widget.editing == null,
+                    style: theme.textTheme.titleMedium,
+                    textInputAction: TextInputAction.next,
+                    decoration: _decoration(
+                      scheme,
+                      label: l.savePlaceNameLabel,
+                      icon: Icons.place_outlined,
+                    ),
+                    onChanged: (_) => setState(() {}),
+                  ),
+                  const SizedBox(height: 20),
+                  _Label(l.savePlaceTagLabel),
+                  // 3 つのタグを、アイコン付きの同じ大きさの札で並べる。選んだものはテラコッタの地
+                  Row(
+                    children: [
+                      for (final (i, t) in PlaceTag.values.indexed) ...[
+                        if (i > 0) const SizedBox(width: 8),
+                        Expanded(
+                          child: _TagTile(
+                            key: Key('save.tag.${t.name}'),
+                            icon: placeTagIcon(t),
+                            label: placeTagLabel(l, t),
+                            selected: _tag == t,
+                            onTap: () => setState(() => _tag = t),
+                          ),
                         ),
-                      )
-                    : null,
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  TextField(
+                    key: const Key('save.url'),
+                    controller: _url,
+                    keyboardType: TextInputType.url,
+                    textInputAction: TextInputAction.next,
+                    onChanged: _onUrlChanged,
+                    decoration:
+                        _decoration(
+                          scheme,
+                          label: l.savePlaceUrlLabel,
+                          icon: Icons.link,
+                        ).copyWith(
+                          helperText: _previewing
+                              ? l.savePlaceReadingUrl
+                              : _previewFailed
+                              ? l.savePlaceReadUrlFailed
+                              : null,
+                          suffixIcon: _previewing
+                              ? const Padding(
+                                  padding: EdgeInsets.all(14),
+                                  child: SizedBox.square(
+                                    dimension: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  ),
+                                )
+                              : null,
+                        ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: _address,
+                    textInputAction: TextInputAction.next,
+                    decoration: _decoration(
+                      scheme,
+                      label: l.savePlaceAddressLabel,
+                      icon: Icons.map_outlined,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: _memo,
+                    minLines: 1,
+                    maxLines: 3,
+                    decoration: _decoration(
+                      scheme,
+                      label: l.savePlaceMemoLabel,
+                      icon: Icons.edit_note,
+                    ),
+                  ),
+                ],
               ),
             ),
-            TextField(
-              controller: _address,
-              decoration: InputDecoration(labelText: l.savePlaceAddressLabel),
+          ),
+          const SizedBox(height: 16),
+          FilledButton(
+            key: const Key('save.submit'),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+              textStyle: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
             ),
-            TextField(
-              controller: _memo,
-              decoration: InputDecoration(labelText: l.savePlaceMemoLabel),
+            onPressed: _name.text.trim().isEmpty ? null : _save,
+            child: Text(l.commonSave),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 入力欄の形。白い地に細い線、角の丸み 14、左にアイコン (はじめの画面の欄と同じ)。
+  static InputDecoration _decoration(
+    ColorScheme scheme, {
+    required String label,
+    required IconData icon,
+  }) {
+    OutlineInputBorder border(Color color, [double width = 1]) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: color, width: width),
+        );
+    return InputDecoration(
+      labelText: label,
+      prefixIcon: Icon(icon, color: scheme.onSurfaceVariant),
+      filled: true,
+      fillColor: scheme.surfaceContainerLowest,
+      border: border(scheme.outlineVariant),
+      enabledBorder: border(scheme.outlineVariant),
+      focusedBorder: border(scheme.primary, 2),
+    );
+  }
+}
+
+/// 小さな見出し。
+class _Label extends StatelessWidget {
+  const _Label(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(left: 2, bottom: 8),
+      child: Text(
+        text,
+        style: theme.textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.w700,
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+}
+
+/// タグの札。アイコンと名前を縦に並べ、選んでいるかも読み上げる。
+class _TagTile extends StatelessWidget {
+  const _TagTile({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final fg = selected ? scheme.onPrimary : scheme.onSurface;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? scheme.primary : scheme.surfaceContainerLowest,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(
+            color: selected ? scheme.primary : scheme.outlineVariant,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Column(
+              children: [
+                Icon(icon, color: selected ? fg : scheme.primary),
+                const SizedBox(height: 4),
+                Text(
+                  label,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: fg,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
-            FilledButton(
-              key: const Key('save.submit'),
-              onPressed: _name.text.trim().isEmpty ? null : _save,
-              child: Text(l.commonSave),
-            ),
-          ],
+          ),
         ),
       ),
     );
