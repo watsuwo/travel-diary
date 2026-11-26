@@ -38,7 +38,9 @@ void main() {
     final repo = FlakyAppRepository(seededData());
     await t.pumpWidget(testApp(testOverrides(repo: repo)));
     await t.pumpAndSettle();
-    expect(find.textContaining('データを読み込めませんでした'), findsOneWidget);
+    // 利用者向けの文と、例外の中身 (問い合わせ用) を分けて出す
+    expect(find.text('データを読み込めませんでした。通信できる場所で、もう一度読み込んでください。'), findsOneWidget);
+    expect(find.byKey(const Key('load.detail')), findsOneWidget);
 
     await t.tap(find.byKey(const Key('load.retry')));
     await t.pumpAndSettle();

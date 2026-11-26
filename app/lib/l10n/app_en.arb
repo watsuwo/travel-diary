@@ -2,7 +2,7 @@
   "@@locale": "en",
   "appTitle": "Odekake Techo",
   "appTagline": "Turn your \"want to go\" into plans, and plans into memories.",
-  "loadError": "Couldn't load your data. Try again where you have a connection.\n{error}",
+  "loadError": "Couldn't load your data. Try again where you have a connection.",
   "loadRetry": "Try again",
   "commonCancel": "Cancel",
   "commonDeleteTooltip": "Delete",

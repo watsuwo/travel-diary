@@ -55,9 +55,17 @@ class _Root extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  context.l10n.loadError('$error'),
+                Text(context.l10n.loadError, textAlign: TextAlign.center),
+                const SizedBox(height: 8),
+                // 例外の中身は、問い合わせのときに伝えられるよう、小さく薄く添える (選んでコピーできる)
+                SelectableText(
+                  '$error',
+                  key: const Key('load.detail'),
                   textAlign: TextAlign.center,
+                  maxLines: 4,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 FilledButton(

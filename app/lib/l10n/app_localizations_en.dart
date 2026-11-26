@@ -19,9 +19,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Turn your \"want to go\" into plans, and plans into memories.';
 
   @override
-  String loadError(String error) {
-    return 'Couldn\'t load your data. Try again where you have a connection.\n$error';
-  }
+  String get loadError =>
+      'Couldn\'t load your data. Try again where you have a connection.';
 
   @override
   String get loadRetry => 'Try again';
