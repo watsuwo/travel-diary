@@ -1,4 +1,4 @@
-package com.watsuwo.odekaketecho
+package com.watsuwo.odekake
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -20,7 +20,7 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.watsuwo.odekaketecho/share").apply {
+        channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.watsuwo.odekake/share").apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {
                     "takeShared" -> {

@@ -12,7 +12,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Odekake Techo';
+  String get appTitle => 'Odekake';
 
   @override
   String get appTagline =>
@@ -218,7 +218,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String inviteMessage(String code) {
-    return 'Let\'s save places we want to go together in Odekake Techo. Invite code: $code';
+    return 'Let\'s save places we want to go together in Odekake. Invite code: $code';
   }
 
   @override
@@ -604,7 +604,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appLockEnableReason => 'Verify it\'s you to turn on app lock';
 
   @override
-  String get appLockUnlockReason => 'Unlock Odekake Techo';
+  String get appLockUnlockReason => 'Unlock Odekake';
 
   @override
   String get lockScreenLocked => 'Locked';

@@ -13,7 +13,7 @@ void main() {
       testApp(testOverrides(repo: MemoryAppRepository()), locale: en),
     );
     await t.pumpAndSettle();
-    expect(find.text('Odekake Techo'), findsOneWidget);
+    expect(find.text('Odekake'), findsOneWidget);
     expect(find.text('Get started'), findsOneWidget);
     expect(find.text('Join with invite code'), findsOneWidget);
   });

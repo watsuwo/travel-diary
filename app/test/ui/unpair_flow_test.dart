@@ -89,7 +89,7 @@ void main() {
     });
     await t.pumpAndSettle();
     expect(shared, hasLength(1));
-    expect(p.basename(shared.single.first), 'odekake-techo.json');
+    expect(p.basename(shared.single.first), 'odekake.json');
 
     // はじめからやり直すと、確認のあとペアリングに戻る
     await t.tap(find.byKey(const Key('home.startOver')));

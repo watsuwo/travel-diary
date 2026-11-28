@@ -1,11 +1,11 @@
 import Flutter
 import UIKit
 
-/// 共有拡張 (ShareExtension) が odekaketecho://share?text=… でアプリを開いたときに、共有された文を Dart に渡す
+/// 共有拡張 (ShareExtension) が com.watsuwo.odekake://share?text=… でアプリを開いたときに、共有された文を Dart に渡す
 /// (lib/data/share_receiver.dart)。Dart は takeShared で起動のきっかけになった分を受け取り、そのあとは shared で届く。
 /// Dart が聞き始めるまで (ペアリングの前など) に届いた分は持っておく。
 final class ShareReceiverPlugin: NSObject, FlutterPlugin, FlutterSceneLifeCycleDelegate {
-  static let scheme = "odekaketecho"
+  static let scheme = "com.watsuwo.odekake"
 
   private let channel: FlutterMethodChannel
   private var pending: String?
@@ -17,7 +17,7 @@ final class ShareReceiverPlugin: NSObject, FlutterPlugin, FlutterSceneLifeCycleD
 
   static func register(with registrar: FlutterPluginRegistrar) {
     let channel = FlutterMethodChannel(
-      name: "com.watsuwo.odekaketecho/share", binaryMessenger: registrar.messenger())
+      name: "com.watsuwo.odekake/share", binaryMessenger: registrar.messenger())
     let instance = ShareReceiverPlugin(channel: channel)
     registrar.addMethodCallDelegate(instance, channel: channel)
     registrar.addSceneDelegate(instance)
@@ -60,7 +60,7 @@ final class ShareReceiverPlugin: NSObject, FlutterPlugin, FlutterSceneLifeCycleD
     return true
   }
 
-  /// odekaketecho://share?text=… の text。違う URL なら nil。
+  /// com.watsuwo.odekake://share?text=… の text。違う URL なら nil。
   static func sharedText(from url: URL) -> String? {
     guard url.scheme == scheme, url.host == "share",
       let text = URLComponents(url: url, resolvingAgainstBaseURL: false)?

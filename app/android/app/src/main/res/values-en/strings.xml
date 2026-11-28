@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Odekake Techo</string>
+    <string name="app_name">Odekake</string>
     <string name="notification_channel_partner">Partner activity</string>
     <string name="notification_channel_plan_reminder">Day before a plan</string>
     <string name="notification_channel_make_memory">Make a memory?</string>
