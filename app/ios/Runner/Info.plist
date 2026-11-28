@@ -12,7 +12,7 @@
 		<string>en</string>
 	</array>
 	<key>CFBundleDisplayName</key>
-	<string>おでかけ手帳</string>
+	<string>お出かけ</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -29,15 +29,15 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
-	<!-- 共有拡張 (ShareExtension) がアプリを開く URL (odekaketecho://share?text=…)。受け取りは ShareReceiverPlugin.swift -->
+	<!-- 共有拡張 (ShareExtension) がアプリを開く URL (com.watsuwo.odekake://share?text=…)。受け取りは ShareReceiverPlugin.swift -->
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>com.watsuwo.odekaketecho.share</string>
+			<string>com.watsuwo.odekake.share</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>odekaketecho</string>
+				<string>com.watsuwo.odekake</string>
 			</array>
 		</dict>
 		<!-- Google のログイン (google_sign_in) が戻ってくる URL。GoogleService-Info.plist の REVERSED_CLIENT_ID -->
@@ -46,13 +46,13 @@
 			<string>Editor</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>com.googleusercontent.apps.77091809642-i4dapppn6j4n6c9037k8hvhr0ngf2ies</string>
+				<string>com.googleusercontent.apps.77091809642-1pgbvlcg4m0ru4n0nnmebs02fc5siltd</string>
 			</array>
 		</dict>
 	</array>
 	<!-- Google のログイン。GoogleService-Info.plist の CLIENT_ID (秘密ではない) -->
 	<key>GIDClientID</key>
-	<string>77091809642-i4dapppn6j4n6c9037k8hvhr0ngf2ies.apps.googleusercontent.com</string>
+	<string>77091809642-1pgbvlcg4m0ru4n0nnmebs02fc5siltd.apps.googleusercontent.com</string>
 	<!-- 上の URL を Flutter の画面遷移 (Navigator のルート) として扱わない -->
 	<key>FlutterDeepLinkingEnabled</key>
 	<false/>
@@ -107,6 +107,6 @@
 	<key>NSCameraUsageDescription</key>
 	<string>思い出に残す写真を撮るために使います。</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>アプリロックがオンのとき、おでかけ手帳を開くときに本人確認をするために使います。</string>
+	<string>アプリロックがオンのとき、「お出かけ」を開くときに本人確認をするために使います。</string>
 </dict>
 </plist>

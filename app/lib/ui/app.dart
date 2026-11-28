@@ -8,7 +8,7 @@ import 'l10n.dart';
 import 'pairing_screen.dart';
 import 'theme.dart';
 
-/// おでかけ手帳。ペアがなければ 01 ペアリング、あれば下部タブの画面。
+/// 「お出かけ」。ペアがなければ 01 ペアリング、あれば下部タブの画面。
 /// アプリロックがオンなら、すべての画面の上にロック画面を重ねる。
 /// 言語は端末に合わせる (日本語・英語。どちらでもなければ日本語)。
 class OdekakeApp extends StatelessWidget {

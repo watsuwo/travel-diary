@@ -1,6 +1,6 @@
 # ブランチとリリースの運用(CI/CD・Claude による自動化)
 
-おでかけ手帳を iOS / Android のストアへ、小さな更新を続けて出すための運用を定める。バックエンド(Firebase)の変更も同じ流れで `main` に入れて出す。人が判断する場面を **4つ**(`dev` 向けの PR の Approve、リリース PR のマージ、実機での確認、本番への昇格)に絞り、実装・テスト・レビューは CI と Claude に任せる。
+「お出かけ」を iOS / Android のストアへ、小さな更新を続けて出すための運用を定める。バックエンド(Firebase)の変更も同じ流れで `main` に入れて出す。人が判断する場面を **4つ**(`dev` 向けの PR の Approve、リリース PR のマージ、実機での確認、本番への昇格)に絞り、実装・テスト・レビューは CI と Claude に任せる。
 
 ```
 Issue を書く ─▶ @claude とコメント ─▶ 🤖 実装・テスト・エミュレーターで確認 ─▶ 🤖 PR ─▶ ⚙️🤖 チェック・レビュー ─▶ 🧑 Approve ─▶ dev
@@ -202,7 +202,7 @@ TestFlight / Play の内部テストから入れて、次を確かめる(10分�
 CI のマシンには Xcode のアカウントがないので、配布用の証明書とプロファイルを暗号化して別の非公開リポジトリに置き、CI はそこから読む。
 
 1. 証明書の保管先にする非公開リポジトリを用意する(match はアプリごとにプロファイルを分けて入れる)。
-2. 先に Apple Developer で App ID `com.watsuwo.odekaketecho` と、共有シートの拡張の App ID `com.watsuwo.odekaketecho.ShareExtension` を作り、App Store Connect でアプリを作る。Mac のリポジトリ直下で `bundle install && cd app/ios && bundle exec fastlane match appstore --app_identifier com.watsuwo.odekaketecho,com.watsuwo.odekaketecho.ShareExtension` を実行する(fastlane の `Gemfile` はリポジトリ直下にある)。リポジトリの URL と、暗号化のパスワード(= `MATCH_PASSWORD`)を聞かれる。Ruby は Homebrew などで 3.3 を入れる(macOS 標準の 2.6 では fastlane が動かない)。
+2. 先に Apple Developer で App ID `com.watsuwo.odekake` と、共有シートの拡張の App ID `com.watsuwo.odekake.ShareExtension` を作り、App Store Connect でアプリを作る。Mac のリポジトリ直下で `bundle install && cd app/ios && bundle exec fastlane match appstore --app_identifier com.watsuwo.odekake,com.watsuwo.odekake.ShareExtension` を実行する(fastlane の `Gemfile` はリポジトリ直下にある)。リポジトリの URL と、暗号化のパスワード(= `MATCH_PASSWORD`)を聞かれる。Ruby は Homebrew などで 3.3 を入れる(macOS 標準の 2.6 では fastlane が動かない)。
 3. `MATCH_GIT_BASIC_AUTHORIZATION` は、保管先のリポジトリを読める fine-grained トークンを使って `echo -n "watsuwo:<トークン>" | base64` で作る。
 4. 手元で Xcode からアーカイブする場合は、これまでどおり自動署名のままでよい(CI だけビルド時に手動署名に切り替える)。
 
@@ -219,7 +219,7 @@ CI のマシンには Xcode のアカウントがないので、配布用の証�
 1. Firebase のプロジェクトを作り、**Blaze プラン**にする(Cloud Storage for Firebase と Cloud Functions に要る。無料枠は Blaze でも使える)。Google Cloud の「予算とアラート」で、月の予算(例: 500円)の通知を必ず設定する。
 2. Authentication で「匿名」「Google」「Apple」を有効にする(済み)。アプリははじめ **匿名** でログインし(`app/lib/data/auth_service.dart`)、設定の「アカウント」で Apple・Google のアカウントにつなぐ(`app/lib/data/firebase_account_service.dart`。uid とデータはそのまま引き継ぐ)。入れ直したときは、最初の画面の「Google で続ける / Apple で続ける」で前のアカウントに戻る。Firestore と Storage を作る(リージョンは `asia-northeast1`)。
    - Google: iOS は `Info.plist` の `GIDClientID` と URL スキーム(`GoogleService-Info.plist` の `CLIENT_ID`・`REVERSED_CLIENT_ID`)、Android は Firebase のアプリに署名の SHA-1 を登録したうえで、ウェブのクライアント ID(`googleServerClientId`)を使う。手元のデバッグ用の鍵の SHA-1 は登録済み。**アップロード鍵と Play のアプリ署名鍵の SHA-1 も、Firebase のプロジェクトの設定 → Android アプリに足し**、`flutterfire configure` で `google-services.json` を取り直す(足さないと、ストアの版で Google のログインが失敗する)。
-   - Apple: iOS だけ(Firebase の `AppleAuthProvider` で標準のログイン)。`Runner.entitlements` に Sign in with Apple を入れてある。Apple Developer の App ID `com.watsuwo.odekaketecho` で「Sign In with Apple」を有効にする(Xcode の自動署名なら、実機に入れるときに有効になる。match のプロファイルは作り直す)。Android で Apple のログインを出すには、Apple の Services ID と鍵を Firebase に入れる要がある(まだ)。
+   - Apple: iOS だけ(Firebase の `AppleAuthProvider` で標準のログイン)。`Runner.entitlements` に Sign in with Apple を入れてある。Apple Developer の App ID `com.watsuwo.odekake` で「Sign In with Apple」を有効にする(Xcode の自動署名なら、実機に入れるときに有効になる。match のプロファイルは作り直す)。Android で Apple のログインを出すには、Apple の Services ID と鍵を Firebase に入れる要がある(まだ)。
 3. アプリをつなぐ: 手元で `dart pub global activate flutterfire_cli` → `cd app && flutterfire configure --project <プロジェクト ID> --platforms android,ios`。できた `android/app/google-services.json`・`ios/Runner/GoogleService-Info.plist` と、書き換えられた Android の Gradle のファイル・Xcode のプロジェクトをコミットする(これらは秘密ではない。守りはセキュリティルールで行う)。
    - アプリはネイティブの設定ファイル(上の 2 つ)からプロジェクトを読む(`app/lib/data/firebase_setup.dart` の `Firebase.initializeApp()`)。同時にできる `lib/firebase_options.dart` は使わないので、コミットしなくてよい(Web に出すときは `firebaseOverrides(docs, options: DefaultFirebaseOptions.currentPlatform)` と渡す)。
    - アプリが Firebase を使うのは、`--dart-define=USE_FIREBASE=true` を付けてビルドしたときだけ。付けなければ、これまでどおり端末の中(`SharedPreferences`)に保存する。手元で試すときは `flutter run --dart-define=USE_FIREBASE=true`。設定ファイルがないまま付けると、起動のときに `Firebase.initializeApp()` が失敗する。
@@ -233,7 +233,7 @@ CI のマシンには Xcode のアカウントがないので、配布用の証�
 ### 9.5 地図(Google Maps)
 
 1. Google Cloud で「Maps SDK for Android」「Maps SDK for iOS」を有効にし、それぞれに API キーを作る(済み。プロジェクト `odekake-techo` の「認証情報」)。
-   - iOS のキーは Maps SDK for iOS だけに使え、バンドル ID `com.watsuwo.odekaketecho` からだけ使えるように制限している。`app/ios/Runner/AppDelegate.swift` の `GMSServices.provideAPIKey` に入れる。
+   - iOS のキーは Maps SDK for iOS だけに使え、バンドル ID `com.watsuwo.odekake` からだけ使えるように制限している。`app/ios/Runner/AppDelegate.swift` の `GMSServices.provideAPIKey` に入れる。
    - Android のキーは Maps SDK for Android だけに使えるように制限している。`app/android/app/src/main/AndroidManifest.xml` の `com.google.android.geo.API_KEY` に入れる。アプリでの制限(パッケージ名と署名の SHA-1)は、アップロード鍵と Play のアプリ署名鍵の SHA-1 がそろってから、デバッグ用の鍵の分と合わせて足す(足す前に足りない鍵で作ったビルドは地図が出なくなる)。
    - どちらのキーもアプリに入るので秘密ではない(守りは上の制限で行う)。モバイルの SDK で地図を出すのは無料。
 2. 場所の検索(Places API)と住所からの位置の検索(Geocoding API)は従量課金なので使わない。位置は共有元の URL(Google マップの URL・ページに書かれた緯度経度)から Cloud Functions の `fetchPlacePreview` で読み取るか、場所の画面の「地図で位置を決める」で地図を押して決める。

@@ -5,7 +5,7 @@ import 'package:path/path.dart' as p;
 import 'models.dart';
 
 /// 書き出す JSON のファイル名。
-const exportJsonName = 'odekake-techo.json';
+const exportJsonName = 'odekake.json';
 
 class const OwnPostsExport({
   /// 書き出す JSON。思い出の photos は、書き出した写真のファイル名に置き換えてある。

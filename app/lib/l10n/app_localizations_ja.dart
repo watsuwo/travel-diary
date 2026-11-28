@@ -12,7 +12,7 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
-  String get appTitle => 'おでかけ手帳';
+  String get appTitle => 'お出かけ';
 
   @override
   String get appTagline => 'ふたりの「行きたい」を予定に、\n予定を思い出に。';
@@ -208,7 +208,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String inviteMessage(String code) {
-    return 'おでかけ手帳でいっしょに行きたい場所を貯めよう。招待コード: $code';
+    return '「お出かけ」でいっしょに行きたい場所を貯めよう。招待コード: $code';
   }
 
   @override
@@ -582,7 +582,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appLockEnableReason => 'アプリロックをオンにするために、本人確認をします';
 
   @override
-  String get appLockUnlockReason => 'おでかけ手帳のロックを解除します';
+  String get appLockUnlockReason => '「お出かけ」のロックを解除します';
 
   @override
   String get lockScreenLocked => 'ロック中';

@@ -2,7 +2,7 @@
 # 手順は docs/release-flow.md。
 default_platform(:ios)
 
-BUNDLE_ID = "com.watsuwo.odekaketecho"
+BUNDLE_ID = "com.watsuwo.odekake"
 # 共有シートの拡張 (ios/ShareExtension)。アプリとは別の App ID・プロファイルが要る
 SHARE_EXTENSION_ID = "#{BUNDLE_ID}.ShareExtension"
 

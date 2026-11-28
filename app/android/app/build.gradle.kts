@@ -16,7 +16,7 @@ val keyProperties = Properties().apply {
 }
 
 android {
-    namespace = "com.watsuwo.odekaketecho"
+    namespace = "com.watsuwo.odekake"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -26,7 +26,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.watsuwo.odekaketecho"
+        applicationId = "com.watsuwo.odekake"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
