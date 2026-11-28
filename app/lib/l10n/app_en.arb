@@ -285,5 +285,20 @@
   "homePartnerNewsTitle": "From {name}",
   "homePartnerNewsPlace": "Saved · {relative}",
   "homePartnerNewsMemory": "Saved a memory · {relative}",
-  "pairJoinTooManyAttempts": "Too many failed attempts. Please wait about an hour and try again."
+  "pairJoinTooManyAttempts": "Too many failed attempts. Please wait about an hour and try again.",
+  "accountDeleteTile": "Delete account",
+  "deleteAccountTitle": "Delete account",
+  "deleteAccountIntro": "If you delete your account:",
+  "deleteAccountConsequenceUnpair": "Your pair is dissolved and sharing with your partner stops. Your partner's approval isn't needed.",
+  "deleteAccountConsequenceMine": "The places, plans, memories and photos, special days, and answers you created are deleted right away. They also disappear from your partner's app.",
+  "deleteAccountConsequencePartner": "{days, plural, =1{What your partner created is kept so they can export it, and deleted 1 day after the pair is dissolved.} other{What your partner created is kept so they can export it, and deleted {days} days after the pair is dissolved.}}",
+  "deleteAccountConsequenceIrreversible": "This can't be undone. Signing in again with Apple or Google won't bring your data back.",
+  "deleteAccountConsequenceApple": "To confirm it's you, you'll sign in with Apple once more before deleting.",
+  "deleteAccountExportHint": "If you want to keep your posts, export them before deleting.",
+  "deleteAccountSubmit": "Delete account",
+  "deleteAccountConfirmTitle": "Delete your account?",
+  "deleteAccountConfirmBody": "Your posts are deleted right away. This can't be undone.",
+  "deleteAccountDeleting": "Deleting your account",
+  "deleteAccountDone": "Account deleted",
+  "deleteAccountFailed": "Couldn't delete. Check your connection and try again."
 }

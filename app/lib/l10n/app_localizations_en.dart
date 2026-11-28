@@ -1133,4 +1133,65 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pairJoinTooManyAttempts =>
       'Too many failed attempts. Please wait about an hour and try again.';
+
+  @override
+  String get accountDeleteTile => 'Delete account';
+
+  @override
+  String get deleteAccountTitle => 'Delete account';
+
+  @override
+  String get deleteAccountIntro => 'If you delete your account:';
+
+  @override
+  String get deleteAccountConsequenceUnpair =>
+      'Your pair is dissolved and sharing with your partner stops. Your partner\'s approval isn\'t needed.';
+
+  @override
+  String get deleteAccountConsequenceMine =>
+      'The places, plans, memories and photos, special days, and answers you created are deleted right away. They also disappear from your partner\'s app.';
+
+  @override
+  String deleteAccountConsequencePartner(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other:
+          'What your partner created is kept so they can export it, and deleted $days days after the pair is dissolved.',
+      one: 'What your partner created is kept so they can export it, and deleted 1 day after the pair is dissolved.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteAccountConsequenceIrreversible =>
+      'This can\'t be undone. Signing in again with Apple or Google won\'t bring your data back.';
+
+  @override
+  String get deleteAccountConsequenceApple =>
+      'To confirm it\'s you, you\'ll sign in with Apple once more before deleting.';
+
+  @override
+  String get deleteAccountExportHint =>
+      'If you want to keep your posts, export them before deleting.';
+
+  @override
+  String get deleteAccountSubmit => 'Delete account';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'Your posts are deleted right away. This can\'t be undone.';
+
+  @override
+  String get deleteAccountDeleting => 'Deleting your account';
+
+  @override
+  String get deleteAccountDone => 'Account deleted';
+
+  @override
+  String get deleteAccountFailed =>
+      'Couldn\'t delete. Check your connection and try again.';
 }

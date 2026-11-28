@@ -100,30 +100,6 @@ class UnpairedCard extends ConsumerWidget {
 
   final Pair pair;
 
-  Future<void> _export(BuildContext context, WidgetRef ref) async {
-    final l = context.l10n;
-    final box = context.findRenderObject() as RenderBox?;
-    final origin = box == null
-        ? null
-        : box.localToGlobal(Offset.zero) & box.size;
-    try {
-      final result = await ref
-          .read(appControllerProvider.notifier)
-          .exportMyPosts(questionText: l.question);
-      if (result.missingPhotos > 0 && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l.exportMissingPhotos(result.missingPhotos))),
-        );
-      }
-      await ref.read(shareFilesProvider)(result.paths, origin);
-    } on Object {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l.exportFailed)));
-      }
-    }
-  }
-
   Future<void> _startOver(BuildContext context, WidgetRef ref) async {
     final ok = await confirmDelete(
       context,
@@ -155,14 +131,7 @@ class UnpairedCard extends ConsumerWidget {
             const SizedBox(height: 4),
             Text(l.unpairedBody(formatDateWithYear(l, deletableAt(at)))),
             const SizedBox(height: 16),
-            Builder(
-              builder: (context) => FilledButton.icon(
-                key: const Key('home.export'),
-                icon: const Icon(Icons.ios_share),
-                label: Text(l.unpairedExport),
-                onPressed: () => _export(context, ref),
-              ),
-            ),
+            const ExportMyPostsButton(key: Key('home.export')),
             const SizedBox(height: 8),
             OutlinedButton(
               key: const Key('home.startOver'),
@@ -173,5 +142,49 @@ class UnpairedCard extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+/// 「自分の投稿を書き出す」。自分が作ったものをファイルにして、OS の共有シートに渡す。
+/// ペアを解除したあとのホームと、アカウントの削除の画面で使う。
+class ExportMyPostsButton extends ConsumerWidget {
+  const ExportMyPostsButton({super.key, this.outlined = false});
+
+  /// 枠線だけのボタンにする (ほかに主なボタンがある画面で)。
+  final bool outlined;
+
+  Future<void> _export(BuildContext context, WidgetRef ref) async {
+    final l = context.l10n;
+    final box = context.findRenderObject() as RenderBox?;
+    final origin = box == null
+        ? null
+        : box.localToGlobal(Offset.zero) & box.size;
+    try {
+      final result = await ref
+          .read(appControllerProvider.notifier)
+          .exportMyPosts(questionText: l.question);
+      if (result.missingPhotos > 0 && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l.exportMissingPhotos(result.missingPhotos))),
+        );
+      }
+      await ref.read(shareFilesProvider)(result.paths, origin);
+    } on Object {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l.exportFailed)));
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final icon = const Icon(Icons.ios_share);
+    final label = Text(l.unpairedExport);
+    void onPressed() => _export(context, ref);
+    return outlined
+        ? OutlinedButton.icon(icon: icon, label: label, onPressed: onPressed)
+        : FilledButton.icon(icon: icon, label: label, onPressed: onPressed);
   }
 }

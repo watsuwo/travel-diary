@@ -47,12 +47,13 @@ NICT のサイバー攻撃分析チーム (LETTICE) が 2026-10-13 に注意を�
 
 ### Cloud Functions (公開している関数の一覧)
 
-外から呼べるのは、アプリが呼ぶ 2 つ (`onCall`) だけ。HTTP でだれでも呼べる関数 (`onRequest`)・管理用・デバッグ用の関数はない。
+外から呼べるのは、アプリが呼ぶ 3 つ (`onCall`) だけ。HTTP でだれでも呼べる関数 (`onRequest`)・管理用・デバッグ用の関数はない。
 
 | 関数 | 種類 | 守り |
 | --- | --- | --- |
 | `joinPair` | 呼び出し (onCall) | ログインが要る。コード・呼び名の形と長さを確かめる。ペアのメンバーの変更はトランザクションで、2 人そろったペア・解除したペアには加われない。呼んだ人がもう入っているペアは `users/{uid}.pairId` (本人が書き換えられる) だけでなく、members で探して確かめる。**コードが見つからない失敗を 1 人 1 時間 10 回・同じ IP から 1 時間 50 回までに絞る** (招待コードは 32 文字 × 6 桁 ≒ 10 億通り。総当たりで、相手を待っているペアに入り込めないように)。**招待コードは索引を作ってから 7 日で使えなくなり** (`permission-denied`。時刻は Firestore が付ける文書の作成時刻なので、アプリから延ばせない)、再発行する前の古いコード (ペアの `inviteCode` と違うもの) も使えない。期限切れも失敗として数える。同時に動く数は 10 まで |
 | `fetchPlacePreview` | 呼び出し (onCall) | ログインが要る。SSRF を防ぐ: http・https だけ、ポートの指定・ID とパスワードを含む URL は断る。名前を引いた結果の IP が 1 つでも公開されていないもの (10/8・172.16/12・192.168/16・127/8・169.254/16 (メタデータサーバー)・::1・fc00::/7・fe80::/10 など) なら断り、接続もその結果の IP にだけする (DNS リバインディングを防ぐ)。リダイレクト先も毎回同じように確かめ、5 回まで。8 秒・先頭 512KB まで。**1 人 1 時間 60 回まで**。同時に動く数は 5 まで |
+| `deleteAccount` | 呼び出し (onCall) | ログインが要る。**入力を受け取らず、呼んだ本人 (`request.auth.uid`) のものだけを消す** (ほかの人の uid を渡して消させられない)。ペアは `users/{uid}.pairId` (本人が書き換えられる) ではなく members で探す。相手の投稿は消さず、相手のいるペアは解除の形 (`unpairedAt` はサーバーの時刻・`unpairedBy` は本人) にするだけ。Authentication のアカウントは最後に消す (途中で失敗しても、もう一度呼ぶと続きから片づく)。同時に動く数は 10 まで。片づけ方は `accountDeletion.ts`、テストは `accountDeletion.test.ts` と結合テスト |
 | `notifyPlaceSaved`・`notifyMatched`・`notifyPlanAdded`・`notifyMemoryAdded`・`notifyProposalReceived`・`notifyProposalDeclined`・`notifyPairChanged`・`notifyQuestionAnswered` | Firestore の変化で動く | 外から直接は呼べない。送り先はいつもそのペアの members から決める (ほかのペアの人には送れない) |
 | `flushNotificationQueue`・`sendScheduledNotifications`・`purgeUnpairedPairs` | 時刻で動く (onSchedule) | Cloud Scheduler だけが呼ぶ。ペアは members から読む (`users/{uid}.pairId` は使わない) |
 
@@ -85,7 +86,7 @@ Cloud Functions とアプリのどちらも、シェル (`child_process`)・`eva
    - Firebase コンソールの App Check で、iOS は App Attest (DeviceCheck)、Android は Play Integrity を登録する
    - アプリは起動時に App Check を始める (`activateAppCheck`、`app/lib/data/firebase_setup.dart`)。リリース版は App Attest (使えない iOS では DeviceCheck)・Play Integrity、デバッグ版はデバッグ用のプロバイダー。デバッグ版を初めて起動したときにログに出るデバッグトークンを、コンソールに登録する。エミュレーターにつなぐときは始めない
    - iOS は App ID に App Attest の機能を付ける (`Runner.entitlements` の `appattest-environment`。配布用は `production`)
-   - しばらく「監視」で、正規のアプリからの呼び出しが通ることを確かめてから、Firestore・Storage の「適用」をオンにし、`firebase/functions/.env` の `ENFORCE_APP_CHECK` を `true` にしてデプロイする (`joinPair`・`fetchPlacePreview` が App Check のトークンを求める。`src/appCheck.ts`)。エミュレーターでは確かめないので、結合テストは壊れない
+   - しばらく「監視」で、正規のアプリからの呼び出しが通ることを確かめてから、Firestore・Storage の「適用」をオンにし、`firebase/functions/.env` の `ENFORCE_APP_CHECK` を `true` にしてデプロイする (`joinPair`・`fetchPlacePreview`・`deleteAccount` が App Check のトークンを求める。`src/appCheck.ts`)。エミュレーターでは確かめないので、結合テストは壊れない
 2. **API キーを制限する** (Google Cloud コンソールの「認証情報」)
    - Google マップのキー (`AppDelegate.swift`・`AndroidManifest.xml`): アプリの制限を iOS のバンドル ID・Android のパッケージ名と署名の SHA-1 に。API の制限を Maps SDK for iOS / Android だけに
    - Firebase のキー (`GoogleService-Info.plist`・`google-services.json`): API の制限を、Firebase が使う API (Identity Toolkit・Firestore・Storage・Cloud Functions・FCM・Installations など) だけに

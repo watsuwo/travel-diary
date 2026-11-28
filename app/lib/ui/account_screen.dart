@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/account_service.dart';
 import '../state/app_controller.dart';
+import 'delete_account_screen.dart';
 import 'l10n.dart';
 
 /// Apple・Google のボタンの文言。
@@ -81,6 +82,21 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                   onPressed: _busy ? null : () => _link(service, p),
                 ),
               ),
+          const SizedBox(height: 32),
+          // 解除と同じく、赤い字で、ほかの操作から離して置く
+          ListTile(
+            key: const Key('account.delete'),
+            title: Text(
+              l.accountDeleteTile,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const DeleteAccountScreen(),
+              ),
+            ),
+          ),
         ],
       ),
     );

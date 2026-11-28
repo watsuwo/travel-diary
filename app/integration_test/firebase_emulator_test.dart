@@ -17,6 +17,7 @@ import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -677,6 +678,85 @@ void main() {
     await saki.repo.leavePair();
     await saki.until((d) => d.pair == null);
     expect(kenta.now.places, hasLength(1));
+  });
+
+  testWidgets('アカウントの削除 (本物の deleteAccount): 解除して自分の投稿と情報を消し、相手の投稿は残す', (
+    t,
+  ) async {
+    final (saki, kenta, pair) = await paired();
+    // さきの投稿 (消える) と、けんたの投稿にさきが付けたハート (外れる)
+    await saki.repo.addPlace(place(saki, 'sakiPlace'));
+    await saki.repo.addPlan(
+      Plan(
+        id: 'sakiPlan',
+        title: '水族館',
+        date: DateTime(2024, 5, 4),
+        createdBy: saki.uid,
+      ),
+    );
+    await saki.repo.setBusyDays({DateTime(2024, 5, 5)});
+    await kenta.repo.addPlace(place(kenta, 'kentaPlace', hearts: {kenta.uid}));
+    await kenta.until((d) => d.places.length == 2, reason: 'さきの場所が届く');
+    await saki.until((d) => d.places.length == 2, reason: 'けんたの場所が届く');
+    await saki.repo.setHeart('kentaPlace', on: true);
+    await kenta.until(
+      (d) => d.placeById('kentaPlace')!.hearts.contains(saki.uid),
+      reason: 'さきのハートが届く',
+    );
+    await kenta.until((d) => d.plans.length == 1 && d.busy.isNotEmpty);
+    final sakiUid = saki.uid;
+
+    await FirebaseFunctions.instanceFor(
+      app: saki.app,
+      region: functionsRegion,
+    ).httpsCallable('deleteAccount').call<Object?>();
+
+    // けんたの側: ペアは、さきが解除したことになり、さきの投稿・呼び名・ハートは消え、けんたの場所は残る
+    await kenta.until(
+      (d) =>
+          d.pair!.isUnpaired &&
+          d.places.length == 1 &&
+          d.plans.isEmpty &&
+          d.busy.isEmpty,
+      reason: 'さきの投稿が消える',
+    );
+    expect(kenta.now.pair!.unpairedBy, sakiUid);
+    expect(kenta.now.pair!.names.containsKey(sakiUid), isFalse);
+    expect(kenta.now.places.single.id, 'kentaPlace');
+    expect(kenta.now.places.single.hearts, {kenta.uid});
+    // さきの情報 (users/{uid}) も Authentication のアカウントもない
+    expect(await adminGet('users/$sakiUid'), isNull);
+    await expectLater(
+      FirebaseAuth.instanceFor(app: saki.app).currentUser!.reload(),
+      throwsA(isA<FirebaseAuthException>()),
+    );
+    // さきは読めなくなるので、読み込みのエラーは気にしない
+    saki.streamErrors.clear();
+  });
+
+  testWidgets('アカウントの削除: 相手が加わる前なら、ペアも招待コードもすぐに消す', (t) async {
+    final saki = await device('saki');
+    final pair = newPair(saki);
+    await saki.repo.createPair(pair);
+    await saki.until((d) => d.pair != null);
+    await saki.repo.addPlace(place(saki, 'p1'));
+    await saki.until((d) => d.places.length == 1);
+
+    await FirebaseFunctions.instanceFor(
+      app: saki.app,
+      region: functionsRegion,
+    ).httpsCallable('deleteAccount').call<Object?>();
+
+    expect(await adminGet('pairs/${pair.id}'), isNull);
+    expect(await adminGet('pairs/${pair.id}/places/p1'), isNull);
+    expect(await adminGet('invites/${pair.inviteCode}'), isNull);
+    // 消したコードでは、だれも加われない
+    final kenta = await device('kenta');
+    await expectLater(
+      kenta.repo.joinPair(code: pair.inviteCode, myName: 'けんた'),
+      throwsA(anything),
+    );
+    saki.streamErrors.clear();
   });
 
   testWidgets('「予定あり」の日は自分の分だけ書け、相手に届く。null で消す', (t) async {

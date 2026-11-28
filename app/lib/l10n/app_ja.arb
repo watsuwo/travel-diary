@@ -1430,5 +1430,70 @@
   "pairJoinTooManyAttempts": "何度も参加に失敗したため、しばらく参加できません。1時間ほどたってから、もう一度試してください。",
   "@pairJoinTooManyAttempts": {
     "description": "招待コードでの参加: コードを何度も間違えて、回数の上限に達したとき (総当たりを防ぐ)"
+  },
+  "accountDeleteTile": "アカウントの削除",
+  "@accountDeleteTile": {
+    "description": "アカウントの画面: アカウントを削除する画面へ"
+  },
+  "deleteAccountTitle": "アカウントの削除",
+  "@deleteAccountTitle": {
+    "description": "アカウントを削除する画面の見出し"
+  },
+  "deleteAccountIntro": "削除すると、次のようになります。",
+  "@deleteAccountIntro": {
+    "description": "アカウントを削除する画面の説明の見出し"
+  },
+  "deleteAccountConsequenceUnpair": "ペアを解除し、相手との共有が止まります。相手の承認はいりません。",
+  "@deleteAccountConsequenceUnpair": {
+    "description": "アカウントの削除: 相手がいて、まだ解除していないとき"
+  },
+  "deleteAccountConsequenceMine": "自分が作った行きたい場所・予定・思い出と写真・記念日・今日の質問の答えを、すぐに削除します。相手の画面からも消えます。",
+  "@deleteAccountConsequenceMine": {
+    "description": "アカウントの削除: 自分の投稿を消す (ペアがあるとき)"
+  },
+  "deleteAccountConsequencePartner": "{days, plural, other{相手が作ったものは、相手が書き出せるように残し、ペアの解除から{days}日後に削除します。}}",
+  "@deleteAccountConsequencePartner": {
+    "description": "アカウントの削除: 相手の投稿は解除から days 日残す (相手がいるとき)",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteAccountConsequenceIrreversible": "削除すると元に戻せません。Apple・Google のアカウントでログインし直しても、データには戻れません。",
+  "@deleteAccountConsequenceIrreversible": {
+    "description": "アカウントの削除: 元に戻せない"
+  },
+  "deleteAccountConsequenceApple": "削除の前に、本人の確かめのため、Apple でもう一度ログインします。",
+  "@deleteAccountConsequenceApple": {
+    "description": "アカウントの削除: Apple をつないでいるとき (iOS)。Apple のトークンを取り消すためにログインし直す"
+  },
+  "deleteAccountExportHint": "残しておきたい投稿は、削除の前に書き出してください。",
+  "@deleteAccountExportHint": {
+    "description": "アカウントの削除: 書き出しのボタンの前の説明"
+  },
+  "deleteAccountSubmit": "アカウントを削除",
+  "@deleteAccountSubmit": {
+    "description": "アカウントを削除する画面のボタン"
+  },
+  "deleteAccountConfirmTitle": "アカウントを削除しますか？",
+  "@deleteAccountConfirmTitle": {
+    "description": "アカウントの削除の確認ダイアログの見出し"
+  },
+  "deleteAccountConfirmBody": "自分の投稿はすぐに消え、元に戻せません。",
+  "@deleteAccountConfirmBody": {
+    "description": "アカウントの削除の確認ダイアログの本文"
+  },
+  "deleteAccountDeleting": "アカウントを削除しています",
+  "@deleteAccountDeleting": {
+    "description": "アカウントの削除: 処理中"
+  },
+  "deleteAccountDone": "アカウントを削除しました",
+  "@deleteAccountDone": {
+    "description": "アカウントの削除: できたとき"
+  },
+  "deleteAccountFailed": "削除できませんでした。通信の状態を確かめて、もう一度試してください。",
+  "@deleteAccountFailed": {
+    "description": "アカウントの削除: できなかったとき"
   }
 }

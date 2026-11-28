@@ -1814,6 +1814,96 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'何度も参加に失敗したため、しばらく参加できません。1時間ほどたってから、もう一度試してください。'**
   String get pairJoinTooManyAttempts;
+
+  /// アカウントの画面: アカウントを削除する画面へ
+  ///
+  /// In ja, this message translates to:
+  /// **'アカウントの削除'**
+  String get accountDeleteTile;
+
+  /// アカウントを削除する画面の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'アカウントの削除'**
+  String get deleteAccountTitle;
+
+  /// アカウントを削除する画面の説明の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'削除すると、次のようになります。'**
+  String get deleteAccountIntro;
+
+  /// アカウントの削除: 相手がいて、まだ解除していないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'ペアを解除し、相手との共有が止まります。相手の承認はいりません。'**
+  String get deleteAccountConsequenceUnpair;
+
+  /// アカウントの削除: 自分の投稿を消す (ペアがあるとき)
+  ///
+  /// In ja, this message translates to:
+  /// **'自分が作った行きたい場所・予定・思い出と写真・記念日・今日の質問の答えを、すぐに削除します。相手の画面からも消えます。'**
+  String get deleteAccountConsequenceMine;
+
+  /// アカウントの削除: 相手の投稿は解除から days 日残す (相手がいるとき)
+  ///
+  /// In ja, this message translates to:
+  /// **'{days, plural, other{相手が作ったものは、相手が書き出せるように残し、ペアの解除から{days}日後に削除します。}}'**
+  String deleteAccountConsequencePartner(int days);
+
+  /// アカウントの削除: 元に戻せない
+  ///
+  /// In ja, this message translates to:
+  /// **'削除すると元に戻せません。Apple・Google のアカウントでログインし直しても、データには戻れません。'**
+  String get deleteAccountConsequenceIrreversible;
+
+  /// アカウントの削除: Apple をつないでいるとき (iOS)。Apple のトークンを取り消すためにログインし直す
+  ///
+  /// In ja, this message translates to:
+  /// **'削除の前に、本人の確かめのため、Apple でもう一度ログインします。'**
+  String get deleteAccountConsequenceApple;
+
+  /// アカウントの削除: 書き出しのボタンの前の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'残しておきたい投稿は、削除の前に書き出してください。'**
+  String get deleteAccountExportHint;
+
+  /// アカウントを削除する画面のボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'アカウントを削除'**
+  String get deleteAccountSubmit;
+
+  /// アカウントの削除の確認ダイアログの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'アカウントを削除しますか？'**
+  String get deleteAccountConfirmTitle;
+
+  /// アカウントの削除の確認ダイアログの本文
+  ///
+  /// In ja, this message translates to:
+  /// **'自分の投稿はすぐに消え、元に戻せません。'**
+  String get deleteAccountConfirmBody;
+
+  /// アカウントの削除: 処理中
+  ///
+  /// In ja, this message translates to:
+  /// **'アカウントを削除しています'**
+  String get deleteAccountDeleting;
+
+  /// アカウントの削除: できたとき
+  ///
+  /// In ja, this message translates to:
+  /// **'アカウントを削除しました'**
+  String get deleteAccountDone;
+
+  /// アカウントの削除: できなかったとき
+  ///
+  /// In ja, this message translates to:
+  /// **'削除できませんでした。通信の状態を確かめて、もう一度試してください。'**
+  String get deleteAccountFailed;
 }
 
 class _AppLocalizationsDelegate

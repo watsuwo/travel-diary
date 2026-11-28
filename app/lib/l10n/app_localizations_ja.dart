@@ -1080,4 +1080,60 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get pairJoinTooManyAttempts =>
       '何度も参加に失敗したため、しばらく参加できません。1時間ほどたってから、もう一度試してください。';
+
+  @override
+  String get accountDeleteTile => 'アカウントの削除';
+
+  @override
+  String get deleteAccountTitle => 'アカウントの削除';
+
+  @override
+  String get deleteAccountIntro => '削除すると、次のようになります。';
+
+  @override
+  String get deleteAccountConsequenceUnpair =>
+      'ペアを解除し、相手との共有が止まります。相手の承認はいりません。';
+
+  @override
+  String get deleteAccountConsequenceMine =>
+      '自分が作った行きたい場所・予定・思い出と写真・記念日・今日の質問の答えを、すぐに削除します。相手の画面からも消えます。';
+
+  @override
+  String deleteAccountConsequencePartner(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '相手が作ったものは、相手が書き出せるように残し、ペアの解除から$days日後に削除します。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteAccountConsequenceIrreversible =>
+      '削除すると元に戻せません。Apple・Google のアカウントでログインし直しても、データには戻れません。';
+
+  @override
+  String get deleteAccountConsequenceApple =>
+      '削除の前に、本人の確かめのため、Apple でもう一度ログインします。';
+
+  @override
+  String get deleteAccountExportHint => '残しておきたい投稿は、削除の前に書き出してください。';
+
+  @override
+  String get deleteAccountSubmit => 'アカウントを削除';
+
+  @override
+  String get deleteAccountConfirmTitle => 'アカウントを削除しますか？';
+
+  @override
+  String get deleteAccountConfirmBody => '自分の投稿はすぐに消え、元に戻せません。';
+
+  @override
+  String get deleteAccountDeleting => 'アカウントを削除しています';
+
+  @override
+  String get deleteAccountDone => 'アカウントを削除しました';
+
+  @override
+  String get deleteAccountFailed => '削除できませんでした。通信の状態を確かめて、もう一度試してください。';
 }
