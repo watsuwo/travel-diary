@@ -80,8 +80,12 @@ describe('firestore.rules', () => {
   });
 
   it('ペアは自分だけが入った形でしか作れない', async () => {
-    await assertSucceeds(db(EVE).doc('pairs/new1').set(newPair(EVE)));
-    await assertFails(db(EVE).doc('pairs/new2').set(newPair(EVE, { members: [EVE, ALICE] })));
+    await assertSucceeds(db(EVE).doc('pairs/new1aaaaaaaaaaaaaaaa').set(newPair(EVE)));
+    // ID はアプリの newId() と同じ形 (英小文字と数字 20 文字) だけ。記号から始まる ID で、ID の順に読む定期の処理の先頭に並べられないように
+    for (const id of ['!0000000000000000000', 'short', 'A'.repeat(20), 'a'.repeat(21)]) {
+      await assertFails(db(EVE).doc(`pairs/${id}`).set(newPair(EVE)));
+    }
+    await assertFails(db(EVE).doc('pairs/new2aaaaaaaaaaaaaaaa').set(newPair(EVE, { members: [EVE, ALICE] })));
   });
 
   it('ユーザーの情報は本人だけ', async () => {
@@ -261,24 +265,24 @@ describe('firestore.rules', () => {
     };
 
     it('ペアを作るときに、そのペアを指す招待コードを作れる', async () => {
-      await assertSucceeds(createPair(EVE, 'new1', 'XYZ789'));
+      await assertSucceeds(createPair(EVE, 'new1aaaaaaaaaaaaaaaa', 'XYZ789'));
     });
 
     it('招待コードはだれも読めず、一覧もできない (作った本人・ペアの人でも)', async () => {
-      await createPair(EVE, 'new1', 'XYZ789');
+      await createPair(EVE, 'new1aaaaaaaaaaaaaaaa', 'XYZ789');
       for (const uid of [EVE, ALICE, null]) {
         await assertFails(db(uid).doc('invites/XYZ789').get());
         await assertFails(db(uid).collection('invites').get());
-        await assertFails(db(uid).collection('invites').where('pairId', '==', 'new1').get());
+        await assertFails(db(uid).collection('invites').where('pairId', '==', 'new1aaaaaaaaaaaaaaaa').get());
       }
     });
 
     it('すでにあるコードは上書きできず、ペアも作られない', async () => {
-      await createPair(EVE, 'new1', 'XYZ789');
-      await assertFails(createPair(BOB, 'new2', 'XYZ789'));
+      await createPair(EVE, 'new1aaaaaaaaaaaaaaaa', 'XYZ789');
+      await assertFails(createPair(BOB, 'new2aaaaaaaaaaaaaaaa', 'XYZ789'));
       let exists;
       await env.withSecurityRulesDisabled(async (ctx) => {
-        exists = (await ctx.firestore().doc('pairs/new2').get()).exists;
+        exists = (await ctx.firestore().doc('pairs/new2aaaaaaaaaaaaaaaa').get()).exists;
       });
       assert.equal(exists, false);
     });
@@ -287,8 +291,8 @@ describe('firestore.rules', () => {
       // EVE が入っていないペア (ALICE と BOB のペア) を指す
       await assertFails(db(EVE).doc('invites/QQQ222').set({ pairId: PAIR, createdBy: EVE }));
       // ペアの inviteCode と違うコード
-      await createPair(EVE, 'new1', 'XYZ789');
-      await assertFails(db(EVE).doc('invites/QQQ333').set({ pairId: 'new1', createdBy: EVE }));
+      await createPair(EVE, 'new1aaaaaaaaaaaaaaaa', 'XYZ789');
+      await assertFails(db(EVE).doc('invites/QQQ333').set({ pairId: 'new1aaaaaaaaaaaaaaaa', createdBy: EVE }));
       // 作った人を偽る・余計な項目
       await assertFails(createPair(EVE, 'new3', 'RRR333', { pairId: 'new3', createdBy: ALICE }));
       await assertFails(createPair(EVE, 'new4', 'SSS444', { pairId: 'new4', createdBy: EVE, members: [EVE] }));
@@ -297,7 +301,7 @@ describe('firestore.rules', () => {
     });
 
     it('いまのコードは消せない (使い終わったものは joinPair が消す)', async () => {
-      await createPair(EVE, 'new1', 'XYZ789');
+      await createPair(EVE, 'new1aaaaaaaaaaaaaaaa', 'XYZ789');
       await assertFails(db(EVE).doc('invites/XYZ789').delete());
     });
 
@@ -312,47 +316,47 @@ describe('firestore.rules', () => {
     };
 
     it('相手が加わる前なら、招待コードを発行し直せる (古いコードも消える)', async () => {
-      await createPair(EVE, 'new1', 'XYZ789');
-      await assertSucceeds(reissue(EVE, 'new1', 'XYZ789', 'NEW234'));
+      await createPair(EVE, 'new1aaaaaaaaaaaaaaaa', 'XYZ789');
+      await assertSucceeds(reissue(EVE, 'new1aaaaaaaaaaaaaaaa', 'XYZ789', 'NEW234'));
       await env.withSecurityRulesDisabled(async (ctx) => {
         const fs = ctx.firestore();
-        assert.equal((await fs.doc('pairs/new1').get()).get('inviteCode'), 'NEW234');
-        assert.equal((await fs.doc('invites/NEW234').get()).get('pairId'), 'new1');
+        assert.equal((await fs.doc('pairs/new1aaaaaaaaaaaaaaaa').get()).get('inviteCode'), 'NEW234');
+        assert.equal((await fs.doc('invites/NEW234').get()).get('pairId'), 'new1aaaaaaaaaaaaaaaa');
         assert.equal((await fs.doc('invites/XYZ789').get()).exists, false);
       });
     });
 
     it('発行し直しは、決まった形でしか行えない', async () => {
-      await createPair(EVE, 'new1', 'XYZ789');
+      await createPair(EVE, 'new1aaaaaaaaaaaaaaaa', 'XYZ789');
       // 索引を作らずにペアのコードだけ変える
-      await assertFails(db(EVE).doc('pairs/new1').update({ inviteCode: 'NEW234', inviteIssuedAt: now() }));
+      await assertFails(db(EVE).doc('pairs/new1aaaaaaaaaaaaaaaa').update({ inviteCode: 'NEW234', inviteIssuedAt: now() }));
       // 時刻を端末の値にする・時刻だけ変える
-      await assertFails(reissue(EVE, 'new1', 'XYZ789', 'NEW234', { pair: { inviteIssuedAt: new Date('2030-01-01') } }));
-      await assertFails(db(EVE).doc('pairs/new1').update({ inviteIssuedAt: now() }));
+      await assertFails(reissue(EVE, 'new1aaaaaaaaaaaaaaaa', 'XYZ789', 'NEW234', { pair: { inviteIssuedAt: new Date('2030-01-01') } }));
+      await assertFails(db(EVE).doc('pairs/new1aaaaaaaaaaaaaaaa').update({ inviteIssuedAt: now() }));
       // 形の違うコード
-      await assertFails(reissue(EVE, 'new1', 'XYZ789', 'new234'));
+      await assertFails(reissue(EVE, 'new1aaaaaaaaaaaaaaaa', 'XYZ789', 'new234'));
       // 人のペアを指す索引
-      await assertFails(reissue(EVE, 'new1', 'XYZ789', 'NEW234', { invite: { pairId: PAIR, createdBy: EVE } }));
+      await assertFails(reissue(EVE, 'new1aaaaaaaaaaaaaaaa', 'XYZ789', 'NEW234', { invite: { pairId: PAIR, createdBy: EVE } }));
     });
 
     it('相手が加わったあとや、解除したあとは、招待コードを発行し直せない', async () => {
-      await createPair(EVE, 'new1', 'XYZ789');
+      await createPair(EVE, 'new1aaaaaaaaaaaaaaaa', 'XYZ789');
       await env.withSecurityRulesDisabled(async (ctx) => {
-        await ctx.firestore().doc('pairs/new1').update({ members: [EVE, BOB] });
+        await ctx.firestore().doc('pairs/new1aaaaaaaaaaaaaaaa').update({ members: [EVE, BOB] });
       });
-      await assertFails(reissue(EVE, 'new1', 'XYZ789', 'NEW234'));
-      await assertFails(reissue(BOB, 'new1', 'XYZ789', 'NEW234'));
+      await assertFails(reissue(EVE, 'new1aaaaaaaaaaaaaaaa', 'XYZ789', 'NEW234'));
+      await assertFails(reissue(BOB, 'new1aaaaaaaaaaaaaaaa', 'XYZ789', 'NEW234'));
 
-      await createPair(ALICE, 'new2', 'AAA222');
+      await createPair(ALICE, 'new2aaaaaaaaaaaaaaaa', 'AAA222');
       await env.withSecurityRulesDisabled(async (ctx) => {
-        await ctx.firestore().doc('pairs/new2').update({ unpairedAt: new Date(), unpairedBy: ALICE });
+        await ctx.firestore().doc('pairs/new2aaaaaaaaaaaaaaaa').update({ unpairedAt: new Date(), unpairedBy: ALICE });
       });
-      await assertFails(reissue(ALICE, 'new2', 'AAA222', 'NEW345'));
+      await assertFails(reissue(ALICE, 'new2aaaaaaaaaaaaaaaa', 'AAA222', 'NEW345'));
     });
 
     it('人の招待コードは消せない', async () => {
-      await createPair(EVE, 'new1', 'XYZ789');
-      await reissue(EVE, 'new1', 'XYZ789', 'NEW234', { deleteOld: false });
+      await createPair(EVE, 'new1aaaaaaaaaaaaaaaa', 'XYZ789');
+      await reissue(EVE, 'new1aaaaaaaaaaaaaaaa', 'XYZ789', 'NEW234', { deleteOld: false });
       // 古いコードでも、作った人でなければ消せない
       await assertFails(db(ALICE).doc('invites/XYZ789').delete());
       await assertSucceeds(db(EVE).doc('invites/XYZ789').delete());
@@ -549,14 +553,14 @@ describe('firestore.rules', () => {
     });
 
     it('ペアは、相手の呼び名・解除の項目・形の違う招待コードを付けて作れない', async () => {
-      await assertFails(db(EVE).doc('pairs/n1').set(newPair(EVE, { names: { [EVE]: 'え', [ALICE]: 'さき' } })));
-      await assertFails(db(EVE).doc('pairs/n2').set(newPair(EVE, { unpairedAt: '2020-01-01', unpairedBy: EVE })));
-      await assertFails(db(EVE).doc('pairs/n3').set(newPair(EVE, { inviteCode: 'abc' })));
-      await assertFails(db(EVE).doc('pairs/n4').set(newPair(EVE, { extra: 'x' })));
+      await assertFails(db(EVE).doc('pairs/n1aaaaaaaaaaaaaaaaaa').set(newPair(EVE, { names: { [EVE]: 'え', [ALICE]: 'さき' } })));
+      await assertFails(db(EVE).doc('pairs/n2aaaaaaaaaaaaaaaaaa').set(newPair(EVE, { unpairedAt: '2020-01-01', unpairedBy: EVE })));
+      await assertFails(db(EVE).doc('pairs/n3aaaaaaaaaaaaaaaaaa').set(newPair(EVE, { inviteCode: 'abc' })));
+      await assertFails(db(EVE).doc('pairs/n4aaaaaaaaaaaaaaaaaa').set(newPair(EVE, { extra: 'x' })));
       // 招待コードを発行した時刻は、サーバーの時刻だけ (端末の時刻で期限をずらせないように)
-      await assertFails(db(EVE).doc('pairs/n5').set(newPair(EVE, { inviteIssuedAt: new Date('2030-01-01') })));
+      await assertFails(db(EVE).doc('pairs/n5aaaaaaaaaaaaaaaaaa').set(newPair(EVE, { inviteIssuedAt: new Date('2030-01-01') })));
       const { inviteIssuedAt: _, ...withoutIssuedAt } = newPair(EVE);
-      await assertFails(db(EVE).doc('pairs/n6').set(withoutIssuedAt));
+      await assertFails(db(EVE).doc('pairs/n6aaaaaaaaaaaaaaaaaa').set(withoutIssuedAt));
     });
 
     it('決まっていない項目・形の違う値・大きすぎる値は書けない', async () => {

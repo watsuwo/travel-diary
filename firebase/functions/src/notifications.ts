@@ -40,6 +40,12 @@ function db() {
   return getFirestore();
 }
 
+/**
+ * 1 人に送る端末の数の上限。端末の文書は本人が書けるので、数が多すぎると Cloud Messaging の上限 (500) を超えて
+ * 送るのが失敗する (毎時の通知が止まる)。ふつうは 1 人 1〜3 台。
+ */
+export const MAX_DEVICES = 10;
+
 /** 送れなかった端末のうち、もう使えないもの (消してよいもの)。 */
 const DEAD_TOKEN = new Set(['messaging/registration-token-not-registered', 'messaging/invalid-registration-token', 'messaging/invalid-argument']);
 
@@ -47,7 +53,7 @@ const DEAD_TOKEN = new Set(['messaging/registration-token-not-registered', 'mess
 export async function sendNow(uid: string, kind: NotificationKind, vars: MessageVars, route: string, settingsRaw?: unknown): Promise<void> {
   const fs = db();
   const settings = parseSettings(settingsRaw ?? (await fs.doc(`users/${uid}`).get()).get('notifications'));
-  const devices = await fs.collection(`users/${uid}/devices`).get();
+  const devices = await fs.collection(`users/${uid}/devices`).limit(MAX_DEVICES).get();
   const fids = devices.docs.map((d) => d.id);
   if (fids.length === 0) return;
   const { title, body } = buildMessage(kind, vars, { lang: settings.lang, hideContent: settings.hideContent });
@@ -78,7 +84,13 @@ async function deliver(uid: string, kind: NotificationKind, vars: MessageVars, r
   if (!wants(kind, settings)) return;
   if (DEFERRABLE.has(kind) && isQuiet(now, settings.timeZone)) {
     const item: QueuedNotification = { kind, vars, route, at: now.getTime() };
-    await fs.collection(`users/${uid}/notifyQueue`).add(item);
+    // 種類ごとに 1 つの文書にまとめる (朝に送るときと同じまとめ方。mergeQueued)。
+    // 夜のあいだに何件来ても、1 人がためる文書は種類の数までにする (毎時の flushNotificationQueue が読みきれるように)
+    const ref = fs.doc(`users/${uid}/notifyQueue/${kind}`);
+    await fs.runTransaction(async (tx) => {
+      const prev = (await tx.get(ref)).data() as QueuedNotification | undefined;
+      tx.set(ref, mergeQueued(prev ? [prev, item] : [item])[0]);
+    });
     return;
   }
   await sendNow(uid, kind, vars, route, raw);
@@ -172,7 +184,7 @@ export const notifyQuestionAnswered = onDocumentWritten({ document: 'pairs/{pair
 });
 
 /** 夜のあいだにためた通知を、その人の時間帯で鳴らしてよい時刻になったら送る (毎時)。 */
-export const flushNotificationQueue = onSchedule({ schedule: 'every 1 hours', region }, async () => {
+export const flushNotificationQueue = onSchedule({ schedule: 'every 1 hours', region, timeoutSeconds: 540 }, async () => {
   const fs = db();
   const queued = await fs.collectionGroup('notifyQueue').get();
   const byUser = new Map<string, { items: QueuedNotification[]; refs: DocumentReference[] }>();
@@ -186,14 +198,19 @@ export const flushNotificationQueue = onSchedule({ schedule: 'every 1 hours', re
   }
   const now = new Date();
   for (const [uid, { items, refs }] of byUser) {
-    const raw = (await fs.doc(`users/${uid}`).get()).get('notifications');
-    if (isQuiet(now, parseSettings(raw).timeZone)) continue;
-    // 朝から何件も鳴らさない。種類ごとに 1 つにし、新しい 3 つまで
-    for (const it of mergeQueued(items).slice(0, 3)) {
-      await sendNow(uid, it.kind, it.vars, it.route, raw);
+    // 1 人で失敗しても、ほかの人の分は続ける
+    try {
+      const raw = (await fs.doc(`users/${uid}`).get()).get('notifications');
+      if (isQuiet(now, parseSettings(raw).timeZone)) continue;
+      // 朝から何件も鳴らさない。種類ごとに 1 つにし、新しい 3 つまで
+      for (const it of mergeQueued(items).slice(0, 3)) {
+        await sendNow(uid, it.kind, it.vars, it.route, raw);
+      }
+      const batch = fs.batch();
+      for (const r of refs) batch.delete(r);
+      await batch.commit();
+    } catch (e) {
+      logger.error('ためた通知を送れなかった', { error: String(e) });
     }
-    const batch = fs.batch();
-    for (const r of refs) batch.delete(r);
-    await batch.commit();
   }
 });
