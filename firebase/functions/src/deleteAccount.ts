@@ -36,7 +36,11 @@ export const deleteAccount = onCall(
     for (const step of plan) {
       switch (step.kind) {
         case 'deletePair':
-          await deletePair(db, bucket, step.pairId);
+          // 探したあとに相手が加わっていたら、相手のいるペアとして片づける (相手のデータを消さない)
+          if (!(await deletePair(db, bucket, step.pairId, uid))) {
+            await unpair(db, step.pairId, uid);
+            await removeMine(db, bucket, step.pairId, uid);
+          }
           break;
         case 'unpairAndRemoveMine':
           await unpair(db, step.pairId, uid);
@@ -62,18 +66,30 @@ export const deleteAccount = onCall(
   },
 );
 
-/** 自分だけのペアを、写真・使われなかった招待コードも含めて消す。 */
-async function deletePair(db: Firestore, bucket: Bucket, pairId: string): Promise<void> {
-  await bucket.deleteFiles({ prefix: storagePrefix(pairId) });
+/**
+ * 自分だけのペアを、写真・使われなかった招待コードも含めて消す。消したら true。
+ * 先に 1 つのトランザクションで、まだ自分だけのペアかを確かめて招待コードを消す (joinPair は招待コードを
+ * 同じトランザクションで読むので、このあとはだれも加われない)。消すのはそのあと。
+ * 相手が加わっていたら何もせず false を返す。
+ */
+async function deletePair(db: Firestore, bucket: Bucket, pairId: string, uid: string): Promise<boolean> {
   const pairRef = db.doc(`pairs/${pairId}`);
-  const code = (await pairRef.get()).get('inviteCode');
-  if (isSafeId(code)) {
-    const inviteRef = db.doc(`invites/${code}`);
-    await db.runTransaction(async (tx) => {
+  const solo = await db.runTransaction(async (tx) => {
+    const pair = await tx.get(pairRef);
+    if (!pair.exists) return true;
+    const members = pair.get('members');
+    if (!Array.isArray(members) || members.length !== 1 || members[0] !== uid) return false;
+    const code = pair.get('inviteCode');
+    if (isSafeId(code)) {
+      const inviteRef = db.doc(`invites/${code}`);
       if (pointsTo((await tx.get(inviteRef)).data(), pairId)) tx.delete(inviteRef);
-    });
-  }
+    }
+    return true;
+  });
+  if (!solo) return false;
+  await bucket.deleteFiles({ prefix: storagePrefix(pairId) });
   await db.recursiveDelete(pairRef);
+  return true;
 }
 
 /**
