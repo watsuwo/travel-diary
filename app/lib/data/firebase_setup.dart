@@ -150,6 +150,17 @@ Future<List<Override>> firebaseOverrides(
       FirebaseAccountService(
         FirebaseAuth.instance,
         available: platformAccountProviders(),
+        // 写真が多いと時間がかかるので、関数の時間の上限 (timeoutSeconds: 300) に合わせて待つ
+        deleteAccountCall: () async {
+          await functions
+              .httpsCallable(
+                'deleteAccount',
+                options: HttpsCallableOptions(
+                  timeout: const Duration(minutes: 5),
+                ),
+              )
+              .call<Object?>();
+        },
       ),
     ),
     placePreviewerProvider.overrideWithValue((url) async {

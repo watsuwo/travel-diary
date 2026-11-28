@@ -4,6 +4,7 @@
 //   - 共有 URL の OGP の読み取り (fetchPlacePreview。外部サイトへのアクセスはここに閉じ込める)
 //   - 通知の送信 (相手の動き。notifications.ts。決まりは notify.ts・docs/DESIGN.md の「通知」)
 //   - 時刻で送る通知 (予定の前日・翌朝の「思い出にする？」・記念日・1年前の今日・削除の予告。scheduledNotifications.ts・schedule.ts)
+//   - アカウントの削除 (deleteAccount。片づけ方は accountDeletion.ts)
 import { initializeApp } from 'firebase-admin/app';
 import { FieldPath, FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
@@ -77,6 +78,7 @@ export const joinPair = onCall({ region, maxInstances: 10, enforceAppCheck }, as
 });
 
 export { purgeUnpairedPairs } from './purgeUnpairedPairs.js';
+export { deleteAccount } from './deleteAccount.js';
 export { fetchPlacePreview } from './fetchPlacePreview.js';
 export {
   notifyPlaceSaved,

@@ -26,6 +26,16 @@ enum LinkOutcome {
   failed,
 }
 
+enum DeleteOutcome {
+  deleted,
+
+  /// 確かめのログイン (Apple) を自分でやめた。
+  cancelled,
+
+  /// 通信できないなど。サーバーの片づけは、やり直すと続きから進む。
+  failed,
+}
+
 abstract interface class AccountService {
   /// この端末で使えるログイン (Apple は iOS だけ)。
   List<AccountProvider> get available;
@@ -39,6 +49,10 @@ abstract interface class AccountService {
   /// 前につないだアカウントでログインし直す (入れ直した・機種を変えたとき)。
   /// いまの匿名のアカウントからは離れる。ログインできたら true。
   Future<LinkOutcome> signInWith(AccountProvider provider);
+
+  /// アカウントを削除する (docs/DESIGN.md「アカウントの削除」)。サーバーの片づけは Cloud Functions の deleteAccount。
+  /// 消せたらログアウトする。次に読むときは、新しいゲストとしてログインし直す。
+  Future<DeleteOutcome> deleteAccount();
 }
 
 /// アカウント。Firebase につないでいない版は null (ログインの画面を出さない)。

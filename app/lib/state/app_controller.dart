@@ -3,10 +3,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../data/account_service.dart';
 import '../data/app_repository.dart';
 import '../data/photo_store.dart';
 import '../domain/export.dart';
@@ -436,6 +438,24 @@ class AppController extends AsyncNotifier<AppData> {
   }
 
   /// ペア解除のあとで、端末のデータと写真を消してペアリングからやり直す。
+  /// アカウントを削除する (docs/DESIGN.md「アカウントの削除」)。サーバーの片づけは [AccountService.deleteAccount]。
+  /// 消せたら、この端末に置いたペアの写真も消し、読み直す (新しいゲストとしてログインし、ペアリングの画面になる)。
+  /// アプリロック・通知・端末のカレンダーの設定は端末ごとのものなので残す。
+  Future<DeleteOutcome> deleteAccount(AccountService account) async {
+    final pairId = _data.pair?.id;
+    final outcome = await account.deleteAccount();
+    if (outcome != DeleteOutcome.deleted) return outcome;
+    if (pairId != null) {
+      try {
+        await ref.read(photoStoreProvider).deleteLocalCopies(pairId: pairId);
+      } on Object catch (e) {
+        debugPrint('delete local photos: $e');
+      }
+    }
+    ref.invalidateSelf();
+    return outcome;
+  }
+
   Future<void> startOver() async {
     final pair = _data.pair;
     if (pair == null) return;
