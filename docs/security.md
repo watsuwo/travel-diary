@@ -40,8 +40,9 @@ NICT のサイバー攻撃分析チーム (LETTICE) が 2026-10-13 に注意を�
 ### Storage (`firebase/storage.rules`)
 
 - 写真は `pairs/{pairId}/` の下に置き、そのペアの 2 人だけが読み書きできる (Firestore の members を見る)
+- 上げられるのは、アプリが使う置き場所 `pairs/{pairId}/memories/{memoryId}/{file}` だけ
 - 上げられるのは写真の種類 (JPEG・PNG・HEIC/HEIF・WebP・GIF) で 10MB 未満だけ。SVG・HTML などスクリプトを含められるものは断る
-- 解除したペアには上げられない
+- 解除したペアには上げられず、消すこともできない (30 日のあいだに書き出す前に、相手に写真を消されないように。消すのは `purgeUnpairedPairs` だけ)
 - テストは `firebase/tests/storage.rules.test.mjs`
 
 ### Cloud Functions (公開している関数の一覧)
@@ -64,6 +65,7 @@ Cloud Functions とアプリのどちらも、シェル (`child_process`)・`eva
 ### アプリ (`app/lib`)
 
 - 行きたい場所の保存元 (url) は、相手が書いた値でもある。開くのは http・https の URL だけ (`webUrl`)。`intent:`・`tel:`・ほかのアプリの独自のスキーム・`javascript:`・`file:` は開かない
+- 思い出の写真のパス (`photos`) も、相手が書き換えられる値。使う前に `pairs/<id>/memories/<id>/<名前>` の形か (`..`・絶対パス・空の区切りがないか) を確かめ (`isStoragePhotoPath`、`photo_store.dart`)、違えば開かない・取ってこない。相手の書いたパスで、アプリのフォルダの外にファイルを書かせたり、別の思い出の写真を消させたりできないように
 - 通知を押したときの行き先は、決まった画面の名前と ID だけを読み、ほかは無視してホームにする (`notification_route.dart`)。開いた画面は自分のペアのデータだけを読む
 - 秘密の値 (サービスアカウント・署名の鍵など) はリポジトリに置かない。CI の秘密は GitHub の Secrets
 - アプリに入っている API キー (Firebase・Google マップ) は、取り出される前提のもの。守りは下の「キーの制限」で行う
