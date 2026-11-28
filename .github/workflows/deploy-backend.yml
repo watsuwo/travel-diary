@@ -1,4 +1,5 @@
-# main に入った Firebase の変更 (firebase/ の Firestore・Storage のセキュリティルール、インデックス、Cloud Functions) を本番にデプロイする。
+# main に入った Firebase の変更 (firebase/ の Firestore・Storage のセキュリティルール、インデックス、Cloud Functions、
+# Hosting のプライバシーポリシー・サポートのページ) を本番にデプロイする。
 # アプリのリリース (release.yml) とは別に動く。ルールと Functions は、出ているアプリの版でも動くように、互換を保って変える (docs/release-flow.md)。
 # リポジトリの変数 FIREBASE_PROJECT_ID がなければ何もしない。手順は docs/release-flow.md 9.4。
 name: deploy-backend
@@ -47,10 +48,10 @@ jobs:
           (cd functions && npm ci && npm run build)
           # 関数を 1 つも export していなければ Functions はデプロイしない (まだ関数がないとき)
           if node -e "process.exit(Object.keys(require('./functions/lib/index.js')).length ? 0 : 1)"; then
-            echo "only=firestore,storage,functions" >> "$GITHUB_OUTPUT"
+            echo "only=firestore,storage,functions,hosting" >> "$GITHUB_OUTPUT"
           else
             echo "::notice::export された関数がないので、Functions はデプロイしない"
-            echo "only=firestore,storage" >> "$GITHUB_OUTPUT"
+            echo "only=firestore,storage,hosting" >> "$GITHUB_OUTPUT"
           fi
       - uses: google-github-actions/auth@v2
         with:

@@ -127,7 +127,15 @@ Claude が `/release` のときに前回のタグからのコミットを読ん�
 | `app/android/fastlane/metadata/android/ja-JP/changelogs/default.txt` | Google Play「リリースノート」(日本語) | 500字 |
 | `app/android/fastlane/metadata/android/en-US/changelogs/default.txt` | 同(英語) | 500字 |
 
-App Store の名前・説明文・キーワード・URL などの掲載文は `app/ios/fastlane/metadata/<言語>/` が正で、`promote` で新機能の文面と一緒に送る(いまは名前だけ。説明文などは最初の申請までに足す)。Google Play の掲載文は、Play Console に手で入力する。
+| `app/ios/fastlane/metadata/<言語>/subtitle.txt` | App Store のサブタイトル | 30字 |
+| `app/ios/fastlane/metadata/<言語>/description.txt` | App Store の説明文 | 4000字 |
+| `app/ios/fastlane/metadata/<言語>/keywords.txt` | App Store のキーワード(半角のカンマ区切り) | 100字 |
+| `app/ios/fastlane/metadata/<言語>/privacy_url.txt`・`support_url.txt` | プライバシーポリシーとサポートの URL(下の Hosting のページ) | |
+| `app/android/fastlane/metadata/android/<言語>/title.txt`・`short_description.txt`・`full_description.txt` | Google Play の名前・簡単な説明・詳しい説明 | 30字・80字・4000字 |
+
+App Store の名前・説明文・キーワード・URL などの掲載文は `app/ios/fastlane/metadata/<言語>/` が正で、`promote` で新機能の文面と一緒に送る。Google Play の掲載文は、`app/android/fastlane/metadata/android/<言語>/` の文面を Play Console に手で入力する(第10章)。
+
+プライバシーポリシーとサポートのページは `firebase/hosting/` にあり、`deploy-backend.yml` が Firebase Hosting(`https://odekake-techo.web.app/`)に出す。アプリの扱う情報やペア・アカウントの削除の決まりを変えたら、`privacy.html` と、App Store の「App のプライバシー」・Play の「データ セーフティ」も直す。
 
 ## 6. Claude による自動化
 

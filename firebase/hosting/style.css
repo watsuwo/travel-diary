@@ -1,0 +1,25 @@
+/* 色・文字は docs/DESIGN.md の「色」「フォント」に合わせる (ライトとダーク) */
+:root {
+  color-scheme: light dark;
+  --bg: #F6F0E5; --card: #FFFFFF; --text: #2E2621; --sub: #72645A; --primary: #B5553E; --line: #E3D6C4;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #211C18; --card: #2D2621; --text: #F1E7DD; --sub: #B3A497; --primary: #E58B72; --line: #3D342D; }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", system-ui, sans-serif;
+  line-height: 1.7; -webkit-text-size-adjust: 100%;
+}
+main { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font-size: 1.6rem; margin: 0 0 4px; }
+h2 { font-size: 1.15rem; margin: 32px 0 8px; padding-left: 14px; position: relative; }
+h2::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 7px; height: 7px; background: var(--primary); }
+.updated, .sub { color: var(--sub); font-size: 0.9rem; }
+section.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 4px 20px 16px; margin-top: 24px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+th, td { text-align: left; vertical-align: top; padding: 8px 6px; border-top: 1px solid var(--line); }
+th { white-space: nowrap; }
+a { color: var(--primary); }
+nav { margin-bottom: 24px; font-size: 0.9rem; }
