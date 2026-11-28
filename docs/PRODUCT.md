@@ -103,6 +103,9 @@
 - 駅・スポット・イベントのマスタ(`regions`・`stations`・`spots`・`events`)は、書くのはサーバーだけにし、アプリには配らない(案に入ったものだけをペアの案に写す)
 - 案を作る・決める・別の案にする、は Cloud Functions を通す。アプリから案を直接書き換えさせない
 - バックエンドは Firebase に一本化する。最初に Functions と Firestore で1案を作れるかを確かめ、重すぎたら、案の材料だけを Supabase(odekake の構成)に残す形に切り替える(2026-11-29 決定)
+- 2026-11-29 に確かめた結果: **Firebase のままでよい**。odekake の組み立て(`compose.ts`)はペア向けに直して `firebase/functions/src/suggestion/` に移した。PostGIS と SQL の `plan_context` は、地域の店・イベントを読んで Functions の中で距離を測る形で置き換えられた。エミュレーターで、店とイベントを約1,000件置いて 1 案を作るのに約 100ms(`cd firebase && npm run test:suggestion`)
+  - 読み込みは、1 案ごとに地域の店とイベントをすべて読む。1,000 件・1,000 ペアなら週に約 100 万回の読み取り。数が増えたら、地域ごとに材料を 1 つの文書にまとめて読む回数を減らす
+  - まだ index.ts から出していない(デプロイしない)。段階 1 で、呼ぶ関数・木曜の定期実行・ルール(`stations`・`spots`・`events`・`weather` はアプリから読めない、`suggestions` は読むだけ)と `docs/security.md` を足す
 
 ## 体験の循環
 
