@@ -215,7 +215,7 @@ CI のマシンには Xcode のアカウントがないので、配布用の証�
 3. アプリをつなぐ: 手元で `dart pub global activate flutterfire_cli` → `cd app && flutterfire configure --project <プロジェクト ID> --platforms android,ios`。できた `android/app/google-services.json`・`ios/Runner/GoogleService-Info.plist` と、書き換えられた Android の Gradle のファイル・Xcode のプロジェクトをコミットする(これらは秘密ではない。守りはセキュリティルールで行う)。
    - アプリはネイティブの設定ファイル(上の 2 つ)からプロジェクトを読む(`app/lib/data/firebase_setup.dart` の `Firebase.initializeApp()`)。同時にできる `lib/firebase_options.dart` は使わないので、コミットしなくてよい(Web に出すときは `firebaseOverrides(docs, options: DefaultFirebaseOptions.currentPlatform)` と渡す)。
    - アプリが Firebase を使うのは、`--dart-define=USE_FIREBASE=true` を付けてビルドしたときだけ。付けなければ、これまでどおり端末の中(`SharedPreferences`)に保存する。手元で試すときは `flutter run --dart-define=USE_FIREBASE=true`。設定ファイルがないまま付けると、起動のときに `Firebase.initializeApp()` が失敗する。
-   - ストアに出すビルドで有効にするには、`release.yml` の `flutter build appbundle` と `flutter build ios` に `--dart-define=USE_FIREBASE=true` を足す。**端末の中に保存したデータは Firestore に移さない**(移す処理はない)ので、端末保存の版をストアに出す前に切り替える。
+   - ストアに出すビルドは、`release.yml` の `flutter build appbundle` と `flutter build ios` に `--dart-define=USE_FIREBASE=true` を付けて Firebase につないでいる。**端末の中に保存したデータは Firestore に移さない**(移す処理はない)ので、端末保存の版はストアに出さない。
    - 匿名のままのアカウントはアプリを消すと戻せないので、設定の「アカウント」でつないでもらう(つないでいないと設定に「ゲスト」と出る)。
 4. デプロイ用のサービスアカウントを作る: Google Cloud → IAM と管理 → サービスアカウントで作り、ロール「Firebase 管理者」「Cloud Functions 管理者」「サービス アカウント ユーザー」「Cloud Build サービス アカウント」「Artifact Registry 管理者」を与え、JSON の鍵を作って `FIREBASE_SERVICE_ACCOUNT_JSON` に入れる。
 5. 変数 `FIREBASE_PROJECT_ID` にプロジェクト ID を登録する。次に `main` に `firebase/` の変更が入ったとき(または Actions → `deploy-backend` → Run workflow)にデプロイされる。

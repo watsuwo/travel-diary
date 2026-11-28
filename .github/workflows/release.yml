@@ -121,6 +121,7 @@ jobs:
       - run: flutter pub get
       - run: >-
           flutter build appbundle --release
+          --dart-define=USE_FIREBASE=true
           --build-name=${{ needs.prepare.outputs.version }}
           --build-number=${{ needs.prepare.outputs.build_number }}
       - name: Play の内部テストに上げる
@@ -157,8 +158,10 @@ jobs:
       - run: flutter pub get
       # Xcode のプロジェクトの設定 (Generated.xcconfig の版名・ビルド番号、Swift Package の依存) だけを作り、ビルドはしない。
       # アプリのビルド (Dart の AOT のコンパイルを含む) は、fastlane のアーカイブの中で 1 回だけ行う。
+      # --dart-define は Generated.xcconfig の DART_DEFINES に書かれ、アーカイブのときのビルドに渡る。
       - run: >-
           flutter build ios --config-only --release --no-codesign
+          --dart-define=USE_FIREBASE=true
           --build-name=${{ needs.prepare.outputs.version }}
           --build-number=${{ needs.prepare.outputs.build_number }}
       - name: 署名してアーカイブし、TestFlight に上げる (dry_run では上げない)
