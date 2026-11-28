@@ -145,8 +145,7 @@ export function charsetOf(contentType: string | undefined, head: Uint8Array): st
 export function extractPreview(html: string, pageUrl: URL): PlacePreview {
   const meta = readMeta(html);
   const siteName = clean(meta.get('og:site_name'));
-  const rawTitle =
-    meta.get('og:title') ?? meta.get('twitter:title') ?? /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1];
+  const rawTitle = meta.get('og:title') ?? meta.get('twitter:title') ?? readTitle(html);
   const title = googleMapsPlaceName(pageUrl) ?? stripSiteName(clean(rawTitle), siteName);
   return {
     title: isGenericTitle(title, siteName) ? null : title,
@@ -230,10 +229,51 @@ function isGoogleHost(hostname: string): boolean {
   return /^(www\.|maps\.)?google\.(com|[a-z]{2}|com?\.[a-z]{2})$/.test(hostname);
 }
 
+/**
+ * 1 つのタグとして読む長さの上限。ページは相手 (保存元のサイト) が自由に書けるので、
+ * 長い 1 つのタグや閉じないタグで、正規表現の後戻りが長引かないようにする (ReDoS。docs/security.md)。
+ */
+export const MAX_TAG_LENGTH = 2048;
+
+/** A〜Z だけを小文字にする。toLowerCase() と違い長さが変わらないので、位置をもとの文字列にそのまま使える。 */
+function asciiLower(text: string): string {
+  return text.replace(/[A-Z]/g, (c) => c.toLowerCase());
+}
+
+/** <title> の中身。閉じていない・長すぎるものは読まない。indexOf で探すので、ページの長さに比例する時間で終わる。 */
+export function readTitle(html: string): string | undefined {
+  const lower = asciiLower(html);
+  const open = lower.indexOf('<title');
+  if (open === -1) return undefined;
+  const start = lower.indexOf('>', open);
+  if (start === -1 || start - open > MAX_TAG_LENGTH) return undefined;
+  const end = lower.indexOf('</title>', start);
+  if (end === -1 || end - start > MAX_TAG_LENGTH) return undefined;
+  return html.slice(start + 1, end);
+}
+
+/** <meta …> のタグを順に返す。長すぎるタグは飛ばす。indexOf で探すので、ページの長さに比例する時間で終わる。 */
+export function* metaTags(html: string): Generator<string> {
+  const lower = asciiLower(html);
+  let i = 0;
+  while ((i = lower.indexOf('<meta', i)) !== -1) {
+    const next = lower.charAt(i + 5);
+    // <metadata> などは別のタグ (もとの正規表現の \b と同じ)
+    if (/[a-z0-9_]/.test(next)) {
+      i += 5;
+      continue;
+    }
+    const end = lower.indexOf('>', i);
+    if (end === -1) return;
+    if (end - i <= MAX_TAG_LENGTH) yield html.slice(i, end + 1);
+    i = end + 1;
+  }
+}
+
 /** meta タグの property / name と content の組。最初に出たものを使う。 */
 function readMeta(html: string): Map<string, string> {
   const out = new Map<string, string>();
-  for (const tag of html.match(/<meta\b[^>]*>/gi) ?? []) {
+  for (const tag of metaTags(html)) {
     const attrs = new Map<string, string>();
     for (const m of tag.matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g)) {
       attrs.set(m[1].toLowerCase(), m[2] ?? m[3] ?? m[4] ?? '');

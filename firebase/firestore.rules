@@ -101,7 +101,10 @@ service cloud.firestore {
       allow read: if isMember(pairId);
       // 作るのは自分だけが入ったペア (相手は招待で加わる。招待の処理は Cloud Functions で行う)。
       // 呼び名は自分の分だけ。解除の項目は作るときには書けない
+      // ID はアプリの newId() と同じ形 (英小文字と数字 20 文字) だけ。記号から始まる ID を作って、
+      // ID の順に読む定期の処理 (時刻の通知・30 日後の削除) の先頭に並べられないように
       allow create: if signedIn() &&
+        pairId.matches('^[a-z0-9]{20}$') &&
         request.resource.data.keys().hasOnly(['members', 'names', 'startedOn', 'inviteCode', 'inviteIssuedAt']) &&
         request.resource.data.members == [request.auth.uid] &&
         request.resource.data.names is map &&

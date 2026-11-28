@@ -11,6 +11,9 @@ import {
   googleMapsPlaceName,
   isPublicAddress,
   parsePreviewRequest,
+  MAX_TAG_LENGTH,
+  metaTags,
+  readTitle,
 } from './preview.js';
 
 const fails = (fn: () => unknown, code: string) =>
@@ -147,4 +150,33 @@ test('範囲の外・0,0・数でない緯度経度は使わない', () => {
   assert.equal(toLocation('abc', '1'), null);
   assert.equal(toLocation(undefined, undefined), null);
   assert.deepEqual(toLocation('-33.8', '151.2'), { lat: -33.8, lng: 151.2 });
+});
+
+test('長い 1 つのタグや閉じないタグでも、すぐに読み終える (正規表現の後戻りで固まらない)', () => {
+  const url = new URL('https://example.com/');
+  const pages = [
+    `<meta ${'a'.repeat(524_000)}>`,
+    '<meta '.repeat(80_000),
+    '<title>'.repeat(70_000),
+    `<meta property="og:title" content="${'x'.repeat(524_000)}">`,
+  ];
+  for (const html of pages) {
+    const started = Date.now();
+    extractPreview(html, url);
+    assert.ok(Date.now() - started < 1000, `時間がかかりすぎた (${html.slice(0, 20)}…)`);
+  }
+});
+
+test('meta タグと title は、大文字・小文字や metadata タグがあっても読める。長すぎるタグは読まない', () => {
+  assert.deepEqual([...metaTags('<metadata x="1"><META property="a" content="b"><meta name=c content=d>')], [
+    '<META property="a" content="b">',
+    '<meta name=c content=d>',
+  ]);
+  assert.equal(readTitle('<head><TITLE lang="ja">カフェ</TITLE>'), 'カフェ');
+  assert.equal(readTitle('<title>閉じない'), undefined);
+  assert.equal([...metaTags(`<meta content="${'x'.repeat(MAX_TAG_LENGTH)}"><meta name=a content=b>`)].length, 1);
+  assert.equal(
+    extractPreview('<html><head><title>İstanbul Café</title></head>', new URL('https://example.com/')).title,
+    'İstanbul Café',
+  );
 });
