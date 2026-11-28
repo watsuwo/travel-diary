@@ -96,6 +96,27 @@ String storagePhotoPath({
   required String source,
 }) => 'pairs/$pairId/memories/$memoryId/${index + 1}${_extension(source)}';
 
+/// [path] が [storagePhotoPath] の形 (`pairs/<id>/memories/<id>/<名前>`) か。
+/// 思い出の photos は相手も書き換えられる値なので、`..` や絶対パスで
+/// アプリのフォルダの外や別の場所のファイルを指していないかを、使う前に確かめる。
+bool isStoragePhotoPath(String path) {
+  final parts = path.split('/');
+  return parts.length == 5 &&
+      parts[0] == 'pairs' &&
+      parts[2] == 'memories' &&
+      parts.every(
+        (s) => s.isNotEmpty && s != '.' && s != '..' && !s.contains('\\'),
+      );
+}
+
+/// 思い出の写真のパスとして使えない値。
+class InvalidPhotoPathException implements Exception {
+  const InvalidPhotoPathException(this.path);
+  final String path;
+  @override
+  String toString() => 'InvalidPhotoPathException: $path';
+}
+
 /// 上げるときの Content-Type。storage.rules は画像 (image/*) しか受け付けない。
 String photoContentType(String path) => switch (p.extension(path)) {
   '.png' => 'image/png',
@@ -156,6 +177,7 @@ class FirebasePhotoStore implements PhotoStore {
 
   @override
   Future<File> open(String path) async {
+    if (!isStoragePhotoPath(path)) throw InvalidPhotoPathException(path);
     final local = _local(path);
     if (await local.exists()) return local;
     await local.parent.create(recursive: true);
@@ -175,7 +197,10 @@ class FirebasePhotoStore implements PhotoStore {
     required String memoryId,
     required List<String> photos,
   }) async {
+    // ほかの思い出の写真を消さないよう、この思い出の置き場所のものだけを消す
+    final prefix = 'pairs/$pairId/memories/$memoryId/';
     for (final path in photos) {
+      if (!isStoragePhotoPath(path) || !path.startsWith(prefix)) continue;
       unawaited(_storage.ref(path).delete().catchError(_onError));
     }
     final dir = Directory(

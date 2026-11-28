@@ -1,7 +1,7 @@
-// storage.rules のテスト。思い出の写真はペアの 2 人だけが読み書きでき、画像で 10MB 未満だけ上げられること。
+// storage.rules のテスト。思い出の写真はペアの 2 人だけが読み書きでき、決まった置き場所に、画像で 10MB 未満だけ上げられること。
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { ALICE, EVE, PAIR, seedPair, setup } from './helpers.mjs';
+import { ALICE, BOB, EVE, PAIR, seedPair, setup } from './helpers.mjs';
 
 describe('storage.rules', () => {
   let env;
@@ -27,12 +27,32 @@ describe('storage.rules', () => {
   });
 
   it('画像でないもの・スクリプトを含められる画像 (SVG) は上げられない', async () => {
-    await assertFails(ref(ALICE, `pairs/${PAIR}/a.txt`).put(jpeg, { contentType: 'text/plain' }));
-    await assertFails(ref(ALICE, `pairs/${PAIR}/a.svg`).put(jpeg, { contentType: 'image/svg+xml' }));
-    await assertFails(ref(ALICE, `pairs/${PAIR}/a.html`).put(jpeg, { contentType: 'text/html' }));
+    await assertFails(ref(ALICE, `pairs/${PAIR}/memories/m1/a.txt`).put(jpeg, { contentType: 'text/plain' }));
+    await assertFails(ref(ALICE, `pairs/${PAIR}/memories/m1/a.svg`).put(jpeg, { contentType: 'image/svg+xml' }));
+    await assertFails(ref(ALICE, `pairs/${PAIR}/memories/m1/a.html`).put(jpeg, { contentType: 'text/html' }));
     for (const type of ['image/png', 'image/heic', 'image/webp']) {
-      await assertSucceeds(ref(ALICE, `pairs/${PAIR}/a`).put(jpeg, { contentType: type }));
+      await assertSucceeds(ref(ALICE, `pairs/${PAIR}/memories/m1/a`).put(jpeg, { contentType: type }));
     }
+  });
+
+  it('上げられるのは思い出の写真の置き場所 (memories/{memoryId}/{file}) だけ', async () => {
+    for (const path of [`pairs/${PAIR}/a.jpg`, `pairs/${PAIR}/memories/a.jpg`, `pairs/${PAIR}/memories/m1/x/a.jpg`, `pairs/${PAIR}/other/m1/a.jpg`]) {
+      await assertFails(ref(ALICE, path).put(jpeg, { contentType: 'image/jpeg' }));
+    }
+    await assertSucceeds(ref(ALICE, `pairs/${PAIR}/memories/m1/1.jpg`).put(jpeg, { contentType: 'image/jpeg' }));
+  });
+
+  it('ペアの人は写真を消せるが、解除したあとは消せない (相手が書き出す前に消されないように)', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx.storage().ref(`pairs/${PAIR}/memories/m1/1.jpg`).put(jpeg, { contentType: 'image/jpeg' });
+      await ctx.storage().ref(`pairs/${PAIR}/memories/m1/2.jpg`).put(jpeg, { contentType: 'image/jpeg' });
+    });
+    await assertSucceeds(ref(BOB, `pairs/${PAIR}/memories/m1/1.jpg`).delete());
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx.firestore().doc(`pairs/${PAIR}`).update({ unpairedAt: new Date(), unpairedBy: ALICE });
+    });
+    await assertFails(ref(BOB, `pairs/${PAIR}/memories/m1/2.jpg`).delete());
+    await assertFails(ref(ALICE, `pairs/${PAIR}/memories/m1/2.jpg`).delete());
   });
 
   it('解除したペアには上げられない (読むことはできる)', async () => {

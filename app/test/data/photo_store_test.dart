@@ -41,6 +41,59 @@ void main() {
     expect(photoContentType('a/1.unknown'), 'image/jpeg');
   });
 
+  test('写真のパスは storagePhotoPath の形だけを受け付ける (相手が書いた値でアプリのフォルダの外を指させない)', () {
+    expect(isStoragePhotoPath('pairs/pair1/memories/m1/1.jpg'), isTrue);
+    for (final bad in [
+      '',
+      '/etc/passwd',
+      '../Library/Preferences/x.plist',
+      'pairs/pair1/memories/m1/../../../../Library/x',
+      'pairs/pair1/memories/../1.jpg',
+      'pairs/pair1/memories/m1/..',
+      'pairs/pair1/memories/m1/.',
+      'pairs/pair1/memories//1.jpg',
+      'pairs/pair1/memories/m1/1.jpg/',
+      'pairs/pair1/other/m1/1.jpg',
+      'photos/m1/1.jpg',
+      r'pairs/pair1/memories/m1/..\..\x',
+    ]) {
+      expect(isStoragePhotoPath(bad), isFalse, reason: bad);
+    }
+  });
+
+  group('相手が書いた写真のパス', () {
+    late Directory root;
+    setUp(() => root = Directory.systemTemp.createTempSync('photos'));
+    tearDown(() => root.deleteSync(recursive: true));
+
+    test('形の違うパスは開かない (Storage にも端末のファイルにも触らない)', () async {
+      final outside = File(p.join(root.path, 'secret.txt'))
+        ..writeAsStringSync('x');
+      final store = FirebasePhotoStore(root, _UnusedStorage());
+      await expectLater(
+        store.open('pairs/pair1/memories/m1/../../../secret.txt'),
+        throwsA(isA<InvalidPhotoPathException>()),
+      );
+      await expectLater(
+        store.open(outside.path),
+        throwsA(isA<InvalidPhotoPathException>()),
+      );
+    });
+
+    test('思い出を消すとき、ほかの思い出・形の違うパスの写真は Storage から消さない', () async {
+      // _UnusedStorage は呼ばれると投げるので、消そうとしないことを確かめられる
+      await FirebasePhotoStore(root, _UnusedStorage()).deleteMemory(
+        pairId: 'pair1',
+        memoryId: 'm1',
+        photos: [
+          'pairs/pair1/memories/m2/1.jpg',
+          'pairs/pair2/memories/m1/1.jpg',
+          'pairs/pair1/memories/m1/../m2/1.jpg',
+        ],
+      );
+    });
+  });
+
   group('ペア解除のあと、端末の写真だけを消す', () {
     late Directory root;
     setUp(() => root = Directory.systemTemp.createTempSync('photos'));
