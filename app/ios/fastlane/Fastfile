@@ -57,23 +57,74 @@ platform :ios do
     )
   end
 
-  # TestFlight に上がっているビルドを、metadata/ の掲載文 (名前・説明文・キーワード・URL・新機能) を送って審査に出す。
+  # App Store に送る掲載の情報 (submit と metadata で同じものを送る)。
+  #   metadata/: 名前・サブタイトル・説明文・キーワード・プロモーション用テキスト・URL・新機能・著作権・カテゴリ・審査のメモ
+  #   age_rating.json: 年齢制限の質問の答え
+  #   screenshots/<言語>/: スクリーンショット (フォルダがあるときだけ送り、ストアのものと入れ替える)
+  #   審査の連絡先 (名前・電話・メール) は個人の情報なので、リポジトリに置かずに環境変数 (ASC_REVIEW_*) から入れる
+  #   App のプライバシーは API で送れないので、privacy レーン (手元で Apple ID でログインして実行)
+  private_lane :store_info do
+    screenshots = File.directory?("screenshots")
+    contact = {
+      first_name: ENV["ASC_REVIEW_FIRST_NAME"],
+      last_name: ENV["ASC_REVIEW_LAST_NAME"],
+      phone_number: ENV["ASC_REVIEW_PHONE"],
+      email_address: ENV["ASC_REVIEW_EMAIL"],
+    }.reject { |_, v| v.to_s.strip.empty? }
+    {
+      api_key: asc_key,
+      metadata_path: "./fastlane/metadata",
+      app_rating_config_path: "./fastlane/age_rating.json",
+      app_review_information: contact,
+      skip_screenshots: !screenshots,
+      screenshots_path: "./fastlane/screenshots",
+      overwrite_screenshots: screenshots,
+      force: true, # HTML のプレビューを作らない
+      precheck_include_in_app_purchases: false,
+    }
+  end
+
+  # TestFlight に上がっているビルドに、掲載の情報 (store_info) を付けて審査に出す。
   # 承認されたら自動で段階的リリース (7日) を始める。
   #   fastlane submit version:1.2.0 build_number:123
   lane :submit do |options|
     deliver(
-      api_key: asc_key,
+      **store_info,
       app_version: options.fetch(:version),
       build_number: options.fetch(:build_number).to_s,
-      metadata_path: "./fastlane/metadata",
       skip_binary_upload: true,
-      skip_screenshots: true,
       skip_app_version_update: false,
       submit_for_review: true,
       automatic_release: true,
       phased_release: true,
-      force: true, # HTML のプレビューを作らない
-      precheck_include_in_app_purchases: false,
+      submission_information: {
+        # HTTPS などの標準の暗号だけを使う (Info.plist の ITSAppUsesNonExemptEncryption と同じ)
+        export_compliance_uses_encryption: false,
+        # 共有されたページの名前・Google マップを表示する
+        content_rights_contains_third_party_content: true,
+      },
+    )
+  end
+
+  # 審査に出さずに、掲載の情報 (store_info) だけを App Store Connect に送る。
+  #   fastlane metadata version:1.0.0
+  lane :metadata do |options|
+    deliver(
+      **store_info,
+      app_version: options.fetch(:version),
+      skip_binary_upload: true,
+      skip_app_version_update: false,
+      submit_for_review: false,
+    )
+  end
+
+  # App のプライバシー (app_privacy_details.json) を送って公開する。
+  # App Store Connect API では送れないので、手元で Apple ID でログインして実行する (パスワードと 2 ファクタ認証を聞かれる)。
+  #   FASTLANE_USER=<Apple ID> bundle exec fastlane privacy
+  lane :privacy do
+    upload_app_privacy_details_to_app_store(
+      username: ENV.fetch("FASTLANE_USER"),
+      json_path: "./fastlane/app_privacy_details.json",
     )
   end
 end
