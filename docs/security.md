@@ -18,7 +18,7 @@ NICT のサイバー攻撃分析チーム (LETTICE) が 2026-10-13 に注意を�
 - Firestore と Storage のパス (`pairs/{pairId}/places/…`・`pairs/{pairId}/memories/…` など)
 - Google マップの API キー
 
-これを使えば、だれでもゲスト (匿名) でログインして、Firestore・Storage・Functions を直接呼べる。**アプリの画面で防いでいるだけのことは、守りにならない**。守りはすべてサーバー側 (セキュリティルールと Cloud Functions) に置く。アプリの難読化は主な守りにしない。
+これを使えば、だれでも自分の Google・Apple のアカウントでログインして (アプリはゲストのログインを使わないが、Authentication で「匿名」を有効にしたままなら、匿名でも)、Firestore・Storage・Functions を直接呼べる。**アプリの画面で防いでいるだけのことは、守りにならない**。守りはすべてサーバー側 (セキュリティルールと Cloud Functions) に置く。アプリの難読化は主な守りにしない。
 
 ## どこで何を守っているか
 
@@ -106,7 +106,7 @@ Cloud Functions とアプリのどちらも、シェル (`child_process`)・`eva
 2. **API キーを制限する** (Google Cloud コンソールの「認証情報」)
    - Google マップのキー (`AppDelegate.swift`・`AndroidManifest.xml`): アプリの制限を iOS のバンドル ID・Android のパッケージ名と署名の SHA-1 に。API の制限を Maps SDK for iOS / Android だけに
    - Firebase のキー (`GoogleService-Info.plist`・`google-services.json`): API の制限を、Firebase が使う API (Identity Toolkit・Firestore・Storage・Cloud Functions・FCM・Installations など) だけに
-3. **ゲスト (匿名) のログインの作りすぎを防ぐ**: Authentication の設定で、同じ IP からの新規作成の上限 (既定では 1 時間 100) を確かめる。使い捨てのゲストで回数の上限をすり抜ける総当たりを、IP ごとの上限と合わせて抑える
+3. **匿名のログインを止める**: アプリは 2026-11-30 から Apple・Google のログインだけを使う (docs/DESIGN.md「00 ログイン」)。Authentication の「匿名」を無効にして、使い捨てのアカウントをいくらでも作って回数の上限をすり抜ける総当たりを防ぐ。Google・Apple のアカウントも作れはするので、IP ごとの上限 (`joinPair`) と、同じ IP からの新規作成の上限 (Authentication の設定) はそのまま確かめる
 4. **`rateLimits` に TTL を設定する**: Firestore の TTL ポリシーで、コレクション `rateLimits` の `expiresAt` を有効にする (古い記録を自動で消す)
 5. **ログを見返す**: Cloud Logging と Firestore の監査ログ (データアクセスのログ) を、**2026 年 8 月以降**について確かめる
    - 同じ uid・IP からの `joinPair` の大量の失敗 (`not-found`)

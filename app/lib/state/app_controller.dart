@@ -58,6 +58,12 @@ class AppController extends AsyncNotifier<AppData> {
   /// (サーバーの分は Cloud Functions が消す)。起動したときは消し終わるまで待ってから画面を出す。
   @override
   Future<AppData> build() {
+    // Firebase の版は、ログインしている人のデータを読む。ログインした・ログアウトした (アカウントを削除した) ら
+    // signedInUidProvider が変わり、読み直す。00 ログインの画面を出しているあいだは読まない
+    if (ref.watch(accountServiceProvider) != null &&
+        ref.watch(signedInUidProvider).value == null) {
+      return Completer<AppData>().future;
+    }
     final first = Completer<AppData>();
     var purging = false;
     final sub = _repo.watch().listen(
@@ -439,7 +445,8 @@ class AppController extends AsyncNotifier<AppData> {
 
   /// ペア解除のあとで、端末のデータと写真を消してペアリングからやり直す。
   /// アカウントを削除する (docs/DESIGN.md「アカウントの削除」)。サーバーの片づけは [AccountService.deleteAccount]。
-  /// 消せたら、この端末に置いたペアの写真も消し、読み直す (新しいゲストとしてログインし、ペアリングの画面になる)。
+  /// 消せたら、この端末に置いたペアの写真も消す。ログアウトするので、00 ログインの画面に戻る
+  /// (ログインし直すと [signedInUidProvider] が変わり、読み直す)。
   /// アプリロック・通知・端末のカレンダーの設定は端末ごとのものなので残す。
   Future<DeleteOutcome> deleteAccount(AccountService account) async {
     final pairId = _data.pair?.id;
@@ -452,7 +459,6 @@ class AppController extends AsyncNotifier<AppData> {
         debugPrint('delete local photos: $e');
       }
     }
-    ref.invalidateSelf();
     return outcome;
   }
 

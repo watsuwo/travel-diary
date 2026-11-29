@@ -1,14 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/account_service.dart';
 import '../state/app_controller.dart';
 import 'app_lock_gate.dart';
 import 'home_shell.dart';
 import 'l10n.dart';
 import 'pairing_screen.dart';
+import 'sign_in_screen.dart';
 import 'theme.dart';
 
-/// 「お出かけ」。ペアがなければ 01 ペアリング、あれば下部タブの画面。
+/// 「お出かけ」。Firebase の版でログインしていなければ 00 ログイン。ペアがなければ 01 ペアリング、あれば下部タブの画面。
 /// アプリロックがオンなら、すべての画面の上にロック画面を重ねる。
 /// 言語は端末に合わせる (日本語・英語。どちらでもなければ日本語)。
 class OdekakeApp extends StatelessWidget {
@@ -43,6 +45,18 @@ class _Root extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Firebase の版は、はじめに Apple・Google でログインする (docs/DESIGN.md「00 ログイン」)
+    if (ref.watch(accountServiceProvider) != null) {
+      switch (ref.watch(signedInUidProvider)) {
+        case AsyncData(value: null) || AsyncError():
+          return const SignInScreen();
+        case AsyncData():
+          break;
+        default:
+          // ログインを確かめているあいだは、何も出さない面にする (01 がちらっと出ないように)
+          return const Scaffold(body: SizedBox.shrink());
+      }
+    }
     final data = ref.watch(appControllerProvider);
     return switch (data) {
       AsyncData(:final value) =>

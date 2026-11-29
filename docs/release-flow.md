@@ -135,7 +135,7 @@ Claude が `/release` のときに前回のタグからのコミットを読ん�
 
 | `app/ios/fastlane/metadata/<言語>/promotional_text.txt` | App Store のプロモーション用テキスト(審査なしで変えられる) | 170字 |
 | `app/ios/fastlane/metadata/copyright.txt`・`primary_category.txt`・`secondary_category.txt` | App Store の著作権・カテゴリ(`LIFESTYLE`・`TRAVEL`) | |
-| `app/ios/fastlane/metadata/review_information/notes.txt` | App Store の審査へのメモ(英語。ログインなしで使えることと、ペアの試し方) | 4000字 |
+| `app/ios/fastlane/metadata/review_information/notes.txt` | App Store の審査へのメモ(英語。最初に Apple・Google でログインすることと、ペアの試し方) | 4000字 |
 | `app/ios/fastlane/age_rating.json` | App Store の年齢制限の質問の答え | |
 | `app/ios/fastlane/app_privacy_details.json` | App Store の「App のプライバシー」(集めるデータと使い道) | |
 | `app/ios/fastlane/screenshots/<言語>/` | App Store のスクリーンショット(フォルダがあるときだけ送り、ストアのものと入れ替える) | |
@@ -232,14 +232,13 @@ CI のマシンには Xcode のアカウントがないので、配布用の証�
 ### 9.4 Firebase
 
 1. Firebase のプロジェクトを作り、**Blaze プラン**にする(Cloud Storage for Firebase と Cloud Functions に要る。無料枠は Blaze でも使える)。Google Cloud の「予算とアラート」で、月の予算(例: 500円)の通知を必ず設定する。
-2. Authentication で「匿名」「Google」「Apple」を有効にする(済み)。アプリははじめ **匿名** でログインし(`app/lib/data/auth_service.dart`)、設定の「アカウント」で Apple・Google のアカウントにつなぐ(`app/lib/data/firebase_account_service.dart`。uid とデータはそのまま引き継ぐ)。入れ直したときは、最初の画面の「Google で続ける / Apple で続ける」で前のアカウントに戻る。Firestore と Storage を作る(リージョンは `asia-northeast1`)。
+2. Authentication で「Google」「Apple」を有効にする(済み)。「匿名」は使わないので無効にする(docs/security.md)。アプリは最初の画面(00 ログイン)で Apple・Google のアカウントでログインする(`app/lib/data/firebase_account_service.dart`。docs/DESIGN.md「00 ログイン」)。入れ直したときも、同じアカウントでログインすれば前のデータに戻る。Firestore と Storage を作る(リージョンは `asia-northeast1`)。
    - Google: iOS は `Info.plist` の `GIDClientID` と URL スキーム(`GoogleService-Info.plist` の `CLIENT_ID`・`REVERSED_CLIENT_ID`)、Android は Firebase のアプリに署名の SHA-1 を登録したうえで、ウェブのクライアント ID(`googleServerClientId`)を使う。手元のデバッグ用の鍵の SHA-1 は登録済み。**アップロード鍵と Play のアプリ署名鍵の SHA-1 も、Firebase のプロジェクトの設定 → Android アプリに足し**、`flutterfire configure` で `google-services.json` を取り直す(足さないと、ストアの版で Google のログインが失敗する)。
    - Apple: iOS だけ(Firebase の `AppleAuthProvider` で標準のログイン)。`Runner.entitlements` に Sign in with Apple を入れてある。Apple Developer の App ID `com.watsuwo.odekake` で「Sign In with Apple」を有効にする(Xcode の自動署名なら、実機に入れるときに有効になる。match のプロファイルは作り直す)。Android で Apple のログインを出すには、Apple の Services ID と鍵を Firebase に入れる要がある(まだ)。
 3. アプリをつなぐ: 手元で `dart pub global activate flutterfire_cli` → `cd app && flutterfire configure --project <プロジェクト ID> --platforms android,ios`。できた `android/app/google-services.json`・`ios/Runner/GoogleService-Info.plist` と、書き換えられた Android の Gradle のファイル・Xcode のプロジェクトをコミットする(これらは秘密ではない。守りはセキュリティルールで行う)。
    - アプリはネイティブの設定ファイル(上の 2 つ)からプロジェクトを読む(`app/lib/data/firebase_setup.dart` の `Firebase.initializeApp()`)。同時にできる `lib/firebase_options.dart` は使わないので、コミットしなくてよい(Web に出すときは `firebaseOverrides(docs, options: DefaultFirebaseOptions.currentPlatform)` と渡す)。
    - アプリが Firebase を使うのは、`--dart-define=USE_FIREBASE=true` を付けてビルドしたときだけ。付けなければ、これまでどおり端末の中(`SharedPreferences`)に保存する。手元で試すときは `flutter run --dart-define=USE_FIREBASE=true`。設定ファイルがないまま付けると、起動のときに `Firebase.initializeApp()` が失敗する。
    - ストアに出すビルドは、`release.yml` の `flutter build appbundle` と `flutter build ios` に `--dart-define=USE_FIREBASE=true` を付けて Firebase につないでいる。**端末の中に保存したデータは Firestore に移さない**(移す処理はない)ので、端末保存の版はストアに出さない。
-   - 匿名のままのアカウントはアプリを消すと戻せないので、設定の「アカウント」でつないでもらう(つないでいないと設定に「ゲスト」と出る)。
 4. デプロイ用のサービスアカウントを作る: Google Cloud → IAM と管理 → サービスアカウントで作り、ロール「Firebase 管理者」「Cloud Functions 管理者」「サービス アカウント ユーザー」「Cloud Build サービス アカウント」「Artifact Registry 管理者」を与え、JSON の鍵を作って `FIREBASE_SERVICE_ACCOUNT_JSON` に入れる。
 5. 変数 `FIREBASE_PROJECT_ID` にプロジェクト ID を登録する。次に `main` に `firebase/` の変更が入ったとき(または Actions → `deploy-backend` → Run workflow)にデプロイされる。
 6. 手元で試すときは、`cd firebase && npm ci && npm test`(Java 21 が要る)。Functions だけなら `cd firebase/functions && npm ci && npm test`。
