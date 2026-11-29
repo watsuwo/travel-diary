@@ -24,6 +24,12 @@ export const JOIN_FAILURES_PER_IP: Limit = { max: 50, windowMs: HOUR };
 /** URL の読み取りを呼んだ回数 (外のサイトへの踏み台・費用の使いすぎを防ぐ)。ログインした人ごと。 */
 export const PREVIEWS_PER_USER: Limit = { max: 60, windowMs: HOUR };
 
+/**
+ * 週末の案の設定を保存した回数。保存すると、その週の案がまだなければ作る (地域の店とイベントを全部読む) ので、
+ * 何回でも呼んで読み取りの費用をかさませられないようにする。ログインした人ごと。
+ */
+export const WEEKEND_SAVES_PER_USER: Limit = { max: 20, windowMs: HOUR };
+
 /** 保存してあった値を窓として読む。形が違えば、まだ数えていないことにする。 */
 export function toWindow(raw: unknown): Window | null {
   const w = raw as Partial<Window> | null | undefined;
