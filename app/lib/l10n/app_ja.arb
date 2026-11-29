@@ -983,17 +983,13 @@
   "@accountSettingsTile": {
     "description": "設定: アカウントの項目"
   },
-  "accountGuestSubtitle": "ゲスト(アプリを消すとデータに戻れません)",
-  "@accountGuestSubtitle": {
-    "description": "設定: アカウントにつないでいないときの説明"
+  "accountSignedInBody": "このアカウントでログインしています。アプリを入れ直したり機種を変えたりしたときは、同じアカウントでログインするとデータに戻れます。",
+  "@accountSignedInBody": {
+    "description": "アカウントの画面: ログインしているアカウントの説明"
   },
-  "accountGuestBody": "いまはゲストとして使っています。アプリを消したり機種を変えたりするとデータに戻れなくなるので、Apple か Google のアカウントにつないでおいてください。いまのデータはそのまま引き継ぎます。",
-  "@accountGuestBody": {
-    "description": "アカウントの画面: つないでいないときの説明"
-  },
-  "accountLinkedBody": "アカウントにつないでいます。アプリを入れ直したり機種を変えたりしたときは、最初の画面で同じアカウントでログインするとデータに戻れます。",
-  "@accountLinkedBody": {
-    "description": "アカウントの画面: つないであるときの説明"
+  "signInBody": "ふたりの手帳は、アカウントに保存します。機種を変えても、同じアカウントでログインすれば戻れます。",
+  "@signInBody": {
+    "description": "00 ログインの画面: なぜログインするかの説明"
   },
   "accountContinueWithApple": "Apple で続ける",
   "@accountContinueWithApple": {
@@ -1003,21 +999,13 @@
   "@accountContinueWithGoogle": {
     "description": "Google のログインのボタン"
   },
-  "accountLinked": "アカウントにつなぎました",
-  "@accountLinked": {
-    "description": "アカウントにつないだときの知らせ (画面の下に一瞬出るもの)"
+  "accountOtherProvider": "このメールアドレスは、もう一方のログインで使われています。前にログインしたときと同じほう(Apple か Google)で、もう一度試してください。",
+  "@accountOtherProvider": {
+    "description": "同じメールアドレスで、もう一方のログイン (Apple か Google) を前に使っているとき"
   },
-  "accountAlreadyInUse": "このアカウントは、別のデータで使われています。そのデータに戻るには、アプリを入れ直して、最初の画面からログインしてください。",
-  "@accountAlreadyInUse": {
-    "description": "つなごうとしたアカウントがほかの uid で使われているとき"
-  },
-  "accountLinkFailed": "ログインできませんでした。通信の状態を確かめて、もう一度試してください。",
-  "@accountLinkFailed": {
+  "accountSignInFailed": "ログインできませんでした。通信の状態を確かめて、もう一度試してください。",
+  "@accountSignInFailed": {
     "description": "ログインに失敗したとき"
-  },
-  "accountRestoreHint": "前に使っていたアカウントでログインすると、そのデータに戻れます。",
-  "@accountRestoreHint": {
-    "description": "ペアリングの画面: 前のアカウントでログインする説明"
   },
   "specialDaysTitle": "記念日",
   "@specialDaysTitle": {
@@ -1466,7 +1454,7 @@
   },
   "deleteAccountConsequenceApple": "削除の前に、本人の確かめのため、Apple でもう一度ログインします。",
   "@deleteAccountConsequenceApple": {
-    "description": "アカウントの削除: Apple をつないでいるとき (iOS)。Apple のトークンを取り消すためにログインし直す"
+    "description": "アカウントの削除: Apple でログインしているとき (iOS)。Apple のトークンを取り消すためにログインし直す"
   },
   "deleteAccountExportHint": "残しておきたい投稿は、削除の前に書き出してください。",
   "@deleteAccountExportHint": {

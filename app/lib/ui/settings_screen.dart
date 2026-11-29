@@ -101,13 +101,13 @@ class SettingsScreen extends ConsumerWidget {
               ListTile(
                 key: const Key('settings.account'),
                 title: Text(l.accountSettingsTile),
-                subtitle: Text(
-                  account.links.isEmpty
-                      ? l.accountGuestSubtitle
-                      : account.links
+                subtitle: account.links.isEmpty
+                    ? null
+                    : Text(
+                        account.links
                             .map((a) => a.email ?? a.provider.name)
                             .join(l.listSeparator),
-                ),
+                      ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(

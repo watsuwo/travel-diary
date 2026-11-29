@@ -2,20 +2,27 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
 abstract interface class AuthService {
-  /// ログインして uid を返す。ログイン済みならそのまま返す。
+  /// ログインしている人の uid を返す。ログインしていなければ [NotSignedInException]。
   Future<String> signIn();
+}
+
+/// ログインしていない (00 ログインの画面で Apple・Google でログインする前)。
+class NotSignedInException implements Exception {
+  const NotSignedInException();
+
+  @override
+  String toString() => 'NotSignedInException';
 }
 
 /// Firebase Authentication でのログイン。
 ///
-/// はじめは匿名でログインする。匿名のアカウントはアプリを消すと戻せないので、設定の「アカウント」で
-/// Apple・Google のアカウントにつなぐ (firebase_account_service.dart。uid とデータはそのまま引き継ぐ)。
+/// ゲスト (匿名) のログインはしない。00 ログインの画面で、Apple・Google のアカウントでログインしてから読む
+/// (firebase_account_service.dart。docs/DESIGN.md「00 ログイン」)。
 class FirebaseAuthService(final FirebaseAuth _auth) implements AuthService {
   @override
   Future<String> signIn() async {
     final current = _auth.currentUser;
-    if (current != null) return current.uid;
-    final cred = await _auth.signInAnonymously();
-    return cred.user!.uid;
+    if (current == null) throw const NotSignedInException();
+    return current.uid;
   }
 }

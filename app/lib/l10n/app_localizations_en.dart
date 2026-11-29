@@ -781,16 +781,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountSettingsTile => 'Account';
 
   @override
-  String get accountGuestSubtitle =>
-      'Guest (you\'ll lose your data if you delete the app)';
+  String get accountSignedInBody =>
+      'You\'re signed in with this account. If you reinstall the app or change phones, sign in with the same account to get your data back.';
 
   @override
-  String get accountGuestBody =>
-      'You\'re using the app as a guest. If you delete the app or change phones, you won\'t be able to get your data back, so please connect an Apple or Google account. Your current data stays as it is.';
-
-  @override
-  String get accountLinkedBody =>
-      'Your account is connected. If you reinstall the app or change phones, sign in with the same account on the first screen to get your data back.';
+  String get signInBody =>
+      'Your shared notebook is saved to your account. If you change phones, sign in with the same account to get it back.';
 
   @override
   String get accountContinueWithApple => 'Continue with Apple';
@@ -799,19 +795,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountContinueWithGoogle => 'Continue with Google';
 
   @override
-  String get accountLinked => 'Account connected';
+  String get accountOtherProvider =>
+      'This email address is already used with the other sign-in option. Try again with the one you used before (Apple or Google).';
 
   @override
-  String get accountAlreadyInUse =>
-      'This account is already used with other data. To go back to that data, reinstall the app and sign in from the first screen.';
-
-  @override
-  String get accountLinkFailed =>
+  String get accountSignInFailed =>
       'Couldn\'t sign in. Check your connection and try again.';
-
-  @override
-  String get accountRestoreHint =>
-      'Sign in with the account you used before to get your data back';
 
   @override
   String get specialDaysTitle => 'Special days';

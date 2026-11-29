@@ -9,7 +9,8 @@
 //
 //   cd firebase && DEVICE=<デバイス ID> npm run test:app
 //
-// 端末 2 台の代わりに、名前の違う Firebase アプリを 2 つ (さき・けんた) 立て、それぞれ匿名でログインする。
+// 端末 2 台の代わりに、名前の違う Firebase アプリを 2 つ (さき・けんた) 立て、それぞれ匿名でログインする
+// (アプリは Apple・Google でログインするが、エミュレーターでは匿名のログインで代わりにする)。
 // 書き込みがルールで拒まれたら writeErrors に入るので、各テストの終わりに空であることを確かめる。
 import 'dart:async';
 import 'dart:convert';
@@ -101,7 +102,7 @@ Future<void> eventually(bool Function() ok, {String Function()? reason}) async {
   }
 }
 
-/// 1 台の端末 (1 人)。Firebase のアプリを 1 つ持ち、その中で匿名でログインする。
+/// 1 台の端末 (1 人)。Firebase のアプリを 1 つ持ち、その中で匿名でログインする (00 ログインの代わり)。
 class Device {
   Device._(this.app, this.repo, this.writeErrors);
 
@@ -131,13 +132,15 @@ class Device {
       ),
     );
     await connectToEmulators(app);
+    // アプリの 00 ログイン (Apple・Google) の代わり。watch() はログインしている人のデータを読む
+    await FirebaseAuth.instanceFor(app: app).signInAnonymously();
     final errors = <Object>[];
     final device = Device._(
       app,
       firestoreAppRepository(app, onWriteError: (e, _) => errors.add(e)),
       errors,
     );
-    // watch() がログインし、最初のデータ (ペアなし) を流す
+    // watch() が最初のデータ (ペアなし) を流す
     final first = Completer<void>();
     device._subs.add(
       device.repo.watch().listen(

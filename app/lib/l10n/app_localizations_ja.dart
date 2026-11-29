@@ -746,15 +746,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get accountSettingsTile => 'アカウント';
 
   @override
-  String get accountGuestSubtitle => 'ゲスト(アプリを消すとデータに戻れません)';
+  String get accountSignedInBody =>
+      'このアカウントでログインしています。アプリを入れ直したり機種を変えたりしたときは、同じアカウントでログインするとデータに戻れます。';
 
   @override
-  String get accountGuestBody =>
-      'いまはゲストとして使っています。アプリを消したり機種を変えたりするとデータに戻れなくなるので、Apple か Google のアカウントにつないでおいてください。いまのデータはそのまま引き継ぎます。';
-
-  @override
-  String get accountLinkedBody =>
-      'アカウントにつないでいます。アプリを入れ直したり機種を変えたりしたときは、最初の画面で同じアカウントでログインするとデータに戻れます。';
+  String get signInBody => 'ふたりの手帳は、アカウントに保存します。機種を変えても、同じアカウントでログインすれば戻れます。';
 
   @override
   String get accountContinueWithApple => 'Apple で続ける';
@@ -763,17 +759,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get accountContinueWithGoogle => 'Google で続ける';
 
   @override
-  String get accountLinked => 'アカウントにつなぎました';
+  String get accountOtherProvider =>
+      'このメールアドレスは、もう一方のログインで使われています。前にログインしたときと同じほう(Apple か Google)で、もう一度試してください。';
 
   @override
-  String get accountAlreadyInUse =>
-      'このアカウントは、別のデータで使われています。そのデータに戻るには、アプリを入れ直して、最初の画面からログインしてください。';
-
-  @override
-  String get accountLinkFailed => 'ログインできませんでした。通信の状態を確かめて、もう一度試してください。';
-
-  @override
-  String get accountRestoreHint => '前に使っていたアカウントでログインすると、そのデータに戻れます。';
+  String get accountSignInFailed => 'ログインできませんでした。通信の状態を確かめて、もう一度試してください。';
 
   @override
   String get specialDaysTitle => '記念日';
