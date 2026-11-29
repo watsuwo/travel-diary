@@ -17,6 +17,7 @@ export type NotificationKind =
   | 'specialDaySoon'
   | 'specialDay'
   | 'onThisDay'
+  | 'weekendIdea'
   | 'deletionSoon';
 
 /** 設定の「通知」の種類。always はオフにできない。 */
@@ -27,6 +28,7 @@ export type NotificationCategory =
   | 'specialDays'
   | 'questions'
   | 'onThisDay'
+  | 'weekendIdea'
   | 'always';
 
 export const CATEGORY: Record<NotificationKind, NotificationCategory> = {
@@ -43,6 +45,7 @@ export const CATEGORY: Record<NotificationKind, NotificationCategory> = {
   specialDaySoon: 'specialDays',
   specialDay: 'specialDays',
   onThisDay: 'onThisDay',
+  weekendIdea: 'weekendIdea',
   deletionSoon: 'always',
 };
 
@@ -94,6 +97,7 @@ const CATEGORY_KEYS: Record<NotificationCategory, true> = {
   specialDays: true,
   questions: true,
   onThisDay: true,
+  weekendIdea: true,
   always: true,
 };
 
@@ -234,6 +238,11 @@ export function buildMessage(kind: NotificationKind, v: MessageVars, opts: { lan
       return ja
         ? { title: hide ? '1年前の今日の思い出があります' : `1年前の今日は「${v.memory}」の日でした`, body: '思い出を見返してみませんか？' }
         : { title: hide ? 'You have a memory from a year ago' : `A year ago today: ${v.memory}`, body: 'Take a look back?' };
+    case 'weekendIdea':
+      // 案のタイトルは場所の名前を含むので、中身を出さない人には日付だけ
+      return ja
+        ? { title: '今週末の案が届きました', body: hide ? day : `${day} ${v.plan}` }
+        : { title: 'Your weekend idea is here', body: hide ? day : `${day} ${v.plan}` };
     case 'deletionSoon':
       return ja
         ? { title: '3日後にデータが消えます', body: '自分の投稿を書き出すなら、今のうちです。' }
@@ -243,7 +252,8 @@ export function buildMessage(kind: NotificationKind, v: MessageVars, opts: { lan
 
 /**
  * 押したときに開く画面 (アプリの lib/data/notification_routes.dart が読む)。
- * home / places / place:{id} / calendar:{yyyy-MM-dd} / memory:{id} / makeMemory:{planId} / answer / export。
+ * home / places / place:{id} / calendar:{yyyy-MM-dd} / memory:{id} / makeMemory:{planId} / answer / export / weekend。
+ * 古い版のアプリは知らない行き先をホームにする (notification_route.dart)。
  */
 export function routeFor(kind: NotificationKind, ids: { placeId?: string; date?: string; memoryId?: string; planId?: string; count?: number }): string {
   switch (kind) {
@@ -263,6 +273,8 @@ export function routeFor(kind: NotificationKind, ids: { placeId?: string; date?:
       return 'answer';
     case 'deletionSoon':
       return 'export';
+    case 'weekendIdea':
+      return 'weekend';
     default:
       return 'home';
   }

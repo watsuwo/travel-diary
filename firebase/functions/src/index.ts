@@ -5,6 +5,7 @@
 //   - 通知の送信 (相手の動き。notifications.ts。決まりは notify.ts・docs/DESIGN.md の「通知」)
 //   - 時刻で送る通知 (予定の前日・翌朝の「思い出にする？」・記念日・1年前の今日・削除の予告。scheduledNotifications.ts・schedule.ts)
 //   - アカウントの削除 (deleteAccount。片づけ方は accountDeletion.ts)
+//   - 週末の案 (設定の保存・止める・別の案・この案で行く・木曜の夜の定期実行。suggestion/functions.ts)
 import { initializeApp } from 'firebase-admin/app';
 import { FieldPath, FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
@@ -90,3 +91,10 @@ export {
   flushNotificationQueue,
 } from './notifications.js';
 export { sendScheduledNotifications } from './scheduledNotifications.js';
+export {
+  saveWeekendSettings,
+  stopWeekendSuggestions,
+  skipSuggestion,
+  acceptSuggestion,
+  sendWeekendSuggestions,
+} from './suggestion/functions.js';

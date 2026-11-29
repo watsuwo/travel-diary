@@ -67,3 +67,5 @@ jobs:
           npm test
       - name: セキュリティルールのテスト (エミュレーター)
         run: npm test
+      - name: 週末の案の関数のテスト (エミュレーター)
+        run: npm run test:suggestion

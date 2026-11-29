@@ -488,6 +488,7 @@ void main() {
       'specialDays',
       'busy',
       'questions',
+      'suggestions',
     ]) {
       await expectLater(theirs.collection(c).get(server), deniedByRules);
       await expectLater(eve.db.collectionGroup(c).get(server), deniedByRules);

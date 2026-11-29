@@ -1,15 +1,14 @@
-// ペアの今週末の案を 1 つ作って保存する。木曜の定期実行と、アプリから呼ぶ関数 (段階 1 で作る) が使う。
+// ペアの今週末の案を 1 つ作って保存する。木曜の定期実行 (scheduled.ts) と、アプリから呼ぶ関数 (functions.ts) が使う。
 // odekake の plan_context (SQL) と create_plan、generate.ts を Firestore に置き換えたもの。
-// 段階 0 の確認用。まだ index.ts から export しない (デプロイしない)。
 //
-// 置き場所 (段階 0 の仮。決めたら firestore.rules・docs/security.md に足す):
-//   stations/{id}                  { name, regionId, lat, lng }                         書くのはサーバーだけ。アプリは読めない
-//   spots/{id}                     { regionId, name, genre, lat, lng, isTrending, area }  同上 (運営が登録した店)
+// 置き場所 (firestore.rules・docs/security.md):
+//   stations/{id}                  { name, kana, regionId, lat, lng }                   書くのはサーバーだけ。ログインした人は読める (駅を選ぶため)
+//   spots/{id}                     { regionId, name, genre, lat, lng, isTrending, area }  書くのはサーバーだけ。アプリは読めない (運営が登録した店)
 //   events/{id}                    { regionId, status, title, genre, spotId, venueName, startsOn, endsOn,
 //                                    closedDates, priceYen, requiresReservation, lat, lng, area }  同上。status が published のものだけ使う
 //   weather/{regionId}_{yyyy-MM-dd} { summary, precipitationProbability }               同上
-//   pairs/{pairId}.weekend         { stationId, genres: { uid: Genre[] } }              週末の案の設定 (止めたら消す)
-//   pairs/{pairId}/suggestions/{その週末の土曜}  下の SuggestionDoc。書くのはサーバーだけ
+//   pairs/{pairId}.weekend         { active, stationId, stationName, genres: { uid: Genre[] } }  週末の案の設定。書くのはサーバーだけ
+//   pairs/{pairId}/suggestions/{その週末の土曜}  下の SuggestionDoc。書くのはサーバーだけ。ペアの 2 人が読める
 import type { Firestore } from 'firebase-admin/firestore';
 import { FieldValue } from 'firebase-admin/firestore';
 import {
@@ -69,8 +68,8 @@ export async function generateSuggestion(
   const pair = (await pairRef.get()).data();
   const members: string[] = Array.isArray(pair?.members) ? pair.members : [];
   if (!pair || members.length < 2 || pair.unpairedAt != null) return { kind: 'notPaired' };
-  const weekend = pair.weekend as { stationId?: string; genres?: Record<string, unknown> } | undefined;
-  if (!weekend?.stationId) return { kind: 'notSetUp' };
+  const weekend = pair.weekend as { active?: boolean; stationId?: string; genres?: Record<string, unknown> } | undefined;
+  if (!weekend?.stationId || weekend.active === false) return { kind: 'notSetUp' };
 
   const saturday = weekendSaturday(today);
   const ref = pairRef.collection('suggestions').doc(saturday);
@@ -174,9 +173,22 @@ export async function generateSuggestion(
     skipCount: (current?.skipCount ?? 0) + (skip ? 1 : 0),
     shownIds: [...new Set([...(current?.shownIds ?? []), ...shown])],
   };
-  // 段階 1 では、二重に呼ばれたとき・ふたりが同時に別の案を押したときに備えてトランザクションにする
-  await ref.set({ ...doc, updatedAt: FieldValue.serverTimestamp(), ...(skip ? { lastSkipReason: skip.reason } : {}) });
+  // 読んでから書くまでに、ほかの呼び出し (木曜の定期実行と設定の保存が重なった・ふたりが同時に別の案を押した・決めた) が
+  // 案を変えていたら、書かずにそちらを返す (別の案を 2 回分進めたり、決めた案を上書きしたりしない)
+  const changed = await db.runTransaction(async (tx) => {
+    const now = (await tx.get(ref)).data() as SuggestionDoc | undefined;
+    if (now && !sameVersion(now, current)) return now;
+    tx.set(ref, { ...doc, updatedAt: FieldValue.serverTimestamp(), ...(skip ? { lastSkipReason: skip.reason } : {}) });
+    return null;
+  });
+  if (changed) return { kind: 'existing', id: saturday, doc: changed };
   return { kind: 'created', id: saturday, doc };
+}
+
+/** 読んだときと同じ案か (作った・別の案にした・決めたで変わる項目を比べる)。 */
+function sameVersion(a: SuggestionDoc | undefined, b: SuggestionDoc | undefined): boolean {
+  if (!a || !b) return !a && !b;
+  return a.skipCount === b.skipCount && a.status === b.status && a.title === b.title && a.date === b.date;
 }
 
 function strings(v: unknown): string[] {
