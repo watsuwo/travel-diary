@@ -4,6 +4,7 @@
 import 'package:intl/intl.dart';
 
 import '../domain/anniversary.dart';
+import '../domain/weekend.dart';
 import '../l10n/app_localizations.dart';
 
 /// 5月4日(土) / Sat, May 4
@@ -36,3 +37,10 @@ String formatRelative(AppLocalizations l, DateTime d, DateTime today) {
 /// 5月4日(土)・あと3日
 String formatDateWithRelative(AppLocalizations l, DateTime d, DateTime today) =>
     l.dateWithRelative(formatDate(l, d), formatRelative(l, d, today));
+
+/// 週末の案の日付と、分かれば天気 (例: 11月30日(土) 晴れ)。
+String weekendDateLabel(AppLocalizations l, WeekendSuggestion s) {
+  final date = formatDate(l, s.date);
+  final w = s.weatherSummary;
+  return w == null || w.isEmpty ? date : l.weekendDateWeather(date, w);
+}

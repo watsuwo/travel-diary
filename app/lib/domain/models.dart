@@ -233,6 +233,61 @@ class const PlaceLocation(final double lat, final double lng) {
   String toString() => 'PlaceLocation($lat, $lng)';
 }
 
+/// 予定・週末の案で寄る場所の 1 つ。週末の案から作った予定は、案の 3 か所を時刻つきで持つ
+/// (docs/DESIGN.md「週末の案」の「決めたこと」)。書くのはサーバー (firebase/functions/src/suggestion/requests.ts)。
+class const PlanStop({
+  /// 着く時刻 (`HH:mm`)。
+  required final String startsAt,
+  required final String name,
+
+  /// ひとこと (「今週末まで」「行きたい場所」など)。
+  final String? note,
+
+  /// 前の場所からの徒歩の分数。はじめの場所は null。
+  final int? walkMinutes,
+
+  /// 案の主役 (企画展・行きたい場所など)。
+  final bool isMain = false,
+  final PlaceLocation? location,
+
+  /// ペアの行きたい場所から来たものなら、その ID。
+  final String? placeId,
+}) {
+  Map<String, Object?> toJson() => {
+    'startsAt': startsAt,
+    'name': name,
+    'note': note,
+    'walkMinutes': walkMinutes,
+    'isMain': isMain,
+    'lat': location?.lat,
+    'lng': location?.lng,
+    'placeId': placeId,
+  };
+
+  /// 保存データ・サーバーの値を読む。形が違えば null (その場所だけ出さない)。
+  static PlanStop? tryParse(Object? json) {
+    if (json is! Map) return null;
+    final startsAt = json['startsAt'], name = json['name'];
+    if (startsAt is! String || name is! String) return null;
+    final walk = json['walkMinutes'];
+    return PlanStop(
+      startsAt: startsAt,
+      name: name,
+      note: json['note'] is String ? json['note'] as String : null,
+      walkMinutes: walk is num ? walk.toInt() : null,
+      isMain: json['isMain'] == true,
+      location: PlaceLocation.tryParse(json['lat'], json['lng']),
+      placeId: json['placeId'] is String ? json['placeId'] as String : null,
+    );
+  }
+
+  /// 場所の一覧を読む。読めないものは除く。
+  static List<PlanStop> listFromJson(Object? json) => [
+    if (json is List)
+      for (final e in json) ?PlanStop.tryParse(e),
+  ];
+}
+
 /// ふたりの予定。
 class const Plan({
   required final String id,
@@ -244,7 +299,21 @@ class const Plan({
   final String? placeId,
   final String address = '',
   final String memo = '',
+
+  /// 週末の案から作った予定の 3 か所 (時刻の順)。ほかの予定は空。
+  final List<PlanStop> stops = const [],
+
+  /// 週末の案から作った予定の、主役の場所の位置。行きたい場所の位置がないとき、思い出マップと写真の候補で使う。
+  final PlaceLocation? location,
+
+  /// 週末の案から作った予定なら、その案の週 (その週末の土曜の `yyyy-MM-dd`)。
+  final String? suggestionId,
 }) {
+  /// 行きたい場所の位置、なければ予定の位置 (週末の案の主役)。
+  PlaceLocation? locationWith(Place? place) => place?.location ?? location;
+
+  // 週末の案の項目 (stops・lat・lng・suggestionId) は、ないときは書かない。
+  // アプリからは足したり変えたりできない (firestore.rules の plans。書くのはサーバー)
   Map<String, Object?> toJson() => {
     'id': id,
     'title': title,
@@ -253,6 +322,9 @@ class const Plan({
     'placeId': placeId,
     'address': address,
     'memo': memo,
+    if (stops.isNotEmpty) 'stops': [for (final s in stops) s.toJson()],
+    if (location case final at?) ...{'lat': at.lat, 'lng': at.lng},
+    'suggestionId': ?suggestionId,
   };
 
   factory fromJson(Map<String, Object?> j) => Plan(
@@ -263,6 +335,10 @@ class const Plan({
     placeId: j['placeId'] as String?,
     address: j['address'] as String? ?? '',
     memo: j['memo'] as String? ?? '',
+    // 週末の案の項目は後から足した。古いデータ・アプリで作った予定にはない
+    stops: PlanStop.listFromJson(j['stops']),
+    location: PlaceLocation.tryParse(j['lat'], j['lng']),
+    suggestionId: j['suggestionId'] as String?,
   );
 }
 

@@ -9,6 +9,7 @@ import 'confirm.dart';
 import 'format.dart';
 import 'l10n.dart';
 import 'make_memory_screen.dart';
+import 'plan_detail_screen.dart';
 import 'section_heading.dart';
 import 'text_input_dialog.dart';
 
@@ -164,9 +165,26 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
           for (final p in dayPlans)
             Card(
               child: ListTile(
+                key: Key('calendar.plan.${p.id}'),
                 leading: Icon(Icons.event, color: theme.colorScheme.primary),
                 title: Text(p.title),
-                subtitle: p.address.isEmpty && p.memo.isEmpty
+                // 週末の案から作った予定は、3 か所のタイムラインを開ける
+                onTap: p.stops.isEmpty
+                    ? null
+                    : () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => PlanDetailScreen(planId: p.id),
+                        ),
+                      ),
+                subtitle: p.stops.isNotEmpty
+                    ? Text(
+                        l.weekendFirstStop(
+                          p.stops.length - 1,
+                          p.stops.first.startsAt,
+                          p.stops.first.name,
+                        ),
+                      )
+                    : p.address.isEmpty && p.memo.isEmpty
                     ? null
                     : Text(
                         [

@@ -1136,4 +1136,196 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get deleteAccountFailed => '削除できませんでした。通信の状態を確かめて、もう一度試してください。';
+
+  @override
+  String get weekendTitle => '週末の案';
+
+  @override
+  String get weekendIntroTitle => '週末の案を受け取る';
+
+  @override
+  String get weekendIntroBody => 'ふたりの空いている週末に、行き先の案を1つ届けます。木曜の夜に届きます。';
+
+  @override
+  String get weekendIntroLater => 'あとで';
+
+  @override
+  String get weekendIntroStart => 'はじめる';
+
+  @override
+  String get weekendCardHeading => '今週末の案';
+
+  @override
+  String weekendDateWeather(String date, String weather) {
+    return '$date $weather';
+  }
+
+  @override
+  String weekendFirstStop(int count, String time, String place) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$time $place ほか$countか所',
+      zero: '$time $place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get weekendWhyNow => 'なぜ今';
+
+  @override
+  String get weekendBudget => '予算';
+
+  @override
+  String get weekendAccept => 'この案で行く';
+
+  @override
+  String get weekendSkip => '別の案を見る';
+
+  @override
+  String get weekendAskGenres => '好きな過ごし方を選ぶと、ふたりに合う案になります。';
+
+  @override
+  String get weekendAskGenresAction => '選ぶ';
+
+  @override
+  String get weekendAccepted => '予定に入れました';
+
+  @override
+  String get weekendAcceptFailed => '予定に入れられませんでした。通信できる場所で、もう一度試してください。';
+
+  @override
+  String get weekendAcceptNotAllowed => 'この案は、もう予定に入れられません。木曜の夜に新しい案が届きます。';
+
+  @override
+  String get weekendLoadFailed => '週末の案を読み込めませんでした。通信できる場所で、もう一度試してください。';
+
+  @override
+  String get weekendNone => '今週末の案はまだありません。案は木曜の夜に届きます。';
+
+  @override
+  String get weekendAlreadyAccepted => 'この案は予定に入れてあります。';
+
+  @override
+  String weekendWalk(int minutes) {
+    return '徒歩$minutes分';
+  }
+
+  @override
+  String get weekendStopOnList => '行きたい場所';
+
+  @override
+  String get weekendStopSave => '行きたい場所に保存';
+
+  @override
+  String get weekendStopSaved => '行きたい場所に保存しました';
+
+  @override
+  String get weekendSkipReasonTitle => '別の案にする理由';
+
+  @override
+  String get weekendSkipReasonHint => '選ばなくてもかまいません。';
+
+  @override
+  String get weekendSkipFar => '遠い';
+
+  @override
+  String get weekendSkipNotInMood => '気分じゃない';
+
+  @override
+  String get weekendSkipBeenThere => '行ったことがある';
+
+  @override
+  String get weekendSkipNoCandidates => 'ほかに出せる案がありませんでした';
+
+  @override
+  String get weekendSkipLimit => '今週の別の案はここまでです。木曜の夜に新しい案が届きます。';
+
+  @override
+  String get weekendSkipFailed => '別の案を出せませんでした。通信できる場所で、もう一度試してください。';
+
+  @override
+  String get weekendStation => '出かける駅';
+
+  @override
+  String get weekendStationExample => '例: 清澄白河';
+
+  @override
+  String get weekendStationNote => 'ふたりで1つです。相手が変えても変わります。';
+
+  @override
+  String get weekendStationNotServed => 'いまは東京のまわりだけで届けています。';
+
+  @override
+  String get weekendStationNoMatch => 'その名前の駅は見つかりませんでした。';
+
+  @override
+  String get weekendStationSearchFailed => '駅を探せませんでした。通信できる場所で、もう一度試してください。';
+
+  @override
+  String weekendGenres(int max) {
+    return '好きな過ごし方($maxつまで)';
+  }
+
+  @override
+  String get weekendGenresNote => '自分の分です。相手の分は相手が選びます。';
+
+  @override
+  String get weekendGenreCafe => 'カフェ';
+
+  @override
+  String get weekendGenreFood => 'ご飯';
+
+  @override
+  String get weekendGenreArt => '展示';
+
+  @override
+  String get weekendGenreNature => '自然・公園';
+
+  @override
+  String get weekendGenreShopping => '買い物';
+
+  @override
+  String get weekendGenreWorkshop => '体験';
+
+  @override
+  String get weekendGenreMusic => '音楽・ライブ';
+
+  @override
+  String get weekendSaved => '設定を保存しました';
+
+  @override
+  String get weekendSaveFailed => '保存できませんでした。通信できる場所で、もう一度試してください。';
+
+  @override
+  String get weekendSaveTooMany =>
+      '続けて何度も保存したため、いまは保存できません。時間をおいて、もう一度試してください。';
+
+  @override
+  String get weekendStop => '週末の案を止める';
+
+  @override
+  String get weekendStopBody => 'ふたりとも案が届かなくなります。設定からまた始められます。';
+
+  @override
+  String get weekendStopConfirm => '止める';
+
+  @override
+  String get weekendStopped => '週末の案を止めました';
+
+  @override
+  String get weekendStopFailed => '止められませんでした。通信できる場所で、もう一度試してください。';
+
+  @override
+  String get weekendOff => 'オフ';
+
+  @override
+  String get notificationsCategoryWeekendIdea => '週末の案';
+
+  @override
+  String get planDetailTitle => '予定';
+
+  @override
+  String get planDeleted => 'この予定は削除されました';
 }

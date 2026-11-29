@@ -17,6 +17,10 @@ import 'notification_settings_screen.dart';
 import 'special_days_screen.dart';
 import 'text_input_dialog.dart';
 import 'unpair_screen.dart';
+import '../data/weekend_service.dart';
+import '../domain/weekend.dart';
+import '../state/weekend_controller.dart';
+import 'weekend_settings_screen.dart';
 
 /// 設定。呼び名・付き合った日・招待コード・アカウント・端末カレンダーの読み取り・アプリロック・ペアの解除。
 class SettingsScreen extends ConsumerWidget {
@@ -76,6 +80,28 @@ class SettingsScreen extends ConsumerWidget {
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => const SpecialDaysScreen(),
+                  ),
+                ),
+              ),
+            // 週末の案はペア向けなので、相手が加わってから (Firebase につないだ版だけ)
+            if (ref.watch(weekendServiceProvider) != null &&
+                pair.isComplete &&
+                !pair.isUnpaired)
+              ListTile(
+                key: const Key('settings.weekend'),
+                title: Text(l.weekendTitle),
+                subtitle: Text(switch (ref
+                    .watch(weekendProvider)
+                    .value
+                    ?.settings) {
+                  WeekendSettings(active: true, :final stationName) =>
+                    stationName,
+                  _ => l.weekendOff,
+                }),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const WeekendSettingsScreen(),
                   ),
                 ),
               ),

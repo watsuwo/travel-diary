@@ -44,6 +44,7 @@ class _NotificationSettingsScreenState
         NotificationCategory.makeMemory => l.notificationsCategoryMakeMemory,
         NotificationCategory.specialDays => l.notificationsCategorySpecialDays,
         NotificationCategory.questions => l.notificationsCategoryQuestions,
+        NotificationCategory.weekendIdea => l.notificationsCategoryWeekendIdea,
         NotificationCategory.onThisDay => l.notificationsCategoryOnThisDay,
       };
 

@@ -1495,5 +1495,270 @@
   "deleteAccountFailed": "削除できませんでした。通信の状態を確かめて、もう一度試してください。",
   "@deleteAccountFailed": {
     "description": "アカウントの削除: できなかったとき"
+  },
+  "weekendTitle": "週末の案",
+  "@weekendTitle": {
+    "description": "12 週末の案・13 週末の案の設定・設定の行の見出し"
+  },
+  "weekendIntroTitle": "週末の案を受け取る",
+  "@weekendIntroTitle": {
+    "description": "ホームの ① まだ設定していないときのカードの見出し"
+  },
+  "weekendIntroBody": "ふたりの空いている週末に、行き先の案を1つ届けます。木曜の夜に届きます。",
+  "@weekendIntroBody": {
+    "description": "ホームの ① のカードの説明"
+  },
+  "weekendIntroLater": "あとで",
+  "@weekendIntroLater": {
+    "description": "ホームの ① のカードを閉じるボタン (7 日は出さず、2 回でもう出さない)"
+  },
+  "weekendIntroStart": "はじめる",
+  "@weekendIntroStart": {
+    "description": "ホームの ① のカードから 13 週末の案の設定を開くボタン"
+  },
+  "weekendCardHeading": "今週末の案",
+  "@weekendCardHeading": {
+    "description": "ホームの ② 今週末の案のカードの小さな見出し"
+  },
+  "weekendDateWeather": "{date} {weather}",
+  "@weekendDateWeather": {
+    "description": "案の日付と天気 (例: 11月30日(土) 晴れ)",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "weather": {
+        "type": "String"
+      }
+    }
+  },
+  "weekendFirstStop": "{count, plural, =0{{time} {place}} other{{time} {place} ほか{count}か所}}",
+  "@weekendFirstStop": {
+    "description": "ホームの ② のカード: はじめの場所の時刻と名前と、ほかの場所の数",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "weekendWhyNow": "なぜ今",
+  "@weekendWhyNow": {
+    "description": "案に添える、今週末に行く理由の節の見出し (「?」は付けない。用語集)"
+  },
+  "weekendBudget": "予算",
+  "@weekendBudget": {
+    "description": "12 週末の案: 分かっている料金の節の見出し"
+  },
+  "weekendAccept": "この案で行く",
+  "@weekendAccept": {
+    "description": "週末の案を、その日のふたりの予定にするボタン (用語集)"
+  },
+  "weekendSkip": "別の案を見る",
+  "@weekendSkip": {
+    "description": "今の案を見送り、次の案にするボタン (用語集)"
+  },
+  "weekendAskGenres": "好きな過ごし方を選ぶと、ふたりに合う案になります。",
+  "@weekendAskGenres": {
+    "description": "ホームの ③ 相手だけが好きな過ごし方を選んだときの 1 行"
+  },
+  "weekendAskGenresAction": "選ぶ",
+  "@weekendAskGenresAction": {
+    "description": "ホームの ③ から 13 週末の案の設定を開くボタン"
+  },
+  "weekendAccepted": "予定に入れました",
+  "@weekendAccepted": {
+    "description": "この案で行くを押したあとの知らせ (用語集)"
+  },
+  "weekendAcceptFailed": "予定に入れられませんでした。通信できる場所で、もう一度試してください。",
+  "@weekendAcceptFailed": {
+    "description": "この案で行くが失敗したとき"
+  },
+  "weekendAcceptNotAllowed": "この案は、もう予定に入れられません。木曜の夜に新しい案が届きます。",
+  "@weekendAcceptNotAllowed": {
+    "description": "この案で行く: 案の日が過ぎた・前の週の案のとき"
+  },
+  "weekendLoadFailed": "週末の案を読み込めませんでした。通信できる場所で、もう一度試してください。",
+  "@weekendLoadFailed": {
+    "description": "12 週末の案を読み込めなかったとき (下に「もう一度読み込む」)"
+  },
+  "weekendNone": "今週末の案はまだありません。案は木曜の夜に届きます。",
+  "@weekendNone": {
+    "description": "12 週末の案: 今週の案がないとき"
+  },
+  "weekendAlreadyAccepted": "この案は予定に入れてあります。",
+  "@weekendAlreadyAccepted": {
+    "description": "12 週末の案: もう予定にした案を開いたとき"
+  },
+  "weekendWalk": "徒歩{minutes}分",
+  "@weekendWalk": {
+    "description": "タイムラインの、前の場所からの徒歩の分数",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "weekendStopOnList": "行きたい場所",
+  "@weekendStopOnList": {
+    "description": "タイムラインで、行きたい場所から来た場所に付けるハートの読み上げ"
+  },
+  "weekendStopSave": "行きたい場所に保存",
+  "@weekendStopSave": {
+    "description": "場所のシート: 案の場所を行きたい場所に入れるボタン"
+  },
+  "weekendStopSaved": "行きたい場所に保存しました",
+  "@weekendStopSaved": {
+    "description": "場所のシート: 保存したあとの知らせ"
+  },
+  "weekendSkipReasonTitle": "別の案にする理由",
+  "@weekendSkipReasonTitle": {
+    "description": "別の案を見るのシートの見出し"
+  },
+  "weekendSkipReasonHint": "選ばなくてもかまいません。",
+  "@weekendSkipReasonHint": {
+    "description": "別の案を見るのシート: 理由は任意であることの説明"
+  },
+  "weekendSkipFar": "遠い",
+  "@weekendSkipFar": {
+    "description": "別の案にする理由: 遠い"
+  },
+  "weekendSkipNotInMood": "気分じゃない",
+  "@weekendSkipNotInMood": {
+    "description": "別の案にする理由: 気分じゃない"
+  },
+  "weekendSkipBeenThere": "行ったことがある",
+  "@weekendSkipBeenThere": {
+    "description": "別の案にする理由: 行ったことがある"
+  },
+  "weekendSkipNoCandidates": "ほかに出せる案がありませんでした",
+  "@weekendSkipNoCandidates": {
+    "description": "別の案を見る: 次の案が作れなかったとき (今の案が残る)"
+  },
+  "weekendSkipLimit": "今週の別の案はここまでです。木曜の夜に新しい案が届きます。",
+  "@weekendSkipLimit": {
+    "description": "別の案を見る: 1 週に 5 回を超えたとき"
+  },
+  "weekendSkipFailed": "別の案を出せませんでした。通信できる場所で、もう一度試してください。",
+  "@weekendSkipFailed": {
+    "description": "別の案を見るが失敗したとき"
+  },
+  "weekendStation": "出かける駅",
+  "@weekendStation": {
+    "description": "13 週末の案の設定: 駅の節の見出し・欄のラベル (用語集)"
+  },
+  "weekendStationExample": "例: 清澄白河",
+  "@weekendStationExample": {
+    "description": "13 週末の案の設定: 駅の欄の入力例"
+  },
+  "weekendStationNote": "ふたりで1つです。相手が変えても変わります。",
+  "@weekendStationNote": {
+    "description": "13 週末の案の設定: 駅の欄の下の説明"
+  },
+  "weekendStationNotServed": "いまは東京のまわりだけで届けています。",
+  "@weekendStationNotServed": {
+    "description": "13 週末の案の設定: 東京のまわりでない駅を選んだとき"
+  },
+  "weekendStationNoMatch": "その名前の駅は見つかりませんでした。",
+  "@weekendStationNoMatch": {
+    "description": "13 週末の案の設定: 駅の候補がないとき"
+  },
+  "weekendStationSearchFailed": "駅を探せませんでした。通信できる場所で、もう一度試してください。",
+  "@weekendStationSearchFailed": {
+    "description": "13 週末の案の設定: 駅を探せなかったとき"
+  },
+  "weekendGenres": "好きな過ごし方({max}つまで)",
+  "@weekendGenres": {
+    "description": "13 週末の案の設定: 好きな過ごし方の節の見出し (用語集)",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "weekendGenresNote": "自分の分です。相手の分は相手が選びます。",
+  "@weekendGenresNote": {
+    "description": "13 週末の案の設定: 好きな過ごし方の下の説明"
+  },
+  "weekendGenreCafe": "カフェ",
+  "@weekendGenreCafe": {
+    "description": "好きな過ごし方: カフェ"
+  },
+  "weekendGenreFood": "ご飯",
+  "@weekendGenreFood": {
+    "description": "好きな過ごし方: ご飯"
+  },
+  "weekendGenreArt": "展示",
+  "@weekendGenreArt": {
+    "description": "好きな過ごし方: 展示"
+  },
+  "weekendGenreNature": "自然・公園",
+  "@weekendGenreNature": {
+    "description": "好きな過ごし方: 自然・公園"
+  },
+  "weekendGenreShopping": "買い物",
+  "@weekendGenreShopping": {
+    "description": "好きな過ごし方: 買い物"
+  },
+  "weekendGenreWorkshop": "体験",
+  "@weekendGenreWorkshop": {
+    "description": "好きな過ごし方: 体験"
+  },
+  "weekendGenreMusic": "音楽・ライブ",
+  "@weekendGenreMusic": {
+    "description": "好きな過ごし方: 音楽・ライブ"
+  },
+  "weekendSaved": "設定を保存しました",
+  "@weekendSaved": {
+    "description": "13 週末の案の設定: 保存したあとの知らせ"
+  },
+  "weekendSaveFailed": "保存できませんでした。通信できる場所で、もう一度試してください。",
+  "@weekendSaveFailed": {
+    "description": "13 週末の案の設定: 保存が失敗したとき"
+  },
+  "weekendSaveTooMany": "続けて何度も保存したため、いまは保存できません。時間をおいて、もう一度試してください。",
+  "@weekendSaveTooMany": {
+    "description": "13 週末の案の設定: 保存の回数の上限に達したとき"
+  },
+  "weekendStop": "週末の案を止める",
+  "@weekendStop": {
+    "description": "13 週末の案の設定: ふたりの分の案を止める文字のボタンと、確認のダイアログの題 (用語集の「止める」)"
+  },
+  "weekendStopBody": "ふたりとも案が届かなくなります。設定からまた始められます。",
+  "@weekendStopBody": {
+    "description": "週末の案を止める確認のダイアログの本文"
+  },
+  "weekendStopConfirm": "止める",
+  "@weekendStopConfirm": {
+    "description": "週末の案を止める確認のダイアログで、止めるボタン"
+  },
+  "weekendStopped": "週末の案を止めました",
+  "@weekendStopped": {
+    "description": "週末の案を止めたあとの知らせ"
+  },
+  "weekendStopFailed": "止められませんでした。通信できる場所で、もう一度試してください。",
+  "@weekendStopFailed": {
+    "description": "週末の案を止めるのが失敗したとき"
+  },
+  "weekendOff": "オフ",
+  "@weekendOff": {
+    "description": "設定の「週末の案」の行: 止めている・まだ始めていないとき"
+  },
+  "notificationsCategoryWeekendIdea": "週末の案",
+  "@notificationsCategoryWeekendIdea": {
+    "description": "設定の「通知」: 木曜の夜の週末の案の通知"
+  },
+  "planDetailTitle": "予定",
+  "@planDetailTitle": {
+    "description": "予定の詳しい画面の見出し (週末の案から作った予定のタイムライン)"
+  },
+  "planDeleted": "この予定は削除されました",
+  "@planDeleted": {
+    "description": "予定の詳しい画面: 開いた予定が消えていたとき"
   }
 }

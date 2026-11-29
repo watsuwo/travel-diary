@@ -1904,6 +1904,360 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'削除できませんでした。通信の状態を確かめて、もう一度試してください。'**
   String get deleteAccountFailed;
+
+  /// 12 週末の案・13 週末の案の設定・設定の行の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'週末の案'**
+  String get weekendTitle;
+
+  /// ホームの ① まだ設定していないときのカードの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'週末の案を受け取る'**
+  String get weekendIntroTitle;
+
+  /// ホームの ① のカードの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'ふたりの空いている週末に、行き先の案を1つ届けます。木曜の夜に届きます。'**
+  String get weekendIntroBody;
+
+  /// ホームの ① のカードを閉じるボタン (7 日は出さず、2 回でもう出さない)
+  ///
+  /// In ja, this message translates to:
+  /// **'あとで'**
+  String get weekendIntroLater;
+
+  /// ホームの ① のカードから 13 週末の案の設定を開くボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'はじめる'**
+  String get weekendIntroStart;
+
+  /// ホームの ② 今週末の案のカードの小さな見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'今週末の案'**
+  String get weekendCardHeading;
+
+  /// 案の日付と天気 (例: 11月30日(土) 晴れ)
+  ///
+  /// In ja, this message translates to:
+  /// **'{date} {weather}'**
+  String weekendDateWeather(String date, String weather);
+
+  /// ホームの ② のカード: はじめの場所の時刻と名前と、ほかの場所の数
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, =0{{time} {place}} other{{time} {place} ほか{count}か所}}'**
+  String weekendFirstStop(int count, String time, String place);
+
+  /// 案に添える、今週末に行く理由の節の見出し (「?」は付けない。用語集)
+  ///
+  /// In ja, this message translates to:
+  /// **'なぜ今'**
+  String get weekendWhyNow;
+
+  /// 12 週末の案: 分かっている料金の節の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'予算'**
+  String get weekendBudget;
+
+  /// 週末の案を、その日のふたりの予定にするボタン (用語集)
+  ///
+  /// In ja, this message translates to:
+  /// **'この案で行く'**
+  String get weekendAccept;
+
+  /// 今の案を見送り、次の案にするボタン (用語集)
+  ///
+  /// In ja, this message translates to:
+  /// **'別の案を見る'**
+  String get weekendSkip;
+
+  /// ホームの ③ 相手だけが好きな過ごし方を選んだときの 1 行
+  ///
+  /// In ja, this message translates to:
+  /// **'好きな過ごし方を選ぶと、ふたりに合う案になります。'**
+  String get weekendAskGenres;
+
+  /// ホームの ③ から 13 週末の案の設定を開くボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'選ぶ'**
+  String get weekendAskGenresAction;
+
+  /// この案で行くを押したあとの知らせ (用語集)
+  ///
+  /// In ja, this message translates to:
+  /// **'予定に入れました'**
+  String get weekendAccepted;
+
+  /// この案で行くが失敗したとき
+  ///
+  /// In ja, this message translates to:
+  /// **'予定に入れられませんでした。通信できる場所で、もう一度試してください。'**
+  String get weekendAcceptFailed;
+
+  /// この案で行く: 案の日が過ぎた・前の週の案のとき
+  ///
+  /// In ja, this message translates to:
+  /// **'この案は、もう予定に入れられません。木曜の夜に新しい案が届きます。'**
+  String get weekendAcceptNotAllowed;
+
+  /// 12 週末の案を読み込めなかったとき (下に「もう一度読み込む」)
+  ///
+  /// In ja, this message translates to:
+  /// **'週末の案を読み込めませんでした。通信できる場所で、もう一度試してください。'**
+  String get weekendLoadFailed;
+
+  /// 12 週末の案: 今週の案がないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'今週末の案はまだありません。案は木曜の夜に届きます。'**
+  String get weekendNone;
+
+  /// 12 週末の案: もう予定にした案を開いたとき
+  ///
+  /// In ja, this message translates to:
+  /// **'この案は予定に入れてあります。'**
+  String get weekendAlreadyAccepted;
+
+  /// タイムラインの、前の場所からの徒歩の分数
+  ///
+  /// In ja, this message translates to:
+  /// **'徒歩{minutes}分'**
+  String weekendWalk(int minutes);
+
+  /// タイムラインで、行きたい場所から来た場所に付けるハートの読み上げ
+  ///
+  /// In ja, this message translates to:
+  /// **'行きたい場所'**
+  String get weekendStopOnList;
+
+  /// 場所のシート: 案の場所を行きたい場所に入れるボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'行きたい場所に保存'**
+  String get weekendStopSave;
+
+  /// 場所のシート: 保存したあとの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'行きたい場所に保存しました'**
+  String get weekendStopSaved;
+
+  /// 別の案を見るのシートの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'別の案にする理由'**
+  String get weekendSkipReasonTitle;
+
+  /// 別の案を見るのシート: 理由は任意であることの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'選ばなくてもかまいません。'**
+  String get weekendSkipReasonHint;
+
+  /// 別の案にする理由: 遠い
+  ///
+  /// In ja, this message translates to:
+  /// **'遠い'**
+  String get weekendSkipFar;
+
+  /// 別の案にする理由: 気分じゃない
+  ///
+  /// In ja, this message translates to:
+  /// **'気分じゃない'**
+  String get weekendSkipNotInMood;
+
+  /// 別の案にする理由: 行ったことがある
+  ///
+  /// In ja, this message translates to:
+  /// **'行ったことがある'**
+  String get weekendSkipBeenThere;
+
+  /// 別の案を見る: 次の案が作れなかったとき (今の案が残る)
+  ///
+  /// In ja, this message translates to:
+  /// **'ほかに出せる案がありませんでした'**
+  String get weekendSkipNoCandidates;
+
+  /// 別の案を見る: 1 週に 5 回を超えたとき
+  ///
+  /// In ja, this message translates to:
+  /// **'今週の別の案はここまでです。木曜の夜に新しい案が届きます。'**
+  String get weekendSkipLimit;
+
+  /// 別の案を見るが失敗したとき
+  ///
+  /// In ja, this message translates to:
+  /// **'別の案を出せませんでした。通信できる場所で、もう一度試してください。'**
+  String get weekendSkipFailed;
+
+  /// 13 週末の案の設定: 駅の節の見出し・欄のラベル (用語集)
+  ///
+  /// In ja, this message translates to:
+  /// **'出かける駅'**
+  String get weekendStation;
+
+  /// 13 週末の案の設定: 駅の欄の入力例
+  ///
+  /// In ja, this message translates to:
+  /// **'例: 清澄白河'**
+  String get weekendStationExample;
+
+  /// 13 週末の案の設定: 駅の欄の下の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'ふたりで1つです。相手が変えても変わります。'**
+  String get weekendStationNote;
+
+  /// 13 週末の案の設定: 東京のまわりでない駅を選んだとき
+  ///
+  /// In ja, this message translates to:
+  /// **'いまは東京のまわりだけで届けています。'**
+  String get weekendStationNotServed;
+
+  /// 13 週末の案の設定: 駅の候補がないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'その名前の駅は見つかりませんでした。'**
+  String get weekendStationNoMatch;
+
+  /// 13 週末の案の設定: 駅を探せなかったとき
+  ///
+  /// In ja, this message translates to:
+  /// **'駅を探せませんでした。通信できる場所で、もう一度試してください。'**
+  String get weekendStationSearchFailed;
+
+  /// 13 週末の案の設定: 好きな過ごし方の節の見出し (用語集)
+  ///
+  /// In ja, this message translates to:
+  /// **'好きな過ごし方({max}つまで)'**
+  String weekendGenres(int max);
+
+  /// 13 週末の案の設定: 好きな過ごし方の下の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'自分の分です。相手の分は相手が選びます。'**
+  String get weekendGenresNote;
+
+  /// 好きな過ごし方: カフェ
+  ///
+  /// In ja, this message translates to:
+  /// **'カフェ'**
+  String get weekendGenreCafe;
+
+  /// 好きな過ごし方: ご飯
+  ///
+  /// In ja, this message translates to:
+  /// **'ご飯'**
+  String get weekendGenreFood;
+
+  /// 好きな過ごし方: 展示
+  ///
+  /// In ja, this message translates to:
+  /// **'展示'**
+  String get weekendGenreArt;
+
+  /// 好きな過ごし方: 自然・公園
+  ///
+  /// In ja, this message translates to:
+  /// **'自然・公園'**
+  String get weekendGenreNature;
+
+  /// 好きな過ごし方: 買い物
+  ///
+  /// In ja, this message translates to:
+  /// **'買い物'**
+  String get weekendGenreShopping;
+
+  /// 好きな過ごし方: 体験
+  ///
+  /// In ja, this message translates to:
+  /// **'体験'**
+  String get weekendGenreWorkshop;
+
+  /// 好きな過ごし方: 音楽・ライブ
+  ///
+  /// In ja, this message translates to:
+  /// **'音楽・ライブ'**
+  String get weekendGenreMusic;
+
+  /// 13 週末の案の設定: 保存したあとの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'設定を保存しました'**
+  String get weekendSaved;
+
+  /// 13 週末の案の設定: 保存が失敗したとき
+  ///
+  /// In ja, this message translates to:
+  /// **'保存できませんでした。通信できる場所で、もう一度試してください。'**
+  String get weekendSaveFailed;
+
+  /// 13 週末の案の設定: 保存の回数の上限に達したとき
+  ///
+  /// In ja, this message translates to:
+  /// **'続けて何度も保存したため、いまは保存できません。時間をおいて、もう一度試してください。'**
+  String get weekendSaveTooMany;
+
+  /// 13 週末の案の設定: ふたりの分の案を止める文字のボタンと、確認のダイアログの題 (用語集の「止める」)
+  ///
+  /// In ja, this message translates to:
+  /// **'週末の案を止める'**
+  String get weekendStop;
+
+  /// 週末の案を止める確認のダイアログの本文
+  ///
+  /// In ja, this message translates to:
+  /// **'ふたりとも案が届かなくなります。設定からまた始められます。'**
+  String get weekendStopBody;
+
+  /// 週末の案を止める確認のダイアログで、止めるボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'止める'**
+  String get weekendStopConfirm;
+
+  /// 週末の案を止めたあとの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'週末の案を止めました'**
+  String get weekendStopped;
+
+  /// 週末の案を止めるのが失敗したとき
+  ///
+  /// In ja, this message translates to:
+  /// **'止められませんでした。通信できる場所で、もう一度試してください。'**
+  String get weekendStopFailed;
+
+  /// 設定の「週末の案」の行: 止めている・まだ始めていないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'オフ'**
+  String get weekendOff;
+
+  /// 設定の「通知」: 木曜の夜の週末の案の通知
+  ///
+  /// In ja, this message translates to:
+  /// **'週末の案'**
+  String get notificationsCategoryWeekendIdea;
+
+  /// 予定の詳しい画面の見出し (週末の案から作った予定のタイムライン)
+  ///
+  /// In ja, this message translates to:
+  /// **'予定'**
+  String get planDetailTitle;
+
+  /// 予定の詳しい画面: 開いた予定が消えていたとき
+  ///
+  /// In ja, this message translates to:
+  /// **'この予定は削除されました'**
+  String get planDeleted;
 }
 
 class _AppLocalizationsDelegate

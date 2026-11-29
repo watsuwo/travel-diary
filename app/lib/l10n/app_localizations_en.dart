@@ -1194,4 +1194,212 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deleteAccountFailed =>
       'Couldn\'t delete. Check your connection and try again.';
+
+  @override
+  String get weekendTitle => 'Weekend idea';
+
+  @override
+  String get weekendIntroTitle => 'Get weekend ideas';
+
+  @override
+  String get weekendIntroBody =>
+      'On weekends you\'re both free, we\'ll send one idea for where to go. It arrives on Thursday evening.';
+
+  @override
+  String get weekendIntroLater => 'Later';
+
+  @override
+  String get weekendIntroStart => 'Start';
+
+  @override
+  String get weekendCardHeading => 'This weekend\'s idea';
+
+  @override
+  String weekendDateWeather(String date, String weather) {
+    return '$date · $weather';
+  }
+
+  @override
+  String weekendFirstStop(int count, String time, String place) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$time $place and $count more',
+      one: '$time $place and 1 more',
+      zero: '$time $place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get weekendWhyNow => 'Why now';
+
+  @override
+  String get weekendBudget => 'Budget';
+
+  @override
+  String get weekendAccept => 'Let\'s go with this';
+
+  @override
+  String get weekendSkip => 'See another idea';
+
+  @override
+  String get weekendAskGenres =>
+      'Pick what you like to do, and the ideas will suit you both.';
+
+  @override
+  String get weekendAskGenresAction => 'Choose';
+
+  @override
+  String get weekendAccepted => 'Added to your plans';
+
+  @override
+  String get weekendAcceptFailed =>
+      'Couldn\'t add it to your plans. Try again where you have a connection.';
+
+  @override
+  String get weekendAcceptNotAllowed =>
+      'This idea can no longer be added to your plans. A new idea arrives on Thursday evening.';
+
+  @override
+  String get weekendLoadFailed =>
+      'Couldn\'t load the weekend idea. Try again where you have a connection.';
+
+  @override
+  String get weekendNone =>
+      'There\'s no idea for this weekend yet. Ideas arrive on Thursday evening.';
+
+  @override
+  String get weekendAlreadyAccepted => 'This idea is already in your plans.';
+
+  @override
+  String weekendWalk(int minutes) {
+    return '$minutes min walk';
+  }
+
+  @override
+  String get weekendStopOnList => 'On your list';
+
+  @override
+  String get weekendStopSave => 'Save to your list';
+
+  @override
+  String get weekendStopSaved => 'Saved to your list';
+
+  @override
+  String get weekendSkipReasonTitle => 'Why another idea?';
+
+  @override
+  String get weekendSkipReasonHint => 'Choosing a reason is optional.';
+
+  @override
+  String get weekendSkipFar => 'Too far';
+
+  @override
+  String get weekendSkipNotInMood => 'Not in the mood';
+
+  @override
+  String get weekendSkipBeenThere => 'Been there';
+
+  @override
+  String get weekendSkipNoCandidates => 'There are no other ideas';
+
+  @override
+  String get weekendSkipLimit =>
+      'That\'s all the other ideas for this week. A new idea arrives on Thursday evening.';
+
+  @override
+  String get weekendSkipFailed =>
+      'Couldn\'t get another idea. Try again where you have a connection.';
+
+  @override
+  String get weekendStation => 'Starting station';
+
+  @override
+  String get weekendStationExample => 'e.g. Kiyosumi-shirakawa';
+
+  @override
+  String get weekendStationNote =>
+      'You share one station. It changes if your partner changes it.';
+
+  @override
+  String get weekendStationNotServed =>
+      'For now, ideas are only available around Tokyo.';
+
+  @override
+  String get weekendStationNoMatch => 'No stations found with that name.';
+
+  @override
+  String get weekendStationSearchFailed =>
+      'Couldn\'t search for stations. Try again where you have a connection.';
+
+  @override
+  String weekendGenres(int max) {
+    return 'What you like to do (up to $max)';
+  }
+
+  @override
+  String get weekendGenresNote =>
+      'These are yours. Your partner picks their own.';
+
+  @override
+  String get weekendGenreCafe => 'Cafés';
+
+  @override
+  String get weekendGenreFood => 'Food';
+
+  @override
+  String get weekendGenreArt => 'Exhibitions';
+
+  @override
+  String get weekendGenreNature => 'Nature & parks';
+
+  @override
+  String get weekendGenreShopping => 'Shopping';
+
+  @override
+  String get weekendGenreWorkshop => 'Workshops';
+
+  @override
+  String get weekendGenreMusic => 'Music & live shows';
+
+  @override
+  String get weekendSaved => 'Settings saved';
+
+  @override
+  String get weekendSaveFailed =>
+      'Couldn\'t save. Try again where you have a connection.';
+
+  @override
+  String get weekendSaveTooMany =>
+      'You\'ve saved too many times in a row. Wait a while and try again.';
+
+  @override
+  String get weekendStop => 'Stop weekend ideas';
+
+  @override
+  String get weekendStopBody =>
+      'Neither of you will get ideas. You can start again in Settings.';
+
+  @override
+  String get weekendStopConfirm => 'Stop';
+
+  @override
+  String get weekendStopped => 'Weekend ideas stopped';
+
+  @override
+  String get weekendStopFailed =>
+      'Couldn\'t stop them. Try again where you have a connection.';
+
+  @override
+  String get weekendOff => 'Off';
+
+  @override
+  String get notificationsCategoryWeekendIdea => 'Weekend ideas';
+
+  @override
+  String get planDetailTitle => 'Plan';
+
+  @override
+  String get planDeleted => 'This plan was deleted';
 }

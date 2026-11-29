@@ -108,6 +108,7 @@
   - 段階 1 のバックエンド(2026-11-29): アプリから呼ぶ関数 `saveWeekendSettings`・`stopWeekendSuggestions`・`skipSuggestion`・`acceptSuggestion` と、木曜 20 時の `sendWeekendSuggestions`(`suggestion/functions.ts`)。案の保存はトランザクションで、二重の呼び出しやふたりの同時の操作で、別の案が 2 回分進んだり、決めた案を上書きしたりしない。守りは `docs/security.md`
   - 文章はまだ決まった形(`fallbackCopy`)だけ。Claude API で書くのは、API キーを Secret Manager に入れてから足す(キーがないままデプロイすると、デプロイが失敗するため)
   - 材料(駅・店・イベント・天気)は、段階 2 の収集で入れる。入るまでは、どのペアにも案はできない(`noCandidates`・`notSetUp`)
+  - 段階 1 のアプリ(2026-11-29): ホームのカード・12 週末の案・13 週末の案の設定・予定の詳しい画面のタイムライン・通知の種類「週末の案」。Firebase につないだ版だけで出す(端末の中だけに保存する版には出さない)。作りは DESIGN.md の「週末の案」の「作りのメモ」
 
 ## 体験の循環
 
