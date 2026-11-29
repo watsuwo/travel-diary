@@ -35,15 +35,15 @@ after(() => server.close());
 
 test('robots.txt に従い、同じホストへは1秒以上空けて取得する', async () => {
   const fetcher = new PoliteFetcher('odekake-crawler/0.1 (+test)', { allowPrivate: true });
-  const page = await fetcher.fetch(`${origin}/exhibitions/`, { browser: false });
+  const page = await fetcher.fetch(`${origin}/exhibitions/`);
   assert.equal(page.status, 200);
   assert.match(page.html, /秋の版画展/);
 
-  const gone = await fetcher.fetch(`${origin}/gone`, { browser: false });
+  const gone = await fetcher.fetch(`${origin}/gone`);
   assert.equal(gone.status, 404);
   assert.equal(gone.html, '');
 
-  await assert.rejects(fetcher.fetch(`${origin}/private/a`, { browser: false }), RobotsDisallowedError);
+  await assert.rejects(fetcher.fetch(`${origin}/private/a`), RobotsDisallowedError);
 
   const pages = requests.filter((r) => r.path !== '/robots.txt');
   assert.equal(requests.filter((r) => r.path === '/robots.txt').length, 1);
@@ -54,14 +54,14 @@ test('robots.txt に従い、同じホストへは1秒以上空けて取得す�
 
 test('リダイレクトは自分でたどり、先ごとに robots.txt とアドレスを確かめる', async () => {
   const fetcher = new PoliteFetcher('odekake-crawler/0.1 (+test)', { allowPrivate: true });
-  const moved = await fetcher.fetch(`${origin}/moved`, { browser: false });
+  const moved = await fetcher.fetch(`${origin}/moved`);
   assert.equal(moved.status, 200);
   assert.equal(moved.url, `${origin}/exhibitions/`);
-  await assert.rejects(fetcher.fetch(`${origin}/to-private`, { browser: false }), RobotsDisallowedError);
+  await assert.rejects(fetcher.fetch(`${origin}/to-private`), RobotsDisallowedError);
   // 本番の設定では、手元・内側のアドレスは取らない (リダイレクトの先も同じ check で確かめる)
   const strict = new PoliteFetcher('odekake-crawler/0.1 (+test)');
-  await assert.rejects(strict.fetch(`${origin}/exhibitions/`, { browser: false }), BlockedUrlError, '本番の設定では手元のアドレスを取らない');
-  await assert.rejects(strict.fetch('file:///etc/passwd', { browser: false }), BlockedUrlError);
+  await assert.rejects(strict.fetch(`${origin}/exhibitions/`), BlockedUrlError, '本番の設定では手元のアドレスを取らない');
+  await assert.rejects(strict.fetch('file:///etc/passwd'), BlockedUrlError);
 });
 
 test('外でないアドレスを見分ける', () => {

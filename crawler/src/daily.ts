@@ -43,7 +43,7 @@ export async function runDaily(deps: Deps, runStartedAt: string): Promise<RunRes
 
     let list: FetchedPage;
     try {
-      list = await fetcher.fetch(source.url, { browser: source.needs_browser });
+      list = await fetcher.fetch(source.url);
       stats.pages_fetched++;
       if (!isOk(list)) throw new Error(`一覧ページが HTTP ${list.status}`);
     } catch (error) {
@@ -96,7 +96,7 @@ async function crawlPage(
 
   let fetched = context.list;
   if (url !== source.url) {
-    fetched = await fetcher.fetch(url, { browser: source.needs_browser });
+    fetched = await fetcher.fetch(url);
     stats.pages_fetched++;
   }
   if (!isOk(fetched)) {

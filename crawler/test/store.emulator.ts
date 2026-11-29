@@ -50,7 +50,8 @@ test('巡回先を登録すると施設もでき、何度流しても重なら�
     needs_browser: false, robots_ok: true, reachable: true,
   };
   const blocked = { ...entry, name: '止められた館', url: 'https://blocked.example/', robots_ok: false };
-  assert.deepEqual(await seedSources(db, 'tokyo', [entry, blocked]), { added: 1, skipped: ['止められた館'] });
+  const scripted = { ...entry, name: 'ブラウザが要る館', url: 'https://scripted.example/', needs_browser: true };
+  assert.deepEqual(await seedSources(db, 'tokyo', [entry, blocked, scripted]), { added: 1, skipped: ['止められた館', 'ブラウザが要る館'] });
   await seedSources(db, 'tokyo', [entry]);
   assert.equal((await db.collection('spots').get()).size, 1);
   assert.equal((await db.collection('eventSources').get()).size, 1);

@@ -115,7 +115,6 @@ export function parseSourceChanges(c: Record<string, unknown>): DocumentData {
   const out: DocumentData = {
     name: text(c.name, 'name', 200),
     url: webUrl(c.url, 'url'),
-    needsBrowser: bool(c.needsBrowser, 'needsBrowser'),
     autoPublish: bool(c.autoPublish, 'autoPublish'),
     detailLinkSelector: text(c.detailLinkSelector, 'detailLinkSelector', 300, false),
     termsCheckedOn: c.termsCheckedOn === null || c.termsCheckedOn === undefined || c.termsCheckedOn === '' ? null : ymd(c.termsCheckedOn, 'termsCheckedOn'),
@@ -274,7 +273,6 @@ export async function runAdminAction(fs: Firestore, data: unknown, ctx: Context)
           url: String(s.url ?? ''),
           isActive: s.isActive === true,
           termsCheckedOn: str(s.termsCheckedOn),
-          needsBrowser: s.needsBrowser === true,
           detailLinkSelector: str(s.detailLinkSelector),
           autoPublish: s.autoPublish === true,
           lastCrawledAt: iso(s.lastCrawledAt),

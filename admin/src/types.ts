@@ -39,7 +39,6 @@ export interface Source {
   url: string;
   isActive: boolean;
   termsCheckedOn: string | null;
-  needsBrowser: boolean;
   detailLinkSelector: string | null;
   autoPublish: boolean;
   lastCrawledAt: string | null;

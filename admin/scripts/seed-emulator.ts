@@ -34,7 +34,7 @@ const today = new Date().toISOString().slice(0, 10);
 const plus = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 await put('eventSources/seed-museum', {
   regionId: 'tokyo', name: '汐見区立美術館', url: 'https://museum.example/exhibitions/', isActive: false, termsCheckedOn: null,
-  needsBrowser: false, detailLinkSelector: null, autoPublish: false, consecutiveFailures: 0, lastEventCount: 2, lastSuccessAt: `${today}T00:00:00Z`,
+  detailLinkSelector: null, autoPublish: false, consecutiveFailures: 0, lastEventCount: 2, lastSuccessAt: `${today}T00:00:00Z`,
 });
 await put('events/seed-paper', {
   regionId: 'tokyo', status: 'pending', title: '紙と光', genre: 'art', venueName: '汐見区立美術館', sourceId: 'seed-museum',

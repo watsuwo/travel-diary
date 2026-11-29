@@ -22,9 +22,10 @@ export interface SourceEntry {
   reachable: boolean;
 }
 
-// 座標があり、robots.txt に止められておらず、ページが開けたものだけ登録できる。
+// 座標があり、robots.txt に止められておらず、ページが開けて、ブラウザで描かなくても読めるものだけ登録できる
+// (JavaScript で描くサイトは巡回しない。docs/event-collection.md の「巡回先」)。
 export function registrable(e: SourceEntry): boolean {
-  return e.lat !== null && e.lng !== null && e.robots_ok && e.reachable;
+  return e.lat !== null && e.lng !== null && e.robots_ok && e.reachable && !e.needs_browser;
 }
 
 const shortHash = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 20);
@@ -55,7 +56,6 @@ export async function seedSources(db: Firestore, region: string, entries: Source
           name: e.name,
           url: e.url,
           spotId: spot.id,
-          needsBrowser: e.needs_browser,
           detailLinkSelector: null,
           autoPublish: false,
           isActive: false,

@@ -79,9 +79,9 @@ NICT のサイバー攻撃分析チーム (LETTICE) が 2026-10-13 に注意を�
 GitHub Actions の中で、運営が登録した巡回先のページを取る。巡回先のサイトが、内側のアドレス (Actions の中のサービス・メタデータなど) を読ませようとしても、つながない。
 
 - `fetch` はリダイレクトを自分でたどり、先ごとに http・https・インターネットのアドレス・robots.txt を確かめる。接続のときの名前引き (`publicOnlyLookup`) も、インターネットのアドレスだけを返す (DNS リバインディングを防ぐ)
-- Playwright のブラウザの通信は、すべて手元の中継 (`crawler/src/egress-proxy.ts`) を通す。中継が名前を引いてアドレスを確かめ、そのアドレスに 80・443 番でだけつなぐ (画像・スクリプト・リダイレクト・WebSocket も同じ)。Service Worker と、中継を通らない WebRTC の UDP は使わせない
+- ブラウザでは開かない (JavaScript で描くサイトは巡回しない)。ページが読み込ませる先まで守る仕組みを持たないように、2026-11-30 にやめた
 - 公開済みのイベントの会期・タイトル・料金などが変わったら、確認待ちに戻す (運営の確認を、巡回先のページの書き換えで越えられないように)
-- テストは `crawler/test/fetcher.test.ts`・`egress-proxy.test.ts`・`db.test.ts`
+- テストは `crawler/test/fetcher.test.ts`・`db.test.ts`
 
 ### RCE・SQL インジェクション
 

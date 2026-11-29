@@ -37,9 +37,9 @@ test('イベントの直しは、決まった項目だけを、決まった形�
 });
 
 test('巡回先の直し', () => {
-  assert.deepEqual(parseSourceChanges({ name: '館', url: 'https://museum.example/ex', needsBrowser: false, autoPublish: false, termsCheckedOn: '' }), {
-    name: '館', url: 'https://museum.example/ex', needsBrowser: false, autoPublish: false, detailLinkSelector: null, termsCheckedOn: null,
+  assert.deepEqual(parseSourceChanges({ name: '館', url: 'https://museum.example/ex', autoPublish: false, termsCheckedOn: '' }), {
+    name: '館', url: 'https://museum.example/ex', autoPublish: false, detailLinkSelector: null, termsCheckedOn: null,
   });
-  assert.throws(() => parseSourceChanges({ name: '館', url: 'file:///etc/passwd', needsBrowser: false, autoPublish: false }), AdminError);
-  assert.throws(() => parseSourceChanges({ name: '館', url: 'https://a.example/', needsBrowser: 'yes', autoPublish: false }), AdminError);
+  assert.throws(() => parseSourceChanges({ name: '館', url: 'file:///etc/passwd', autoPublish: false }), AdminError);
+  assert.throws(() => parseSourceChanges({ name: '館', url: 'https://a.example/', autoPublish: 'yes' }), AdminError);
 });
