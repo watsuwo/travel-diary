@@ -121,7 +121,17 @@
 
 バックエンドはFirebaseに寄せて自前サーバーを持たず、CI/CDはGitHub Actionsで組みます。MVPの規模ならどちらも無料枠で収まる想定です。
 
-（図: システム構成・アプリ・Firebase・CI/CD。設計書を参照）
+```mermaid
+flowchart LR
+  App["Flutter のアプリ"] --> Firebase["Firebase<br/>Auth・Firestore・Storage<br/>Functions・Messaging・App Check"]
+  Firebase -- "OGP の読み取り" --> Web["共有された URL"]
+  Crawler["GitHub Actions の crawler"] --> Firebase
+  Crawler --> Sites["施設の公式サイト・気象庁"]
+  CI["GitHub Actions の CI/CD"] --> Firebase
+  CI --> Stores["App Store・Google Play"]
+```
+
+くわしい図(部品のつながり・主な流れ・ディレクトリ)は [architecture.md](architecture.md)、データの形は [data-model.md](data-model.md)、関数の一覧は [functions.md](functions.md)。
 
 アプリはFirebaseにだけ接続し、外部サイトへのアクセス（共有URLの読み取り）はCloud Functionsに閉じ込めます。
 
@@ -144,12 +154,12 @@
 
 | ワークフロー | きっかけ | 中身 | ランナー |
 | --- | --- | --- | --- |
-| check | PR作成・更新 | flutter analyze、テスト、Functionsのテスト | Linux |
-| deploy-backend | mainへのマージ | FirestoreルールとFunctionsをfirebase-toolsでデプロイ | Linux |
-| release-android | リリースタグ | AABをビルドし、Google Playの内部テストへ | Linux |
-| release-ios | リリースタグ | fastlaneでビルドし、TestFlightへ | macOS |
+| pr(check) | PR作成・更新 | flutter analyze、テスト、ルール・Functions・crawler のテスト | Linux |
+| deploy-backend | mainへのマージ | ルール・索引・Functions・Hosting をfirebase-toolsでデプロイ | Linux |
+| release | mainへのマージ | 両 OS をビルドしてテスト配信し、成功したらタグを付ける(バージョン名のタグがあれば何もしない) | Android は Linux、iOS は macOS |
+| crawl-events | 毎日・木曜・土日 | イベントの収集(週末の案の材料) | Linux |
 
-> 実装メモ: リリースは、`main` に入ったときに `release.yml` が両 OS をビルドしてテスト配信し、成功したらタグを付ける形にした(バージョン名のタグがあれば何もしない)。詳しくは [release-flow.md](release-flow.md)。
+> 実装メモ: はじめはリリースタグで OS ごとにビルドする計画だったが、`main` に入ったときに `release.yml` が両 OS をまとめて出す形にした。ワークフローの全体は [architecture.md](architecture.md) の「ワークフロー」、運用は [release-flow.md](release-flow.md)。
 
 代替案のSupabaseも無料プランがあるが、ファイル保存が1GBまでで、1週間使われないとプロジェクトが一時停止される（[Supabase Docs](https://supabase.com/docs/guides/platform/free-project-pausing)）。写真が主役のこのアプリではすぐに上限に届くため、Firebaseを推奨。
 
