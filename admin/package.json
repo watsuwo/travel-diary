@@ -1,0 +1,26 @@
+{
+  "name": "odekake-admin",
+  "private": true,
+  "type": "module",
+  "description": "運営の管理画面。呼ぶのは関数 adminConsole だけ (docs/consoles.md)",
+  "scripts": {
+    "dev": "vite --port 3100 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "seed:emulator": "node scripts/seed-emulator.ts"
+  },
+  "dependencies": {
+    "firebase": "13.4.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.6",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "5.9.3",
+    "vite": "8.4.0"
+  }
+}
