@@ -204,7 +204,9 @@ export class PoliteFetcher {
     if (!this.browser) {
       const { chromium } = await import('playwright');
       // ブラウザの通信は、すべて手元の中継を通す (名前もブラウザでは引かない)。手元のアドレス (loopback) も中継を通す
-      this.proxy = await startEgressProxy(this.allowPrivate ? undefined : publicOnlyLookup, { anyPort: this.allowPrivate });
+      this.proxy = await startEgressProxy(
+        this.allowPrivate ? { anyPort: true } : { lookup: publicOnlyLookup, allowAddress: isPublicAddress },
+      );
       this.browser = await chromium.launch({
         proxy: { server: this.proxy.url, bypass: '<-loopback>' },
         // WebRTC の UDP は中継を通らないので使わせない

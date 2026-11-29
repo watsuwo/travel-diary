@@ -2,7 +2,7 @@
 // つなぐ先の名前は、ここで引いたアドレスを確かめてから、そのアドレスにつなぐ。ブラウザは名前を引かないので、
 // 画像・スクリプト・リダイレクト・WebSocket のどれでも、確かめたあとに向き先を内側へ替える手口 (DNS rebinding) が効かない。
 import http from 'node:http';
-import net, { type AddressInfo, type LookupFunction } from 'node:net';
+import net, { isIP, type AddressInfo, type LookupFunction } from 'node:net';
 
 /** つないでよいポート。ふだんのウェブだけ (内側のサービスのポートを探らせない)。 */
 const PORTS = new Set([80, 443]);
@@ -13,12 +13,22 @@ export interface EgressProxy {
   close(): Promise<void>;
 }
 
-/**
- * 中継を手元に立てる。[lookup] は、インターネットのアドレスだけを返す名前引き。
- * [anyPort] は、手元のサーバーで確かめるテストのときだけ true にする。
- */
-export async function startEgressProxy(lookup: LookupFunction | undefined, options: { anyPort?: boolean } = {}): Promise<EgressProxy> {
-  const portAllowed = (port: number) => options.anyPort || PORTS.has(port);
+/** つなぐ先の決まり。[lookup] と [allowAddress] がないときは、どこにでもつなぐ (テストだけ)。 */
+export interface EgressRules {
+  /** 名前をインターネットのアドレスだけに引く。 */
+  lookup?: LookupFunction;
+  /** IP を直接書いた先 (名前引きを通らない) につないでよいか。 */
+  allowAddress?: (ip: string) => boolean;
+  /** 80・443 番でなくてもつなぐ。手元のサーバーで確かめるテストのときだけ true にする。 */
+  anyPort?: boolean;
+}
+
+/** 中継を手元に立てる。 */
+export async function startEgressProxy(rules: EgressRules): Promise<EgressProxy> {
+  const { lookup, allowAddress } = rules;
+  const portAllowed = (port: number) => rules.anyPort || PORTS.has(port);
+  // IP を直接書いた先は、Node が名前引き (lookup) を呼ばないので、ここで確かめる
+  const hostAllowed = (host: string) => isIP(host) === 0 || !allowAddress || allowAddress(host);
 
   const server = http.createServer((req, res) => {
     // http: のページは、絶対 URL で頼まれる
@@ -30,7 +40,8 @@ export async function startEgressProxy(lookup: LookupFunction | undefined, optio
       return;
     }
     const port = Number(target.port || 80);
-    if (target.protocol !== 'http:' || !portAllowed(port)) {
+    const host = target.hostname.replace(/^\[|\]$/g, '');
+    if (target.protocol !== 'http:' || !portAllowed(port) || !hostAllowed(host)) {
       res.writeHead(403).end();
       return;
     }
@@ -38,7 +49,7 @@ export async function startEgressProxy(lookup: LookupFunction | undefined, optio
     delete headers['proxy-connection'];
     delete headers['proxy-authorization'];
     const upstream = http.request(
-      { host: target.hostname.replace(/^\[|\]$/g, ''), port, path: target.pathname + target.search, method: req.method, headers, lookup },
+      { host, port, path: target.pathname + target.search, method: req.method, headers, lookup },
       (response) => {
         res.writeHead(response.statusCode ?? 502, response.headers);
         response.pipe(res);
@@ -55,7 +66,7 @@ export async function startEgressProxy(lookup: LookupFunction | undefined, optio
   server.on('connect', (req: http.IncomingMessage, client: net.Socket, head: Buffer) => {
     const match = /^\[?([^\]]+?)\]?:(\d+)$/.exec(req.url ?? '');
     const port = Number(match?.[2]);
-    if (!match || !portAllowed(port)) {
+    if (!match || !portAllowed(port) || !hostAllowed(match[1]!)) {
       client.end('HTTP/1.1 403 Forbidden\r\n\r\n');
       return;
     }

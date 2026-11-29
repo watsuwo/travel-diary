@@ -3,7 +3,7 @@ import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { after, before, test } from 'node:test';
 import { startEgressProxy, type EgressProxy } from '../src/egress-proxy.ts';
-import { publicOnlyLookup } from '../src/fetcher.ts';
+import { isPublicAddress, publicOnlyLookup } from '../src/fetcher.ts';
 
 const server = http.createServer((_req, res) => res.end('ok'));
 let port = 0;
@@ -42,8 +42,15 @@ function connect(proxy: EgressProxy, authority: string): Promise<number> {
 }
 
 test('本番の設定の中継は、手元・内側のアドレスと、ふだんのウェブでないポートにつながない', async () => {
-  const proxy = await startEgressProxy(publicOnlyLookup);
+  const proxy = await startEgressProxy({ lookup: publicOnlyLookup, allowAddress: isPublicAddress });
+  // ポートだけゆるめた中継: 手元で待っているサーバーでも、アドレスで断る (つながらないから断れた、にしない)
+  const anyPort = await startEgressProxy({ lookup: publicOnlyLookup, allowAddress: isPublicAddress, anyPort: true });
   try {
+    assert.equal((await viaProxy(anyPort, `http://127.0.0.1:${port}/`)).status, 403, 'IP を直接書いた手元のアドレス');
+    assert.equal((await viaProxy(anyPort, `http://localhost:${port}/`)).status, 403, '名前を引くと手元になる');
+    assert.equal(await connect(anyPort, `127.0.0.1:${port}`), 403);
+    assert.equal(await connect(anyPort, `[::ffff:127.0.0.1]:${port}`), 403);
+    assert.equal(await connect(anyPort, `localhost:${port}`), 403);
     assert.equal((await viaProxy(proxy, `http://127.0.0.1:${port}/`)).status, 403, 'ポートが違う');
     assert.equal((await viaProxy(proxy, 'http://127.0.0.1/')).status, 403, '手元のアドレス');
     assert.equal((await viaProxy(proxy, 'http://localhost/')).status, 403, '名前を引くと手元になる');
@@ -52,11 +59,12 @@ test('本番の設定の中継は、手元・内側のアドレスと、ふだ�
     assert.equal(await connect(proxy, `127.0.0.1:${port}`), 403);
   } finally {
     await proxy.close();
+    await anyPort.close();
   }
 });
 
 test('テストの設定の中継は、手元のサーバーにつなぐ (http: とトンネルの両方)', async () => {
-  const proxy = await startEgressProxy(undefined, { anyPort: true });
+  const proxy = await startEgressProxy({ anyPort: true });
   try {
     assert.deepEqual(await viaProxy(proxy, `http://127.0.0.1:${port}/`), { status: 200, body: 'ok' });
     assert.equal(await connect(proxy, `127.0.0.1:${port}`), 200);
