@@ -62,7 +62,8 @@ jobs:
           echo "name=$name" >> "$GITHUB_OUTPUT"
       - name: Playwright のブラウザを入れる
         run: npx playwright install --with-deps chromium
-      - uses: google-github-actions/auth@v2
+      # 認証情報に触れるので、タグではなくコミットに固定する
+      - uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2.1.13
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
       - name: 収集する
