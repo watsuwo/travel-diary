@@ -150,8 +150,7 @@ App Store の掲載の情報は、上のファイルが正で、`promote` で新
 
 Google Play の名前・簡単な説明・詳しい説明は `promote` で本番に昇格するときに送る(`app/android/fastlane/Fastfile` の `listing`)。最初のリリースは手で作るので、そのときは Play Console に手で入力する。連絡先・プライバシーポリシーの URL・データ セーフティ・コンテンツのレーティングは API で送れないので、Play Console で手で入れる。
 
-プライバシーポリシーとサポートのページは `firebase/hosting/` にあり、`deploy-backend.yml` が Firebase Hosting(`https://odekake-techo.web.app/`)に出す。
-独自ドメインの `ode-kake.com` は Google Cloud(Cloud Domains)で取り、DNS は Cloud DNS にある(2026-11-29)。まだ Hosting にはつないでいない。つないで `https://ode-kake.com/privacy.html` が開けるのを確かめてから、上の `privacy_url.txt`・`support_url.txt` を替える(`web.app` の URL もそのまま開けるので、先に出した版の掲載は切れない)。アプリの扱う情報やペア・アカウントの削除の決まりを変えたら、`privacy.html` と、App Store の「App のプライバシー」・Play の「データ セーフティ」も直す。
+プライバシーポリシーとサポートのページは `firebase/hosting/` にあり、`deploy-backend.yml` が Firebase Hosting に出す。ストアに載せる URL は独自ドメインの `https://ode-kake.com/`。ドメインは Google Cloud(Cloud Domains)で取り、Cloud DNS の A・TXT のレコードで Hosting につないだ(2026-11-29)。もとの `https://odekake-techo.web.app/` も同じページを開くので、先に出した版の掲載は切れない。アプリの扱う情報やペア・アカウントの削除の決まりを変えたら、`privacy.html` と、App Store の「App のプライバシー」・Play の「データ セーフティ」も直す。
 
 ## 6. Claude による自動化
 
