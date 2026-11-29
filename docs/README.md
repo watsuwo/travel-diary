@@ -44,6 +44,7 @@ flowchart TB
 | [data-model.md](data-model.md) | Firestore のコレクションの図と項目、だれが読み書きできるか、索引、Storage、データの寿命 | データの項目やルールを変えるとき |
 | [functions.md](functions.md) | Cloud Functions の一覧(入力・返り値・回数の上限)、ペア・週末の案・イベントの状態の移り変わり | 関数を足す・直すとき |
 | [security.md](security.md) | 想定する攻撃と、ルール・関数・アプリ・収集のどこで何を守っているか、コンソールでの設定 | ルールや関数を変えるとき(変えたら一覧も直す) |
+| [odekake-history.md](odekake-history.md) | 週末の案のもとになった odekake を取り込んだ経緯、持ち込んだもの・持ち込まなかったもの | 週末の案の決めたわけを知りたいとき |
 | [event-collection.md](event-collection.md) | イベントの収集の日程・巡回先の足し方・取り出し・運営の確認・天気・駅 | 収集を直す・巡回先を足すとき |
 | [consoles.md](consoles.md) | 運営の管理画面の画面・仕組みの図・関数 `adminConsole` の中身・運営の足し方・手元での動かし方 | 管理画面を直す・運営を足すとき |
 | [testing.md](testing.md) | テストの層と置き場所、偽物の使い方、結合テストの動かし方 | テストを足すとき |
