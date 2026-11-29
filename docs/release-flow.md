@@ -135,7 +135,8 @@ Claude が `/release` のときに前回のタグからのコミットを読ん�
 
 App Store の名前・説明文・キーワード・URL などの掲載文は `app/ios/fastlane/metadata/<言語>/` が正で、`promote` で新機能の文面と一緒に送る。Google Play の掲載文は、`app/android/fastlane/metadata/android/<言語>/` の文面を Play Console に手で入力する(第10章)。
 
-プライバシーポリシーとサポートのページは `firebase/hosting/` にあり、`deploy-backend.yml` が Firebase Hosting(`https://odekake-techo.web.app/`)に出す。アプリの扱う情報やペア・アカウントの削除の決まりを変えたら、`privacy.html` と、App Store の「App のプライバシー」・Play の「データ セーフティ」も直す。
+プライバシーポリシーとサポートのページは `firebase/hosting/` にあり、`deploy-backend.yml` が Firebase Hosting(`https://odekake-techo.web.app/`)に出す。
+独自ドメインの `ode-kake.com` は Google Cloud(Cloud Domains)で取り、DNS は Cloud DNS にある(2026-11-29)。まだ Hosting にはつないでいない。つないで `https://ode-kake.com/privacy.html` が開けるのを確かめてから、上の `privacy_url.txt`・`support_url.txt` を替える(`web.app` の URL もそのまま開けるので、先に出した版の掲載は切れない)。アプリの扱う情報やペア・アカウントの削除の決まりを変えたら、`privacy.html` と、App Store の「App のプライバシー」・Play の「データ セーフティ」も直す。
 
 ## 6. Claude による自動化
 
