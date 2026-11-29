@@ -149,7 +149,7 @@ crawlRuns/{runId}                        巡回の記録
 | `spots` | `regionId`・`source`(`curated`)・`name`・`genre`・`lat`・`lng`・`area`・`isTrending` | crawler(`seed:sources`) |
 | `events` | `status`(`pending`・`published`・`rejected`)・`regionId`・`title`・`genre`・`startsOn`・`endsOn`・`closedDates`・`hoursText`・`priceText`・`priceYen`・`requiresReservation`・`ticketUrl`・`sourceId`・`sourceUrl`・`pageId`・`pageItemKey`・`spotId`・`venueName`・`lat`・`lng`・`area`・`dedupeKey`・`extracted`(取り出しの結果と根拠の原文)・`lastSeenAt`・`lastVerifiedAt`・`cancelledAt`・`reviewedAt` | crawler。公開は運営 |
 | `weather/{regionId}_{日付}` | `summary`・`precipitationProbability`・`source`(`気象庁`)・`fetchedAt` | crawler(木曜) |
-| `eventSources` | `regionId`・`name`・`url`・`spotId`・`needsBrowser`・`detailLinkSelector`・`autoPublish`・`isActive`・`termsCheckedOn`・`consecutiveFailures`・`lastEventCount`・`lastCrawledAt`・`lastSuccessAt` | crawler。有効にするのは運営 |
+| `eventSources` | `regionId`・`name`・`url`・`spotId`・`detailLinkSelector`・`autoPublish`・`isActive`・`termsCheckedOn`・`consecutiveFailures`・`lastEventCount`・`lastCrawledAt`・`lastSuccessAt` | crawler。有効にするのは運営 |
 | `sourcePages` | `sourceId`・`url`・`contentHash`・`httpStatus`・`lastListedAt`・`lastFetchedAt`・`lastChangedAt` | crawler |
 | `crawlRuns` | `kind`(`daily`・`verify`)・`startedAt`・`finishedAt`・`pagesFetched`・`pagesChanged`・`eventsExtracted`・`failures`・`errors` | crawler |
 

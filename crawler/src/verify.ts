@@ -50,7 +50,7 @@ async function verifyPage(
   const first = group[0]!;
   const now = new Date().toISOString();
 
-  const fetched = await fetcher.fetch(url, { browser: first.source?.needs_browser ?? false });
+  const fetched = await fetcher.fetch(url);
   stats.pages_fetched++;
   if (fetched.status === 404 || fetched.status === 410) {
     for (const event of group) {

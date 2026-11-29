@@ -5,7 +5,7 @@ import type { Genre } from './types.ts';
 // 収集の置き場所 (Firestore)。サーバー用の認証情報 (サービスアカウント) で読み書きする。
 // アプリからはどれも読めない・書けない (firebase/firestore.rules)。案を作る関数 (firebase/functions/src/suggestion/generate.ts) が読む。
 //
-//   eventSources/{id}   巡回先 { regionId, name, url, spotId, needsBrowser, detailLinkSelector, autoPublish, isActive,
+//   eventSources/{id}   巡回先 { regionId, name, url, spotId, detailLinkSelector, autoPublish, isActive,
 //                                termsCheckedOn, consecutiveFailures, lastEventCount, lastCrawledAt, lastSuccessAt }
 //   sourcePages/{id}    巡回したページ { sourceId, url, contentHash, httpStatus, lastListedAt, lastFetchedAt, lastChangedAt }
 //   events/{id}         イベント { regionId, status (pending | published | rejected), title, genre, spotId, venueName,
@@ -27,7 +27,6 @@ export interface Source {
   region_id: string;
   name: string;
   url: string;
-  needs_browser: boolean;
   detail_link_selector: string | null;
   auto_publish: boolean;
   consecutive_failures: number;
@@ -49,7 +48,7 @@ export interface StoredEvent {
   page_item_key: string | null;
   cancelled_at: string | null;
   page: SourcePage | null;
-  source: Pick<Source, 'id' | 'needs_browser' | 'spot'> | null;
+  source: Pick<Source, 'id' | 'spot'> | null;
 }
 
 export type EventFields = Record<string, unknown>;
@@ -110,7 +109,6 @@ function sourceFrom(id: string, s: DocumentData, spot: DocumentData | undefined,
     region_id: String(s['regionId']),
     name: String(s['name']),
     url: String(s['url']),
-    needs_browser: s['needsBrowser'] === true,
     detail_link_selector: typeof s['detailLinkSelector'] === 'string' ? s['detailLinkSelector'] : null,
     auto_publish: s['autoPublish'] === true,
     consecutive_failures: typeof s['consecutiveFailures'] === 'number' ? s['consecutiveFailures'] : 0,
@@ -234,7 +232,7 @@ export class EventStore {
           page_item_key: d.get('pageItemKey') ?? null,
           cancelled_at: d.get('cancelledAt') ?? null,
           page: page && pid ? { id: pid, url: String(page['url']), content_hash: page['contentHash'] ?? null } : null,
-          source: source ? { id: source.id, needs_browser: source.needs_browser, spot: source.spot } : null,
+          source: source ? { id: source.id, spot: source.spot } : null,
         };
       }),
     );

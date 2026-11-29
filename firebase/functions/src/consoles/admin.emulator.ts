@@ -20,7 +20,7 @@ before(async () => {
   if (getApps().length === 0) initializeApp({ projectId: 'demo-odekake' });
   db = getFirestore();
   const batch = db.batch();
-  batch.set(db.doc('eventSources/adm-src'), { regionId: 'tokyo', name: '汐見区立美術館', url: 'https://museum.example/', isActive: false, termsCheckedOn: null, needsBrowser: false, autoPublish: false, consecutiveFailures: 0 });
+  batch.set(db.doc('eventSources/adm-src'), { regionId: 'tokyo', name: '汐見区立美術館', url: 'https://museum.example/', isActive: false, termsCheckedOn: null, autoPublish: false, consecutiveFailures: 0 });
   const event = (id: string, o: object) =>
     batch.set(db.doc(`events/${id}`), { regionId: 'tokyo', title: id, genre: 'art', venueName: '汐見区立美術館', sourceId: 'adm-src', sourceUrl: 'https://museum.example/a', closedDates: [], ...o });
   event('adm-weekend', { status: 'pending', startsOn: '2026-11-01', endsOn: '2026-12-06', extracted: { title: { value: 'x', evidence: 'x' } } });
@@ -60,7 +60,7 @@ test('直して公開すると確認の時刻が付き、確認待ちに戻す�
 
 test('巡回先は、規約を確かめた日がないと始められない。消すと止まる', async () => {
   await assert.rejects(run({ action: 'setSourceActive', id: 'adm-src', active: true }), (e: AdminError) => e.code === 'failed-precondition');
-  const base = { action: 'saveSource', id: 'adm-src', name: '汐見区立美術館', url: 'https://museum.example/', needsBrowser: false, autoPublish: false };
+  const base = { action: 'saveSource', id: 'adm-src', name: '汐見区立美術館', url: 'https://museum.example/', autoPublish: false };
   await run({ ...base, termsCheckedOn: '2026-12-02' });
   await run({ action: 'setSourceActive', id: 'adm-src', active: true });
   assert.equal((await db.doc('eventSources/adm-src').get()).get('isActive'), true);

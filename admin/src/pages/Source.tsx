@@ -22,7 +22,6 @@ function SourceForm({ source, onSaved }: { source: Source; onSaved: () => void }
   const [d, setD] = useState({
     name: source.name,
     url: source.url,
-    needsBrowser: source.needsBrowser,
     detailLinkSelector: source.detailLinkSelector ?? '',
     autoPublish: source.autoPublish,
     termsCheckedOn: source.termsCheckedOn ?? '',
@@ -85,7 +84,6 @@ function SourceForm({ source, onSaved }: { source: Source; onSaved: () => void }
           <label>一覧ページの URL<input type="url" required value={d.url} onChange={(e) => setD({ ...d, url: e.target.value })} /></label>
           <label>詳細ページへのリンク(CSS セレクター。たどらないなら空)<input maxLength={300} value={d.detailLinkSelector} onChange={(e) => setD({ ...d, detailLinkSelector: e.target.value })} /></label>
           <label>規約を確かめた日<input type="date" value={d.termsCheckedOn} onChange={(e) => setD({ ...d, termsCheckedOn: e.target.value })} /></label>
-          <label className="check"><input type="checkbox" checked={d.needsBrowser} onChange={(e) => setD({ ...d, needsBrowser: e.target.checked })} />JavaScript で描画するのでブラウザで開く</label>
           <label className="check"><input type="checkbox" checked={d.autoPublish} onChange={(e) => setD({ ...d, autoPublish: e.target.checked })} />確かめずに公開する(取り出しの精度を確かめた巡回先だけ)</label>
         </div>
         <p><ExternalLink href={source.url}>一覧ページを開く</ExternalLink></p>

@@ -12,7 +12,7 @@
 | イベント | 終わっていないイベントを状態・タイトルか会場名で探す | イベント |
 | イベントの詳細 | 直して、公開する・外す・確認待ちに戻す。公開の前に、公式ページで会期と休館日を確かめたというチェックを入れる(チェックは画面だけの状態)。確認待ちから開いたときは、判断せずに次の確認待ちへ移れる。AI の取り出しの結果(根拠の原文)も見られる | 同じ |
 | 巡回先 | 有効なもの・失敗が続いているものが先。終わっていない公開済みと確認待ちの件数付き | 巡回先 |
-| 巡回先の編集 | 名前・URL・描画にブラウザを使うか・詳細ページへのリンク・確かめずに公開するか・規約を確かめた日。巡回を始めるのは、規約を確かめた日を入れてから。巡回先を足すのは、会場の施設と位置もいっしょに作るので、crawler の `seed:sources` で([event-collection.md](event-collection.md) の「巡回先」) | 同じ(足すのは画面から) |
+| 巡回先の編集 | 名前・URL・詳細ページへのリンク・確かめずに公開するか・規約を確かめた日。巡回を始めるのは、規約を確かめた日を入れてから。巡回先を足すのは、会場の施設と位置もいっしょに作るので、crawler の `seed:sources` で([event-collection.md](event-collection.md) の「巡回先」) | 同じ(足すのは画面から) |
 | 掲載の停止 | 巡回を止め、終わっていないイベントをすべて外す(施設から止めてほしいと言われたとき) | 同じ |
 | 巡回の記録 | 新しいものが先。取れたページ・変わったページ・取り出したイベント・失敗(URL と理由) | 巡回の記録 |
 | 数字 | 週ごとの、案を出したペア・この案で行くにしたペア・別の案の回数・案から作った予定を思い出にしたペア(行った) | 数字(共有ページ・送客・評価の列はない) |
@@ -73,7 +73,7 @@ flowchart LR
 | `event` | `id` | 1 件の詳細。取り出しの結果 `extracted` と、巡回先の名前と URL |
 | `reviewEvent` | `id`・`status`(`published`・`rejected`・`pending`)・`changes?` | 直して状態を決める。`changes` に書けるのは `title`・`genre`・`venueName`・`startsOn`・`endsOn`・`closedDates`・`hoursText`・`priceText`・`priceYen`・`requiresReservation`・`ticketUrl`・`sourceUrl`。`reviewedAt` を付ける(次の巡回で確認待ちに戻さないため) |
 | `sources` | | 巡回先と、終わっていない公開済み・確認待ちの件数 |
-| `saveSource` | `id`・`name`・`url`・`needsBrowser`・`detailLinkSelector?`・`autoPublish`・`termsCheckedOn?` | 直す。規約を確かめた日を消すと、巡回も止める |
+| `saveSource` | `id`・`name`・`url`・`detailLinkSelector?`・`autoPublish`・`termsCheckedOn?` | 直す。規約を確かめた日を消すと、巡回も止める |
 | `setSourceActive` | `id`・`active` | 巡回を始めるか止める。規約を確かめた日がないと始められない |
 | `takeDownSource` | `id` | 掲載を止める。外したイベントの数を返す |
 | `crawlRuns` | | 巡回の記録(新しいものから 30 件) |

@@ -15,7 +15,7 @@
 
 | コレクション | 中身 |
 | --- | --- |
-| `eventSources/{id}` | 巡回先。`regionId`・`name`・`url`・`spotId`(会場の施設)・`needsBrowser`・`detailLinkSelector`・`autoPublish`・`isActive`・`termsCheckedOn`・`consecutiveFailures`・`lastEventCount`・`lastSuccessAt` |
+| `eventSources/{id}` | 巡回先。`regionId`・`name`・`url`・`spotId`(会場の施設)・`detailLinkSelector`・`autoPublish`・`isActive`・`termsCheckedOn`・`consecutiveFailures`・`lastEventCount`・`lastSuccessAt` |
 | `sourcePages/{id}` | 巡回したページ。`url`・`contentHash`(本文のハッシュ)・`httpStatus`・`lastFetchedAt`・`lastChangedAt` |
 | `events/{id}` | イベント。`status`(`pending` 確認待ち・`published` 公開・`rejected` 却下)、`title`・`genre`・`startsOn`・`endsOn`・`closedDates`・`priceYen`・`requiresReservation`、会場の `spotId`・`venueName`・`lat`・`lng`・`area`、`cancelledAt`・`lastSeenAt`・`dedupeKey`・`extracted`(取り出した結果と根拠の原文) |
 | `spots/{id}` | 施設・店。`curated`(運営が登録した)。巡回先を登録すると、その施設もできる |
@@ -44,15 +44,17 @@ Actions の cron は UTC で書く(`.github/workflows/crawl-events.yml`)。混�
 足す手順:
 
 1. 利用規約と robots.txt で収集が禁止されていないことを確かめる
-2. `crawler/sources/<地域>.json` に足し、`cd crawler && FIREBASE_PROJECT_ID=odekake-techo npm run seed:sources -- tokyo` で登録する(座標があり、robots.txt が止めておらず、開けたものだけ。施設もいっしょにできる)。登録した巡回先は `isActive = false`
-3. Firebase コンソールで、`termsCheckedOn` に確かめた日を入れてから `isActive` を `true` にする
-4. JavaScript で描画されるサイトなら `needsBrowser` を `true` に、一覧から詳細ページへのリンクをたどるなら `detailLinkSelector` を入れる
+2. `crawler/sources/<地域>.json` に足し、`cd crawler && FIREBASE_PROJECT_ID=odekake-techo npm run seed:sources -- tokyo` で登録する(座標があり、robots.txt が止めておらず、開けて、JavaScript で描かなくても中身が読めるものだけ。施設もいっしょにできる)。登録した巡回先は `isActive = false`
+3. 管理画面の巡回先で、規約を確かめた日を入れてから巡回を始める([consoles.md](consoles.md))
+4. 一覧から詳細ページへのリンクをたどるなら、詳細ページへのリンク(`detailLinkSelector`)を入れる
+
+JavaScript で描くサイト(候補の `needs_browser` が `true` のもの。東京の候補では 2 件)は巡回しない。ブラウザで開くと、ページが読み込ませる先(画像・スクリプト・リダイレクトなど)を守るための仕組みが大きくなるため、2026-11-30 にやめた。そうしたサイトは、ほかの入口(運営が直接登録するなど)を考えるまで入れない。
 
 候補は `crawler/sources/tokyo.json` に東京の 63 件(odekake で調べたもの)。`terms_note` が「未確認」のものは、規約を読むまで有効にしない。
 
 ## 1 回の巡回でやること
 
-1. **取得**: `fetch` で取り、`needsBrowser` の巡回先だけ Playwright で描画する。同じサイトへは 1 秒に 1 回まで、robots.txt に従い、連絡先入りの User-Agent を付ける。リダイレクトは自分でたどり、先ごとに http・https であること、インターネットのアドレスであること(GitHub Actions の内側のサービスなどを読ませない)、robots.txt が止めていないことを確かめる。接続のときの名前引きも、インターネットのアドレスだけを返す(確かめたあとに名前の向き先を替える手口を防ぐ)。Playwright で描画するときは、ブラウザの通信(画像・スクリプト・リダイレクト・WebSocket も)をすべて手元の中継(`crawler/src/egress-proxy.ts`)に通し、中継が名前を引いて確かめたアドレスにだけ、80・443 番でつなぐ。Service Worker と、中継を通らない WebRTC の UDP は使わせない。ページの移動は、リダイレクトの先ごとに robots.txt も確かめる。詳細ページは、登録した巡回先と同じホストのものだけ
+1. **取得**: `fetch` で取る(ブラウザでは描かない)。同じサイトへは 1 秒に 1 回まで、robots.txt に従い、連絡先入りの User-Agent を付ける。リダイレクトは自分でたどり、先ごとに http・https であること、インターネットのアドレスであること(GitHub Actions の内側のサービスなどを読ませない)、robots.txt が止めていないことを確かめる。接続のときの名前引きも、インターネットのアドレスだけを返す(確かめたあとに名前の向き先を替える手口を防ぐ)。詳細ページは、登録した巡回先と同じホストのものだけ
 2. **本文のハッシュ**: 本文の文字からハッシュを作って前回と比べる。同じなら取り出しを飛ばし、そのページのイベントの `lastSeenAt` だけ進める
 3. **構造化データを先に見る**: schema.org の `Event`(JSON-LD)があれば、AI を使わずに読む
 4. **Claude で取り出す**: 名称・会期・休館日・時間・料金・好きな過ごし方・予約の要否・チケットの URL・中止の告知。各項目に根拠の原文を添えさせる

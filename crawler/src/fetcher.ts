@@ -1,9 +1,7 @@
 import dns from 'node:dns';
 import { lookup } from 'node:dns/promises';
 import { BlockList, isIP, type LookupFunction } from 'node:net';
-import type { Browser, Route } from 'playwright';
 import { Agent, fetch } from 'undici';
-import { startEgressProxy, type EgressProxy } from './egress-proxy.ts';
 import { isAllowed, parseRobots } from './robots.ts';
 
 // 同じホストへのリクエストの最小間隔。
@@ -61,13 +59,11 @@ export class BlockedUrlError extends Error {}
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // robots.txt に従い、同じホストへは間隔を空けて取得する。
-// JavaScript で描画するサイトだけ Playwright を使う。
+// JavaScript で描画するサイト (ブラウザが要るもの) は巡回しない (2026-11-30 にやめた。docs/event-collection.md)。
 export class PoliteFetcher {
   private readonly userAgent: string;
   private readonly lastRequestAt = new Map<string, number>();
   private readonly robots = new Map<string, ReturnType<typeof parseRobots> | 'deny'>();
-  private browser: Browser | null = null;
-  private proxy: EgressProxy | null = null;
 
   private readonly allowPrivate: boolean;
   private readonly dispatcher: Agent;
@@ -79,11 +75,11 @@ export class PoliteFetcher {
     this.dispatcher = new Agent(this.allowPrivate ? {} : { connect: { lookup: publicOnlyLookup } });
   }
 
-  async fetch(url: string, options: { browser: boolean }): Promise<FetchedPage> {
+  async fetch(url: string): Promise<FetchedPage> {
     const target = new URL(url);
     await this.check(target);
     await this.waitForTurn(target.host);
-    return options.browser ? this.fetchWithBrowser(url) : this.fetchPlain(target);
+    return this.fetchPlain(target);
   }
 
   /** 取りに行ってよいページか。リダイレクトの先でも、そのたびに確かめる。 */
@@ -96,7 +92,7 @@ export class PoliteFetcher {
 
   /**
    * http・https で、インターネットのアドレスか。早めに断るための下見で、守りの本体は、つなぐときの名前引き
-   * (fetch は dispatcher、ブラウザは中継 egress-proxy.ts) が、実際につなぐアドレスで確かめる。
+   * (dispatcher の publicOnlyLookup) が、実際につなぐアドレスで確かめる。
    */
   private async checkAddress(target: URL): Promise<void> {
     if (target.protocol !== 'http:' && target.protocol !== 'https:') {
@@ -111,10 +107,6 @@ export class PoliteFetcher {
   }
 
   async close(): Promise<void> {
-    await this.browser?.close();
-    this.browser = null;
-    await this.proxy?.close();
-    this.proxy = null;
     await this.dispatcher.close();
   }
 
@@ -174,60 +166,6 @@ export class PoliteFetcher {
         continue;
       }
       return { url: url.href, status: response.status, html: response.ok ? await response.text() : '' };
-    }
-  }
-
-  private async routeRequest(route: Route, mainFrame: unknown): Promise<void> {
-    const request = route.request();
-    const url = new URL(request.url());
-    // 埋め込みのデータ (data:・blob:) は通信しないので通す
-    if (url.protocol === 'data:' || url.protocol === 'blob:') return route.continue();
-    try {
-      // 画像・スクリプトなどは、つなぐ先のアドレスを中継が確かめる
-      if (!(request.isNavigationRequest() && request.frame() === mainFrame)) {
-        if (url.protocol !== 'http:' && url.protocol !== 'https:') return await route.abort('blockedbyclient');
-        return await route.continue();
-      }
-      await this.check(url);
-      const response = await route.fetch({ maxRedirects: 0, timeout: TIMEOUT_MS });
-      const location = response.headers()['location'];
-      if (response.status() >= 300 && response.status() < 400 && location) {
-        await this.check(new URL(location, url));
-      }
-      return await route.fulfill({ response });
-    } catch {
-      return route.abort('blockedbyclient');
-    }
-  }
-
-  private async fetchWithBrowser(url: string): Promise<FetchedPage> {
-    if (!this.browser) {
-      const { chromium } = await import('playwright');
-      // ブラウザの通信は、すべて手元の中継を通す (名前もブラウザでは引かない)。手元のアドレス (loopback) も中継を通す
-      this.proxy = await startEgressProxy(
-        this.allowPrivate ? { anyPort: true } : { lookup: publicOnlyLookup, allowAddress: isPublicAddress },
-      );
-      this.browser = await chromium.launch({
-        proxy: { server: this.proxy.url, bypass: '<-loopback>' },
-        // WebRTC の UDP は中継を通らないので使わせない
-        args: ['--force-webrtc-ip-handling-policy=disable_non_proxied_udp'],
-      });
-    }
-    // Service Worker は page.route を通らずに通信できるので止める
-    const context = await this.browser.newContext({ userAgent: this.userAgent, locale: 'ja-JP', serviceWorkers: 'block' });
-    try {
-      const page = await context.newPage();
-      // ページの移動は robots.txt も確かめ、
-      // リダイレクトはブラウザにたどらせずに 1 つずつ返す (返した先の移動も、またここを通る)
-      await page.route('**/*', (route) => this.routeRequest(route, page.mainFrame()));
-      const response = await page.goto(url, { waitUntil: 'networkidle', timeout: TIMEOUT_MS });
-      const status = response?.status() ?? 0;
-      // 念のため、たどったリダイレクトと着いたページをもう一度確かめる
-      for (let r = response?.request() ?? null; r; r = r.redirectedFrom()) await this.check(new URL(r.url()));
-      await this.check(new URL(page.url()));
-      return { url: page.url(), status, html: status >= 200 && status < 300 ? await page.content() : '' };
-    } finally {
-      await context.close();
     }
   }
 }
