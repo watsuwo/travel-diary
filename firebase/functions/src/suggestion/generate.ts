@@ -1,0 +1,193 @@
+// ペアの今週末の案を 1 つ作って保存する。木曜の定期実行と、アプリから呼ぶ関数 (段階 1 で作る) が使う。
+// odekake の plan_context (SQL) と create_plan、generate.ts を Firestore に置き換えたもの。
+// 段階 0 の確認用。まだ index.ts から export しない (デプロイしない)。
+//
+// 置き場所 (段階 0 の仮。決めたら firestore.rules・docs/security.md に足す):
+//   stations/{id}                  { name, regionId, lat, lng }                         書くのはサーバーだけ。アプリは読めない
+//   spots/{id}                     { regionId, name, genre, lat, lng, isTrending, area }  同上 (運営が登録した店)
+//   events/{id}                    { regionId, status, title, genre, spotId, venueName, startsOn, endsOn,
+//                                    closedDates, priceYen, requiresReservation, lat, lng, area }  同上。status が published のものだけ使う
+//   weather/{regionId}_{yyyy-MM-dd} { summary, precipitationProbability }               同上
+//   pairs/{pairId}.weekend         { stationId, genres: { uid: Genre[] } }              週末の案の設定 (止めたら消す)
+//   pairs/{pairId}/suggestions/{その週末の土曜}  下の SuggestionDoc。書くのはサーバーだけ
+import type { Firestore } from 'firebase-admin/firestore';
+import { FieldValue } from 'firebase-admin/firestore';
+import {
+  addDays,
+  composeSuggestion,
+  distanceMeters,
+  freeWeekendDays,
+  GENRES,
+  MAX_DISTANCE_M,
+  weekendSaturday,
+  type DraftStop,
+  type EventCandidate,
+  type Genre,
+  type PlaceCandidate,
+  type SpotCandidate,
+  type StopGenre,
+  type Weather,
+} from './compose.js';
+import { writeCopy, type CopyWriter } from './copy.js';
+
+/** 1 週に、別の案を見られる回数 (docs/PRODUCT.md「週末の案」)。 */
+export const MAX_SKIPS_PER_WEEK = 5;
+/** 最近この日数のうちに予定にした・案に入れて決めた場所は出さない。 */
+const RECENT_DAYS = 56;
+
+export interface SuggestionDoc {
+  date: string;
+  title: string;
+  reasons: string[];
+  budgetText: string | null;
+  weatherSummary: string | null;
+  stops: Omit<DraftStop, 'genre'>[];
+  status: 'proposed' | 'accepted';
+  skipCount: number;
+  /** この週に出した案の場所 (別の案で同じものを出さないため)。`event:` `place:` `spot:` の付いた ID。 */
+  shownIds: string[];
+}
+
+export type GenerateResult =
+  | { kind: 'created' | 'existing'; id: string; doc: SuggestionDoc }
+  | { kind: 'notPaired' | 'notSetUp' | 'noFreeDay' | 'noCandidates' | 'skipLimit' };
+
+export interface Skip {
+  reason: 'far' | 'notInMood' | 'beenThere' | null;
+}
+
+/**
+ * [skip] がなければ、その週の案がもうあればそれを返す (二重に呼ばれても増やさない)。
+ * [skip] があれば、次の案を作れたときだけ今の案を置き換える。作れなければ今の案を残して noCandidates。
+ */
+export async function generateSuggestion(
+  db: Firestore,
+  input: { pairId: string; today: string; writer?: CopyWriter | null; skip?: Skip },
+): Promise<GenerateResult> {
+  const { pairId, today, skip } = input;
+  const pairRef = db.doc(`pairs/${pairId}`);
+  const pair = (await pairRef.get()).data();
+  const members: string[] = Array.isArray(pair?.members) ? pair.members : [];
+  if (!pair || members.length < 2 || pair.unpairedAt != null) return { kind: 'notPaired' };
+  const weekend = pair.weekend as { stationId?: string; genres?: Record<string, unknown> } | undefined;
+  if (!weekend?.stationId) return { kind: 'notSetUp' };
+
+  const saturday = weekendSaturday(today);
+  const ref = pairRef.collection('suggestions').doc(saturday);
+  const current = (await ref.get()).data() as SuggestionDoc | undefined;
+  if (current && (!skip || current.status === 'accepted')) return { kind: 'existing', id: saturday, doc: current };
+  if (current && current.skipCount >= MAX_SKIPS_PER_WEEK) return { kind: 'skipLimit' };
+
+  const sunday = addDays(saturday, 1);
+  const since = addDays(saturday, -RECENT_DAYS);
+  const [busySnap, plansSnap, recentSuggestions, stationSnap, placesSnap] = await Promise.all([
+    pairRef.collection('busy').get(),
+    pairRef.collection('plans').where('date', '>=', since).get(),
+    pairRef.collection('suggestions').where('status', '==', 'accepted').get(),
+    db.doc(`stations/${weekend.stationId}`).get(),
+    pairRef.collection('places').get(),
+  ]);
+
+  const busy = busySnap.docs.filter((d) => members.includes(d.id)).map((d) => strings(d.get('days')));
+  const planDates = plansSnap.docs.map((d) => String(d.get('date') ?? ''));
+  const freeDays = freeWeekendDays(today, busy, planDates.filter((d) => d >= saturday && d <= sunday));
+  if (freeDays.length === 0) return { kind: 'noFreeDay' };
+
+  const station = stationSnap.data();
+  if (!station || typeof station.regionId !== 'string') return { kind: 'notSetUp' };
+  const home = { lat: Number(station.lat), lng: Number(station.lng) };
+
+  // 出さないもの: この週にもう出した場所、最近予定にした行きたい場所、最近決めた案の場所
+  const excluded = new Set<string>(current?.shownIds ?? []);
+  for (const d of plansSnap.docs) {
+    const placeId = d.get('placeId');
+    if (typeof placeId === 'string') excluded.add(`place:${placeId}`);
+  }
+  for (const d of recentSuggestions.docs) {
+    if (d.id < since || d.id === saturday) continue;
+    for (const id of (d.get('shownIds') as string[] | undefined) ?? []) excluded.add(id);
+  }
+
+  const [eventsSnap, spotsSnap, weatherSnaps] = await Promise.all([
+    db.collection('events').where('regionId', '==', station.regionId).where('status', '==', 'published').get(),
+    db.collection('spots').where('regionId', '==', station.regionId).get(),
+    db.getAll(...freeDays.map((day) => db.doc(`weather/${station.regionId}_${day}`))),
+  ]);
+
+  const near = <T extends { lat: number; lng: number }>(x: T) => ({ ...x, distanceM: distanceMeters(home, x) });
+  const events: EventCandidate[] = eventsSnap.docs
+    .map((d) => near({
+      id: d.id,
+      title: String(d.get('title')),
+      genre: genre(d.get('genre')) ?? 'art',
+      spotId: d.get('spotId') ?? null,
+      venueName: String(d.get('venueName') ?? ''),
+      startsOn: String(d.get('startsOn')),
+      endsOn: String(d.get('endsOn')),
+      closedDates: strings(d.get('closedDates')),
+      priceYen: typeof d.get('priceYen') === 'number' ? d.get('priceYen') : null,
+      requiresReservation: typeof d.get('requiresReservation') === 'boolean' ? d.get('requiresReservation') : null,
+      lat: Number(d.get('lat')),
+      lng: Number(d.get('lng')),
+      area: d.get('area') ?? null,
+      distanceM: 0,
+    }))
+    .filter((e) => e.endsOn >= saturday && e.startsOn <= sunday && e.distanceM <= MAX_DISTANCE_M && !excluded.has(`event:${e.id}`));
+  const spots: SpotCandidate[] = spotsSnap.docs
+    .flatMap((d) => {
+      const g = genre(d.get('genre'));
+      return g ? [near({ id: d.id, name: String(d.get('name')), genre: g, isTrending: d.get('isTrending') === true, lat: Number(d.get('lat')), lng: Number(d.get('lng')), area: d.get('area') ?? null, distanceM: 0 })] : [];
+    })
+    .filter((s) => s.distanceM <= MAX_DISTANCE_M && !excluded.has(`spot:${s.id}`));
+  const places: PlaceCandidate[] = placesSnap.docs
+    .flatMap((d) => {
+      const g = placeGenre(d.get('tag'));
+      const lat = d.get('lat'), lng = d.get('lng');
+      if (!g || typeof lat !== 'number' || typeof lng !== 'number') return [];
+      const hearts = strings(d.get('hearts'));
+      return [near({ id: d.id, name: String(d.get('name')), genre: g, both: members.every((m) => hearts.includes(m)), createdAt: String(d.get('createdAt') ?? today), lat, lng, distanceM: 0 })];
+    })
+    .filter((p) => p.distanceM <= MAX_DISTANCE_M && !excluded.has(`place:${p.id}`));
+
+  const weather: Record<string, Weather> = {};
+  weatherSnaps.forEach((snap, i) => {
+    const w = snap.data();
+    if (w && typeof w.summary === 'string') {
+      weather[freeDays[i]] = { summary: w.summary, precipitationProbability: typeof w.precipitationProbability === 'number' ? w.precipitationProbability : null };
+    }
+  });
+
+  const genres = members.map((m) => strings(weekend.genres?.[m]).flatMap((g) => genre(g) ?? []));
+  const draft = composeSuggestion({ genres, homeStation: String(station.name), freeDays, events, spots, places }, today, weather);
+  if (!draft) return { kind: 'noCandidates' };
+
+  const copy = await writeCopy(draft, input.writer ?? null);
+  const shown = draft.stops.flatMap((s) => [s.eventId && `event:${s.eventId}`, s.placeId && `place:${s.placeId}`, s.spotId && `spot:${s.spotId}`].filter((x): x is string => !!x));
+  const doc: SuggestionDoc = {
+    date: draft.date,
+    title: copy.title,
+    reasons: copy.reasons,
+    budgetText: draft.budgetText,
+    weatherSummary: draft.weatherSummary,
+    stops: draft.stops.map(({ genre: _genre, ...stop }) => stop),
+    status: 'proposed',
+    skipCount: (current?.skipCount ?? 0) + (skip ? 1 : 0),
+    shownIds: [...new Set([...(current?.shownIds ?? []), ...shown])],
+  };
+  // 段階 1 では、二重に呼ばれたとき・ふたりが同時に別の案を押したときに備えてトランザクションにする
+  await ref.set({ ...doc, updatedAt: FieldValue.serverTimestamp(), ...(skip ? { lastSkipReason: skip.reason } : {}) });
+  return { kind: 'created', id: saturday, doc };
+}
+
+function strings(v: unknown): string[] {
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+}
+
+function genre(v: unknown): Genre | null {
+  return typeof v === 'string' && (GENRES as readonly string[]).includes(v) ? (v as Genre) : null;
+}
+
+/** 行きたい場所のタグから。旅行 (trip) は半日の案にならないので使わない。 */
+function placeGenre(tag: unknown): StopGenre | null {
+  return tag === 'food' ? 'food' : tag === 'outing' ? 'outing' : null;
+}
