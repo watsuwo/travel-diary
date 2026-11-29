@@ -2,6 +2,7 @@
 
 ふたりの「行きたい場所」を「予定」に変え、終わったおでかけが「思い出」として残る、カップル向けのアプリ。Flutter で iOS / Android に、バックエンドは Firebase。
 
+- 設計の文書の一覧(全体の構成・データの設計・関数の一覧など): [docs/README.md](docs/README.md)
 - プロダクト(コンセプト・機能・収益・プライバシー・システム構成): [docs/PRODUCT.md](docs/PRODUCT.md)
 - デザイン(色・フォント・画面の構成と流れ): [docs/DESIGN.md](docs/DESIGN.md)
 - ブランチとリリースの運用 (CI/CD・Claude による自動化): [docs/release-flow.md](docs/release-flow.md)
