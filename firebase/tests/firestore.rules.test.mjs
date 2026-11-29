@@ -649,6 +649,25 @@ describe('firestore.rules', () => {
       await assertFails(db(ALICE).doc('spots/x').set({ name: 'x' }));
     });
 
+    it('収集の記録 (巡回先・巡回したページ・巡回の記録) は、だれも読めず書けない (収集は crawler/ が管理者の権限で書く)', async () => {
+      await env.withSecurityRulesDisabled(async (ctx) => {
+        const fs = ctx.firestore();
+        await fs.doc('eventSources/src1').set({ name: '汐見区立美術館', url: 'https://museum.example/', isActive: true });
+        await fs.doc('sourcePages/pg1').set({ url: 'https://museum.example/', contentHash: 'x' });
+        await fs.doc('crawlRuns/r1').set({ kind: 'daily' });
+      });
+      for (const uid of [ALICE, EVE, null]) {
+        for (const path of ['eventSources/src1', 'sourcePages/pg1', 'crawlRuns/r1']) {
+          await assertFails(db(uid).doc(path).get());
+        }
+        await assertFails(db(uid).collection('eventSources').get());
+      }
+      // 巡回先を有効にして、運営が確かめていないサイトを巡回させる・自動で公開させる、はできない
+      await assertFails(db(ALICE).doc('eventSources/src1').update({ isActive: true, autoPublish: true }));
+      await assertFails(db(ALICE).doc('eventSources/new').set({ url: 'https://evil.example/', isActive: true }));
+      await assertFails(db(ALICE).doc('crawlRuns/r2').set({ kind: 'daily' }));
+    });
+
     it('案から作った予定の 3 か所・位置は、アプリから足せず変えられない', async () => {
       // 作るときに足す
       await assertFails(db(ALICE).doc(`pairs/${PAIR}/plans/p2`).set(plan(ALICE, { stops: [stop] })));

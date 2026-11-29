@@ -79,6 +79,15 @@ class _Body extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
         Text(weekendDateLabel(l, s), style: theme.textTheme.titleMedium),
+        // 気象庁の予報を使うときは、出典を書く (crawler/src/weather.ts)
+        if (s.weatherSummary case final w? when w.isNotEmpty)
+          Text(
+            l.weekendWeatherSource,
+            key: const Key('weekend.weatherSource'),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
         const SizedBox(height: 4),
         Text(
           s.title,

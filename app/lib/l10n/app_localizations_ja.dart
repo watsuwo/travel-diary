@@ -1328,4 +1328,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get planDeleted => 'この予定は削除されました';
+
+  @override
+  String get weekendWeatherSource => '天気: 気象庁';
 }

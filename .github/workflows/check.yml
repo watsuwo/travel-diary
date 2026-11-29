@@ -1,6 +1,7 @@
 # 静的解析とテスト。pr.yml と release.yml から呼ぶ。
 #   check: アプリ (app/) の整形・flutter analyze・flutter test
 #   backend: Firebase (firebase/) の Cloud Functions のテストと、セキュリティルールのテスト (エミュレーター)
+#   crawler: イベントの収集 (crawler/) の型・ユニットテストと、Firestore への書き込みのテスト (エミュレーター)
 name: check
 
 on:
@@ -69,3 +70,35 @@ jobs:
         run: npm test
       - name: 週末の案の関数のテスト (エミュレーター)
         run: npm run test:suggestion
+
+  # イベントの収集 (crawler/)。Node 24 で TypeScript をそのまま動かす。Firestore への書き込みはエミュレーターで確かめる
+  crawler:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            firebase/package-lock.json
+            crawler/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ hashFiles('firebase/package-lock.json') }}
+      - name: 型とユニットテスト
+        working-directory: crawler
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+      - name: Firestore への書き込みのテスト (エミュレーター)
+        working-directory: firebase
+        run: |
+          npm ci
+          npm run test:crawler

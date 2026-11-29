@@ -37,6 +37,7 @@ NICT のサイバー攻撃分析チーム (LETTICE) が 2026-10-13 に注意を�
 | 週末の案 (`pairs/{pairId}/suggestions`・ペアの `weekend`) | 案はペアの 2 人が読むだけで、作る・別の案にする・決めるは Cloud Functions だけ (別の案の回数の上限や、決めた案をアプリから書き換えて越えられないように)。設定 (`weekend`) はアプリから書けない (相手の好きな過ごし方を変えられないように) | 「週末の案 (suggestions・stations・案から作った予定)」 |
 | 案から作った予定 (`plans` の `stops`・`lat`・`lng`・`suggestionId`) | サーバーだけが書く。アプリは足せず変えられない (ほかの予定に、案から作ったふりの項目を付けられないように)。消すのは許す (その項目を知らない古い版のアプリが、文書ごと書き直して予定を直せるように) | 同上 |
 | 案の材料 (`stations`・`spots`・`events`・`weather`) | 書くのはサーバーだけ。駅はだれのものでもない公開の情報なので、ログインした人が読める (設定で駅を探すため。アプリは名前と読みの頭で 10 件ずつしか読まない。`lib/data/firebase_weekend_service.dart`)。店・イベント・天気はアプリからは読めない (運営の確認前のイベントを見せない) | 同上 |
+| 収集の記録 (`eventSources`・`sourcePages`・`crawlRuns`) | アプリからは読めず書けない (巡回先を有効にして、運営が規約を確かめていないサイトを巡回させたり、自動で公開させたりできないように)。書くのは `crawler/` が GitHub Actions からサービスアカウントで ([event-collection.md](event-collection.md)) | 「収集の記録 (巡回先・巡回したページ・巡回の記録) は…」 |
 
 ペアの下で読めるのは、アプリが使うコレクション (places・plans・memories・specialDays・busy・suggestions、答えと質問は専用の規則) だけで、書けるのはコレクションごとの規則があるものだけ。ルールにないコレクション (やめた「この日どう？」の `proposals` など) は、ペアの人でも読み書きできない。
 
@@ -69,6 +70,15 @@ NICT のサイバー攻撃分析チーム (LETTICE) が 2026-10-13 に注意を�
 - 共有 URL の OGP の読み取りは、タグを indexOf で探し、1 つのタグは 2,048 文字までしか読まない (`metaTags`・`readTitle`)。長いタグや閉じないタグで、正規表現の後戻りが長引かない (ReDoS)
 
 呼べる回数は `rateLimits/{uid_… か ip_…}` に数える (IP はハッシュにして残す)。決まりは `firebase/functions/src/rateLimit.ts`、テストは `rateLimit.test.ts`・`join.test.ts`。
+
+### イベントの収集 (`crawler/`)
+
+GitHub Actions の中で、運営が登録した巡回先のページを取る。巡回先のサイトが、内側のアドレス (Actions の中のサービス・メタデータなど) を読ませようとしても、つながない。
+
+- `fetch` はリダイレクトを自分でたどり、先ごとに http・https・インターネットのアドレス・robots.txt を確かめる。接続のときの名前引き (`publicOnlyLookup`) も、インターネットのアドレスだけを返す (DNS リバインディングを防ぐ)
+- Playwright のブラウザの通信は、すべて手元の中継 (`crawler/src/egress-proxy.ts`) を通す。中継が名前を引いてアドレスを確かめ、そのアドレスに 80・443 番でだけつなぐ (画像・スクリプト・リダイレクト・WebSocket も同じ)。Service Worker と、中継を通らない WebRTC の UDP は使わせない
+- 公開済みのイベントの会期・タイトル・料金などが変わったら、確認待ちに戻す (運営の確認を、巡回先のページの書き換えで越えられないように)
+- テストは `crawler/test/fetcher.test.ts`・`egress-proxy.test.ts`・`db.test.ts`
 
 ### RCE・SQL インジェクション
 

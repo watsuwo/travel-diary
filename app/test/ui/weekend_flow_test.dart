@@ -213,6 +213,7 @@ void main() {
       await openScreen(t);
       expect(find.byType(WeekendScreen), findsOneWidget);
       expect(find.text('5月4日(土) 晴れ'), findsOneWidget);
+      expect(find.text('天気: 気象庁'), findsOneWidget);
       expect(find.text('珈琲 汐見'), findsOneWidget);
       expect(find.text('徒歩8分'), findsOneWidget);
       expect(find.text('企画展が今週末で終わる'), findsOneWidget);

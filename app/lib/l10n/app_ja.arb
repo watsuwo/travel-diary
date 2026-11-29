@@ -1760,5 +1760,9 @@
   "planDeleted": "この予定は削除されました",
   "@planDeleted": {
     "description": "予定の詳しい画面: 開いた予定が消えていたとき"
+  },
+  "weekendWeatherSource": "天気: 気象庁",
+  "@weekendWeatherSource": {
+    "description": "12 週末の案: 天気の出典 (気象庁のコンテンツの利用の決まりで、出典を書く)"
   }
 }
