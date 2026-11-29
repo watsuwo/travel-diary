@@ -57,7 +57,8 @@ export async function runDaily(deps: Deps, runStartedAt: string): Promise<RunRes
     }
 
     const isDetailPage = source.detail_link_selector !== null;
-    const urls = isDetailPage ? extractLinks(list.html, list.url, source.detail_link_selector!) : [source.url];
+    // 詳細ページは、登録した巡回先と同じホストのものだけ (一覧がリダイレクトした先のホストは基準にしない)
+    const urls = isDetailPage ? extractLinks(list.html, source.url, source.detail_link_selector!) : [source.url];
     let eventCount = 0;
     for (const url of urls) {
       try {

@@ -92,14 +92,15 @@ export function pageId(sourceId: string, url: string): string {
 const sameDates = (a: unknown, b: unknown) => JSON.stringify(a ?? []) === JSON.stringify(b ?? []);
 
 /**
- * 公開済みのイベントの会期・休みの日が巡回で変わったら、確認待ちに戻す (運営が公式サイトを見て判断する)。
- * 運営が確認した上で直すとき (reviewedAt も変えるとき) は戻さない。odekake の events_require_review_on_change と同じ。
+ * 公開済みのイベントの会期・休みの日・タイトル・料金などが巡回で変わったら、確認待ちに戻す (運営が公式サイトを見て判断する)。
+ * 運営が確認した上で直すとき (reviewedAt も変えるとき) は戻さない。odekake の events_require_review_on_change に、タイトル・料金などを足したもの。
  */
 export function requiresReview(before: DocumentData, update: DocumentData): boolean {
   if (before['status'] !== 'published' || ('status' in update && update['status'] !== 'published')) return false;
   if ('reviewedAt' in update && update['reviewedAt'] !== before['reviewedAt']) return false;
   const changed = (k: string) => k in update && (k === 'closedDates' ? !sameDates(update[k], before[k]) : update[k] !== before[k]);
-  return ['startsOn', 'endsOn', 'closedDates', 'venueName', 'lat', 'lng'].some(changed);
+  // タイトル・料金・チケットの URL が変わったときも戻す (公開したあとにサイトが書き換えられても、確かめずに出さない)
+  return ['title', 'genre', 'startsOn', 'endsOn', 'closedDates', 'priceYen', 'requiresReservation', 'ticketUrl', 'venueName', 'lat', 'lng'].some(changed);
 }
 
 function sourceFrom(id: string, s: DocumentData, spot: DocumentData | undefined, spotId: string | null): Source {

@@ -51,3 +51,8 @@ test('空白の違いは根拠の照合で無視する', () => {
 test('JSON-LD の結果は根拠の照合をしない', () => {
   assert.deepEqual(validateCandidate(candidate({ via: 'json_ld', evidence: { title: 'x', period: 'y' } }), context), []);
 });
+
+test('AI が取り出したタイトルは、根拠のタイトルの原文の中にあること', () => {
+  const errors = validateCandidate(candidate({ title: '無料で見られる展覧会' }), context);
+  assert.ok(errors.includes('タイトルが根拠の原文にない'), errors.join('、'));
+});
