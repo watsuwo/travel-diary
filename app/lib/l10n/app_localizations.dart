@@ -1305,23 +1305,17 @@ abstract class AppLocalizations {
   /// **'アカウント'**
   String get accountSettingsTile;
 
-  /// 設定: アカウントにつないでいないときの説明
+  /// アカウントの画面: ログインしているアカウントの説明
   ///
   /// In ja, this message translates to:
-  /// **'ゲスト(アプリを消すとデータに戻れません)'**
-  String get accountGuestSubtitle;
+  /// **'このアカウントでログインしています。アプリを入れ直したり機種を変えたりしたときは、同じアカウントでログインするとデータに戻れます。'**
+  String get accountSignedInBody;
 
-  /// アカウントの画面: つないでいないときの説明
+  /// 00 ログインの画面: なぜログインするかの説明
   ///
   /// In ja, this message translates to:
-  /// **'いまはゲストとして使っています。アプリを消したり機種を変えたりするとデータに戻れなくなるので、Apple か Google のアカウントにつないでおいてください。いまのデータはそのまま引き継ぎます。'**
-  String get accountGuestBody;
-
-  /// アカウントの画面: つないであるときの説明
-  ///
-  /// In ja, this message translates to:
-  /// **'アカウントにつないでいます。アプリを入れ直したり機種を変えたりしたときは、最初の画面で同じアカウントでログインするとデータに戻れます。'**
-  String get accountLinkedBody;
+  /// **'ふたりの手帳は、アカウントに保存します。機種を変えても、同じアカウントでログインすれば戻れます。'**
+  String get signInBody;
 
   /// Apple のログインのボタン
   ///
@@ -1335,29 +1329,17 @@ abstract class AppLocalizations {
   /// **'Google で続ける'**
   String get accountContinueWithGoogle;
 
-  /// アカウントにつないだときの知らせ (画面の下に一瞬出るもの)
+  /// 同じメールアドレスで、もう一方のログイン (Apple か Google) を前に使っているとき
   ///
   /// In ja, this message translates to:
-  /// **'アカウントにつなぎました'**
-  String get accountLinked;
-
-  /// つなごうとしたアカウントがほかの uid で使われているとき
-  ///
-  /// In ja, this message translates to:
-  /// **'このアカウントは、別のデータで使われています。そのデータに戻るには、アプリを入れ直して、最初の画面からログインしてください。'**
-  String get accountAlreadyInUse;
+  /// **'このメールアドレスは、もう一方のログインで使われています。前にログインしたときと同じほう(Apple か Google)で、もう一度試してください。'**
+  String get accountOtherProvider;
 
   /// ログインに失敗したとき
   ///
   /// In ja, this message translates to:
   /// **'ログインできませんでした。通信の状態を確かめて、もう一度試してください。'**
-  String get accountLinkFailed;
-
-  /// ペアリングの画面: 前のアカウントでログインする説明
-  ///
-  /// In ja, this message translates to:
-  /// **'前に使っていたアカウントでログインすると、そのデータに戻れます。'**
-  String get accountRestoreHint;
+  String get accountSignInFailed;
 
   /// 設定・画面の見出し: 付き合った日のほかの記念日 (誕生日など)
   ///
@@ -1857,7 +1839,7 @@ abstract class AppLocalizations {
   /// **'削除すると元に戻せません。Apple・Google のアカウントでログインし直しても、データには戻れません。'**
   String get deleteAccountConsequenceIrreversible;
 
-  /// アカウントの削除: Apple をつないでいるとき (iOS)。Apple のトークンを取り消すためにログインし直す
+  /// アカウントの削除: Apple でログインしているとき (iOS)。Apple のトークンを取り消すためにログインし直す
   ///
   /// In ja, this message translates to:
   /// **'削除の前に、本人の確かめのため、Apple でもう一度ログインします。'**

@@ -1,11 +1,11 @@
 // アカウント (Apple・Google のログイン)。Firebase につないだ版だけで使う。
-// はじめは匿名でログインし、あとから Apple・Google のアカウントにつなぐ (匿名の uid とデータはそのまま引き継ぐ)。
-// つないでおけば、アプリを入れ直したり機種を変えたりしても、同じアカウントでログインしてデータに戻れる。
+// はじめに 00 ログインの画面で Apple・Google のアカウントでログインする (ゲストのログインはない。docs/DESIGN.md「00 ログイン」)。
+// アプリを入れ直したり機種を変えたりしても、同じアカウントでログインすればデータに戻れる。
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 enum AccountProvider { apple, google }
 
-/// つないだアカウント。
+/// ログインしているアカウント。
 class const AccountLink(
   final AccountProvider provider, {
 
@@ -13,14 +13,14 @@ class const AccountLink(
   final String? email,
 });
 
-enum LinkOutcome {
-  linked,
+enum SignInOutcome {
+  signedIn,
 
   /// 自分でやめた。
   cancelled,
 
-  /// そのアカウントは、ほかのデータ (前に入れたときのアカウントなど) につないである。
-  alreadyInUse,
+  /// 同じメールアドレスで、もう一方のログイン (Apple か Google) を前に使っている。
+  otherProvider,
 
   /// 通信できない・設定の不足など。
   failed,
@@ -40,20 +40,26 @@ abstract interface class AccountService {
   /// この端末で使えるログイン (Apple は iOS だけ)。
   List<AccountProvider> get available;
 
-  /// いまのアカウントにつないであるもの。なければ匿名のまま (アプリを消すとデータに戻れない)。
+  /// ログインしているアカウント (Apple・Google)。ログインしていなければ空。
   List<AccountLink> get links;
 
-  /// いまのアカウント (匿名) に、Apple・Google のアカウントをつなぐ。uid とデータはそのまま。
-  Future<LinkOutcome> link(AccountProvider provider);
+  /// ログインしている人の uid。ログインした・ログアウトしたときに流れる (はじめにいまの値を流す)。
+  /// ログインしていなければ null。
+  Stream<String?> get uidChanges;
 
-  /// 前につないだアカウントでログインし直す (入れ直した・機種を変えたとき)。
-  /// いまの匿名のアカウントからは離れる。ログインできたら true。
-  Future<LinkOutcome> signInWith(AccountProvider provider);
+  /// Apple・Google のアカウントでログインする。前にそのアカウントで使っていれば、そのデータに戻る。
+  Future<SignInOutcome> signInWith(AccountProvider provider);
 
   /// アカウントを削除する (docs/DESIGN.md「アカウントの削除」)。サーバーの片づけは Cloud Functions の deleteAccount。
-  /// 消せたらログアウトする。次に読むときは、新しいゲストとしてログインし直す。
+  /// 消せたらログアウトする ([uidChanges] に null が流れ、00 ログインの画面に戻る)。
   Future<DeleteOutcome> deleteAccount();
 }
 
 /// アカウント。Firebase につないでいない版は null (ログインの画面を出さない)。
 final accountServiceProvider = Provider<AccountService?>((ref) => null);
+
+/// ログインしている人の uid ([AccountService.uidChanges])。ログインしていなければ null。
+/// Firebase につないでいない版はアカウントがないので、ずっと null。
+final signedInUidProvider = StreamProvider<String?>(
+  (ref) => ref.watch(accountServiceProvider)?.uidChanges ?? Stream.value(null),
+);
