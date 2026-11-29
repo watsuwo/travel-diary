@@ -51,6 +51,14 @@ flowchart LR
 | `skipSuggestion` | `{ weekId, reason }` | `{ result }` | 別の案を作る(1 週に 5 回まで) | — |
 | `acceptSuggestion` | `{ weekId }` | `{ planId, date }` | 案の日にふたりの予定を作り、案を決めたことにする | — |
 
+### 運営の管理画面から呼ぶ関数(onCall)
+
+App Check は求めない(Web の管理画面は登録していない)。運営は、カスタムクレーム `admin: true` と確かめ済みのメールアドレスで見分ける。中身は `{ action }` で選ぶ。一覧は [consoles.md](consoles.md) の「関数 adminConsole の中身」。
+
+| 関数 | 入力 | 返り値 | すること | 回数の上限 |
+| --- | --- | --- | --- | --- |
+| `adminConsole` | `{ action, ... }` | action ごと | 確認待ち・イベントの検索と詳細・直して公開する・巡回先の編集と開始・停止・掲載の停止・巡回の記録・週ごとの数字 | 1 人 1 時間 600 回 |
+
 ### Firestore の変化で動く関数
 
 外から直接は呼べない。送り先はいつもそのペアの `members` から決める。決まりは `src/notify.ts` と [DESIGN.md](DESIGN.md) の「通知」。
@@ -82,7 +90,7 @@ flowchart LR
 | もの | どこで | すること |
 | --- | --- | --- |
 | イベントの収集(`crawler/`) | GitHub Actions(`crawl-events.yml`) | 毎日の巡回、木曜と土日の取り直し、木曜の天気。くわしくは [event-collection.md](event-collection.md) |
-| 運営の管理画面(段階 3 で作っているもの) | 運営の手元のブラウザ | 呼び出し可能な関数を 1 つだけ呼ぶ(運営かどうかは Authentication のカスタムクレーム `admin` で決める)。Firestore は直接読み書きしない |
+| 運営の管理画面(`admin/`、[consoles.md](consoles.md)) | 運営の手元のブラウザ | 呼び出し可能な関数 `adminConsole` だけを呼ぶ(運営かどうかは Authentication のカスタムクレーム `admin` で決める)。Firestore は直接読み書きしない |
 
 ## ペアの移り変わり
 

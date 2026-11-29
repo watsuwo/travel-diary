@@ -88,7 +88,7 @@ crawlRuns/{runId}                        巡回の記録
 | `spots`・`events`・`weather` | — | — | 読む | 書く |
 | `eventSources`・`sourcePages`・`crawlRuns` | — | — | 読む | 書く |
 
-運営の管理画面(段階 3 で作っているもの)は、Firestore を直接読み書きせず、呼び出し可能な関数を通す。
+運営の管理画面([consoles.md](consoles.md))は、Firestore を直接読み書きせず、呼び出し可能な関数 `adminConsole` を通す。
 
 ## コレクションごとの項目
 
