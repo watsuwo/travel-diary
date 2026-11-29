@@ -1,6 +1,8 @@
+import dns from 'node:dns';
 import { lookup } from 'node:dns/promises';
-import { BlockList, isIP } from 'node:net';
-import type { Browser } from 'playwright';
+import { BlockList, isIP, type LookupFunction } from 'node:net';
+import type { Browser, Route } from 'playwright';
+import { Agent, fetch } from 'undici';
 import { isAllowed, parseRobots } from './robots.ts';
 
 // 同じホストへのリクエストの最小間隔。
@@ -37,6 +39,21 @@ export interface FetchedPage {
 
 export class RobotsDisallowedError extends Error {}
 
+/**
+ * つなぐときに引いたアドレスを確かめる名前引き。確かめてからつなぐまでのあいだに、名前の向き先を内側に
+ * 変えられても (DNS rebinding)、実際につなぐアドレスで断る。
+ */
+const publicOnlyLookup: LookupFunction = (hostname, options, callback) => {
+  dns.lookup(hostname, { ...options, all: true }, (error, addresses) => {
+    if (error) return callback(error, '', 0);
+    const list = addresses as dns.LookupAddress[];
+    const bad = list.length === 0 || list.some((a) => !isPublicAddress(a.address));
+    if (bad) return callback(new BlockedUrlError(`インターネットのアドレスでない: ${hostname}`), '', 0);
+    if (options.all) return (callback as unknown as (e: null, a: dns.LookupAddress[]) => void)(null, list);
+    return callback(null, list[0]!.address, list[0]!.family);
+  });
+};
+
 /** 取りに行かない URL (http・https でない、外でないアドレス、リダイレクトが多すぎる)。 */
 export class BlockedUrlError extends Error {}
 
@@ -51,11 +68,15 @@ export class PoliteFetcher {
   private browser: Browser | null = null;
 
   private readonly allowPrivate: boolean;
+  private readonly dispatcher: Agent;
+  /** ホスト → インターネットのアドレスか (ブラウザが読む画像などのたびに名前を引かないように)。 */
+  private readonly hostChecks = new Map<string, Promise<boolean>>();
 
   /** [allowPrivate] は、手元のサーバーで確かめるテストのときだけ true にする。 */
   constructor(userAgent: string, options: { allowPrivate?: boolean } = {}) {
     this.userAgent = userAgent;
     this.allowPrivate = options.allowPrivate ?? false;
+    this.dispatcher = new Agent(this.allowPrivate ? {} : { connect: { lookup: publicOnlyLookup } });
   }
 
   async fetch(url: string, options: { browser: boolean }): Promise<FetchedPage> {
@@ -65,26 +86,36 @@ export class PoliteFetcher {
     return options.browser ? this.fetchWithBrowser(url) : this.fetchPlain(target);
   }
 
-  /** 取りに行ってよい URL か。リダイレクトの先でも、そのたびに確かめる。 */
+  /** 取りに行ってよいページか。リダイレクトの先でも、そのたびに確かめる。 */
   private async check(target: URL): Promise<void> {
-    if (target.protocol !== 'http:' && target.protocol !== 'https:') {
-      throw new BlockedUrlError(`http・https でない: ${target.href}`);
-    }
-    if (!this.allowPrivate) {
-      const host = target.hostname.replace(/^\[|\]$/g, '');
-      const addresses = isIP(host) ? [host] : (await lookup(host, { all: true })).map((a) => a.address);
-      if (addresses.length === 0 || !addresses.every(isPublicAddress)) {
-        throw new BlockedUrlError(`インターネットのアドレスでない: ${target.host}`);
-      }
-    }
+    await this.checkAddress(target);
     if (!(await this.allowedByRobots(target))) {
       throw new RobotsDisallowedError(`robots.txt で禁止されている: ${target.href}`);
     }
   }
 
+  /** http・https で、インターネットのアドレスか (ブラウザが読む画像なども、これで確かめる)。 */
+  private async checkAddress(target: URL): Promise<void> {
+    if (target.protocol !== 'http:' && target.protocol !== 'https:') {
+      throw new BlockedUrlError(`http・https でない: ${target.href}`);
+    }
+    if (this.allowPrivate) return;
+    let ok = this.hostChecks.get(target.hostname);
+    if (!ok) {
+      const host = target.hostname.replace(/^\[|\]$/g, '');
+      ok = (isIP(host) ? Promise.resolve([host]) : lookup(host, { all: true }).then((a) => a.map((x) => x.address))).then(
+        (addresses) => addresses.length > 0 && addresses.every(isPublicAddress),
+        () => false,
+      );
+      this.hostChecks.set(target.hostname, ok);
+    }
+    if (!(await ok)) throw new BlockedUrlError(`インターネットのアドレスでない: ${target.host}`);
+  }
+
   async close(): Promise<void> {
     await this.browser?.close();
     this.browser = null;
+    await this.dispatcher.close();
   }
 
   private async waitForTurn(host: string): Promise<void> {
@@ -103,6 +134,8 @@ export class PoliteFetcher {
       try {
         const response = await fetch(new URL('/robots.txt', target.origin), {
           headers: { 'user-agent': this.userAgent },
+          // robots.txt のリダイレクトの先も、内側のアドレスにはつながない (dispatcher の名前引きで断る)
+          dispatcher: this.dispatcher,
           signal: AbortSignal.timeout(TIMEOUT_MS),
         });
         if (response.ok) {
@@ -128,6 +161,7 @@ export class PoliteFetcher {
       const response = await fetch(url, {
         headers: { 'user-agent': this.userAgent, 'accept-language': 'ja' },
         redirect: 'manual',
+        dispatcher: this.dispatcher,
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       const location = response.headers.get('location');
@@ -143,6 +177,28 @@ export class PoliteFetcher {
     }
   }
 
+  private async routeRequest(route: Route, mainFrame: unknown): Promise<void> {
+    const request = route.request();
+    const url = new URL(request.url());
+    // 埋め込みのデータ (data:・blob:) は通信しないので通す
+    if (url.protocol === 'data:' || url.protocol === 'blob:') return route.continue();
+    try {
+      if (!(request.isNavigationRequest() && request.frame() === mainFrame)) {
+        await this.checkAddress(url);
+        return await route.continue();
+      }
+      await this.check(url);
+      const response = await route.fetch({ maxRedirects: 0, timeout: TIMEOUT_MS });
+      const location = response.headers()['location'];
+      if (response.status() >= 300 && response.status() < 400 && location) {
+        await this.check(new URL(location, url));
+      }
+      return await route.fulfill({ response });
+    } catch {
+      return route.abort('blockedbyclient');
+    }
+  }
+
   private async fetchWithBrowser(url: string): Promise<FetchedPage> {
     if (!this.browser) {
       const { chromium } = await import('playwright');
@@ -151,20 +207,14 @@ export class PoliteFetcher {
     const context = await this.browser.newContext({ userAgent: this.userAgent, locale: 'ja-JP' });
     try {
       const page = await context.newPage();
-      // ページの移動 (リダイレクトを含む) は、先ごとに確かめる。画像などの読み込みは止めない
-      await page.route('**/*', async (route) => {
-        const request = route.request();
-        if (request.isNavigationRequest() && request.frame() === page.mainFrame()) {
-          try {
-            await this.check(new URL(request.url()));
-          } catch {
-            return route.abort('blockedbyclient');
-          }
-        }
-        return route.continue();
-      });
+      // ブラウザが出すリクエストは、すべてインターネットのアドレスに限る。ページの移動は robots.txt も確かめ、
+      // リダイレクトはブラウザにたどらせずに 1 つずつ返す (返した先の移動も、またここを通る)
+      await page.route('**/*', (route) => this.routeRequest(route, page.mainFrame()));
       const response = await page.goto(url, { waitUntil: 'networkidle', timeout: TIMEOUT_MS });
       const status = response?.status() ?? 0;
+      // 念のため、たどったリダイレクトと着いたページをもう一度確かめる
+      for (let r = response?.request() ?? null; r; r = r.redirectedFrom()) await this.check(new URL(r.url()));
+      await this.check(new URL(page.url()));
       return { url: page.url(), status, html: status >= 200 && status < 300 ? await page.content() : '' };
     } finally {
       await context.close();
