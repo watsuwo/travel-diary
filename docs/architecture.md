@@ -26,7 +26,7 @@ flowchart LR
     CI["check・deploy・release"]
   end
 
-  Admin["管理画面 admin/<br/>(段階 3 で作っている)"]
+  Admin["管理画面 admin/<br/>運営の手元のブラウザ"]
   Sites["施設の公式サイト"]
   JMA["気象庁の天気予報"]
   Claude["Claude API"]
@@ -49,14 +49,15 @@ flowchart LR
   Crawler --> Sites
   Crawler --> JMA
   Crawler -- "取り出し" --> Claude
-  Admin -- "onCall だけ" --> FN
+  Admin -- "adminConsole だけ" --> FN
+  Admin --> Auth
   CI --> Firebase
   CI --> Stores
 ```
 
 - アプリがつなぐのは Firebase と Google マップだけ。外のサイトを読むのは Cloud Functions(共有された URL)と crawler(施設の公式サイト)に閉じ込める
 - アプリから Firestore・Storage へは、セキュリティルールを通る。関数と crawler は管理者の権限で読み書きする(ルールを通らないので、関数の中で確かめる)
-- 管理画面は、呼び出し可能な関数だけを呼び、Firestore を直接読み書きしない。運営かどうかは、Authentication のカスタムクレーム `admin` で決める
+- 管理画面は、呼び出し可能な関数だけを呼び、Firestore を直接読み書きしない。運営かどうかは、Authentication のカスタムクレーム `admin` で決める([consoles.md](consoles.md))
 - Hosting にはプライバシーポリシーとサポートのページ(`firebase/hosting/`)を置く。ストアに載せる URL は `https://ode-kake.com/`
 
 ## 主な流れ
@@ -148,7 +149,7 @@ sequenceDiagram
     C->>AI: イベントを取り出す (JSON-LD があれば使わない)
     C->>FS: events を確認待ちで足す・書き換える
   end
-  Op->>FS: 確かめて公開する (管理画面ができるまでは Firebase コンソール)
+  Op->>FS: 管理画面で確かめて公開する
   GHA->>C: 木曜 15:07 verify-thursday
   C->>Site: 次の週末の公開済みを取り直す
   C->>FS: 中止・会期の変更を書く。天気も書く
@@ -164,8 +165,9 @@ sequenceDiagram
 | `app/` | Flutter のアプリ。`lib/domain`(計算と形)・`lib/data`(保存先と Firebase)・`lib/state`(Riverpod)・`lib/ui`(画面)・`lib/l10n`(文言)。テストは `test/`(ユニット)と `integration_test/`(結合・スモーク・画面ツアー) |
 | `app/ios`・`app/android` | 各 OS の設定と、共有シートの受け口。ストアの掲載文は `fastlane/metadata/` |
 | `firebase/` | `firebase.json`・ルール(`firestore.rules`・`storage.rules`)・索引・Hosting のページ(`hosting/`)。ルールのテストは `tests/` |
-| `firebase/functions/` | Cloud Functions(TypeScript)。入口は `src/index.ts`、週末の案は `src/suggestion/` |
+| `firebase/functions/` | Cloud Functions(TypeScript)。入口は `src/index.ts`、週末の案は `src/suggestion/`、管理画面の関数は `src/consoles/` |
 | `crawler/` | イベントの収集(TypeScript を Node 24 でそのまま動かす)。巡回先の候補は `sources/`、駅は `stations/` |
+| `admin/` | 運営の管理画面(Vite・React・TypeScript)。呼ぶのは `adminConsole` だけ([consoles.md](consoles.md)) |
 | `docs/` | 設計の文書。一覧は [README.md](README.md) |
 | `.github/workflows/` | CI・デプロイ・リリース・収集の定期実行・Claude の自動化([release-flow.md](release-flow.md)) |
 | `.claude/` | Claude Code の設定とスキル(PR のレビュー・Issue の実装・リリース) |

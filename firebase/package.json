@@ -5,7 +5,7 @@
   "scripts": {
     "test": "firebase emulators:exec --only firestore,storage --project demo-odekake \"node --test --test-concurrency=1 tests/*.test.mjs\"",
     "test:app": "npm --prefix functions run build && firebase emulators:exec --only auth,firestore,storage,functions --project demo-odekake \"cd ../app && flutter test integration_test/firebase_emulator_test.dart ${DEVICE:+-d $DEVICE}\"",
-    "test:suggestion": "npm --prefix functions run build && firebase emulators:exec --only firestore --project demo-odekake \"node --test --test-concurrency=1 functions/lib/suggestion/*.emulator.js\"",
+    "test:suggestion": "npm --prefix functions run build && firebase emulators:exec --only firestore --project demo-odekake \"node --test --test-concurrency=1 functions/lib/suggestion/*.emulator.js functions/lib/consoles/*.emulator.js\"",
     "test:crawler": "firebase emulators:exec --only firestore --project demo-odekake \"cd ../crawler && node --test --test-concurrency=1 test/*.emulator.ts\"",
     "emulators":"npm --prefix functions run build && firebase emulators:start --only auth,firestore,storage,functions --project demo-odekake",
     "firebase": "firebase"

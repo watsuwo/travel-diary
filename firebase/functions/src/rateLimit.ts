@@ -30,6 +30,9 @@ export const PREVIEWS_PER_USER: Limit = { max: 60, windowMs: HOUR };
  */
 export const WEEKEND_SAVES_PER_USER: Limit = { max: 20, windowMs: HOUR };
 
+/** 管理画面の関数を呼んだ回数 (運営のアカウントが盗まれても、読み取りの費用をかさませすぎないように)。運営ごと。 */
+export const ADMIN_CALLS_PER_USER: Limit = { max: 600, windowMs: HOUR };
+
 /** 保存してあった値を窓として読む。形が違えば、まだ数えていないことにする。 */
 export function toWindow(raw: unknown): Window | null {
   const w = raw as Partial<Window> | null | undefined;
