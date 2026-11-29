@@ -51,7 +51,7 @@ NICT のサイバー攻撃分析チーム (LETTICE) が 2026-10-13 に注意を�
 
 ### Cloud Functions (公開している関数の一覧)
 
-外から呼べるのは、アプリが呼ぶ 7 つ (`onCall`) だけ。HTTP でだれでも呼べる関数 (`onRequest`)・管理用・デバッグ用の関数はない。
+外から呼べるのは、アプリが呼ぶ 7 つと、運営の管理画面が呼ぶ 1 つ (`onCall`) だけ。HTTP でだれでも呼べる関数 (`onRequest`)・管理用・デバッグ用の関数はない。
 
 | 関数 | 種類 | 守り |
 | --- | --- | --- |
@@ -59,6 +59,7 @@ NICT のサイバー攻撃分析チーム (LETTICE) が 2026-10-13 に注意を�
 | `fetchPlacePreview` | 呼び出し (onCall) | ログインが要る。SSRF を防ぐ: http・https だけ、ポートの指定・ID とパスワードを含む URL は断る。名前を引いた結果の IP が 1 つでも公開されていないもの (10/8・172.16/12・192.168/16・127/8・169.254/16 (メタデータサーバー)・::1・fc00::/7・fe80::/10 など) なら断り、接続もその結果の IP にだけする (DNS リバインディングを防ぐ)。リダイレクト先も毎回同じように確かめ、5 回まで。8 秒・先頭 512KB まで。**1 人 1 時間 60 回まで**。同時に動く数は 5 まで |
 | `deleteAccount` | 呼び出し (onCall) | ログインが要る。**入力を受け取らず、呼んだ本人 (`request.auth.uid`) のものだけを消す** (ほかの人の uid を渡して消させられない)。ペアは `users/{uid}.pairId` (本人が書き換えられる) ではなく members で探す。相手の投稿は消さず、相手のいるペアは解除の形 (`unpairedAt` はサーバーの時刻・`unpairedBy` は本人) にするだけ。Authentication のアカウントは最後に消す (途中で失敗しても、もう一度呼ぶと続きから片づく)。同時に動く数は 10 まで。片づけ方は `accountDeletion.ts`、テストは `accountDeletion.test.ts` と結合テスト |
 | `saveWeekendSettings`・`stopWeekendSuggestions`・`skipSuggestion`・`acceptSuggestion` | 呼び出し (onCall) | ログインが要る。ペアは `users/{uid}.pairId` (本人が書き換えられる) ではなく members で探し、相手のいる解除していないペアだけ (ほかのペアの案や設定は、ID を渡しても触れない。ペアの ID は入力に取らない)。入力の形を確かめる (駅の ID は英数字と `_`・`-` の 64 文字まで、好きな過ごし方は決まった値を 3 つまで、週は今週の土曜だけ、別の案の理由は決まった値だけ)。好きな過ごし方は呼んだ本人の分だけ書く。別の案は 1 週に 5 回まで。この案で行くは、予定の ID をペアと週から決め、案と予定を 1 つのトランザクションで書く (二重に押しても 1 つ)。**設定の保存は 1 人 1 時間 20 回まで** (保存のたびに案を作ると、地域の店とイベントを全部読むので)。同時に動く数は 10 まで。テストは `suggestion/requests.test.ts` と `suggestion/*.emulator.ts` (`cd firebase && npm run test:suggestion`) |
+| `adminConsole` | 呼び出し (onCall) | 運営の管理画面 (`admin/`) だけが呼ぶ。**Authentication のカスタムクレーム `admin: true` と、確かめ済みのメールアドレスの両方がないと `permission-denied`** (クレームは本人には付けられない。運営が手元の `consoles/setAdmin.ts` で付ける)。中身は `{ action }` で決まった 11 種類だけで、入力の形を確かめる (ID は英数字と `_`・`-` の 64 文字まで、イベントの直しで書ける項目は決まったものだけで、状態・確認の時刻・取り出しの結果は書けない、URL は http・https だけ)。返すのはイベント・巡回先・巡回の記録と、週ごとのペアの件数だけで、ペアの中身は返さない。巡回は規約を確かめた日がないと始められない。App Check は求めない (Web の管理画面は登録していない)。**1 人 1 時間 600 回まで**。同時に動く数は 5 まで。決まりは [consoles.md](consoles.md)、テストは `consoles/admin.test.ts` と `consoles/admin.emulator.ts` |
 | `notifyPlaceSaved`・`notifyMatched`・`notifyPlanAdded`・`notifyMemoryAdded`・`notifyProposalReceived`・`notifyProposalDeclined`・`notifyPairChanged`・`notifyQuestionAnswered` | Firestore の変化で動く | 外から直接は呼べない。送り先はいつもそのペアの members から決める (ほかのペアの人には送れない) |
 | `flushNotificationQueue`・`sendScheduledNotifications`・`purgeUnpairedPairs`・`sendWeekendSuggestions` | 時刻で動く (onSchedule) | Cloud Scheduler だけが呼ぶ。ペアは members から読む (`users/{uid}.pairId` は使わない) |
 
@@ -106,7 +107,8 @@ Cloud Functions とアプリのどちらも、シェル (`child_process`)・`eva
    - Firebase のキー (`GoogleService-Info.plist`・`google-services.json`): API の制限を、Firebase が使う API (Identity Toolkit・Firestore・Storage・Cloud Functions・FCM・Installations など) だけに
 3. **ゲスト (匿名) のログインの作りすぎを防ぐ**: Authentication の設定で、同じ IP からの新規作成の上限 (既定では 1 時間 100) を確かめる。使い捨てのゲストで回数の上限をすり抜ける総当たりを、IP ごとの上限と合わせて抑える
 4. **`rateLimits` に TTL を設定する**: Firestore の TTL ポリシーで、コレクション `rateLimits` の `expiresAt` を有効にする (古い記録を自動で消す)
-5. **ログを見返す**: Cloud Logging と Firestore の監査ログ (データアクセスのログ) を、**2026 年 8 月以降**について確かめる
+5. **運営の印を付ける人を絞る**: `admin` のクレームは、運営の Google のアカウント (2 段階認証をオンにしたもの) にだけ付ける。外した人は `setAdmin.js --remove` で外す ([consoles.md](consoles.md) の「運営を足す」)
+6. **ログを見返す**: Cloud Logging と Firestore の監査ログ (データアクセスのログ) を、**2026 年 8 月以降**について確かめる
    - 同じ uid・IP からの `joinPair` の大量の失敗 (`not-found`)
    - `fetchPlacePreview` の大量の呼び出しや、公開されていない宛先を断った警告
    - ペアの外の uid からの読み取りの拒否 (`PERMISSION_DENIED`) が続いているもの (ID を書き換えて試している跡)
