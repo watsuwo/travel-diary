@@ -359,5 +359,6 @@
   "weekendOff": "Off",
   "notificationsCategoryWeekendIdea": "Weekend ideas",
   "planDetailTitle": "Plan",
-  "planDeleted": "This plan was deleted"
+  "planDeleted": "This plan was deleted",
+  "weekendWeatherSource": "Weather: Japan Meteorological Agency"
 }

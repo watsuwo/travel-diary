@@ -1402,4 +1402,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planDeleted => 'This plan was deleted';
+
+  @override
+  String get weekendWeatherSource => 'Weather: Japan Meteorological Agency';
 }

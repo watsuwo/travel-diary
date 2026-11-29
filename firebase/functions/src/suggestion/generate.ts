@@ -55,13 +55,31 @@ export interface Skip {
   reason: 'far' | 'notInMood' | 'beenThere' | null;
 }
 
+/** 収集元が、この日数のうちに巡回できていなければ、そこのイベントは使わない (サイトが変わって取れていないかもしれない)。 */
+const SOURCE_FRESH_DAYS = 7;
+
+/**
+ * 案に使ってよいイベントか (公開済みは呼ぶ側で絞る)。中止になっておらず、収集元から消えていない (直近の巡回で見つかった) もの。
+ * 運営が直接登録したもの (収集元がない) はいつも使う。odekake の proposable_events と同じ決まり。
+ * [lastSuccess] は収集元の ID → 最後に巡回できた時刻 (ISO 8601)。
+ */
+export function usableEvent(e: Record<string, unknown>, lastSuccess: Map<string, unknown>, now: Date): boolean {
+  if (e['cancelledAt'] != null) return false;
+  const sourceId = e['sourceId'];
+  if (typeof sourceId !== 'string') return true;
+  const success = lastSuccess.get(sourceId);
+  if (typeof success !== 'string') return false;
+  if (now.getTime() - Date.parse(success) > SOURCE_FRESH_DAYS * 86_400_000) return false;
+  return typeof e['lastSeenAt'] === 'string' && e['lastSeenAt'] >= success;
+}
+
 /**
  * [skip] がなければ、その週の案がもうあればそれを返す (二重に呼ばれても増やさない)。
  * [skip] があれば、次の案を作れたときだけ今の案を置き換える。作れなければ今の案を残して noCandidates。
  */
 export async function generateSuggestion(
   db: Firestore,
-  input: { pairId: string; today: string; writer?: CopyWriter | null; skip?: Skip },
+  input: { pairId: string; today: string; writer?: CopyWriter | null; skip?: Skip; now?: Date },
 ): Promise<GenerateResult> {
   const { pairId, today, skip } = input;
   const pairRef = db.doc(`pairs/${pairId}`);
@@ -107,14 +125,18 @@ export async function generateSuggestion(
     for (const id of (d.get('shownIds') as string[] | undefined) ?? []) excluded.add(id);
   }
 
-  const [eventsSnap, spotsSnap, weatherSnaps] = await Promise.all([
+  const [eventsSnap, spotsSnap, weatherSnaps, sourcesSnap] = await Promise.all([
     db.collection('events').where('regionId', '==', station.regionId).where('status', '==', 'published').get(),
     db.collection('spots').where('regionId', '==', station.regionId).get(),
     db.getAll(...freeDays.map((day) => db.doc(`weather/${station.regionId}_${day}`))),
+    db.collection('eventSources').where('regionId', '==', station.regionId).get(),
   ]);
+  const lastSuccess = new Map(sourcesSnap.docs.map((d) => [d.id, d.get('lastSuccessAt') as unknown]));
+  const fresh = (d: FirebaseFirestore.QueryDocumentSnapshot) => usableEvent(d.data(), lastSuccess, input.now ?? new Date());
 
   const near = <T extends { lat: number; lng: number }>(x: T) => ({ ...x, distanceM: distanceMeters(home, x) });
   const events: EventCandidate[] = eventsSnap.docs
+    .filter(fresh)
     .map((d) => near({
       id: d.id,
       title: String(d.get('title')),

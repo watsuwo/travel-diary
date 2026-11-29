@@ -2258,6 +2258,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'この予定は削除されました'**
   String get planDeleted;
+
+  /// 12 週末の案: 天気の出典 (気象庁のコンテンツの利用の決まりで、出典を書く)
+  ///
+  /// In ja, this message translates to:
+  /// **'天気: 気象庁'**
+  String get weekendWeatherSource;
 }
 
 class _AppLocalizationsDelegate
