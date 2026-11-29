@@ -3,6 +3,7 @@ import { lookup } from 'node:dns/promises';
 import { BlockList, isIP, type LookupFunction } from 'node:net';
 import type { Browser, Route } from 'playwright';
 import { Agent, fetch } from 'undici';
+import { startEgressProxy, type EgressProxy } from './egress-proxy.ts';
 import { isAllowed, parseRobots } from './robots.ts';
 
 // 同じホストへのリクエストの最小間隔。
@@ -43,7 +44,7 @@ export class RobotsDisallowedError extends Error {}
  * つなぐときに引いたアドレスを確かめる名前引き。確かめてからつなぐまでのあいだに、名前の向き先を内側に
  * 変えられても (DNS rebinding)、実際につなぐアドレスで断る。
  */
-const publicOnlyLookup: LookupFunction = (hostname, options, callback) => {
+export const publicOnlyLookup: LookupFunction = (hostname, options, callback) => {
   dns.lookup(hostname, { ...options, all: true }, (error, addresses) => {
     if (error) return callback(error, '', 0);
     const list = addresses as dns.LookupAddress[];
@@ -66,11 +67,10 @@ export class PoliteFetcher {
   private readonly lastRequestAt = new Map<string, number>();
   private readonly robots = new Map<string, ReturnType<typeof parseRobots> | 'deny'>();
   private browser: Browser | null = null;
+  private proxy: EgressProxy | null = null;
 
   private readonly allowPrivate: boolean;
   private readonly dispatcher: Agent;
-  /** ホスト → インターネットのアドレスか (ブラウザが読む画像などのたびに名前を引かないように)。 */
-  private readonly hostChecks = new Map<string, Promise<boolean>>();
 
   /** [allowPrivate] は、手元のサーバーで確かめるテストのときだけ true にする。 */
   constructor(userAgent: string, options: { allowPrivate?: boolean } = {}) {
@@ -94,27 +94,27 @@ export class PoliteFetcher {
     }
   }
 
-  /** http・https で、インターネットのアドレスか (ブラウザが読む画像なども、これで確かめる)。 */
+  /**
+   * http・https で、インターネットのアドレスか。早めに断るための下見で、守りの本体は、つなぐときの名前引き
+   * (fetch は dispatcher、ブラウザは中継 egress-proxy.ts) が、実際につなぐアドレスで確かめる。
+   */
   private async checkAddress(target: URL): Promise<void> {
     if (target.protocol !== 'http:' && target.protocol !== 'https:') {
       throw new BlockedUrlError(`http・https でない: ${target.href}`);
     }
     if (this.allowPrivate) return;
-    let ok = this.hostChecks.get(target.hostname);
-    if (!ok) {
-      const host = target.hostname.replace(/^\[|\]$/g, '');
-      ok = (isIP(host) ? Promise.resolve([host]) : lookup(host, { all: true }).then((a) => a.map((x) => x.address))).then(
-        (addresses) => addresses.length > 0 && addresses.every(isPublicAddress),
-        () => false,
-      );
-      this.hostChecks.set(target.hostname, ok);
+    const host = target.hostname.replace(/^\[|\]$/g, '');
+    const addresses = isIP(host) ? [host] : await lookup(host, { all: true }).then((a) => a.map((x) => x.address), () => []);
+    if (addresses.length === 0 || !addresses.every(isPublicAddress)) {
+      throw new BlockedUrlError(`インターネットのアドレスでない: ${target.host}`);
     }
-    if (!(await ok)) throw new BlockedUrlError(`インターネットのアドレスでない: ${target.host}`);
   }
 
   async close(): Promise<void> {
     await this.browser?.close();
     this.browser = null;
+    await this.proxy?.close();
+    this.proxy = null;
     await this.dispatcher.close();
   }
 
@@ -183,8 +183,9 @@ export class PoliteFetcher {
     // 埋め込みのデータ (data:・blob:) は通信しないので通す
     if (url.protocol === 'data:' || url.protocol === 'blob:') return route.continue();
     try {
+      // 画像・スクリプトなどは、つなぐ先のアドレスを中継が確かめる
       if (!(request.isNavigationRequest() && request.frame() === mainFrame)) {
-        await this.checkAddress(url);
+        if (url.protocol !== 'http:' && url.protocol !== 'https:') return await route.abort('blockedbyclient');
         return await route.continue();
       }
       await this.check(url);
@@ -202,12 +203,19 @@ export class PoliteFetcher {
   private async fetchWithBrowser(url: string): Promise<FetchedPage> {
     if (!this.browser) {
       const { chromium } = await import('playwright');
-      this.browser = await chromium.launch();
+      // ブラウザの通信は、すべて手元の中継を通す (名前もブラウザでは引かない)。手元のアドレス (loopback) も中継を通す
+      this.proxy = await startEgressProxy(this.allowPrivate ? undefined : publicOnlyLookup, { anyPort: this.allowPrivate });
+      this.browser = await chromium.launch({
+        proxy: { server: this.proxy.url, bypass: '<-loopback>' },
+        // WebRTC の UDP は中継を通らないので使わせない
+        args: ['--force-webrtc-ip-handling-policy=disable_non_proxied_udp'],
+      });
     }
-    const context = await this.browser.newContext({ userAgent: this.userAgent, locale: 'ja-JP' });
+    // Service Worker は page.route を通らずに通信できるので止める
+    const context = await this.browser.newContext({ userAgent: this.userAgent, locale: 'ja-JP', serviceWorkers: 'block' });
     try {
       const page = await context.newPage();
-      // ブラウザが出すリクエストは、すべてインターネットのアドレスに限る。ページの移動は robots.txt も確かめ、
+      // ページの移動は robots.txt も確かめ、
       // リダイレクトはブラウザにたどらせずに 1 つずつ返す (返した先の移動も、またここを通る)
       await page.route('**/*', (route) => this.routeRequest(route, page.mainFrame()));
       const response = await page.goto(url, { waitUntil: 'networkidle', timeout: TIMEOUT_MS });

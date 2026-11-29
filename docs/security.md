@@ -71,6 +71,15 @@ NICT のサイバー攻撃分析チーム (LETTICE) が 2026-10-13 に注意を�
 
 呼べる回数は `rateLimits/{uid_… か ip_…}` に数える (IP はハッシュにして残す)。決まりは `firebase/functions/src/rateLimit.ts`、テストは `rateLimit.test.ts`・`join.test.ts`。
 
+### イベントの収集 (`crawler/`)
+
+GitHub Actions の中で、運営が登録した巡回先のページを取る。巡回先のサイトが、内側のアドレス (Actions の中のサービス・メタデータなど) を読ませようとしても、つながない。
+
+- `fetch` はリダイレクトを自分でたどり、先ごとに http・https・インターネットのアドレス・robots.txt を確かめる。接続のときの名前引き (`publicOnlyLookup`) も、インターネットのアドレスだけを返す (DNS リバインディングを防ぐ)
+- Playwright のブラウザの通信は、すべて手元の中継 (`crawler/src/egress-proxy.ts`) を通す。中継が名前を引いてアドレスを確かめ、そのアドレスに 80・443 番でだけつなぐ (画像・スクリプト・リダイレクト・WebSocket も同じ)。Service Worker と、中継を通らない WebRTC の UDP は使わせない
+- 公開済みのイベントの会期・タイトル・料金などが変わったら、確認待ちに戻す (運営の確認を、巡回先のページの書き換えで越えられないように)
+- テストは `crawler/test/fetcher.test.ts`・`egress-proxy.test.ts`・`db.test.ts`
+
 ### RCE・SQL インジェクション
 
 Cloud Functions とアプリのどちらも、シェル (`child_process`)・`eval`・`new Function`・SQL を使っていない (2026-11-26 に確かめた)。データベースは Firestore だけで、問い合わせは SDK で組み立てる。
