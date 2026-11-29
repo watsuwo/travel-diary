@@ -1,5 +1,10 @@
 # travel-diary
 
+## 設計の文書
+
+文書の一覧は `docs/README.md`。全体の構成は `docs/architecture.md`、データの形とだれが読み書きできるかは `docs/data-model.md`、関数の一覧と状態の移り変わりは `docs/functions.md`。
+コレクション・項目・ルール・関数を変えたら、同じ PR でこれらの図と表も直す。図は Mermaid で書く。
+
 ## Flutter / Dart
 
 公式ガイド (https://docs.flutter.dev/ai/get-started) の設定。`dart-flutter` プラグイン (Dart and Flutter MCP サーバーとスキル) は

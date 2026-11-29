@@ -42,7 +42,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
       ),
     );
     if (ok != true || !mounted) return;
-    // 消せたら画面が入れ替わる (ペアリングの画面になる) ので、知らせる先と戻り先を先に取っておく
+    // 消せたら画面が入れ替わる (ログアウトして 00 ログインになる) ので、知らせる先と戻り先を先に取っておく
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     setState(() => _busy = true);

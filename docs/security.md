@@ -18,11 +18,13 @@ NICT のサイバー攻撃分析チーム (LETTICE) が 2026-10-13 に注意を�
 - Firestore と Storage のパス (`pairs/{pairId}/places/…`・`pairs/{pairId}/memories/…` など)
 - Google マップの API キー
 
-これを使えば、だれでもゲスト (匿名) でログインして、Firestore・Storage・Functions を直接呼べる。**アプリの画面で防いでいるだけのことは、守りにならない**。守りはすべてサーバー側 (セキュリティルールと Cloud Functions) に置く。アプリの難読化は主な守りにしない。
+これを使えば、だれでも自分の Google・Apple のアカウントでログインして (アプリはゲストのログインを使わないが、Authentication で「匿名」を有効にしたままなら、匿名でも)、Firestore・Storage・Functions を直接呼べる。**アプリの画面で防いでいるだけのことは、守りにならない**。守りはすべてサーバー側 (セキュリティルールと Cloud Functions) に置く。アプリの難読化は主な守りにしない。
 
 ## どこで何を守っているか
 
 ### Firestore (`firebase/firestore.rules`)
+
+コレクションの図と、アプリ・関数・crawler のだれが読み書きできるかの一覧は [data-model.md](data-model.md)。
 
 | 守ること | 決まり | テスト (`firebase/tests/firestore.rules.test.mjs`) |
 | --- | --- | --- |
@@ -51,7 +53,7 @@ NICT のサイバー攻撃分析チーム (LETTICE) が 2026-10-13 に注意を�
 
 ### Cloud Functions (公開している関数の一覧)
 
-外から呼べるのは、アプリが呼ぶ 7 つ (`onCall`) だけ。HTTP でだれでも呼べる関数 (`onRequest`)・管理用・デバッグ用の関数はない。
+外から呼べるのは、アプリが呼ぶ 7 つ (`onCall`) だけ。入力と返り値・状態の移り変わりの図は [functions.md](functions.md)。HTTP でだれでも呼べる関数 (`onRequest`)・管理用・デバッグ用の関数はない。
 
 | 関数 | 種類 | 守り |
 | --- | --- | --- |
@@ -59,7 +61,7 @@ NICT のサイバー攻撃分析チーム (LETTICE) が 2026-10-13 に注意を�
 | `fetchPlacePreview` | 呼び出し (onCall) | ログインが要る。SSRF を防ぐ: http・https だけ、ポートの指定・ID とパスワードを含む URL は断る。名前を引いた結果の IP が 1 つでも公開されていないもの (10/8・172.16/12・192.168/16・127/8・169.254/16 (メタデータサーバー)・::1・fc00::/7・fe80::/10 など) なら断り、接続もその結果の IP にだけする (DNS リバインディングを防ぐ)。リダイレクト先も毎回同じように確かめ、5 回まで。8 秒・先頭 512KB まで。**1 人 1 時間 60 回まで**。同時に動く数は 5 まで |
 | `deleteAccount` | 呼び出し (onCall) | ログインが要る。**入力を受け取らず、呼んだ本人 (`request.auth.uid`) のものだけを消す** (ほかの人の uid を渡して消させられない)。ペアは `users/{uid}.pairId` (本人が書き換えられる) ではなく members で探す。相手の投稿は消さず、相手のいるペアは解除の形 (`unpairedAt` はサーバーの時刻・`unpairedBy` は本人) にするだけ。Authentication のアカウントは最後に消す (途中で失敗しても、もう一度呼ぶと続きから片づく)。同時に動く数は 10 まで。片づけ方は `accountDeletion.ts`、テストは `accountDeletion.test.ts` と結合テスト |
 | `saveWeekendSettings`・`stopWeekendSuggestions`・`skipSuggestion`・`acceptSuggestion` | 呼び出し (onCall) | ログインが要る。ペアは `users/{uid}.pairId` (本人が書き換えられる) ではなく members で探し、相手のいる解除していないペアだけ (ほかのペアの案や設定は、ID を渡しても触れない。ペアの ID は入力に取らない)。入力の形を確かめる (駅の ID は英数字と `_`・`-` の 64 文字まで、好きな過ごし方は決まった値を 3 つまで、週は今週の土曜だけ、別の案の理由は決まった値だけ)。好きな過ごし方は呼んだ本人の分だけ書く。別の案は 1 週に 5 回まで。この案で行くは、予定の ID をペアと週から決め、案と予定を 1 つのトランザクションで書く (二重に押しても 1 つ)。**設定の保存は 1 人 1 時間 20 回まで** (保存のたびに案を作ると、地域の店とイベントを全部読むので)。同時に動く数は 10 まで。テストは `suggestion/requests.test.ts` と `suggestion/*.emulator.ts` (`cd firebase && npm run test:suggestion`) |
-| `notifyPlaceSaved`・`notifyMatched`・`notifyPlanAdded`・`notifyMemoryAdded`・`notifyProposalReceived`・`notifyProposalDeclined`・`notifyPairChanged`・`notifyQuestionAnswered` | Firestore の変化で動く | 外から直接は呼べない。送り先はいつもそのペアの members から決める (ほかのペアの人には送れない) |
+| `notifyPlaceSaved`・`notifyMatched`・`notifyPlanAdded`・`notifyMemoryAdded`・`notifyPairChanged`・`notifyQuestionAnswered` | Firestore の変化で動く | 外から直接は呼べない。送り先はいつもそのペアの members から決める (ほかのペアの人には送れない) |
 | `flushNotificationQueue`・`sendScheduledNotifications`・`purgeUnpairedPairs`・`sendWeekendSuggestions` | 時刻で動く (onSchedule) | Cloud Scheduler だけが呼ぶ。ペアは members から読む (`users/{uid}.pairId` は使わない) |
 
 時刻で動く関数は、だれかが作ったデータで全員の分が止まらないようにする (2026-11-28 のスキャンの指摘 F1〜F4・F12):
@@ -104,7 +106,7 @@ Cloud Functions とアプリのどちらも、シェル (`child_process`)・`eva
 2. **API キーを制限する** (Google Cloud コンソールの「認証情報」)
    - Google マップのキー (`AppDelegate.swift`・`AndroidManifest.xml`): アプリの制限を iOS のバンドル ID・Android のパッケージ名と署名の SHA-1 に。API の制限を Maps SDK for iOS / Android だけに
    - Firebase のキー (`GoogleService-Info.plist`・`google-services.json`): API の制限を、Firebase が使う API (Identity Toolkit・Firestore・Storage・Cloud Functions・FCM・Installations など) だけに
-3. **ゲスト (匿名) のログインの作りすぎを防ぐ**: Authentication の設定で、同じ IP からの新規作成の上限 (既定では 1 時間 100) を確かめる。使い捨てのゲストで回数の上限をすり抜ける総当たりを、IP ごとの上限と合わせて抑える
+3. **匿名のログインを止める**: アプリは 2026-11-30 から Apple・Google のログインだけを使う (docs/DESIGN.md「00 ログイン」)。Authentication の「匿名」を無効にして、使い捨てのアカウントをいくらでも作って回数の上限をすり抜ける総当たりを防ぐ。Google・Apple のアカウントも作れはするので、IP ごとの上限 (`joinPair`) と、同じ IP からの新規作成の上限 (Authentication の設定) はそのまま確かめる
 4. **`rateLimits` に TTL を設定する**: Firestore の TTL ポリシーで、コレクション `rateLimits` の `expiresAt` を有効にする (古い記録を自動で消す)
 5. **ログを見返す**: Cloud Logging と Firestore の監査ログ (データアクセスのログ) を、**2026 年 8 月以降**について確かめる
    - 同じ uid・IP からの `joinPair` の大量の失敗 (`not-found`)

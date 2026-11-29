@@ -15,7 +15,7 @@
 
   <h2>1. 扱う情報</h2>
   <table>
-    <tr><th>アカウント</th><td>本アプリが自動で作る ID。Apple・Google のアカウントをつないだときは、そのアカウントの ID とメールアドレス。ログインと、入れ直したときにデータに戻るために使います。</td></tr>
+    <tr><th>アカウント</th><td>本アプリの ID と、ログインに使った Apple・Google のアカウントの ID とメールアドレス。ログインと、入れ直したときにデータに戻るために使います。</td></tr>
     <tr><th>ふたりで共有する投稿</th><td>行きたい場所(名前・保存元の URL・住所・メモ・地図の位置)、予定、思い出(タイトル・日付・ひとこと日記・選んだ写真)、記念日・誕生日、今日の質問の答え、呼び名、付き合った日。ペアの相手と共有するために使います。</td></tr>
     <tr><th>端末のカレンダー</th><td>許可したときだけ、予定のある日付を読みます。送るのは日付だけで、予定の名前・時間・場所は送りません。ふたりの空き日の提案に使います。</td></tr>
     <tr><th>週末の案</th><td>使い始めたときだけ、最寄り駅と、それぞれが選んだ好きな過ごし方(3 つまで)、届いた案と、「この案で行く」「別の案を見る」の操作(別の案を見た理由を含む)。ふたりの空き日と行きたい場所に合わせて、週末の半日の行き先の案を作るために使います。駅と好きな過ごし方は、ペアの相手にも見えます。</td></tr>
@@ -32,7 +32,7 @@
     <li>情報は、本アプリが使う次のサービスで保存・処理されます。
       <ul>
         <li>Google LLC: Firebase(Authentication・Cloud Firestore・Cloud Storage・Cloud Functions・Cloud Messaging・App Check)、Google マップ</li>
-        <li>Apple Inc.: Sign in with Apple(Apple のアカウントをつないだときだけ)</li>
+        <li>Apple Inc.: Sign in with Apple(Apple でログインしたときだけ)</li>
       </ul>
     </li>
     <li>法令にもとづく場合を除き、これ以外の第三者には提供しません。</li>
@@ -59,10 +59,10 @@
     <p class="updated">Last updated: November 30, 2026</p>
     <p>Odekake is an app for two people in a pair to share places they want to go, plans, and memories.</p>
     <ul>
-      <li><strong>What we handle:</strong> an account ID created by the app (and the ID and email of an Apple or Google account if you link one); the posts you share with your partner (places, plans, memories and the photos you choose, special days and birthdays, answers, nicknames); with your permission, only the dates that have events in your device calendar (never their titles, times or places); notification settings, time zone, language and device identifiers for notifications; URLs you share, which our server reads to get the place name and location; if you use weekend ideas, your nearest station, the favorite ways to spend time that each of you picks (up to 3), the ideas you receive and whether you chose "Let's go with this" or "See another idea" (with the reason), used to make half-day weekend ideas that fit your free days and saved places (your partner can see the station and favorites); and App Check attestation and request counts to prevent abuse.</li>
+      <li><strong>What we handle:</strong> an account ID created by the app, and the ID and email of the Apple or Google account you sign in with; the posts you share with your partner (places, plans, memories and the photos you choose, special days and birthdays, answers, nicknames); with your permission, only the dates that have events in your device calendar (never their titles, times or places); notification settings, time zone, language and device identifiers for notifications; URLs you share, which our server reads to get the place name and location; if you use weekend ideas, your nearest station, the favorite ways to spend time that each of you picks (up to 3), the ideas you receive and whether you chose "Let's go with this" or "See another idea" (with the reason), used to make half-day weekend ideas that fit your free days and saved places (your partner can see the station and favorites); and App Check attestation and request counts to prevent abuse.</li>
       <li>We don't collect your location automatically (the nearest station is only one you pick), don't upload photos you didn't choose, and don't collect data for ads.</li>
       <li>To improve weekend ideas, we count each week how many pairs received an idea, chose "Let's go with this", and turned the plan into a memory, and how many times "See another idea" was used. We only look at the counts, never at which pair, and collect no extra data for this.</li>
-      <li><strong>Who sees it:</strong> only your partner sees your shared posts. Data is stored and processed by Google (Firebase, Google Maps) and, if you link it, Apple (Sign in with Apple). We don't give it to anyone else unless the law requires it.</li>
+      <li><strong>Who sees it:</strong> only your partner sees your shared posts. Data is stored and processed by Google (Firebase, Google Maps) and, if you sign in with Apple, Apple (Sign in with Apple). We don't give it to anyone else unless the law requires it.</li>
       <li><strong>Where and how long:</strong> stored in Google Cloud's Tokyo region. After a pair is dissolved, posts are kept for 30 days so each of you can export your own, then deleted. When you delete your account, your posts and account data are deleted right away; your partner's posts are kept for 30 days for them to export, then deleted.</li>
       <li><strong>Deleting your account:</strong> Settings → Account → Delete account in the app.</li>
       <li><strong>Contact:</strong> <a href="mailto:info@ode-kake.com">info@ode-kake.com</a></li>

@@ -1,10 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../data/account_service.dart';
 import '../data/app_repository.dart';
 import '../state/app_controller.dart';
-import 'account_screen.dart';
 import 'app_mark.dart';
 import 'section_heading.dart';
 import 'format.dart';
@@ -97,7 +95,7 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
-          const _Welcome(),
+          const WelcomePanel(),
           SafeArea(
             top: false,
             child: Padding(
@@ -218,11 +216,6 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
                       ],
                     ),
                   ),
-                  // 入れ直した・機種を変えたときに、つないでおいたアカウントでデータに戻る (Firebase につないだ版だけ)
-                  if (ref.watch(accountServiceProvider) != null) ...[
-                    const SizedBox(height: 24),
-                    const RestoreAccountButtons(),
-                  ],
                 ],
               ),
             ),
@@ -240,8 +233,9 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
 }
 
 /// はじめに出す面。アイコンと同じテラコッタの地に、てくてくの印・アプリの名前・ひとこと。
-class _Welcome extends StatelessWidget {
-  const _Welcome();
+/// 00 ログインと 01 ペアリングの上に置く。
+class WelcomePanel extends StatelessWidget {
+  const WelcomePanel({super.key});
 
   @override
   Widget build(BuildContext context) {
