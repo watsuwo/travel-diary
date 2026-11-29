@@ -76,6 +76,7 @@ class MainActivity : FlutterFragmentActivity() {
             "makeMemory" to R.string.notification_channel_make_memory,
             "specialDays" to R.string.notification_channel_special_days,
             "questions" to R.string.notification_channel_questions,
+            "weekendIdea" to R.string.notification_channel_weekend_idea,
             "onThisDay" to R.string.notification_channel_on_this_day,
             "always" to R.string.notification_channel_always,
         ).forEach { (id, name) ->

@@ -557,6 +557,16 @@
 
 - 祝日と連休を「週末」に入れるか
 
+#### 作りのメモ(段階 1 のアプリ、2026-11-29)
+
+- 読むのは `lib/data/weekend_service.dart`(Firebase は `firebase_weekend_service.dart`)。ペアの `weekend` と、今週の `suggestions/{その週末の土曜}` の 1 文書だけを読む。読めなくても、アプリのほかの部分は止めない(12 週末の案だけが「読み込めませんでした」を出す)。アプリに戻ってきたら読み直す(週が変わったときのため)
+- 操作(保存・止める・別の案・この案で行く)は Cloud Functions を呼ぶ。この案で行くの予定は、サーバーが作って `plans` の購読から届く
+- 駅は、名前と読み(ひらがな。カタカナで打ってもひらがなにして探す)の頭で 10 件まで探す
+- ① は、相手が加わる前・止めたペアには出さない。「あとで」の記録は端末ごと(`hint_store.dart`)
+- 予定の詳しい画面(`plan_detail_screen.dart`)は、カレンダーで、3 か所を持つ予定を押すと開く。ほかの予定は今までどおり押しても開かない
+- カードとタイムラインは `weekend_card.dart`・`plan_timeline.dart`。場所のシートの「保存」は、タグ「おでかけ」・位置つきで行きたい場所に入れる(同じ名前の場所がもうあれば出さない)
+- まだしていないこと: 場所のシートの会期・予約の要否・公式ページ(案の文書に持っていない。段階 2 で材料に足す)、デザインキャンバスへの清書
+
 ### 設定 → アカウント → アカウントの削除
 
 2026-11-28 に決めた。App Store の決まり(アカウントを作れるアプリは、アプリの中から削除できること。ガイドライン 5.1.1(v))に合わせる。[PRODUCT.md](PRODUCT.md) の「プライバシーと別れた時の設計」の、ペアの解除の決まりをそのまま使う。
@@ -708,7 +718,7 @@
 
 - 何をだれにどの文で送るかは `firebase/functions/src/notify.ts`(テストは `notify.test.ts`)、送るのは `notifications.ts`。時刻で送るものの決まりは `schedule.ts`(記念日・1年前の今日の数え方はアプリと同じ。テストは `schedule.test.ts`)、送るのは `scheduledNotifications.ts`。アプリは `lib/data/notification_service.dart`・`lib/state/notification_controller.dart`
 - 端末は Firebase のインストール ID(FID)で登録する(`users/{uid}/devices/{fid}`)。トークンでの登録は firebase_messaging で非推奨になった
-- 押したときの行き先は `data.route`(`home`・`places`・`place:{id}`・`calendar:{yyyy-MM-dd}`・`memory:{id}`・`makeMemory:{planId}`)。アプリは `lib/domain/notification_route.dart` で読む。知らない行き先はホームを開く
+- 押したときの行き先は `data.route`(`home`・`places`・`place:{id}`・`calendar:{yyyy-MM-dd}`・`memory:{id}`・`makeMemory:{planId}`・`weekend`)。アプリは `lib/domain/notification_route.dart` で読む。知らない行き先はホームを開く
 - iOS で届けるには、人の手で次の 2 つが要る(コードでは済まない)
   - Apple Developer で App ID に Push Notifications を有効にする
   - APNs の認証キー(.p8)を作り、Firebase コンソールの「プロジェクトの設定 → Cloud Messaging」に上げる

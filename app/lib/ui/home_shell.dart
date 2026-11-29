@@ -9,6 +9,7 @@ import '../domain/notification_route.dart';
 import '../state/app_controller.dart';
 import '../state/calendar_sync_controller.dart';
 import '../state/notification_controller.dart';
+import '../state/weekend_controller.dart';
 
 import 'calendar_tab.dart';
 import 'home_tab.dart';
@@ -19,6 +20,7 @@ import 'memories_tab.dart';
 import 'place_detail_screen.dart';
 import 'places_tab.dart';
 import 'save_place_sheet.dart';
+import 'weekend_screen.dart';
 
 /// 下部タブ (ホーム・カレンダー・行きたい・思い出)。
 /// 追加ボタンはタブの中ではなくここに置く。通知 (SnackBar) はいちばん外の Scaffold に出るので、
@@ -75,7 +77,11 @@ class HomeShellState extends ConsumerState<HomeShell> {
         .openedRoutes
         .listen((r) => openRoute(NotificationRoute.parse(r)));
     _lifecycle = AppLifecycleListener(
-      onResume: () => ref.read(calendarSyncProvider.notifier).sync(),
+      onResume: () {
+        ref.read(calendarSyncProvider.notifier).sync();
+        // 週が変わっているかもしれないので、今週末の案を読み直す
+        ref.invalidate(weekendProvider);
+      },
     );
     // 共有シートで届いたら、「行きたい」タブにして保存シートを開く。
     // ペアを解除したあとは新しく足せないので、受け取っても開かない
@@ -126,6 +132,9 @@ class HomeShellState extends ConsumerState<HomeShell> {
             .firstOrNull;
         select(0);
         if (plan != null) push(MakeMemoryScreen(fromPlan: plan));
+      case WeekendRoute():
+        select(0);
+        push(const WeekendScreen());
     }
   }
 

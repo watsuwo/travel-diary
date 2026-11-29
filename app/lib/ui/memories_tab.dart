@@ -83,6 +83,7 @@ class _MemoriesTabState extends ConsumerState<MemoriesTab> {
                     _View.map => _MemoryMap(
                       memories: data.memories,
                       places: data.places,
+                      plans: data.plans,
                       onOpen: _openMemory,
                     ),
                   },
@@ -182,18 +183,20 @@ class _MemoryMap extends ConsumerWidget {
   const _MemoryMap({
     required this.memories,
     required this.places,
+    required this.plans,
     required this.onOpen,
   });
 
   final List<Memory> memories;
   final List<Place> places;
+  final List<Plan> plans;
   final void Function(String memoryId) onOpen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final (:pins, :unplaced) = memoryPins(memories, places);
-    final byPlace = {for (final p in pins) p.place.id: p};
+    final (:pins, :unplaced) = memoryPins(memories, places, plans: plans);
+    final byPlace = {for (final p in pins) p.id: p};
     return Column(
       children: [
         if (unplaced > 0)
@@ -211,10 +214,10 @@ class _MemoryMap extends ConsumerWidget {
               pins: [
                 for (final p in pins)
                   MapPin(
-                    id: p.place.id,
+                    id: p.id,
                     title: p.memories.length > 1
-                        ? l.memoriesPinTitle(p.place.name, p.memories.length)
-                        : p.place.name,
+                        ? l.memoriesPinTitle(p.name, p.memories.length)
+                        : p.name,
                     location: p.location,
                   ),
               ],
@@ -246,7 +249,7 @@ class _MemoryMap extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: Text(
-                l.memoriesAtPlace(pin.place.name),
+                l.memoriesAtPlace(pin.name),
                 style: Theme.of(sheet).textTheme.titleMedium,
               ),
             ),

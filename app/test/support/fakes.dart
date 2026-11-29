@@ -18,6 +18,8 @@ import 'package:odekake_techo/domain/photo_candidates.dart';
 import 'package:odekake_techo/data/notification_settings_store.dart';
 import 'package:odekake_techo/domain/busy_days.dart';
 import 'package:odekake_techo/data/photo_store.dart';
+import 'package:odekake_techo/data/weekend_service.dart';
+import 'package:odekake_techo/domain/weekend.dart';
 import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/state/app_controller.dart';
 import 'package:odekake_techo/state/app_lock_controller.dart';
@@ -120,6 +122,7 @@ List<Override> testOverrides({
   FakeNotificationService? notifications,
   FakePhotoLibrary? photoLibrary,
   MapViewBuilder? mapView,
+  FakeWeekendService? weekend,
 }) => [
   appRepositoryProvider.overrideWithValue(repo),
   photoStoreProvider.overrideWithValue(
@@ -152,6 +155,8 @@ List<Override> testOverrides({
   mapViewBuilderProvider.overrideWithValue(
     mapView ?? (c) => FakeMapView(config: c),
   ),
+  // 週末の案は、渡さなければ使えない版 (Firebase につないでいない) と同じにする
+  weekendServiceProvider.overrideWithValue(weekend),
   // 共有シートは開かずに、渡したファイルを shared に記録する
   shareFilesProvider.overrideWithValue(
     (paths, origin) async => shared?.add(paths),
@@ -332,4 +337,92 @@ class FakePhotoLibrary implements PhotoLibrary {
 
   @override
   Future<void> openSettings() async => settingsOpened++;
+}
+
+/// 週末の案の偽物。[state] を変えると、画面に流れる (サーバーが案を書き換えたのと同じ)。
+/// 呼ばれた操作を記録し、[accept]・[skip] などはサーバーと同じように [state] を変える。
+class FakeWeekendService implements WeekendService {
+  FakeWeekendService({
+    this._state = const WeekendState(),
+    this.stations = const [],
+  });
+
+  WeekendState _state;
+  final List<Station> stations;
+  final _changes = StreamController<WeekendState>.broadcast(sync: true);
+
+  /// 読めないことにする (12 週末の案の「読み込めませんでした」)。
+  Object? watchError;
+
+  /// 次の操作を、このエラーで失敗させる。
+  WeekendError? failNext;
+
+  /// 別の案を見たときの結果。
+  SkipOutcome skipOutcome = SkipOutcome.changed;
+
+  final accepted = <String>[];
+  final skipped = <({String weekId, SkipReason? reason})>[];
+  final saved = <({String stationId, List<Genre> genres})>[];
+  var stops = 0;
+
+  WeekendState get state => _state;
+  set state(WeekendState next) {
+    _state = next;
+    _changes.add(next);
+  }
+
+  void _maybeFail() {
+    final e = failNext;
+    if (e == null) return;
+    failNext = null;
+    throw WeekendException(e);
+  }
+
+  @override
+  Stream<WeekendState> watch({
+    required String pairId,
+    required String weekId,
+  }) async* {
+    if (watchError case final e?) throw e;
+    yield _state;
+    yield* _changes.stream;
+  }
+
+  @override
+  Future<List<Station>> searchStations(String query) async {
+    _maybeFail();
+    return [
+      for (final s in stations)
+        if (s.name.startsWith(query) || s.kana.startsWith(query)) s,
+    ];
+  }
+
+  @override
+  Future<bool> saveSettings({
+    required String stationId,
+    required List<Genre> genres,
+  }) async {
+    _maybeFail();
+    saved.add((stationId: stationId, genres: genres));
+    return true;
+  }
+
+  @override
+  Future<void> stop() async {
+    _maybeFail();
+    stops++;
+  }
+
+  @override
+  Future<SkipOutcome> skip({required String weekId, SkipReason? reason}) async {
+    _maybeFail();
+    skipped.add((weekId: weekId, reason: reason));
+    return skipOutcome;
+  }
+
+  @override
+  Future<void> accept({required String weekId}) async {
+    _maybeFail();
+    accepted.add(weekId);
+  }
 }

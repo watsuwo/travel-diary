@@ -6,6 +6,7 @@ import '../data/app_repository.dart';
 import '../domain/anniversary.dart';
 import '../domain/models.dart';
 import '../domain/special_days.dart';
+import '../domain/weekend.dart';
 import '../l10n/app_localizations.dart';
 
 export '../l10n/app_localizations.dart';
@@ -58,4 +59,15 @@ String pairJoinErrorMessage(AppLocalizations l, PairJoinError e) => switch (e) {
   PairJoinError.alreadyPaired => l.pairJoinAlreadyPaired,
   PairJoinError.unavailable => l.pairJoinUnavailable,
   PairJoinError.tooManyAttempts => l.pairJoinTooManyAttempts,
+};
+
+/// 好きな過ごし方の表示名 (用語集の「好きな過ごし方」)。
+String genreLabel(AppLocalizations l, Genre g) => switch (g) {
+  Genre.cafe => l.weekendGenreCafe,
+  Genre.food => l.weekendGenreFood,
+  Genre.art => l.weekendGenreArt,
+  Genre.nature => l.weekendGenreNature,
+  Genre.shopping => l.weekendGenreShopping,
+  Genre.workshop => l.weekendGenreWorkshop,
+  Genre.music => l.weekendGenreMusic,
 };

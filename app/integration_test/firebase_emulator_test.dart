@@ -25,10 +25,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:odekake_techo/data/app_repository.dart';
 import 'package:odekake_techo/data/firebase_setup.dart';
+import 'package:odekake_techo/data/firebase_weekend_service.dart';
 import 'package:odekake_techo/data/firestore_app_repository.dart';
 import 'package:odekake_techo/data/photo_store.dart';
 import 'package:odekake_techo/domain/ids.dart';
 import 'package:odekake_techo/domain/models.dart';
+import 'package:odekake_techo/domain/weekend.dart';
 import 'package:odekake_techo/state/app_controller.dart';
 
 import '../test/support/fakes.dart' show testOverrides;
@@ -77,6 +79,43 @@ Future<Map<String, Object?>?> adminGet(String path) async {
     if (res.statusCode == 404) return null;
     return (jsonDecode(body) as Map<String, Object?>)['fields']
         as Map<String, Object?>?;
+  } finally {
+    client.close();
+  }
+}
+
+/// Firestore のエミュレーターに、ルールを通さずに (管理者として) 文書を書く。
+/// サーバーだけが書く文書 (週末の案の材料の駅・店・イベント) を置くのに使う。
+Future<void> adminSet(String path, Map<String, Object?> data) async {
+  Object? encode(Object? v) => switch (v) {
+    null => {'nullValue': null},
+    final bool b => {'booleanValue': b},
+    final int i => {'integerValue': '$i'},
+    final double d => {'doubleValue': d},
+    final String s => {'stringValue': s},
+    final List<Object?> l => {
+      'arrayValue': {'values': l.map(encode).toList()},
+    },
+    _ => throw ArgumentError(v),
+  };
+  final client = HttpClient();
+  try {
+    final req = await client.patchUrl(
+      Uri.parse(
+        'http://$emulatorHost:${EmulatorPorts.firestore}/v1/projects/$emulatorProjectId/databases/(default)/documents/$path',
+      ),
+    );
+    req.headers
+      ..set('Authorization', 'Bearer owner')
+      ..contentType = ContentType.json;
+    req.write(
+      jsonEncode({
+        'fields': {for (final e in data.entries) e.key: encode(e.value)},
+      }),
+    );
+    final res = await req.close();
+    final body = await res.transform(utf8.decoder).join();
+    if (res.statusCode != 200) throw StateError('$path: $body');
   } finally {
     client.close();
   }
@@ -267,6 +306,116 @@ void main() {
       await d.close();
     }
     devices.clear();
+  });
+
+  testWidgets('週末の案 (本物の関数): 駅を探して設定すると案ができ、相手にも届く。この案で行くと、3 か所を持つ予定がふたりに届く', (
+    t,
+  ) async {
+    final (saki, kenta, _) = await paired();
+    // 材料 (サーバーだけが書く)。会期は今日の前後 30 日にする
+    String day(int offset) => ymd(DateTime.now().add(Duration(days: offset)));
+    const at = (lat: 35.68, lng: 139.8);
+    await adminSet('stations/kiyosumi', {
+      'name': '清澄白河',
+      'kana': 'きよすみしらかわ',
+      'regionId': 'tokyo',
+      'lat': 35.6823,
+      'lng': 139.7985,
+    });
+    for (final (id, name, genre, dLat) in [
+      ('s-museum', '汐見区立美術館', 'art', 0.0),
+      ('s-cafe', '珈琲 汐見', 'cafe', 0.003),
+      ('s-bakery', 'ベーカリー 小名木', 'food', -0.003),
+      ('s-gallery', 'ギャラリー 深川', 'art', 0.002),
+      ('s-tea', '茶房 木場', 'cafe', -0.002),
+    ]) {
+      await adminSet('spots/$id', {
+        'regionId': 'tokyo',
+        'name': name,
+        'genre': genre,
+        'lat': at.lat + dLat,
+        'lng': at.lng,
+        'isTrending': false,
+        'area': '清澄白河',
+      });
+    }
+    await adminSet('events/e1', {
+      'regionId': 'tokyo',
+      'status': 'published',
+      'title': '紙と光',
+      'genre': 'art',
+      'spotId': 's-museum',
+      'venueName': '汐見区立美術館',
+      'startsOn': day(-30),
+      'endsOn': day(30),
+      'closedDates': <Object?>[],
+      'priceYen': 1200,
+      'requiresReservation': false,
+      'lat': at.lat,
+      'lng': at.lng,
+      'area': '清澄白河',
+    });
+
+    FirebaseWeekendService service(Device d) => FirebaseWeekendService(
+      db: d.db,
+      call: (name, data) async => (await FirebaseFunctions.instanceFor(
+        app: d.app,
+        region: functionsRegion,
+      ).httpsCallable(name).call<Object?>(data)).data,
+    );
+    final mine = service(saki), theirs = service(kenta);
+
+    // 駅はログインした人なら探せる。カタカナでも読みで見つかる
+    expect((await mine.searchStations('キヨスミ')).map((s) => s.id), ['kiyosumi']);
+    expect((await mine.searchStations('清澄')).single.name, '清澄白河');
+
+    final weekId = ymd(weekendSaturday(DateTime.now()));
+    final seen = <WeekendState>[];
+    final sub = theirs
+        .watch(pairId: kenta.now.pair!.id, weekId: weekId)
+        .listen(seen.add);
+    expect(
+      await mine.saveSettings(
+        stationId: 'kiyosumi',
+        genres: const [Genre.art, Genre.cafe],
+      ),
+      isTrue,
+      reason: 'はじめての保存で、その場で今週末の案を作る',
+    );
+    await eventually(
+      () => seen.lastOrNull?.suggestion != null,
+      reason: () => 'けんたに案が届く: $seen',
+    );
+    final s = seen.last.suggestion!;
+    expect(seen.last.settings!.genres[saki.uid], [Genre.art, Genre.cafe]);
+    expect(s.stops.where((x) => x.isMain), hasLength(1));
+
+    await theirs.accept(weekId: weekId);
+    for (final d in [saki, kenta]) {
+      await d.until(
+        (data) => data.plans.any((p) => p.suggestionId == weekId),
+        reason: '案から作った予定が届く (${d.app.name})',
+      );
+      final plan = d.now.plans.singleWhere((p) => p.suggestionId == weekId);
+      expect(plan.title, s.title);
+      expect(plan.date, s.date);
+      expect(plan.stops.map((x) => x.name), s.stops.map((x) => x.name));
+      expect(plan.location, isNotNull);
+    }
+    await eventually(
+      () => seen.last.suggestion?.accepted ?? false,
+      reason: () => '決めたことが届く',
+    );
+    // 二重に押しても、予定は 1 つ
+    await mine.accept(weekId: weekId);
+    expect(
+      (await saki.db
+              .collection('pairs/${saki.now.pair!.id}/plans')
+              .get(const GetOptions(source: Source.server)))
+          .size,
+      1,
+    );
+    await sub.cancel();
   });
 
   testWidgets('ペアを作ると、ルールを通ってペア・招待コード・自分のペアが書かれる。招待コードはだれも読めない', (t) async {

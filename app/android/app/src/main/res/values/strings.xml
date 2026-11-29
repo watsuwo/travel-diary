@@ -8,6 +8,7 @@
     <string name="notification_channel_make_memory">思い出にする？</string>
     <string name="notification_channel_special_days">記念日・誕生日</string>
     <string name="notification_channel_questions">今日の質問</string>
+    <string name="notification_channel_weekend_idea">週末の案</string>
     <string name="notification_channel_on_this_day">1年前の今日</string>
     <string name="notification_channel_always">ペアの大事な知らせ</string>
 </resources>

@@ -64,11 +64,13 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
       return;
     }
     final photos = await _library.photosOn(widget.fromPlan!.date);
-    final near = ref
-        .read(appControllerProvider)
-        .value
-        ?.placeById(widget.fromPlan!.placeId)
-        ?.location;
+    // 行きたい場所の位置、なければ予定の位置 (週末の案から作った予定の主役)
+    final near = widget.fromPlan!.locationWith(
+      ref
+          .read(appControllerProvider)
+          .value
+          ?.placeById(widget.fromPlan!.placeId),
+    );
     if (!mounted) return;
     setState(() {
       _denied = false;

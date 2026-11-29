@@ -24,6 +24,7 @@ import 'special_days_screen.dart';
 import 'app_mark.dart';
 import 'section_heading.dart';
 import 'unpair_screen.dart';
+import 'weekend_card.dart';
 
 /// 02 ホーム。次のおでかけ、思い出にする催促、1年前の今日、今日の質問。
 /// ペアを解除したあとは、これらを出さずに、削除までの日数と書き出しだけを出す。
@@ -106,6 +107,8 @@ class HomeTab extends ConsumerWidget {
             },
           ),
           const SizedBox(height: 8),
+          // 週末の案は、次のおでかけのすぐ下 (今週末がもう決まっていれば出さない)
+          const WeekendHomeCard(),
           if (news.isNotEmpty)
             _PartnerNewsCard(partner: partnerName, items: news, today: today),
           if (!pair.isComplete) _InviteCard(pair: pair),

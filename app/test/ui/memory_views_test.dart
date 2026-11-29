@@ -151,7 +151,7 @@ void main() {
     final (:pins, :unplaced) = memoryPins(memories, places);
     expect(
       {
-        for (final p in pins) p.place.id: [for (final m in p.memories) m.id],
+        for (final p in pins) p.id: [for (final m in p.memories) m.id],
       },
       {
         'cafe': ['m2', 'm1'],

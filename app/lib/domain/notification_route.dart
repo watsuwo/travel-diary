@@ -19,6 +19,7 @@ sealed class NotificationRoute {
       },
       'memory' when arg.isNotEmpty => MemoryRoute(arg),
       'makeMemory' when arg.isNotEmpty => MakeMemoryRoute(arg),
+      'weekend' => const WeekendRoute(),
       _ => const HomeRoute(),
     };
   }
@@ -41,3 +42,6 @@ class const MemoryRoute(final String memoryId) extends NotificationRoute;
 
 /// 予定を思い出にする画面。
 class const MakeMemoryRoute(final String planId) extends NotificationRoute;
+
+/// 12 週末の案 (木曜の夜の通知から)。
+class const WeekendRoute() extends NotificationRoute;
