@@ -133,7 +133,22 @@ Claude が `/release` のときに前回のタグからのコミットを読ん�
 | `app/ios/fastlane/metadata/<言語>/privacy_url.txt`・`support_url.txt` | プライバシーポリシーとサポートの URL(下の Hosting のページ) | |
 | `app/android/fastlane/metadata/android/<言語>/title.txt`・`short_description.txt`・`full_description.txt` | Google Play の名前・簡単な説明・詳しい説明 | 30字・80字・4000字 |
 
-App Store の名前・説明文・キーワード・URL などの掲載文は `app/ios/fastlane/metadata/<言語>/` が正で、`promote` で新機能の文面と一緒に送る。Google Play の掲載文は、`app/android/fastlane/metadata/android/<言語>/` の文面を Play Console に手で入力する(第10章)。
+| `app/ios/fastlane/metadata/<言語>/promotional_text.txt` | App Store のプロモーション用テキスト(審査なしで変えられる) | 170字 |
+| `app/ios/fastlane/metadata/copyright.txt`・`primary_category.txt`・`secondary_category.txt` | App Store の著作権・カテゴリ(`LIFESTYLE`・`TRAVEL`) | |
+| `app/ios/fastlane/metadata/review_information/notes.txt` | App Store の審査へのメモ(英語。ログインなしで使えることと、ペアの試し方) | 4000字 |
+| `app/ios/fastlane/age_rating.json` | App Store の年齢制限の質問の答え | |
+| `app/ios/fastlane/app_privacy_details.json` | App Store の「App のプライバシー」(集めるデータと使い道) | |
+| `app/ios/fastlane/screenshots/<言語>/` | App Store のスクリーンショット(フォルダがあるときだけ送り、ストアのものと入れ替える) | |
+| `app/android/fastlane/metadata/android/<言語>/images/` | Google Play のアイコン・フィーチャー グラフィック・スクリーンショット(フォルダがあるときだけ送る) | |
+
+App Store の掲載の情報は、上のファイルが正で、`promote` で新機能の文面と一緒に送る(`app/ios/fastlane/Fastfile` の `store_info`)。審査に出さずに送るだけなら、`cd app/ios && bundle exec fastlane metadata version:<バージョン名>`。
+
+- 審査の連絡先(名前・電話・メール)は個人の情報なので、リポジトリに置かずにシークレット `ASC_REVIEW_FIRST_NAME`・`ASC_REVIEW_LAST_NAME`・`ASC_REVIEW_PHONE`・`ASC_REVIEW_EMAIL` から入れる。登録していなければ送らない(App Store Connect にすでに入っているものが使われる)。
+- 「App のプライバシー」は App Store Connect API で送れないので、手元で `cd app/ios && FASTLANE_USER=<Apple ID> bundle exec fastlane privacy` を実行する(パスワードと 2 ファクタ認証を聞かれる)。扱う情報を変えたときだけでよい。
+- 輸出の規制(暗号)は、`Info.plist` の `ITSAppUsesNonExemptEncryption`(`false`。HTTPS などの標準の暗号だけ)で答えている。
+- 値段(無料)と配信する国は、App Store Connect で最初に 1 回だけ手で決める(fastlane の値段の設定は、いまの API では使えない)。
+
+Google Play の名前・簡単な説明・詳しい説明は `promote` で本番に昇格するときに送る(`app/android/fastlane/Fastfile` の `listing`)。最初のリリースは手で作るので、そのときは Play Console に手で入力する。連絡先・プライバシーポリシーの URL・データ セーフティ・コンテンツのレーティングは API で送れないので、Play Console で手で入れる。
 
 プライバシーポリシーとサポートのページは `firebase/hosting/` にあり、`deploy-backend.yml` が Firebase Hosting(`https://odekake-techo.web.app/`)に出す。アプリの扱う情報やペア・アカウントの削除の決まりを変えたら、`privacy.html` と、App Store の「App のプライバシー」・Play の「データ セーフティ」も直す。
 
@@ -248,8 +263,7 @@ CI のマシンには Xcode のアカウントがないので、配布用の証�
 
 | 項目 | 内容 |
 | --- | --- |
-| Google Play の掲載文の自動送信 | 説明文などを `app/android/fastlane/metadata/android/<言語>/` に移し、`promote` で送る。いまは更新が少ないので手で入力する(App Store は送っている) |
-| スクリーンショットの自動化 | `integration_test/` で撮った画面を fastlane の `screenshots/` に置いて送る。macOS の時間がかかるので、画面が変わったときだけ手動で実行するワークフローにする |
+| スクリーンショットの自動化 | `integration_test/` で撮った画面を fastlane の `screenshots/`(Android は `metadata/android/<言語>/images/`)に置く。置けば `promote` で送られる。macOS の時間がかかるので、画面が変わったときだけ手動で実行するワークフローにする |
 | Android の段階的公開 | いまは最初から全員に出す。利用者が増えたら、`promote` で一部(例: 20%)に出し、クラッシュ率を見て割合を上げる形に戻す。クラッシュの収集(Crashlytics など)を入れてから |
 | 開発用の Firebase | いまは本番のプロジェクト 1 つだけ。利用者が増えたら、開発用のプロジェクトを作り、`dev` に入ったら開発用にデプロイし、アプリのデバッグビルドは開発用につなぐ |
 | ブランチの保護 | GitHub Pro にするか公開リポジトリにすれば、`main` / `dev` を「PR 必須・Approve 必須・`check` / `review` 必須(`main` は `e2e` も)」にできる。そのときは `merge-if-approved.sh` を GitHub の auto-merge に置き換えられる |
