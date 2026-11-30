@@ -134,4 +134,13 @@ void main() {
     expect(find.text('ペアは解除済みです'), findsOneWidget);
     expect(find.byKey(const Key('settings.unpair')), findsNothing);
   });
+
+  testWidgets('相手がまだ加わっていないときは、設定にペアの解除を出さない', (t) async {
+    final repo = MemoryAppRepository(seededData());
+    await t.pumpWidget(testApp(testOverrides(repo: repo)));
+    await t.pumpAndSettle();
+    await openTab(t, '設定');
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('settings.unpair')), findsNothing);
+  });
 }
