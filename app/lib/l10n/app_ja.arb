@@ -525,6 +525,22 @@
       }
     }
   },
+  "memorySavePhotoTooltip": "写真を保存",
+  "@memorySavePhotoTooltip": {
+    "description": "写真を端末の写真ライブラリに保存するボタンのツールチップ (写真を大きく見る画面)"
+  },
+  "memoryPhotoSaved": "写真を保存しました",
+  "@memoryPhotoSaved": {
+    "description": "写真を保存できたときの知らせ"
+  },
+  "memoryPhotoSaveDenied": "写真を保存できませんでした。端末の設定で、写真への追加を許可してください。",
+  "@memoryPhotoSaveDenied": {
+    "description": "写真の保存が許可されていないときの知らせ"
+  },
+  "memoryPhotoSaveFailed": "写真を保存できませんでした。もう一度お試しください。",
+  "@memoryPhotoSaveFailed": {
+    "description": "写真の保存に失敗したときの知らせ"
+  },
   "memoryPhotoCounter": "{index} / {count}",
   "@memoryPhotoCounter": {
     "description": "写真の何枚目か (思い出の詳細の写真の右上)",
@@ -1830,10 +1846,6 @@
   "memoryPlaceLabel": "行った場所(なくてもよい)",
   "@memoryPlaceLabel": {
     "description": "思い出の編集の、行きたい場所から行った場所を選ぶ欄の名前。選ぶと思い出の地図に出る"
-  },
-  "memoryEditPhotosNote": "写真は、ここでは変えられません。",
-  "@memoryEditPhotosNote": {
-    "description": "思い出の編集: 写真の欄がない理由"
   },
   "pairingModeCreate": "手帳の作成",
   "@pairingModeCreate": {

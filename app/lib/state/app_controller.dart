@@ -387,14 +387,34 @@ class AppController extends AsyncNotifier<AppData> {
     return memory;
   }
 
-  /// 思い出の編集: 名前・日・行った場所・ひとこと日記を変える。写真はそのまま。
+  /// 思い出の編集: 名前・日・行った場所・ひとこと日記を変える。
+  /// 写真は、残すもの [keepPhotos] (null なら今のまま全部) と、足すもの [addPhotoSources] で決める。
+  /// 外した写真は、手元と Storage から消す。足した写真の名前は、すでにある番号の続きにする
+  /// (相手の端末に残っている写真と名前が重ならないように)。
   Future<void> updateMemory(
     Memory memory, {
     required String title,
     required DateTime date,
     required String note,
     Place? place,
-  }) {
+    List<String>? keepPhotos,
+    List<String> addPhotoSources = const [],
+  }) async {
+    final keep = keepPhotos ?? memory.photos;
+    final removed = [
+      for (final p in memory.photos)
+        if (!keep.contains(p)) p,
+    ];
+    final added = addPhotoSources.isEmpty
+        ? const <String>[]
+        : await ref
+              .read(photoStoreProvider)
+              .import(
+                pairId: _data.pair!.id,
+                memoryId: memory.id,
+                sources: addPhotoSources,
+                startIndex: _lastPhotoNumber(memory.photos),
+              );
     final next = Memory(
       id: memory.id,
       title: title,
@@ -403,14 +423,33 @@ class AppController extends AsyncNotifier<AppData> {
       planId: memory.planId,
       placeId: place?.id,
       note: note,
-      photos: memory.photos,
+      photos: [...keep, ...added],
     );
-    return _update(
+    await _update(
       (d) => d.copyWith(
         memories: [for (final m in d.memories) m.id == memory.id ? next : m],
       ),
       (repo) => repo.updateMemory(next),
     );
+    if (removed.isNotEmpty) {
+      await ref
+          .read(photoStoreProvider)
+          .deletePhotos(
+            pairId: _data.pair!.id,
+            memoryId: memory.id,
+            photos: removed,
+          );
+    }
+  }
+
+  /// 写真のファイル名 (1.jpg・2.png …) の番号の最大。なければ 0。
+  static int _lastPhotoNumber(List<String> photos) {
+    var last = 0;
+    for (final path in photos) {
+      final n = int.tryParse(path.split('/').last.split('.').first);
+      if (n != null && n > last) last = n;
+    }
+    return last;
   }
 
   Future<void> deleteMemory(String memoryId) async {

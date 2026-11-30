@@ -8,6 +8,7 @@ import 'format.dart';
 import 'l10n.dart';
 import 'make_memory_screen.dart';
 import 'memory_photo.dart';
+import 'photo_viewer_screen.dart';
 import 'place_detail_screen.dart';
 import 'section_heading.dart';
 
@@ -158,97 +159,41 @@ class MemoryDetailScreen extends ConsumerWidget {
   }
 }
 
-/// 写真。横にめくり、右上に何枚目か、下に点を出す (何枚あるか分かるように)。
-class _Photos extends StatefulWidget {
+/// 写真の一覧。小さい写真を 3 列に並べ、押すと大きく見る (photo_viewer_screen.dart)。
+class _Photos extends StatelessWidget {
   const _Photos(this.photos);
 
   final List<String> photos;
 
   @override
-  State<_Photos> createState() => _PhotosState();
-}
-
-class _PhotosState extends State<_Photos> {
-  var _index = 0;
-
-  @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final count = widget.photos.length;
-    return Column(
+    return GridView.count(
+      key: const Key('memory.photos'),
+      crossAxisCount: 3,
+      mainAxisSpacing: 4,
+      crossAxisSpacing: 4,
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
       children: [
-        SizedBox(
-          height: 360,
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: ColoredBox(
-                  color: scheme.surfaceContainerHigh,
-                  child: PageView(
-                    key: const Key('memory.photos'),
-                    onPageChanged: (i) => setState(() => _index = i),
-                    children: [
-                      for (final (i, p) in widget.photos.indexed)
-                        Semantics(
-                          image: true,
-                          label: l.memoryPhotoLabel(i + 1, count),
-                          child: MemoryPhoto(p, fit: BoxFit.contain),
-                        ),
-                    ],
-                  ),
+        for (final (i, p) in photos.indexed)
+          Semantics(
+            button: true,
+            image: true,
+            label: l.memoryPhotoLabel(i + 1, photos.length),
+            child: InkWell(
+              key: Key('memory.photo.$i'),
+              borderRadius: BorderRadius.circular(8),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      PhotoViewerScreen(photos: photos, initialIndex: i),
                 ),
               ),
-              if (count > 1)
-                Positioned(
-                  top: 12,
-                  right: 12,
-                  child: ExcludeSemantics(
-                    child: Container(
-                      key: const Key('memory.photoCounter'),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.55),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        l.memoryPhotoCounter(_index + 1, count),
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        if (count > 1)
-          Padding(
-            padding: const EdgeInsets.only(top: 10),
-            child: ExcludeSemantics(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (var i = 0; i < count; i++)
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
-                      width: i == _index ? 16 : 6,
-                      height: 6,
-                      decoration: BoxDecoration(
-                        color: i == _index
-                            ? scheme.primary
-                            : scheme.outlineVariant,
-                        borderRadius: BorderRadius.circular(3),
-                      ),
-                    ),
-                ],
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: ExcludeSemantics(child: MemoryPhoto(p)),
               ),
             ),
           ),

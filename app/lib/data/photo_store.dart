@@ -10,14 +10,23 @@ import 'package:path/path.dart' as p;
 
 abstract interface class PhotoStore {
   /// [sources] (選んだ写真のパス) を写し、思い出に保存するパスを返す。
+  /// 思い出に写真を足すときは、すでにある写真の名前と重ならないように、[startIndex] (すでにある番号の最大) を渡す。
   Future<List<String>> import({
     required String pairId,
     required String memoryId,
     required List<String> sources,
+    int startIndex = 0,
   });
 
   /// 保存したパスの写真を表示するためのファイル。手元になければ取ってくる。
   Future<File> open(String path);
+
+  /// 思い出から外した写真だけを消す (ほかの写真は残す)。
+  Future<void> deletePhotos({
+    required String pairId,
+    required String memoryId,
+    required List<String> photos,
+  });
 
   /// 思い出の写真をすべて消す。
   Future<void> deleteMemory({
@@ -41,6 +50,7 @@ class LocalPhotoStore(
     required String pairId,
     required String memoryId,
     required List<String> sources,
+    int startIndex = 0,
   }) async {
     final dir = Directory(p.join(root.path, 'photos', memoryId));
     await dir.create(recursive: true);
@@ -49,7 +59,7 @@ class LocalPhotoStore(
       final rel = p.join(
         'photos',
         memoryId,
-        '${i + 1}${_extension(sources[i])}',
+        '${startIndex + i + 1}${_extension(sources[i])}',
       );
       await File(sources[i]).copy(p.join(root.path, rel));
       result.add(rel);
@@ -61,6 +71,21 @@ class LocalPhotoStore(
 
   @override
   Future<File> open(String path) async => resolve(path);
+
+  @override
+  Future<void> deletePhotos({
+    required String pairId,
+    required String memoryId,
+    required List<String> photos,
+  }) async {
+    // この思い出の置き場所のものだけを消す
+    final prefix = p.join('photos', memoryId) + p.separator;
+    for (final path in photos) {
+      if (!path.startsWith(prefix) || path.contains('..')) continue;
+      final f = resolve(path);
+      if (await f.exists()) await f.delete();
+    }
+  }
 
   @override
   Future<void> deleteMemory({
@@ -150,13 +175,14 @@ class FirebasePhotoStore implements PhotoStore {
     required String pairId,
     required String memoryId,
     required List<String> sources,
+    int startIndex = 0,
   }) async {
     final result = <String>[];
     for (var i = 0; i < sources.length; i++) {
       final path = storagePhotoPath(
         pairId: pairId,
         memoryId: memoryId,
-        index: i,
+        index: startIndex + i,
         source: sources[i],
       );
       final local = _local(path);
@@ -189,6 +215,21 @@ class FirebasePhotoStore implements PhotoStore {
       rethrow;
     }
     return local;
+  }
+
+  @override
+  Future<void> deletePhotos({
+    required String pairId,
+    required String memoryId,
+    required List<String> photos,
+  }) async {
+    final prefix = 'pairs/$pairId/memories/$memoryId/';
+    for (final path in photos) {
+      if (!isStoragePhotoPath(path) || !path.startsWith(prefix)) continue;
+      unawaited(_storage.ref(path).delete().catchError(_onError));
+      final local = _local(path);
+      if (await local.exists()) await local.delete();
+    }
   }
 
   @override

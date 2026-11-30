@@ -1,9 +1,11 @@
 // 思い出のタブのアルバムと地図 (docs/DESIGN.md の「09 思い出: タイムライン・アルバム・思い出マップ」)。
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:odekake_techo/data/photo_library.dart';
 import 'package:odekake_techo/domain/memory_views.dart';
 import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/ui/memory_detail_screen.dart';
+import 'package:odekake_techo/ui/photo_viewer_screen.dart';
 
 import '../support/fakes.dart';
 import 'flow_test.dart' show openTab;
@@ -59,13 +61,18 @@ final memories = [
 ];
 
 void main() {
-  Future<void> open(WidgetTester t, {List<Memory>? list}) async {
+  Future<void> open(
+    WidgetTester t, {
+    List<Memory>? list,
+    FakePhotoLibrary? library,
+  }) async {
     t.view.physicalSize = const Size(390, 844) * 3;
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
     await t.pumpWidget(
       testApp(
         testOverrides(
+          photoLibrary: library,
           repo: MemoryAppRepository(
             seededData(withPartner: true)
                 .copyWith(places: places, memories: list ?? memories),
@@ -172,27 +179,68 @@ void main() {
     );
   });
 
-  testWidgets('思い出の詳細で、写真が何枚あって何枚目かが分かる。めくると変わる', (t) async {
+  testWidgets('思い出の詳細で、写真が一覧で見え、押すと大きく見られる。めくると何枚目かが変わる', (t) async {
     await open(t);
     // アルバムの 2 枚目 (初めてのカフェの 1 枚目) から開く
     await show(t, 'アルバム');
     await t.tap(find.byKey(const Key('memories.album.1')));
     await t.pumpAndSettle();
     expect(find.byType(MemoryDetailScreen), findsOneWidget);
-    expect(find.text('1 / 2'), findsOneWidget);
+    // 2 枚とも一覧に出ている
+    expect(find.byKey(const Key('memory.photo.0')), findsOneWidget);
+    expect(find.byKey(const Key('memory.photo.1')), findsOneWidget);
     expect(find.bySemanticsLabel('写真(2枚中1枚目)'), findsOneWidget);
-    await t.drag(find.byKey(const Key('memory.photos')), const Offset(-400, 0));
-    await t.pumpAndSettle();
-    expect(find.text('2 / 2'), findsOneWidget);
     // 行った場所と、そこへのリンク
     expect(find.text('行った場所'), findsOneWidget);
     expect(find.text('海辺のカフェ'), findsOneWidget);
+
+    // 2 枚目を押すと、大きく見られる。めくると 1 枚目になる
+    await t.tap(find.byKey(const Key('memory.photo.1')));
+    await t.pumpAndSettle();
+    expect(find.byType(PhotoViewerScreen), findsOneWidget);
+    expect(find.text('2 / 2'), findsOneWidget);
+    await t.drag(
+      find.byKey(const Key('photoViewer.pages')),
+      const Offset(400, 0),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('1 / 2'), findsOneWidget);
   });
 
-  testWidgets('写真が 1 枚なら、何枚目かは出さない', (t) async {
+  testWidgets('大きく見る画面から、写真を端末に保存できる。許可がなければ、設定を案内する', (t) async {
+    final library = FakePhotoLibrary();
+    await open(t, library: library);
+    await show(t, 'アルバム');
+    await t.tap(find.byKey(const Key('memories.album.1')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('memory.photo.0')));
+    await t.pumpAndSettle();
+
+    await t.runAsync(() async {
+      await t.tap(find.byKey(const Key('photoViewer.save')));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await t.pumpAndSettle();
+    expect(library.saved, hasLength(1));
+    expect(find.text('写真を保存しました'), findsOneWidget);
+
+    library.saveResult = PhotoSaveResult.denied;
+    await t.runAsync(() async {
+      await t.tap(find.byKey(const Key('photoViewer.save')));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await t.pumpAndSettle();
+    expect(find.textContaining('写真への追加を許可'), findsOneWidget);
+    // 知らせが閉じるまで進める (開いたまま終わると、あとからタイマーが落ちる)
+    await t.pump(const Duration(seconds: 6));
+    await t.pumpAndSettle();
+  });
+
+  testWidgets('写真が 1 枚なら、一覧にも 1 枚だけ出る', (t) async {
     await open(t);
     await t.tap(find.text('また海辺のカフェ'));
     await t.pumpAndSettle();
-    expect(find.byKey(const Key('memory.photoCounter')), findsNothing);
+    expect(find.byKey(const Key('memory.photo.0')), findsOneWidget);
+    expect(find.byKey(const Key('memory.photo.1')), findsNothing);
   });
 }

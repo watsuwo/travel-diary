@@ -415,6 +415,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get memorySavePhotoTooltip => 'Save photo';
+
+  @override
+  String get memoryPhotoSaved => 'Photo saved';
+
+  @override
+  String get memoryPhotoSaveDenied =>
+      'Couldn\'t save the photo. Allow adding photos in your device settings.';
+
+  @override
+  String get memoryPhotoSaveFailed =>
+      'Couldn\'t save the photo. Please try again.';
+
+  @override
   String memoryPhotoCounter(int index, int count) {
     return '$index / $count';
   }
@@ -1451,9 +1465,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memoryPlaceLabel => 'Place (optional)';
-
-  @override
-  String get memoryEditPhotosNote => 'Photos can\'t be changed here.';
 
   @override
   String get pairingModeCreate => 'New notebook';
