@@ -284,7 +284,10 @@ void main() {
     );
     await open(t, repo: repo, photoRoot: root, pickedPhotos: [picked.path]);
     await t.tap(find.byKey(const Key('memories.addPhoto.m3')));
-    for (var i = 0; i < 10; i++) {
+    for (var i = 0; i < 100; i++) {
+      if (repo.data!.memories.any((m) => m.id == 'm3' && m.photos.isNotEmpty)) {
+        break;
+      }
       await t.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 50)),
       );

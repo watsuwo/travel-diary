@@ -2018,5 +2018,40 @@
         "type": "String"
       }
     }
+  },
+  "homeMakeMemorySkip": "行かなかった",
+  "@homeMakeMemorySkip": {
+    "description": "ホーム: 「思い出にする？」を、もう出さないボタン"
+  },
+  "homeMonthsAgo": "{months, plural, other{{months}か月前の今日}}",
+  "@homeMonthsAgo": {
+    "description": "ホーム: n か月前の同じ日の思い出",
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "homeFromMemories": "思い出から",
+  "@homeFromMemories": {
+    "description": "ホーム: 前の思い出を 1 つ出すカードの見出し"
+  },
+  "homeAddPhotosTitle": "「{title}」に、あなたの写真も足す？",
+  "@homeAddPhotosTitle": {
+    "description": "ホーム: 相手が残した思い出に、自分の写真を足すよう誘う見出し",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "homeAddPhotosBody": "{partner}が思い出に残しました。あなたが撮った写真も足すと、ふたりのアルバムになります。",
+  "@homeAddPhotosBody": {
+    "description": "ホーム: 写真を足すよう誘う説明",
+    "placeholders": {
+      "partner": {
+        "type": "String"
+      }
+    }
   }
 }

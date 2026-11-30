@@ -2588,6 +2588,36 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{month}の予定'**
   String calendarMonthPlans(String month);
+
+  /// ホーム: 「思い出にする？」を、もう出さないボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'行かなかった'**
+  String get homeMakeMemorySkip;
+
+  /// ホーム: n か月前の同じ日の思い出
+  ///
+  /// In ja, this message translates to:
+  /// **'{months, plural, other{{months}か月前の今日}}'**
+  String homeMonthsAgo(int months);
+
+  /// ホーム: 前の思い出を 1 つ出すカードの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'思い出から'**
+  String get homeFromMemories;
+
+  /// ホーム: 相手が残した思い出に、自分の写真を足すよう誘う見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'「{title}」に、あなたの写真も足す？'**
+  String homeAddPhotosTitle(String title);
+
+  /// ホーム: 写真を足すよう誘う説明
+  ///
+  /// In ja, this message translates to:
+  /// **'{partner}が思い出に残しました。あなたが撮った写真も足すと、ふたりのアルバムになります。'**
+  String homeAddPhotosBody(String partner);
 }
 
 class _AppLocalizationsDelegate

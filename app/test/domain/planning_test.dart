@@ -100,6 +100,81 @@ void main() {
     expect(r.map((p) => p.id), ['3', '2']);
   });
 
+  test('plansAwaitingMemory: 2 週間より前の予定と、「行かなかった」を押した予定は出さない', () {
+    Plan plan(String id, DateTime d) =>
+        Plan(id: id, title: id, date: d, createdBy: 'a');
+    final plans = [
+      plan('old', DateTime(2024, 4, 19)),
+      plan('edge', DateTime(2024, 4, 20)),
+      plan('skip', DateTime(2024, 5, 2)),
+      plan('yes', DateTime(2024, 5, 3)),
+    ];
+    final r = plansAwaitingMemory(
+      plans,
+      const [],
+      DateTime(2024, 5, 4),
+      skipped: {'skip'},
+    );
+    expect(r.map((p) => p.id), ['yes', 'edge']);
+  });
+
+  group('懐かしむ', () {
+    Memory m(String id, DateTime d, {String by = 'a'}) =>
+        Memory(id: id, title: id, date: d, createdBy: by);
+
+    test('1 か月前・半年前・n 年前の同じ日の思い出を、近い順に出す', () {
+      final r = lookBackMemories([
+        m('1m', DateTime(2024, 4, 4)),
+        m('6m', DateTime(2023, 11, 4)),
+        m('1y', DateTime(2023, 5, 4)),
+        m('other', DateTime(2024, 4, 5)),
+      ], DateTime(2024, 5, 4));
+      expect(r.map((e) => e.memory.id), ['1m', '6m', '1y']);
+      expect(r.first.ago, isA<MonthsAgo>());
+      expect((r.last.ago as YearsAgo).years, 1);
+    });
+
+    test('その月にその日がなければ、月の懐かしむは出さない (3/31 の 1 か月前)', () {
+      expect(
+        lookBackMemories([m('x', DateTime(2024, 3, 2))], DateTime(2024, 3, 31)),
+        isEmpty,
+      );
+    });
+
+    test('思い出から: 1 週間より前の思い出から、日ごとに 1 つ (同じ日は同じもの)', () {
+      final today = DateTime(2024, 5, 4);
+      final ms = [
+        m('a', DateTime(2024, 4, 1)),
+        m('b', DateTime(2024, 3, 1)),
+        m('recent', DateTime(2024, 5, 1)),
+      ];
+      final pick = memoryOfTheDay(ms, today);
+      expect(pick, isNotNull);
+      expect(pick!.id, isNot('recent'));
+      expect(memoryOfTheDay(ms, today)!.id, pick.id);
+      expect(
+        memoryOfTheDay([m('recent', DateTime(2024, 5, 1))], today),
+        isNull,
+      );
+    });
+
+    test('写真を足す: 相手がこの 2 週間に残した思い出だけ。閉じたものは出さない', () {
+      final today = DateTime(2024, 5, 4);
+      final r = partnerMemoriesForPhotos(
+        [
+          m('mine', DateTime(2024, 5, 3)),
+          m('theirs', DateTime(2024, 5, 3), by: 'b'),
+          m('old', DateTime(2024, 4, 1), by: 'b'),
+          m('closed', DateTime(2024, 5, 2), by: 'b'),
+        ],
+        'a',
+        today,
+        dismissed: {'closed'},
+      );
+      expect(r.map((e) => e.id), ['theirs']);
+    });
+  });
+
   group('memoriesOnThisDay', () {
     Memory memory(String id, DateTime d) =>
         Memory(id: id, title: id, date: d, createdBy: 'a');

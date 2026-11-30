@@ -77,17 +77,90 @@ List<DateTime> suggestDates(
   return result;
 }
 
+/// 「思い出にする？」を出す日数。過ぎた予定は、この日数のあいだだけ催促する (行かなかった予定が残り続けないように)。
+const makeMemoryPromptDays = 14;
+
 /// 予定のうち、終わったのにまだ思い出にしていないもの (新しい順)。ホームの「思い出にする？」に出す。
+/// [makeMemoryPromptDays] より前の予定と、「行かなかった」を押した予定 ([skipped]) は出さない。
 List<Plan> plansAwaitingMemory(
   Iterable<Plan> plans,
+  Iterable<Memory> memories,
+  DateTime today, {
+  Set<String> skipped = const {},
+}) {
+  final t = dateOnly(today);
+  final since = DateTime(t.year, t.month, t.day - makeMemoryPromptDays);
+  final done = {for (final m in memories) m.planId};
+  return [
+    for (final p in plans)
+      if (p.date.isBefore(t) &&
+          !p.date.isBefore(since) &&
+          !done.contains(p.id) &&
+          !skipped.contains(p.id))
+        p,
+  ]..sort((a, b) => b.date.compareTo(a.date));
+}
+
+/// 懐かしむ思い出の、何前の今日か。
+sealed class LookBack {
+  const LookBack();
+}
+
+class const MonthsAgo(final int months) extends LookBack;
+
+class const YearsAgo(final int years) extends LookBack;
+
+/// 今日に懐かしむ思い出: 1 か月前・半年前・n 年前の同じ日の思い出 (近い順)。
+/// 使い始めてまもない時期でも、懐かしむ入口が出るように、年だけでなく月でも見る。
+List<({Memory memory, LookBack ago})> lookBackMemories(
   Iterable<Memory> memories,
   DateTime today,
 ) {
   final t = dateOnly(today);
-  final done = {for (final m in memories) m.planId};
+  final result = <({Memory memory, LookBack ago})>[];
+  for (final months in const [1, 6]) {
+    final d = DateTime(t.year, t.month - months, t.day);
+    // その月にその日がない (3/31 の 1 か月前など) ときは出さない
+    if (d.day != t.day) continue;
+    for (final m in memories) {
+      if (m.date == d) result.add((memory: m, ago: MonthsAgo(months)));
+    }
+  }
+  for (final m in memoriesOnThisDay(memories, t)) {
+    result.add((memory: m, ago: YearsAgo(t.year - m.date.year)));
+  }
+  return result;
+}
+
+/// 「思い出から」: 懐かしむ思い出がない日に、1 週間より前の思い出から 1 つ選ぶ (日ごとに変わり、同じ日は同じもの)。
+/// なければ null。
+Memory? memoryOfTheDay(Iterable<Memory> memories, DateTime today) {
+  final t = dateOnly(today);
+  final old = [
+    for (final m in memories)
+      if (t.difference(m.date).inDays > 7) m,
+  ]..sort((a, b) => a.id.compareTo(b.id));
+  if (old.isEmpty) return null;
+  final dayNumber = t.difference(DateTime(2000)).inDays;
+  return old[dayNumber % old.length];
+}
+
+/// 「あなたの写真も足す？」: 相手がこの 2 週間に残した思い出 (新しい順)。[dismissed] は出さない。
+List<Memory> partnerMemoriesForPhotos(
+  Iterable<Memory> memories,
+  String me,
+  DateTime today, {
+  Set<String> dismissed = const {},
+}) {
+  final t = dateOnly(today);
+  final since = DateTime(t.year, t.month, t.day - makeMemoryPromptDays);
   return [
-    for (final p in plans)
-      if (p.date.isBefore(t) && !done.contains(p.id)) p,
+    for (final m in memories)
+      if (m.createdBy != me &&
+          !m.date.isBefore(since) &&
+          !m.date.isAfter(t) &&
+          !dismissed.contains(m.id))
+        m,
   ]..sort((a, b) => b.date.compareTo(a.date));
 }
 
