@@ -657,7 +657,7 @@
   "@settingsGroupPair": {
     "description": "設定の、呼び名・付き合った日・記念日・招待コード・相手のまとまりの見出し"
   },
-  "settingsGroupApp": "アプリ",
+  "settingsGroupApp": "アカウントとヘルプ",
   "@settingsGroupApp": {
     "description": "設定の、通知・カレンダー・アプリロックなどのまとまりの見出し"
   },
@@ -702,11 +702,11 @@
   "@settingsUnpair": {
     "description": "設定: ペアを解除する画面へ"
   },
-  "appLockTitle": "アプリロック(Face ID・指紋など)",
+  "appLockTitle": "アプリロック",
   "@appLockTitle": {
     "description": "設定: アプリロックのスイッチ"
   },
-  "appLockSubtitle": "開くときと、30秒以上ほかのアプリにいたあとに本人確認をします。この端末だけの設定です。",
+  "appLockSubtitle": "開くときに Face ID・指紋などで本人確認をします。この端末だけの設定です。",
   "@appLockSubtitle": {
     "description": "設定: アプリロックの説明"
   },
@@ -892,11 +892,11 @@
   "@mapPickClear": {
     "description": "場所の位置を消すボタン"
   },
-  "calendarSyncTitle": "端末のカレンダーを空き日の提案に使う",
+  "calendarSyncTitle": "端末のカレンダーを使う",
   "@calendarSyncTitle": {
     "description": "設定: 端末カレンダーの読み取りのスイッチ"
   },
-  "calendarSyncSubtitle": "予定のある日だけを相手と共有します。予定の名前や時間は送りません。",
+  "calendarSyncSubtitle": "予定のある日だけを相手と共有し、空き日の提案に使います。名前や時間は送りません。",
   "@calendarSyncSubtitle": {
     "description": "設定: 端末カレンダーの読み取りの説明"
   },
@@ -2086,5 +2086,38 @@
   "introStart": "はじめる",
   "@introStart": {
     "description": "はじめての使い方: ホームに進むボタン"
+  },
+  "settingsGroupPlanning": "おでかけの計画",
+  "@settingsGroupPlanning": {
+    "description": "設定: 週末の案・端末のカレンダーのまとまりの見出し"
+  },
+  "settingsGroupNotifications": "通知とロック",
+  "@settingsGroupNotifications": {
+    "description": "設定: 通知・アプリロックのまとまりの見出し"
+  },
+  "settingsHeaderPair": "{me} と {partner}",
+  "@settingsHeaderPair": {
+    "description": "設定のいちばん上: ふたりの名前",
+    "placeholders": {
+      "me": {
+        "type": "String"
+      },
+      "partner": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsHeaderWaiting": "{me}(相手の参加を待っています)",
+  "@settingsHeaderWaiting": {
+    "description": "設定のいちばん上: 相手がまだ加わっていないとき",
+    "placeholders": {
+      "me": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsNotificationsSubtitle": "相手の動き・予定の前日・思い出など",
+  "@settingsNotificationsSubtitle": {
+    "description": "設定: 通知の行の説明"
   }
 }

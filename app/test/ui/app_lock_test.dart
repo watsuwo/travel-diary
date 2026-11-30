@@ -55,7 +55,14 @@ void main() {
     await t.pumpAndSettle();
     expect(auth.calls, 1);
     expect(store.enabled, isTrue);
-    expect(t.widget<SwitchListTile>(tile).value, isTrue);
+    expect(
+      t
+          .widget<Switch>(
+            find.descendant(of: tile, matching: find.byType(Switch)),
+          )
+          .value,
+      isTrue,
+    );
     expect(find.text('アプリロックをオンにしました'), findsOneWidget);
     // オンにした直後はロックしない
     expect(lockScreen, findsNothing);
@@ -89,7 +96,14 @@ void main() {
     await t.tap(find.text('OK'));
     await t.pumpAndSettle();
     expect(store.enabled, isFalse);
-    expect(t.widget<SwitchListTile>(tile).value, isFalse);
+    expect(
+      t
+          .widget<Switch>(
+            find.descendant(of: tile, matching: find.byType(Switch)),
+          )
+          .value,
+      isFalse,
+    );
   });
 
   testWidgets('オンなら起動したときにロック画面で中身を隠し、解除すると出る', (t) async {
