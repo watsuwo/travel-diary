@@ -95,6 +95,7 @@
   "datePickOther": "Pick another day",
   "datePickScheduled": "Planned \"{name}\" for {date}",
   "memoriesEmpty": "No memories yet.\nThe day after an outing, save one from \"Turn into a memory?\".",
+  "memoriesAddPhotoTooltip": "Add photos",
   "memoriesPhotoCount": "{count, plural, =1{1 photo} other{{count} photos}}",
   "memoryDeleted": "This memory was deleted",
   "memoryDeleteConfirm": "Delete the memory \"{title}\" and its photos? It will also disappear for your partner. This can't be undone.",

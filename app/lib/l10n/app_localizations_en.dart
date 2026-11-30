@@ -379,6 +379,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'No memories yet.\nThe day after an outing, save one from \"Turn into a memory?\".';
 
   @override
+  String get memoriesAddPhotoTooltip => 'Add photos';
+
+  @override
   String memoriesPhotoCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

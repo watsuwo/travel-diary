@@ -420,6 +420,17 @@ class AppController extends AsyncNotifier<AppData> {
   /// 写真は、残すもの [keepPhotos] (null なら今のまま全部) と、足すもの [addPhotoSources] で決める。
   /// 外した写真は、手元と Storage から消す。足した写真の名前は、すでにある番号の続きにする
   /// (相手の端末に残っている写真と名前が重ならないように)。
+  /// 思い出に写真を足す (一覧からのワンタップ)。ほかの項目は変えない。
+  Future<void> addMemoryPhotos(Memory memory, List<String> sources) =>
+      updateMemory(
+        memory,
+        title: memory.title,
+        date: memory.date,
+        note: memory.note,
+        place: _data.placeById(memory.placeId),
+        addPhotoSources: sources,
+      );
+
   Future<void> updateMemory(
     Memory memory, {
     required String title,

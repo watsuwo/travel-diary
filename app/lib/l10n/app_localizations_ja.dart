@@ -367,6 +367,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoriesEmpty => '思い出はまだありません。\nおでかけした翌日に「思い出にする？」から残せます。';
 
   @override
+  String get memoriesAddPhotoTooltip => '写真を足す';
+
+  @override
   String memoriesPhotoCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
