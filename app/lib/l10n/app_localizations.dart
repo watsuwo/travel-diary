@@ -741,24 +741,6 @@ abstract class AppLocalizations {
   /// **'行った場所'**
   String get memoryPlaceHeading;
 
-  /// 思い出の場所を行きたい場所に戻すボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'また行きたい'**
-  String get memoryAgain;
-
-  /// 思い出から行きたい場所に戻したときに、場所に付けるメモ (保存される)
-  ///
-  /// In ja, this message translates to:
-  /// **'また行きたい'**
-  String get memoryAgainMemo;
-
-  /// 思い出を行きたい場所に戻したときの知らせ (画面の下に一瞬出るもの)
-  ///
-  /// In ja, this message translates to:
-  /// **'「{title}」を行きたい場所に保存しました'**
-  String memoryAgainAdded(String title);
-
   /// はじめの画面: アプリでできることの見出し
   ///
   /// In ja, this message translates to:
@@ -2258,6 +2240,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{date}に行く予定'**
   String placeStatusPlanned(String date);
+
+  /// 行きたい: 思い出のある場所をまとめた折りたたみの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'行った場所({count})'**
+  String placesVisitedHeading(int count);
+
+  /// 行きたい: 場所はあるが、すべて行ったことがあるとき
+  ///
+  /// In ja, this message translates to:
+  /// **'行っていない場所はありません。'**
+  String get placesOnlyVisited;
 
   /// 行きたい場所の一覧・詳しい画面: 思い出がある場所に出す (いちばん新しい日)
   ///

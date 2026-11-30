@@ -433,17 +433,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memoryPlaceHeading => 'Place';
 
   @override
-  String get memoryAgain => 'Go again';
-
-  @override
-  String get memoryAgainMemo => 'Want to go again';
-
-  @override
-  String memoryAgainAdded(String title) {
-    return 'Added \"$title\" to your places';
-  }
-
-  @override
   String get pairingFeaturesHeading => 'What you can do together';
 
   @override
@@ -1404,6 +1393,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String placeStatusPlanned(String date) {
     return 'Going on $date';
   }
+
+  @override
+  String placesVisitedHeading(int count) {
+    return 'Visited ($count)';
+  }
+
+  @override
+  String get placesOnlyVisited => 'No places left to visit.';
 
   @override
   String placeStatusVisited(String date) {
