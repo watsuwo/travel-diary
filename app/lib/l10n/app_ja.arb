@@ -327,18 +327,6 @@
   "@makeMemorySave": {
     "description": "思い出を保存するボタン"
   },
-  "placesBothWant": "ふたりとも行きたい",
-  "@placesBothWant": {
-    "description": "ふたりともハートを付けた場所の印"
-  },
-  "placesHeartTooltip": "ハートを付ける",
-  "@placesHeartTooltip": {
-    "description": "ハートを付けるボタンのツールチップ"
-  },
-  "placesUnheartTooltip": "ハートを外す",
-  "@placesUnheartTooltip": {
-    "description": "ハートを外すボタンのツールチップ"
-  },
   "placesEmpty": "行きたい場所はまだありません。\nInstagram や Google マップで見つけた場所を「保存」から貯めましょう。",
   "@placesEmpty": {
     "description": "行きたい場所がまだないとき"
@@ -404,10 +392,6 @@
   "@savePlaceLocationThisPlace": {
     "description": "保存シート: 名前を入れる前に地図を開いたときの、案内の場所の名前"
   },
-  "savePlaceMemoLabel": "ひとことメモ",
-  "@savePlaceMemoLabel": {
-    "description": "場所のメモの入力欄"
-  },
   "placeDeleted": "この場所は削除されました",
   "@placeDeleted": {
     "description": "開いている場所が削除されたとき"
@@ -424,23 +408,6 @@
         "type": "String"
       }
     }
-  },
-  "placeWantedBy": "行きたい: {names}",
-  "@placeWantedBy": {
-    "description": "ハートを付けた人の名前 (names は区切りでつないだもの)",
-    "placeholders": {
-      "names": {
-        "type": "String"
-      }
-    }
-  },
-  "placeBothWant": "ふたりとも行きたい場所です",
-  "@placeBothWant": {
-    "description": "ふたりともハートを付けた場所の説明"
-  },
-  "placeMemoHeading": "メモ",
-  "@placeMemoHeading": {
-    "description": "場所の詳細のメモの見出し"
   },
   "placeAddressHeading": "住所・エリア",
   "@placeAddressHeading": {
@@ -2033,5 +2000,14 @@
   "placesHowToShare": "共有のしかた",
   "@placesHowToShare": {
     "description": "行きたいが空のときの、使い方を開くボタン"
+  },
+  "placeSavedBy": "{name}が保存",
+  "@placeSavedBy": {
+    "description": "行きたい場所: だれが保存したか",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

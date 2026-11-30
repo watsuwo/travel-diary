@@ -75,17 +75,7 @@ void main() {
     expect(after.inviteIssuedAt!.isBefore(before.inviteIssuedAt!), isFalse);
   });
 
-  test('ハートは付け外しできる', () async {
-    final (_, ctrl, repo) = await make(seededData());
-    final place = await ctrl.addPlace(name: 'カフェ', tag: PlaceTag.food);
-    expect(repo.data!.places.single.hearts, {'me'});
-    await ctrl.toggleHeart(place.id);
-    expect(repo.data!.places.single.hearts, isEmpty);
-    await ctrl.toggleHeart(place.id);
-    expect(repo.data!.places.single.hearts, {'me'});
-  });
-
-  test('行きたい場所から予定にすると、住所とメモを引き継ぐ', () async {
+  test('行きたい場所から予定にすると、住所を引き継ぐ (メモは引き継がない)', () async {
     final (_, ctrl, repo) = await make(seededData());
     final place = await ctrl.addPlace(
       name: 'カフェ',
@@ -101,7 +91,7 @@ void main() {
     final plan = repo.data!.plans.single;
     expect(plan.date, DateTime(2024, 5, 4));
     expect(plan.address, '鎌倉');
-    expect(plan.memo, '朝が空いてる');
+    expect(plan.memo, '');
     expect(plan.placeId, place.id);
   });
 
@@ -127,7 +117,7 @@ void main() {
   // 行きたい場所・予定・思い出・記念日の、作る・直す・消す (画面の操作が呼ぶ AppController の入口)。
   // 画面にある値の変わり方と、保存先に書かれる値が一致することを見る。
   group('作る・直す・消す', () {
-    test('行きたい場所: 作る・直す (位置は消せる)・消す。ハートは直しても変わらない', () async {
+    test('行きたい場所: 作る・直す (位置は消せる)・消す。ハートは付けない', () async {
       final (c, ctrl, repo) = await make(seededData());
       final place = await ctrl.addPlace(
         name: 'カフェ',
@@ -151,7 +141,7 @@ void main() {
       expect(saved.tag, PlaceTag.outing);
       expect(saved.memo, '');
       expect(saved.location, isNull);
-      expect(saved.hearts, {'me'});
+      expect(saved.hearts, isEmpty);
       // 画面が見る状態にも反映される
       expect(c.read(appControllerProvider).value!.places.single.name, '海辺のカフェ');
 
@@ -186,7 +176,8 @@ void main() {
       expect(p.date, DateTime(2024, 5, 5));
       // 同じ場所のままなら、住所はそのまま
       expect(p.address, '上野');
-      expect(p.memo, '予約');
+      // 行きたい場所のメモは、予定に引き継がない
+      expect(p.memo, '');
 
       // 行きたい場所を外すと、住所も外れる
       await ctrl.updatePlan(

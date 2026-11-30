@@ -555,11 +555,6 @@ void main() {
       () => state().pair!.isComplete && state().places.length == 1,
       reason: () => '相手の参加と場所 (${state().places.length} 件)',
     );
-    await ctrl.toggleHeart('p1');
-    await kenta.until(
-      (d) => d.places.single.isMatchedIn(d.pair!),
-      reason: 'さきのハートがけんたに届いてマッチ',
-    );
   });
 
   testWidgets('別のペアの人のアプリには、こちらのデータが一切流れない。直接読もうとしても拒まれる', (t) async {
@@ -855,7 +850,10 @@ void main() {
     await kenta.repo.addPlace(place(kenta, 'kentaPlace', hearts: {kenta.uid}));
     await kenta.until((d) => d.places.length == 2, reason: 'さきの場所が届く');
     await saki.until((d) => d.places.length == 2, reason: 'けんたの場所が届く');
-    await saki.repo.setHeart('kentaPlace', on: true);
+    // ハートは今のアプリでは付けないが、前の版で付けたものを、アカウントの削除で片づけるか見る
+    await saki.db.doc('pairs/${pair.id}/places/kentaPlace').update({
+      'hearts': FieldValue.arrayUnion([saki.uid]),
+    });
     await kenta.until(
       (d) => d.placeById('kentaPlace')!.hearts.contains(saki.uid),
       reason: 'さきのハートが届く',
@@ -991,29 +989,6 @@ void main() {
     await saki.until((d) => d.answers.length == 2, reason: '相手の答えがさきに届く');
     expect({for (final a in saki.now.answers) a.uid: a.text}, both);
     expect(saki.now.questionProgress['q001']!.keys.toSet(), both.keys.toSet());
-  });
-
-  testWidgets('ハートは自分の分だけを付け外しし、相手のハートを消さない', (t) async {
-    final (saki, kenta, _) = await paired();
-    await saki.repo.addPlace(place(saki, 'p1', hearts: const {}));
-    await kenta.until((d) => d.places.length == 1);
-
-    await saki.repo.setHeart('p1', on: true);
-    await kenta.repo.setHeart('p1', on: true);
-    await saki.until((d) => d.places.single.hearts.length == 2);
-    expect(saki.now.places.single.isMatchedIn(saki.now.pair!), isTrue);
-
-    // 古いハートのまま中身を書き換えても、ハートは変わらない
-    await saki.repo.updatePlace(
-      place(saki, 'p1', hearts: const {}).copyWith(memo: '朝が空いてる'),
-    );
-    await kenta.repo.setHeart('p1', on: false);
-    await kenta.until(
-      (d) =>
-          d.places.single.memo == '朝が空いてる' &&
-          d.places.single.hearts.length == 1,
-    );
-    expect(kenta.now.places.single.hearts, {saki.uid});
   });
 
   testWidgets('呼び名・付き合った日は、その項目だけを書き換え、相手に届く', (t) async {

@@ -167,4 +167,38 @@ void main() {
     await t.pumpAndSettle();
     expect(repo.data!.plans.map((p) => p.id), ['p1', 'p0']);
   });
+
+  testWidgets('相手が保存した場所には「{相手}が保存」と出す。自分の場所には出さない。ハートのボタンはない', (t) async {
+    final d = seededData(withPartner: true);
+    await t.pumpWidget(
+      testApp(
+        testOverrides(
+          repo: MemoryAppRepository(
+            d.copyWith(
+              places: [
+                Place(
+                  id: 'y',
+                  name: '相手のカフェ',
+                  tag: PlaceTag.food,
+                  addedBy: 'you',
+                  createdAt: DateTime(2024, 4, 2),
+                ),
+                place('m', '自分の公園'),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await openTab(t, '行きたい');
+    expect(find.text('ご飯・けんたが保存'), findsOneWidget);
+    expect(find.textContaining('さきが保存'), findsNothing);
+    expect(find.byIcon(Icons.favorite_border), findsNothing);
+
+    await t.tap(find.text('相手のカフェ'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('place.savedBy')), findsOneWidget);
+    expect(find.text('けんたが保存'), findsOneWidget);
+  });
 }

@@ -1,17 +1,9 @@
 // 予定・行きたい場所の並べ方と、空き日の提案。
 import 'models.dart';
 
-/// 行きたい場所の並び。ふたりともハートした (マッチ) 場所を上に固定し、そのあとはハートの数、新しい順。
-List<Place> rankPlaces(Iterable<Place> places, Pair? pair) {
-  final list = [...places];
-  int score(Place p) =>
-      (pair != null && p.isMatchedIn(pair) ? 1000 : 0) + p.hearts.length;
-  list.sort((a, b) {
-    final s = score(b).compareTo(score(a));
-    return s != 0 ? s : b.createdAt.compareTo(a.createdAt);
-  });
-  return list;
-}
+/// 行きたい場所の並び。新しく保存した順。
+List<Place> rankPlaces(Iterable<Place> places) =>
+    [...places]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
 /// today 以降の、いちばん近い予定 (today を含む)。なければ null。
 Plan? nextPlan(Iterable<Plan> plans, DateTime today) {

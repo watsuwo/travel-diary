@@ -63,7 +63,6 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
     text: widget.editing?.name ?? widget.initialName,
   );
   late final _url = TextEditingController(text: widget.editing?.url);
-  late final _memo = TextEditingController(text: widget.editing?.memo);
   late PlaceTag? _tag = widget.editing?.tag;
   var _saving = false;
 
@@ -75,13 +74,12 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
     if (e == null) {
       return _tag != null ||
           _location != null ||
-          [_name, _url, _memo].any((c) => t(c).isNotEmpty);
+          [_name, _url].any((c) => t(c).isNotEmpty);
     }
     return t(_name) != e.name ||
         _tag != e.tag ||
         t(_url) != e.url ||
-        _location != e.location ||
-        t(_memo) != e.memo;
+        _location != e.location;
   }
 
   /// 名前の読み取りの状態。
@@ -105,7 +103,8 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
     if (widget.editing != null || shared == null || shared.isEmpty) return;
     final url = extractUrl(shared);
     if (url == null) {
-      _memo.text = shared;
+      // URL のない文 (「ここ行きたい」など) は、短ければ名前にする。長い文は使わない
+      if (shared.length <= 30 && _name.text.isEmpty) _name.text = shared;
       return;
     }
     _url.text = url;
@@ -117,7 +116,7 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
   @override
   void dispose() {
     _previewTimer?.cancel();
-    for (final c in [_name, _url, _memo]) {
+    for (final c in [_name, _url]) {
       c.dispose();
     }
     super.dispose();
@@ -189,7 +188,6 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
         name: _name.text.trim(),
         tag: tag,
         url: _url.text.trim(),
-        memo: _memo.text.trim(),
         location: _location,
       );
     } else {
@@ -199,7 +197,6 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
           name: _name.text.trim(),
           tag: tag,
           url: _url.text.trim(),
-          memo: _memo.text.trim(),
           location: _location,
           clearLocation: _location == null,
         ),
@@ -388,18 +385,6 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
                                 : scheme.onSurface,
                           ),
                         ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    TextField(
-                      controller: _memo,
-                      onChanged: (_) => setState(() {}),
-                      minLines: 1,
-                      maxLines: 3,
-                      decoration: _decoration(
-                        scheme,
-                        label: l.savePlaceMemoLabel,
-                        icon: Icons.edit_note,
                       ),
                     ),
                   ],

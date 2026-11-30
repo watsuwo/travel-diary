@@ -42,7 +42,7 @@ function spot(o: Partial<SpotCandidate> & { id: string }): SpotCandidate {
 }
 
 function place(o: Partial<PlaceCandidate> & { id: string }): PlaceCandidate {
-  return { name: o.id, genre: 'food', both: false, createdAt: '2026-11-01T00:00:00.000Z', lat: MUSEUM.lat, lng: MUSEUM.lng - 0.003, distanceM: 1000, ...o };
+  return { name: o.id, genre: 'food', createdAt: '2026-11-01T00:00:00.000Z', lat: MUSEUM.lat, lng: MUSEUM.lng - 0.003, distanceM: 1000, ...o };
 }
 
 function context(o: Partial<SuggestionContext> = {}): SuggestionContext {
@@ -95,17 +95,17 @@ test('土曜が予定ありなら日曜にする。休館日の日は使わな�
   assert.equal(closed, null);
 });
 
-test('ふたりとも行きたい場所は、イベントより高く主役になる', () => {
+test('今週末で終わるイベントがなければ、行きたい場所が主役になる', () => {
   const draft = composeSuggestion(
-    context({ places: [place({ id: 'p-ramen', name: 'らーめん一番', both: true, lat: MUSEUM.lat + 0.004 })] }),
+    context({ events: [], places: [place({ id: 'p-ramen', name: 'らーめん一番', lat: MUSEUM.lat + 0.004 })] }),
     TODAY,
   )!;
   assert.equal(draft.pattern, 'place');
   assert.equal(draft.stops.find((s) => s.isMain)!.placeId, 'p-ramen');
-  assert.equal(draft.stops.find((s) => s.isMain)!.note, 'ふたりとも行きたい場所');
+  assert.equal(draft.stops.find((s) => s.isMain)!.note, '行きたい場所');
 });
 
-test('ひとりだけの行きたい場所は、会期が今週末で終わるイベントに負ける', () => {
+test('行きたい場所は、会期が今週末で終わるイベントに負ける', () => {
   const draft = composeSuggestion(
     context({ events: [event({ endsOn: SUN })], places: [place({ id: 'p-ramen', lat: MUSEUM.lat + 0.004 })] }),
     TODAY,
@@ -131,7 +131,7 @@ test('雨なら屋内の主役を高くし、事実に予報を入れる', () =>
 });
 
 test('AI に渡す事実に、ふたりの呼び名や記念日は入らない (場所のことだけ)', () => {
-  const draft = composeSuggestion(context({ places: [place({ id: 'p1', name: '海辺のカフェ', genre: 'outing', both: true, lat: MUSEUM.lat + 0.004 })] }), TODAY)!;
+  const draft = composeSuggestion(context({ places: [place({ id: 'p1', name: '海辺のカフェ', genre: 'outing', lat: MUSEUM.lat + 0.004 })] }), TODAY)!;
   for (const f of draft.facts) assert.ok(!/さき|けんた|付き合/.test(f), f);
 });
 

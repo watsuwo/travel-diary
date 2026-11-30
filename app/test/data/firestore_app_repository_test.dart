@@ -184,13 +184,6 @@ void main() {
       expect(p.hearts, {'bob'});
       expect(p.addedBy, 'alice');
 
-      await r.setHeart('p1', on: true);
-      await pumpEventQueue();
-      expect(now().places.single.hearts, {'alice', 'bob'});
-      await r.setHeart('p1', on: false);
-      await pumpEventQueue();
-      expect(now().places.single.hearts, {'bob'});
-
       await r.deletePlace('p1');
       await pumpEventQueue();
       expect(now().places, isEmpty);

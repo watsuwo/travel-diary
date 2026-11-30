@@ -82,29 +82,6 @@ void main() {
     expect(find.text('海辺のカフェ'), findsOneWidget);
   });
 
-  testWidgets('ハートのボタンは、ハートしたかを読み上げる', (t) async {
-    final handle = t.ensureSemantics();
-    final repo = MemoryAppRepository(
-      seededData().copyWith(places: [place('海辺のカフェ', PlaceTag.food)]),
-    );
-    await t.pumpWidget(testApp(testOverrides(repo: repo)));
-    await t.pumpAndSettle();
-    await openTab(t, '行きたい');
-
-    // 保存した場所には、まだハートしていない (テストのデータ)
-    expect(
-      t.getSemantics(find.byTooltip('ハートを付ける')),
-      isSemantics(hasSelectedState: true, isSelected: false),
-    );
-    await t.tap(find.byTooltip('ハートを付ける'));
-    await t.pumpAndSettle();
-    expect(
-      t.getSemantics(find.byTooltip('ハートを外す')),
-      isSemantics(hasSelectedState: true, isSelected: true),
-    );
-    handle.dispose();
-  });
-
   testWidgets('カレンダーの日付は、点の意味と、今日・選択中を読み上げる', (t) async {
     usePhone(t);
     final handle = t.ensureSemantics();

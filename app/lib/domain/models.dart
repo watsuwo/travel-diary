@@ -160,8 +160,6 @@ class const Place({
   final PlaceLocation? location,
 }) {
   /// ふたりともハートした (マッチ)。
-  bool isMatchedIn(Pair pair) =>
-      pair.isComplete && pair.members.every(hearts.contains);
 
   Place copyWith({
     String? name,

@@ -60,8 +60,6 @@ export interface PlaceCandidate extends LatLng {
   id: string;
   name: string;
   genre: StopGenre;
-  /** ふたりともハートを付けた */
-  both: boolean;
   createdAt: string;
   distanceM: number;
 }
@@ -230,7 +228,7 @@ function mainCandidates(context: SuggestionContext, days: string[], today: strin
   }
 
   for (const place of context.places) {
-    let score = 2 + (place.both ? 2 : 0) + likedWeight(liked, place.genre) - place.distanceM / 4000;
+    let score = 2 + likedWeight(liked, place.genre) - place.distanceM / 4000;
     score += Math.min(Math.max(daysBetween(place.createdAt.slice(0, 10), today), 0) / 28, 2);
     mains.push({
       id: `place:${place.id}`,
@@ -285,7 +283,7 @@ function pickCompanions(context: SuggestionContext, main: Main, liked: Map<StopG
       if (c.genre === 'cafe' || c.genre === 'food') score += 2;
       score += likedWeight(liked, c.genre) / 2.5;
       if (c.isTrending) score += 1;
-      if (c.place) score += c.place.both ? 2.5 : 1.5;
+      if (c.place) score += 1.5;
       score += weatherWeight(c.genre, weather) / 2;
       return { c, score };
     })
@@ -324,7 +322,7 @@ function build(main: Main, companions: Companion[], firstDay: string): DraftSugg
     placeId: c.placeId,
     spotId: c.spotId,
     eventId: null,
-    note: c.place ? (c.place.both ? 'ふたりとも行きたい場所' : '行きたい場所') : null,
+    note: c.place ? '行きたい場所' : null,
     isMain: false,
   });
   // 2 つ添えるときは、休憩の店を主役の前に置く (カフェ → 企画展 → ベーカリー)
@@ -358,7 +356,7 @@ function weatherWeight(genre: StopGenre, weather?: Weather): number {
 }
 
 function mainNote(main: Main): string | null {
-  if (main.place) return main.place.both ? 'ふたりとも行きたい場所' : '行きたい場所';
+  if (main.place) return '行きたい場所';
   const event = main.event;
   if (!event) return null;
   const parts: string[] = [];
@@ -388,7 +386,7 @@ function facts(main: Main, companions: Companion[], firstDay: string): string[] 
   }
   if (main.spot?.isTrending) out.push(`${main.name}は運営が選んだ話題の店`);
   for (const p of [main.place, ...companions.map((c) => c.place)]) {
-    if (p) out.push(p.both ? `${p.name}はふたりとも行きたい場所` : `${p.name}は行きたい場所に保存してある`);
+    if (p) out.push(`${p.name}は行きたい場所に保存してある`);
   }
   return out;
 }

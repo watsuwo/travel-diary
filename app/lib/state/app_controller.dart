@@ -240,7 +240,6 @@ class AppController extends AsyncNotifier<AppData> {
       url: url,
       address: address,
       memo: memo,
-      hearts: {_data.uid},
       location: location,
     );
     await _update(
@@ -256,27 +255,6 @@ class AppController extends AsyncNotifier<AppData> {
     ),
     (repo) => repo.updatePlace(place),
   );
-
-  Future<void> toggleHeart(String placeId) {
-    final uid = _data.uid;
-    final place = _data.placeById(placeId);
-    if (place == null) return Future.value();
-    final on = !place.hearts.contains(uid);
-    return _update(
-      (d) => d.copyWith(
-        places: [
-          for (final p in d.places)
-            if (p.id != placeId)
-              p
-            else
-              p.copyWith(
-                hearts: on ? {...p.hearts, uid} : ({...p.hearts}..remove(uid)),
-              ),
-        ],
-      ),
-      (repo) => repo.setHeart(placeId, on: on),
-    );
-  }
 
   Future<void> deletePlace(String placeId) => _update(
     (d) => d.copyWith(places: [...d.places.where((p) => p.id != placeId)]),
@@ -297,7 +275,7 @@ class AppController extends AsyncNotifier<AppData> {
       createdBy: _data.uid,
       placeId: fromPlace?.id,
       address: fromPlace?.address ?? '',
-      memo: memo.isNotEmpty ? memo : (fromPlace?.memo ?? ''),
+      memo: memo,
     );
     await _update(
       (d) => d.copyWith(plans: [...d.plans, plan]),
