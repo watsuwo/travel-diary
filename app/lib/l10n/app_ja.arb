@@ -388,9 +388,21 @@
   "@savePlaceReadUrlFailed": {
     "description": "URL から場所の名前を読み取れなかったときの、URL の欄の下の文"
   },
-  "savePlaceAddressLabel": "住所・エリア",
-  "@savePlaceAddressLabel": {
-    "description": "場所の住所の入力欄"
+  "savePlaceLocationLabel": "地図の位置",
+  "@savePlaceLocationLabel": {
+    "description": "保存シート: 地図の位置の欄 (押すと地図で決める)"
+  },
+  "savePlaceLocationUnset": "地図で選ぶ(なくてもよい)",
+  "@savePlaceLocationUnset": {
+    "description": "保存シート: 地図の位置がまだないとき"
+  },
+  "savePlaceLocationSet": "決めました",
+  "@savePlaceLocationSet": {
+    "description": "保存シート: 地図の位置があるとき (URL から読み取った・地図で決めた)"
+  },
+  "savePlaceLocationThisPlace": "この場所",
+  "@savePlaceLocationThisPlace": {
+    "description": "保存シート: 名前を入れる前に地図を開いたときの、案内の場所の名前"
   },
   "savePlaceMemoLabel": "ひとことメモ",
   "@savePlaceMemoLabel": {

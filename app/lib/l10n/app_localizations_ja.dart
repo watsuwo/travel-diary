@@ -307,7 +307,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get savePlaceReadUrlFailed => '名前を読み取れませんでした。手で入力してください。';
 
   @override
-  String get savePlaceAddressLabel => '住所・エリア';
+  String get savePlaceLocationLabel => '地図の位置';
+
+  @override
+  String get savePlaceLocationUnset => '地図で選ぶ(なくてもよい)';
+
+  @override
+  String get savePlaceLocationSet => '決めました';
+
+  @override
+  String get savePlaceLocationThisPlace => 'この場所';
 
   @override
   String get savePlaceMemoLabel => 'ひとことメモ';
