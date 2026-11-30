@@ -463,6 +463,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pairingNameLabel => 'あなたの呼び名';
 
   @override
+  String get pairingBirthdayLabel => 'あなたの誕生日';
+
+  @override
+  String get pairingPickBirthday => '誕生日を選ぶ';
+
+  @override
   String get pairingStartedOnHelp => '付き合った日';
 
   @override

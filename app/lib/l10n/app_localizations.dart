@@ -825,6 +825,18 @@ abstract class AppLocalizations {
   /// **'あなたの呼び名'**
   String get pairingNameLabel;
 
+  /// ペアリング画面の誕生日の見出し・日付選択の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'あなたの誕生日'**
+  String get pairingBirthdayLabel;
+
+  /// 誕生日を選ぶボタン (未選択)
+  ///
+  /// In ja, this message translates to:
+  /// **'誕生日を選ぶ'**
+  String get pairingPickBirthday;
+
   /// 付き合った日を選ぶ日付選択の見出し
   ///
   /// In ja, this message translates to:

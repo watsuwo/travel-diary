@@ -96,24 +96,38 @@ void main() {
     expect(repo.watches, 0);
   });
 
-  testWidgets('ログインで名前を受け取っていれば呼び名を聞かず、その名前ではじめる。付き合った日も聞かない', (t) async {
+  testWidgets('ログインで受け取った名前を入れた状態で出し、誕生日を入れるまではじめられない', (t) async {
     final repo = MemoryAppRepository(const AppData(uid: 'saki'));
     await t.pumpWidget(
       testApp(overrides(repo, FakeAccountService(displayName: 'さき'))),
     );
     await t.pumpAndSettle();
 
-    expect(find.byKey(const Key('pairing.name')), findsNothing);
+    expect(
+      t
+          .widget<TextField>(find.byKey(const Key('pairing.name')))
+          .controller!
+          .text,
+      'さき',
+    );
     expect(find.byKey(const Key('pairing.startedOn')), findsNothing);
-    await t.tap(find.byKey(const Key('pairing.start')));
+    final start = find.byKey(const Key('pairing.start'));
+    expect(t.widget<ButtonStyleButton>(start).onPressed, isNull);
+
+    await t.ensureVisible(find.byKey(const Key('pairing.birthday')));
+    await t.tap(find.byKey(const Key('pairing.birthday')));
+    await t.pumpAndSettle();
+    await t.tap(find.text('OK'));
+    await t.pumpAndSettle();
+    await t.tap(start);
     await t.pumpAndSettle();
 
     final pair = repo.data!.pair!;
     expect(pair.names['saki'], 'さき');
     expect(pair.startedOn, isNull);
-    // 付き合った日を入れていないので、ホームに記念日は出ない
+    expect(repo.data!.specialDays.single.kind, SpecialDayKind.birthday);
+    // 付き合った日を入れていないので、ホームに付き合った日の記念日は出ない
     expect(find.byKey(const Key('home.hero')), findsOneWidget);
-    expect(find.textContaining('記念日'), findsNothing);
   });
 
   testWidgets('付き合った日は、設定であとから入れられる', (t) async {
@@ -140,28 +154,6 @@ void main() {
     await t.pumpAndSettle();
 
     expect(repo.data!.pair!.startedOn, DateTime(2024, 5, 1));
-  });
-
-  testWidgets('ログインで名前を受け取れなかったときだけ、呼び名の欄を出す', (t) async {
-    final repo = MemoryAppRepository(const AppData(uid: 'saki'));
-    await t.pumpWidget(testApp(overrides(repo, FakeAccountService())));
-    await t.pumpAndSettle();
-
-    expect(find.byKey(const Key('pairing.name')), findsOneWidget);
-    expect(
-      t
-          .widget<ButtonStyleButton>(find.byKey(const Key('pairing.start')))
-          .onPressed,
-      isNull,
-    );
-    await t.enterText(find.byKey(const Key('pairing.name')), 'さき');
-    await t.pump();
-    expect(
-      t
-          .widget<ButtonStyleButton>(find.byKey(const Key('pairing.start')))
-          .onPressed,
-      isNotNull,
-    );
   });
 
   testWidgets('Google でログインすると、データを読んで 01 ペアリングに進む', (t) async {

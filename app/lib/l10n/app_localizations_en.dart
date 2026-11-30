@@ -480,6 +480,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pairingNameLabel => 'Your nickname';
 
   @override
+  String get pairingBirthdayLabel => 'Your birthday';
+
+  @override
+  String get pairingPickBirthday => 'Pick your birthday';
+
+  @override
   String get pairingStartedOnHelp => 'Day you started dating';
 
   @override

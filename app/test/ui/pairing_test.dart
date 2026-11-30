@@ -15,6 +15,11 @@ void main() {
     await chooseJoin(t);
     await t.enterText(find.byKey(const Key('pairing.name')), 'けんた');
     await t.pump();
+    await t.ensureVisible(find.byKey(const Key('pairing.birthday')));
+    await t.tap(find.byKey(const Key('pairing.birthday')));
+    await t.pumpAndSettle();
+    await t.tap(find.text('OK'));
+    await t.pumpAndSettle();
   }
 
   testWidgets('はじめは手帳の作成。「手帳への参加」を選ぶと、参加の欄に替わる', (t) async {
@@ -29,11 +34,15 @@ void main() {
     expect(find.byKey(const Key('pairing.startedOn')), findsNothing);
   });
 
-  testWidgets('招待コードで参加は、呼び名を入れるまで押せない', (t) async {
+  testWidgets('招待コードで参加は、呼び名と誕生日を入れるまで押せない', (t) async {
     await t.pumpWidget(testApp(testOverrides(repo: MemoryAppRepository())));
     await t.pumpAndSettle();
     await chooseJoin(t);
     final join = find.byKey(const Key('pairing.join'));
+    expect(t.widget<ButtonStyleButton>(join).onPressed, isNull);
+    // 名前だけでは押せない。誕生日も要る
+    await t.enterText(find.byKey(const Key('pairing.name')), 'けんた');
+    await t.pump();
     expect(t.widget<ButtonStyleButton>(join).onPressed, isNull);
     await enterName(t);
     expect(t.widget<ButtonStyleButton>(join).onPressed, isNotNull);

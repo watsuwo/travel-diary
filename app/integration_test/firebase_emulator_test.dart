@@ -539,7 +539,11 @@ void main() {
     final ctrl = c.read(appControllerProvider.notifier);
     await c.read(appControllerProvider.future);
 
-    await ctrl.createPair(myName: 'さき', startedOn: DateTime(2024, 4, 1));
+    await ctrl.createPair(
+      myName: 'さき',
+      birthday: DateTime(1998, 6, 1),
+      startedOn: DateTime(2024, 4, 1),
+    );
     final pair = state().pair!;
     final kenta = await device('kenta');
     await kenta.repo.joinPair(code: pair.inviteCode, myName: 'けんた');
