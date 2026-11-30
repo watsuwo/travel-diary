@@ -669,6 +669,12 @@ abstract class AppLocalizations {
   /// **'思い出はまだありません。\nおでかけした翌日に「思い出にする？」から残せます。'**
   String get memoriesEmpty;
 
+  /// 思い出の一覧: 写真をその場で足すボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'写真を足す'**
+  String get memoriesAddPhotoTooltip;
+
   /// 思い出の写真の枚数
   ///
   /// In ja, this message translates to:

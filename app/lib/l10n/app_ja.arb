@@ -478,6 +478,10 @@
   "@memoriesEmpty": {
     "description": "思い出がまだないとき"
   },
+  "memoriesAddPhotoTooltip": "写真を足す",
+  "@memoriesAddPhotoTooltip": {
+    "description": "思い出の一覧: 写真をその場で足すボタン"
+  },
   "memoriesPhotoCount": "{count, plural, other{写真{count}枚}}",
   "@memoriesPhotoCount": {
     "description": "思い出の写真の枚数",
