@@ -116,7 +116,8 @@ service cloud.firestore {
         request.resource.data.names is map &&
         request.resource.data.names.keys().hasOnly([request.auth.uid]) &&
         str(request.resource.data.names.get(request.auth.uid, ''), 1, 40) &&
-        day(request.resource.data.startedOn) &&
+        // 付き合った日は、はじめは入れない (設定であとから入れる)。入れるなら日付の形
+        (!request.resource.data.keys().hasAny(['startedOn']) || day(request.resource.data.startedOn)) &&
         request.resource.data.inviteCode is string &&
         request.resource.data.inviteCode.matches('^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$') &&
         request.resource.data.inviteIssuedAt == request.time;
@@ -201,14 +202,17 @@ service cloud.firestore {
         allow delete: if writable();
       }
 
-      // 思い出 { title, date, createdBy, planId, placeId, note, photos }
+      // 思い出 { title, date, createdBy, planId, placeIds, note, photos }。placeId は前の形 (行った場所が 1 か所)。書き直すときに消す
       match /memories/{memoryId} {
         allow create, update: if writable() && author('createdBy') &&
-          changedKeys().hasOnly(['title', 'date', 'createdBy', 'planId', 'placeId', 'note', 'photos']) &&
+          changedKeys().hasOnly(['title', 'date', 'createdBy', 'planId', 'placeId', 'placeIds', 'note', 'photos']) &&
           str(request.resource.data.get('title', ''), 1, 200) &&
           day(request.resource.data.get('date', '')) &&
           optStr(request.resource.data, 'planId', 100) &&
           optStr(request.resource.data, 'placeId', 100) &&
+          request.resource.data.get('placeIds', []) is list &&
+          request.resource.data.get('placeIds', []).size() <= 30 &&
+          (request.resource.data.get('placeIds', []).size() == 0 || request.resource.data.placeIds[0] is string) &&
           optStr(request.resource.data, 'note', 2000) &&
           request.resource.data.get('photos', []) is list &&
           request.resource.data.get('photos', []).size() <= 100;

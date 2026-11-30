@@ -89,6 +89,15 @@ class AppController extends AsyncNotifier<AppData> {
         } else {
           first.complete(shown);
         }
+        // 加わったペアが届いたら、入れておいた誕生日を登録する
+        final birthday = _pendingBirthday;
+        final pair = shown.pair;
+        if (birthday != null &&
+            pair != null &&
+            pair.members.contains(shown.uid)) {
+          _pendingBirthday = null;
+          unawaited(_addMyBirthday(pair.names[shown.uid] ?? '', birthday));
+        }
       },
       onError: (Object e, StackTrace s) {
         if (first.isCompleted) {
@@ -144,23 +153,32 @@ class AppController extends AsyncNotifier<AppData> {
   bool get canJoinByCode => _repo.canJoinByCode;
 
   /// 01 ペアリング: 自分だけのペアを作る (相手は招待コードで加わる)。
+  /// 自分の誕生日を、はじめに記念日として登録する。付き合った日は、はじめは入れない (設定であとから入れる)。
   Future<void> createPair({
     required String myName,
-    required DateTime startedOn,
-  }) {
+    required DateTime birthday,
+    DateTime? startedOn,
+  }) async {
     final pair = Pair(
       id: newId(),
       members: [_data.uid],
       names: {_data.uid: myName},
-      startedOn: dateOnly(startedOn),
+      startedOn: startedOn == null ? null : dateOnly(startedOn),
       inviteCode: newInviteCode(),
       inviteIssuedAt: DateTime.now(),
     );
-    return _update(
+    await _update(
       (d) => d.copyWith(pair: pair),
       (repo) => repo.createPair(pair),
     );
+    await _addMyBirthday(myName, birthday);
   }
+
+  Future<void> _addMyBirthday(String name, DateTime birthday) =>
+      addSpecialDay(kind: SpecialDayKind.birthday, title: name, date: birthday);
+
+  /// 招待コードで加わるときに入れた誕生日。加わったペアが届いたら、記念日に登録する。
+  DateTime? _pendingBirthday;
 
   /// 招待コードを発行し直す (期限が切れた・人に見られたとき)。相手が加わる前だけ。
   Future<void> reissueInviteCode() {
@@ -177,8 +195,19 @@ class AppController extends AsyncNotifier<AppData> {
 
   /// 01 ペアリング: 相手から届いた招待コードで、相手のペアに加わる。
   /// 失敗したら PairJoinException (理由は画面に出す)。加わったペアは watch() から届く。
-  Future<void> joinPair({required String code, required String myName}) =>
-      _repo.joinPair(code: code, myName: myName);
+  Future<void> joinPair({
+    required String code,
+    required String myName,
+    required DateTime birthday,
+  }) async {
+    _pendingBirthday = birthday;
+    try {
+      await _repo.joinPair(code: code, myName: myName);
+    } on Object {
+      _pendingBirthday = null;
+      rethrow;
+    }
+  }
 
   Future<void> updatePair({String? myName, DateTime? startedOn}) {
     final day = startedOn == null ? null : dateOnly(startedOn);
@@ -355,7 +384,7 @@ class AppController extends AsyncNotifier<AppData> {
     required String title,
     required DateTime date,
     Plan? fromPlan,
-    Place? place,
+    List<String> placeIds = const [],
     String note = '',
     List<String> photoSources = const [],
   }) async {
@@ -376,7 +405,7 @@ class AppController extends AsyncNotifier<AppData> {
       createdBy: _data.uid,
       planId: fromPlan?.id,
       // 選んだ行きたい場所。選ばなければ、予定の元の場所
-      placeId: place?.id ?? fromPlan?.placeId,
+      placeIds: placeIds.isNotEmpty ? placeIds : [?fromPlan?.placeId],
       note: note,
       photos: photos,
     );
@@ -391,12 +420,23 @@ class AppController extends AsyncNotifier<AppData> {
   /// 写真は、残すもの [keepPhotos] (null なら今のまま全部) と、足すもの [addPhotoSources] で決める。
   /// 外した写真は、手元と Storage から消す。足した写真の名前は、すでにある番号の続きにする
   /// (相手の端末に残っている写真と名前が重ならないように)。
+  /// 思い出に写真を足す (一覧からのワンタップ)。ほかの項目は変えない。
+  Future<void> addMemoryPhotos(Memory memory, List<String> sources) =>
+      updateMemory(
+        memory,
+        title: memory.title,
+        date: memory.date,
+        note: memory.note,
+        placeIds: memory.placeIds,
+        addPhotoSources: sources,
+      );
+
   Future<void> updateMemory(
     Memory memory, {
     required String title,
     required DateTime date,
     required String note,
-    Place? place,
+    required List<String> placeIds,
     List<String>? keepPhotos,
     List<String> addPhotoSources = const [],
   }) async {
@@ -421,7 +461,7 @@ class AppController extends AsyncNotifier<AppData> {
       date: dateOnly(date),
       createdBy: memory.createdBy,
       planId: memory.planId,
-      placeId: place?.id,
+      placeIds: placeIds,
       note: note,
       photos: [...keep, ...added],
     );

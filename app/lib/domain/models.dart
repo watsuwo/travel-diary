@@ -38,7 +38,8 @@ class const Pair({
   required final Map<String, String> names,
 
   /// 付き合った日。記念日はここから表示のときに計算する (データとして持たない)。
-  required final DateTime startedOn,
+  /// はじめは入れない (設定であとから入れる)。入れるまでは null で、付き合った日からの記念日は出さない。
+  final DateTime? startedOn,
 
   /// 相手に送る招待コード。
   required final String inviteCode,
@@ -104,7 +105,7 @@ class const Pair({
     'id': id,
     'members': members,
     'names': names,
-    'startedOn': ymd(startedOn),
+    if (startedOn case final day?) 'startedOn': ymd(day),
     'inviteCode': inviteCode,
     if (inviteIssuedAt case final at?) 'inviteIssuedAt': at.toIso8601String(),
     // 解除していなければ書かない (Firestore では、項目がないペアは定期削除の検索に出てこない)
@@ -118,7 +119,10 @@ class const Pair({
     names: (j['names'] as Map<String, Object?>? ?? const {}).map(
       (k, v) => MapEntry(k, v! as String),
     ),
-    startedOn: _parseYmd(j['startedOn']! as String),
+    startedOn: switch (j['startedOn']) {
+      final String s => _parseYmd(s),
+      _ => null,
+    },
     inviteCode: j['inviteCode'] as String? ?? '',
     inviteIssuedAt: switch (j['inviteIssuedAt']) {
       final String s => DateTime.parse(s),
@@ -349,7 +353,9 @@ class const Memory({
   required final DateTime date,
   required final String createdBy,
   final String? planId,
-  final String? placeId,
+
+  /// 行った場所 (行きたい場所の id)。1 回のお出かけで何か所も回れるので、複数持てる。
+  final List<String> placeIds = const [],
 
   /// ひとこと日記。
   final String note = '',
@@ -363,7 +369,7 @@ class const Memory({
     'date': ymd(date),
     'createdBy': createdBy,
     'planId': planId,
-    'placeId': placeId,
+    'placeIds': placeIds,
     'note': note,
     'photos': photos,
   };
@@ -374,7 +380,11 @@ class const Memory({
     date: _parseYmd(j['date']! as String),
     createdBy: j['createdBy'] as String? ?? '',
     planId: j['planId'] as String?,
-    placeId: j['placeId'] as String?,
+    // 前は 1 か所 (placeId) だった。placeIds がなければ、それを 1 つの並びとして読む
+    placeIds: switch (j['placeIds']) {
+      final List<Object?> l => l.cast<String>(),
+      _ => [if (j['placeId'] case final String id) id],
+    },
     note: j['note'] as String? ?? '',
     photos: (j['photos'] as List<Object?>? ?? const []).cast<String>(),
   );

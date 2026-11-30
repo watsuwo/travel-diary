@@ -1,4 +1,7 @@
 // 思い出のタブのアルバムと地図 (docs/DESIGN.md の「09 思い出: タイムライン・アルバム・思い出マップ」)。
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/data/photo_library.dart';
@@ -23,14 +26,14 @@ Memory memory(
   String id,
   String title,
   DateTime date, {
-  String? placeId,
+  List<String> placeIds = const [],
   List<String> photos = const [],
 }) => Memory(
   id: id,
   title: title,
   date: date,
   createdBy: 'me',
-  placeId: placeId,
+  placeIds: placeIds,
   photos: photos,
 );
 
@@ -45,18 +48,18 @@ final memories = [
     'm1',
     '初めてのカフェ',
     DateTime(2024, 4, 6),
-    placeId: 'cafe',
+    placeIds: ['cafe'],
     photos: ['a1.jpg', 'a2.jpg'],
   ),
   memory(
     'm2',
     'また海辺のカフェ',
     DateTime(2024, 5, 4),
-    placeId: 'cafe',
+    placeIds: ['cafe'],
     photos: ['b1.jpg'],
   ),
-  memory('m3', 'ペンギン', DateTime(2024, 4, 20), placeId: 'aquarium'),
-  memory('m4', 'お花見', DateTime(2024, 3, 30), placeId: 'park'),
+  memory('m3', 'ペンギン', DateTime(2024, 4, 20), placeIds: ['aquarium']),
+  memory('m4', 'お花見', DateTime(2024, 3, 30), placeIds: ['park']),
   memory('m5', '家でごはん', DateTime(2024, 3, 1)),
 ];
 
@@ -65,6 +68,9 @@ void main() {
     WidgetTester t, {
     List<Memory>? list,
     FakePhotoLibrary? library,
+    MemoryAppRepository? repo,
+    Directory? photoRoot,
+    List<String> pickedPhotos = const [],
   }) async {
     t.view.physicalSize = const Size(390, 844) * 3;
     t.view.devicePixelRatio = 3;
@@ -73,10 +79,14 @@ void main() {
       testApp(
         testOverrides(
           photoLibrary: library,
-          repo: MemoryAppRepository(
-            seededData(withPartner: true)
-                .copyWith(places: places, memories: list ?? memories),
-          ),
+          photoRoot: photoRoot,
+          pickedPhotos: pickedPhotos,
+          repo:
+              repo ??
+              MemoryAppRepository(
+                seededData(withPartner: true)
+                    .copyWith(places: places, memories: list ?? memories),
+              ),
         ),
       ),
     );
@@ -173,7 +183,7 @@ void main() {
     // 消えた場所の思い出も、置けない数に入る
     expect(
       memoryPins([
-        memory('x', 'x', DateTime(2024), placeId: 'gone'),
+        memory('x', 'x', DateTime(2024), placeIds: ['gone']),
       ], places).unplaced,
       1,
     );
@@ -242,5 +252,49 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(const Key('memory.photo.0')), findsOneWidget);
     expect(find.byKey(const Key('memory.photo.1')), findsNothing);
+  });
+
+  testWidgets('写真のない思い出は、行った場所のアイコン (場所がなければ日付) をサムネに出す。写真のある思い出には出さない', (
+    t,
+  ) async {
+    await open(t);
+    expect(find.byKey(const Key('memories.thumb.m3')), findsOneWidget);
+    await t.scrollUntilVisible(
+      find.byKey(const Key('memories.thumb.m5')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byKey(const Key('memories.thumb.m5')), findsOneWidget);
+    expect(find.text('3/1'), findsOneWidget);
+    expect(find.byKey(const Key('memories.thumb.m2')), findsNothing);
+  });
+
+  testWidgets('一覧の「写真を足す」で、編集を開かずに写真を足せる。ほかの項目は変わらない', (t) async {
+    final png = base64Decode(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+    );
+    final dir = Directory.systemTemp.createTempSync('picked');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final picked = File('${dir.path}/new.png')..writeAsBytesSync(png);
+    final root = Directory.systemTemp.createTempSync('photos');
+    addTearDown(() => root.deleteSync(recursive: true));
+    final repo = MemoryAppRepository(
+      seededData(withPartner: true)
+          .copyWith(places: places, memories: memories),
+    );
+    await open(t, repo: repo, photoRoot: root, pickedPhotos: [picked.path]);
+    await t.tap(find.byKey(const Key('memories.addPhoto.m3')));
+    for (var i = 0; i < 10; i++) {
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await t.pump();
+    }
+    await t.pumpAndSettle();
+
+    final m = repo.data!.memories.firstWhere((m) => m.id == 'm3');
+    expect(m.photos, hasLength(1));
+    expect(m.title, 'ペンギン');
+    expect(m.placeIds, ['aquarium']);
   });
 }

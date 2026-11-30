@@ -8,6 +8,7 @@ import 'format.dart';
 import 'l10n.dart';
 import 'section_heading.dart';
 import 'map_view.dart';
+import 'make_memory_screen.dart' show photoPickerProvider;
 import 'memory_detail_screen.dart';
 import 'memory_photo.dart';
 
@@ -270,14 +271,34 @@ class _MemoryMap extends ConsumerWidget {
   }
 }
 
-class _MemoryCard extends StatelessWidget {
+class _MemoryCard extends ConsumerWidget {
   const _MemoryCard({required this.memory});
 
   final Memory memory;
 
+  /// 写真を選んで、そのまま足す (編集の画面を開かない)。
+  Future<void> _addPhotos(WidgetRef ref) async {
+    final picked = await ref.read(photoPickerProvider)();
+    if (picked.isEmpty) return;
+    await ref
+        .read(appControllerProvider.notifier)
+        .addMemoryPhotos(memory, picked);
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final data = ref.watch(appControllerProvider).requireValue;
+    // 行った場所 (消えた場所は除く)。サムネと 2 行目には先頭の場所を出し、残りは数にする
+    final places = [for (final id in memory.placeIds) ?data.placeById(id)];
+    final place = places.firstOrNull;
+    final addButton = IconButton.filledTonal(
+      key: Key('memories.addPhoto.${memory.id}'),
+      tooltip: l.memoriesAddPhotoTooltip,
+      icon: const Icon(Icons.add_a_photo_outlined),
+      onPressed: () => _addPhotos(ref),
+    );
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       clipBehavior: Clip.antiAlias,
@@ -293,13 +314,46 @@ class _MemoryCard extends StatelessWidget {
             if (memory.photos.isNotEmpty)
               AspectRatio(
                 aspectRatio: 16 / 9,
-                child: MemoryPhoto(memory.photos.first),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    MemoryPhoto(memory.photos.first),
+                    Positioned(right: 4, bottom: 4, child: addButton),
+                  ],
+                ),
               ),
             ListTile(
+              // 写真がないときは、行った場所のタグのアイコン (場所がなければ日付) を、サムネの代わりに出す
+              leading: memory.photos.isNotEmpty
+                  ? null
+                  : Container(
+                      key: Key('memories.thumb.${memory.id}'),
+                      width: 56,
+                      height: 56,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: scheme.secondaryContainer,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: place != null
+                          ? Icon(placeTagIcon(place.tag), color: scheme.primary)
+                          : Text(
+                              '${memory.date.month}/${memory.date.day}',
+                              style: Theme.of(context).textTheme.labelLarge
+                                  ?.copyWith(
+                                    color: scheme.onSecondaryContainer,
+                                  ),
+                            ),
+                    ),
+              trailing: memory.photos.isNotEmpty ? null : addButton,
               title: Text(memory.title),
               subtitle: Text(
                 [
                   formatDate(l, memory.date),
+                  if (place != null && memory.photos.isEmpty)
+                    places.length > 1
+                        ? l.memoryPlaceMore(place.name, places.length - 1)
+                        : place.name,
                   if (memory.photos.length > 1)
                     l.memoriesPhotoCount(memory.photos.length),
                   if (memory.note.isNotEmpty) memory.note,

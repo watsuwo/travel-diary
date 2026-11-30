@@ -56,14 +56,19 @@ class SettingsScreen extends ConsumerWidget {
             ),
             ListTile(
               title: Text(l.settingsStartedOn),
-              subtitle: Text(formatDateWithYear(l, pair.startedOn)),
+              subtitle: Text(
+                pair.startedOn == null
+                    ? l.settingsStartedOnUnset
+                    : formatDateWithYear(l, pair.startedOn!),
+              ),
               trailing: const Icon(Icons.edit_outlined),
               onTap: () async {
                 final picked = await showDatePicker(
                   context: context,
-                  initialDate: pair.startedOn,
+                  initialDate: pair.startedOn ?? ref.read(clockProvider)(),
                   firstDate: DateTime(1950),
                   lastDate: ref.read(clockProvider)(),
+                  helpText: l.pairingStartedOnHelp,
                 );
                 if (picked != null) {
                   await controller.updatePair(startedOn: picked);
@@ -145,25 +150,33 @@ class SettingsScreen extends ConsumerWidget {
             const _AppLockTile(),
           ]),
           const SizedBox(height: 24),
-          _Group([
-            if (pair.unpairedAt case final at?)
-              ListTile(
-                title: Text(l.settingsUnpaired),
-                subtitle: Text(l.settingsUnpairedOn(formatDateWithYear(l, at))),
-              )
-            else
-              ListTile(
-                key: const Key('settings.unpair'),
-                title: Text(
-                  l.settingsUnpair,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+          // 相手がまだ加わっていないあいだは、解除するものがないので出さない
+          if (pair.isUnpaired || pair.isComplete)
+            _Group([
+              if (pair.unpairedAt case final at?)
+                ListTile(
+                  title: Text(l.settingsUnpaired),
+                  subtitle: Text(
+                    l.settingsUnpairedOn(formatDateWithYear(l, at)),
+                  ),
+                )
+              else
+                ListTile(
+                  key: const Key('settings.unpair'),
+                  title: Text(
+                    l.settingsUnpair,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const UnpairScreen(),
+                    ),
+                  ),
                 ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const UnpairScreen()),
-                ),
-              ),
-          ]),
+            ]),
         ],
       ),
     );

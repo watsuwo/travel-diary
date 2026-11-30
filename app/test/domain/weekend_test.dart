@@ -294,13 +294,17 @@ void main() {
       'lat': 35.68,
       'lng': 139.8,
     });
-    Memory memory(String id, {String? planId, String? placeId}) => Memory(
+    Memory memory(
+      String id, {
+      String? planId,
+      List<String> placeIds = const [],
+    }) => Memory(
       id: id,
       title: id,
       date: DateTime(2024, 5, 4),
       createdBy: 'me',
       planId: planId,
-      placeId: placeId,
+      placeIds: placeIds,
     );
     final cafe = Place(
       id: 'cafe',
@@ -313,7 +317,7 @@ void main() {
     final (:pins, :unplaced) = memoryPins(
       [
         memory('m1', planId: 'plan1'),
-        memory('m2', planId: 'plan1', placeId: 'cafe'),
+        memory('m2', planId: 'plan1', placeIds: ['cafe']),
         memory('m3', planId: 'gone'),
       ],
       [cafe],
@@ -331,6 +335,31 @@ void main() {
     // 写真の候補も同じく、行きたい場所の位置、なければ予定の位置
     expect(plan.locationWith(null), plan.location);
     expect(plan.locationWith(cafe), cafe.location);
+  });
+
+  test('1 回で何か所も回った思い出は、行った場所ごとのピンに入る', () {
+    Place at(String id, String name, double lat) => Place(
+      id: id,
+      name: name,
+      tag: PlaceTag.outing,
+      addedBy: 'me',
+      createdAt: DateTime(2024),
+      location: PlaceLocation(lat, 139.5),
+    );
+    final m = Memory(
+      id: 'm',
+      title: '江の島',
+      date: DateTime(2024, 5, 4),
+      createdBy: 'me',
+      placeIds: const ['a', 'b', 'gone'],
+    );
+    final (:pins, :unplaced) = memoryPins(
+      [m],
+      [at('a', 'カフェ', 35.3), at('b', '水族館', 35.3)],
+    );
+    expect({for (final p in pins) p.id}, {'a', 'b'});
+    expect(pins.every((p) => p.memories.single.id == 'm'), isTrue);
+    expect(unplaced, 0);
   });
 
   test('サーバーの返り値・エラーのコードを、画面で分ける結果にする', () {

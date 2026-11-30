@@ -379,6 +379,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'No memories yet.\nThe day after an outing, save one from \"Turn into a memory?\".';
 
   @override
+  String get memoriesAddPhotoTooltip => 'Add photos';
+
+  @override
   String memoriesPhotoCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -433,17 +436,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memoryPlaceHeading => 'Place';
 
   @override
-  String get memoryAgain => 'Go again';
-
-  @override
-  String get memoryAgainMemo => 'Want to go again';
-
-  @override
-  String memoryAgainAdded(String title) {
-    return 'Added \"$title\" to your places';
-  }
-
-  @override
   String get pairingFeaturesHeading => 'What you can do together';
 
   @override
@@ -480,10 +472,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pairingNameLabel => 'Your nickname';
 
   @override
-  String get pairingStartedOnHelp => 'Day you started dating';
+  String get pairingBirthdayLabel => 'Your birthday';
 
   @override
-  String get pairingPickStartedOn => 'Pick the day you started dating';
+  String get pairingPickBirthday => 'Pick your birthday';
+
+  @override
+  String get pairingStartedOnHelp => 'Day you started dating';
 
   @override
   String pairingStartedOn(String date) {
@@ -546,6 +541,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsMyName => 'Your nickname';
+
+  @override
+  String get settingsStartedOnUnset => 'Not set';
 
   @override
   String get settingsStartedOn => 'Day you started dating';
@@ -1400,6 +1398,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String placesVisitedHeading(int count) {
+    return 'Visited ($count)';
+  }
+
+  @override
+  String get placesOnlyVisited => 'No places left to visit.';
+
+  @override
   String placeStatusVisited(String date) {
     return 'Visited on $date';
   }
@@ -1450,6 +1456,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memoryEditTitle => 'Edit memory';
+
+  @override
+  String get memoryPlaceAdd => 'Add a place';
+
+  @override
+  String memoryPlaceMore(String name, int count) {
+    return '$name +$count more';
+  }
 
   @override
   String get memoryPlaceLabel => 'Place (optional)';

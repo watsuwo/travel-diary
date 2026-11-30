@@ -135,8 +135,8 @@ export function onThisDay<T extends { date: string }>(memories: T[], today: stri
 export interface PairSnapshot {
   members: string[];
   names: Record<string, string>;
-  /** yyyy-MM-dd。 */
-  startedOn: string;
+  /** yyyy-MM-dd。入れていなければ null (付き合った日からの記念日は送らない)。 */
+  startedOn: string | null;
   unpairedAt: Date | null;
   plans: { id: string; title: string; date: string }[];
   memories: { id: string; title: string; date: string; planId?: string | null }[];
@@ -181,14 +181,15 @@ export function scheduledFor(
   if (hour !== MORNING_HOUR) return [];
 
   // 記念日: 付き合った日からのもの、ふたりの記念日、相手の誕生日 (自分の誕生日は自分に送らない)
-  const couple = anniversaryOn(pair.startedOn, today);
+  const startedOn = pair.startedOn;
+  const couple = startedOn ? anniversaryOn(startedOn, today) : null;
   const special = pair.specialDays.find(
     (d) => specialDayFallsOn(d, today) && !(d.kind === 'birthday' && d.createdBy === uid),
   );
   if (couple || special) {
     const label = couple ? anniversaryLabel(couple, lang) : specialDayLabel(special!, today, lang);
     return [
-      { kind: 'specialDay', vars: { partner: partnerName, label, days: couple?.kind === 'hundredDays' ? undefined : daysTogether(pair.startedOn, today) }, route: routeFor('specialDay', {}) },
+      { kind: 'specialDay', vars: { partner: partnerName, label, days: couple?.kind === 'hundredDays' || !startedOn ? undefined : daysTogether(startedOn, today) }, route: routeFor('specialDay', {}) },
     ];
   }
 

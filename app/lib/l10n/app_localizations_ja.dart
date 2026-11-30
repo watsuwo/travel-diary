@@ -367,6 +367,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoriesEmpty => '思い出はまだありません。\nおでかけした翌日に「思い出にする？」から残せます。';
 
   @override
+  String get memoriesAddPhotoTooltip => '写真を足す';
+
+  @override
   String memoriesPhotoCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -418,17 +421,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoryPlaceHeading => '行った場所';
 
   @override
-  String get memoryAgain => 'また行きたい';
-
-  @override
-  String get memoryAgainMemo => 'また行きたい';
-
-  @override
-  String memoryAgainAdded(String title) {
-    return '「$title」を行きたい場所に保存しました';
-  }
-
-  @override
   String get pairingFeaturesHeading => 'ふたりでできること';
 
   @override
@@ -463,10 +455,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pairingNameLabel => 'あなたの呼び名';
 
   @override
-  String get pairingStartedOnHelp => '付き合った日';
+  String get pairingBirthdayLabel => 'あなたの誕生日';
 
   @override
-  String get pairingPickStartedOn => '付き合った日を選ぶ';
+  String get pairingPickBirthday => '誕生日を選ぶ';
+
+  @override
+  String get pairingStartedOnHelp => '付き合った日';
 
   @override
   String pairingStartedOn(String date) {
@@ -524,6 +519,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsMyName => 'あなたの呼び名';
+
+  @override
+  String get settingsStartedOnUnset => '未設定';
 
   @override
   String get settingsStartedOn => '付き合った日';
@@ -1323,6 +1321,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String placesVisitedHeading(int count) {
+    return '行った場所($count)';
+  }
+
+  @override
+  String get placesOnlyVisited => '行っていない場所はありません。';
+
+  @override
   String placeStatusVisited(String date) {
     return '$dateに行った';
   }
@@ -1373,6 +1379,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get memoryEditTitle => '思い出の編集';
+
+  @override
+  String get memoryPlaceAdd => '場所を追加';
+
+  @override
+  String memoryPlaceMore(String name, int count) {
+    return '$nameほか$countか所';
+  }
 
   @override
   String get memoryPlaceLabel => '行った場所(なくてもよい)';

@@ -669,6 +669,12 @@ abstract class AppLocalizations {
   /// **'思い出はまだありません。\nおでかけした翌日に「思い出にする？」から残せます。'**
   String get memoriesEmpty;
 
+  /// 思い出の一覧: 写真をその場で足すボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'写真を足す'**
+  String get memoriesAddPhotoTooltip;
+
   /// 思い出の写真の枚数
   ///
   /// In ja, this message translates to:
@@ -741,24 +747,6 @@ abstract class AppLocalizations {
   /// **'行った場所'**
   String get memoryPlaceHeading;
 
-  /// 思い出の場所を行きたい場所に戻すボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'また行きたい'**
-  String get memoryAgain;
-
-  /// 思い出から行きたい場所に戻したときに、場所に付けるメモ (保存される)
-  ///
-  /// In ja, this message translates to:
-  /// **'また行きたい'**
-  String get memoryAgainMemo;
-
-  /// 思い出を行きたい場所に戻したときの知らせ (画面の下に一瞬出るもの)
-  ///
-  /// In ja, this message translates to:
-  /// **'「{title}」を行きたい場所に保存しました'**
-  String memoryAgainAdded(String title);
-
   /// はじめの画面: アプリでできることの見出し
   ///
   /// In ja, this message translates to:
@@ -825,17 +813,23 @@ abstract class AppLocalizations {
   /// **'あなたの呼び名'**
   String get pairingNameLabel;
 
+  /// ペアリング画面の誕生日の見出し・日付選択の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'あなたの誕生日'**
+  String get pairingBirthdayLabel;
+
+  /// 誕生日を選ぶボタン (未選択)
+  ///
+  /// In ja, this message translates to:
+  /// **'誕生日を選ぶ'**
+  String get pairingPickBirthday;
+
   /// 付き合った日を選ぶ日付選択の見出し
   ///
   /// In ja, this message translates to:
   /// **'付き合った日'**
   String get pairingStartedOnHelp;
-
-  /// 付き合った日を選ぶボタン (未選択)
-  ///
-  /// In ja, this message translates to:
-  /// **'付き合った日を選ぶ'**
-  String get pairingPickStartedOn;
 
   /// 付き合った日を選ぶボタン (選択済み)
   ///
@@ -944,6 +938,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'あなたの呼び名'**
   String get settingsMyName;
+
+  /// 設定: 付き合った日をまだ入れていないときの表示
+  ///
+  /// In ja, this message translates to:
+  /// **'未設定'**
+  String get settingsStartedOnUnset;
 
   /// 設定: 付き合った日
   ///
@@ -2247,6 +2247,18 @@ abstract class AppLocalizations {
   /// **'{date}に行く予定'**
   String placeStatusPlanned(String date);
 
+  /// 行きたい: 思い出のある場所をまとめた折りたたみの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'行った場所({count})'**
+  String placesVisitedHeading(int count);
+
+  /// 行きたい: 場所はあるが、すべて行ったことがあるとき
+  ///
+  /// In ja, this message translates to:
+  /// **'行っていない場所はありません。'**
+  String get placesOnlyVisited;
+
   /// 行きたい場所の一覧・詳しい画面: 思い出がある場所に出す (いちばん新しい日)
   ///
   /// In ja, this message translates to:
@@ -2342,6 +2354,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'思い出の編集'**
   String get memoryEditTitle;
+
+  /// 思い出の行った場所: 選ぶ場所を足すボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'場所を追加'**
+  String get memoryPlaceAdd;
+
+  /// 思い出の一覧: 行った場所が複数あるとき (先頭の場所の名前と、残りの数)
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}ほか{count}か所'**
+  String memoryPlaceMore(String name, int count);
 
   /// 思い出の編集の、行きたい場所から行った場所を選ぶ欄の名前。選ぶと思い出の地図に出る
   ///

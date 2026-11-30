@@ -49,9 +49,9 @@ void main() {
     await t.enterText(find.byKey(const Key('pairing.name')), 'さき');
 
     await t.pump();
-    await t.ensureVisible(find.byKey(const Key('pairing.startedOn')));
+    await t.ensureVisible(find.byKey(const Key('pairing.birthday')));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('pairing.startedOn')));
+    await t.tap(find.byKey(const Key('pairing.birthday')));
     await t.pumpAndSettle();
     await t.tap(find.text('OK'));
     await t.pumpAndSettle();

@@ -1,4 +1,6 @@
-• Memory photos now appear in a grid. Tap one to view it larger and save it to your device's photos.
-• You can now add or remove photos when editing a memory.
-• Settings moved to the bottom tab bar, and screen headers are gone for more room.
-• A new app icon.
+• Setup asks only for your name (filled in from your sign-in) and birthday. Add the day you started dating later in Settings.
+• Places to go lists only places you haven't visited. Visited places are grouped below.
+• Add photos right from the memories list. Memories without photos show an icon for the place.
+• Choose more than one place for a memory.
+• The "Go again" button is gone. Plan a visited place again from "Visited".
+• Unlinking no longer shows in Settings before your partner joins.

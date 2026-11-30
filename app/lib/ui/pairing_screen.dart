@@ -11,8 +11,10 @@ import 'l10n.dart';
 import 'text_input_dialog.dart';
 
 /// 01 ペアリング。はじめに「手帳の作成」と「手帳への参加」を選ぶ。
-/// 作成は、自分の名前と付き合った日を入れて始める。相手を待たずに使い始められる。
-/// 参加は、相手から届いた招待コードで、呼び名を入れて参加する。
+/// 作成も参加も、はじめに呼び名と自分の誕生日を入れる (どちらも必須)。
+/// 呼び名は、ログインで受け取った名前を入れた状態で出す (直せる)。誕生日は記念日に登録する。
+/// 作成は相手を待たずに使い始められる。参加は、相手から届いた招待コードで参加する。
+/// 付き合った日は、はじめには聞かない (設定であとから入れる)。
 class PairingScreen extends ConsumerStatefulWidget {
   const PairingScreen({super.key});
 
@@ -21,8 +23,10 @@ class PairingScreen extends ConsumerStatefulWidget {
 }
 
 class _PairingScreenState extends ConsumerState<PairingScreen> {
-  final _name = TextEditingController();
-  DateTime? _startedOn;
+  late final _name = TextEditingController(
+    text: ref.read(accountServiceProvider)?.displayName ?? '',
+  );
+  DateTime? _birthday;
   var _saving = false;
 
   /// 「手帳への参加」(相手の招待コードで参加する) を選んでいるか。
@@ -34,27 +38,27 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
     super.dispose();
   }
 
-  bool get _hasName => _name.text.trim().isNotEmpty;
+  String get _myName => _name.text.trim();
 
-  bool get _ready => _hasName && _startedOn != null;
+  bool get _ready => _myName.isNotEmpty && _birthday != null;
 
-  Future<void> _pickDate() async {
+  Future<void> _pickBirthday() async {
     final now = ref.read(clockProvider)();
     final picked = await showDatePicker(
       context: context,
-      initialDate: _startedOn ?? now,
-      firstDate: DateTime(1950),
+      initialDate: _birthday ?? DateTime(now.year - 25, now.month, now.day),
+      firstDate: DateTime(1900),
       lastDate: now,
-      helpText: context.l10n.pairingStartedOnHelp,
+      helpText: context.l10n.pairingBirthdayLabel,
     );
-    if (picked != null) setState(() => _startedOn = picked);
+    if (picked != null) setState(() => _birthday = picked);
   }
 
   Future<void> _start() async {
     setState(() => _saving = true);
     await ref
         .read(appControllerProvider.notifier)
-        .createPair(myName: _name.text.trim(), startedOn: _startedOn!);
+        .createPair(myName: _myName, birthday: _birthday!);
     if (mounted) setState(() => _saving = false);
   }
 
@@ -81,7 +85,11 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
     if (code == null || code.isEmpty || !mounted) return;
     setState(() => _saving = true);
     try {
-      await controller.joinPair(code: code, myName: _name.text.trim());
+      await controller.joinPair(
+        code: code,
+        myName: _myName,
+        birthday: _birthday!,
+      );
     } on PairJoinException catch (e) {
       messenger.showSnackBar(
         SnackBar(content: Text(pairJoinErrorMessage(l, e.error))),
@@ -116,6 +124,33 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
         decoration: _fieldDecoration(scheme),
         onChanged: (_) => setState(() {}),
       ),
+      const SizedBox(height: 24),
+      _Step(number: 2, label: l.pairingBirthdayLabel),
+      // 日付は押して選ぶ。入力欄と同じ形にして、押せることが分かるようにする
+      InkWell(
+        key: const Key('pairing.birthday'),
+        onTap: _pickBirthday,
+        borderRadius: BorderRadius.circular(14),
+        child: InputDecorator(
+          decoration: _fieldDecoration(scheme).copyWith(
+            suffixIcon: Icon(
+              Icons.calendar_month_outlined,
+              color: scheme.primary,
+            ),
+          ),
+          child: Text(
+            _birthday == null
+                ? l.pairingPickBirthday
+                : formatDateWithYear(l, _birthday!),
+            style: theme.textTheme.bodyLarge?.copyWith(
+              color: _birthday == null
+                  ? scheme.onSurfaceVariant
+                  : scheme.onSurface,
+            ),
+          ),
+        ),
+      ),
+      const SizedBox(height: 32),
     ];
     return Scaffold(
       body: ListView(
@@ -155,33 +190,6 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
                   const SizedBox(height: 24),
                   if (!_joining) ...[
                     ...nameField,
-                    const SizedBox(height: 24),
-                    _Step(number: 2, label: l.pairingStartedOnHelp),
-                    // 日付は押して選ぶ。入力欄と同じ形にして、押せることが分かるようにする
-                    InkWell(
-                      key: const Key('pairing.startedOn'),
-                      onTap: _pickDate,
-                      borderRadius: BorderRadius.circular(14),
-                      child: InputDecorator(
-                        decoration: _fieldDecoration(scheme).copyWith(
-                          suffixIcon: Icon(
-                            Icons.calendar_month_outlined,
-                            color: scheme.primary,
-                          ),
-                        ),
-                        child: Text(
-                          _startedOn == null
-                              ? l.pairingPickStartedOn
-                              : formatDateWithYear(l, _startedOn!),
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            color: _startedOn == null
-                                ? scheme.onSurfaceVariant
-                                : scheme.onSurface,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 32),
                     FilledButton(
                       key: const Key('pairing.start'),
                       style: buttonStyle,
@@ -196,13 +204,12 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
                     Text(l.pairingJoinHint, style: theme.textTheme.bodyMedium),
                     const SizedBox(height: 20),
                     ...nameField,
-                    const SizedBox(height: 32),
                     FilledButton.icon(
                       key: const Key('pairing.join'),
                       style: buttonStyle,
                       icon: const Icon(Icons.group_add_outlined),
                       label: Text(l.pairingJoin),
-                      onPressed: _hasName && !_saving ? _join : null,
+                      onPressed: _ready && !_saving ? _join : null,
                     ),
                   ],
                   // どういうアプリかを、いつか・これから・これまでの流れで見せる

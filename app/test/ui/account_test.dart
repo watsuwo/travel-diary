@@ -18,6 +18,7 @@ class FakeAccountService implements AccountService {
     this.available = const [AccountProvider.apple, AccountProvider.google],
     this.outcome = SignInOutcome.signedIn,
     bool signedIn = true,
+    this.displayName,
   }) : uid = signedIn ? 'saki' : null {
     if (signedIn) {
       links.add(
@@ -28,6 +29,9 @@ class FakeAccountService implements AccountService {
 
   @override
   final List<AccountProvider> available;
+
+  @override
+  final String? displayName;
 
   @override
   final links = <AccountLink>[];
@@ -90,6 +94,66 @@ void main() {
     expect(find.byKey(const Key('signIn.google')), findsOneWidget);
     expect(find.byKey(const Key('pairing.start')), findsNothing);
     expect(repo.watches, 0);
+  });
+
+  testWidgets('ログインで受け取った名前を入れた状態で出し、誕生日を入れるまではじめられない', (t) async {
+    final repo = MemoryAppRepository(const AppData(uid: 'saki'));
+    await t.pumpWidget(
+      testApp(overrides(repo, FakeAccountService(displayName: 'さき'))),
+    );
+    await t.pumpAndSettle();
+
+    expect(
+      t
+          .widget<TextField>(find.byKey(const Key('pairing.name')))
+          .controller!
+          .text,
+      'さき',
+    );
+    expect(find.byKey(const Key('pairing.startedOn')), findsNothing);
+    final start = find.byKey(const Key('pairing.start'));
+    expect(t.widget<ButtonStyleButton>(start).onPressed, isNull);
+
+    await t.ensureVisible(find.byKey(const Key('pairing.birthday')));
+    await t.tap(find.byKey(const Key('pairing.birthday')));
+    await t.pumpAndSettle();
+    await t.tap(find.text('OK'));
+    await t.pumpAndSettle();
+    await t.tap(start);
+    await t.pumpAndSettle();
+
+    final pair = repo.data!.pair!;
+    expect(pair.names['saki'], 'さき');
+    expect(pair.startedOn, isNull);
+    expect(repo.data!.specialDays.single.kind, SpecialDayKind.birthday);
+    // 付き合った日を入れていないので、ホームに付き合った日の記念日は出ない
+    expect(find.byKey(const Key('home.hero')), findsOneWidget);
+  });
+
+  testWidgets('付き合った日は、設定であとから入れられる', (t) async {
+    final repo = MemoryAppRepository(
+      const AppData(uid: 'saki').copyWith(
+        pair: const Pair(
+          id: 'p',
+          members: ['saki'],
+          names: {'saki': 'さき'},
+          inviteCode: 'ABC234',
+        ),
+      ),
+    );
+    await t.pumpWidget(testApp(overrides(repo, FakeAccountService())));
+    await t.pumpAndSettle();
+    expect(find.textContaining('記念日'), findsNothing);
+
+    await openTab(t, '設定');
+    await t.pumpAndSettle();
+    expect(find.text('未設定'), findsOneWidget);
+    await t.tap(find.text('付き合った日'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('OK'));
+    await t.pumpAndSettle();
+
+    expect(repo.data!.pair!.startedOn, DateTime(2024, 5, 1));
   });
 
   testWidgets('Google でログインすると、データを読んで 01 ペアリングに進む', (t) async {

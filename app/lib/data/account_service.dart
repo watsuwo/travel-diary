@@ -37,6 +37,10 @@ enum DeleteOutcome {
 }
 
 abstract interface class AccountService {
+  /// ログインで受け取った名前 (Google のアカウント名など)。ない (Apple で名前を渡さなかった) ときは null。
+  /// ペアを作るときの呼び名にする。
+  String? get displayName;
+
   /// この端末で使えるログイン (Apple は iOS だけ)。
   List<AccountProvider> get available;
 

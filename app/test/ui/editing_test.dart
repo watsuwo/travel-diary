@@ -23,6 +23,13 @@ AppData data() => seededData(withPartner: true).copyWith(
       createdAt: DateTime(2024, 4, 1),
       address: '鎌倉市',
     ),
+    Place(
+      id: 'enoshima',
+      name: '江の島',
+      tag: PlaceTag.outing,
+      addedBy: 'you',
+      createdAt: DateTime(2024, 4, 2),
+    ),
   ],
   plans: [
     Plan(id: 'p1', title: 'おでかけ', date: DateTime(2024, 5, 1), createdBy: 'you'),
@@ -164,17 +171,76 @@ void main() {
       expect(find.byKey(const Key('memory.addPhotos')), findsOneWidget);
 
       await t.enterText(find.byKey(const Key('memory.note')), 'たのしかった');
-      await pickDropdown(t, 'memory.place', '鎌倉の大仏');
+      await t.tap(find.byKey(const Key('memory.place')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('place.pick.kamakura')));
+      await t.pumpAndSettle();
       await t.tap(find.byKey(const Key('memory.save')));
       await t.pumpAndSettle();
 
       final m = repo.data!.memories.single;
       expect(m.title, '花火');
       expect(m.note, 'たのしかった');
-      expect(m.placeId, 'kamakura');
+      expect(m.placeIds, ['kamakura']);
       expect(m.photos, ['photos/m1/1.png']);
       expect(m.createdBy, 'you');
       expect(find.byType(MemoryDetailScreen), findsOneWidget);
+    });
+
+    testWidgets('行った場所は何か所でも選べ、札の × で外せる。詳細には選んだ場所が並ぶ', (t) async {
+      final repo = MemoryAppRepository(data());
+      await t.pumpWidget(testApp(testOverrides(repo: repo)));
+      await t.pumpAndSettle();
+      t
+          .state<NavigatorState>(find.byType(Navigator).first)
+          .push(
+            MaterialPageRoute<void>(
+              builder: (_) => const MemoryDetailScreen(memoryId: 'm1'),
+            ),
+          );
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('memory.edit')));
+      await t.pumpAndSettle();
+
+      for (final id in ['kamakura', 'enoshima']) {
+        await t.tap(find.byKey(const Key('memory.place')));
+        await t.pumpAndSettle();
+        await t.tap(find.byKey(Key('place.pick.$id')));
+        await t.pumpAndSettle();
+      }
+      expect(
+        find.byKey(const Key('memory.placeChip.kamakura')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('memory.placeChip.enoshima')),
+        findsOneWidget,
+      );
+      // 全部選んだら、足すボタンは出ない
+      expect(find.byKey(const Key('memory.place')), findsNothing);
+
+      // 1 つ外す
+      await t.tap(
+        find.descendant(
+          of: find.byKey(const Key('memory.placeChip.kamakura')),
+          matching: find.byIcon(Icons.close),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('memory.placeChip.kamakura')), findsNothing);
+      await t.tap(find.byKey(const Key('memory.place')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('place.pick.kamakura')));
+      await t.pumpAndSettle();
+
+      await t.ensureVisible(find.byKey(const Key('memory.save')));
+      await t.tap(find.byKey(const Key('memory.save')));
+      await t.pumpAndSettle();
+
+      // 選んだ順に残る
+      expect(repo.data!.memories.single.placeIds, ['enoshima', 'kamakura']);
+      expect(find.byKey(const Key('memory.place.enoshima')), findsOneWidget);
+      expect(find.byKey(const Key('memory.place.kamakura')), findsOneWidget);
     });
 
     testWidgets('詳細の編集で、写真を外して足せる。足した写真の名前は今の番号の続きになる', (t) async {
