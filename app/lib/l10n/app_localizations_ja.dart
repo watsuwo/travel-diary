@@ -1321,9 +1321,17 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String placesVisitedHeading(int count) {
-    return '行った場所($count)';
+  String placesFilterTodo(int count) {
+    return '行っていない($count)';
   }
+
+  @override
+  String placesFilterVisited(int count) {
+    return '行った($count)';
+  }
+
+  @override
+  String get placesNoVisited => '行った場所はまだありません。';
 
   @override
   String get placesOnlyVisited => '行っていない場所はありません。';

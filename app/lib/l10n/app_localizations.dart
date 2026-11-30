@@ -2247,11 +2247,23 @@ abstract class AppLocalizations {
   /// **'{date}に行く予定'**
   String placeStatusPlanned(String date);
 
-  /// 行きたい: 思い出のある場所をまとめた折りたたみの見出し
+  /// 行きたい: まだ行っていない場所に切り替えるボタン (タグで絞った中の数)
   ///
   /// In ja, this message translates to:
-  /// **'行った場所({count})'**
-  String placesVisitedHeading(int count);
+  /// **'行っていない({count})'**
+  String placesFilterTodo(int count);
+
+  /// 行きたい: 行った場所に切り替えるボタン (タグで絞った中の数)
+  ///
+  /// In ja, this message translates to:
+  /// **'行った({count})'**
+  String placesFilterVisited(int count);
+
+  /// 行きたい: 行った場所の方に、場所が 1 つもないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'行った場所はまだありません。'**
+  String get placesNoVisited;
 
   /// 行きたい: 場所はあるが、すべて行ったことがあるとき
   ///

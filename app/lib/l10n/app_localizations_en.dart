@@ -1398,9 +1398,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String placesVisitedHeading(int count) {
+  String placesFilterTodo(int count) {
+    return 'Not yet ($count)';
+  }
+
+  @override
+  String placesFilterVisited(int count) {
     return 'Visited ($count)';
   }
+
+  @override
+  String get placesNoVisited => 'No visited places yet.';
 
   @override
   String get placesOnlyVisited => 'No places left to visit.';
