@@ -359,6 +359,7 @@
   "planDetailTitle": "Plan",
   "planDeleted": "This plan was deleted",
   "weekendWeatherSource": "Weather: Japan Meteorological Agency",
+  "weekendStationSource": "Stations: National Land Numerical Information, MLIT",
   "placeStatusPlanned": "Going on {date}",
   "placeStatusVisited": "Visited on {date}",
   "placeViewPlan": "View plan",

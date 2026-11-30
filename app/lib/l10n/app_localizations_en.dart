@@ -1389,6 +1389,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get weekendWeatherSource => 'Weather: Japan Meteorological Agency';
 
   @override
+  String get weekendStationSource =>
+      'Stations: National Land Numerical Information, MLIT';
+
+  @override
   String placeStatusPlanned(String date) {
     return 'Going on $date';
   }

@@ -1740,6 +1740,10 @@
   "@weekendWeatherSource": {
     "description": "12 週末の案: 天気の出典 (気象庁のコンテンツの利用の決まりで、出典を書く)"
   },
+  "weekendStationSource": "駅: 国土交通省 国土数値情報",
+  "@weekendStationSource": {
+    "description": "12 週末の案: 駅のデータの出典 (国土数値情報の利用約款で、出典を書く)"
+  },
   "placeStatusPlanned": "{date}に行く予定",
   "@placeStatusPlanned": {
     "description": "行きたい場所の一覧・詳しい画面: これからの予定がある場所に出す",

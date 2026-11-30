@@ -2235,6 +2235,12 @@ abstract class AppLocalizations {
   /// **'天気: 気象庁'**
   String get weekendWeatherSource;
 
+  /// 12 週末の案: 駅のデータの出典 (国土数値情報の利用約款で、出典を書く)
+  ///
+  /// In ja, this message translates to:
+  /// **'駅: 国土交通省 国土数値情報'**
+  String get weekendStationSource;
+
   /// 行きたい場所の一覧・詳しい画面: これからの予定がある場所に出す
   ///
   /// In ja, this message translates to:

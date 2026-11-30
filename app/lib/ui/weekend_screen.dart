@@ -88,6 +88,14 @@ class _Body extends StatelessWidget {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
+        // 駅のデータは国土数値情報 (crawler/stations/)。利用約款で、出典を書く
+        Text(
+          l.weekendStationSource,
+          key: const Key('weekend.stationSource'),
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
         const SizedBox(height: 4),
         Text(
           s.title,
