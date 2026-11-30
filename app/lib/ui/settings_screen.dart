@@ -11,6 +11,7 @@ import 'calendar_pick_screen.dart';
 import 'format.dart';
 import '../data/notification_service.dart';
 import '../state/notification_controller.dart';
+import 'how_to_screen.dart';
 import 'l10n.dart';
 import 'section_heading.dart';
 import 'notification_settings_screen.dart';
@@ -148,6 +149,14 @@ class SettingsScreen extends ConsumerWidget {
             if (!pair.isUnpaired) const _NotificationsTile(),
             if (!pair.isUnpaired) const _CalendarSyncTile(),
             const _AppLockTile(),
+            ListTile(
+              key: const Key('settings.howTo'),
+              title: Text(l.howToSettingsTile),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const HowToScreen()),
+              ),
+            ),
           ]),
           const SizedBox(height: 24),
           // 相手がまだ加わっていないあいだは、解除するものがないので出さない

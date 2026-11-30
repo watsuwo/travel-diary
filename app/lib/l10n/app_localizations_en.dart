@@ -1526,4 +1526,85 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonCloseTooltip => 'Close';
+
+  @override
+  String get howToTitle => 'How to use';
+
+  @override
+  String get howToSettingsTile => 'How to use';
+
+  @override
+  String get howToShareHeading => 'Saving places';
+
+  @override
+  String get howToShareTitle => 'Share from other apps';
+
+  @override
+  String get howToShareStep1 =>
+      'Open a place in Instagram, Tabelog, Google Maps, or another app.';
+
+  @override
+  String get howToShareStep2 => 'Tap Share and choose this app.';
+
+  @override
+  String get howToShareStep3 => 'Check the name, pick a tag, and save.';
+
+  @override
+  String get howToShareSources =>
+      'Google Maps and Tabelog also fill in the map location. For Instagram and others, pick the location on the map.';
+
+  @override
+  String get howToFlowHeading => 'What you can do';
+
+  @override
+  String get howToPlacesTitle => 'Places to go (someday)';
+
+  @override
+  String get howToPlacesBody =>
+      'Save places you want to go together. When you both heart a place, it moves to the top.';
+
+  @override
+  String get howToPlansTitle => 'Make a plan (upcoming)';
+
+  @override
+  String get howToPlansBody =>
+      'Tap \"Go on this day\" on a place to pick from the days you\'re both free. Plans go on the calendar.';
+
+  @override
+  String get howToMemoriesTitle => 'Keep a memory (past)';
+
+  @override
+  String get howToMemoriesBody =>
+      'The morning after, we\'ll ask if you want to make it a memory. Pick photos from that day to keep it, and it shows on the memory map.';
+
+  @override
+  String get howToWeekendTitle => 'Weekend ideas';
+
+  @override
+  String get howToWeekendBody =>
+      'Once your partner joins, turn on Weekend ideas in Settings. Every Thursday you\'ll get one idea for a free weekend.';
+
+  @override
+  String get homeWelcomeTitle => 'Getting started';
+
+  @override
+  String get homeWelcomeShare =>
+      'Share a place from another app and choose this app to save it.';
+
+  @override
+  String get homeWelcomePlan =>
+      'Tap \"Go on this day\" on a place to make a plan.';
+
+  @override
+  String get homeWelcomeMemory =>
+      'The morning after, we\'ll ask if you want to make it a memory.';
+
+  @override
+  String get homeWelcomeMore => 'How to use';
+
+  @override
+  String get homeWelcomeClose => 'Close';
+
+  @override
+  String get placesHowToShare => 'How to share';
 }

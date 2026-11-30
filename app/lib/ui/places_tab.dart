@@ -5,6 +5,7 @@ import '../domain/models.dart';
 import '../domain/planning.dart';
 import '../state/app_controller.dart';
 import 'format.dart';
+import 'how_to_screen.dart';
 import 'l10n.dart';
 import 'map_view.dart';
 import 'place_detail_screen.dart';
@@ -272,7 +273,22 @@ class _Empty extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: tag == null
-            ? Text(l.placesEmpty, textAlign: TextAlign.center)
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(l.placesEmpty, textAlign: TextAlign.center),
+                  const SizedBox(height: 8),
+                  TextButton(
+                    key: const Key('places.howToShare'),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const HowToScreen(),
+                      ),
+                    ),
+                    child: Text(l.placesHowToShare),
+                  ),
+                ],
+              )
             : Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [

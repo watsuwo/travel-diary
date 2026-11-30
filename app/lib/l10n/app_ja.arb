@@ -1937,5 +1937,101 @@
   "commonCloseTooltip": "閉じる",
   "@commonCloseTooltip": {
     "description": "シートを閉じるボタンの読み上げ (アイコンだけのボタン)"
+  },
+  "howToTitle": "使い方",
+  "@howToTitle": {
+    "description": "設定 → 使い方の画面の見出し"
+  },
+  "howToSettingsTile": "使い方",
+  "@howToSettingsTile": {
+    "description": "設定: 使い方の画面を開く項目"
+  },
+  "howToShareHeading": "行きたい場所の貯め方",
+  "@howToShareHeading": {
+    "description": "使い方: 共有のしかたの見出し"
+  },
+  "howToShareTitle": "ほかのアプリから共有する",
+  "@howToShareTitle": {
+    "description": "使い方: 共有の手順の見出し"
+  },
+  "howToShareStep1": "Instagram・食べログ・Google マップなどで、行きたい場所のページを開きます。",
+  "@howToShareStep1": {
+    "description": "使い方: 共有の手順 1"
+  },
+  "howToShareStep2": "「共有」を押して、アプリの一覧から「おでかけ」を選びます。",
+  "@howToShareStep2": {
+    "description": "使い方: 共有の手順 2"
+  },
+  "howToShareStep3": "名前を確かめて、タグを選んで保存します。",
+  "@howToShareStep3": {
+    "description": "使い方: 共有の手順 3"
+  },
+  "howToShareSources": "Google マップと食べログは、地図の位置も入ります。Instagram などは名前だけなので、位置は「地図の位置」で選べます。",
+  "@howToShareSources": {
+    "description": "使い方: 共有元による違い"
+  },
+  "howToFlowHeading": "できること",
+  "@howToFlowHeading": {
+    "description": "使い方: できることの見出し"
+  },
+  "howToPlacesTitle": "行きたい(いつか)",
+  "@howToPlacesTitle": {
+    "description": "使い方: 行きたい場所の見出し"
+  },
+  "howToPlacesBody": "ふたりで行きたい場所を貯めます。相手もハートを付けると「ふたりとも行きたい」になり、一覧の上に出ます。",
+  "@howToPlacesBody": {
+    "description": "使い方: 行きたい場所の説明"
+  },
+  "howToPlansTitle": "予定にする(これから)",
+  "@howToPlansTitle": {
+    "description": "使い方: 予定の見出し"
+  },
+  "howToPlansBody": "場所の「この日行く」を押すと、ふたりの空いている日から選べます。予定はカレンダーに入ります。",
+  "@howToPlansBody": {
+    "description": "使い方: 予定の説明"
+  },
+  "howToMemoriesTitle": "思い出に残す(これまで)",
+  "@howToMemoriesTitle": {
+    "description": "使い方: 思い出の見出し"
+  },
+  "howToMemoriesBody": "行った翌朝に「思い出にする？」が届きます。その日の写真を選んで残すと、思い出の地図にも出ます。",
+  "@howToMemoriesBody": {
+    "description": "使い方: 思い出の説明"
+  },
+  "howToWeekendTitle": "週末の案",
+  "@howToWeekendTitle": {
+    "description": "使い方: 週末の案の見出し"
+  },
+  "howToWeekendBody": "相手が加わったら、設定の「週末の案」で始められます。毎週木曜に、ふたりの空いた週末に合う案が1つ届きます。",
+  "@howToWeekendBody": {
+    "description": "使い方: 週末の案の説明"
+  },
+  "homeWelcomeTitle": "はじめに",
+  "@homeWelcomeTitle": {
+    "description": "ホーム: はじめての人への案内の見出し"
+  },
+  "homeWelcomeShare": "ほかのアプリの「共有」から「おでかけ」を選ぶと、行きたい場所に貯まります。",
+  "@homeWelcomeShare": {
+    "description": "ホーム: はじめての案内 1 行目"
+  },
+  "homeWelcomePlan": "行きたい場所の「この日行く」で、予定にします。",
+  "@homeWelcomePlan": {
+    "description": "ホーム: はじめての案内 2 行目"
+  },
+  "homeWelcomeMemory": "行った翌朝に、思い出にするかを聞きます。",
+  "@homeWelcomeMemory": {
+    "description": "ホーム: はじめての案内 3 行目"
+  },
+  "homeWelcomeMore": "使い方を見る",
+  "@homeWelcomeMore": {
+    "description": "ホーム: はじめての案内から使い方を開くボタン"
+  },
+  "homeWelcomeClose": "閉じる",
+  "@homeWelcomeClose": {
+    "description": "ホーム: はじめての案内を閉じるボタン (もう出さない)"
+  },
+  "placesHowToShare": "共有のしかた",
+  "@placesHowToShare": {
+    "description": "行きたいが空のときの、使い方を開くボタン"
   }
 }
