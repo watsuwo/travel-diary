@@ -22,6 +22,33 @@ IconData accountProviderIcon(AccountProvider p) => switch (p) {
 class AccountScreen extends ConsumerWidget {
   const AccountScreen({super.key});
 
+  /// 確かめてからログアウトする。ログアウトしたら、00 ログインの画面に戻る。
+  Future<void> _signOut(BuildContext context, AccountService service) async {
+    final l = context.l10n;
+    final navigator = Navigator.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l.accountSignOutTitle),
+        content: Text(l.accountSignOutBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l.commonCancel),
+          ),
+          TextButton(
+            key: const Key('account.signOut.confirm'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l.accountSignOutSubmit),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await service.signOut();
+    navigator.popUntil((route) => route.isFirst);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final service = ref.watch(accountServiceProvider)!;
@@ -43,7 +70,14 @@ class AccountScreen extends ConsumerWidget {
               }),
               subtitle: a.email == null ? null : Text(a.email!),
             ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 16),
+          ListTile(
+            key: const Key('account.signOut'),
+            leading: const Icon(Icons.logout),
+            title: Text(l.accountSignOutTile),
+            onTap: () => _signOut(context, service),
+          ),
+          const SizedBox(height: 16),
           // 解除と同じく、赤い字で、ほかの表示から離して置く
           ListTile(
             key: const Key('account.delete'),

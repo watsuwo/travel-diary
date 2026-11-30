@@ -1062,6 +1062,19 @@ class AppLocalizationsJa extends AppLocalizations {
       '何度も参加に失敗したため、しばらく参加できません。1時間ほどたってから、もう一度試してください。';
 
   @override
+  String get accountSignOutTile => 'ログアウト';
+
+  @override
+  String get accountSignOutTitle => 'ログアウト';
+
+  @override
+  String get accountSignOutBody =>
+      'ログアウトしても、データは消えません。同じアカウントでログインすると、続きから使えます。';
+
+  @override
+  String get accountSignOutSubmit => 'ログアウト';
+
+  @override
   String get accountDeleteTile => 'アカウントの削除';
 
   @override

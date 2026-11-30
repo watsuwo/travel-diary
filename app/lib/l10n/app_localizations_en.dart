@@ -1117,6 +1117,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Too many failed attempts. Please wait about an hour and try again.';
 
   @override
+  String get accountSignOutTile => 'Sign out';
+
+  @override
+  String get accountSignOutTitle => 'Sign out';
+
+  @override
+  String get accountSignOutBody =>
+      'Your data isn\'t deleted when you sign out. Sign in with the same account to pick up where you left off.';
+
+  @override
+  String get accountSignOutSubmit => 'Sign out';
+
+  @override
   String get accountDeleteTile => 'Delete account';
 
   @override

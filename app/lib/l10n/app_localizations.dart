@@ -1785,6 +1785,30 @@ abstract class AppLocalizations {
   /// **'何度も参加に失敗したため、しばらく参加できません。1時間ほどたってから、もう一度試してください。'**
   String get pairJoinTooManyAttempts;
 
+  /// 設定のアカウント: ログアウトの項目
+  ///
+  /// In ja, this message translates to:
+  /// **'ログアウト'**
+  String get accountSignOutTile;
+
+  /// ログアウトの確認ダイアログの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'ログアウト'**
+  String get accountSignOutTitle;
+
+  /// ログアウトの確認ダイアログの本文
+  ///
+  /// In ja, this message translates to:
+  /// **'ログアウトしても、データは消えません。同じアカウントでログインすると、続きから使えます。'**
+  String get accountSignOutBody;
+
+  /// ログアウトの確認ダイアログの実行ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'ログアウト'**
+  String get accountSignOutSubmit;
+
   /// アカウントの画面: アカウントを削除する画面へ
   ///
   /// In ja, this message translates to:
