@@ -82,6 +82,10 @@ describe('firestore.rules', () => {
 
   it('ペアは自分だけが入った形でしか作れない', async () => {
     await assertSucceeds(db(EVE).doc('pairs/new1aaaaaaaaaaaaaaaa').set(newPair(EVE)));
+    // 付き合った日は、はじめは入れなくてよい (入れるなら日付の形)
+    const { startedOn: _omit, ...noDay } = newPair(EVE);
+    await assertSucceeds(db(EVE).doc('pairs/new2aaaaaaaaaaaaaaaa').set(noDay));
+    await assertFails(db(EVE).doc('pairs/new3aaaaaaaaaaaaaaaa').set(newPair(EVE, { startedOn: 'きのう' })));
     // ID はアプリの newId() と同じ形 (英小文字と数字 20 文字) だけ。記号から始まる ID で、ID の順に読む定期の処理の先頭に並べられないように
     for (const id of ['!0000000000000000000', 'short', 'A'.repeat(20), 'a'.repeat(21)]) {
       await assertFails(db(EVE).doc(`pairs/${id}`).set(newPair(EVE)));

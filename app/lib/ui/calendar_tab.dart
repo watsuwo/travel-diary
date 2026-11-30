@@ -54,7 +54,10 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
     for (final p in data.plans) {
       (plansByDay[p.date] ??= []).add(p);
     }
-    final anniversaryDays = _anniversariesIn(l, pair.startedOn, _month);
+    final startedOn = pair.startedOn;
+    final anniversaryDays = startedOn == null
+        ? <DateTime, String>{}
+        : _anniversariesIn(l, startedOn, _month);
     // 付き合った日のほかの記念日 (誕生日など) も同じ点で出す
     for (final MapEntry(:key, :value) in specialDaysInMonth(
       data.specialDays,

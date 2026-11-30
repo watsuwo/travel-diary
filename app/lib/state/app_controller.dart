@@ -144,15 +144,13 @@ class AppController extends AsyncNotifier<AppData> {
   bool get canJoinByCode => _repo.canJoinByCode;
 
   /// 01 ペアリング: 自分だけのペアを作る (相手は招待コードで加わる)。
-  Future<void> createPair({
-    required String myName,
-    required DateTime startedOn,
-  }) {
+  /// 付き合った日は、はじめは入れない (設定であとから入れる)。
+  Future<void> createPair({required String myName, DateTime? startedOn}) {
     final pair = Pair(
       id: newId(),
       members: [_data.uid],
       names: {_data.uid: myName},
-      startedOn: dateOnly(startedOn),
+      startedOn: startedOn == null ? null : dateOnly(startedOn),
       inviteCode: newInviteCode(),
       inviteIssuedAt: DateTime.now(),
     );

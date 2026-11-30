@@ -116,7 +116,8 @@ service cloud.firestore {
         request.resource.data.names is map &&
         request.resource.data.names.keys().hasOnly([request.auth.uid]) &&
         str(request.resource.data.names.get(request.auth.uid, ''), 1, 40) &&
-        day(request.resource.data.startedOn) &&
+        // 付き合った日は、はじめは入れない (設定であとから入れる)。入れるなら日付の形
+        (!request.resource.data.keys().hasAny(['startedOn']) || day(request.resource.data.startedOn)) &&
         request.resource.data.inviteCode is string &&
         request.resource.data.inviteCode.matches('^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$') &&
         request.resource.data.inviteIssuedAt == request.time;

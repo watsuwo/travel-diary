@@ -37,6 +37,12 @@ class FirebaseAccountService implements AccountService {
   };
 
   @override
+  String? get displayName {
+    final name = _auth.currentUser?.displayName?.trim();
+    return name == null || name.isEmpty ? null : name;
+  }
+
+  @override
   List<AccountLink> get links => [
     for (final info in _auth.currentUser?.providerData ?? const <UserInfo>[])
       if (_providerIds[info.providerId] case final p?)

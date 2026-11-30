@@ -831,12 +831,6 @@ abstract class AppLocalizations {
   /// **'付き合った日'**
   String get pairingStartedOnHelp;
 
-  /// 付き合った日を選ぶボタン (未選択)
-  ///
-  /// In ja, this message translates to:
-  /// **'付き合った日を選ぶ'**
-  String get pairingPickStartedOn;
-
   /// 付き合った日を選ぶボタン (選択済み)
   ///
   /// In ja, this message translates to:
@@ -944,6 +938,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'あなたの呼び名'**
   String get settingsMyName;
+
+  /// 設定: 付き合った日をまだ入れていないときの表示
+  ///
+  /// In ja, this message translates to:
+  /// **'未設定'**
+  String get settingsStartedOnUnset;
 
   /// 設定: 付き合った日
   ///

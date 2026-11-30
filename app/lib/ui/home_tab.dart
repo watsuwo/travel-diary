@@ -45,7 +45,10 @@ class HomeTab extends ConsumerWidget {
     }
     final theme = Theme.of(context);
     final next = nextPlan(data.plans, today);
-    final anniversary = nextAnniversary(pair.startedOn, today);
+    final startedOn = pair.startedOn;
+    final anniversary = startedOn == null
+        ? null
+        : nextAnniversary(startedOn, today);
     final special = nextSpecialDay(data.specialDays, today);
     ref.watch(dismissedHintsProvider); // 閉じたらすぐ消す
     final showBirthdayPrompt =
@@ -77,11 +80,13 @@ class HomeTab extends ConsumerWidget {
           _NextOutingHero(
             plan: next,
             today: today,
-            anniversary: l.homeNextAnniversary(
-              anniversaryLabel(l, anniversary),
-              formatDate(l, anniversary.date),
-              formatRelative(l, anniversary.date, today),
-            ),
+            anniversary: anniversary == null
+                ? null
+                : l.homeNextAnniversary(
+                    anniversaryLabel(l, anniversary),
+                    formatDate(l, anniversary.date),
+                    formatRelative(l, anniversary.date, today),
+                  ),
             // 誕生日などの記念日は、1 か月以内になったら出す
             special: special != null && daysUntil(special.date, today) <= 30
                 ? l.homeNextSpecialDay(
@@ -475,7 +480,7 @@ class _NextOutingHero extends StatelessWidget {
 
   final Plan? plan;
   final DateTime today;
-  final String anniversary;
+  final String? anniversary;
   final String? special;
   final VoidCallback onTap;
 
@@ -612,25 +617,28 @@ class _NextOutingHero extends StatelessWidget {
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _Route(color: on.withValues(alpha: 0.55)),
-                const SizedBox(height: 14),
-                line(Icons.flag_outlined, anniversary, null),
-                if (special case final s?) ...[
-                  const SizedBox(height: 6),
-                  line(
-                    Icons.cake_outlined,
-                    s,
-                    const Key('home.nextSpecialDay'),
-                  ),
+          // 付き合った日を入れていなくて、近い記念日もなければ、下の段は出さない
+          if (anniversary != null || special != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _Route(color: on.withValues(alpha: 0.55)),
+                  const SizedBox(height: 14),
+                  if (anniversary case final a?)
+                    line(Icons.flag_outlined, a, null),
+                  if (special case final s?) ...[
+                    if (anniversary != null) const SizedBox(height: 6),
+                    line(
+                      Icons.cake_outlined,
+                      s,
+                      const Key('home.nextSpecialDay'),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
         ],
       ),
     );

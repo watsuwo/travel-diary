@@ -622,10 +622,6 @@
   "@pairingStartedOnHelp": {
     "description": "付き合った日を選ぶ日付選択の見出し"
   },
-  "pairingPickStartedOn": "付き合った日を選ぶ",
-  "@pairingPickStartedOn": {
-    "description": "付き合った日を選ぶボタン (未選択)"
-  },
   "pairingStartedOn": "付き合った日: {date}",
   "@pairingStartedOn": {
     "description": "付き合った日を選ぶボタン (選択済み)",
@@ -702,6 +698,10 @@
   "settingsMyName": "あなたの呼び名",
   "@settingsMyName": {
     "description": "設定: 自分の呼び名"
+  },
+  "settingsStartedOnUnset": "未設定",
+  "@settingsStartedOnUnset": {
+    "description": "設定: 付き合った日をまだ入れていないときの表示"
   },
   "settingsStartedOn": "付き合った日",
   "@settingsStartedOn": {

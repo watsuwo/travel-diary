@@ -483,9 +483,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pairingStartedOnHelp => 'Day you started dating';
 
   @override
-  String get pairingPickStartedOn => 'Pick the day you started dating';
-
-  @override
   String pairingStartedOn(String date) {
     return 'Started dating: $date';
   }
@@ -546,6 +543,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsMyName => 'Your nickname';
+
+  @override
+  String get settingsStartedOnUnset => 'Not set';
 
   @override
   String get settingsStartedOn => 'Day you started dating';

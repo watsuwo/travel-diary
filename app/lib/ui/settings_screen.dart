@@ -56,14 +56,19 @@ class SettingsScreen extends ConsumerWidget {
             ),
             ListTile(
               title: Text(l.settingsStartedOn),
-              subtitle: Text(formatDateWithYear(l, pair.startedOn)),
+              subtitle: Text(
+                pair.startedOn == null
+                    ? l.settingsStartedOnUnset
+                    : formatDateWithYear(l, pair.startedOn!),
+              ),
               trailing: const Icon(Icons.edit_outlined),
               onTap: () async {
                 final picked = await showDatePicker(
                   context: context,
-                  initialDate: pair.startedOn,
+                  initialDate: pair.startedOn ?? ref.read(clockProvider)(),
                   firstDate: DateTime(1950),
                   lastDate: ref.read(clockProvider)(),
+                  helpText: l.pairingStartedOnHelp,
                 );
                 if (picked != null) {
                   await controller.updatePair(startedOn: picked);
