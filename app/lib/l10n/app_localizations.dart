@@ -102,7 +102,7 @@ abstract class AppLocalizations {
   /// アプリの名前。ペアリング・ホーム・ロック画面の見出し
   ///
   /// In ja, this message translates to:
-  /// **'お出かけ'**
+  /// **'おでかけ'**
   String get appTitle;
 
   /// ペアリング画面の、アプリ名の下のひとこと (読点のあとで改行する)
@@ -378,7 +378,7 @@ abstract class AppLocalizations {
   /// LINE などで相手に送る招待のメッセージ
   ///
   /// In ja, this message translates to:
-  /// **'「お出かけ」でいっしょに行きたい場所を貯めよう。招待コード: {code}'**
+  /// **'「おでかけ」でいっしょに行きたい場所を貯めよう。招待コード: {code}'**
   String inviteMessage(String code);
 
   /// カレンダー画面の見出し
@@ -1038,7 +1038,7 @@ abstract class AppLocalizations {
   /// ロックを解除するときに、OS の本人確認の画面に出す理由
   ///
   /// In ja, this message translates to:
-  /// **'「お出かけ」のロックを解除します'**
+  /// **'「おでかけ」のロックを解除します'**
   String get appLockUnlockReason;
 
   /// ロック画面の説明

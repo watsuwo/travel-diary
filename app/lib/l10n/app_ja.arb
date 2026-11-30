@@ -1,6 +1,6 @@
 {
   "@@locale": "ja",
-  "appTitle": "お出かけ",
+  "appTitle": "おでかけ",
   "@appTitle": {
     "description": "アプリの名前。ペアリング・ホーム・ロック画面の見出し"
   },
@@ -249,7 +249,7 @@
   "@inviteReissued": {
     "description": "招待コードを新しくしたときの知らせ"
   },
-  "inviteMessage": "「お出かけ」でいっしょに行きたい場所を貯めよう。招待コード: {code}",
+  "inviteMessage": "「おでかけ」でいっしょに行きたい場所を貯めよう。招待コード: {code}",
   "@inviteMessage": {
     "description": "LINE などで相手に送る招待のメッセージ",
     "placeholders": {
@@ -768,7 +768,7 @@
   "@appLockEnableReason": {
     "description": "アプリロックをオンにするときに、OS の本人確認の画面に出す理由"
   },
-  "appLockUnlockReason": "「お出かけ」のロックを解除します",
+  "appLockUnlockReason": "「おでかけ」のロックを解除します",
   "@appLockUnlockReason": {
     "description": "ロックを解除するときに、OS の本人確認の画面に出す理由"
   },

@@ -12,7 +12,7 @@
 		<string>en</string>
 	</array>
 	<key>CFBundleDisplayName</key>
-	<string>お出かけ</string>
+	<string>おでかけ</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -109,6 +109,6 @@
 	<key>NSCameraUsageDescription</key>
 	<string>思い出に残す写真を撮るために使います。</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>アプリロックがオンのとき、「お出かけ」を開くときに本人確認をするために使います。</string>
+	<string>アプリロックがオンのとき、「おでかけ」を開くときに本人確認をするために使います。</string>
 </dict>
 </plist>
