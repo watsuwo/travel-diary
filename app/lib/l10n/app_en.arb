@@ -422,5 +422,8 @@
   "homeMonthsAgo": "{months, plural, =1{1 month ago today} other{{months} months ago today}}",
   "homeFromMemories": "From your memories",
   "homeAddPhotosTitle": "Add your photos to \"{title}\"?",
-  "homeAddPhotosBody": "{partner} saved this memory. Add the photos you took to make it a shared album."
+  "homeAddPhotosBody": "{partner} saved this memory. Add the photos you took to make it a shared album.",
+  "homeTodoTitle": "To do",
+  "homeMemoriesTitle": "Looking back",
+  "homeAddPhotosShort": "A memory {partner} saved"
 }

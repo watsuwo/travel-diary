@@ -1537,4 +1537,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String homeAddPhotosBody(String partner) {
     return '$partnerが思い出に残しました。あなたが撮った写真も足すと、ふたりのアルバムになります。';
   }
+
+  @override
+  String get homeTodoTitle => 'やること';
+
+  @override
+  String get homeMemoriesTitle => 'あの日のこと';
+
+  @override
+  String homeAddPhotosShort(String partner) {
+    return '$partnerが残した思い出です';
+  }
 }

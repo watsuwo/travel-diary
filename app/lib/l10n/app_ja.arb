@@ -2053,5 +2053,22 @@
         "type": "String"
       }
     }
+  },
+  "homeTodoTitle": "やること",
+  "@homeTodoTitle": {
+    "description": "ホーム: 答える・思い出にするなど、自分がすることのまとまりの見出し"
+  },
+  "homeMemoriesTitle": "あの日のこと",
+  "@homeMemoriesTitle": {
+    "description": "ホーム: 懐かしむ思い出のまとまりの見出し"
+  },
+  "homeAddPhotosShort": "{partner}が残した思い出です",
+  "@homeAddPhotosShort": {
+    "description": "ホーム: 写真を足す行の説明",
+    "placeholders": {
+      "partner": {
+        "type": "String"
+      }
+    }
   }
 }

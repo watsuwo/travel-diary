@@ -1621,4 +1621,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String homeAddPhotosBody(String partner) {
     return '$partner saved this memory. Add the photos you took to make it a shared album.';
   }
+
+  @override
+  String get homeTodoTitle => 'To do';
+
+  @override
+  String get homeMemoriesTitle => 'Looking back';
+
+  @override
+  String homeAddPhotosShort(String partner) {
+    return 'A memory $partner saved';
+  }
 }
