@@ -160,7 +160,7 @@ class HomeTab extends ConsumerWidget {
               for (final plan in awaiting.take(3))
                 _TodoRow(
                   key: Key('home.makeMemory.${plan.id}'),
-                  icon: Icons.photo_camera_outlined,
+                  icon: Icons.add_a_photo_outlined,
                   title: l.homeMakeMemoryPrompt(plan.title),
                   subtitle: formatDate(l, plan.date),
                   onTap: () => Navigator.of(context).push(
