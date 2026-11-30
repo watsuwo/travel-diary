@@ -50,6 +50,34 @@ flowchart LR
 | `skipSuggestion` | `{ weekId, reason }` | `{ result }` | 別の案を作る(1 週に 5 回まで) | — |
 | `acceptSuggestion` | `{ weekId }` | `{ planId, date }` | 案の日にふたりの予定を作り、案を決めたことにする | — |
 
+#### エラーのコード
+
+失敗は `HttpsError` のコードで返す(アプリでは `FirebaseFunctionsException.code`)。どの関数も、ログインしていなければ `unauthenticated`、回数の上限を超えたら `resource-exhausted`(`src/limits.ts`)、思わぬ失敗は `internal`。それ以外は次のとおり。
+
+| 関数 | コード | いつ | アプリでの扱い |
+| --- | --- | --- | --- |
+| `joinPair` | `invalid-argument` | コード・呼び名の形が違う(呼び名は 1〜40 文字) | 「招待コードが見つかりません」(`PairJoinError.notFound`) |
+| | `not-found` | コードが見つからない・もう使われていない・解除されたペア | 同上 |
+| | `permission-denied` | 招待コードの有効期限(7 日)が切れている | 期限切れ(`expired`) |
+| | `failed-precondition` | 相手のペアがもう 2 人そろっている | ペアがいっぱい(`pairFull`) |
+| | `already-exists` | 自分がもう別のペアに入っている | もう別のペア(`alreadyPaired`) |
+| | `resource-exhausted` | 見つからない失敗が 1 人 1 時間 10 回・1 つの IP から 50 回を超えた | 試しすぎ(`tooManyAttempts`) |
+| `fetchPlacePreview` | `invalid-argument` | URL の形が違う(http・https 以外・ポートや ID・パスワード付き・長すぎる・内側のアドレス) | 「名前を読み取れませんでした。手で入力してください。」と出す |
+| | `not-found` | ページが見つからない | 同上 |
+| | `unavailable` | ページを読めなかった(時間切れ・大きすぎるなど) | 同上 |
+| `deleteAccount` | (ほかにない) | 途中で失敗したら `internal`。やり直すと続きから進む | 「削除できませんでした」と出し、画面に残る |
+| `saveWeekendSettings` | `invalid-argument` | 駅・好きな過ごし方の形が違う(好きな過ごし方は 3 つまで) | 使えない(`WeekendError.notAllowed`) |
+| | `not-found` | 駅が見つからない | 見つからない(`notFound`) |
+| | `failed-precondition` | 相手のいるペアがない | 使えない(`notAllowed`) |
+| `stopWeekendSuggestions` | `failed-precondition` | 相手のいるペアがない | 同上 |
+| `skipSuggestion` | `invalid-argument` | 理由の値が違う | 同上 |
+| | `failed-precondition` | 今週の案ではない・相手のいるペアがない | 同上 |
+| | (返り値) | 失敗ではなく `result` で返す: `created`(次の案にした)・`existing`(決めたあと・ほかの操作と重なった)・`noCandidates`(ほかの案がない)・`noFreeDay`(ふたりとも空いている日がない)・`skipLimit`(1 週に 5 回まで)・`notPaired`・`notSetUp` | `skipOutcomeFromKind` |
+| `acceptSuggestion` | `not-found` | 案がない | 見つからない(`notFound`) |
+| | `failed-precondition` | 案の日が過ぎた・その日の予定がもうある・相手のいるペアがない | 使えない(`notAllowed`) |
+
+アプリの読み替えは、`app/lib/data/firestore_app_repository.dart` の `pairJoinErrorFromCode` と、`app/lib/data/firebase_weekend_service.dart` の `weekendErrorFromCode`。コードを足す・変えるときは、ここと両方を一緒に直す。
+
 ### 運営の管理画面から呼ぶ関数(onCall)
 
 App Check は求めない(Web の管理画面は登録していない)。運営は、カスタムクレーム `admin: true` と確かめ済みのメールアドレスで見分ける。中身は `{ action }` で選ぶ。一覧は [consoles.md](consoles.md) の「関数 adminConsole の中身」。
@@ -57,6 +85,8 @@ App Check は求めない(Web の管理画面は登録していない)。運営�
 | 関数 | 入力 | 返り値 | すること | 回数の上限 |
 | --- | --- | --- | --- | --- |
 | `adminConsole` | `{ action, ... }` | action ごと | 確認待ち・イベントの検索と詳細・直して公開する・巡回先の編集と開始・停止・掲載の停止・巡回の記録・週ごとの数字 | 1 人 1 時間 600 回 |
+
+エラーのコード: ログインしていなければ `unauthenticated`、運営のアカウントでなければ `permission-denied`、`action` や値の形が違えば `invalid-argument`、回数の上限を超えたら `resource-exhausted`。
 
 ### Firestore の変化で動く関数
 
