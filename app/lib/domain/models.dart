@@ -27,7 +27,7 @@ enum PlaceTag {
 
 /// 招待コードが使える期間 (発行してから)。過ぎたら発行し直す。
 /// サーバーの判定 (firebase/functions/src/join.ts の INVITE_TTL_MS) と合わせる。
-const inviteCodeLifetime = Duration(days: 7);
+const inviteCodeLifetime = Duration(hours: 24);
 
 /// ふたり。members は 1 人 (相手が未参加) か 2 人。
 class const Pair({

@@ -26,7 +26,7 @@ const region = 'asia-northeast1';
  * members の変更・users/{uid} の pairId・使った招待コードの削除を、1 つのトランザクションで行う。
  * コードの総当たりで人のペアに入り込めないよう、コードが見つからなかった回数を人ごと・IP ごとに数え、
  * 多すぎたら断る (resource-exhausted。rateLimit.ts・docs/security.md)。
- * 招待コードは作ってから 7 日で使えなくなる (INVITE_TTL_MS)。
+ * 招待コードは作ってから 24 時間で使えなくなる (INVITE_TTL_MS)。
  */
 export const joinPair = onCall({ region, maxInstances: 10, enforceAppCheck }, async (request) => {
   const uid = request.auth?.uid;

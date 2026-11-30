@@ -217,7 +217,7 @@ void main() {
     expect(AppData.fromJson({...json}..remove('busy')).busy, isEmpty);
   });
 
-  test('招待コードは発行から 7 日で期限が切れる。発行した時刻のない古いペアは切れているとみなす', () {
+  test('招待コードは発行から 24 時間で期限が切れる。発行した時刻のない古いペアは切れているとみなす', () {
     final issued = DateTime(2026, 11, 1, 15);
     final pair = Pair(
       id: 'p',
@@ -227,9 +227,9 @@ void main() {
       inviteCode: 'ABC234',
       inviteIssuedAt: issued,
     );
-    expect(pair.inviteExpiresAt, DateTime(2026, 11, 8, 15));
-    expect(pair.inviteExpired(DateTime(2026, 11, 8, 14, 59)), isFalse);
-    expect(pair.inviteExpired(DateTime(2026, 11, 8, 15)), isTrue);
+    expect(pair.inviteExpiresAt, DateTime(2026, 11, 2, 15));
+    expect(pair.inviteExpired(DateTime(2026, 11, 2, 14, 59)), isFalse);
+    expect(pair.inviteExpired(DateTime(2026, 11, 2, 15)), isTrue);
     // JSON にして戻しても残る
     expect(Pair.fromJson(pair.toJson()).inviteIssuedAt, issued);
     final old = Pair.fromJson({
