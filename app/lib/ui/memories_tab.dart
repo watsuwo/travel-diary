@@ -394,7 +394,6 @@ class _MemoryCard extends ConsumerWidget {
                         : place.name,
                   if (memory.photos.length > 1)
                     l.memoriesPhotoCount(memory.photos.length),
-                  if (memory.note.isNotEmpty) memory.note,
                 ].join(l.listSeparator),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,

@@ -52,7 +52,6 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
   late final _initialPlaceIds =
       widget.editing?.placeIds ?? [?widget.fromPlan?.placeId];
   late final _title = TextEditingController(text: _initialTitle);
-  late final _note = TextEditingController(text: widget.editing?.note);
   late DateTime _date = _initialDate;
   late List<String> _placeIds = [..._initialPlaceIds];
   final _photos = <String>[];
@@ -76,7 +75,6 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
   bool get _dirty =>
       !_saving &&
       (_title.text.trim() != _initialTitle.trim() ||
-          _note.text.trim() != (widget.editing?.note ?? '').trim() ||
           _date != _initialDate ||
           !listEquals(_placeIds, _initialPlaceIds) ||
           _photos.isNotEmpty ||
@@ -112,7 +110,6 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
   @override
   void dispose() {
     _title.dispose();
-    _note.dispose();
     super.dispose();
   }
 
@@ -129,7 +126,6 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
         memory,
         title: _title.text.trim(),
         date: _date,
-        note: _note.text.trim(),
         placeIds: _placeIds,
         keepPhotos: _kept,
         addPhotoSources: _photos,
@@ -147,7 +143,6 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
       date: _date,
       fromPlan: widget.fromPlan,
       placeIds: _placeIds,
-      note: _note.text.trim(),
       photoSources: [...chosen, ..._photos],
     );
     if (mounted) Navigator.of(context).pop();
@@ -206,18 +201,6 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
               label: l.memoryPlaceLabel,
               value: _placeIds,
               onChanged: (ids) => setState(() => _placeIds = ids),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              key: const Key('memory.note'),
-              controller: _note,
-              minLines: 3,
-              maxLines: 6,
-              decoration: InputDecoration(
-                labelText: l.makeMemoryNoteLabel,
-                alignLabelWithHint: true,
-              ),
-              onChanged: (_) => setState(() {}),
             ),
             if (_showCandidates) ...[
               SectionHeading(l.makeMemoryCandidatesTitle),

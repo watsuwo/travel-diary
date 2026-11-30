@@ -250,9 +250,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get makeMemoryTitleLabel => 'タイトル';
 
   @override
-  String get makeMemoryNoteLabel => 'ひとこと日記';
-
-  @override
   String get makeMemoryPhotosHeading => '残す写真';
 
   @override
@@ -413,9 +410,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String memoryPhotoLabel(int index, int count) {
     return '写真($count枚中$index枚目)';
   }
-
-  @override
-  String get memoryNoteHeading => 'ひとこと日記';
 
   @override
   String get memoryPlaceHeading => '行った場所';

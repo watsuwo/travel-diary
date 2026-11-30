@@ -260,9 +260,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get makeMemoryTitleLabel => 'Title';
 
   @override
-  String get makeMemoryNoteLabel => 'A short note';
-
-  @override
   String get makeMemoryPhotosHeading => 'Photos to keep';
 
   @override
@@ -428,9 +425,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String memoryPhotoLabel(int index, int count) {
     return 'Photo $index of $count';
   }
-
-  @override
-  String get memoryNoteHeading => 'Note';
 
   @override
   String get memoryPlaceHeading => 'Place';

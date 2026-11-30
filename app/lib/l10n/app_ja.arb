@@ -311,10 +311,6 @@
   "@makeMemoryTitleLabel": {
     "description": "思い出のタイトルの入力欄"
   },
-  "makeMemoryNoteLabel": "ひとこと日記",
-  "@makeMemoryNoteLabel": {
-    "description": "思い出のひとこと日記の入力欄"
-  },
   "makeMemoryPhotosHeading": "残す写真",
   "@makeMemoryPhotosHeading": {
     "description": "思い出にする画面の、選んだ写真の見出し"
@@ -552,10 +548,6 @@
         "type": "int"
       }
     }
-  },
-  "memoryNoteHeading": "ひとこと日記",
-  "@memoryNoteHeading": {
-    "description": "思い出の詳細の、日記の見出し"
   },
   "memoryPlaceHeading": "行った場所",
   "@memoryPlaceHeading": {

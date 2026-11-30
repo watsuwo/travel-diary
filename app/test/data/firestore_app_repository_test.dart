@@ -112,7 +112,6 @@ void main() {
         date: DateTime(2024, 4, 21),
         createdBy: 'alice',
         placeIds: ['p9'],
-        note: 'たのしかった',
         photos: memory.photos,
       ),
     );
@@ -127,7 +126,6 @@ void main() {
     final m = (await db.doc('pairs/pair/memories/m1').get()).data()!;
     expect(m['title'], '花火大会');
     expect(m['date'], '2024-04-21');
-    expect(m['note'], 'たのしかった');
     expect(m['placeIds'], ['p9']);
     expect(m['createdBy'], 'bob');
     expect(m['photos'], ['pairs/pair/memories/m1/1.jpg']);
@@ -244,12 +242,11 @@ void main() {
           createdBy: 'alice',
           planId: 'pl1',
           placeIds: ['p1'],
-          note: 'きれいだった',
           photos: const ['pairs/pair/memories/m1/1.jpg'],
         ),
       );
       await pumpEventQueue();
-      expect(now().memories.single.note, 'きれいだった');
+      expect(now().memories.single.title, '花火');
 
       await r.updateMemory(
         Memory(
@@ -257,7 +254,6 @@ void main() {
           title: '花火大会',
           date: DateTime(2024, 4, 21),
           createdBy: 'alice',
-          note: '',
           // 1 枚外して、1 枚足した
           photos: const ['pairs/pair/memories/m1/2.jpg'],
         ),
@@ -267,7 +263,6 @@ void main() {
       expect(m.title, '花火大会');
       expect(m.date, DateTime(2024, 4, 21));
       expect(m.placeIds, isEmpty);
-      expect(m.note, '');
       // 写真は渡した並びになる。予定とのつながり・作った人は、編集では変わらない
       expect(m.photos, ['pairs/pair/memories/m1/2.jpg']);
       expect(m.planId, 'pl1');

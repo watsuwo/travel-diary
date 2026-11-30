@@ -357,9 +357,6 @@ class const Memory({
   /// 行った場所 (行きたい場所の id)。1 回のお出かけで何か所も回れるので、複数持てる。
   final List<String> placeIds = const [],
 
-  /// ひとこと日記。
-  final String note = '',
-
   /// 写真。アプリのフォルダからの相対パス (iOS は更新でコンテナのパスが変わるので、絶対パスを持たない)。
   final List<String> photos = const [],
 }) {
@@ -370,7 +367,6 @@ class const Memory({
     'createdBy': createdBy,
     'planId': planId,
     'placeIds': placeIds,
-    'note': note,
     'photos': photos,
   };
 
@@ -385,7 +381,6 @@ class const Memory({
       final List<Object?> l => l.cast<String>(),
       _ => [if (j['placeId'] case final String id) id],
     },
-    note: j['note'] as String? ?? '',
     photos: (j['photos'] as List<Object?>? ?? const []).cast<String>(),
   );
 }

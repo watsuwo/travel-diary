@@ -453,12 +453,6 @@ abstract class AppLocalizations {
   /// **'タイトル'**
   String get makeMemoryTitleLabel;
 
-  /// 思い出のひとこと日記の入力欄
-  ///
-  /// In ja, this message translates to:
-  /// **'ひとこと日記'**
-  String get makeMemoryNoteLabel;
-
   /// 思い出にする画面の、選んだ写真の見出し
   ///
   /// In ja, this message translates to:
@@ -734,12 +728,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'写真({count}枚中{index}枚目)'**
   String memoryPhotoLabel(int index, int count);
-
-  /// 思い出の詳細の、日記の見出し
-  ///
-  /// In ja, this message translates to:
-  /// **'ひとこと日記'**
-  String get memoryNoteHeading;
 
   /// 思い出の詳細の、場所の見出し
   ///
