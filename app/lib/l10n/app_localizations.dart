@@ -561,11 +561,29 @@ abstract class AppLocalizations {
   /// **'名前を読み取れませんでした。手で入力してください。'**
   String get savePlaceReadUrlFailed;
 
-  /// 場所の住所の入力欄
+  /// 保存シート: 地図の位置の欄 (押すと地図で決める)
   ///
   /// In ja, this message translates to:
-  /// **'住所・エリア'**
-  String get savePlaceAddressLabel;
+  /// **'地図の位置'**
+  String get savePlaceLocationLabel;
+
+  /// 保存シート: 地図の位置がまだないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'地図で選ぶ(なくてもよい)'**
+  String get savePlaceLocationUnset;
+
+  /// 保存シート: 地図の位置があるとき (URL から読み取った・地図で決めた)
+  ///
+  /// In ja, this message translates to:
+  /// **'決めました'**
+  String get savePlaceLocationSet;
+
+  /// 保存シート: 名前を入れる前に地図を開いたときの、案内の場所の名前
+  ///
+  /// In ja, this message translates to:
+  /// **'この場所'**
+  String get savePlaceLocationThisPlace;
 
   /// 場所のメモの入力欄
   ///

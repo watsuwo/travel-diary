@@ -318,7 +318,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t read the name. Please type it in.';
 
   @override
-  String get savePlaceAddressLabel => 'Address or area';
+  String get savePlaceLocationLabel => 'Location on the map';
+
+  @override
+  String get savePlaceLocationUnset => 'Pick on the map (optional)';
+
+  @override
+  String get savePlaceLocationSet => 'Set';
+
+  @override
+  String get savePlaceLocationThisPlace => 'this place';
 
   @override
   String get savePlaceMemoLabel => 'Short memo';

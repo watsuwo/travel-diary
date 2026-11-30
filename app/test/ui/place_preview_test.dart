@@ -110,4 +110,42 @@ void main() {
     expect(fieldText(t, 'save.name'), isEmpty);
     expect(find.text('名前を読み取れませんでした。手で入力してください。'), findsNothing);
   });
+
+  testWidgets('URL から位置が読めたら「決めました」と出す。地図で決め直すと、その位置で保存する', (t) async {
+    await openSaveSheet(t, overrides(found));
+    await t.enterText(
+      find.byKey(const Key('save.url')),
+      'https://tabelog.com/a/',
+    );
+    await t.pump(const Duration(milliseconds: 700));
+    await t.pumpAndSettle();
+    expect(find.text('決めました'), findsOneWidget);
+
+    await t.tap(find.byKey(const Key('save.location')));
+    await t.pumpAndSettle();
+    expect(find.text('「喫茶 ふたり」の位置を地図で押してください。'), findsOneWidget);
+    await t.tap(find.byKey(const Key('map.tap')));
+    await t.pump();
+    await t.tap(find.byKey(const Key('mapPick.save')));
+    await t.pumpAndSettle();
+
+    await t.tap(find.byKey(const Key('save.tag.food')));
+    await t.pump();
+    await t.tap(find.byKey(const Key('save.submit')));
+    await t.pumpAndSettle();
+    expect(repo.data!.places.single.location, fakeMapTapLocation);
+    expect(repo.data!.places.single.address, '');
+  });
+
+  testWidgets('住所の欄はなく、位置は地図で選ぶ (なくてもよい)', (t) async {
+    await openSaveSheet(t, overrides(null));
+    expect(find.text('住所・エリア'), findsNothing);
+    expect(find.text('地図で選ぶ(なくてもよい)'), findsOneWidget);
+    await t.enterText(find.byKey(const Key('save.name')), '海辺のカフェ');
+    await t.tap(find.byKey(const Key('save.tag.food')));
+    await t.pump();
+    await t.tap(find.byKey(const Key('save.submit')));
+    await t.pumpAndSettle();
+    expect(repo.data!.places.single.location, isNull);
+  });
 }

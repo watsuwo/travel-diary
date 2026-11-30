@@ -10,6 +10,7 @@ import '../domain/planning.dart';
 import '../state/app_controller.dart';
 import 'confirm.dart';
 import 'l10n.dart';
+import 'map_pick_screen.dart';
 
 /// 03 保存シート。共有元の URL・名前・タグ・ひとことメモで行きたい場所を保存する。
 /// 新しく保存するとき、URL を入れると名前を読み取り、名前が空なら入れる (Firebase につないだ版だけ)。
@@ -62,7 +63,6 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
     text: widget.editing?.name ?? widget.initialName,
   );
   late final _url = TextEditingController(text: widget.editing?.url);
-  late final _address = TextEditingController(text: widget.editing?.address);
   late final _memo = TextEditingController(text: widget.editing?.memo);
   late PlaceTag? _tag = widget.editing?.tag;
   var _saving = false;
@@ -74,12 +74,13 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
     String t(TextEditingController c) => c.text.trim();
     if (e == null) {
       return _tag != null ||
-          [_name, _url, _address, _memo].any((c) => t(c).isNotEmpty);
+          _location != null ||
+          [_name, _url, _memo].any((c) => t(c).isNotEmpty);
     }
     return t(_name) != e.name ||
         _tag != e.tag ||
         t(_url) != e.url ||
-        t(_address) != e.address ||
+        _location != e.location ||
         t(_memo) != e.memo;
   }
 
@@ -91,8 +92,11 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
   /// 最後に読み取りを始めた URL (同じ URL を何度も読まないように)。
   String? _previewedUrl;
 
-  /// URL から読み取った位置。新しく保存するときに使う (編集では位置は地図の画面で変える)。
-  PlaceLocation? _location;
+  /// 地図の位置。URL から読み取れたら入れ、地図の画面で決め直せる。編集では今の位置から始める。
+  late PlaceLocation? _location = widget.editing?.location;
+
+  /// URL から読み取った位置を、そのまま使っているか (URL を変えたら外す。地図で決めたら外さない)。
+  var _locationFromUrl = false;
 
   @override
   void initState() {
@@ -113,7 +117,7 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
   @override
   void dispose() {
     _previewTimer?.cancel();
-    for (final c in [_name, _url, _address, _memo]) {
+    for (final c in [_name, _url, _memo]) {
       c.dispose();
     }
     super.dispose();
@@ -125,7 +129,10 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
     // 書きかけかどうかを見直す
     setState(() => _previewFailed = false);
     // 読み取った URL から変わったら、その URL の位置は使わない
-    if (extractUrl(text) != _previewedUrl) _location = null;
+    if (extractUrl(text) != _previewedUrl && _locationFromUrl) {
+      _location = null;
+      _locationFromUrl = false;
+    }
     _previewTimer = Timer(
       const Duration(milliseconds: 600),
       () => _preview(text),
@@ -159,7 +166,11 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
     final title = stale ? null : result?.title;
     setState(() {
       _previewing = false;
-      if (!stale) _location = result?.location;
+      // 地図で決めた位置があれば、上書きしない
+      if (!stale && (_location == null || _locationFromUrl)) {
+        _location = result?.location;
+        _locationFromUrl = _location != null;
+      }
       _previewFailed = !stale && title == null;
       if (title != null && _name.text.trim().isEmpty) _name.text = title;
     });
@@ -178,7 +189,6 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
         name: _name.text.trim(),
         tag: tag,
         url: _url.text.trim(),
-        address: _address.text.trim(),
         memo: _memo.text.trim(),
         location: _location,
       );
@@ -189,8 +199,9 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
           name: _name.text.trim(),
           tag: tag,
           url: _url.text.trim(),
-          address: _address.text.trim(),
           memo: _memo.text.trim(),
+          location: _location,
+          clearLocation: _location == null,
         ),
       );
     }
@@ -342,14 +353,41 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
                           ),
                     ),
                     const SizedBox(height: 10),
-                    TextField(
-                      controller: _address,
-                      onChanged: (_) => setState(() {}),
-                      textInputAction: TextInputAction.next,
-                      decoration: _decoration(
-                        scheme,
-                        label: l.savePlaceAddressLabel,
-                        icon: Icons.map_outlined,
+                    // 住所は手で入れず、地図で位置を決める (URL から読み取れたら入っている)
+                    InkWell(
+                      key: const Key('save.location'),
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () async {
+                        final name = _name.text.trim();
+                        final result = await pickLocationOnMap(
+                          context,
+                          name: name.isEmpty
+                              ? l.savePlaceLocationThisPlace
+                              : name,
+                          initial: _location,
+                        );
+                        if (result == null || !mounted) return;
+                        setState(() {
+                          _location = result.location;
+                          _locationFromUrl = false;
+                        });
+                      },
+                      child: InputDecorator(
+                        decoration: _decoration(
+                          scheme,
+                          label: l.savePlaceLocationLabel,
+                          icon: Icons.push_pin_outlined,
+                        ).copyWith(suffixIcon: const Icon(Icons.chevron_right)),
+                        child: Text(
+                          _location == null
+                              ? l.savePlaceLocationUnset
+                              : l.savePlaceLocationSet,
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            color: _location == null
+                                ? scheme.onSurfaceVariant
+                                : scheme.onSurface,
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 10),
