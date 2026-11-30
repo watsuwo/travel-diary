@@ -1589,4 +1589,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String placeSavedBy(String name) {
     return 'Saved by $name';
   }
+
+  @override
+  String calendarMonthPlans(String month) {
+    return 'Plans in $month';
+  }
 }
