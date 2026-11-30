@@ -89,7 +89,15 @@ class FirebaseAccountService implements AccountService {
       if (apple && available.contains(AccountProvider.apple)) {
         final cred = await user.reauthenticateWithProvider(AppleAuthProvider());
         final code = cred.additionalUserInfo?.authorizationCode;
-        if (code != null) await _auth.revokeTokenWithAuthorizationCode(code);
+        // 取り消しに失敗しても (Firebase の Apple の設定の不足・通信など)、削除は続ける。
+        // 取り消せないまま止まると、アカウントもデータも消せなくなるため
+        if (code != null) {
+          try {
+            await _auth.revokeTokenWithAuthorizationCode(code);
+          } on FirebaseAuthException catch (e) {
+            debugPrint('account apple revoke: ${e.code} ${e.message}');
+          }
+        }
       }
       await _deleteAccountCall();
     } on FirebaseAuthException catch (e) {
