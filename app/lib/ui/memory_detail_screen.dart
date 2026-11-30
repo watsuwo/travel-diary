@@ -112,18 +112,6 @@ class MemoryDetailScreen extends ConsumerWidget {
                       ),
                     ),
                 ],
-                if (memory.note.isNotEmpty) ...[
-                  SectionHeading(l.memoryNoteHeading),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Text(
-                        memory.note,
-                        style: theme.textTheme.bodyLarge,
-                      ),
-                    ),
-                  ),
-                ],
               ],
             ),
           ),

@@ -5,6 +5,7 @@ import '../domain/models.dart';
 import '../domain/planning.dart';
 import '../state/app_controller.dart';
 import 'format.dart';
+import 'how_to_screen.dart';
 import 'l10n.dart';
 import 'map_view.dart';
 import 'place_detail_screen.dart';
@@ -22,6 +23,9 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
   PlaceTag? _tag;
   var _showMap = false;
 
+  /// 「行った」の方を見ているか (はじめは、まだ行っていない場所)。
+  var _showVisited = false;
+
   void _openDetail(String placeId) => Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => PlaceDetailScreen(placeId: placeId),
@@ -32,17 +36,47 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
   Widget build(BuildContext context) {
     final data = ref.watch(appControllerProvider).requireValue;
     final today = ref.watch(clockProvider)();
-    final shown = data.places.where((p) => _tag == null || p.tag == _tag);
+    final shown = [
+      for (final p in data.places)
+        if (_tag == null || p.tag == _tag) p,
+    ];
     // 行った場所 (思い出があり、これからの予定がない) は、まだ行っていない場所と分ける
     bool visited(Place p) =>
         upcomingPlanAt(data.plans, p.id, today) == null &&
         lastVisitAt(data.memories, p.id) != null;
     final places = rankPlaces(shown.where((p) => !visited(p)), data.pair);
     final visitedPlaces = rankPlaces(shown.where(visited), data.pair);
+    final selected = _showVisited ? visitedPlaces : places;
     final l = context.l10n;
     return Scaffold(
       body: Column(
         children: [
+          // 行っていない・行ったの切り替え (数は、タグで絞り込んだ中の数)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: SegmentedButton<bool>(
+              key: const Key('places.visitedFilter'),
+              segments: [
+                ButtonSegment(
+                  value: false,
+                  label: Text(
+                    l.placesFilterTodo(places.length),
+                    key: const Key('places.filter.todo'),
+                  ),
+                ),
+                ButtonSegment(
+                  value: true,
+                  label: Text(
+                    l.placesFilterVisited(visitedPlaces.length),
+                    key: const Key('places.filter.visited'),
+                  ),
+                ),
+              ],
+              selected: {_showVisited},
+              showSelectedIcon: false,
+              onSelectionChanged: (v) => setState(() => _showVisited = v.first),
+            ),
+          ),
           // タグの絞り込みと、一覧・地図の切り替えを 1 行に並べる (上の見出しは置かない)
           Row(
             children: [
@@ -77,43 +111,31 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
           ),
           Expanded(
             child: _showMap
-                ? _PlacesMap(places: places, onOpen: _openDetail)
-                : places.isEmpty && visitedPlaces.isEmpty
-                ? _Empty(
-                    tag: data.places.isEmpty ? null : _tag,
-                    onShowAll: () => setState(() => _tag = null),
-                  )
-                // 1 つずつ白いカードにのせて、生成りの地から浮かせる
-                : ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 88),
-                    children: [
-                      for (final p in places) Card(child: PlaceTile(place: p)),
-                      if (places.isEmpty)
-                        Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Text(
-                            l.placesOnlyVisited,
-                            key: const Key('places.onlyVisited'),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      // 行った場所は、はじめは閉じておく (残っている場所が埋もれないように)
-                      if (visitedPlaces.isNotEmpty)
-                        Card(
-                          child: ExpansionTile(
-                            key: const Key('places.visited'),
-                            shape: const Border(),
-                            collapsedShape: const Border(),
-                            title: Text(
-                              l.placesVisitedHeading(visitedPlaces.length),
+                ? _PlacesMap(places: selected, onOpen: _openDetail)
+                : selected.isEmpty
+                ? (data.places.isEmpty || (_tag != null && shown.isEmpty))
+                      ? _Empty(
+                          tag: data.places.isEmpty ? null : _tag,
+                          onShowAll: () => setState(() => _tag = null),
+                        )
+                      : Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(32),
+                            child: Text(
+                              _showVisited
+                                  ? l.placesNoVisited
+                                  : l.placesOnlyVisited,
+                              key: const Key('places.filterEmpty'),
+                              textAlign: TextAlign.center,
                             ),
-                            children: [
-                              for (final p in visitedPlaces)
-                                PlaceTile(place: p),
-                            ],
                           ),
-                        ),
-                    ],
+                        )
+                // 1 つずつ白いカードにのせて、生成りの地から浮かせる
+                : ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 88),
+                    itemCount: selected.length,
+                    itemBuilder: (context, i) =>
+                        Card(child: PlaceTile(place: selected[i])),
                   ),
           ),
         ],
@@ -251,7 +273,22 @@ class _Empty extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: tag == null
-            ? Text(l.placesEmpty, textAlign: TextAlign.center)
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(l.placesEmpty, textAlign: TextAlign.center),
+                  const SizedBox(height: 8),
+                  TextButton(
+                    key: const Key('places.howToShare'),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const HowToScreen(),
+                      ),
+                    ),
+                    child: Text(l.placesHowToShare),
+                  ),
+                ],
+              )
             : Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [

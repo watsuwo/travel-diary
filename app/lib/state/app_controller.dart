@@ -385,7 +385,6 @@ class AppController extends AsyncNotifier<AppData> {
     required DateTime date,
     Plan? fromPlan,
     List<String> placeIds = const [],
-    String note = '',
     List<String> photoSources = const [],
   }) async {
     final id = newId();
@@ -406,7 +405,6 @@ class AppController extends AsyncNotifier<AppData> {
       planId: fromPlan?.id,
       // 選んだ行きたい場所。選ばなければ、予定の元の場所
       placeIds: placeIds.isNotEmpty ? placeIds : [?fromPlan?.placeId],
-      note: note,
       photos: photos,
     );
     await _update(
@@ -416,7 +414,7 @@ class AppController extends AsyncNotifier<AppData> {
     return memory;
   }
 
-  /// 思い出の編集: 名前・日・行った場所・ひとこと日記を変える。
+  /// 思い出の編集: 名前・日・行った場所を変える。
   /// 写真は、残すもの [keepPhotos] (null なら今のまま全部) と、足すもの [addPhotoSources] で決める。
   /// 外した写真は、手元と Storage から消す。足した写真の名前は、すでにある番号の続きにする
   /// (相手の端末に残っている写真と名前が重ならないように)。
@@ -426,7 +424,6 @@ class AppController extends AsyncNotifier<AppData> {
         memory,
         title: memory.title,
         date: memory.date,
-        note: memory.note,
         placeIds: memory.placeIds,
         addPhotoSources: sources,
       );
@@ -435,7 +432,6 @@ class AppController extends AsyncNotifier<AppData> {
     Memory memory, {
     required String title,
     required DateTime date,
-    required String note,
     required List<String> placeIds,
     List<String>? keepPhotos,
     List<String> addPhotoSources = const [],
@@ -462,7 +458,6 @@ class AppController extends AsyncNotifier<AppData> {
       createdBy: memory.createdBy,
       planId: memory.planId,
       placeIds: placeIds,
-      note: note,
       photos: [...keep, ...added],
     );
     await _update(

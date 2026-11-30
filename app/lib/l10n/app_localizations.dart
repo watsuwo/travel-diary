@@ -453,12 +453,6 @@ abstract class AppLocalizations {
   /// **'タイトル'**
   String get makeMemoryTitleLabel;
 
-  /// 思い出のひとこと日記の入力欄
-  ///
-  /// In ja, this message translates to:
-  /// **'ひとこと日記'**
-  String get makeMemoryNoteLabel;
-
   /// 思い出にする画面の、選んだ写真の見出し
   ///
   /// In ja, this message translates to:
@@ -567,11 +561,29 @@ abstract class AppLocalizations {
   /// **'名前を読み取れませんでした。手で入力してください。'**
   String get savePlaceReadUrlFailed;
 
-  /// 場所の住所の入力欄
+  /// 保存シート: 地図の位置の欄 (押すと地図で決める)
   ///
   /// In ja, this message translates to:
-  /// **'住所・エリア'**
-  String get savePlaceAddressLabel;
+  /// **'地図の位置'**
+  String get savePlaceLocationLabel;
+
+  /// 保存シート: 地図の位置がまだないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'地図で選ぶ(なくてもよい)'**
+  String get savePlaceLocationUnset;
+
+  /// 保存シート: 地図の位置があるとき (URL から読み取った・地図で決めた)
+  ///
+  /// In ja, this message translates to:
+  /// **'決めました'**
+  String get savePlaceLocationSet;
+
+  /// 保存シート: 名前を入れる前に地図を開いたときの、案内の場所の名前
+  ///
+  /// In ja, this message translates to:
+  /// **'この場所'**
+  String get savePlaceLocationThisPlace;
 
   /// 場所のメモの入力欄
   ///
@@ -734,12 +746,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'写真({count}枚中{index}枚目)'**
   String memoryPhotoLabel(int index, int count);
-
-  /// 思い出の詳細の、日記の見出し
-  ///
-  /// In ja, this message translates to:
-  /// **'ひとこと日記'**
-  String get memoryNoteHeading;
 
   /// 思い出の詳細の、場所の見出し
   ///
@@ -1713,6 +1719,18 @@ abstract class AppLocalizations {
   /// **'ほかの写真を選ぶ'**
   String get makeMemoryPickOtherPhotos;
 
+  /// 思い出: 年で絞り込まない (すべての年)
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて'**
+  String get memoriesYearAll;
+
+  /// 思い出: 年で絞り込むボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'{year}年'**
+  String memoriesYear(int year);
+
   /// 思い出のタブの見方の切り替え: タイムライン
   ///
   /// In ja, this message translates to:
@@ -1784,6 +1802,30 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'何度も参加に失敗したため、しばらく参加できません。1時間ほどたってから、もう一度試してください。'**
   String get pairJoinTooManyAttempts;
+
+  /// 設定のアカウント: ログアウトの項目
+  ///
+  /// In ja, this message translates to:
+  /// **'ログアウト'**
+  String get accountSignOutTile;
+
+  /// ログアウトの確認ダイアログの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'ログアウト'**
+  String get accountSignOutTitle;
+
+  /// ログアウトの確認ダイアログの本文
+  ///
+  /// In ja, this message translates to:
+  /// **'ログアウトしても、データは消えません。同じアカウントでログインすると、続きから使えます。'**
+  String get accountSignOutBody;
+
+  /// ログアウトの確認ダイアログの実行ボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'ログアウト'**
+  String get accountSignOutSubmit;
 
   /// アカウントの画面: アカウントを削除する画面へ
   ///
@@ -2247,11 +2289,23 @@ abstract class AppLocalizations {
   /// **'{date}に行く予定'**
   String placeStatusPlanned(String date);
 
-  /// 行きたい: 思い出のある場所をまとめた折りたたみの見出し
+  /// 行きたい: まだ行っていない場所に切り替えるボタン (タグで絞った中の数)
   ///
   /// In ja, this message translates to:
-  /// **'行った場所({count})'**
-  String placesVisitedHeading(int count);
+  /// **'行っていない({count})'**
+  String placesFilterTodo(int count);
+
+  /// 行きたい: 行った場所に切り替えるボタン (タグで絞った中の数)
+  ///
+  /// In ja, this message translates to:
+  /// **'行った({count})'**
+  String placesFilterVisited(int count);
+
+  /// 行きたい: 行った場所の方に、場所が 1 つもないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'行った場所はまだありません。'**
+  String get placesNoVisited;
 
   /// 行きたい: 場所はあるが、すべて行ったことがあるとき
   ///
@@ -2420,6 +2474,150 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'閉じる'**
   String get commonCloseTooltip;
+
+  /// 設定 → 使い方の画面の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'使い方'**
+  String get howToTitle;
+
+  /// 設定: 使い方の画面を開く項目
+  ///
+  /// In ja, this message translates to:
+  /// **'使い方'**
+  String get howToSettingsTile;
+
+  /// 使い方: 共有のしかたの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'行きたい場所の貯め方'**
+  String get howToShareHeading;
+
+  /// 使い方: 共有の手順の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'ほかのアプリから共有する'**
+  String get howToShareTitle;
+
+  /// 使い方: 共有の手順 1
+  ///
+  /// In ja, this message translates to:
+  /// **'Instagram・食べログ・Google マップなどで、行きたい場所のページを開きます。'**
+  String get howToShareStep1;
+
+  /// 使い方: 共有の手順 2
+  ///
+  /// In ja, this message translates to:
+  /// **'「共有」を押して、アプリの一覧から「おでかけ」を選びます。'**
+  String get howToShareStep2;
+
+  /// 使い方: 共有の手順 3
+  ///
+  /// In ja, this message translates to:
+  /// **'名前を確かめて、タグを選んで保存します。'**
+  String get howToShareStep3;
+
+  /// 使い方: 共有元による違い
+  ///
+  /// In ja, this message translates to:
+  /// **'Google マップと食べログは、地図の位置も入ります。Instagram などは名前だけなので、位置は「地図の位置」で選べます。'**
+  String get howToShareSources;
+
+  /// 使い方: できることの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'できること'**
+  String get howToFlowHeading;
+
+  /// 使い方: 行きたい場所の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'行きたい(いつか)'**
+  String get howToPlacesTitle;
+
+  /// 使い方: 行きたい場所の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'ふたりで行きたい場所を貯めます。相手もハートを付けると「ふたりとも行きたい」になり、一覧の上に出ます。'**
+  String get howToPlacesBody;
+
+  /// 使い方: 予定の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'予定にする(これから)'**
+  String get howToPlansTitle;
+
+  /// 使い方: 予定の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'場所の「この日行く」を押すと、ふたりの空いている日から選べます。予定はカレンダーに入ります。'**
+  String get howToPlansBody;
+
+  /// 使い方: 思い出の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'思い出に残す(これまで)'**
+  String get howToMemoriesTitle;
+
+  /// 使い方: 思い出の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'行った翌朝に「思い出にする？」が届きます。その日の写真を選んで残すと、思い出の地図にも出ます。'**
+  String get howToMemoriesBody;
+
+  /// 使い方: 週末の案の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'週末の案'**
+  String get howToWeekendTitle;
+
+  /// 使い方: 週末の案の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'相手が加わったら、設定の「週末の案」で始められます。毎週木曜に、ふたりの空いた週末に合う案が1つ届きます。'**
+  String get howToWeekendBody;
+
+  /// ホーム: はじめての人への案内の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'はじめに'**
+  String get homeWelcomeTitle;
+
+  /// ホーム: はじめての案内 1 行目
+  ///
+  /// In ja, this message translates to:
+  /// **'ほかのアプリの「共有」から「おでかけ」を選ぶと、行きたい場所に貯まります。'**
+  String get homeWelcomeShare;
+
+  /// ホーム: はじめての案内 2 行目
+  ///
+  /// In ja, this message translates to:
+  /// **'行きたい場所の「この日行く」で、予定にします。'**
+  String get homeWelcomePlan;
+
+  /// ホーム: はじめての案内 3 行目
+  ///
+  /// In ja, this message translates to:
+  /// **'行った翌朝に、思い出にするかを聞きます。'**
+  String get homeWelcomeMemory;
+
+  /// ホーム: はじめての案内から使い方を開くボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'使い方を見る'**
+  String get homeWelcomeMore;
+
+  /// ホーム: はじめての案内を閉じるボタン (もう出さない)
+  ///
+  /// In ja, this message translates to:
+  /// **'閉じる'**
+  String get homeWelcomeClose;
+
+  /// 行きたいが空のときの、使い方を開くボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'共有のしかた'**
+  String get placesHowToShare;
 }
 
 class _AppLocalizationsDelegate

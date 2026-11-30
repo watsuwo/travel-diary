@@ -1,6 +1,6 @@
-• Setup asks only for your name (filled in from your sign-in) and birthday. Add the day you started dating later in Settings.
-• Places to go lists only places you haven't visited. Visited places are grouped below.
-• Add photos right from the memories list. Memories without photos show an icon for the place.
-• Choose more than one place for a memory.
-• The "Go again" button is gone. Plan a visited place again from "Visited".
-• Unlinking no longer shows in Settings before your partner joins.
+• New "Getting started" tips on Home, and "How to use" in Settings.
+• Set a place's location with a pin on the map instead of an address.
+• Switch Places to go between "Not yet" and "Visited".
+• Filter memories by year. Memory notes are gone.
+• Sign out from Account in Settings.
+• Places shared from Tabelog no longer include the area and genre in the name.

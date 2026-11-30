@@ -50,9 +50,9 @@ AppData data() {
   );
 }
 
-/// 「行った場所」の折りたたみを開く。
+/// 「行った」の方に切り替える。
 Future<void> openVisited(WidgetTester t) async {
-  await t.tap(find.byKey(const Key('places.visited')));
+  await t.tap(find.byKey(const Key('places.filter.visited')));
   await t.pumpAndSettle();
 }
 
@@ -64,11 +64,16 @@ void main() {
     await t.pumpAndSettle();
     await openTab(t, '行きたい');
     expect(find.text('おでかけ・5月11日(土)に行く予定'), findsOneWidget);
-    // 行った場所は、はじめは折りたたまれている (まだ行っていない場所だけが並ぶ)
+    // はじめは、まだ行っていない場所だけが並ぶ。「行った」に切り替えると、行った場所だけになる
     expect(find.text('おでかけ・4月20日(土)に行った'), findsNothing);
-    expect(find.textContaining('行った場所(1)'), findsOneWidget);
+    expect(find.text('行っていない(1)'), findsOneWidget);
+    expect(find.text('行った(1)'), findsOneWidget);
     await openVisited(t);
     expect(find.text('おでかけ・4月20日(土)に行った'), findsOneWidget);
+    expect(find.text('鎌倉'), findsNothing);
+    await t.tap(find.byKey(const Key('places.filter.todo')));
+    await t.pumpAndSettle();
+    expect(find.text('鎌倉'), findsOneWidget);
   });
 
   testWidgets('行った場所だけが残っているときは、そのことを出す', (t) async {
@@ -84,8 +89,11 @@ void main() {
     );
     await t.pumpAndSettle();
     await openTab(t, '行きたい');
-    expect(find.byKey(const Key('places.onlyVisited')), findsOneWidget);
-    expect(find.byKey(const Key('places.visited')), findsOneWidget);
+    expect(find.byKey(const Key('places.filterEmpty')), findsOneWidget);
+    expect(find.text('行っていない場所はありません。'), findsOneWidget);
+    await openVisited(t);
+    expect(find.byKey(const Key('places.filterEmpty')), findsNothing);
+    expect(find.text('水族館'), findsOneWidget);
   });
 
   testWidgets('予定がある場所は「予定を見る」でカレンダーのその日を開く。別の日も入れられ、そのときは今の予定の日を書く', (

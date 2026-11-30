@@ -66,6 +66,16 @@ class FirebaseAccountService implements AccountService {
     return SignInOutcome.signedIn;
   });
 
+  @override
+  Future<void> signOut() async {
+    try {
+      if (_googleReady != null) await GoogleSignIn.instance.signOut();
+    } on Exception catch (e) {
+      debugPrint('account google sign out: $e');
+    }
+    await _auth.signOut();
+  }
+
   /// Apple でログインしていれば、もう一度 Apple でログインしてもらい (本人の確かめ)、Apple のトークンを取り消す
   /// (App Store の決まり。Sign in with Apple を使うアプリは、アカウントの削除で取り消す)。
   /// Android では Apple でログインし直せないので取り消さない (platformAccountProviders)。

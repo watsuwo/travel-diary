@@ -146,7 +146,7 @@ export function extractPreview(html: string, pageUrl: URL): PlacePreview {
   const meta = readMeta(html);
   const siteName = clean(meta.get('og:site_name'));
   const rawTitle = meta.get('og:title') ?? meta.get('twitter:title') ?? readTitle(html);
-  const title = googleMapsPlaceName(pageUrl) ?? stripSiteName(clean(rawTitle), siteName);
+  const title = googleMapsPlaceName(pageUrl) ?? stripTabelogArea(stripSiteName(clean(rawTitle), siteName), pageUrl);
   return {
     title: isGenericTitle(title, siteName) ? null : title,
     siteName,
@@ -286,6 +286,16 @@ function readMeta(html: string): Map<string, string> {
 }
 
 /** 題名の後ろに付いたサイト名 (「店名 - 食べログ」の「 - 食べログ」) を除く。除くと空になるならそのまま。 */
+/**
+ * 食べログの題名の後ろの「(エリア/ジャンル)」を除く (「喫茶 ふたり (渋谷/喫茶店)」→「喫茶 ふたり」)。
+ * 店の名前に括弧が入ることもあるので、食べログのページで、括弧の中に「/」があるときだけ。
+ */
+export function stripTabelogArea(title: string | null, pageUrl: URL): string | null {
+  if (!title || !/(^|\.)tabelog\.com$/.test(pageUrl.hostname)) return title;
+  const stripped = title.replace(/\s*[(（][^()（）]*\/[^()（）]*[)）]$/, '').trim();
+  return stripped.length > 0 ? stripped : title;
+}
+
 function stripSiteName(title: string | null, siteName: string | null): string | null {
   if (!title || !siteName) return title;
   for (const sep of [' - ', ' | ', ' – ', ' — ', '｜']) {

@@ -485,7 +485,6 @@ class FirestoreAppRepository implements AppRepository {
       'placeIds': memory.placeIds,
       // 前は 1 か所の placeId だった。書き直したら消す
       'placeId': FieldValue.delete(),
-      'note': memory.note,
       'photos': memory.photos,
     }),
   );

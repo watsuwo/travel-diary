@@ -63,6 +63,13 @@ class FakeAccountService implements AccountService {
     return outcome;
   }
 
+  @override
+  Future<void> signOut() async {
+    calls.add('signOut');
+    links.clear();
+    _setUid(null);
+  }
+
   DeleteOutcome deleteOutcome = DeleteOutcome.deleted;
 
   @override
@@ -261,6 +268,39 @@ void main() {
     await t.tap(find.byKey(const Key('settings.account')));
     await t.pumpAndSettle();
   }
+
+  testWidgets('ログアウトは、確認のあとで 00 ログインに戻る。やめると何もしない。データは消えない', (t) async {
+    final repo = MemoryAppRepository(seededData());
+    final account = FakeAccountService();
+    await t.pumpWidget(testApp(overrides(repo, account)));
+    await t.pumpAndSettle();
+    await openTab(t, '設定');
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.byKey(const Key('settings.account')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('settings.account')));
+    await t.pumpAndSettle();
+
+    await t.tap(find.byKey(const Key('account.signOut')));
+    await t.pumpAndSettle();
+    expect(
+      find.text('ログアウトしても、データは消えません。同じアカウントでログインすると、続きから使えます。'),
+      findsOneWidget,
+    );
+    await t.tap(find.text('やめる'));
+    await t.pumpAndSettle();
+    expect(account.calls, isEmpty);
+
+    await t.tap(find.byKey(const Key('account.signOut')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('account.signOut.confirm')));
+    await t.pumpAndSettle();
+
+    expect(account.calls, ['signOut']);
+    expect(find.byKey(const Key('signIn.google')), findsOneWidget);
+    // 端末のデータは消さない
+    expect(repo.data!.pair, isNotNull);
+  });
 
   testWidgets('設定のアカウントに、ログインしているアカウントを出す', (t) async {
     await t.pumpWidget(

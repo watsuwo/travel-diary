@@ -55,9 +55,22 @@ class PlaceDetailScreen extends ConsumerWidget {
         : place.address.isNotEmpty
         ? '${place.name} ${place.address}'
         : place.name;
-    void pickLocation() => Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => MapPickScreen(placeId: place.id)),
-    );
+    Future<void> pickLocation() async {
+      final result = await pickLocationOnMap(
+        context,
+        name: place.name,
+        initial: location,
+      );
+      if (result == null) return;
+      await ref
+          .read(appControllerProvider.notifier)
+          .updatePlace(
+            place.copyWith(
+              location: result.location,
+              clearLocation: result.location == null,
+            ),
+          );
+    }
 
     return Scaffold(
       appBar: AppBar(

@@ -260,9 +260,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get makeMemoryTitleLabel => 'Title';
 
   @override
-  String get makeMemoryNoteLabel => 'A short note';
-
-  @override
   String get makeMemoryPhotosHeading => 'Photos to keep';
 
   @override
@@ -321,7 +318,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t read the name. Please type it in.';
 
   @override
-  String get savePlaceAddressLabel => 'Address or area';
+  String get savePlaceLocationLabel => 'Location on the map';
+
+  @override
+  String get savePlaceLocationUnset => 'Pick on the map (optional)';
+
+  @override
+  String get savePlaceLocationSet => 'Set';
+
+  @override
+  String get savePlaceLocationThisPlace => 'this place';
 
   @override
   String get savePlaceMemoLabel => 'Short memo';
@@ -428,9 +434,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String memoryPhotoLabel(int index, int count) {
     return 'Photo $index of $count';
   }
-
-  @override
-  String get memoryNoteHeading => 'Note';
 
   @override
   String get memoryPlaceHeading => 'Place';
@@ -1059,6 +1062,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get makeMemoryPickOtherPhotos => 'Choose other photos';
 
   @override
+  String get memoriesYearAll => 'All';
+
+  @override
+  String memoriesYear(int year) {
+    return '$year';
+  }
+
+  @override
   String get memoriesViewTimeline => 'Timeline';
 
   @override
@@ -1115,6 +1126,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pairJoinTooManyAttempts =>
       'Too many failed attempts. Please wait about an hour and try again.';
+
+  @override
+  String get accountSignOutTile => 'Sign out';
+
+  @override
+  String get accountSignOutTitle => 'Sign out';
+
+  @override
+  String get accountSignOutBody =>
+      'Your data isn\'t deleted when you sign out. Sign in with the same account to pick up where you left off.';
+
+  @override
+  String get accountSignOutSubmit => 'Sign out';
 
   @override
   String get accountDeleteTile => 'Delete account';
@@ -1398,9 +1422,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String placesVisitedHeading(int count) {
+  String placesFilterTodo(int count) {
+    return 'Not yet ($count)';
+  }
+
+  @override
+  String placesFilterVisited(int count) {
     return 'Visited ($count)';
   }
+
+  @override
+  String get placesNoVisited => 'No visited places yet.';
 
   @override
   String get placesOnlyVisited => 'No places left to visit.';
@@ -1494,4 +1526,85 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonCloseTooltip => 'Close';
+
+  @override
+  String get howToTitle => 'How to use';
+
+  @override
+  String get howToSettingsTile => 'How to use';
+
+  @override
+  String get howToShareHeading => 'Saving places';
+
+  @override
+  String get howToShareTitle => 'Share from other apps';
+
+  @override
+  String get howToShareStep1 =>
+      'Open a place in Instagram, Tabelog, Google Maps, or another app.';
+
+  @override
+  String get howToShareStep2 => 'Tap Share and choose this app.';
+
+  @override
+  String get howToShareStep3 => 'Check the name, pick a tag, and save.';
+
+  @override
+  String get howToShareSources =>
+      'Google Maps and Tabelog also fill in the map location. For Instagram and others, pick the location on the map.';
+
+  @override
+  String get howToFlowHeading => 'What you can do';
+
+  @override
+  String get howToPlacesTitle => 'Places to go (someday)';
+
+  @override
+  String get howToPlacesBody =>
+      'Save places you want to go together. When you both heart a place, it moves to the top.';
+
+  @override
+  String get howToPlansTitle => 'Make a plan (upcoming)';
+
+  @override
+  String get howToPlansBody =>
+      'Tap \"Go on this day\" on a place to pick from the days you\'re both free. Plans go on the calendar.';
+
+  @override
+  String get howToMemoriesTitle => 'Keep a memory (past)';
+
+  @override
+  String get howToMemoriesBody =>
+      'The morning after, we\'ll ask if you want to make it a memory. Pick photos from that day to keep it, and it shows on the memory map.';
+
+  @override
+  String get howToWeekendTitle => 'Weekend ideas';
+
+  @override
+  String get howToWeekendBody =>
+      'Once your partner joins, turn on Weekend ideas in Settings. Every Thursday you\'ll get one idea for a free weekend.';
+
+  @override
+  String get homeWelcomeTitle => 'Getting started';
+
+  @override
+  String get homeWelcomeShare =>
+      'Share a place from another app and choose this app to save it.';
+
+  @override
+  String get homeWelcomePlan =>
+      'Tap \"Go on this day\" on a place to make a plan.';
+
+  @override
+  String get homeWelcomeMemory =>
+      'The morning after, we\'ll ask if you want to make it a memory.';
+
+  @override
+  String get homeWelcomeMore => 'How to use';
+
+  @override
+  String get homeWelcomeClose => 'Close';
+
+  @override
+  String get placesHowToShare => 'How to share';
 }

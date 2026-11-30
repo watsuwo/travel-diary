@@ -153,7 +153,6 @@ AppData tourData() {
         date: DateTime(2026, 11, 22),
         createdBy: 'you',
         placeIds: ['aquarium'],
-        note: 'クラゲの水槽の前でずっと立ち止まっていた。帰りにしらす丼。',
         photos: ['photos/m1/1.png', 'photos/m1/2.png', 'photos/m1/3.png'],
       ),
       Memory(
@@ -162,7 +161,6 @@ AppData tourData() {
         date: DateTime(2026, 10, 3),
         createdBy: 'me',
         placeIds: ['curry'],
-        note: '辛さ 3 はちょうどよかった',
         photos: ['photos/m2/1.png', 'photos/m2/2.png'],
       ),
       Memory(

@@ -54,6 +54,10 @@ abstract interface class AccountService {
   /// Apple・Google のアカウントでログインする。前にそのアカウントで使っていれば、そのデータに戻る。
   Future<SignInOutcome> signInWith(AccountProvider provider);
 
+  /// ログアウトする。データは消えない (同じアカウントでログインすると続きから使える)。
+  /// 終わると [uidChanges] に null が流れ、00 ログインの画面に戻る。
+  Future<void> signOut();
+
   /// アカウントを削除する (docs/DESIGN.md「アカウントの削除」)。サーバーの片づけは Cloud Functions の deleteAccount。
   /// 消せたらログアウトする ([uidChanges] に null が流れ、00 ログインの画面に戻る)。
   Future<DeleteOutcome> deleteAccount();

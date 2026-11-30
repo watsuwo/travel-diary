@@ -87,7 +87,7 @@ void main() {
     await t.tap(find.byKey(const Key('home.birthdayPrompt.later')));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('home.birthdayPrompt')), findsNothing);
-    expect(hints.dismissed, {'birthdayPrompt'});
+    expect(hints.dismissed, contains('birthdayPrompt'));
   });
 
   testWidgets('自分の誕生日を登録済みなら、案内を出さない', (t) async {

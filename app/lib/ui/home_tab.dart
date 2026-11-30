@@ -14,6 +14,7 @@ import '../state/app_controller.dart';
 import '../state/notification_controller.dart';
 import 'format.dart';
 import 'home_shell.dart';
+import 'how_to_screen.dart';
 import 'l10n.dart';
 import 'make_memory_screen.dart';
 import 'memory_detail_screen.dart';
@@ -51,6 +52,9 @@ class HomeTab extends ConsumerWidget {
         : nextAnniversary(startedOn, today);
     final special = nextSpecialDay(data.specialDays, today);
     ref.watch(dismissedHintsProvider); // 閉じたらすぐ消す
+    final showWelcome = !ref
+        .read(dismissedHintsProvider.notifier)
+        .isDismissed(welcomeHint);
     final showBirthdayPrompt =
         !ref
             .read(dismissedHintsProvider.notifier)
@@ -106,6 +110,8 @@ class HomeTab extends ConsumerWidget {
             },
           ),
           const SizedBox(height: 8),
+          // はじめての人への短い案内。閉じたら、もう出さない (詳しくは設定の「使い方」)
+          if (showWelcome) const _WelcomeCard(),
           // 週末の案は、次のおでかけのすぐ下 (今週末がもう決まっていれば出さない)
           const WeekendHomeCard(),
           if (news.isNotEmpty)
@@ -281,6 +287,68 @@ class _NotificationPromptCard extends ConsumerWidget {
 
 /// 閉じた案内の名前 (端末に記録する)。変えると、閉じた案内がまた出る。
 const birthdayPromptHint = 'birthdayPrompt';
+
+/// はじめての人への案内 (ホームのいちばん上)。
+const welcomeHint = 'welcome';
+
+/// はじめての人への案内。できることを 3 行で書き、詳しくは「使い方」に任せる。
+class _WelcomeCard extends ConsumerWidget {
+  const _WelcomeCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    Widget line(IconData icon, String text) => Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 20, color: scheme.primary),
+          const SizedBox(width: 10),
+          Expanded(child: Text(text)),
+        ],
+      ),
+    );
+    return Card(
+      key: const Key('home.welcome'),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l.homeWelcomeTitle, style: theme.textTheme.titleMedium),
+            line(Icons.ios_share, l.homeWelcomeShare),
+            line(Icons.event_available_outlined, l.homeWelcomePlan),
+            line(Icons.photo_library_outlined, l.homeWelcomeMemory),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  key: const Key('home.welcome.close'),
+                  onPressed: () => ref
+                      .read(dismissedHintsProvider.notifier)
+                      .dismiss(welcomeHint),
+                  child: Text(l.homeWelcomeClose),
+                ),
+                FilledButton.tonal(
+                  key: const Key('home.welcome.more'),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const HowToScreen(),
+                    ),
+                  ),
+                  child: Text(l.homeWelcomeMore),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 /// 自分の誕生日をまだ登録していないとき、登録をすすめる。「あとで」で閉じると、もう出さない。
 class _BirthdayPromptCard extends ConsumerWidget {

@@ -250,9 +250,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get makeMemoryTitleLabel => 'タイトル';
 
   @override
-  String get makeMemoryNoteLabel => 'ひとこと日記';
-
-  @override
   String get makeMemoryPhotosHeading => '残す写真';
 
   @override
@@ -310,7 +307,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get savePlaceReadUrlFailed => '名前を読み取れませんでした。手で入力してください。';
 
   @override
-  String get savePlaceAddressLabel => '住所・エリア';
+  String get savePlaceLocationLabel => '地図の位置';
+
+  @override
+  String get savePlaceLocationUnset => '地図で選ぶ(なくてもよい)';
+
+  @override
+  String get savePlaceLocationSet => '決めました';
+
+  @override
+  String get savePlaceLocationThisPlace => 'この場所';
 
   @override
   String get savePlaceMemoLabel => 'ひとことメモ';
@@ -413,9 +419,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String memoryPhotoLabel(int index, int count) {
     return '写真($count枚中$index枚目)';
   }
-
-  @override
-  String get memoryNoteHeading => 'ひとこと日記';
 
   @override
   String get memoryPlaceHeading => '行った場所';
@@ -1006,6 +1009,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get makeMemoryPickOtherPhotos => 'ほかの写真を選ぶ';
 
   @override
+  String get memoriesYearAll => 'すべて';
+
+  @override
+  String memoriesYear(int year) {
+    return '$year年';
+  }
+
+  @override
   String get memoriesViewTimeline => 'タイムライン';
 
   @override
@@ -1060,6 +1071,19 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get pairJoinTooManyAttempts =>
       '何度も参加に失敗したため、しばらく参加できません。1時間ほどたってから、もう一度試してください。';
+
+  @override
+  String get accountSignOutTile => 'ログアウト';
+
+  @override
+  String get accountSignOutTitle => 'ログアウト';
+
+  @override
+  String get accountSignOutBody =>
+      'ログアウトしても、データは消えません。同じアカウントでログインすると、続きから使えます。';
+
+  @override
+  String get accountSignOutSubmit => 'ログアウト';
 
   @override
   String get accountDeleteTile => 'アカウントの削除';
@@ -1321,9 +1345,17 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String placesVisitedHeading(int count) {
-    return '行った場所($count)';
+  String placesFilterTodo(int count) {
+    return '行っていない($count)';
   }
+
+  @override
+  String placesFilterVisited(int count) {
+    return '行った($count)';
+  }
+
+  @override
+  String get placesNoVisited => '行った場所はまだありません。';
 
   @override
   String get placesOnlyVisited => '行っていない場所はありません。';
@@ -1416,4 +1448,80 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get commonCloseTooltip => '閉じる';
+
+  @override
+  String get howToTitle => '使い方';
+
+  @override
+  String get howToSettingsTile => '使い方';
+
+  @override
+  String get howToShareHeading => '行きたい場所の貯め方';
+
+  @override
+  String get howToShareTitle => 'ほかのアプリから共有する';
+
+  @override
+  String get howToShareStep1 => 'Instagram・食べログ・Google マップなどで、行きたい場所のページを開きます。';
+
+  @override
+  String get howToShareStep2 => '「共有」を押して、アプリの一覧から「おでかけ」を選びます。';
+
+  @override
+  String get howToShareStep3 => '名前を確かめて、タグを選んで保存します。';
+
+  @override
+  String get howToShareSources =>
+      'Google マップと食べログは、地図の位置も入ります。Instagram などは名前だけなので、位置は「地図の位置」で選べます。';
+
+  @override
+  String get howToFlowHeading => 'できること';
+
+  @override
+  String get howToPlacesTitle => '行きたい(いつか)';
+
+  @override
+  String get howToPlacesBody =>
+      'ふたりで行きたい場所を貯めます。相手もハートを付けると「ふたりとも行きたい」になり、一覧の上に出ます。';
+
+  @override
+  String get howToPlansTitle => '予定にする(これから)';
+
+  @override
+  String get howToPlansBody => '場所の「この日行く」を押すと、ふたりの空いている日から選べます。予定はカレンダーに入ります。';
+
+  @override
+  String get howToMemoriesTitle => '思い出に残す(これまで)';
+
+  @override
+  String get howToMemoriesBody =>
+      '行った翌朝に「思い出にする？」が届きます。その日の写真を選んで残すと、思い出の地図にも出ます。';
+
+  @override
+  String get howToWeekendTitle => '週末の案';
+
+  @override
+  String get howToWeekendBody =>
+      '相手が加わったら、設定の「週末の案」で始められます。毎週木曜に、ふたりの空いた週末に合う案が1つ届きます。';
+
+  @override
+  String get homeWelcomeTitle => 'はじめに';
+
+  @override
+  String get homeWelcomeShare => 'ほかのアプリの「共有」から「おでかけ」を選ぶと、行きたい場所に貯まります。';
+
+  @override
+  String get homeWelcomePlan => '行きたい場所の「この日行く」で、予定にします。';
+
+  @override
+  String get homeWelcomeMemory => '行った翌朝に、思い出にするかを聞きます。';
+
+  @override
+  String get homeWelcomeMore => '使い方を見る';
+
+  @override
+  String get homeWelcomeClose => '閉じる';
+
+  @override
+  String get placesHowToShare => '共有のしかた';
 }
