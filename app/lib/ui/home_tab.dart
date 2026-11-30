@@ -62,8 +62,31 @@ class HomeTab extends ConsumerWidget {
         !data.specialDays.any(
           (d) => d.kind == SpecialDayKind.birthday && d.createdBy == data.uid,
         );
-    final awaiting = plansAwaitingMemory(data.plans, data.memories, today);
-    final onThisDay = memoriesOnThisDay(data.memories, today);
+    final hints = ref.read(dismissedHintsProvider.notifier);
+    final awaiting = plansAwaitingMemory(
+      data.plans,
+      data.memories,
+      today,
+      skipped: {
+        for (final p in data.plans)
+          if (hints.isDismissed(skipMemoryHint(p.id))) p.id,
+      },
+    );
+    // 相手が残した思い出に、自分の写真も足してもらう (1 つだけ出す)
+    final forPhotos = partnerMemoriesForPhotos(
+      data.memories,
+      data.uid,
+      today,
+      dismissed: {
+        for (final m in data.memories)
+          if (hints.isDismissed(addPhotosHint(m.id))) m.id,
+      },
+    ).take(1);
+    final lookBack = lookBackMemories(data.memories, today);
+    // 懐かしむ思い出がない日は、前の思い出から 1 つ
+    final ofTheDay = lookBack.isEmpty
+        ? memoryOfTheDay(data.memories, today)
+        : null;
     final news = partnerNews(data, today);
     final question = todayQuestion(data, today);
     // 自分がまだ答えていない (答える番がある) か
@@ -134,7 +157,14 @@ class HomeTab extends ConsumerWidget {
                 leading: const Icon(Icons.photo_camera_outlined),
                 title: Text(l.homeMakeMemoryPrompt(plan.title)),
                 subtitle: Text(formatDate(l, plan.date)),
-                trailing: const Icon(Icons.chevron_right),
+                // 中止になった・行かなかった予定は、押すともう聞かない
+                trailing: TextButton(
+                  key: Key('home.skipMemory.${plan.id}'),
+                  onPressed: () => ref
+                      .read(dismissedHintsProvider.notifier)
+                      .dismiss(skipMemoryHint(plan.id)),
+                  child: Text(l.homeMakeMemorySkip),
+                ),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => MakeMemoryScreen(fromPlan: plan),
@@ -142,12 +172,37 @@ class HomeTab extends ConsumerWidget {
                 ),
               ),
             ),
-          for (final m in onThisDay)
+          for (final m in forPhotos) _AddPhotosCard(memory: m),
+          for (final (:memory, :ago) in lookBack)
             Card(
               child: ListTile(
+                key: Key('home.lookBack.${memory.id}'),
                 leading: const Icon(Icons.history),
-                title: Text(l.homeOnThisDay(today.year - m.date.year)),
-                subtitle: Text(m.title),
+                title: Text(switch (ago) {
+                  MonthsAgo(:final months) => l.homeMonthsAgo(months),
+                  YearsAgo(:final years) => l.homeOnThisDay(years),
+                }),
+                subtitle: Text(memory.title),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => MemoryDetailScreen(memoryId: memory.id),
+                  ),
+                ),
+              ),
+            ),
+          if (ofTheDay case final m?)
+            Card(
+              child: ListTile(
+                key: const Key('home.ofTheDay'),
+                leading: const Icon(Icons.auto_awesome_outlined),
+                title: Text(l.homeFromMemories),
+                subtitle: Text(
+                  [
+                    formatDateWithYear(l, m.date),
+                    m.title,
+                  ].join(l.listSeparator),
+                ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -290,6 +345,69 @@ const birthdayPromptHint = 'birthdayPrompt';
 
 /// はじめての人への案内 (ホームのいちばん上)。
 const welcomeHint = 'welcome';
+
+/// 「行かなかった」を押した予定 (もう「思い出にする？」を出さない)。
+String skipMemoryHint(String planId) => 'skipMemory.$planId';
+
+/// 「あなたの写真も足す？」を閉じた・足した思い出。
+String addPhotosHint(String memoryId) => 'addPhotos.$memoryId';
+
+/// 相手が残した思い出に、自分の写真も足してもらう。足したら・閉じたら、その思い出では出さない。
+class _AddPhotosCard extends ConsumerWidget {
+  const _AddPhotosCard({required this.memory});
+
+  final Memory memory;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final data = ref.watch(appControllerProvider).requireValue;
+    final partner =
+        data.pair?.names[memory.createdBy] ?? l.placePartnerFallback;
+    final hints = ref.read(dismissedHintsProvider.notifier);
+    return Card(
+      key: Key('home.addPhotos.${memory.id}'),
+      color: Theme.of(context).colorScheme.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l.homeAddPhotosTitle(memory.title),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 4),
+            Text(l.homeAddPhotosBody(partner)),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  key: Key('home.addPhotos.close.${memory.id}'),
+                  onPressed: () => hints.dismiss(addPhotosHint(memory.id)),
+                  child: Text(l.homeWelcomeClose),
+                ),
+                FilledButton.tonalIcon(
+                  key: Key('home.addPhotos.add.${memory.id}'),
+                  icon: const Icon(Icons.add_a_photo_outlined),
+                  label: Text(l.memoriesAddPhotoTooltip),
+                  onPressed: () async {
+                    final picked = await ref.read(photoPickerProvider)();
+                    if (picked.isEmpty) return;
+                    await ref
+                        .read(appControllerProvider.notifier)
+                        .addMemoryPhotos(memory, picked);
+                    await hints.dismiss(addPhotosHint(memory.id));
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 /// はじめての人への案内。できることを 3 行で書き、詳しくは「使い方」に任せる。
 class _WelcomeCard extends ConsumerWidget {

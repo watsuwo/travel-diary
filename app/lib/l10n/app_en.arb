@@ -417,5 +417,10 @@
   "homeWelcomeClose": "Close",
   "placesHowToShare": "How to share",
   "placeSavedBy": "Saved by {name}",
-  "calendarMonthPlans": "Plans in {month}"
+  "calendarMonthPlans": "Plans in {month}",
+  "homeMakeMemorySkip": "Didn't go",
+  "homeMonthsAgo": "{months, plural, =1{1 month ago today} other{{months} months ago today}}",
+  "homeFromMemories": "From your memories",
+  "homeAddPhotosTitle": "Add your photos to \"{title}\"?",
+  "homeAddPhotosBody": "{partner} saved this memory. Add the photos you took to make it a shared album."
 }

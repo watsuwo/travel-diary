@@ -1511,4 +1511,30 @@ class AppLocalizationsJa extends AppLocalizations {
   String calendarMonthPlans(String month) {
     return '$monthの予定';
   }
+
+  @override
+  String get homeMakeMemorySkip => '行かなかった';
+
+  @override
+  String homeMonthsAgo(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$monthsか月前の今日',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeFromMemories => '思い出から';
+
+  @override
+  String homeAddPhotosTitle(String title) {
+    return '「$title」に、あなたの写真も足す？';
+  }
+
+  @override
+  String homeAddPhotosBody(String partner) {
+    return '$partnerが思い出に残しました。あなたが撮った写真も足すと、ふたりのアルバムになります。';
+  }
 }

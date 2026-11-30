@@ -1594,4 +1594,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String calendarMonthPlans(String month) {
     return 'Plans in $month';
   }
+
+  @override
+  String get homeMakeMemorySkip => 'Didn\'t go';
+
+  @override
+  String homeMonthsAgo(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months months ago today',
+      one: '1 month ago today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeFromMemories => 'From your memories';
+
+  @override
+  String homeAddPhotosTitle(String title) {
+    return 'Add your photos to \"$title\"?';
+  }
+
+  @override
+  String homeAddPhotosBody(String partner) {
+    return '$partner saved this memory. Add the photos you took to make it a shared album.';
+  }
 }
