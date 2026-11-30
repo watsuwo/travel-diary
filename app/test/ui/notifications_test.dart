@@ -9,11 +9,12 @@ import 'package:odekake_techo/ui/memory_detail_screen.dart';
 import 'package:odekake_techo/ui/place_detail_screen.dart';
 
 import '../support/fakes.dart';
+import 'flow_test.dart' show openTab;
 
 const prompt = Key('home.notificationPrompt');
 
 Future<void> openNotificationSettings(WidgetTester t) async {
-  await t.tap(find.byTooltip('設定'));
+  await openTab(t, '設定');
   await t.pumpAndSettle();
   await t.ensureVisible(find.byKey(const Key('settings.notifications')));
   await t.tap(find.byKey(const Key('settings.notifications')));
@@ -142,7 +143,7 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      await t.tap(find.byTooltip('設定'));
+      await openTab(t, '設定');
       await t.pumpAndSettle();
       expect(find.byKey(const Key('settings.notifications')), findsNothing);
     });
@@ -230,7 +231,7 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      await t.tap(find.byTooltip('設定'));
+      await openTab(t, '設定');
       await t.pumpAndSettle();
       expect(find.text('端末の設定でオフになっています'), findsOneWidget);
       await openNotificationSettingsFromSettings(t);

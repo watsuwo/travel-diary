@@ -30,17 +30,19 @@ void main() {
     expect(repo.data!.pair!.names[repo.data!.uid], 'さき');
   });
 
-  testWidgets('下部タブで 4 つの画面を切り替えられる', (t) async {
+  testWidgets('下部タブで 5 つの画面を切り替えられる。上の見出しは出さない', (t) async {
     await t.pumpWidget(
       testApp(testOverrides(repo: MemoryAppRepository(seededData()))),
     );
     await t.pumpAndSettle();
     expect(find.byKey(const Key('home.hero')), findsOneWidget);
+    expect(find.byType(AppBar), findsNothing);
 
-    for (final (label, title) in [
-      ('カレンダー', 'カレンダー'),
-      ('行きたい', '行きたい'),
-      ('思い出', '思い出'),
+    // タブごとに、その画面にだけある部品で見分ける
+    for (final (label, key) in [
+      ('カレンダー', const Key('calendar.add')),
+      ('行きたい', const Key('places.add')),
+      ('思い出', const Key('memories.add')),
     ]) {
       await t.tap(
         find.descendant(
@@ -49,10 +51,17 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      expect(
-        find.descendant(of: find.byType(AppBar), matching: find.text(title)),
-        findsWidgets,
-      );
+      expect(find.byKey(key), findsOneWidget, reason: label);
+      expect(find.byType(AppBar), findsNothing);
     }
+    await t.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('設定'),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('あなたの呼び名'), findsOneWidget);
+    expect(find.byType(AppBar), findsNothing);
   });
 }

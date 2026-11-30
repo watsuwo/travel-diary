@@ -280,7 +280,7 @@ void main() {
 
   testWidgets('設定の「週末の案を止める」は、確かめてからふたりの分を止める', (t) async {
     final service = await open(t, state: WeekendState(settings: settings));
-    await t.tap(find.byTooltip('設定'));
+    await openTab(t, '設定');
     await t.pumpAndSettle();
     expect(find.text('清澄白河'), findsOneWidget, reason: '設定の行に駅を出す');
     await t.tap(find.byKey(const Key('settings.weekend')));

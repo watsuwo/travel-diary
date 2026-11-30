@@ -10,6 +10,7 @@ import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/ui/pairing_screen.dart';
 
 import '../support/fakes.dart';
+import 'flow_test.dart' show openTab;
 
 /// 結果を決めておけるアカウント。
 class FakeAccountService implements AccountService {
@@ -118,7 +119,7 @@ void main() {
     await t.pumpAndSettle();
 
     expect(account.calls, ['signIn:apple']);
-    expect(find.byTooltip('設定'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
   });
 
   testWidgets('ログインできなかったら知らせ、00 ログインに残る', (t) async {
@@ -187,9 +188,12 @@ void main() {
   });
 
   Future<void> openAccount(WidgetTester t) async {
-    await t.tap(find.byTooltip('設定'));
+    await openTab(t, '設定');
     await t.pumpAndSettle();
     expect(find.text('saki@example.com'), findsOneWidget);
+    // 下のタブの後ろに隠れないよう、見えるところまで送る
+    await t.ensureVisible(find.byKey(const Key('settings.account')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('settings.account')));
     await t.pumpAndSettle();
   }
@@ -317,7 +321,9 @@ void main() {
       testApp(overrides(MemoryAppRepository(seededData()), account)),
     );
     await t.pumpAndSettle();
-    await t.tap(find.byTooltip('設定'));
+    await openTab(t, '設定');
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.byKey(const Key('settings.account')));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('settings.account')));
     await t.pumpAndSettle();

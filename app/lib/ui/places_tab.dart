@@ -37,37 +37,39 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
     );
     final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l.placesTitle),
-        actions: [
-          IconButton(
-            key: const Key('places.viewToggle'),
-            tooltip: _showMap ? l.placesShowList : l.placesShowMap,
-            icon: Icon(_showMap ? Icons.list : Icons.map_outlined),
-            onPressed: () => setState(() => _showMap = !_showMap),
-          ),
-        ],
-      ),
       body: Column(
         children: [
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                for (final t in [null, ...PlaceTag.values])
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: Text(
-                        t == null ? l.placeTagAll : placeTagLabel(l, t),
-                      ),
-                      selected: _tag == t,
-                      onSelected: (_) => setState(() => _tag = t),
-                    ),
+          // タグの絞り込みと、一覧・地図の切り替えを 1 行に並べる (上の見出しは置かない)
+          Row(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.only(left: 16),
+                  child: Row(
+                    children: [
+                      for (final t in [null, ...PlaceTag.values])
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            label: Text(
+                              t == null ? l.placeTagAll : placeTagLabel(l, t),
+                            ),
+                            selected: _tag == t,
+                            onSelected: (_) => setState(() => _tag = t),
+                          ),
+                        ),
+                    ],
                   ),
-              ],
-            ),
+                ),
+              ),
+              IconButton(
+                key: const Key('places.viewToggle'),
+                tooltip: _showMap ? l.placesShowList : l.placesShowMap,
+                icon: Icon(_showMap ? Icons.list : Icons.map_outlined),
+                onPressed: () => setState(() => _showMap = !_showMap),
+              ),
+            ],
           ),
           Expanded(
             child: _showMap

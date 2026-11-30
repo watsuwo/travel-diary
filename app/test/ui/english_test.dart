@@ -21,7 +21,7 @@ void main() {
     expect(find.text('Join with invite code'), findsOneWidget);
   });
 
-  testWidgets('ホームと 4 つのタブが英語で出る', (t) async {
+  testWidgets('ホームと 5 つのタブが英語で出る', (t) async {
     await t.pumpWidget(
       testApp(
         testOverrides(repo: MemoryAppRepository(seededData())),
@@ -37,7 +37,13 @@ void main() {
     );
     expect(find.text('No outing planned yet'), findsOneWidget);
     expect(find.text('Invite your partner'), findsOneWidget);
-    expect(find.byTooltip('Settings'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Settings'),
+      ),
+      findsOneWidget,
+    );
 
     Future<void> openTab(String label) async {
       await t.tap(
@@ -50,10 +56,6 @@ void main() {
     }
 
     await openTab('Calendar');
-    expect(
-      find.descendant(of: find.byType(AppBar), matching: find.text('Calendar')),
-      findsOneWidget,
-    );
     expect(find.text('May 2024'), findsOneWidget);
     await t.scrollUntilVisible(
       find.text('No plans'),
@@ -70,19 +72,11 @@ void main() {
     expect(find.text('No plans'), findsOneWidget);
 
     await openTab('Places');
-    expect(
-      find.descendant(of: find.byType(AppBar), matching: find.text('Places')),
-      findsOneWidget,
-    );
     expect(find.text('All'), findsOneWidget);
     expect(find.text('Food'), findsOneWidget);
     expect(find.textContaining('No places yet.'), findsOneWidget);
 
     await openTab('Memories');
-    expect(
-      find.descendant(of: find.byType(AppBar), matching: find.text('Memories')),
-      findsOneWidget,
-    );
     expect(find.textContaining('No memories yet.'), findsOneWidget);
 
     await openTab('Home');

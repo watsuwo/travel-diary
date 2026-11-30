@@ -136,9 +136,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get addMemoryTooltip => '思い出を追加';
 
   @override
-  String get settingsTooltip => '設定';
-
-  @override
   String homeNextAnniversary(String anniversary, String date, String relative) {
     return '次は$anniversary($date・$relative)';
   }
@@ -212,9 +209,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get calendarTitle => 'カレンダー';
-
-  @override
   String get calendarPrevMonth => '前の月';
 
   @override
@@ -269,9 +263,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get makeMemorySave => '思い出に残す';
-
-  @override
-  String get placesTitle => '行きたい';
 
   @override
   String get placesBothWant => 'ふたりとも行きたい';
@@ -371,9 +362,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String datePickScheduled(String date, String name) {
     return '$dateに「$name」を予定に入れました';
   }
-
-  @override
-  String get memoriesTitle => '思い出';
 
   @override
   String get memoriesEmpty => '思い出はまだありません。\nおでかけした翌日に「思い出にする？」から残せます。';

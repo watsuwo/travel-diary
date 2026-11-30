@@ -273,12 +273,6 @@ abstract class AppLocalizations {
   /// **'思い出を追加'**
   String get addMemoryTooltip;
 
-  /// ホームの設定ボタンのツールチップ
-  ///
-  /// In ja, this message translates to:
-  /// **'設定'**
-  String get settingsTooltip;
-
   /// 次の記念日。anniversary は記念日の名前、date は日付、relative は今日/明日/あとN日
   ///
   /// In ja, this message translates to:
@@ -380,12 +374,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'「おでかけ」でいっしょに行きたい場所を貯めよう。招待コード: {code}'**
   String inviteMessage(String code);
-
-  /// カレンダー画面の見出し
-  ///
-  /// In ja, this message translates to:
-  /// **'カレンダー'**
-  String get calendarTitle;
 
   /// 前の月へ戻るボタンのツールチップ
   ///
@@ -494,12 +482,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'思い出に残す'**
   String get makeMemorySave;
-
-  /// 行きたい場所の一覧の見出し
-  ///
-  /// In ja, this message translates to:
-  /// **'行きたい'**
-  String get placesTitle;
 
   /// ふたりともハートを付けた場所の印
   ///
@@ -680,12 +662,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{date}に「{name}」を予定に入れました'**
   String datePickScheduled(String date, String name);
-
-  /// 思い出の一覧の見出し
-  ///
-  /// In ja, this message translates to:
-  /// **'思い出'**
-  String get memoriesTitle;
 
   /// 思い出がまだないとき
   ///
