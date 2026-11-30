@@ -1315,6 +1315,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get weekendWeatherSource => '天気: 気象庁';
 
   @override
+  String get weekendStationSource => '駅: 国土交通省 国土数値情報';
+
+  @override
   String placeStatusPlanned(String date) {
     return '$dateに行く予定';
   }
