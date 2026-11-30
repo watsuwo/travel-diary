@@ -142,4 +142,63 @@ void main() {
       expect(memoriesOnThisDay([m], DateTime(2028, 2, 28)), isEmpty);
     });
   });
+
+  group('行きたい場所の状態', () {
+    Plan plan(String id, String? placeId, DateTime date) =>
+        Plan(id: id, title: id, date: date, createdBy: 'a', placeId: placeId);
+    final today = DateTime(2024, 5, 1, 10);
+
+    test('upcomingPlanAt は、その場所の今日以降でいちばん近い予定', () {
+      final plans = [
+        plan('past', 'x', DateTime(2024, 4, 20)),
+        plan('later', 'x', DateTime(2024, 6, 1)),
+        plan('soon', 'x', DateTime(2024, 5, 1)),
+        plan('other', 'y', DateTime(2024, 5, 2)),
+      ];
+      expect(upcomingPlanAt(plans, 'x', today)?.id, 'soon');
+      expect(upcomingPlanAt(plans, 'z', today), isNull);
+    });
+
+    test('lastVisitAt は、その場所の思い出のいちばん新しい日', () {
+      Memory m(String id, String? placeId, DateTime date) => Memory(
+        id: id,
+        title: id,
+        date: date,
+        createdBy: 'a',
+        placeId: placeId,
+      );
+      final memories = [
+        m('1', 'x', DateTime(2023, 1, 1)),
+        m('2', 'x', DateTime(2024, 2, 1)),
+        m('3', 'y', DateTime(2024, 3, 1)),
+      ];
+      expect(lastVisitAt(memories, 'x'), DateTime(2024, 2, 1));
+      expect(lastVisitAt(memories, 'z'), isNull);
+    });
+
+    test('findSamePlace は、名前 (空白と大文字・小文字を無視) か URL が同じ場所を返す', () {
+      final places = [
+        Place(
+          id: 'cafe',
+          name: 'Cafe Futari',
+          tag: PlaceTag.food,
+          addedBy: 'a',
+          createdAt: DateTime(2024),
+          url: 'https://example.com/cafe',
+        ),
+      ];
+      expect(findSamePlace(places, name: ' cafe futari ')?.id, 'cafe');
+      expect(
+        findSamePlace(
+          places,
+          name: '別の名前',
+          url: 'https://example.com/cafe',
+        )?.id,
+        'cafe',
+      );
+      expect(findSamePlace(places, name: '別の名前'), isNull);
+      // URL が空どうしは同じとみなさない
+      expect(findSamePlace(places, name: '別', url: ''), isNull);
+    });
+  });
 }

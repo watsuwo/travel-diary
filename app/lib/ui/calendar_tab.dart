@@ -10,8 +10,8 @@ import 'format.dart';
 import 'l10n.dart';
 import 'make_memory_screen.dart';
 import 'plan_detail_screen.dart';
+import 'plan_sheet.dart';
 import 'section_heading.dart';
-import 'text_input_dialog.dart';
 
 /// 07 カレンダー。ふたりの予定と記念日を月の表に出し、選んだ日の予定を下に並べる。
 /// 個人の予定 (端末カレンダーの「予定あり」) は灰色の輪で出す (設定で読み取りをオンにした人の分)。
@@ -41,22 +41,8 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
     _month = DateTime(day.year, day.month);
   });
 
-  /// 選んでいる日に予定を足す (下部タブの画面の追加ボタンから呼ぶ)。
-  Future<void> addPlan() async {
-    final l = context.l10n;
-    final text = await showTextInputDialog(
-      context,
-      title: l.calendarAddPlanTitle(formatDate(l, _selected)),
-      label: l.calendarAddPlanLabel,
-      submitLabel: l.calendarAddPlanSubmit,
-      fieldKey: const Key('calendar.title'),
-      submitKey: const Key('calendar.save'),
-    );
-    if (text == null || text.isEmpty) return;
-    await ref
-        .read(appControllerProvider.notifier)
-        .addPlan(title: text, date: _selected);
-  }
+  /// 予定を足す (下部タブの画面の追加ボタンから呼ぶ)。日付は選んでいる日から始め、シートの中で変えられる。
+  Future<void> addPlan() => showPlanSheet(context, date: _selected);
 
   @override
   Widget build(BuildContext context) {
@@ -168,9 +154,9 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
                 key: Key('calendar.plan.${p.id}'),
                 leading: Icon(Icons.event, color: theme.colorScheme.primary),
                 title: Text(p.title),
-                // 週末の案から作った予定は、3 か所のタイムラインを開ける
+                // 週末の案から作った予定は、3 か所のタイムラインを開ける。ほかの予定は編集のシートを開く
                 onTap: p.stops.isEmpty
-                    ? null
+                    ? () => showPlanSheet(context, editing: p)
                     : () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           builder: (_) => PlanDetailScreen(planId: p.id),

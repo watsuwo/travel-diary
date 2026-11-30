@@ -277,6 +277,35 @@ class AppController extends AsyncNotifier<AppData> {
     return plan;
   }
 
+  /// 予定の編集・カレンダーの追加: 名前・日・行きたい場所を変える。
+  /// 行きたい場所を選び直したら、住所はその場所のものにする。週末の案の項目はそのまま。
+  Future<void> updatePlan(
+    Plan plan, {
+    required String title,
+    required DateTime date,
+    Place? place,
+  }) {
+    final placeChanged = place?.id != plan.placeId;
+    final next = Plan(
+      id: plan.id,
+      title: title,
+      date: dateOnly(date),
+      createdBy: plan.createdBy,
+      placeId: place?.id,
+      address: placeChanged ? (place?.address ?? '') : plan.address,
+      memo: plan.memo,
+      stops: plan.stops,
+      location: plan.location,
+      suggestionId: plan.suggestionId,
+    );
+    return _update(
+      (d) => d.copyWith(
+        plans: [for (final p in d.plans) p.id == plan.id ? next : p],
+      ),
+      (repo) => repo.updatePlan(next),
+    );
+  }
+
   Future<void> deletePlan(String planId) => _update(
     (d) => d.copyWith(plans: [...d.plans.where((p) => p.id != planId)]),
     (repo) => repo.deletePlan(planId),
@@ -326,6 +355,7 @@ class AppController extends AsyncNotifier<AppData> {
     required String title,
     required DateTime date,
     Plan? fromPlan,
+    Place? place,
     String note = '',
     List<String> photoSources = const [],
   }) async {
@@ -345,7 +375,8 @@ class AppController extends AsyncNotifier<AppData> {
       date: dateOnly(date),
       createdBy: _data.uid,
       planId: fromPlan?.id,
-      placeId: fromPlan?.placeId,
+      // 選んだ行きたい場所。選ばなければ、予定の元の場所
+      placeId: place?.id ?? fromPlan?.placeId,
       note: note,
       photos: photos,
     );
@@ -354,6 +385,32 @@ class AppController extends AsyncNotifier<AppData> {
       (repo) => repo.addMemory(memory),
     );
     return memory;
+  }
+
+  /// 思い出の編集: 名前・日・行った場所・ひとこと日記を変える。写真はそのまま。
+  Future<void> updateMemory(
+    Memory memory, {
+    required String title,
+    required DateTime date,
+    required String note,
+    Place? place,
+  }) {
+    final next = Memory(
+      id: memory.id,
+      title: title,
+      date: dateOnly(date),
+      createdBy: memory.createdBy,
+      planId: memory.planId,
+      placeId: place?.id,
+      note: note,
+      photos: memory.photos,
+    );
+    return _update(
+      (d) => d.copyWith(
+        memories: [for (final m in d.memories) m.id == memory.id ? next : m],
+      ),
+      (repo) => repo.updateMemory(next),
+    );
   }
 
   Future<void> deleteMemory(String memoryId) async {

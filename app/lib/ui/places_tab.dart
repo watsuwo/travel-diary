@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/models.dart';
 import '../domain/planning.dart';
 import '../state/app_controller.dart';
+import 'format.dart';
 import 'l10n.dart';
 import 'map_view.dart';
 import 'place_detail_screen.dart';
@@ -101,15 +102,26 @@ class PlaceTile extends ConsumerWidget {
     final hearted = place.hearts.contains(data.uid);
     final matched = data.pair != null && place.isMatchedIn(data.pair!);
     final l = context.l10n;
+    // 予定が入っている・行ったことがある場所は、それが分かるようにする (タグのすぐあと。切れないように)
+    final today = ref.watch(clockProvider)();
+    final planned = upcomingPlanAt(data.plans, place.id, today);
+    final visited = planned == null
+        ? lastVisitAt(data.memories, place.id)
+        : null;
     return ListTile(
       title: Text(place.name, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(
         [
           placeTagLabel(l, place.tag),
+          if (planned != null)
+            l.placeStatusPlanned(formatDate(l, planned.date))
+          else if (visited != null)
+            l.placeStatusVisited(formatDateNear(l, visited, today)),
           if (matched) l.placesBothWant,
           if (place.memo.isNotEmpty) place.memo,
         ].join(l.listSeparator),
-        maxLines: 1,
+        // 予定の日まで読めるよう、2 行まで出す
+        maxLines: 2,
         overflow: TextOverflow.ellipsis,
       ),
       leading: CircleAvatar(

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/models.dart';
 import '../domain/questions.dart';
 import '../state/app_controller.dart';
+import 'confirm.dart';
 import 'format.dart';
 import 'l10n.dart';
 import 'save_place_sheet.dart';
@@ -11,9 +12,6 @@ import 'save_place_sheet.dart';
 /// 相手の呼び名。分からなければ「相手」。
 String _partnerName(AppLocalizations l, AppData data) =>
     data.pair?.names[data.pair?.partnerOf(data.uid)] ?? l.placePartnerFallback;
-
-/// 自分の呼び名。
-String _myName(AppData data) => data.pair?.names[data.uid] ?? '';
 
 /// 02 ホームの「今日の質問」のカード (docs/DESIGN.md「答え合わせの質問」の 4 つの状態)。
 class QuestionCard extends ConsumerWidget {
@@ -71,7 +69,7 @@ class QuestionCard extends ConsumerWidget {
                       answerButton(),
                     ],
                     QuestionStage.waitingPartner => [
-                      AnswerRow(name: _myName(data), text: mine?.text ?? ''),
+                      AnswerRow(name: l.questionMe, text: mine?.text ?? ''),
                       const SizedBox(height: 4),
                       Text(
                         l.questionWaitingPartner(partnerName),
@@ -79,7 +77,7 @@ class QuestionCard extends ConsumerWidget {
                       ),
                     ],
                     QuestionStage.revealed => [
-                      AnswerRow(name: _myName(data), text: mine?.text ?? ''),
+                      AnswerRow(name: l.questionMe, text: mine?.text ?? ''),
                       AnswerRow(
                         name: partnerName,
                         // 相手の答えを読み込んでいるあいだは空にしておく
@@ -214,52 +212,55 @@ class _AnswerScreenState extends ConsumerState<AnswerScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final theme = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l.questionTodayTitle)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          // 問いは、ホームの質問のカードと同じ強調の面にのせる
-          Card(
-            color: theme.colorScheme.secondaryContainer,
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Text(
-                l.question(widget.question.id),
-                style: theme.textTheme.titleLarge?.copyWith(
-                  color: theme.colorScheme.onSecondaryContainer,
-                  height: 1.5,
+    return DiscardGuard(
+      dirty: !_sending && _text.text.trim().isNotEmpty,
+      child: Scaffold(
+        appBar: AppBar(title: Text(l.questionTodayTitle)),
+        body: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            // 問いは、ホームの質問のカードと同じ強調の面にのせる
+            Card(
+              color: theme.colorScheme.secondaryContainer,
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Text(
+                  l.question(widget.question.id),
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: theme.colorScheme.onSecondaryContainer,
+                    height: 1.5,
+                  ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: 20),
-          TextField(
-            key: const Key('question.field'),
-            controller: _text,
-            autofocus: true,
-            minLines: 1,
-            maxLines: 4,
-            maxLength: Answer.maxLength,
-            decoration: InputDecoration(labelText: l.questionAnswerLabel),
-            onChanged: (_) => setState(() {}),
-          ),
-          Text(
-            l.questionAnswerNote,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+            const SizedBox(height: 20),
+            TextField(
+              key: const Key('question.field'),
+              controller: _text,
+              autofocus: true,
+              minLines: 1,
+              maxLines: 4,
+              maxLength: Answer.maxLength,
+              decoration: InputDecoration(labelText: l.questionAnswerLabel),
+              onChanged: (_) => setState(() {}),
             ),
-          ),
-          const SizedBox(height: 20),
-          FilledButton(
-            key: const Key('question.submit'),
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(52),
+            Text(
+              l.questionAnswerNote,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
-            onPressed: _text.text.trim().isEmpty || _sending ? null : _submit,
-            child: Text(l.questionAnswer),
-          ),
-        ],
+            const SizedBox(height: 20),
+            FilledButton(
+              key: const Key('question.submit'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+              ),
+              onPressed: _text.text.trim().isEmpty || _sending ? null : _submit,
+              child: Text(l.questionAnswer),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -305,7 +306,7 @@ class QuestionHistoryScreen extends ConsumerWidget {
                           style: theme.textTheme.titleMedium,
                         ),
                         const SizedBox(height: 4),
-                        AnswerRow(name: _myName(data), text: item.mine.text),
+                        AnswerRow(name: l.questionMe, text: item.mine.text),
                         AnswerRow(
                           name: partnerName,
                           text: item.partner.text,

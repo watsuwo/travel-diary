@@ -46,6 +46,9 @@ void main() {
     expect(fieldText(t, 'save.url'), 'https://maps.app.goo.gl/AbCd');
     expect(fieldText(t, 'save.name'), '喫茶 ふたり');
 
+    // タグは、はじめは選ばれていない
+    await t.tap(find.byKey(const Key('save.tag.food')));
+    await t.pump();
     await t.tap(find.byKey(const Key('save.submit')));
     await t.pumpAndSettle();
     final place = repo.data!.places.single;

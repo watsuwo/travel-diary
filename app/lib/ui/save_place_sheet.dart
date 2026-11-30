@@ -6,13 +6,17 @@ import 'package:material_ui/material_ui.dart';
 import '../data/place_previewer.dart';
 import '../domain/models.dart';
 import '../domain/place_preview.dart';
+import '../domain/planning.dart';
 import '../state/app_controller.dart';
+import 'confirm.dart';
 import 'l10n.dart';
 
 /// 03 保存シート。共有元の URL・名前・タグ・ひとことメモで行きたい場所を保存する。
 /// 新しく保存するとき、URL を入れると名前を読み取り、名前が空なら入れる (Firebase につないだ版だけ)。
 /// 共有シートで届いた文は [sharedText] に渡す (URL を取り出して入れ、すぐ読み取る)。
 /// [initialName] は名前の欄に入れておく文 (答え合わせの質問の、相手の答えなど)。
+/// タグは、はじめは選ばない (決まったタグのまま保存されないように)。同じ名前か URL の場所がもうあれば、保存する前に聞く。
+/// 書きかけで閉じようとしたら聞く。引いて閉じると確認を通らないので、閉じるのは右上のボタンと外側から。
 Future<void> showSavePlaceSheet(
   BuildContext context, {
   Place? editing,
@@ -22,7 +26,7 @@ Future<void> showSavePlaceSheet(
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    showDragHandle: true,
+    enableDrag: false,
     builder: (_) => SavePlaceSheet(
       editing: editing,
       sharedText: sharedText,
@@ -60,7 +64,24 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
   late final _url = TextEditingController(text: widget.editing?.url);
   late final _address = TextEditingController(text: widget.editing?.address);
   late final _memo = TextEditingController(text: widget.editing?.memo);
-  late var _tag = widget.editing?.tag ?? PlaceTag.food;
+  late PlaceTag? _tag = widget.editing?.tag;
+  var _saving = false;
+
+  /// 入れたものがあるか (あれば、閉じる前に聞く)。
+  bool get _dirty {
+    if (_saving) return false;
+    final e = widget.editing;
+    String t(TextEditingController c) => c.text.trim();
+    if (e == null) {
+      return _tag != null ||
+          [_name, _url, _address, _memo].any((c) => t(c).isNotEmpty);
+    }
+    return t(_name) != e.name ||
+        _tag != e.tag ||
+        t(_url) != e.url ||
+        t(_address) != e.address ||
+        t(_memo) != e.memo;
+  }
 
   /// 名前の読み取りの状態。
   Timer? _previewTimer;
@@ -101,7 +122,8 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
   /// URL が変わったら、打ち終わるのを少し待ってから名前を読み取る。
   void _onUrlChanged(String text) {
     _previewTimer?.cancel();
-    if (_previewFailed) setState(() => _previewFailed = false);
+    // 書きかけかどうかを見直す
+    setState(() => _previewFailed = false);
     // 読み取った URL から変わったら、その URL の位置は使わない
     if (extractUrl(text) != _previewedUrl) _location = null;
     _previewTimer = Timer(
@@ -146,20 +168,26 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
   Future<void> _save() async {
     final controller = ref.read(appControllerProvider.notifier);
     final editing = widget.editing;
+    final tag = _tag!;
     if (editing == null) {
+      final places = ref.read(appControllerProvider).value?.places ?? const [];
+      final same = findSamePlace(places, name: _name.text, url: _url.text);
+      if (same != null && !await _confirmDuplicate(same)) return;
+      setState(() => _saving = true);
       await controller.addPlace(
         name: _name.text.trim(),
-        tag: _tag,
+        tag: tag,
         url: _url.text.trim(),
         address: _address.text.trim(),
         memo: _memo.text.trim(),
         location: _location,
       );
     } else {
+      setState(() => _saving = true);
       await controller.updatePlace(
         editing.copyWith(
           name: _name.text.trim(),
-          tag: _tag,
+          tag: tag,
           url: _url.text.trim(),
           address: _address.text.trim(),
           memo: _memo.text.trim(),
@@ -169,139 +197,193 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
     if (mounted) Navigator.of(context).pop();
   }
 
+  /// 同じ場所がもうあるとき、それでも保存するか聞く。保存するなら true。
+  Future<bool> _confirmDuplicate(Place same) async {
+    final l = context.l10n;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l.savePlaceDuplicateTitle),
+        content: Text(l.savePlaceDuplicateBody(same.name)),
+        actions: [
+          TextButton(
+            key: const Key('save.duplicate.cancel'),
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l.commonCancel),
+          ),
+          TextButton(
+            key: const Key('save.duplicate.save'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l.commonSave),
+          ),
+        ],
+      ),
+    );
+    return ok ?? false;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        0,
-        20,
-        16 + MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      // 欄はスクロールし、保存のボタンはキーボードのすぐ上に固定する (欄が隠れても押せるように)
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Flexible(
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    widget.editing == null
-                        ? l.savePlaceNewTitle
-                        : l.savePlaceEditTitle,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    key: const Key('save.name'),
-                    controller: _name,
-                    autofocus: widget.editing == null,
-                    style: theme.textTheme.titleMedium,
-                    textInputAction: TextInputAction.next,
-                    decoration: _decoration(
-                      scheme,
-                      label: l.savePlaceNameLabel,
-                      icon: Icons.place_outlined,
-                    ),
-                    onChanged: (_) => setState(() {}),
-                  ),
-                  const SizedBox(height: 20),
-                  _Label(l.savePlaceTagLabel),
-                  // 3 つのタグを、アイコン付きの同じ大きさの札で並べる。選んだものはテラコッタの地
-                  Row(
-                    children: [
-                      for (final (i, t) in PlaceTag.values.indexed) ...[
-                        if (i > 0) const SizedBox(width: 8),
+    return DiscardGuard(
+      dirty: _dirty,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          8,
+          20,
+          16 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        // 欄はスクロールし、保存のボタンはキーボードのすぐ上に固定する (欄が隠れても押せるように)
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
                         Expanded(
-                          child: _TagTile(
-                            key: Key('save.tag.${t.name}'),
-                            icon: placeTagIcon(t),
-                            label: placeTagLabel(l, t),
-                            selected: _tag == t,
-                            onTap: () => setState(() => _tag = t),
+                          child: Text(
+                            widget.editing == null
+                                ? l.savePlaceNewTitle
+                                : l.savePlaceEditTitle,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  TextField(
-                    key: const Key('save.url'),
-                    controller: _url,
-                    keyboardType: TextInputType.url,
-                    textInputAction: TextInputAction.next,
-                    onChanged: _onUrlChanged,
-                    decoration:
-                        _decoration(
-                          scheme,
-                          label: l.savePlaceUrlLabel,
-                          icon: Icons.link,
-                        ).copyWith(
-                          helperText: _previewing
-                              ? l.savePlaceReadingUrl
-                              : _previewFailed
-                              ? l.savePlaceReadUrlFailed
-                              : null,
-                          suffixIcon: _previewing
-                              ? const Padding(
-                                  padding: EdgeInsets.all(14),
-                                  child: SizedBox.square(
-                                    dimension: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  ),
-                                )
-                              : null,
+                        IconButton(
+                          key: const Key('save.close'),
+                          tooltip: l.commonCloseTooltip,
+                          icon: const Icon(Icons.close),
+                          onPressed: () => Navigator.of(context).maybePop(),
                         ),
-                  ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: _address,
-                    textInputAction: TextInputAction.next,
-                    decoration: _decoration(
-                      scheme,
-                      label: l.savePlaceAddressLabel,
-                      icon: Icons.map_outlined,
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: _memo,
-                    minLines: 1,
-                    maxLines: 3,
-                    decoration: _decoration(
-                      scheme,
-                      label: l.savePlaceMemoLabel,
-                      icon: Icons.edit_note,
+                    const SizedBox(height: 8),
+                    TextField(
+                      key: const Key('save.name'),
+                      controller: _name,
+                      autofocus: widget.editing == null,
+                      style: theme.textTheme.titleMedium,
+                      textInputAction: TextInputAction.next,
+                      decoration: _decoration(
+                        scheme,
+                        label: l.savePlaceNameLabel,
+                        icon: Icons.place_outlined,
+                      ),
+                      onChanged: (_) => setState(() {}),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 20),
+                    _Label(l.savePlaceTagLabel),
+                    // 3 つのタグを、アイコン付きの同じ大きさの札で並べる。選んだものはテラコッタの地
+                    Row(
+                      children: [
+                        for (final (i, t) in PlaceTag.values.indexed) ...[
+                          if (i > 0) const SizedBox(width: 8),
+                          Expanded(
+                            child: _TagTile(
+                              key: Key('save.tag.${t.name}'),
+                              icon: placeTagIcon(t),
+                              label: placeTagLabel(l, t),
+                              selected: _tag == t,
+                              onTap: () => setState(() => _tag = t),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    if (_tag == null)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(2, 8, 2, 0),
+                        child: Text(
+                          l.savePlaceTagRequired,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    const SizedBox(height: 20),
+                    TextField(
+                      key: const Key('save.url'),
+                      controller: _url,
+                      keyboardType: TextInputType.url,
+                      textInputAction: TextInputAction.next,
+                      onChanged: _onUrlChanged,
+                      decoration:
+                          _decoration(
+                            scheme,
+                            label: l.savePlaceUrlLabel,
+                            icon: Icons.link,
+                          ).copyWith(
+                            helperText: _previewing
+                                ? l.savePlaceReadingUrl
+                                : _previewFailed
+                                ? l.savePlaceReadUrlFailed
+                                : null,
+                            suffixIcon: _previewing
+                                ? const Padding(
+                                    padding: EdgeInsets.all(14),
+                                    child: SizedBox.square(
+                                      dimension: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    ),
+                                  )
+                                : null,
+                          ),
+                    ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: _address,
+                      onChanged: (_) => setState(() {}),
+                      textInputAction: TextInputAction.next,
+                      decoration: _decoration(
+                        scheme,
+                        label: l.savePlaceAddressLabel,
+                        icon: Icons.map_outlined,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: _memo,
+                      onChanged: (_) => setState(() {}),
+                      minLines: 1,
+                      maxLines: 3,
+                      decoration: _decoration(
+                        scheme,
+                        label: l.savePlaceMemoLabel,
+                        icon: Icons.edit_note,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 16),
-          FilledButton(
-            key: const Key('save.submit'),
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(52),
-              textStyle: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
+            const SizedBox(height: 16),
+            FilledButton(
+              key: const Key('save.submit'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+                textStyle: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
+              onPressed: _name.text.trim().isEmpty || _tag == null || _saving
+                  ? null
+                  : _save,
+              child: Text(l.commonSave),
             ),
-            onPressed: _name.text.trim().isEmpty ? null : _save,
-            child: Text(l.commonSave),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

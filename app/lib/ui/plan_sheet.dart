@@ -1,0 +1,189 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../domain/models.dart';
+import '../state/app_controller.dart';
+import 'confirm.dart';
+import 'format.dart';
+import 'l10n.dart';
+import 'place_field.dart';
+
+/// 予定の追加・編集のシート (07 カレンダー)。名前・日付・行きたい場所 (なくてもよい) を入れる。
+/// [editing] がなければ [date] の日で新しく足す。行きたい場所を選んで名前が空なら、場所の名前を入れる。
+Future<void> showPlanSheet(
+  BuildContext context, {
+  Plan? editing,
+  DateTime? date,
+}) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  // 引いて閉じると書きかけの確認を通らないので、閉じるのは右上のボタンと外側から
+  enableDrag: false,
+  builder: (_) => PlanSheet(editing: editing, date: date),
+);
+
+class PlanSheet extends ConsumerStatefulWidget {
+  const PlanSheet({super.key, this.editing, this.date});
+
+  final Plan? editing;
+  final DateTime? date;
+
+  @override
+  ConsumerState<PlanSheet> createState() => _PlanSheetState();
+}
+
+class _PlanSheetState extends ConsumerState<PlanSheet> {
+  late final _initialDate = dateOnly(
+    widget.editing?.date ?? widget.date ?? ref.read(clockProvider)(),
+  );
+  late final _title = TextEditingController(text: widget.editing?.title);
+  late DateTime _date = _initialDate;
+  late String? _placeId = widget.editing?.placeId;
+  var _saving = false;
+
+  bool get _dirty =>
+      !_saving &&
+      (_title.text.trim() != (widget.editing?.title ?? '').trim() ||
+          _date != _initialDate ||
+          _placeId != widget.editing?.placeId);
+
+  @override
+  void dispose() {
+    _title.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDate() async {
+    final today = ref.read(clockProvider)();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _date,
+      firstDate: DateTime(today.year - 1),
+      lastDate: DateTime(today.year + 3),
+    );
+    if (picked != null) setState(() => _date = dateOnly(picked));
+  }
+
+  Future<void> _save() async {
+    setState(() => _saving = true);
+    final controller = ref.read(appControllerProvider.notifier);
+    final place = ref.read(appControllerProvider).value?.placeById(_placeId);
+    final title = _title.text.trim();
+    if (widget.editing case final plan?) {
+      await controller.updatePlan(
+        plan,
+        title: title,
+        date: _date,
+        place: place,
+      );
+    } else {
+      await controller.addPlan(title: title, date: _date, fromPlace: place);
+    }
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final editing = widget.editing != null;
+    return DiscardGuard(
+      dirty: _dirty,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          8,
+          8,
+          16 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    editing ? l.planEditTitle : l.planAddTitle,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  key: const Key('plan.close'),
+                  tooltip: l.commonCloseTooltip,
+                  icon: const Icon(Icons.close),
+                  onPressed: () => Navigator.of(context).maybePop(),
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: 8),
+                  TextField(
+                    key: const Key('plan.title'),
+                    controller: _title,
+                    autofocus: !editing,
+                    textInputAction: TextInputAction.done,
+                    decoration: InputDecoration(
+                      labelText: l.calendarAddPlanLabel,
+                      prefixIcon: const Icon(Icons.event_outlined),
+                    ),
+                    onChanged: (_) => setState(() {}),
+                  ),
+                  const SizedBox(height: 12),
+                  // 日付は、入力欄と同じ形の欄を押して選ぶ
+                  InkWell(
+                    key: const Key('plan.date'),
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: _pickDate,
+                    child: InputDecorator(
+                      decoration: InputDecoration(
+                        labelText: l.planDateLabel,
+                        prefixIcon: const Icon(Icons.calendar_month_outlined),
+                        suffixIcon: const Icon(Icons.expand_more),
+                      ),
+                      child: Text(
+                        formatDate(l, _date),
+                        style: theme.textTheme.bodyLarge,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  PlaceField(
+                    key: const Key('plan.place'),
+                    label: l.planPlaceLabel,
+                    value: _placeId,
+                    onChanged: (p) => setState(() {
+                      _placeId = p?.id;
+                      if (p != null && _title.text.trim().isEmpty) {
+                        _title.text = p.name;
+                      }
+                    }),
+                  ),
+                  const SizedBox(height: 20),
+                  FilledButton(
+                    key: const Key('plan.save'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                    ),
+                    onPressed: _title.text.trim().isEmpty || _saving
+                        ? null
+                        : _save,
+                    child: Text(
+                      editing ? l.commonSave : l.calendarAddPlanSubmit,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

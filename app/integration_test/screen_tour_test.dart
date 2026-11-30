@@ -304,6 +304,9 @@ void main() {
     await shot(t, 'save_place');
     await t.enterText(find.byKey(const Key('save.name')), '代々木公園');
     await shot(t, 'save_place_filled');
+    // タグは、はじめは選ばれていない
+    await t.tap(find.byKey(const Key('save.tag.food')));
+    await t.pump();
     await t.tap(find.byKey(const Key('save.submit')));
     await settle(t);
 

@@ -3,9 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../domain/place_preview.dart';
+import '../domain/planning.dart';
 import '../state/app_controller.dart';
 import 'confirm.dart';
 import 'date_pick_screen.dart';
+import 'format.dart';
+import 'home_shell.dart';
 import 'l10n.dart';
 import 'section_heading.dart';
 import 'map_pick_screen.dart';
@@ -13,6 +16,8 @@ import 'map_view.dart';
 import 'save_place_sheet.dart';
 
 /// 05 場所詳細。メモ・地図 (位置がわかれば小さな地図、なければ地図で位置を決める)。「この日行く」で予定にする。
+/// これからの予定があれば「◯日に行く予定」と出し、下のボタンを「予定を見る」にする (同じ場所に予定を重ねないように)。
+/// 思い出があれば「◯日に行った」と出す。
 class PlaceDetailScreen extends ConsumerWidget {
   const PlaceDetailScreen({super.key, required this.placeId});
 
@@ -39,6 +44,12 @@ class PlaceDetailScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final matched = place.isMatchedIn(pair);
+    final today = ref.watch(clockProvider)();
+    final planned = upcomingPlanAt(data.plans, place.id, today);
+    final visited = lastVisitAt(data.memories, place.id);
+    void schedule() => Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => DatePickScreen(place: place)),
+    );
     final mapQuery = location != null
         ? '${location.lat},${location.lng}'
         : place.address.isNotEmpty
@@ -115,6 +126,22 @@ class PlaceDetailScreen extends ConsumerWidget {
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: scheme.primary,
                               fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        if (planned != null)
+                          Text(
+                            l.placeStatusPlanned(formatDate(l, planned.date)),
+                            key: const Key('place.planned'),
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        if (visited != null)
+                          Text(
+                            l.placeStatusVisited(
+                              formatDateNear(l, visited, today),
+                            ),
+                            key: const Key('place.visited'),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: scheme.onSurfaceVariant,
                             ),
                           ),
                       ],
@@ -218,19 +245,42 @@ class PlaceDetailScreen extends ConsumerWidget {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: FilledButton.icon(
-            key: const Key('place.schedule'),
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(52),
-            ),
-            icon: const Icon(Icons.event_available),
-            label: Text(l.placeSchedule),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => DatePickScreen(place: place),
-              ),
-            ),
-          ),
+          child: planned == null
+              ? FilledButton.icon(
+                  key: const Key('place.schedule'),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                  ),
+                  icon: const Icon(Icons.event_available),
+                  label: Text(l.placeSchedule),
+                  onPressed: schedule,
+                )
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // 予定があれば、その日をカレンダーで開く
+                    FilledButton.icon(
+                      key: const Key('place.viewPlan'),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(52),
+                      ),
+                      icon: const Icon(Icons.event),
+                      label: Text(l.placeViewPlan),
+                      onPressed: () {
+                        Navigator.of(context).popUntil((r) => r.isFirst);
+                        ref
+                            .read(calendarDayRequestProvider.notifier)
+                            .show(planned.date);
+                      },
+                    ),
+                    TextButton(
+                      key: const Key('place.schedule'),
+                      onPressed: schedule,
+                      child: Text(l.placeScheduleAnother),
+                    ),
+                  ],
+                ),
         ),
       ),
     );

@@ -65,6 +65,10 @@ class HomeTab extends ConsumerWidget {
     final onThisDay = memoriesOnThisDay(data.memories, today);
     final news = partnerNews(data, today);
     final question = todayQuestion(data, today);
+    // 自分がまだ答えていない (答える番がある) か
+    final askMe =
+        question?.stage == QuestionStage.open ||
+        question?.stage == QuestionStage.partnerAnswered;
     ref.watch(notificationsProvider); // 許可・閉じたことが変わったら出し直す
     final showNotificationPrompt = ref
         .read(notificationsProvider.notifier)
@@ -119,6 +123,9 @@ class HomeTab extends ConsumerWidget {
                   pair.names[pair.partnerOf(data.uid)] ??
                   l.placePartnerFallback,
             ),
+          // まだ自分が答えていない今日の質問は、「思い出にする？」「1年前の今日」より上に出す
+          // (下まで送らなくても気づけるように。新着と、はじめの設定の案内よりは下)
+          if (question != null && askMe) QuestionCard(today: question),
           for (final plan in awaiting.take(3))
             Card(
               color: theme.colorScheme.secondaryContainer,
@@ -151,7 +158,8 @@ class HomeTab extends ConsumerWidget {
           // 思い出にする催促などより下。急ぎではないので
           if (showBirthdayPrompt) const _BirthdayPromptCard(),
           // 今日の質問は毎日あるので、ときどきしか出ない「思い出にする？」「1年前の今日」より下に置く
-          if (question != null) QuestionCard(today: question),
+          // 答えたあと (相手を待つ・答え合わせ) は急がないので、ほかのカードより下に置く
+          if (question != null && !askMe) QuestionCard(today: question),
           // 用意した質問を全部答え終えたら、カードの代わりに「これまでの質問」だけを置く
           if (question == null &&
               pair.isComplete &&

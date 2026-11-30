@@ -122,7 +122,10 @@ void main() {
     await show(t, '地図');
     expect(find.text('pin:海辺のカフェ(2件)'), findsOneWidget);
     expect(find.text('pin:水族館'), findsOneWidget);
-    expect(find.text('位置のない思い出が2件あります。'), findsOneWidget);
+    expect(
+      find.text('位置のない思い出が2件あります。思い出を編集して行った場所を選ぶと、地図に出ます。'),
+      findsOneWidget,
+    );
 
     // 1 つならその思い出を開く
     await t.tap(find.byKey(const Key('map.pin.aquarium')));

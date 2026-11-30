@@ -22,6 +22,20 @@ import 'places_tab.dart';
 import 'save_place_sheet.dart';
 import 'weekend_screen.dart';
 
+/// ほかの画面から、カレンダーのタブでその日を開くよう頼む (場所の詳しい画面の「予定を見る」)。
+/// 押された画面は下部タブの上に積んだ別の画面なので、HomeShell をたどれない。ここを通して頼む。
+final calendarDayRequestProvider =
+    NotifierProvider<CalendarDayRequest, DateTime?>(CalendarDayRequest.new);
+
+class CalendarDayRequest extends Notifier<DateTime?> {
+  @override
+  DateTime? build() => null;
+
+  void show(DateTime day) => state = day;
+
+  void clear() => state = null;
+}
+
 /// 下部タブ (ホーム・カレンダー・行きたい・思い出)。
 /// 追加ボタンはタブの中ではなくここに置く。通知 (SnackBar) はいちばん外の Scaffold に出るので、
 /// タブの中に置くと通知がボタンに重なって押せなくなる。
@@ -178,6 +192,11 @@ class HomeShellState extends ConsumerState<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(calendarDayRequestProvider, (_, day) {
+      if (day == null) return;
+      ref.read(calendarDayRequestProvider.notifier).clear();
+      showOnCalendar(day);
+    });
     final unpaired =
         ref.watch(appControllerProvider).value?.pair?.isUnpaired ?? false;
     return Scaffold(
@@ -202,7 +221,13 @@ class HomeShellState extends ConsumerState<HomeShell> {
         ),
         child: NavigationBar(
           selectedIndex: _index,
-          onDestinationSelected: select,
+          // タブを替えたら、前のタブの知らせ (「予定に入れました」など) は閉じる (別のタブの話に見えないように)
+          onDestinationSelected: (i) {
+            if (i != _index) {
+              ScaffoldMessenger.of(context).hideCurrentSnackBar();
+            }
+            select(i);
+          },
           destinations: [
             for (final t in _tabs(context.l10n))
               NavigationDestination(

@@ -442,6 +442,18 @@ class FirestoreAppRepository implements AppRepository {
     _pair.collection('plans').doc(plan.id).set(_withoutId(plan.toJson())),
   );
 
+  /// アプリが書ける項目だけを書く (週末の案の項目はサーバーだけが書く。firestore.rules の plans)。
+  @override
+  Future<void> updatePlan(Plan plan) => _fire(
+    _pair.collection('plans').doc(plan.id).update({
+      'title': plan.title,
+      'date': ymd(plan.date),
+      'placeId': plan.placeId,
+      'address': plan.address,
+      'memo': plan.memo,
+    }),
+  );
+
   @override
   Future<void> deletePlan(String planId) =>
       _fire(_pair.collection('plans').doc(planId).delete());
@@ -461,6 +473,17 @@ class FirestoreAppRepository implements AppRepository {
         .collection('memories')
         .doc(memory.id)
         .set(_withoutId(memory.toJson())),
+  );
+
+  /// 写真と作った人は書かない (写真は Storage の置き場所とそろえておくため)。
+  @override
+  Future<void> updateMemory(Memory memory) => _fire(
+    _pair.collection('memories').doc(memory.id).update({
+      'title': memory.title,
+      'date': ymd(memory.date),
+      'placeId': memory.placeId,
+      'note': memory.note,
+    }),
   );
 
   @override

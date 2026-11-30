@@ -231,11 +231,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarNextMonth => 'Next month';
 
   @override
-  String calendarAddPlanTitle(String date) {
-    return 'Plan for $date';
-  }
-
-  @override
   String get calendarAddPlanLabel => 'Plan name';
 
   @override
@@ -478,9 +473,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pairingFeatureMemoriesBody =>
       'Keep photos and a note from each outing in your shared album.';
-
-  @override
-  String get pairingFormHeading => 'Create your notebook';
 
   @override
   String get pairingNameLabel => 'Your nickname';
@@ -1083,8 +1075,9 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count memories have no location.',
-      one: '1 memory has no location.',
+      other:
+          '$count memories have no location. Edit them and choose a place to show them on the map.',
+      one: '1 memory has no location. Edit it and choose a place to show it on the map.',
     );
     return '$_temp0';
   }
@@ -1394,4 +1387,94 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get weekendWeatherSource => 'Weather: Japan Meteorological Agency';
+
+  @override
+  String placeStatusPlanned(String date) {
+    return 'Going on $date';
+  }
+
+  @override
+  String placeStatusVisited(String date) {
+    return 'Visited on $date';
+  }
+
+  @override
+  String get placeViewPlan => 'View plan';
+
+  @override
+  String get placeScheduleAnother => 'Go on another day too';
+
+  @override
+  String datePickAlreadyPlanned(String date) {
+    return 'This place is already planned for $date.';
+  }
+
+  @override
+  String get commonUndo => 'Undo';
+
+  @override
+  String get discardTitle => 'Discard changes?';
+
+  @override
+  String get discardBody => 'What you entered won\'t be saved.';
+
+  @override
+  String get discardConfirm => 'Discard';
+
+  @override
+  String get discardKeepEditing => 'Keep editing';
+
+  @override
+  String get planAddTitle => 'New plan';
+
+  @override
+  String get planEditTitle => 'Edit plan';
+
+  @override
+  String get planDateLabel => 'Date';
+
+  @override
+  String get planPlaceLabel => 'Place (optional)';
+
+  @override
+  String get planPlaceNone => 'None';
+
+  @override
+  String get planEditTooltip => 'Edit plan';
+
+  @override
+  String get memoryEditTitle => 'Edit memory';
+
+  @override
+  String get memoryPlaceLabel => 'Place (optional)';
+
+  @override
+  String get memoryEditPhotosNote => 'Photos can\'t be changed here.';
+
+  @override
+  String get pairingModeCreate => 'New notebook';
+
+  @override
+  String get pairingModeJoin => 'Join with code';
+
+  @override
+  String get pairingCreateModeHint =>
+      'If your partner sent you an invite code, choose \"Join with code\".';
+
+  @override
+  String get savePlaceDuplicateTitle => 'Save again?';
+
+  @override
+  String savePlaceDuplicateBody(String name) {
+    return '\"$name\" is already in your places. Saving it again will list it twice.';
+  }
+
+  @override
+  String get savePlaceTagRequired => 'Choose a tag.';
+
+  @override
+  String get questionMe => 'You';
+
+  @override
+  String get commonCloseTooltip => 'Close';
 }

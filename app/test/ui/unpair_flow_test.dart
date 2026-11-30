@@ -22,6 +22,12 @@ void main() {
     final shared = <List<String>>[];
     await t.pumpWidget(testApp(testOverrides(repo: repo, shared: shared)));
     await t.pumpAndSettle();
+    // 1年前の今日は、まだ答えていない今日の質問より下にある
+    await t.scrollUntilVisible(
+      find.text('1年前の今日'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('1年前の今日'), findsOneWidget);
     expect(find.text('「映画」を思い出にする？'), findsOneWidget);
 

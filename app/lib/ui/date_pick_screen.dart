@@ -11,6 +11,8 @@ import 'l10n.dart';
 /// 06 日付を選ぶ。予定の入っていない週末を 3 つ提案する。
 /// ふたりそれぞれの「予定あり」(端末カレンダーの読み取りをオンにした人の分) も除く。
 /// 日を押すと、その日で予定に入れる (決めるのはふたりの会話で。相手には予定の通知が届く)。
+/// 押しまちがえたときのために、入れたあとの知らせに「元に戻す」を置く。
+/// その場所にもう予定があれば、その日を書いておく (同じ場所に予定を重ねないように)。
 class DatePickScreen extends ConsumerWidget {
   const DatePickScreen({super.key, required this.place});
 
@@ -21,14 +23,22 @@ class DatePickScreen extends ConsumerWidget {
     WidgetRef ref,
     DateTime date,
   ) async {
-    await ref
-        .read(appControllerProvider.notifier)
-        .addPlan(title: place.name, date: date, fromPlace: place);
+    final controller = ref.read(appControllerProvider.notifier);
+    final plan = await controller.addPlan(
+      title: place.name,
+      date: date,
+      fromPlace: place,
+    );
     if (!context.mounted) return;
     final l = context.l10n;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(l.datePickScheduled(formatDate(l, date), place.name)),
+        action: SnackBarAction(
+          key: const Key('datePick.undo'),
+          label: l.commonUndo,
+          onPressed: () => controller.deletePlan(plan.id),
+        ),
       ),
     );
     Navigator.of(context).popUntil((r) => r.isFirst);
@@ -41,6 +51,7 @@ class DatePickScreen extends ConsumerWidget {
     // ふたりの予定と、ふたりそれぞれの「予定あり」(端末カレンダー) の日を除く
     final busy = {for (final p in data.plans) p.date, ...data.busyDays};
     final suggestions = suggestDates(today, busy);
+    final planned = upcomingPlanAt(data.plans, place.id, today);
     final l = context.l10n;
     final theme = Theme.of(context);
 
@@ -59,6 +70,17 @@ class DatePickScreen extends ConsumerWidget {
               ),
             ],
           ),
+          if (planned != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                l.datePickAlreadyPlanned(formatDate(l, planned.date)),
+                key: const Key('datePick.alreadyPlanned'),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+            ),
           const SizedBox(height: 16),
           Text(l.datePickFreeDays, style: theme.textTheme.titleMedium),
           if (data.busy.isNotEmpty)
