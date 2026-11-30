@@ -44,7 +44,7 @@ AppData data() {
         title: '水族館',
         date: DateTime(2024, 4, 20),
         createdBy: 'you',
-        placeId: 'aquarium',
+        placeIds: ['aquarium'],
       ),
     ],
   );

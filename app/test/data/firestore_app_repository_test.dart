@@ -111,7 +111,7 @@ void main() {
         title: '花火大会',
         date: DateTime(2024, 4, 21),
         createdBy: 'alice',
-        placeId: 'p9',
+        placeIds: ['p9'],
         note: 'たのしかった',
         photos: memory.photos,
       ),
@@ -128,7 +128,7 @@ void main() {
     expect(m['title'], '花火大会');
     expect(m['date'], '2024-04-21');
     expect(m['note'], 'たのしかった');
-    expect(m['placeId'], 'p9');
+    expect(m['placeIds'], ['p9']);
     expect(m['createdBy'], 'bob');
     expect(m['photos'], ['pairs/pair/memories/m1/1.jpg']);
   });
@@ -243,7 +243,7 @@ void main() {
           date: DateTime(2024, 4, 20),
           createdBy: 'alice',
           planId: 'pl1',
-          placeId: 'p1',
+          placeIds: ['p1'],
           note: 'きれいだった',
           photos: const ['pairs/pair/memories/m1/1.jpg'],
         ),
@@ -266,7 +266,7 @@ void main() {
       final m = now().memories.single;
       expect(m.title, '花火大会');
       expect(m.date, DateTime(2024, 4, 21));
-      expect(m.placeId, isNull);
+      expect(m.placeIds, isEmpty);
       expect(m.note, '');
       // 写真は渡した並びになる。予定とのつながり・作った人は、編集では変わらない
       expect(m.photos, ['pairs/pair/memories/m1/2.jpg']);

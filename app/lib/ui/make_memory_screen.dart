@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -48,12 +49,12 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
       widget.editing?.date ??
       widget.fromPlan?.date ??
       dateOnly(ref.read(clockProvider)());
-  late final _initialPlaceId =
-      widget.editing?.placeId ?? widget.fromPlan?.placeId;
+  late final _initialPlaceIds =
+      widget.editing?.placeIds ?? [?widget.fromPlan?.placeId];
   late final _title = TextEditingController(text: _initialTitle);
   late final _note = TextEditingController(text: widget.editing?.note);
   late DateTime _date = _initialDate;
-  late String? _placeId = _initialPlaceId;
+  late List<String> _placeIds = [..._initialPlaceIds];
   final _photos = <String>[];
 
   /// 編集のとき、残している今の写真 (外すと減る)。
@@ -77,7 +78,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
       (_title.text.trim() != _initialTitle.trim() ||
           _note.text.trim() != (widget.editing?.note ?? '').trim() ||
           _date != _initialDate ||
-          _placeId != _initialPlaceId ||
+          !listEquals(_placeIds, _initialPlaceIds) ||
           _photos.isNotEmpty ||
           _kept.length != (widget.editing?.photos.length ?? 0) ||
           _chosen.isNotEmpty);
@@ -123,14 +124,13 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
   Future<void> _save() async {
     setState(() => _saving = true);
     final controller = ref.read(appControllerProvider.notifier);
-    final place = ref.read(appControllerProvider).value?.placeById(_placeId);
     if (widget.editing case final memory?) {
       await controller.updateMemory(
         memory,
         title: _title.text.trim(),
         date: _date,
         note: _note.text.trim(),
-        place: place,
+        placeIds: _placeIds,
         keepPhotos: _kept,
         addPhotoSources: _photos,
       );
@@ -146,7 +146,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
       title: _title.text.trim(),
       date: _date,
       fromPlan: widget.fromPlan,
-      place: place,
+      placeIds: _placeIds,
       note: _note.text.trim(),
       photoSources: [...chosen, ..._photos],
     );
@@ -202,11 +202,10 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
             ),
             const SizedBox(height: 12),
             // 行きたい場所から選ぶと、思い出の地図に出る
-            PlaceField(
-              key: const Key('memory.place'),
+            PlacesField(
               label: l.memoryPlaceLabel,
-              value: _placeId,
-              onChanged: (p) => setState(() => _placeId = p?.id),
+              value: _placeIds,
+              onChanged: (ids) => setState(() => _placeIds = ids),
             ),
             const SizedBox(height: 12),
             TextField(

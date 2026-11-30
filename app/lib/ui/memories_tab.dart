@@ -289,10 +289,10 @@ class _MemoryCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    final place = ref
-        .watch(appControllerProvider)
-        .requireValue
-        .placeById(memory.placeId);
+    final data = ref.watch(appControllerProvider).requireValue;
+    // 行った場所 (消えた場所は除く)。サムネと 2 行目には先頭の場所を出し、残りは数にする
+    final places = [for (final id in memory.placeIds) ?data.placeById(id)];
+    final place = places.firstOrNull;
     final addButton = IconButton.filledTonal(
       key: Key('memories.addPhoto.${memory.id}'),
       tooltip: l.memoriesAddPhotoTooltip,
@@ -350,7 +350,10 @@ class _MemoryCard extends ConsumerWidget {
               subtitle: Text(
                 [
                   formatDate(l, memory.date),
-                  if (place != null && memory.photos.isEmpty) place.name,
+                  if (place != null && memory.photos.isEmpty)
+                    places.length > 1
+                        ? l.memoryPlaceMore(place.name, places.length - 1)
+                        : place.name,
                   if (memory.photos.length > 1)
                     l.memoriesPhotoCount(memory.photos.length),
                   if (memory.note.isNotEmpty) memory.note,

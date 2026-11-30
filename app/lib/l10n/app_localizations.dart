@@ -2355,6 +2355,18 @@ abstract class AppLocalizations {
   /// **'思い出の編集'**
   String get memoryEditTitle;
 
+  /// 思い出の行った場所: 選ぶ場所を足すボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'場所を追加'**
+  String get memoryPlaceAdd;
+
+  /// 思い出の一覧: 行った場所が複数あるとき (先頭の場所の名前と、残りの数)
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}ほか{count}か所'**
+  String memoryPlaceMore(String name, int count);
+
   /// 思い出の編集の、行きたい場所から行った場所を選ぶ欄の名前。選ぶと思い出の地図に出る
   ///
   /// In ja, this message translates to:

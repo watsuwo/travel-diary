@@ -1381,6 +1381,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoryEditTitle => '思い出の編集';
 
   @override
+  String get memoryPlaceAdd => '場所を追加';
+
+  @override
+  String memoryPlaceMore(String name, int count) {
+    return '$nameほか$countか所';
+  }
+
+  @override
   String get memoryPlaceLabel => '行った場所(なくてもよい)';
 
   @override

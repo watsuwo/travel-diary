@@ -101,6 +101,30 @@ void main() {
     expect(pair.copyWith(startedOn: DateTime(2024, 4, 2)).isUnpaired, isFalse);
   });
 
+  test('思い出の行った場所は placeIds で読み書きする。前の形 (placeId 1 つ) も読める', () {
+    final legacy = Memory.fromJson({
+      'id': 'm',
+      'title': '花火',
+      'date': '2024-04-20',
+      'placeId': 'old',
+    });
+    expect(legacy.placeIds, ['old']);
+    final now = Memory.fromJson({
+      'id': 'm',
+      'title': '花火',
+      'date': '2024-04-20',
+      'placeIds': ['a', 'b'],
+      'placeId': 'old',
+    });
+    expect(now.placeIds, ['a', 'b']);
+    expect(Memory.fromJson(now.toJson()).placeIds, ['a', 'b']);
+    expect(now.toJson().containsKey('placeId'), isFalse);
+    expect(
+      Memory.fromJson({'id': 'm', 'title': 't', 'date': '2024-04-20'}).placeIds,
+      isEmpty,
+    );
+  });
+
   test('付き合った日がないペアは、startedOn を書かず、読むと null になる', () {
     const pair = Pair(
       id: 'p',

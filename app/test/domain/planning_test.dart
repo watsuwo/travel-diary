@@ -160,12 +160,12 @@ void main() {
     });
 
     test('lastVisitAt は、その場所の思い出のいちばん新しい日', () {
-      Memory m(String id, String? placeId, DateTime date) => Memory(
+      Memory m(String id, String placeId, DateTime date) => Memory(
         id: id,
         title: id,
         date: date,
         createdBy: 'a',
-        placeId: placeId,
+        placeIds: [placeId],
       );
       final memories = [
         m('1', 'x', DateTime(2023, 1, 1)),

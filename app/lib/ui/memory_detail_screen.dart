@@ -90,23 +90,27 @@ class MemoryDetailScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (data.placeById(memory.placeId) case final place?) ...[
+                if ([for (final id in memory.placeIds) ?data.placeById(id)]
+                    case final places when places.isNotEmpty) ...[
                   SectionHeading(l.memoryPlaceHeading),
-                  Card(
-                    child: ListTile(
-                      leading: Icon(
-                        placeTagIcon(place.tag),
-                        color: theme.colorScheme.primary,
-                      ),
-                      title: Text(place.name),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => PlaceDetailScreen(placeId: place.id),
+                  for (final place in places)
+                    Card(
+                      child: ListTile(
+                        key: Key('memory.place.${place.id}'),
+                        leading: Icon(
+                          placeTagIcon(place.tag),
+                          color: theme.colorScheme.primary,
+                        ),
+                        title: Text(place.name),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                PlaceDetailScreen(placeId: place.id),
+                          ),
                         ),
                       ),
                     ),
-                  ),
                 ],
                 if (memory.note.isNotEmpty) ...[
                   SectionHeading(l.memoryNoteHeading),

@@ -29,7 +29,7 @@ erDiagram
   pairs ||--o{ suggestions : "週末の案 (週ごと)"
   plans |o--o| places : "placeId"
   memories |o--o| plans : "planId"
-  memories |o--o| places : "placeId"
+  memories }o--o{ places : "placeIds"
   suggestions |o--o| plans : "この案で行く"
   pairs }o--o| stations : "weekend.stationId"
   eventSources }o--|| spots : "spotId (会場)"
@@ -120,7 +120,7 @@ crawlRuns/{runId}                        巡回の記録
 | --- | --- | --- |
 | `places` | `name`・`tag`(`food`・`trip`・`outing`)・`addedBy`・`createdAt`・`url`・`address`・`memo`・`hearts`(uid の並び、2 つまで)・`lat`・`lng` | ハートは自分の分だけ付け外しできる |
 | `plans` | `title`・`date`・`createdBy`・`placeId`・`address`・`memo`。案から作った予定は `stops`・`lat`・`lng`・`suggestionId` も | 案の項目は関数だけが書く(アプリは消すだけできる) |
-| `memories` | `title`・`date`・`createdBy`・`planId`・`placeId`・`note`(2,000 文字まで)・`photos`(Storage のパスの並び、100 まで) | |
+| `memories` | `title`・`date`・`createdBy`・`planId`・`placeIds`(行った場所の並び、30 まで。前の形の `placeId` は、書き直すときに消す)・`note`(2,000 文字まで)・`photos`(Storage のパスの並び、100 まで) | |
 | `specialDays` | `kind`(`birthday`・`other`)・`title`・`date`・`createdBy`・`yearly` | 毎年の日と「◯周年」は表示のときに計算する |
 | `busy/{uid}` | `days`(日付の並び、400 まで)・`updatedAt` | 予定の名前・時刻は送らない |
 | `answers/{questionId}_{uid}` | `questionId`・`uid`・`text`(200 文字まで)・`answeredAt` | 書き直せない・消せない |

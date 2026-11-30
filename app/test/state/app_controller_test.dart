@@ -219,6 +219,7 @@ void main() {
         title: '花火大会',
         date: DateTime(2024, 4, 21),
         note: '',
+        placeIds: const [],
       );
       final saved = repo.data!.memories.single;
       expect(saved.title, '花火大会');

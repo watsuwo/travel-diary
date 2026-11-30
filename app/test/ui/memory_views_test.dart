@@ -26,14 +26,14 @@ Memory memory(
   String id,
   String title,
   DateTime date, {
-  String? placeId,
+  List<String> placeIds = const [],
   List<String> photos = const [],
 }) => Memory(
   id: id,
   title: title,
   date: date,
   createdBy: 'me',
-  placeId: placeId,
+  placeIds: placeIds,
   photos: photos,
 );
 
@@ -48,18 +48,18 @@ final memories = [
     'm1',
     '初めてのカフェ',
     DateTime(2024, 4, 6),
-    placeId: 'cafe',
+    placeIds: ['cafe'],
     photos: ['a1.jpg', 'a2.jpg'],
   ),
   memory(
     'm2',
     'また海辺のカフェ',
     DateTime(2024, 5, 4),
-    placeId: 'cafe',
+    placeIds: ['cafe'],
     photos: ['b1.jpg'],
   ),
-  memory('m3', 'ペンギン', DateTime(2024, 4, 20), placeId: 'aquarium'),
-  memory('m4', 'お花見', DateTime(2024, 3, 30), placeId: 'park'),
+  memory('m3', 'ペンギン', DateTime(2024, 4, 20), placeIds: ['aquarium']),
+  memory('m4', 'お花見', DateTime(2024, 3, 30), placeIds: ['park']),
   memory('m5', '家でごはん', DateTime(2024, 3, 1)),
 ];
 
@@ -183,7 +183,7 @@ void main() {
     // 消えた場所の思い出も、置けない数に入る
     expect(
       memoryPins([
-        memory('x', 'x', DateTime(2024), placeId: 'gone'),
+        memory('x', 'x', DateTime(2024), placeIds: ['gone']),
       ], places).unplaced,
       1,
     );
@@ -295,6 +295,6 @@ void main() {
     final m = repo.data!.memories.firstWhere((m) => m.id == 'm3');
     expect(m.photos, hasLength(1));
     expect(m.title, 'ペンギン');
-    expect(m.placeId, 'aquarium');
+    expect(m.placeIds, ['aquarium']);
   });
 }
