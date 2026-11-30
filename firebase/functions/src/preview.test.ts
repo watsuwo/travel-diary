@@ -11,6 +11,7 @@ import {
   googleMapsPlaceName,
   isPublicAddress,
   parsePreviewRequest,
+  stripTabelogArea,
   MAX_TAG_LENGTH,
   metaTags,
   readTitle,
@@ -63,10 +64,21 @@ test('og:title を名前にし、後ろに付いたサイト名は除く', () =>
     <meta property="og:title" content="喫茶 ふたり (渋谷/喫茶店) - 食べログ">
     <title>ちがう題名</title></head></html>`;
   assert.deepEqual(extractPreview(html, new URL('https://tabelog.com/x')), {
-    title: '喫茶 ふたり (渋谷/喫茶店)',
+    // 食べログの「(エリア/ジャンル)」も除く
+    title: '喫茶 ふたり',
     siteName: '食べログ',
     location: null,
   });
+});
+
+test('食べログの題名の「(エリア/ジャンル)」は、食べログのページで、括弧の中に「/」があるときだけ除く', () => {
+  const tabelog = new URL('https://tabelog.com/kumamoto/A4301/A430101/43001251/');
+  assert.equal(stripTabelogArea('相撲寿司大砲部屋 (辛島町/寿司)', tabelog), '相撲寿司大砲部屋');
+  assert.equal(stripTabelogArea('喫茶 ふたり（渋谷/喫茶店、カフェ）', tabelog), '喫茶 ふたり');
+  assert.equal(stripTabelogArea('ビストロ (本店)', tabelog), 'ビストロ (本店)');
+  assert.equal(stripTabelogArea('(渋谷/喫茶店)', tabelog), '(渋谷/喫茶店)');
+  assert.equal(stripTabelogArea('海辺 (逗子/カフェ)', new URL('https://example.com/')), '海辺 (逗子/カフェ)');
+  assert.equal(stripTabelogArea('海辺 (逗子/カフェ)', new URL('https://s.tabelog.com/x')), '海辺');
 });
 
 test('og:title がなければ twitter:title、それもなければ title を使う', () => {
