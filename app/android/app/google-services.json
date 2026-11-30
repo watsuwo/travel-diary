@@ -1,0 +1,98 @@
+{
+  "project_info": {
+    "project_number": "77091809642",
+    "project_id": "odekake-techo",
+    "storage_bucket": "odekake-techo.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:77091809642:android:c5751414ef976b000e5d13",
+        "android_client_info": {
+          "package_name": "com.watsuwo.odekake"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "77091809642-sbgq8rm66o0morhbn6mgsdk6muo0lvp0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.watsuwo.odekake",
+            "certificate_hash": "13eb7acc40835e507de224fcd89cf7ec04d50fb2"
+          }
+        },
+        {
+          "client_id": "77091809642-jv1dbojqr4vbgag7s5thie6tau7tktbs.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBgRUN2rtkcBRo8Cc8WxjNseHI2U_1-uSg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "77091809642-jv1dbojqr4vbgag7s5thie6tau7tktbs.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "77091809642-1pgbvlcg4m0ru4n0nnmebs02fc5siltd.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.watsuwo.odekake"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:77091809642:android:97450408fc480eb30e5d13",
+        "android_client_info": {
+          "package_name": "com.watsuwo.odekaketecho"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "77091809642-ciaj2ar0r7gbv7931hfoq6ls2rmp36nk.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.watsuwo.odekaketecho",
+            "certificate_hash": "13eb7acc40835e507de224fcd89cf7ec04d50fb2"
+          }
+        },
+        {
+          "client_id": "77091809642-jv1dbojqr4vbgag7s5thie6tau7tktbs.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBgRUN2rtkcBRo8Cc8WxjNseHI2U_1-uSg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "77091809642-jv1dbojqr4vbgag7s5thie6tau7tktbs.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "77091809642-1pgbvlcg4m0ru4n0nnmebs02fc5siltd.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.watsuwo.odekake"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

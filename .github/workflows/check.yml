@@ -1,0 +1,122 @@
+# 静的解析とテスト。pr.yml と release.yml から呼ぶ。
+#   check: アプリ (app/) の整形・flutter analyze・flutter test
+#   backend: Firebase (firebase/) の Cloud Functions のテストと、セキュリティルールのテスト (エミュレーター)
+#   crawler: イベントの収集 (crawler/) の型・ユニットテストと、Firestore への書き込みのテスト (エミュレーター)
+#   admin: 運営の管理画面 (admin/) の型・ユニットテスト・ビルド
+name: check
+
+on:
+  workflow_call:
+
+# GITHUB_TOKEN は既定で読み取りだけにする。書き込みが要るジョブは、ジョブの permissions で広げる
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          # 版は app/pubspec.yaml の environment.flutter で決める
+          flutter-version-file: app/pubspec.yaml
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      # 整形のずれを止める。生成物の lib/l10n/app_localizations*.dart は除く。
+      # 落ちたら、手元で同じ find の結果に dart format をかけてコミットする
+      - name: 整形 (dart format)
+        run: >-
+          find lib test integration_test test_driver -name '*.dart'
+          -not -path 'lib/l10n/app_localizations*.dart' -print0
+          | xargs -0 dart format --output=none --set-exit-if-changed
+      - run: flutter analyze
+      - run: flutter test
+
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: firebase
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            firebase/package-lock.json
+            firebase/functions/package-lock.json
+      # Firestore・Storage のエミュレーターは Java で動く
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      # エミュレーターの jar を毎回ダウンロードしない
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ hashFiles('firebase/package-lock.json') }}
+      - run: npm ci
+      - name: Cloud Functions のビルドとテスト
+        working-directory: firebase/functions
+        run: |
+          npm ci
+          npm test
+      - name: セキュリティルールのテスト (エミュレーター)
+        run: npm test
+      - name: 週末の案の関数のテスト (エミュレーター)
+        run: npm run test:suggestion
+
+  # イベントの収集 (crawler/)。Node 24 で TypeScript をそのまま動かす。Firestore への書き込みはエミュレーターで確かめる
+  crawler:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            firebase/package-lock.json
+            crawler/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ hashFiles('firebase/package-lock.json') }}
+      - name: 型とユニットテスト
+        working-directory: crawler
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+      - name: Firestore への書き込みのテスト (エミュレーター)
+        working-directory: firebase
+        run: |
+          npm ci
+          npm run test:crawler
+
+  admin:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: admin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: admin/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build

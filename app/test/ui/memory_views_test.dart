@@ -1,0 +1,198 @@
+// 思い出のタブのアルバムと地図 (docs/DESIGN.md の「09 思い出: タイムライン・アルバム・思い出マップ」)。
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:odekake_techo/domain/memory_views.dart';
+import 'package:odekake_techo/domain/models.dart';
+import 'package:odekake_techo/ui/memory_detail_screen.dart';
+
+import '../support/fakes.dart';
+import 'flow_test.dart' show openTab;
+
+Place place(String id, String name, {PlaceLocation? location}) => Place(
+  id: id,
+  name: name,
+  tag: PlaceTag.outing,
+  addedBy: 'me',
+  createdAt: DateTime(2024, 1, 1),
+  location: location,
+);
+
+Memory memory(
+  String id,
+  String title,
+  DateTime date, {
+  String? placeId,
+  List<String> photos = const [],
+}) => Memory(
+  id: id,
+  title: title,
+  date: date,
+  createdBy: 'me',
+  placeId: placeId,
+  photos: photos,
+);
+
+final places = [
+  place('cafe', '海辺のカフェ', location: const PlaceLocation(35.30, 139.55)),
+  place('aquarium', '水族館', location: const PlaceLocation(35.62, 139.78)),
+  place('park', '公園'), // 位置がない
+];
+
+final memories = [
+  memory(
+    'm1',
+    '初めてのカフェ',
+    DateTime(2024, 4, 6),
+    placeId: 'cafe',
+    photos: ['a1.jpg', 'a2.jpg'],
+  ),
+  memory(
+    'm2',
+    'また海辺のカフェ',
+    DateTime(2024, 5, 4),
+    placeId: 'cafe',
+    photos: ['b1.jpg'],
+  ),
+  memory('m3', 'ペンギン', DateTime(2024, 4, 20), placeId: 'aquarium'),
+  memory('m4', 'お花見', DateTime(2024, 3, 30), placeId: 'park'),
+  memory('m5', '家でごはん', DateTime(2024, 3, 1)),
+];
+
+void main() {
+  Future<void> open(WidgetTester t, {List<Memory>? list}) async {
+    t.view.physicalSize = const Size(390, 844) * 3;
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      testApp(
+        testOverrides(
+          repo: MemoryAppRepository(
+            seededData(withPartner: true)
+                .copyWith(places: places, memories: list ?? memories),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await openTab(t, '思い出');
+  }
+
+  Future<void> show(WidgetTester t, String view) async {
+    await t.tap(
+      find.descendant(
+        of: find.byKey(const Key('memories.view')),
+        matching: find.text(view),
+      ),
+    );
+    await t.pumpAndSettle();
+  }
+
+  testWidgets('はじめはタイムライン。アルバムでは写真を新しい思い出から並べ、押すとその思い出を開く', (t) async {
+    await open(t);
+    expect(find.text('また海辺のカフェ'), findsOneWidget);
+    await show(t, 'アルバム');
+    // 5/4 の 1 枚 → 4/6 の 2 枚。写真のない思い出は出さない
+    expect(find.byKey(const Key('memories.album.2')), findsOneWidget);
+    expect(find.byKey(const Key('memories.album.3')), findsNothing);
+    await t.tap(find.byKey(const Key('memories.album.1')));
+    await t.pumpAndSettle();
+    expect(find.byType(MemoryDetailScreen), findsOneWidget);
+    expect(find.text('初めてのカフェ'), findsWidgets);
+  });
+
+  testWidgets('アルバムの写真は、思い出の題と日付を読み上げる', (t) async {
+    final handle = t.ensureSemantics();
+    await open(t);
+    await show(t, 'アルバム');
+    expect(
+      t.getSemantics(find.byKey(const Key('memories.album.0'))),
+      isSemantics(label: 'また海辺のカフェ・5月4日(土)', isButton: true),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('写真のある思い出がなければ、アルバムでそう書く', (t) async {
+    await open(t, list: [memories[2]]);
+    await show(t, 'アルバム');
+    expect(find.text('写真のある思い出はまだありません。'), findsOneWidget);
+  });
+
+  testWidgets('地図では同じ場所の思い出を 1 本にまとめ、位置のない思い出の数を出す', (t) async {
+    await open(t);
+    await show(t, '地図');
+    expect(find.text('pin:海辺のカフェ(2件)'), findsOneWidget);
+    expect(find.text('pin:水族館'), findsOneWidget);
+    expect(
+      find.text('位置のない思い出が2件あります。思い出を編集して行った場所を選ぶと、地図に出ます。'),
+      findsOneWidget,
+    );
+
+    // 1 つならその思い出を開く
+    await t.tap(find.byKey(const Key('map.pin.aquarium')));
+    await t.pumpAndSettle();
+    expect(find.byType(MemoryDetailScreen), findsOneWidget);
+    Navigator.of(t.element(find.byType(MemoryDetailScreen))).pop();
+    await t.pumpAndSettle();
+
+    // 2 つ以上なら、その場所の思い出を新しい順に出す
+    await t.tap(find.byKey(const Key('map.pin.cafe')));
+    await t.pumpAndSettle();
+    expect(find.text('海辺のカフェの思い出'), findsOneWidget);
+    final first = t.getTopLeft(find.byKey(const Key('memories.atPlace.m2')));
+    final second = t.getTopLeft(find.byKey(const Key('memories.atPlace.m1')));
+    expect(first.dy, lessThan(second.dy));
+    await t.tap(find.byKey(const Key('memories.atPlace.m1')));
+    await t.pumpAndSettle();
+    expect(find.byType(MemoryDetailScreen), findsOneWidget);
+  });
+
+  test('アルバムの写真の順と、地図のまとめ方', () {
+    expect(
+      [for (final p in albumPhotos(memories)) p.path],
+      ['b1.jpg', 'a1.jpg', 'a2.jpg'],
+    );
+    final (:pins, :unplaced) = memoryPins(memories, places);
+    expect(
+      {
+        for (final p in pins) p.id: [for (final m in p.memories) m.id],
+      },
+      {
+        'cafe': ['m2', 'm1'],
+        'aquarium': ['m3'],
+      },
+    );
+    // 位置のない場所 (公園) と、場所のない思い出
+    expect(unplaced, 2);
+    // 消えた場所の思い出も、置けない数に入る
+    expect(
+      memoryPins([
+        memory('x', 'x', DateTime(2024), placeId: 'gone'),
+      ], places).unplaced,
+      1,
+    );
+  });
+
+  testWidgets('思い出の詳細で、写真が何枚あって何枚目かが分かる。めくると変わる', (t) async {
+    await open(t);
+    // アルバムの 2 枚目 (初めてのカフェの 1 枚目) から開く
+    await show(t, 'アルバム');
+    await t.tap(find.byKey(const Key('memories.album.1')));
+    await t.pumpAndSettle();
+    expect(find.byType(MemoryDetailScreen), findsOneWidget);
+    expect(find.text('1 / 2'), findsOneWidget);
+    expect(find.bySemanticsLabel('写真(2枚中1枚目)'), findsOneWidget);
+    await t.drag(find.byKey(const Key('memory.photos')), const Offset(-400, 0));
+    await t.pumpAndSettle();
+    expect(find.text('2 / 2'), findsOneWidget);
+    // 行った場所と、そこへのリンク
+    expect(find.text('行った場所'), findsOneWidget);
+    expect(find.text('海辺のカフェ'), findsOneWidget);
+  });
+
+  testWidgets('写真が 1 枚なら、何枚目かは出さない', (t) async {
+    await open(t);
+    await t.tap(find.text('また海辺のカフェ'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('memory.photoCounter')), findsNothing);
+  });
+}

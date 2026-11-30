@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Odekake</string>
+    <string name="notification_channel_partner">Partner activity</string>
+    <string name="notification_channel_plan_reminder">Day before a plan</string>
+    <string name="notification_channel_make_memory">Make a memory?</string>
+    <string name="notification_channel_special_days">Special days and birthdays</string>
+    <string name="notification_channel_questions">Today\'s question</string>
+    <string name="notification_channel_weekend_idea">Weekend ideas</string>
+    <string name="notification_channel_on_this_day">A year ago today</string>
+    <string name="notification_channel_always">Important pair updates</string>
+</resources>

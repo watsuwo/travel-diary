@@ -1,0 +1,120 @@
+name: odekake_techo
+description: "お出かけ — ふたりの行きたい場所・予定・思い出"
+# pub.dev に公開しない
+publish_to: 'none'
+
+# バージョン名+ビルド番号。上げ方は docs/release-flow.md の「バージョン名の上げ方」。+N は CI が上書きする
+version: 1.0.0+2
+
+environment:
+  sdk: ^3.14.0
+  # 使う Flutter の版。CI (check / e2e / fix / release) は subosito/flutter-action の flutter-version-file でここを読む。
+  # 上げるときはここだけを変える (pubspec.lock も flutter pub get で更新する)
+  flutter: 3.50.1
+
+# Dependencies specify other packages that your package needs in order to work.
+# To automatically upgrade your package dependencies to the latest versions
+# consider running `flutter pub upgrade --major-versions`. Alternatively,
+# dependencies can be manually updated by changing the version numbers below to
+# the latest version available on pub.dev. To see which dependencies have newer
+# versions available, run `flutter pub outdated`.
+dependencies:
+  flutter:
+    sdk: flutter
+  # 多言語 (日本語・英語)。日付の選択などの Material の文言と、lib/l10n の .arb から作る文言
+  flutter_localizations:
+    sdk: flutter
+  material_ui: ^1.1.0
+
+  # The following adds the Cupertino Icons font to your application.
+  # Use with the CupertinoIcons class for iOS style icons.
+  cupertino_icons: ^1.0.8
+  flutter_riverpod: ^3.5.0
+  shared_preferences: ^2.5.6
+  intl: ^0.20.3
+  image_picker: ^1.2.4
+  path_provider: ^2.1.6
+  path: ^1.9.0
+  url_launcher: ^6.3.3
+  firebase_core: ^5.1.0
+  firebase_auth: ^7.0.1
+  cloud_firestore: ^7.1.0
+  firebase_storage: ^14.0.1
+  cloud_functions: ^7.0.1
+  local_auth: ^3.0.2
+  share_plus: ^13.3.1
+  google_maps_flutter: ^2.19.0
+  google_maps_flutter_ios_sdk9: ^2.19.0
+  device_calendar_plus: ^0.12.0
+  google_sign_in: ^7.2.0
+  # プッシュ通知。iOS の Firebase SDK の版 (firebase_storage 14.0.1 などと同じ 13.1.1) をそろえるため、版を固定する。
+  # ほかの Firebase のパッケージを上げるときに、いっしょに上げる (17.1.0 は SDK 13.2.0 を求める)
+  firebase_messaging: 17.0.1
+  flutter_timezone: ^5.1.1
+  photo_manager: ^3.12.0
+  firebase_app_check: 0.5.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+
+  # The "flutter_lints" package below contains a set of recommended lints to
+  # encourage good coding practices. The lint set provided by the package is
+  # activated in the `analysis_options.yaml` file located at the root of your
+  # package. See that file for information about deactivating specific lint
+  # rules and activating additional ones.
+  flutter_lints: ^6.0.0
+  fake_cloud_firestore: ^4.5.0
+
+# For information on the generic Dart part of this file, see the
+# following page: https://dart.dev/tools/pub/pubspec
+
+# The following section is specific to Flutter packages.
+flutter:
+  # l10n.yaml に従って lib/l10n/app_localizations*.dart を作る
+  generate: true
+
+  # The following line ensures that the Material Icons font is
+  # included with your application, so that you can use the icons in
+  # the material Icons class.
+  uses-material-design: true
+
+  # フォントのライセンス (SIL OFL 1.1)。フォントを配るときに一緒に入れる決まり。main.dart でライセンスの一覧にも載せる
+  assets:
+    - assets/fonts/OFL.txt
+
+  # An image asset can refer to one or more resolution-specific "variants", see
+  # https://flutter.dev/to/resolution-aware-images
+
+  # For details regarding adding assets from package dependencies, see
+  # https://flutter.dev/to/asset-from-package
+
+  # To add custom fonts to your application, add a fonts section here,
+  # in this "flutter" section. Each entry in this list should have a
+  # "family" key with the font family name, and a "fonts" key with a
+  # list giving the asset and other descriptors for the font. For
+  # example:
+  # fonts:
+  #   - family: Schyler
+  #     fonts:
+  #       - asset: fonts/Schyler-Regular.ttf
+  #       - asset: fonts/Schyler-Italic.ttf
+  #         style: italic
+  #   - family: Trajan Pro
+  #     fonts:
+  #       - asset: fonts/TrajanPro.ttf
+  #       - asset: fonts/TrajanPro_Bold.ttf
+  #         weight: 700
+  #
+  # For details regarding fonts from package dependencies,
+  # see https://flutter.dev/to/font-from-package
+
+  # 文字はすべて Noto Sans JP (ほぼ日と同じゴシック 1 本。docs/DESIGN.md の「フォント」)。
+  # 太さを変えられる版 1 ファイルで、fontWeight がそのまま太さになる。
+  # 取得元: https://github.com/google/fonts/tree/main/ofl/notosansjp
+  fonts:
+    - family: NotoSansJP
+      fonts:
+        - asset: assets/fonts/NotoSansJP-VariableFont_wght.ttf

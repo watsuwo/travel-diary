@@ -1,0 +1,1408 @@
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Japanese (`ja`).
+class AppLocalizationsJa extends AppLocalizations {
+  AppLocalizationsJa([String locale = 'ja']) : super(locale);
+
+  @override
+  String get appTitle => 'お出かけ';
+
+  @override
+  String get appTagline => 'ふたりの「行きたい」を予定に、\n予定を思い出に。';
+
+  @override
+  String get loadError => 'データを読み込めませんでした。通信できる場所で、もう一度読み込んでください。';
+
+  @override
+  String get loadRetry => 'もう一度読み込む';
+
+  @override
+  String get commonCancel => 'やめる';
+
+  @override
+  String get commonDeleteTooltip => '削除';
+
+  @override
+  String get commonConfirmDelete => '削除';
+
+  @override
+  String get commonSave => '保存';
+
+  @override
+  String get commonEditTooltip => '編集';
+
+  @override
+  String get listSeparator => '・';
+
+  @override
+  String dateWithRelative(String date, String relative) {
+    return '$date・$relative';
+  }
+
+  @override
+  String get relativeToday => '今日';
+
+  @override
+  String get relativeTomorrow => '明日';
+
+  @override
+  String relativeInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'あと$count日',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String relativeDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count日前',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String anniversaryMonthly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countか月記念日',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String anniversaryYearly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count周年',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String anniversaryHundredDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count日目',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get placeTagFood => 'ご飯';
+
+  @override
+  String get placeTagTrip => '旅行';
+
+  @override
+  String get placeTagOuting => 'おでかけ';
+
+  @override
+  String get placeTagAll => 'すべて';
+
+  @override
+  String get tabHome => 'ホーム';
+
+  @override
+  String get tabCalendar => 'カレンダー';
+
+  @override
+  String get tabPlaces => '行きたい';
+
+  @override
+  String get tabMemories => '思い出';
+
+  @override
+  String get addPlanTooltip => '予定を追加';
+
+  @override
+  String get savePlaceButton => '保存';
+
+  @override
+  String get addMemoryTooltip => '思い出を追加';
+
+  @override
+  String get settingsTooltip => '設定';
+
+  @override
+  String homeNextAnniversary(String anniversary, String date, String relative) {
+    return '次は$anniversary($date・$relative)';
+  }
+
+  @override
+  String get homeNextPlanHeading => '次のおでかけ';
+
+  @override
+  String get homeNoNextPlan => '次のおでかけは未定';
+
+  @override
+  String get homeNoNextPlanHint => '行きたい場所から「この日行く」で予定にできます。';
+
+  @override
+  String homeMakeMemoryPrompt(String title) {
+    return '「$title」を思い出にする？';
+  }
+
+  @override
+  String homeOnThisDay(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years年前の今日',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inviteTitle => '相手の招待';
+
+  @override
+  String invitePlacesSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '行きたい場所が$count件貯まっています',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inviteSendLine => 'LINEで送る';
+
+  @override
+  String get inviteCopy => 'メッセージをコピー';
+
+  @override
+  String get inviteCopied => '招待のメッセージをコピーしました';
+
+  @override
+  String get inviteServerNote => 'この版では、相手はまだ参加できません。';
+
+  @override
+  String inviteExpiresAt(String date) {
+    return '$dateまで使えます';
+  }
+
+  @override
+  String get inviteExpired => '招待コードの有効期限が切れました。新しいコードを発行してください。';
+
+  @override
+  String get inviteReissue => 'コードを再発行';
+
+  @override
+  String get inviteReissued => '新しい招待コードを発行しました';
+
+  @override
+  String inviteMessage(String code) {
+    return '「お出かけ」でいっしょに行きたい場所を貯めよう。招待コード: $code';
+  }
+
+  @override
+  String get calendarTitle => 'カレンダー';
+
+  @override
+  String get calendarPrevMonth => '前の月';
+
+  @override
+  String get calendarNextMonth => '次の月';
+
+  @override
+  String get calendarAddPlanLabel => '予定の名前';
+
+  @override
+  String get calendarAddPlanSubmit => '追加';
+
+  @override
+  String get calendarNoPlans => '予定はありません';
+
+  @override
+  String get calendarLegendPlan => 'ふたりの予定';
+
+  @override
+  String get calendarLegendSpecial => '記念日';
+
+  @override
+  String get calendarLegendBusy => '予定あり';
+
+  @override
+  String get calendarToday => '今日';
+
+  @override
+  String get calendarMakeMemoryTooltip => '思い出にする';
+
+  @override
+  String calendarDeletePlanConfirm(String title) {
+    return '「$title」の予定を削除しますか？相手のカレンダーからも消えます。';
+  }
+
+  @override
+  String get makeMemoryTitle => '思い出にする';
+
+  @override
+  String get makeMemoryTitleLabel => 'タイトル';
+
+  @override
+  String get makeMemoryNoteLabel => 'ひとこと日記';
+
+  @override
+  String get makeMemoryPhotosHeading => '残す写真';
+
+  @override
+  String get makeMemoryRemovePhoto => '外す';
+
+  @override
+  String get makeMemoryPhotosHint => '選んだ写真だけを残します。';
+
+  @override
+  String get makeMemorySave => '思い出に残す';
+
+  @override
+  String get placesTitle => '行きたい';
+
+  @override
+  String get placesBothWant => 'ふたりとも行きたい';
+
+  @override
+  String get placesHeartTooltip => 'ハートを付ける';
+
+  @override
+  String get placesUnheartTooltip => 'ハートを外す';
+
+  @override
+  String get placesEmpty =>
+      '行きたい場所はまだありません。\nInstagram や Google マップで見つけた場所を「保存」から貯めましょう。';
+
+  @override
+  String placesEmptyTag(String tag) {
+    return '「$tag」の行きたい場所はまだありません。';
+  }
+
+  @override
+  String get placesShowAll => 'すべての場所を見る';
+
+  @override
+  String get savePlaceNewTitle => '行きたい場所の保存';
+
+  @override
+  String get savePlaceEditTitle => '行きたい場所の編集';
+
+  @override
+  String get savePlaceNameLabel => '名前(お店・場所)';
+
+  @override
+  String get savePlaceTagLabel => 'タグ';
+
+  @override
+  String get savePlaceUrlLabel => 'URL(なくてもよい)';
+
+  @override
+  String get savePlaceUrlHint => 'Instagram・Google マップなどのリンク';
+
+  @override
+  String get savePlaceReadingUrl => 'URL から名前を読み取っています…';
+
+  @override
+  String get savePlaceReadUrlFailed => '名前を読み取れませんでした。手で入力してください。';
+
+  @override
+  String get savePlaceAddressLabel => '住所・エリア';
+
+  @override
+  String get savePlaceMemoLabel => 'ひとことメモ';
+
+  @override
+  String get placeDeleted => 'この場所は削除されました';
+
+  @override
+  String get placePartnerFallback => '相手';
+
+  @override
+  String placeDeleteConfirm(String name) {
+    return '「$name」を行きたい場所から削除しますか？相手の一覧からも消えます。';
+  }
+
+  @override
+  String placeWantedBy(String names) {
+    return '行きたい: $names';
+  }
+
+  @override
+  String get placeBothWant => 'ふたりとも行きたい場所です';
+
+  @override
+  String get placeMemoHeading => 'メモ';
+
+  @override
+  String get placeAddressHeading => '住所・エリア';
+
+  @override
+  String get placeOpenMap => '地図で見る';
+
+  @override
+  String get placeOpenSource => '保存元を開く';
+
+  @override
+  String get placeSchedule => 'この日行く';
+
+  @override
+  String get datePickTitle => 'いつ行く？';
+
+  @override
+  String get datePickFreeDays => '予定の入っていない日';
+
+  @override
+  String get datePickOther => 'ほかの日を選ぶ';
+
+  @override
+  String datePickScheduled(String date, String name) {
+    return '$dateに「$name」を予定に入れました';
+  }
+
+  @override
+  String get memoriesTitle => '思い出';
+
+  @override
+  String get memoriesEmpty => '思い出はまだありません。\nおでかけした翌日に「思い出にする？」から残せます。';
+
+  @override
+  String memoriesPhotoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '写真$count枚',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryDeleted => 'この思い出は削除されました';
+
+  @override
+  String memoryDeleteConfirm(String title) {
+    return '「$title」の思い出と写真を削除しますか？相手の思い出からも消え、元に戻せません。';
+  }
+
+  @override
+  String memoryAuthor(String name) {
+    return '$nameが残した思い出';
+  }
+
+  @override
+  String memoryPhotoCounter(int index, int count) {
+    return '$index / $count';
+  }
+
+  @override
+  String memoryPhotoLabel(int index, int count) {
+    return '写真($count枚中$index枚目)';
+  }
+
+  @override
+  String get memoryNoteHeading => 'ひとこと日記';
+
+  @override
+  String get memoryPlaceHeading => '行った場所';
+
+  @override
+  String get memoryAgain => 'また行きたい';
+
+  @override
+  String get memoryAgainMemo => 'また行きたい';
+
+  @override
+  String memoryAgainAdded(String title) {
+    return '「$title」を行きたい場所に保存しました';
+  }
+
+  @override
+  String get pairingFeaturesHeading => 'ふたりでできること';
+
+  @override
+  String get pairingFeaturePlacesLabel => 'いつか';
+
+  @override
+  String get pairingFeaturePlacesTitle => '行きたい場所を貯める';
+
+  @override
+  String get pairingFeaturePlacesBody =>
+      'Instagram や Google マップで見つけたお店を、ふたりで保存できます。';
+
+  @override
+  String get pairingFeaturePlansLabel => 'これから';
+
+  @override
+  String get pairingFeaturePlansTitle => '予定にする';
+
+  @override
+  String get pairingFeaturePlansBody => 'ふたりとも空いている日を出すので、行く日をすぐ決められます。';
+
+  @override
+  String get pairingFeatureMemoriesLabel => 'これまで';
+
+  @override
+  String get pairingFeatureMemoriesTitle => '思い出に残す';
+
+  @override
+  String get pairingFeatureMemoriesBody => '行った日の写真とひとことを、ふたりのアルバムに残せます。';
+
+  @override
+  String get pairingNameLabel => 'あなたの呼び名';
+
+  @override
+  String get pairingStartedOnHelp => '付き合った日';
+
+  @override
+  String get pairingPickStartedOn => '付き合った日を選ぶ';
+
+  @override
+  String pairingStartedOn(String date) {
+    return '付き合った日: $date';
+  }
+
+  @override
+  String get pairingStart => 'はじめる';
+
+  @override
+  String get pairingStartHint =>
+      'はじめたあと、招待コードを相手に送ってください。相手が参加する前から、行きたい場所を貯められます。';
+
+  @override
+  String get pairingJoinHint => '相手から招待コードが届いたら、呼び名を入れてから参加してください。';
+
+  @override
+  String get pairingJoin => '招待コードで参加';
+
+  @override
+  String get pairingJoinDialogTitle => '招待コードで参加';
+
+  @override
+  String get pairingCodeLabel => '相手から届いた6文字のコード';
+
+  @override
+  String get pairingJoinSubmit => '参加';
+
+  @override
+  String get pairJoinServerRequired => 'この版では、招待コードで参加できません。';
+
+  @override
+  String get pairJoinNotFound => '招待コードが見つかりません。もう一度確かめてください。';
+
+  @override
+  String get pairJoinExpired => 'この招待コードは有効期限が切れています。相手に新しいコードを発行してもらってください。';
+
+  @override
+  String get pairJoinPairFull => 'このペアには、すでに2人が参加しています。';
+
+  @override
+  String get pairJoinAlreadyPaired => 'すでにペアに参加しています。';
+
+  @override
+  String get pairJoinUnavailable => '参加できませんでした。通信できる場所で、もう一度試してください。';
+
+  @override
+  String get settingsTitle => '設定';
+
+  @override
+  String get settingsGroupPair => 'ふたり';
+
+  @override
+  String get settingsGroupApp => 'アプリ';
+
+  @override
+  String get settingsMyName => 'あなたの呼び名';
+
+  @override
+  String get settingsStartedOn => '付き合った日';
+
+  @override
+  String get settingsInviteCode => '招待コード';
+
+  @override
+  String get settingsPartner => '相手';
+
+  @override
+  String get settingsPartnerJoined => '参加済み';
+
+  @override
+  String get settingsPartnerNotJoined => 'まだ参加していません';
+
+  @override
+  String get settingsUnpaired => 'ペアは解除済みです';
+
+  @override
+  String settingsUnpairedOn(String date) {
+    return '$dateに解除しました';
+  }
+
+  @override
+  String get settingsUnpair => 'ペアの解除';
+
+  @override
+  String get appLockTitle => 'アプリロック(Face ID・指紋など)';
+
+  @override
+  String get appLockSubtitle => '開くときと、30秒以上ほかのアプリにいたあとに本人確認をします。この端末だけの設定です。';
+
+  @override
+  String get appLockEnabled => 'アプリロックをオンにしました';
+
+  @override
+  String get appLockEnableFailed => '本人確認ができなかったので、オフのままにしました';
+
+  @override
+  String get appLockUnavailableTitle => 'アプリロックを使えません';
+
+  @override
+  String get appLockUnavailableBody =>
+      'この端末には Face ID・指紋・パスコードなどの画面ロックが設定されていません。端末の設定で画面ロックを設定してから、もう一度オンにしてください。';
+
+  @override
+  String get appLockEnableReason => 'アプリロックをオンにするために、本人確認をします';
+
+  @override
+  String get appLockUnlockReason => '「お出かけ」のロックを解除します';
+
+  @override
+  String get lockScreenLocked => 'ロック中';
+
+  @override
+  String get lockScreenUnlock => 'ロックを解除';
+
+  @override
+  String get lockScreenFailed => '解除できませんでした。もう一度試してください。';
+
+  @override
+  String get lockScreenTurnedOff => '端末に画面ロックがないため、アプリロックをオフにしました';
+
+  @override
+  String get unpairTitle => 'ペアの解除';
+
+  @override
+  String get unpairIntro => '解除すると、次のようになります。';
+
+  @override
+  String get unpairConsequenceSharing =>
+      '相手との共有が止まります。「1年前の今日」や「思い出にする？」も出なくなります。';
+
+  @override
+  String get unpairConsequenceNoApproval => '相手の承認はいりません。解除すると元に戻せません。';
+
+  @override
+  String unpairConsequenceDeletion(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days日後に、ふたりの行きたい場所・予定・思い出・写真をすべて削除します。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unpairConsequenceExport =>
+      'それまでは、自分が作った行きたい場所・予定・思い出と写真を書き出せます。相手が作ったものは書き出せません。';
+
+  @override
+  String get unpairConfirmTitle => 'ペアを解除しますか？';
+
+  @override
+  String get unpairConfirmBody => '解除すると元に戻せません。';
+
+  @override
+  String get unpairConfirmSubmit => '解除';
+
+  @override
+  String get unpairSubmit => 'ペアを解除';
+
+  @override
+  String get unpairedTitle => 'ペアを解除しました';
+
+  @override
+  String unpairedDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'あと$days日',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unpairedDeletingSoon => 'まもなく削除します';
+
+  @override
+  String unpairedBody(String date) {
+    return '$dateに、ふたりの行きたい場所・予定・思い出・写真を削除します。それまでは、自分が作ったものを書き出せます。';
+  }
+
+  @override
+  String get unpairedExport => '自分の投稿を書き出す';
+
+  @override
+  String get unpairedStartOver => 'はじめからやり直す';
+
+  @override
+  String get unpairedStartOverConfirm =>
+      'この端末の行きたい場所・予定・思い出・写真をすべて削除して、はじめからやり直します。書き出していない投稿は戻せません。';
+
+  @override
+  String exportMissingPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '写真$count枚を読み込めませんでした。通信できる場所で、もう一度書き出してください。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportFailed => '書き出せませんでした。もう一度試してください。';
+
+  @override
+  String get placesShowMap => '地図で見る';
+
+  @override
+  String get placesShowList => 'リストで見る';
+
+  @override
+  String placesMapUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件はまだ地図に置かれていません。場所の画面の「地図で位置を決める」から置けます。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get placeSetLocation => '地図で位置を決める';
+
+  @override
+  String get placeChangeLocation => '位置を変更';
+
+  @override
+  String get mapPickTitle => '地図で位置を決める';
+
+  @override
+  String mapPickHint(String name) {
+    return '「$name」の位置を地図で押してください。';
+  }
+
+  @override
+  String get mapPickSave => 'この位置にする';
+
+  @override
+  String get mapPickClear => '位置を削除';
+
+  @override
+  String get calendarSyncTitle => '端末のカレンダーを空き日の提案に使う';
+
+  @override
+  String get calendarSyncSubtitle => '予定のある日だけを相手と共有します。予定の名前や時間は送りません。';
+
+  @override
+  String get calendarSyncDenied => 'カレンダーへのアクセスが許可されていません';
+
+  @override
+  String get calendarSyncOpenSettings => '設定を開く';
+
+  @override
+  String get calendarPickTitle => '読むカレンダー';
+
+  @override
+  String get calendarPickHint => 'チェックしたカレンダーに予定がある日を「予定あり」にします。';
+
+  @override
+  String get calendarPickFailed => 'カレンダーを読めませんでした。時間をおいて、もう一度開いてください。';
+
+  @override
+  String get datePickUsesCalendars => 'ふたりの端末のカレンダーで予定がある日は除いています。';
+
+  @override
+  String get accountTitle => 'アカウント';
+
+  @override
+  String get accountSettingsTile => 'アカウント';
+
+  @override
+  String get accountSignedInBody =>
+      'このアカウントでログインしています。アプリを入れ直したり機種を変えたりしたときは、同じアカウントでログインするとデータに戻れます。';
+
+  @override
+  String get signInBody => 'ふたりの手帳は、アカウントに保存します。機種を変えても、同じアカウントでログインすれば戻れます。';
+
+  @override
+  String get accountContinueWithApple => 'Apple で続ける';
+
+  @override
+  String get accountContinueWithGoogle => 'Google で続ける';
+
+  @override
+  String get accountOtherProvider =>
+      'このメールアドレスは、もう一方のログインで使われています。前にログインしたときと同じほう(Apple か Google)で、もう一度試してください。';
+
+  @override
+  String get accountSignInFailed => 'ログインできませんでした。通信の状態を確かめて、もう一度試してください。';
+
+  @override
+  String get specialDaysTitle => '記念日';
+
+  @override
+  String get specialDaysTileSubtitle => '誕生日やふたりの大切な日をカレンダーに出します。';
+
+  @override
+  String get specialDaysEmpty => 'まだありません。誕生日や、初めて会った日などを登録しましょう。';
+
+  @override
+  String get specialDaysShared => '登録した日付は、ふたりだけに共有されます。';
+
+  @override
+  String get specialDaysAdd => '記念日を追加';
+
+  @override
+  String get specialDaysEditTitle => '記念日の編集';
+
+  @override
+  String get specialDayKindBirthday => '誕生日';
+
+  @override
+  String get specialDayKindOther => 'そのほか';
+
+  @override
+  String get specialDayNameBirthday => 'お祝いする人の名前';
+
+  @override
+  String get specialDayNameOther => '記念日の名前';
+
+  @override
+  String get specialDayPresetMet => '初めて会った日';
+
+  @override
+  String get specialDayPresetWedding => '結婚記念日';
+
+  @override
+  String get specialDayPickDate => '日付を選ぶ';
+
+  @override
+  String specialDayDate(String date) {
+    return '$date';
+  }
+
+  @override
+  String get specialDayYearly => '毎年くり返す';
+
+  @override
+  String specialDayBirthdayLabel(String name) {
+    return '$nameの誕生日';
+  }
+
+  @override
+  String specialDayBirthdayAgeLabel(String name, int age) {
+    return '$nameの$age歳の誕生日';
+  }
+
+  @override
+  String specialDayYearsLabel(String title, int years) {
+    return '$title($years周年)';
+  }
+
+  @override
+  String specialDayDeleteConfirm(String title) {
+    return '「$title」を削除しますか？相手のカレンダーからも消えます。';
+  }
+
+  @override
+  String homeNextSpecialDay(String label, String date, String relative) {
+    return '$label($date・$relative)';
+  }
+
+  @override
+  String get homeBirthdayPromptTitle => '誕生日を登録しませんか';
+
+  @override
+  String get homeBirthdayPromptBody =>
+      '登録すると、カレンダーに出て、近づくとホームでも分かります。ふたりだけに共有されます。';
+
+  @override
+  String get homeBirthdayPromptAction => '登録';
+
+  @override
+  String get homeBirthdayPromptLater => 'あとで';
+
+  @override
+  String question(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'q001': '子どもの頃の旅行で、いちばん覚えている場所は？',
+      'q002': '休みの日の理想の朝ごはんは？',
+      'q003': 'もう一度行きたいお店は？',
+      'q004': '旅先で必ずすることは？',
+      'q005': 'いつか泊まってみたい宿は？',
+      'q006': '雨の日に行きたくなる場所は？',
+      'q007': '最後の晩ごはんを選ぶなら？',
+      'q008': '好きな季節と、その季節にしたいことは？',
+      'q009': '地元でいちばん好きな場所は？',
+      'q010': 'ひとりの休日は、どう過ごす？',
+      'q011': '苦手な食べ物と、その理由は？',
+      'q012': '一度は行ってみたい国や町は？',
+      'q013': '学生の頃によく行った場所は？',
+      'q014': 'おでかけの日は、何時に起きる？',
+      'q015': '旅行は計画する派？ 行ってから決める派？',
+      'q016': '好きなおやつは？',
+      'q017': '最近行って、よかった場所は？',
+      'q018': '少し遠くても食べに行きたいものは？',
+      'q019': '子どもの頃の夢は？',
+      'q020': '疲れたときに行きたい場所は？',
+      'q021': 'これまででいちばん楽しかったおでかけは？',
+      'q022': '夏になったら行きたい場所は？',
+      'q023': 'ドライブや散歩で通りたい道は？',
+      'q024': '家でいちばん落ち着く場所は？',
+      'q025': '景色がきれいだと思った場所は？',
+      'q026': '人にすすめたい本や映画は？',
+      'q027': '誕生日にしてみたいことは？',
+      'q028': '冬になったら行きたい場所は？',
+      'q029': '子どもの頃に好きだった食べ物は？',
+      'q030': 'いっしょに行きたいけど、まだ言っていない場所は？',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get questionTodayTitle => '今日の質問';
+
+  @override
+  String get questionRevealedTitle => '今日の答え合わせ';
+
+  @override
+  String get questionAnswer => '答える';
+
+  @override
+  String questionPartnerAnswered(String name) {
+    return '$nameはもう答えました。答えると、$nameの答えを見られます。';
+  }
+
+  @override
+  String questionWaitingPartner(String name) {
+    return '$nameの答えを待っています';
+  }
+
+  @override
+  String get questionNextTomorrow => '次の質問は明日';
+
+  @override
+  String get questionHistory => 'これまでの質問';
+
+  @override
+  String get questionHistoryEmpty => '答え合わせした質問は、まだありません';
+
+  @override
+  String get questionAddToPlaces => '行きたい場所に保存';
+
+  @override
+  String get questionAnswerLabel => '答え';
+
+  @override
+  String get questionAnswerNote => 'ふたりとも答えると、お互いの答えを見られます。答えはあとから変えられません。';
+
+  @override
+  String get notificationsTitle => '通知';
+
+  @override
+  String get notificationsDeniedShort => '端末の設定でオフになっています';
+
+  @override
+  String get notificationsDenied => '端末の設定で、通知がオフになっています。';
+
+  @override
+  String get notificationsOpenSettings => '設定を開く';
+
+  @override
+  String get notificationsNotDetermined => '通知はまだオンになっていません。';
+
+  @override
+  String get notificationsEnable => '通知をオンにする';
+
+  @override
+  String get notificationsCategoryPartner => '相手の動き';
+
+  @override
+  String get notificationsCategoryPartnerDetail => '保存・ふたりとも行きたい・予定・思い出';
+
+  @override
+  String get notificationsCategoryPlanReminder => '予定の前日';
+
+  @override
+  String get notificationsCategoryMakeMemory => 'おでかけの翌朝';
+
+  @override
+  String get notificationsCategorySpecialDays => '記念日・誕生日';
+
+  @override
+  String get notificationsCategoryQuestions => '今日の質問';
+
+  @override
+  String get notificationsCategoryOnThisDay => '1年前の今日';
+
+  @override
+  String get notificationsShowContent => '通知に中身を出す';
+
+  @override
+  String get notificationsShowContentDetail =>
+      'オフにすると、場所・予定・思い出の名前を出さずに通知します。アプリロックがオンのときも、名前は出しません。';
+
+  @override
+  String get notificationsQuietNote => '22時から8時のあいだの相手の動きは、8時にまとめて通知します。';
+
+  @override
+  String notificationPromptTitle(String name) {
+    return '$nameが保存したら通知する？';
+  }
+
+  @override
+  String get notificationPromptBody =>
+      '行きたい場所・予定・思い出が増えたときに通知します。夜は鳴らさず、朝にまとめて送ります。';
+
+  @override
+  String get notificationPromptLater => 'あとで';
+
+  @override
+  String get notificationPromptEnable => 'オンにする';
+
+  @override
+  String get makeMemoryCandidatesTitle => 'その日の写真';
+
+  @override
+  String get makeMemoryCandidatesShow => 'その日の写真を見る';
+
+  @override
+  String get makeMemoryCandidatesEmpty => 'その日の写真はありません。';
+
+  @override
+  String get makeMemoryCandidatesDenied => '写真へのアクセスが許可されていません。';
+
+  @override
+  String get makeMemoryCandidatesOpenSettings => '設定を開く';
+
+  @override
+  String makeMemoryCandidateLabel(int index) {
+    return '$index枚目の写真';
+  }
+
+  @override
+  String get makeMemoryPickPhotos => '写真を選ぶ';
+
+  @override
+  String get makeMemoryPickOtherPhotos => 'ほかの写真を選ぶ';
+
+  @override
+  String get memoriesViewTimeline => 'タイムライン';
+
+  @override
+  String get memoriesViewAlbum => 'アルバム';
+
+  @override
+  String get memoriesViewMap => '地図';
+
+  @override
+  String get memoriesAlbumEmpty => '写真のある思い出はまだありません。';
+
+  @override
+  String memoriesMapUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '位置のない思い出が$count件あります。思い出を編集して行った場所を選ぶと、地図に出ます。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String memoriesPinTitle(String name, int count) {
+    return '$name($count件)';
+  }
+
+  @override
+  String memoriesAtPlace(String name) {
+    return '$nameの思い出';
+  }
+
+  @override
+  String memoriesAlbumPhotoLabel(String title, String date) {
+    return '$title・$date';
+  }
+
+  @override
+  String homePartnerNewsTitle(String name) {
+    return '$nameの新着';
+  }
+
+  @override
+  String homePartnerNewsPlace(String relative) {
+    return '保存しました・$relative';
+  }
+
+  @override
+  String homePartnerNewsMemory(String relative) {
+    return '思い出を残しました・$relative';
+  }
+
+  @override
+  String get pairJoinTooManyAttempts =>
+      '何度も参加に失敗したため、しばらく参加できません。1時間ほどたってから、もう一度試してください。';
+
+  @override
+  String get accountDeleteTile => 'アカウントの削除';
+
+  @override
+  String get deleteAccountTitle => 'アカウントの削除';
+
+  @override
+  String get deleteAccountIntro => '削除すると、次のようになります。';
+
+  @override
+  String get deleteAccountConsequenceUnpair =>
+      'ペアを解除し、相手との共有が止まります。相手の承認はいりません。';
+
+  @override
+  String get deleteAccountConsequenceMine =>
+      '自分が作った行きたい場所・予定・思い出と写真・記念日・今日の質問の答えを、すぐに削除します。相手の画面からも消えます。';
+
+  @override
+  String deleteAccountConsequencePartner(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '相手が作ったものは、相手が書き出せるように残し、ペアの解除から$days日後に削除します。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteAccountConsequenceIrreversible =>
+      '削除すると元に戻せません。Apple・Google のアカウントでログインし直しても、データには戻れません。';
+
+  @override
+  String get deleteAccountConsequenceApple =>
+      '削除の前に、本人の確かめのため、Apple でもう一度ログインします。';
+
+  @override
+  String get deleteAccountExportHint => '残しておきたい投稿は、削除の前に書き出してください。';
+
+  @override
+  String get deleteAccountSubmit => 'アカウントを削除';
+
+  @override
+  String get deleteAccountConfirmTitle => 'アカウントを削除しますか？';
+
+  @override
+  String get deleteAccountConfirmBody => '自分の投稿はすぐに消え、元に戻せません。';
+
+  @override
+  String get deleteAccountDeleting => 'アカウントを削除しています';
+
+  @override
+  String get deleteAccountDone => 'アカウントを削除しました';
+
+  @override
+  String get deleteAccountFailed => '削除できませんでした。通信の状態を確かめて、もう一度試してください。';
+
+  @override
+  String get weekendTitle => '週末の案';
+
+  @override
+  String get weekendIntroTitle => '週末の案を受け取る';
+
+  @override
+  String get weekendIntroBody => 'ふたりの空いている週末に、行き先の案を1つ届けます。木曜の夜に届きます。';
+
+  @override
+  String get weekendIntroLater => 'あとで';
+
+  @override
+  String get weekendIntroStart => 'はじめる';
+
+  @override
+  String get weekendCardHeading => '今週末の案';
+
+  @override
+  String weekendDateWeather(String date, String weather) {
+    return '$date $weather';
+  }
+
+  @override
+  String weekendFirstStop(int count, String time, String place) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$time $place ほか$countか所',
+      zero: '$time $place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get weekendWhyNow => 'なぜ今';
+
+  @override
+  String get weekendBudget => '予算';
+
+  @override
+  String get weekendAccept => 'この案で行く';
+
+  @override
+  String get weekendSkip => '別の案を見る';
+
+  @override
+  String get weekendAskGenres => '好きな過ごし方を選ぶと、ふたりに合う案になります。';
+
+  @override
+  String get weekendAskGenresAction => '選ぶ';
+
+  @override
+  String get weekendAccepted => '予定に入れました';
+
+  @override
+  String get weekendAcceptFailed => '予定に入れられませんでした。通信できる場所で、もう一度試してください。';
+
+  @override
+  String get weekendAcceptNotAllowed => 'この案は、もう予定に入れられません。木曜の夜に新しい案が届きます。';
+
+  @override
+  String get weekendLoadFailed => '週末の案を読み込めませんでした。通信できる場所で、もう一度試してください。';
+
+  @override
+  String get weekendNone => '今週末の案はまだありません。案は木曜の夜に届きます。';
+
+  @override
+  String get weekendAlreadyAccepted => 'この案は予定に入れてあります。';
+
+  @override
+  String weekendWalk(int minutes) {
+    return '徒歩$minutes分';
+  }
+
+  @override
+  String get weekendStopOnList => '行きたい場所';
+
+  @override
+  String get weekendStopSave => '行きたい場所に保存';
+
+  @override
+  String get weekendStopSaved => '行きたい場所に保存しました';
+
+  @override
+  String get weekendSkipReasonTitle => '別の案にする理由';
+
+  @override
+  String get weekendSkipReasonHint => '選ばなくてもかまいません。';
+
+  @override
+  String get weekendSkipFar => '遠い';
+
+  @override
+  String get weekendSkipNotInMood => '気分じゃない';
+
+  @override
+  String get weekendSkipBeenThere => '行ったことがある';
+
+  @override
+  String get weekendSkipNoCandidates => 'ほかに出せる案がありませんでした';
+
+  @override
+  String get weekendSkipLimit => '今週の別の案はここまでです。木曜の夜に新しい案が届きます。';
+
+  @override
+  String get weekendSkipFailed => '別の案を出せませんでした。通信できる場所で、もう一度試してください。';
+
+  @override
+  String get weekendStation => '出かける駅';
+
+  @override
+  String get weekendStationExample => '例: 清澄白河';
+
+  @override
+  String get weekendStationNote => 'ふたりで1つです。相手が変えても変わります。';
+
+  @override
+  String get weekendStationNotServed => 'いまは東京のまわりだけで届けています。';
+
+  @override
+  String get weekendStationNoMatch => 'その名前の駅は見つかりませんでした。';
+
+  @override
+  String get weekendStationSearchFailed => '駅を探せませんでした。通信できる場所で、もう一度試してください。';
+
+  @override
+  String weekendGenres(int max) {
+    return '好きな過ごし方($maxつまで)';
+  }
+
+  @override
+  String get weekendGenresNote => '自分の分です。相手の分は相手が選びます。';
+
+  @override
+  String get weekendGenreCafe => 'カフェ';
+
+  @override
+  String get weekendGenreFood => 'ご飯';
+
+  @override
+  String get weekendGenreArt => '展示';
+
+  @override
+  String get weekendGenreNature => '自然・公園';
+
+  @override
+  String get weekendGenreShopping => '買い物';
+
+  @override
+  String get weekendGenreWorkshop => '体験';
+
+  @override
+  String get weekendGenreMusic => '音楽・ライブ';
+
+  @override
+  String get weekendSaved => '設定を保存しました';
+
+  @override
+  String get weekendSaveFailed => '保存できませんでした。通信できる場所で、もう一度試してください。';
+
+  @override
+  String get weekendSaveTooMany =>
+      '続けて何度も保存したため、いまは保存できません。時間をおいて、もう一度試してください。';
+
+  @override
+  String get weekendStop => '週末の案を止める';
+
+  @override
+  String get weekendStopBody => 'ふたりとも案が届かなくなります。設定からまた始められます。';
+
+  @override
+  String get weekendStopConfirm => '止める';
+
+  @override
+  String get weekendStopped => '週末の案を止めました';
+
+  @override
+  String get weekendStopFailed => '止められませんでした。通信できる場所で、もう一度試してください。';
+
+  @override
+  String get weekendOff => 'オフ';
+
+  @override
+  String get notificationsCategoryWeekendIdea => '週末の案';
+
+  @override
+  String get planDetailTitle => '予定';
+
+  @override
+  String get planDeleted => 'この予定は削除されました';
+
+  @override
+  String get weekendWeatherSource => '天気: 気象庁';
+
+  @override
+  String get weekendStationSource => '駅: 国土交通省 国土数値情報';
+
+  @override
+  String placeStatusPlanned(String date) {
+    return '$dateに行く予定';
+  }
+
+  @override
+  String placeStatusVisited(String date) {
+    return '$dateに行った';
+  }
+
+  @override
+  String get placeViewPlan => '予定を見る';
+
+  @override
+  String get placeScheduleAnother => 'ほかの日にも行く';
+
+  @override
+  String datePickAlreadyPlanned(String date) {
+    return '$dateにも予定があります。';
+  }
+
+  @override
+  String get commonUndo => '元に戻す';
+
+  @override
+  String get discardTitle => '書きかけの内容の破棄';
+
+  @override
+  String get discardBody => '入力した内容は保存されません。';
+
+  @override
+  String get discardConfirm => '破棄';
+
+  @override
+  String get discardKeepEditing => '書き続ける';
+
+  @override
+  String get planAddTitle => '予定の追加';
+
+  @override
+  String get planEditTitle => '予定の編集';
+
+  @override
+  String get planDateLabel => '日付';
+
+  @override
+  String get planPlaceLabel => '行きたい場所(なくてもよい)';
+
+  @override
+  String get planPlaceNone => '選ばない';
+
+  @override
+  String get planEditTooltip => '予定を編集';
+
+  @override
+  String get memoryEditTitle => '思い出の編集';
+
+  @override
+  String get memoryPlaceLabel => '行った場所(なくてもよい)';
+
+  @override
+  String get memoryEditPhotosNote => '写真は、ここでは変えられません。';
+
+  @override
+  String get pairingModeCreate => '手帳の作成';
+
+  @override
+  String get pairingModeJoin => '手帳への参加';
+
+  @override
+  String get pairingCreateModeHint => '相手から招待コードが届いている人は、「手帳への参加」を選んでください。';
+
+  @override
+  String get savePlaceDuplicateTitle => '同じ場所の保存';
+
+  @override
+  String savePlaceDuplicateBody(String name) {
+    return '「$name」は、もう行きたい場所にあります。保存すると、一覧に2つ並びます。';
+  }
+
+  @override
+  String get savePlaceTagRequired => 'タグを選んでください。';
+
+  @override
+  String get questionMe => '自分';
+
+  @override
+  String get commonCloseTooltip => '閉じる';
+}

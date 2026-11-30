@@ -1,0 +1,422 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../data/photo_library.dart';
+import '../domain/models.dart';
+import '../domain/photo_candidates.dart';
+import '../state/app_controller.dart';
+import 'confirm.dart';
+import 'format.dart';
+import 'l10n.dart';
+import 'place_field.dart';
+import 'section_heading.dart';
+
+/// 写真を選ぶ処理。テストで差し替える。
+final photoPickerProvider = Provider<Future<List<String>> Function()>(
+  (ref) => () async {
+    final files = await ImagePicker().pickMultiImage(
+      maxWidth: 2048,
+      imageQuality: 85,
+    );
+    return [for (final f in files) f.path];
+  },
+);
+
+/// 08 思い出にする。写真は自動で上げず、本人が選んだものだけを残す。
+/// 予定から思い出にするときは、その日の写真を候補に並べる (iOS だけ。docs/DESIGN.md の「08 思い出にする: その日の写真の候補」)。
+/// [editing] を渡すと思い出の編集になり、名前・日・行った場所・ひとこと日記だけを直す (写真は変えない)。
+/// 書きかけで閉じようとしたら、閉じてよいか聞く。
+class MakeMemoryScreen extends ConsumerStatefulWidget {
+  const MakeMemoryScreen({super.key, this.fromPlan, this.editing});
+
+  final Plan? fromPlan;
+  final Memory? editing;
+
+  @override
+  ConsumerState<MakeMemoryScreen> createState() => _MakeMemoryScreenState();
+}
+
+class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
+  late final _initialTitle =
+      widget.editing?.title ?? widget.fromPlan?.title ?? '';
+  late final _initialDate =
+      widget.editing?.date ??
+      widget.fromPlan?.date ??
+      dateOnly(ref.read(clockProvider)());
+  late final _initialPlaceId =
+      widget.editing?.placeId ?? widget.fromPlan?.placeId;
+  late final _title = TextEditingController(text: _initialTitle);
+  late final _note = TextEditingController(text: widget.editing?.note);
+  late DateTime _date = _initialDate;
+  late String? _placeId = _initialPlaceId;
+  final _photos = <String>[];
+  var _saving = false;
+
+  /// その日の写真の候補。まだ見ていなければ null。
+  List<PhotoCandidate>? _candidates;
+  var _loadingCandidates = false;
+  var _denied = false;
+  final _chosen = <String>{};
+  final _thumbs = <String, Future<Uint8List?>>{};
+
+  PhotoLibrary get _library => ref.read(photoLibraryProvider);
+  bool get _showCandidates =>
+      widget.editing == null && widget.fromPlan != null && _library.supported;
+
+  /// 入れたものがあるか (あれば、閉じる前に聞く)。
+  bool get _dirty =>
+      !_saving &&
+      (_title.text.trim() != _initialTitle.trim() ||
+          _note.text.trim() != (widget.editing?.note ?? '').trim() ||
+          _date != _initialDate ||
+          _placeId != _initialPlaceId ||
+          _photos.isNotEmpty ||
+          _chosen.isNotEmpty);
+
+  Future<void> _loadCandidates() async {
+    setState(() => _loadingCandidates = true);
+    final access = await _library.requestAccess();
+    if (access == PhotoAccess.denied) {
+      setState(() {
+        _denied = true;
+        _loadingCandidates = false;
+      });
+      return;
+    }
+    final photos = await _library.photosOn(widget.fromPlan!.date);
+    // 行きたい場所の位置、なければ予定の位置 (週末の案から作った予定の主役)
+    final near = widget.fromPlan!.locationWith(
+      ref
+          .read(appControllerProvider)
+          .value
+          ?.placeById(widget.fromPlan!.placeId),
+    );
+    if (!mounted) return;
+    setState(() {
+      _denied = false;
+      _candidates = rankCandidates(photos, near: near);
+      _loadingCandidates = false;
+    });
+  }
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _note.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickPhotos() async {
+    final picked = await ref.read(photoPickerProvider)();
+    setState(() => _photos.addAll(picked));
+  }
+
+  Future<void> _save() async {
+    setState(() => _saving = true);
+    final controller = ref.read(appControllerProvider.notifier);
+    final place = ref.read(appControllerProvider).value?.placeById(_placeId);
+    if (widget.editing case final memory?) {
+      await controller.updateMemory(
+        memory,
+        title: _title.text.trim(),
+        date: _date,
+        note: _note.text.trim(),
+        place: place,
+      );
+      if (mounted) Navigator.of(context).pop();
+      return;
+    }
+    // 選んだ候補だけをファイルにして残す (選ばなかった写真は読まない・送らない)
+    final chosen = <String>[
+      for (final c in _candidates ?? const <PhotoCandidate>[])
+        if (_chosen.contains(c.id)) ?await _library.filePath(c.id),
+    ];
+    await controller.addMemory(
+      title: _title.text.trim(),
+      date: _date,
+      fromPlan: widget.fromPlan,
+      place: place,
+      note: _note.text.trim(),
+      photoSources: [...chosen, ..._photos],
+    );
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final editing = widget.editing != null;
+    return DiscardGuard(
+      dirty: _dirty,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(editing ? l.memoryEditTitle : l.makeMemoryTitle),
+        ),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          children: [
+            TextField(
+              key: const Key('memory.title'),
+              controller: _title,
+              style: Theme.of(context).textTheme.titleMedium,
+              decoration: InputDecoration(
+                labelText: l.makeMemoryTitleLabel,
+                prefixIcon: const Icon(Icons.bookmark_border),
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 12),
+            // 日付は、入力欄と同じ形の欄を押して選ぶ
+            InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () async {
+                final picked = await showDatePicker(
+                  context: context,
+                  initialDate: _date,
+                  firstDate: DateTime(1950),
+                  lastDate: ref.read(clockProvider)(),
+                );
+                if (picked != null) setState(() => _date = picked);
+              },
+              child: InputDecorator(
+                decoration: const InputDecoration(
+                  prefixIcon: Icon(Icons.event),
+                  suffixIcon: Icon(Icons.expand_more),
+                ),
+                child: Text(
+                  formatDateWithYear(l, _date),
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            // 行きたい場所から選ぶと、思い出の地図に出る
+            PlaceField(
+              key: const Key('memory.place'),
+              label: l.memoryPlaceLabel,
+              value: _placeId,
+              onChanged: (p) => setState(() => _placeId = p?.id),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('memory.note'),
+              controller: _note,
+              minLines: 3,
+              maxLines: 6,
+              decoration: InputDecoration(
+                labelText: l.makeMemoryNoteLabel,
+                alignLabelWithHint: true,
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+            if (editing) ...[
+              const SizedBox(height: 12),
+              Text(
+                l.memoryEditPhotosNote,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+            if (_showCandidates) ...[
+              SectionHeading(l.makeMemoryCandidatesTitle),
+              _candidateSection(context),
+            ],
+            if (!editing) ...[
+              SectionHeading(l.makeMemoryPhotosHeading),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final (i, path) in _photos.indexed)
+                    Stack(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(14),
+                          child: Image.file(
+                            File(path),
+                            width: 96,
+                            height: 96,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                        Positioned(
+                          right: 0,
+                          top: 0,
+                          child: IconButton.filledTonal(
+                            visualDensity: VisualDensity.compact,
+                            tooltip: l.makeMemoryRemovePhoto,
+                            icon: const Icon(Icons.close, size: 16),
+                            onPressed: () =>
+                                setState(() => _photos.removeAt(i)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  SizedBox(
+                    width: 96,
+                    height: 96,
+                    child: Tooltip(
+                      message: _candidates == null
+                          ? l.makeMemoryPickPhotos
+                          : l.makeMemoryPickOtherPhotos,
+                      child: OutlinedButton(
+                        key: const Key('memory.addPhotos'),
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: Theme.of(context)
+                              .colorScheme
+                              .surfaceContainerLowest,
+                          side: BorderSide(
+                            color: Theme.of(context).colorScheme.outlineVariant,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        onPressed: _pickPhotos,
+                        child: const Icon(Icons.add_photo_alternate_outlined),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l.makeMemoryPhotosHint,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ],
+        ),
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: FilledButton(
+              key: const Key('memory.save'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+              ),
+              onPressed: _title.text.trim().isEmpty || _saving ? null : _save,
+              child: Text(editing ? l.commonSave : l.makeMemorySave),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _candidateSection(BuildContext context) {
+    final l = context.l10n;
+    final candidates = _candidates;
+    if (_denied) {
+      return Row(
+        children: [
+          Expanded(child: Text(l.makeMemoryCandidatesDenied)),
+          TextButton(
+            key: const Key('memory.candidates.settings'),
+            onPressed: _library.openSettings,
+            child: Text(l.makeMemoryCandidatesOpenSettings),
+          ),
+        ],
+      );
+    }
+    if (candidates == null) {
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: OutlinedButton.icon(
+          key: const Key('memory.candidates.show'),
+          icon: _loadingCandidates
+              ? const SizedBox.square(
+                  dimension: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.photo_library_outlined),
+          label: Text(l.makeMemoryCandidatesShow),
+          onPressed: _loadingCandidates ? null : _loadCandidates,
+        ),
+      );
+    }
+    if (candidates.isEmpty) {
+      return Text(
+        l.makeMemoryCandidatesEmpty,
+        key: const Key('memory.candidates.empty'),
+      );
+    }
+    final scheme = Theme.of(context).colorScheme;
+    return SizedBox(
+      height: 96,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: candidates.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, i) {
+          final c = candidates[i];
+          final chosen = _chosen.contains(c.id);
+          return Semantics(
+            label: l.makeMemoryCandidateLabel(i + 1),
+            selected: chosen,
+            button: true,
+            excludeSemantics: true,
+            onTap: () => _toggle(c.id),
+            child: InkWell(
+              key: Key('memory.candidate.${c.id}'),
+              borderRadius: BorderRadius.circular(8),
+              onTap: () => _toggle(c.id),
+              child: Stack(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: SizedBox.square(
+                      dimension: 96,
+                      child: FutureBuilder(
+                        future: _thumbs[c.id] ??= _library.thumbnail(c.id),
+                        builder: (context, snap) => switch (snap.data) {
+                          final Uint8List bytes => Image.memory(
+                            bytes,
+                            fit: BoxFit.cover,
+                          ),
+                          _ => ColoredBox(color: scheme.surfaceContainerHigh),
+                        },
+                      ),
+                    ),
+                  ),
+                  // 選んだものは、枠と印で分かるようにする (色だけに頼らない)
+                  if (chosen)
+                    Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: scheme.primary, width: 3),
+                        ),
+                      ),
+                    ),
+                  Positioned(
+                    right: 4,
+                    top: 4,
+                    child: Icon(
+                      chosen
+                          ? Icons.check_circle
+                          : Icons.radio_button_unchecked,
+                      color: chosen ? scheme.primary : scheme.surface,
+                      size: 22,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  void _toggle(String id) => setState(
+    () => _chosen.contains(id) ? _chosen.remove(id) : _chosen.add(id),
+  );
+}

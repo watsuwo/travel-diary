@@ -1,0 +1,10 @@
+Sign in on the first screen with "Continue with Apple" (Sign in with Apple) or "Continue with Google". There is no guest mode: the couple's shared places, plans and memories are saved to the account, so they can be restored after reinstalling or changing phones. Then enter a nickname and the date you started dating, and tap "Get started". You can use the app on one device before a partner joins: save places (share a URL from Safari or Google Maps to the app, or add one by hand), add plans and special days, and add memories with photos.
+
+Pair features need a second device signed in with a different Apple or Google account:
+1. On device A, the "Invite your partner" card on the Home screen shows the 6-character invite code until the partner joins.
+2. On device B, install the app, sign in, enter a nickname, tap "Join with invite code" and enter the code.
+After that, places, plans and memories are shared between the two devices, and each device receives notifications about the partner's activity.
+
+Settings > Account shows the signed-in account. Settings > Account > Delete account deletes the account and its posts inside the app (for Sign in with Apple, the app asks you to sign in again and revokes the Apple token).
+
+Device calendar access is optional. Only the dates that have events are read; titles, times and places are never sent.

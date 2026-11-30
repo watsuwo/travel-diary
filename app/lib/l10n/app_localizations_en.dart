@@ -1,0 +1,1484 @@
+// ignore_for_file: deprecated_member_use
+
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Odekake';
+
+  @override
+  String get appTagline =>
+      'Turn your \"want to go\" into plans, and plans into memories.';
+
+  @override
+  String get loadError =>
+      'Couldn\'t load your data. Try again where you have a connection.';
+
+  @override
+  String get loadRetry => 'Try again';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get commonDeleteTooltip => 'Delete';
+
+  @override
+  String get commonConfirmDelete => 'Delete';
+
+  @override
+  String get commonSave => 'Save';
+
+  @override
+  String get commonEditTooltip => 'Edit';
+
+  @override
+  String get listSeparator => ' · ';
+
+  @override
+  String dateWithRelative(String date, String relative) {
+    return '$date · $relative';
+  }
+
+  @override
+  String get relativeToday => 'Today';
+
+  @override
+  String get relativeTomorrow => 'Tomorrow';
+
+  @override
+  String relativeInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count days',
+      one: 'In 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String relativeDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String anniversaryMonthly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count-month anniversary',
+      one: '1-month anniversary',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String anniversaryYearly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count-year anniversary',
+      one: '1-year anniversary',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String anniversaryHundredDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Day $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get placeTagFood => 'Food';
+
+  @override
+  String get placeTagTrip => 'Trip';
+
+  @override
+  String get placeTagOuting => 'Outing';
+
+  @override
+  String get placeTagAll => 'All';
+
+  @override
+  String get tabHome => 'Home';
+
+  @override
+  String get tabCalendar => 'Calendar';
+
+  @override
+  String get tabPlaces => 'Places';
+
+  @override
+  String get tabMemories => 'Memories';
+
+  @override
+  String get addPlanTooltip => 'Add plan';
+
+  @override
+  String get savePlaceButton => 'Save';
+
+  @override
+  String get addMemoryTooltip => 'Add memory';
+
+  @override
+  String get settingsTooltip => 'Settings';
+
+  @override
+  String homeNextAnniversary(String anniversary, String date, String relative) {
+    return 'Next: $anniversary ($date · $relative)';
+  }
+
+  @override
+  String get homeNextPlanHeading => 'Next outing';
+
+  @override
+  String get homeNoNextPlan => 'No outing planned yet';
+
+  @override
+  String get homeNoNextPlanHint =>
+      'Pick a place and tap \"Go on this day\" to make a plan';
+
+  @override
+  String homeMakeMemoryPrompt(String title) {
+    return 'Turn \"$title\" into a memory?';
+  }
+
+  @override
+  String homeOnThisDay(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years years ago today',
+      one: '1 year ago today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inviteTitle => 'Invite your partner';
+
+  @override
+  String invitePlacesSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places saved so far',
+      one: '1 place saved so far',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inviteSendLine => 'Send via LINE';
+
+  @override
+  String get inviteCopy => 'Copy message';
+
+  @override
+  String get inviteCopied => 'Invitation copied';
+
+  @override
+  String get inviteServerNote =>
+      'Your partner can join once the app is connected to the server.';
+
+  @override
+  String inviteExpiresAt(String date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String get inviteExpired => 'This invite code has expired. Issue a new one.';
+
+  @override
+  String get inviteReissue => 'New code';
+
+  @override
+  String get inviteReissued => 'Issued a new invite code';
+
+  @override
+  String inviteMessage(String code) {
+    return 'Let\'s save places we want to go together in Odekake. Invite code: $code';
+  }
+
+  @override
+  String get calendarTitle => 'Calendar';
+
+  @override
+  String get calendarPrevMonth => 'Previous month';
+
+  @override
+  String get calendarNextMonth => 'Next month';
+
+  @override
+  String get calendarAddPlanLabel => 'Plan name';
+
+  @override
+  String get calendarAddPlanSubmit => 'Add';
+
+  @override
+  String get calendarNoPlans => 'No plans';
+
+  @override
+  String get calendarLegendPlan => 'Your plans';
+
+  @override
+  String get calendarLegendSpecial => 'Anniversary';
+
+  @override
+  String get calendarLegendBusy => 'Busy';
+
+  @override
+  String get calendarToday => 'Today';
+
+  @override
+  String get calendarMakeMemoryTooltip => 'Make a memory';
+
+  @override
+  String calendarDeletePlanConfirm(String title) {
+    return 'Delete the plan \"$title\"? It will also disappear from your partner\'s calendar.';
+  }
+
+  @override
+  String get makeMemoryTitle => 'Make a memory';
+
+  @override
+  String get makeMemoryTitleLabel => 'Title';
+
+  @override
+  String get makeMemoryNoteLabel => 'A short note';
+
+  @override
+  String get makeMemoryPhotosHeading => 'Photos to keep';
+
+  @override
+  String get makeMemoryRemovePhoto => 'Remove';
+
+  @override
+  String get makeMemoryPhotosHint => 'Only the photos you pick are saved.';
+
+  @override
+  String get makeMemorySave => 'Save memory';
+
+  @override
+  String get placesTitle => 'Places';
+
+  @override
+  String get placesBothWant => 'You both want to go';
+
+  @override
+  String get placesHeartTooltip => 'Add heart';
+
+  @override
+  String get placesUnheartTooltip => 'Remove heart';
+
+  @override
+  String get placesEmpty =>
+      'No places yet.\nSave spots you find on Instagram or Google Maps with \"Save\".';
+
+  @override
+  String placesEmptyTag(String tag) {
+    return 'No \"$tag\" places yet.';
+  }
+
+  @override
+  String get placesShowAll => 'Show all places';
+
+  @override
+  String get savePlaceNewTitle => 'Save a place';
+
+  @override
+  String get savePlaceEditTitle => 'Edit place';
+
+  @override
+  String get savePlaceNameLabel => 'Name (shop or place)';
+
+  @override
+  String get savePlaceTagLabel => 'Tag';
+
+  @override
+  String get savePlaceUrlLabel => 'URL (optional)';
+
+  @override
+  String get savePlaceUrlHint => 'A link from Instagram, Google Maps, etc.';
+
+  @override
+  String get savePlaceReadingUrl => 'Reading the name from the URL…';
+
+  @override
+  String get savePlaceReadUrlFailed =>
+      'Couldn\'t read the name. Please type it in.';
+
+  @override
+  String get savePlaceAddressLabel => 'Address or area';
+
+  @override
+  String get savePlaceMemoLabel => 'Short memo';
+
+  @override
+  String get placeDeleted => 'This place was deleted';
+
+  @override
+  String get placePartnerFallback => 'Partner';
+
+  @override
+  String placeDeleteConfirm(String name) {
+    return 'Delete \"$name\" from your places? It will also disappear from your partner\'s list.';
+  }
+
+  @override
+  String placeWantedBy(String names) {
+    return 'Wants to go: $names';
+  }
+
+  @override
+  String get placeBothWant => 'You both want to go here';
+
+  @override
+  String get placeMemoHeading => 'Memo';
+
+  @override
+  String get placeAddressHeading => 'Address or area';
+
+  @override
+  String get placeOpenMap => 'Open in Maps';
+
+  @override
+  String get placeOpenSource => 'Open source link';
+
+  @override
+  String get placeSchedule => 'Go on this day';
+
+  @override
+  String get datePickTitle => 'When to go?';
+
+  @override
+  String get datePickFreeDays => 'Free days';
+
+  @override
+  String get datePickOther => 'Pick another day';
+
+  @override
+  String datePickScheduled(String date, String name) {
+    return 'Planned \"$name\" for $date';
+  }
+
+  @override
+  String get memoriesTitle => 'Memories';
+
+  @override
+  String get memoriesEmpty =>
+      'No memories yet.\nThe day after an outing, save one from \"Turn into a memory?\".';
+
+  @override
+  String memoriesPhotoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos',
+      one: '1 photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryDeleted => 'This memory was deleted';
+
+  @override
+  String memoryDeleteConfirm(String title) {
+    return 'Delete the memory \"$title\" and its photos? It will also disappear for your partner. This can\'t be undone.';
+  }
+
+  @override
+  String memoryAuthor(String name) {
+    return 'Saved by $name';
+  }
+
+  @override
+  String memoryPhotoCounter(int index, int count) {
+    return '$index / $count';
+  }
+
+  @override
+  String memoryPhotoLabel(int index, int count) {
+    return 'Photo $index of $count';
+  }
+
+  @override
+  String get memoryNoteHeading => 'Note';
+
+  @override
+  String get memoryPlaceHeading => 'Place';
+
+  @override
+  String get memoryAgain => 'Go again';
+
+  @override
+  String get memoryAgainMemo => 'Want to go again';
+
+  @override
+  String memoryAgainAdded(String title) {
+    return 'Added \"$title\" to your places';
+  }
+
+  @override
+  String get pairingFeaturesHeading => 'What you can do together';
+
+  @override
+  String get pairingFeaturePlacesLabel => 'Someday';
+
+  @override
+  String get pairingFeaturePlacesTitle => 'Collect places to go';
+
+  @override
+  String get pairingFeaturePlacesBody =>
+      'Save spots you find on Instagram or Google Maps, together.';
+
+  @override
+  String get pairingFeaturePlansLabel => 'Next';
+
+  @override
+  String get pairingFeaturePlansTitle => 'Make plans';
+
+  @override
+  String get pairingFeaturePlansBody =>
+      'See the days you\'re both free and pick one right away.';
+
+  @override
+  String get pairingFeatureMemoriesLabel => 'So far';
+
+  @override
+  String get pairingFeatureMemoriesTitle => 'Keep memories';
+
+  @override
+  String get pairingFeatureMemoriesBody =>
+      'Keep photos and a note from each outing in your shared album.';
+
+  @override
+  String get pairingNameLabel => 'Your nickname';
+
+  @override
+  String get pairingStartedOnHelp => 'Day you started dating';
+
+  @override
+  String get pairingPickStartedOn => 'Pick the day you started dating';
+
+  @override
+  String pairingStartedOn(String date) {
+    return 'Started dating: $date';
+  }
+
+  @override
+  String get pairingStart => 'Get started';
+
+  @override
+  String get pairingStartHint =>
+      'After you start, send the invite code to your partner. You can save places even before they join.';
+
+  @override
+  String get pairingJoinHint =>
+      'If your partner sent you an invite code, enter your nickname and then join.';
+
+  @override
+  String get pairingJoin => 'Join with invite code';
+
+  @override
+  String get pairingJoinDialogTitle => 'Join with invite code';
+
+  @override
+  String get pairingCodeLabel => '6-character code from your partner';
+
+  @override
+  String get pairingJoinSubmit => 'Join';
+
+  @override
+  String get pairJoinServerRequired =>
+      'Joining with an invite code requires the server-connected version.';
+
+  @override
+  String get pairJoinNotFound =>
+      'Invite code not found. Please check it and try again.';
+
+  @override
+  String get pairJoinExpired =>
+      'This invite code has expired. Ask your partner to issue a new one.';
+
+  @override
+  String get pairJoinPairFull => 'This pair already has two people.';
+
+  @override
+  String get pairJoinAlreadyPaired => 'You\'re already in a pair.';
+
+  @override
+  String get pairJoinUnavailable =>
+      'Couldn\'t join. Please try again with a network connection.';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsGroupPair => 'You two';
+
+  @override
+  String get settingsGroupApp => 'App';
+
+  @override
+  String get settingsMyName => 'Your nickname';
+
+  @override
+  String get settingsStartedOn => 'Day you started dating';
+
+  @override
+  String get settingsInviteCode => 'Invite code';
+
+  @override
+  String get settingsPartner => 'Partner';
+
+  @override
+  String get settingsPartnerJoined => 'Joined';
+
+  @override
+  String get settingsPartnerNotJoined => 'Not joined yet';
+
+  @override
+  String get settingsUnpaired => 'This pair has been dissolved';
+
+  @override
+  String settingsUnpairedOn(String date) {
+    return 'Dissolved on $date';
+  }
+
+  @override
+  String get settingsUnpair => 'Dissolve pair';
+
+  @override
+  String get appLockTitle => 'App lock (Face ID, fingerprint, etc.)';
+
+  @override
+  String get appLockSubtitle =>
+      'Asks you to verify it\'s you when opening the app and after 30 seconds or more in other apps. Applies to this device only.';
+
+  @override
+  String get appLockEnabled => 'App lock turned on';
+
+  @override
+  String get appLockEnableFailed =>
+      'Couldn\'t verify it\'s you, so app lock stays off';
+
+  @override
+  String get appLockUnavailableTitle => 'App lock isn\'t available';
+
+  @override
+  String get appLockUnavailableBody =>
+      'This device has no screen lock such as Face ID, fingerprint, or a passcode. Set one up in your device settings, then turn this on again.';
+
+  @override
+  String get appLockEnableReason => 'Verify it\'s you to turn on app lock';
+
+  @override
+  String get appLockUnlockReason => 'Unlock Odekake';
+
+  @override
+  String get lockScreenLocked => 'Locked';
+
+  @override
+  String get lockScreenUnlock => 'Unlock';
+
+  @override
+  String get lockScreenFailed => 'Couldn\'t unlock. Please try again.';
+
+  @override
+  String get lockScreenTurnedOff =>
+      'App lock was turned off because this device has no screen lock';
+
+  @override
+  String get unpairTitle => 'Dissolve pair';
+
+  @override
+  String get unpairIntro => 'If you dissolve the pair:';
+
+  @override
+  String get unpairConsequenceSharing =>
+      'Sharing with your partner stops. \"1 year ago today\" and \"Turn into a memory?\" will no longer appear.';
+
+  @override
+  String get unpairConsequenceNoApproval =>
+      'Your partner\'s approval isn\'t needed. This can\'t be undone.';
+
+  @override
+  String unpairConsequenceDeletion(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other:
+          'After $days days, all of your shared places, plans, memories, and photos will be deleted.',
+      one: 'After 1 day, all of your shared places, plans, memories, and photos will be deleted.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unpairConsequenceExport =>
+      'Until then, you can export the places, plans, memories, and photos you created. You can\'t export your partner\'s.';
+
+  @override
+  String get unpairConfirmTitle => 'Dissolve the pair?';
+
+  @override
+  String get unpairConfirmBody => 'This can\'t be undone.';
+
+  @override
+  String get unpairConfirmSubmit => 'Dissolve';
+
+  @override
+  String get unpairSubmit => 'Dissolve pair';
+
+  @override
+  String get unpairedTitle => 'Pair dissolved';
+
+  @override
+  String unpairedDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days left',
+      one: '1 day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unpairedDeletingSoon => 'Deleting soon';
+
+  @override
+  String unpairedBody(String date) {
+    return 'On $date, all of your shared places, plans, memories, and photos will be deleted. Until then, you can export what you created.';
+  }
+
+  @override
+  String get unpairedExport => 'Export my posts';
+
+  @override
+  String get unpairedStartOver => 'Start over';
+
+  @override
+  String get unpairedStartOverConfirm =>
+      'All places, plans, memories, and photos on this device will be deleted and you\'ll start over. Posts you haven\'t exported can\'t be recovered.';
+
+  @override
+  String exportMissingPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Couldn\'t download $count photos. Please export again with a network connection',
+      one: 'Couldn\'t download 1 photo. Please export again with a network connection',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportFailed => 'Couldn\'t export. Please try again';
+
+  @override
+  String get placesShowMap => 'Show map';
+
+  @override
+  String get placesShowList => 'Show list';
+
+  @override
+  String placesMapUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count places aren\'t on the map yet. Use \"Set location on map\" on the place\'s page',
+      one: '1 place isn\'t on the map yet. Use \"Set location on map\" on the place\'s page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get placeSetLocation => 'Set location on map';
+
+  @override
+  String get placeChangeLocation => 'Change location';
+
+  @override
+  String get mapPickTitle => 'Set location on map';
+
+  @override
+  String mapPickHint(String name) {
+    return 'Tap the map where \"$name\" is';
+  }
+
+  @override
+  String get mapPickSave => 'Use this location';
+
+  @override
+  String get mapPickClear => 'Remove location';
+
+  @override
+  String get calendarSyncTitle => 'Use calendar events to suggest free days';
+
+  @override
+  String get calendarSyncSubtitle =>
+      'Only the days you have plans are shared with your partner. Event names and times are never sent.';
+
+  @override
+  String get calendarSyncDenied => 'Calendar access isn\'t allowed';
+
+  @override
+  String get calendarSyncOpenSettings => 'Open Settings';
+
+  @override
+  String get calendarPickTitle => 'Calendars to read';
+
+  @override
+  String get calendarPickHint =>
+      'Days with events in the checked calendars count as busy';
+
+  @override
+  String get calendarPickFailed =>
+      'Couldn\'t read your calendars. Wait a moment and open this again.';
+
+  @override
+  String get datePickUsesCalendars =>
+      'Days with events in your calendars are left out';
+
+  @override
+  String get accountTitle => 'Account';
+
+  @override
+  String get accountSettingsTile => 'Account';
+
+  @override
+  String get accountSignedInBody =>
+      'You\'re signed in with this account. If you reinstall the app or change phones, sign in with the same account to get your data back.';
+
+  @override
+  String get signInBody =>
+      'Your shared notebook is saved to your account. If you change phones, sign in with the same account to get it back.';
+
+  @override
+  String get accountContinueWithApple => 'Continue with Apple';
+
+  @override
+  String get accountContinueWithGoogle => 'Continue with Google';
+
+  @override
+  String get accountOtherProvider =>
+      'This email address is already used with the other sign-in option. Try again with the one you used before (Apple or Google).';
+
+  @override
+  String get accountSignInFailed =>
+      'Couldn\'t sign in. Check your connection and try again.';
+
+  @override
+  String get specialDaysTitle => 'Special days';
+
+  @override
+  String get specialDaysTileSubtitle =>
+      'Show birthdays and your important days on the calendar';
+
+  @override
+  String get specialDaysEmpty =>
+      'Nothing yet. Add a birthday or the day you first met.';
+
+  @override
+  String get specialDaysShared =>
+      'The dates you add are shared only with your partner';
+
+  @override
+  String get specialDaysAdd => 'Add a special day';
+
+  @override
+  String get specialDaysEditTitle => 'Edit special day';
+
+  @override
+  String get specialDayKindBirthday => 'Birthday';
+
+  @override
+  String get specialDayKindOther => 'Other';
+
+  @override
+  String get specialDayNameBirthday => 'Whose birthday';
+
+  @override
+  String get specialDayNameOther => 'Name of the day';
+
+  @override
+  String get specialDayPresetMet => 'The day we met';
+
+  @override
+  String get specialDayPresetWedding => 'Wedding anniversary';
+
+  @override
+  String get specialDayPickDate => 'Pick a date';
+
+  @override
+  String specialDayDate(String date) {
+    return '$date';
+  }
+
+  @override
+  String get specialDayYearly => 'Repeat every year';
+
+  @override
+  String specialDayBirthdayLabel(String name) {
+    return '$name\'s birthday';
+  }
+
+  @override
+  String specialDayBirthdayAgeLabel(String name, int age) {
+    return '$name\'s birthday (turns $age)';
+  }
+
+  @override
+  String specialDayYearsLabel(String title, int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years years',
+      one: '1 year',
+    );
+    return '$title ($_temp0)';
+  }
+
+  @override
+  String specialDayDeleteConfirm(String title) {
+    return 'Delete \"$title\"? It will also disappear from your partner\'s calendar.';
+  }
+
+  @override
+  String homeNextSpecialDay(String label, String date, String relative) {
+    return '$label ($date, $relative)';
+  }
+
+  @override
+  String get homeBirthdayPromptTitle => 'Add your birthday?';
+
+  @override
+  String get homeBirthdayPromptBody =>
+      'Once added, it shows on the calendar and here as it gets close. Shared only with your partner.';
+
+  @override
+  String get homeBirthdayPromptAction => 'Add';
+
+  @override
+  String get homeBirthdayPromptLater => 'Later';
+
+  @override
+  String question(String id) {
+    String _temp0 = intl.Intl.selectLogic(id, {
+      'q001': 'What place do you remember most from a childhood trip?',
+      'q002': 'What\'s your ideal breakfast on a day off?',
+      'q003': 'Which restaurant or shop would you like to go back to?',
+      'q004': 'What do you always do when you travel?',
+      'q005': 'Where would you like to stay someday?',
+      'q006': 'Where do you feel like going on a rainy day?',
+      'q007': 'If you could choose your last dinner, what would it be?',
+      'q008': 'What\'s your favorite season, and what do you like to do then?',
+      'q009': 'What\'s your favorite place in your hometown?',
+      'q010': 'How do you spend a day off on your own?',
+      'q011': 'Is there a food you don\'t like? Why?',
+      'q012': 'What country or town do you want to visit at least once?',
+      'q013': 'Where did you often go when you were a student?',
+      'q014': 'What time do you get up on the day of an outing?',
+      'q015':
+          'When you travel, do you plan ahead or decide when you get there?',
+      'q016': 'What\'s your favorite snack?',
+      'q017': 'What\'s a place you went to recently and liked?',
+      'q018': 'What food is worth going a little far for?',
+      'q019': 'What did you want to be when you were a child?',
+      'q020': 'Where do you want to go when you\'re tired?',
+      'q021': 'What\'s the most fun outing you\'ve had so far?',
+      'q022': 'Where do you want to go when summer comes?',
+      'q023': 'Is there a road you\'d like to drive or walk along?',
+      'q024': 'Where\'s the most relaxing spot in your home?',
+      'q025': 'Where have you seen a beautiful view?',
+      'q026': 'What book or movie would you recommend to someone?',
+      'q027': 'What would you like to do on your birthday?',
+      'q028': 'Where do you want to go when winter comes?',
+      'q029': 'What food did you love as a child?',
+      'q030': 'Where would you like to go together that you haven\'t mentioned yet?',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get questionTodayTitle => 'Today\'s question';
+
+  @override
+  String get questionRevealedTitle => 'Today\'s answers';
+
+  @override
+  String get questionAnswer => 'Answer';
+
+  @override
+  String questionPartnerAnswered(String name) {
+    return '$name has answered. Answer to see it.';
+  }
+
+  @override
+  String questionWaitingPartner(String name) {
+    return 'Waiting for $name\'s answer';
+  }
+
+  @override
+  String get questionNextTomorrow => 'Next question tomorrow';
+
+  @override
+  String get questionHistory => 'Past questions';
+
+  @override
+  String get questionHistoryEmpty => 'No questions answered by both of you yet';
+
+  @override
+  String get questionAddToPlaces => 'Save as a place';
+
+  @override
+  String get questionAnswerLabel => 'Your answer';
+
+  @override
+  String get questionAnswerNote =>
+      'Once you\'ve both answered, you can see each other\'s answers. You can\'t change your answer later.';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsDeniedShort => 'Off in device settings';
+
+  @override
+  String get notificationsDenied =>
+      'Notifications are turned off in your device settings.';
+
+  @override
+  String get notificationsOpenSettings => 'Open settings';
+
+  @override
+  String get notificationsNotDetermined => 'Notifications are not on yet.';
+
+  @override
+  String get notificationsEnable => 'Turn on notifications';
+
+  @override
+  String get notificationsCategoryPartner => 'Partner activity';
+
+  @override
+  String get notificationsCategoryPartnerDetail =>
+      'Saves, places you both want, plans, memories';
+
+  @override
+  String get notificationsCategoryPlanReminder => 'Day before a plan';
+
+  @override
+  String get notificationsCategoryMakeMemory => 'Make a memory?';
+
+  @override
+  String get notificationsCategorySpecialDays => 'Special days and birthdays';
+
+  @override
+  String get notificationsCategoryQuestions => 'Today\'s question';
+
+  @override
+  String get notificationsCategoryOnThisDay => 'A year ago today';
+
+  @override
+  String get notificationsShowContent => 'Show details in notifications';
+
+  @override
+  String get notificationsShowContentDetail =>
+      'When off, notifications don\'t include place or plan names. They\'re never shown while app lock is on.';
+
+  @override
+  String get notificationsQuietNote =>
+      'Partner activity between 10 p.m. and 8 a.m. is sent together at 8 a.m.';
+
+  @override
+  String notificationPromptTitle(String name) {
+    return 'Get notified when $name saves a place?';
+  }
+
+  @override
+  String get notificationPromptBody =>
+      'We\'ll let you know when places, plans or memories are added. Nothing at night; it\'s sent together in the morning.';
+
+  @override
+  String get notificationPromptLater => 'Later';
+
+  @override
+  String get notificationPromptEnable => 'Turn on';
+
+  @override
+  String get makeMemoryCandidatesTitle => 'Photos from that day';
+
+  @override
+  String get makeMemoryCandidatesShow => 'Show photos from that day';
+
+  @override
+  String get makeMemoryCandidatesEmpty => 'No photos from that day.';
+
+  @override
+  String get makeMemoryCandidatesDenied => 'Photo access isn\'t allowed.';
+
+  @override
+  String get makeMemoryCandidatesOpenSettings => 'Open settings';
+
+  @override
+  String makeMemoryCandidateLabel(int index) {
+    return 'Photo $index';
+  }
+
+  @override
+  String get makeMemoryPickPhotos => 'Choose photos';
+
+  @override
+  String get makeMemoryPickOtherPhotos => 'Choose other photos';
+
+  @override
+  String get memoriesViewTimeline => 'Timeline';
+
+  @override
+  String get memoriesViewAlbum => 'Album';
+
+  @override
+  String get memoriesViewMap => 'Map';
+
+  @override
+  String get memoriesAlbumEmpty => 'No memories with photos yet.';
+
+  @override
+  String memoriesMapUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count memories have no location. Edit them and choose a place to show them on the map.',
+      one: '1 memory has no location. Edit it and choose a place to show it on the map.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String memoriesPinTitle(String name, int count) {
+    return '$name ($count)';
+  }
+
+  @override
+  String memoriesAtPlace(String name) {
+    return 'Memories at $name';
+  }
+
+  @override
+  String memoriesAlbumPhotoLabel(String title, String date) {
+    return '$title, $date';
+  }
+
+  @override
+  String homePartnerNewsTitle(String name) {
+    return 'From $name';
+  }
+
+  @override
+  String homePartnerNewsPlace(String relative) {
+    return 'Saved · $relative';
+  }
+
+  @override
+  String homePartnerNewsMemory(String relative) {
+    return 'Saved a memory · $relative';
+  }
+
+  @override
+  String get pairJoinTooManyAttempts =>
+      'Too many failed attempts. Please wait about an hour and try again.';
+
+  @override
+  String get accountDeleteTile => 'Delete account';
+
+  @override
+  String get deleteAccountTitle => 'Delete account';
+
+  @override
+  String get deleteAccountIntro => 'If you delete your account:';
+
+  @override
+  String get deleteAccountConsequenceUnpair =>
+      'Your pair is dissolved and sharing with your partner stops. Your partner\'s approval isn\'t needed.';
+
+  @override
+  String get deleteAccountConsequenceMine =>
+      'The places, plans, memories and photos, special days, and answers you created are deleted right away. They also disappear from your partner\'s app.';
+
+  @override
+  String deleteAccountConsequencePartner(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other:
+          'What your partner created is kept so they can export it, and deleted $days days after the pair is dissolved.',
+      one: 'What your partner created is kept so they can export it, and deleted 1 day after the pair is dissolved.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteAccountConsequenceIrreversible =>
+      'This can\'t be undone. Signing in again with Apple or Google won\'t bring your data back.';
+
+  @override
+  String get deleteAccountConsequenceApple =>
+      'To confirm it\'s you, you\'ll sign in with Apple once more before deleting.';
+
+  @override
+  String get deleteAccountExportHint =>
+      'If you want to keep your posts, export them before deleting.';
+
+  @override
+  String get deleteAccountSubmit => 'Delete account';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'Your posts are deleted right away. This can\'t be undone.';
+
+  @override
+  String get deleteAccountDeleting => 'Deleting your account';
+
+  @override
+  String get deleteAccountDone => 'Account deleted';
+
+  @override
+  String get deleteAccountFailed =>
+      'Couldn\'t delete. Check your connection and try again.';
+
+  @override
+  String get weekendTitle => 'Weekend idea';
+
+  @override
+  String get weekendIntroTitle => 'Get weekend ideas';
+
+  @override
+  String get weekendIntroBody =>
+      'On weekends you\'re both free, we\'ll send one idea for where to go. It arrives on Thursday evening.';
+
+  @override
+  String get weekendIntroLater => 'Later';
+
+  @override
+  String get weekendIntroStart => 'Start';
+
+  @override
+  String get weekendCardHeading => 'This weekend\'s idea';
+
+  @override
+  String weekendDateWeather(String date, String weather) {
+    return '$date · $weather';
+  }
+
+  @override
+  String weekendFirstStop(int count, String time, String place) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$time $place and $count more',
+      one: '$time $place and 1 more',
+      zero: '$time $place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get weekendWhyNow => 'Why now';
+
+  @override
+  String get weekendBudget => 'Budget';
+
+  @override
+  String get weekendAccept => 'Let\'s go with this';
+
+  @override
+  String get weekendSkip => 'See another idea';
+
+  @override
+  String get weekendAskGenres =>
+      'Pick what you like to do, and the ideas will suit you both.';
+
+  @override
+  String get weekendAskGenresAction => 'Choose';
+
+  @override
+  String get weekendAccepted => 'Added to your plans';
+
+  @override
+  String get weekendAcceptFailed =>
+      'Couldn\'t add it to your plans. Try again where you have a connection.';
+
+  @override
+  String get weekendAcceptNotAllowed =>
+      'This idea can no longer be added to your plans. A new idea arrives on Thursday evening.';
+
+  @override
+  String get weekendLoadFailed =>
+      'Couldn\'t load the weekend idea. Try again where you have a connection.';
+
+  @override
+  String get weekendNone =>
+      'There\'s no idea for this weekend yet. Ideas arrive on Thursday evening.';
+
+  @override
+  String get weekendAlreadyAccepted => 'This idea is already in your plans.';
+
+  @override
+  String weekendWalk(int minutes) {
+    return '$minutes min walk';
+  }
+
+  @override
+  String get weekendStopOnList => 'On your list';
+
+  @override
+  String get weekendStopSave => 'Save to your list';
+
+  @override
+  String get weekendStopSaved => 'Saved to your list';
+
+  @override
+  String get weekendSkipReasonTitle => 'Why another idea?';
+
+  @override
+  String get weekendSkipReasonHint => 'Choosing a reason is optional.';
+
+  @override
+  String get weekendSkipFar => 'Too far';
+
+  @override
+  String get weekendSkipNotInMood => 'Not in the mood';
+
+  @override
+  String get weekendSkipBeenThere => 'Been there';
+
+  @override
+  String get weekendSkipNoCandidates => 'There are no other ideas';
+
+  @override
+  String get weekendSkipLimit =>
+      'That\'s all the other ideas for this week. A new idea arrives on Thursday evening.';
+
+  @override
+  String get weekendSkipFailed =>
+      'Couldn\'t get another idea. Try again where you have a connection.';
+
+  @override
+  String get weekendStation => 'Starting station';
+
+  @override
+  String get weekendStationExample => 'e.g. Kiyosumi-shirakawa';
+
+  @override
+  String get weekendStationNote =>
+      'You share one station. It changes if your partner changes it.';
+
+  @override
+  String get weekendStationNotServed =>
+      'For now, ideas are only available around Tokyo.';
+
+  @override
+  String get weekendStationNoMatch => 'No stations found with that name.';
+
+  @override
+  String get weekendStationSearchFailed =>
+      'Couldn\'t search for stations. Try again where you have a connection.';
+
+  @override
+  String weekendGenres(int max) {
+    return 'What you like to do (up to $max)';
+  }
+
+  @override
+  String get weekendGenresNote =>
+      'These are yours. Your partner picks their own.';
+
+  @override
+  String get weekendGenreCafe => 'Cafés';
+
+  @override
+  String get weekendGenreFood => 'Food';
+
+  @override
+  String get weekendGenreArt => 'Exhibitions';
+
+  @override
+  String get weekendGenreNature => 'Nature & parks';
+
+  @override
+  String get weekendGenreShopping => 'Shopping';
+
+  @override
+  String get weekendGenreWorkshop => 'Workshops';
+
+  @override
+  String get weekendGenreMusic => 'Music & live shows';
+
+  @override
+  String get weekendSaved => 'Settings saved';
+
+  @override
+  String get weekendSaveFailed =>
+      'Couldn\'t save. Try again where you have a connection.';
+
+  @override
+  String get weekendSaveTooMany =>
+      'You\'ve saved too many times in a row. Wait a while and try again.';
+
+  @override
+  String get weekendStop => 'Stop weekend ideas';
+
+  @override
+  String get weekendStopBody =>
+      'Neither of you will get ideas. You can start again in Settings.';
+
+  @override
+  String get weekendStopConfirm => 'Stop';
+
+  @override
+  String get weekendStopped => 'Weekend ideas stopped';
+
+  @override
+  String get weekendStopFailed =>
+      'Couldn\'t stop them. Try again where you have a connection.';
+
+  @override
+  String get weekendOff => 'Off';
+
+  @override
+  String get notificationsCategoryWeekendIdea => 'Weekend ideas';
+
+  @override
+  String get planDetailTitle => 'Plan';
+
+  @override
+  String get planDeleted => 'This plan was deleted';
+
+  @override
+  String get weekendWeatherSource => 'Weather: Japan Meteorological Agency';
+
+  @override
+  String get weekendStationSource =>
+      'Stations: National Land Numerical Information, MLIT';
+
+  @override
+  String placeStatusPlanned(String date) {
+    return 'Going on $date';
+  }
+
+  @override
+  String placeStatusVisited(String date) {
+    return 'Visited on $date';
+  }
+
+  @override
+  String get placeViewPlan => 'View plan';
+
+  @override
+  String get placeScheduleAnother => 'Go on another day too';
+
+  @override
+  String datePickAlreadyPlanned(String date) {
+    return 'This place is already planned for $date.';
+  }
+
+  @override
+  String get commonUndo => 'Undo';
+
+  @override
+  String get discardTitle => 'Discard changes?';
+
+  @override
+  String get discardBody => 'What you entered won\'t be saved.';
+
+  @override
+  String get discardConfirm => 'Discard';
+
+  @override
+  String get discardKeepEditing => 'Keep editing';
+
+  @override
+  String get planAddTitle => 'New plan';
+
+  @override
+  String get planEditTitle => 'Edit plan';
+
+  @override
+  String get planDateLabel => 'Date';
+
+  @override
+  String get planPlaceLabel => 'Place (optional)';
+
+  @override
+  String get planPlaceNone => 'None';
+
+  @override
+  String get planEditTooltip => 'Edit plan';
+
+  @override
+  String get memoryEditTitle => 'Edit memory';
+
+  @override
+  String get memoryPlaceLabel => 'Place (optional)';
+
+  @override
+  String get memoryEditPhotosNote => 'Photos can\'t be changed here.';
+
+  @override
+  String get pairingModeCreate => 'New notebook';
+
+  @override
+  String get pairingModeJoin => 'Join with code';
+
+  @override
+  String get pairingCreateModeHint =>
+      'If your partner sent you an invite code, choose \"Join with code\".';
+
+  @override
+  String get savePlaceDuplicateTitle => 'Save again?';
+
+  @override
+  String savePlaceDuplicateBody(String name) {
+    return '\"$name\" is already in your places. Saving it again will list it twice.';
+  }
+
+  @override
+  String get savePlaceTagRequired => 'Choose a tag.';
+
+  @override
+  String get questionMe => 'You';
+
+  @override
+  String get commonCloseTooltip => 'Close';
+}

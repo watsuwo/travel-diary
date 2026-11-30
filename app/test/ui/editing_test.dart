@@ -1,0 +1,206 @@
+// 予定と思い出の編集・書きかけの確認 (docs/DESIGN.md「07 カレンダー」「09 思い出の詳細」「書きかけで閉じるとき」)。
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:odekake_techo/domain/models.dart';
+import 'package:odekake_techo/ui/calendar_tab.dart';
+import 'package:odekake_techo/ui/make_memory_screen.dart';
+import 'package:odekake_techo/ui/memory_detail_screen.dart';
+import 'package:odekake_techo/ui/question_screen.dart';
+
+import '../support/fakes.dart';
+import 'flow_test.dart' show openTab;
+
+AppData data() => seededData(withPartner: true).copyWith(
+  places: [
+    Place(
+      id: 'kamakura',
+      name: '鎌倉の大仏',
+      tag: PlaceTag.outing,
+      addedBy: 'you',
+      createdAt: DateTime(2024, 4, 1),
+      address: '鎌倉市',
+    ),
+  ],
+  plans: [
+    Plan(id: 'p1', title: 'おでかけ', date: DateTime(2024, 5, 1), createdBy: 'you'),
+  ],
+  memories: [
+    Memory(
+      id: 'm1',
+      title: '花火',
+      date: DateTime(2024, 4, 20),
+      createdBy: 'you',
+      note: 'たのしかた',
+      photos: const ['photos/m1/1.png'],
+    ),
+  ],
+);
+
+Future<void> pickDropdown(WidgetTester t, String key, String item) async {
+  await t.tap(find.byKey(Key(key)));
+  await t.pumpAndSettle();
+  await t.tap(find.text(item).last);
+  await t.pumpAndSettle();
+}
+
+void main() {
+  group('予定', () {
+    testWidgets('カレンダーで予定を押すと編集のシートが開き、名前・行きたい場所を直せる (相手が作った予定も)', (t) async {
+      final repo = MemoryAppRepository(data());
+      await t.pumpWidget(testApp(testOverrides(repo: repo)));
+      await t.pumpAndSettle();
+      await openTab(t, 'カレンダー');
+      // 予定の一覧は月の表の下にあるので、見えるところまで送る
+      await t.scrollUntilVisible(
+        find.byKey(const Key('calendar.plan.p1')),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(CalendarTab),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await t.tap(find.byKey(const Key('calendar.plan.p1')));
+      await t.pumpAndSettle();
+      expect(find.text('予定の編集'), findsOneWidget);
+
+      await t.enterText(find.byKey(const Key('plan.title')), '鎌倉');
+      await pickDropdown(t, 'plan.place', '鎌倉の大仏');
+      await t.tap(find.byKey(const Key('plan.save')));
+      await t.pumpAndSettle();
+
+      final plan = repo.data!.plans.single;
+      expect(plan.title, '鎌倉');
+      expect(plan.date, DateTime(2024, 5, 1));
+      expect(plan.placeId, 'kamakura');
+      // 選んだ場所の住所を引き継ぐ。作った人は変えない
+      expect(plan.address, '鎌倉市');
+      expect(plan.createdBy, 'you');
+    });
+
+    testWidgets('追加のシートで行きたい場所を選ぶと、名前が空なら場所の名前を入れる', (t) async {
+      final repo = MemoryAppRepository(data());
+      await t.pumpWidget(testApp(testOverrides(repo: repo)));
+      await t.pumpAndSettle();
+      await openTab(t, 'カレンダー');
+      await t.tap(find.byKey(const Key('calendar.add')));
+      await t.pumpAndSettle();
+      expect(find.text('予定の追加'), findsOneWidget);
+      expect(find.text('5月1日(水)'), findsOneWidget);
+      await pickDropdown(t, 'plan.place', '鎌倉の大仏');
+      await t.tap(find.byKey(const Key('plan.save')));
+      await t.pumpAndSettle();
+      final added = repo.data!.plans.last;
+      expect(added.title, '鎌倉の大仏');
+      expect(added.placeId, 'kamakura');
+    });
+
+    testWidgets('書きかけで閉じようとしたら聞く。「書き続ける」で残り、「破棄」で閉じる', (t) async {
+      final repo = MemoryAppRepository(data());
+      await t.pumpWidget(testApp(testOverrides(repo: repo)));
+      await t.pumpAndSettle();
+      await openTab(t, 'カレンダー');
+      await t.tap(find.byKey(const Key('calendar.add')));
+      await t.pumpAndSettle();
+      await t.enterText(find.byKey(const Key('plan.title')), '水族館');
+      await t.pump();
+
+      await t.tap(find.byKey(const Key('plan.close')));
+      await t.pumpAndSettle();
+      expect(find.text('書きかけの内容の破棄'), findsOneWidget);
+      await t.tap(find.byKey(const Key('discard.keep')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('plan.title')), findsOneWidget);
+
+      await t.tap(find.byKey(const Key('plan.close')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('discard.confirm')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('plan.title')), findsNothing);
+      expect(repo.data!.plans, hasLength(1));
+    });
+
+    testWidgets('何も入れていなければ、聞かずに閉じる', (t) async {
+      await t.pumpWidget(
+        testApp(testOverrides(repo: MemoryAppRepository(data()))),
+      );
+      await t.pumpAndSettle();
+      await openTab(t, 'カレンダー');
+      await t.tap(find.byKey(const Key('calendar.add')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('plan.close')));
+      await t.pumpAndSettle();
+      expect(find.text('書きかけの内容の破棄'), findsNothing);
+      expect(find.byKey(const Key('plan.title')), findsNothing);
+    });
+  });
+
+  group('思い出', () {
+    testWidgets('詳細の編集から、名前・日記・行った場所を直せる。写真はそのまま', (t) async {
+      final repo = MemoryAppRepository(data());
+      await t.pumpWidget(testApp(testOverrides(repo: repo)));
+      await t.pumpAndSettle();
+      final nav = t.state<NavigatorState>(find.byType(Navigator).first);
+      nav.push(
+        MaterialPageRoute<void>(
+          builder: (_) => const MemoryDetailScreen(memoryId: 'm1'),
+        ),
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('memory.edit')));
+      await t.pumpAndSettle();
+      expect(find.text('思い出の編集'), findsOneWidget);
+      expect(find.text('写真は、ここでは変えられません。'), findsOneWidget);
+      expect(find.byKey(const Key('memory.addPhotos')), findsNothing);
+
+      await t.enterText(find.byKey(const Key('memory.note')), 'たのしかった');
+      await pickDropdown(t, 'memory.place', '鎌倉の大仏');
+      await t.tap(find.byKey(const Key('memory.save')));
+      await t.pumpAndSettle();
+
+      final m = repo.data!.memories.single;
+      expect(m.title, '花火');
+      expect(m.note, 'たのしかった');
+      expect(m.placeId, 'kamakura');
+      expect(m.photos, ['photos/m1/1.png']);
+      expect(m.createdBy, 'you');
+      expect(find.byType(MemoryDetailScreen), findsOneWidget);
+    });
+
+    testWidgets('思い出にする画面で書きかけのまま戻ると聞き、「破棄」で閉じる', (t) async {
+      final repo = MemoryAppRepository(data());
+      await t.pumpWidget(testApp(testOverrides(repo: repo)));
+      await t.pumpAndSettle();
+      await openTab(t, '思い出');
+      await t.tap(find.byKey(const Key('memories.add')));
+      await t.pumpAndSettle();
+      await t.enterText(find.byKey(const Key('memory.note')), '書いている途中');
+      await t.pump();
+
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      expect(find.byType(MakeMemoryScreen), findsOneWidget);
+      expect(find.text('書きかけの内容の破棄'), findsOneWidget);
+      await t.tap(find.byKey(const Key('discard.confirm')));
+      await t.pumpAndSettle();
+      expect(find.byType(MakeMemoryScreen), findsNothing);
+      expect(repo.data!.memories, hasLength(1));
+    });
+  });
+
+  testWidgets('今日の質問の答えを書きかけで戻ると聞く', (t) async {
+    await t.pumpWidget(
+      testApp(testOverrides(repo: MemoryAppRepository(data()))),
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('question.answer')));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const Key('question.field')), '白浜');
+    await t.pump();
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(find.byType(AnswerScreen), findsOneWidget);
+    expect(find.text('書きかけの内容の破棄'), findsOneWidget);
+  });
+}

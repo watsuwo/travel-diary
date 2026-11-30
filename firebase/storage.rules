@@ -1,0 +1,36 @@
+rules_version = '2';
+
+// 思い出の写真は pairs/{pairId}/memories/{memoryId}/{file} に置き、そのペアの 2 人だけが読み書きできる。
+// ペアの判定は Firestore の pairs/{pairId}.members を見る。変えたら tests/storage.rules.test.mjs も直す。
+service firebase.storage {
+  match /b/{bucket}/o {
+    function pair(pairId) {
+      return firestore.get(/databases/(default)/documents/pairs/$(pairId)).data;
+    }
+
+    function isMember(pairId) {
+      return request.auth != null && request.auth.uid in pair(pairId).members;
+    }
+
+    // 解除したペアか。解除したあとは、上げることも消すこともできない (Firestore と同じく、共有が止まる。
+    // 30 日のあいだ、それぞれが自分の投稿を書き出せるように、相手が写真を消せないようにする)
+    function isUnpaired(pairId) {
+      return pair(pairId).get('unpairedAt', null) != null;
+    }
+
+    match /pairs/{pairId}/{allPaths=**} {
+      allow read: if isMember(pairId);
+      allow delete: if isMember(pairId) && !isUnpaired(pairId);
+    }
+
+    // 上げられるのは、アプリが使う置き場所 (storagePhotoPath。app/lib/data/photo_store.dart) だけ。
+    // 写真だけ (アプリの photoContentType と同じ種類。SVG などスクリプトを含められるものは断る)、
+    // 端末で縮小してから上げる前提で 10MB まで
+    match /pairs/{pairId}/memories/{memoryId}/{file} {
+      allow create, update: if isMember(pairId) &&
+        !isUnpaired(pairId) &&
+        request.resource.size < 10 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/(jpeg|png|heic|heif|webp|gif)');
+    }
+  }
+}

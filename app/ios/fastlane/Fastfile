@@ -1,0 +1,130 @@
+# iOS のテスト配信と審査への提出。CI (.github/workflows/release.yml / promote.yml) から呼ぶ。
+# 手順は docs/release-flow.md。
+default_platform(:ios)
+
+BUNDLE_ID = "com.watsuwo.odekake"
+# 共有シートの拡張 (ios/ShareExtension)。アプリとは別の App ID・プロファイルが要る
+SHARE_EXTENSION_ID = "#{BUNDLE_ID}.ShareExtension"
+
+platform :ios do
+  # App Store Connect API キー (環境変数 ASC_KEY_ID / ASC_ISSUER_ID / ASC_KEY_P8_BASE64)
+  private_lane :asc_key do
+    app_store_connect_api_key(
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+      key_content: ENV.fetch("ASC_KEY_P8_BASE64"),
+      is_key_content_base64: true,
+    )
+  end
+
+  # flutter build ios --config-only の後に呼ぶ (版名・ビルド番号は、そこで書かれた Generated.xcconfig から入る)。
+  # 署名してアーカイブし、TestFlight に上げる。アプリのビルドはこのアーカイブの 1 回だけ
+  #   fastlane beta upload:false で、アーカイブまで (署名の確認用)
+  lane :beta do |options|
+    setup_ci
+    key = asc_key
+    match(type: "appstore", app_identifier: [BUNDLE_ID, SHARE_EXTENSION_ID], readonly: true, api_key: key)
+    # 手元は自動署名のまま。CI だけ match の証明書で手動署名にする
+    { "Runner" => BUNDLE_ID, "ShareExtension" => SHARE_EXTENSION_ID }.each do |target, id|
+      update_code_signing_settings(
+        path: "Runner.xcodeproj",
+        targets: [target],
+        build_configurations: ["Release"],
+        use_automatic_signing: false,
+        code_sign_identity: "Apple Distribution",
+        profile_name: "match AppStore #{id}",
+      )
+    end
+    build_app(
+      workspace: "Runner.xcworkspace",
+      scheme: "Runner",
+      configuration: "Release",
+      export_method: "app-store",
+      output_directory: "../build/ios/ipa",
+      export_options: {
+        provisioningProfiles: {
+          BUNDLE_ID => "match AppStore #{BUNDLE_ID}",
+          SHARE_EXTENSION_ID => "match AppStore #{SHARE_EXTENSION_ID}",
+        },
+      },
+    )
+    next if options[:upload].to_s == "false"
+
+    upload_to_testflight(
+      api_key: key,
+      changelog: File.read("metadata/ja/release_notes.txt"),
+      skip_waiting_for_build_processing: true,
+    )
+  end
+
+  # App Store に送る掲載の情報 (submit と metadata で同じものを送る)。
+  #   metadata/: 名前・サブタイトル・説明文・キーワード・プロモーション用テキスト・URL・新機能・著作権・カテゴリ・審査のメモ
+  #   age_rating.json: 年齢制限の質問の答え
+  #   screenshots/<言語>/: スクリーンショット (フォルダがあるときだけ送り、ストアのものと入れ替える)
+  #   審査の連絡先 (名前・電話・メール) は個人の情報なので、リポジトリに置かずに環境変数 (ASC_REVIEW_*) から入れる
+  #   App のプライバシーは API で送れないので、privacy レーン (手元で Apple ID でログインして実行)
+  private_lane :store_info do
+    screenshots = File.directory?("screenshots")
+    contact = {
+      first_name: ENV["ASC_REVIEW_FIRST_NAME"],
+      last_name: ENV["ASC_REVIEW_LAST_NAME"],
+      phone_number: ENV["ASC_REVIEW_PHONE"],
+      email_address: ENV["ASC_REVIEW_EMAIL"],
+    }.reject { |_, v| v.to_s.strip.empty? }
+    {
+      api_key: asc_key,
+      metadata_path: "./fastlane/metadata",
+      app_rating_config_path: "./fastlane/age_rating.json",
+      app_review_information: contact,
+      skip_screenshots: !screenshots,
+      screenshots_path: "./fastlane/screenshots",
+      overwrite_screenshots: screenshots,
+      force: true, # HTML のプレビューを作らない
+      precheck_include_in_app_purchases: false,
+    }
+  end
+
+  # TestFlight に上がっているビルドに、掲載の情報 (store_info) を付けて審査に出す。
+  # 承認されたら自動で段階的リリース (7日) を始める。
+  #   fastlane submit version:1.2.0 build_number:123
+  lane :submit do |options|
+    deliver(
+      **store_info,
+      app_version: options.fetch(:version),
+      build_number: options.fetch(:build_number).to_s,
+      skip_binary_upload: true,
+      skip_app_version_update: false,
+      submit_for_review: true,
+      automatic_release: true,
+      phased_release: true,
+      submission_information: {
+        # HTTPS などの標準の暗号だけを使う (Info.plist の ITSAppUsesNonExemptEncryption と同じ)
+        export_compliance_uses_encryption: false,
+        # 共有されたページの名前・Google マップを表示する
+        content_rights_contains_third_party_content: true,
+      },
+    )
+  end
+
+  # 審査に出さずに、掲載の情報 (store_info) だけを App Store Connect に送る。
+  #   fastlane metadata version:1.0.0
+  lane :metadata do |options|
+    deliver(
+      **store_info,
+      app_version: options.fetch(:version),
+      skip_binary_upload: true,
+      skip_app_version_update: false,
+      submit_for_review: false,
+    )
+  end
+
+  # App のプライバシー (app_privacy_details.json) を送って公開する。
+  # App Store Connect API では送れないので、手元で Apple ID でログインして実行する (パスワードと 2 ファクタ認証を聞かれる)。
+  #   FASTLANE_USER=<Apple ID> bundle exec fastlane privacy
+  lane :privacy do
+    upload_app_privacy_details_to_app_store(
+      username: ENV.fetch("FASTLANE_USER"),
+      json_path: "./fastlane/app_privacy_details.json",
+    )
+  end
+end

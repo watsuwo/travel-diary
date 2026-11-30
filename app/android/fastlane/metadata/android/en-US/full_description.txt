@@ -1,0 +1,9 @@
+Odekake turns the places you two want to go "someday" into plans, and keeps the outings you've had as memories.
+
+- Save places: share from Instagram, Google Maps and more. Places you both heart rise to the top.
+- Make plans: see the days you're both free and add a plan in one tap. Only the dates with events are read from your device calendar; the details stay private.
+- Keep memories: the morning after an outing, pick photos from that day for your shared album and memory map. "1 year ago today" comes back to you.
+- Get to know each other: answer one question a day and compare answers once you've both replied.
+- Anniversaries: counts your days together and birthdays automatically.
+
+Privacy: no location sharing, only the photos you choose are shared, either of you can dissolve the pair on your own (you can export your posts for 30 days), and you can lock the app with Face ID.

@@ -1,0 +1,12 @@
+<!-- Android のアダプティブアイコンの前景 (108dp)。背景は色 (@color/ic_launcher_background = テラコッタ)。
+     機種ごとの切り抜き (丸・角丸) で欠けないよう、図柄は中心の 66dp に収める (icon.svg を 0.66 倍)。 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <g transform="translate(21 21) scale(0.66)">
+    <path d="M30 80 H46 V56 H66 V52" fill="none" stroke="#FBF8F1" stroke-width="5" stroke-linecap="square" stroke-dasharray="0 8"/>
+    <rect x="16" y="76" width="8" height="8" fill="#FBF8F1"/>
+    <g transform="translate(66 28)">
+      <path d="M0 22 L-12 -1 A14 14 0 1 1 12 -1 Z" fill="#D9A441"/>
+      <circle cx="0" cy="-8" r="5" fill="#B5553E"/>
+    </g>
+  </g>
+</svg>

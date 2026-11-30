@@ -1,0 +1,74 @@
+# イベントの収集 (crawler/)。仕組みは docs/event-collection.md。
+# cron は UTC。日本時間では、毎日 3:17、木曜 15:07 (20 時に週末の案を作る前。その週末の天気も取る)、土日 6:07。
+# 本番の Firestore に書くので、main のコードで動かす (定期実行は既定のブランチ dev で起きるため、main を取り出す)。
+# リポジトリの変数 FIREBASE_PROJECT_ID がなければ何もしない。要るもの:
+#   secrets.FIREBASE_SERVICE_ACCOUNT_JSON  Firestore に書けるサービスアカウント (deploy-backend.yml と同じもの)
+#   secrets.ANTHROPIC_API_KEY              ページからイベントを取り出す Claude API
+#   vars.CRAWLER_CONTACT                   User-Agent に入れる連絡先 (サポートのページの URL)
+#   vars.CLAUDE_MODEL                      (任意) 取り出しのモデル
+name: イベントの収集
+
+on:
+  schedule:
+    - cron: '17 18 * * *'
+    - cron: '7 6 * * 4'
+    - cron: '7 21 * * 5,6'
+  workflow_dispatch:
+    inputs:
+      command:
+        description: 実行するコマンド
+        type: choice
+        options: [daily, verify-thursday, verify-weekend]
+        default: daily
+
+# 同時に 2 つ走らせない (同じサイトへの間隔が守れなくなるため。重なったイベントを足さない決まりもこれに頼る)
+concurrency:
+  group: crawl-events
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  crawl:
+    if: vars.FIREBASE_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: crawler
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: crawler/package-lock.json
+      - run: npm ci
+      - name: 実行するコマンドを決める
+        id: command
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          INPUT: ${{ inputs.command }}
+        run: |
+          case "$SCHEDULE" in
+            '17 18 * * *') name=daily ;;
+            '7 6 * * 4') name=verify-thursday ;;
+            '7 21 * * 5,6') name=verify-weekend ;;
+            *) name="${INPUT:-daily}" ;;
+          esac
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+      # 認証情報に触れるので、タグではなくコミットに固定する
+      - uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2.1.13
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+      - name: 収集する
+        run: node src/main.ts "$COMMAND"
+        env:
+          COMMAND: ${{ steps.command.outputs.name }}
+          FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CRAWLER_CONTACT: ${{ vars.CRAWLER_CONTACT }}
+          CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL }}

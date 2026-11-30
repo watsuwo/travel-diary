@@ -1,0 +1,64 @@
+# main に入った Firebase の変更 (firebase/ の Firestore・Storage のセキュリティルール、インデックス、Cloud Functions、
+# Hosting のプライバシーポリシー・サポートのページ) を本番にデプロイする。
+# アプリのリリース (release.yml) とは別に動く。ルールと Functions は、出ているアプリの版でも動くように、互換を保って変える (docs/release-flow.md)。
+# リポジトリの変数 FIREBASE_PROJECT_ID がなければ何もしない。手順は docs/release-flow.md 9.4。
+name: deploy-backend
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'firebase/**'
+      - '.github/workflows/deploy-backend.yml'
+  workflow_dispatch: # 失敗したデプロイをやり直すとき (ブランチは main を選ぶ)
+
+# GITHUB_TOKEN は既定で読み取りだけにする。書き込みが要るジョブは、ジョブの permissions で広げる
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-backend
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: vars.FIREBASE_PROJECT_ID != ''
+    uses: ./.github/workflows/check.yml
+
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: firebase
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            firebase/package-lock.json
+            firebase/functions/package-lock.json
+      # firebase-tools は firebase/package.json で版を固定したものを使う
+      - run: npm ci
+      - name: Cloud Functions をビルドし、デプロイするものを決める
+        id: targets
+        run: |
+          (cd functions && npm ci && npm run build)
+          # 関数を 1 つも export していなければ Functions はデプロイしない (まだ関数がないとき)
+          if node -e "process.exit(Object.keys(require('./functions/lib/index.js')).length ? 0 : 1)"; then
+            echo "only=firestore,storage,functions,hosting" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::export された関数がないので、Functions はデプロイしない"
+            echo "only=firestore,storage,hosting" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+      - name: デプロイする
+        env:
+          PROJECT: ${{ vars.FIREBASE_PROJECT_ID }}
+          ONLY: ${{ steps.targets.outputs.only }}
+        # --force: コードから消した関数を、本番からも消す (聞き返されて止まらないように)
+        run: npx firebase deploy --only "$ONLY" --project "$PROJECT" --non-interactive --force

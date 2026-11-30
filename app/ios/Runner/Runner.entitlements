@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Apple でサインイン (設定の「アカウント」)。App ID にも Sign in with Apple の機能が要る -->
+	<!-- プッシュ通知 (Cloud Messaging)。App ID にも Push Notifications の機能と、Firebase に APNs の認証キーが要る。
+	     配布用のビルドでは Xcode が production に書き換える -->
+	<key>aps-environment</key>
+	<string>development</string>
+	<key>com.apple.developer.applesignin</key>
+	<array>
+		<string>Default</string>
+	</array>
+	<!-- App Check の App Attest (本物のアプリからの呼び出しかをサーバーが確かめる。docs/security.md)。
+	     App ID にも App Attest の機能が要る。配布用は production にする -->
+	<key>com.apple.developer.devicecheck.appattest-environment</key>
+	<string>development</string>
+</dict>
+</plist>

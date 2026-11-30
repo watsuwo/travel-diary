@@ -1,0 +1,306 @@
+rules_version = '2';
+
+// ふたり (ペア) のデータは、そのペアの 2 人だけが読み書きできる (docs/PRODUCT.md「システム構成」)。
+// ここにない場所は読めも書けもしない。変えたら tests/firestore.rules.test.mjs も直す。
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isMember(pairId) {
+      return signedIn() &&
+        request.auth.uid in get(/databases/$(database)/documents/pairs/$(pairId)).data.members;
+    }
+
+    function pairData(pairId) {
+      return get(/databases/$(database)/documents/pairs/$(pairId)).data;
+    }
+
+    // ペアを解除したか。解除の項目は、解除するまで文書にない
+    function isUnpaired(data) {
+      return data.get('unpairedAt', null) != null;
+    }
+
+    // 解除の項目 (unpairedAt・unpairedBy) を変えないか、正しく解除するか。
+    // 解除した時刻はサーバーの時刻 (request.time) だけ。端末の時刻を過去にずらして、
+    // 相手が自分の投稿を書き出せる 30 日を縮められないように。解除した人は本人だけ
+    function keepsOrUnpairs() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['unpairedAt', 'unpairedBy']) ||
+        (request.resource.data.unpairedAt == request.time &&
+          request.resource.data.unpairedBy == request.auth.uid);
+    }
+
+    // 招待コードを変えないか、正しく発行し直すか。発行し直せるのは、相手が加わる前 (自分だけのペア) だけ。
+    // 新しいコードの索引 invites/{code} を同じ書き込みで作り、発行した時刻はサーバーの時刻だけ
+    // (joinPair は索引を作った時刻から 7 日で断る。ここの時刻はアプリで期限を見せるためのもの)
+    function keepsOrReissuesInvite(pairId) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['inviteCode', 'inviteIssuedAt']) ||
+        (resource.data.members == [request.auth.uid] &&
+          request.resource.data.inviteCode is string &&
+          request.resource.data.inviteCode.matches('^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$') &&
+          request.resource.data.inviteCode != resource.data.inviteCode &&
+          request.resource.data.inviteIssuedAt == request.time &&
+          getAfter(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.pairId == pairId);
+    }
+
+    // ---- 書き込む値の確かめ (アプリを通さず直接書かれても、形と大きさを守る。docs/security.md) ----
+
+    // 文字列で、長さが min〜max
+    function str(v, min, max) {
+      return v is string && v.size() >= min && v.size() <= max;
+    }
+
+    // 項目がないか null か、長さが max までの文字列
+    function optStr(d, key, max) {
+      return d.get(key, null) == null || str(d.get(key, null), 0, max);
+    }
+
+    // 項目がないか null か、数
+    function optNum(d, key) {
+      return d.get(key, null) == null || d.get(key, null) is number;
+    }
+
+    // 日付 (yyyy-MM-dd)
+    function day(v) {
+      return v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    // サーバーだけが書く項目。アプリの書き込みでは、ないか、前と同じ値だけ (消すのはよい。足す・変えるは断る)
+    function serverOnly(key) {
+      return !(key in request.resource.data) ||
+        (resource != null && key in resource.data && request.resource.data[key] == resource.data[key]);
+    }
+
+    // この書き込みで変わる項目 (作るときは、書いた項目すべて)
+    function changedKeys() {
+      return resource == null
+        ? request.resource.data.keys()
+        : request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    // ユーザー自身の情報 (入っているペア pairId・通知の設定 notifications)。本人だけ。
+    // pairId はペアを作ったときはアプリが、招待コードで加わったときは Cloud Functions (joinPair) が書く。
+    // pairId に書けるのは、自分が入っているペアだけ (人のペアの ID を書いても読めはしないが、ほかの処理が取り違えないように)
+    match /users/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid &&
+        request.resource.data.keys().hasOnly(['pairId', 'notifications']) &&
+        (!changedKeys().hasAny(['pairId']) ||
+          !('pairId' in request.resource.data) ||
+          (request.resource.data.pairId is string &&
+            request.auth.uid in getAfter(/databases/$(database)/documents/pairs/$(request.resource.data.pairId)).data.members)) &&
+        (!changedKeys().hasAny(['notifications']) || request.resource.data.notifications is map);
+
+      // 通知を受け取る端末 { platform, updatedAt }。文書の id は Firebase のインストール ID (FID)。本人だけ。
+      // 通知のまとめの状態 (notifyState)・夜のあいだにためた通知 (notifyQueue) は Cloud Functions だけが使うので、ここに書かない (読めも書けもしない)
+      match /devices/{token} {
+        allow read, delete: if signedIn() && request.auth.uid == uid;
+        allow create, update: if signedIn() && request.auth.uid == uid &&
+          request.resource.data.keys().hasOnly(['platform', 'updatedAt']) &&
+          request.resource.data.platform in ['ios', 'android'];
+      }
+    }
+
+    // ペア。members に 2 人の uid を持つ
+    match /pairs/{pairId} {
+      allow read: if isMember(pairId);
+      // 作るのは自分だけが入ったペア (相手は招待で加わる。招待の処理は Cloud Functions で行う)。
+      // 呼び名は自分の分だけ。解除の項目は作るときには書けない
+      // ID はアプリの newId() と同じ形 (英小文字と数字 20 文字) だけ。記号から始まる ID を作って、
+      // ID の順に読む定期の処理 (時刻の通知・30 日後の削除) の先頭に並べられないように
+      allow create: if signedIn() &&
+        pairId.matches('^[a-z0-9]{20}$') &&
+        request.resource.data.keys().hasOnly(['members', 'names', 'startedOn', 'inviteCode', 'inviteIssuedAt']) &&
+        request.resource.data.members == [request.auth.uid] &&
+        request.resource.data.names is map &&
+        request.resource.data.names.keys().hasOnly([request.auth.uid]) &&
+        str(request.resource.data.names.get(request.auth.uid, ''), 1, 40) &&
+        day(request.resource.data.startedOn) &&
+        request.resource.data.inviteCode is string &&
+        request.resource.data.inviteCode.matches('^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$') &&
+        request.resource.data.inviteIssuedAt == request.time;
+      // members はアプリから変えられない (参加・解除は Cloud Functions で行う)。
+      // 招待コードは、相手が加わる前に発行し直すときだけ変えられる (invites/{code} と食い違わないように。keepsOrReissuesInvite)
+      // 解除は一方だけでできる (相手の承認は要らない)。解除したあとは、解除の取り消しも含めて何も変えられない
+      // 呼び名は自分の分だけ変えられる (相手の呼び名を書き換えて、相手になりすませないように)
+      allow update: if isMember(pairId) &&
+        !isUnpaired(resource.data) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['names', 'startedOn', 'unpairedAt', 'unpairedBy', 'inviteCode', 'inviteIssuedAt']) &&
+        (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['names']) ||
+          (request.resource.data.names is map &&
+            request.resource.data.names.diff(resource.data.get('names', {})).affectedKeys().hasOnly([request.auth.uid]) &&
+            str(request.resource.data.names.get(request.auth.uid, ''), 1, 40))) &&
+        (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['startedOn']) ||
+          day(request.resource.data.startedOn)) &&
+        keepsOrUnpairs() &&
+        keepsOrReissuesInvite(pairId);
+      allow delete: if false;
+
+      // 行きたい場所・予定・思い出など、ペアの下のものはすべて。
+      // /{document=**} だけにすると pairs/{pairId} 自身にも一致し、上の update の制限が効かなくなるので、1 段目を分ける
+      // 解除したあとは書けない (相手との共有が止まる)。自分の投稿を書き出すために読むことはできる
+      match /{collection}/{document=**} {
+        // 読めるのは、アプリが使うコレクションだけ。答え合わせの質問 (answers・questions) は、読むのも書くのも下の規則だけ
+        // (ルールは OR で効くので、ここで外さないと相手の答えが読めてしまう)。
+        // 書き込みは、下のコレクションごとの規則だけ (項目の形と、だれが作ったかを確かめる)。
+        // ここにないコレクション (やめた「この日どう？」の proposals など) は、ペアの人でも読み書きできない
+        // 週末の案 (suggestions) は読むだけ。作る・別の案にする・決めるは Cloud Functions (suggestion/functions.ts) だけ
+        allow read: if collection in ['places', 'plans', 'memories', 'specialDays', 'busy', 'suggestions'] && isMember(pairId);
+        allow write: if false;
+      }
+
+      // ペアの下に書けるのは、ペアの人で、まだ解除していないときだけ
+      function writable() {
+        return isMember(pairId) && !isUnpaired(pairData(pairId));
+      }
+
+      // 作った人の項目 (addedBy・createdBy)。作るときは自分、あとから変えられない
+      // (相手が作ったことにして、相手になりすませないように)
+      function author(field) {
+        return resource == null
+          ? request.resource.data.get(field, null) == request.auth.uid
+          : !request.resource.data.diff(resource.data).affectedKeys().hasAny([field]);
+      }
+
+      // 行きたい場所 { name, tag, addedBy, createdAt, url, address, memo, hearts, lat, lng }。
+      // どちらも中身を直せるが、ハートは自分の分だけ付け外しできる (相手のハートを付けて「ふたりとも行きたい」にできないように)
+      match /places/{placeId} {
+        allow create, update: if writable() && author('addedBy') &&
+          changedKeys().hasOnly(['name', 'tag', 'addedBy', 'createdAt', 'url', 'address', 'memo', 'hearts', 'lat', 'lng']) &&
+          str(request.resource.data.get('name', ''), 1, 200) &&
+          request.resource.data.get('tag', '') in ['food', 'trip', 'outing'] &&
+          (!changedKeys().hasAny(['createdAt']) || (resource == null && str(request.resource.data.createdAt, 1, 40))) &&
+          optStr(request.resource.data, 'url', 2048) &&
+          optStr(request.resource.data, 'address', 300) &&
+          optStr(request.resource.data, 'memo', 1000) &&
+          optNum(request.resource.data, 'lat') && optNum(request.resource.data, 'lng') &&
+          request.resource.data.get('hearts', []) is list &&
+          request.resource.data.get('hearts', []).size() <= 2 &&
+          request.resource.data.get('hearts', []).toSet()
+            .difference(resource == null ? [].toSet() : resource.data.get('hearts', []).toSet())
+            .hasOnly([request.auth.uid]) &&
+          (resource == null ? [].toSet() : resource.data.get('hearts', []).toSet())
+            .difference(request.resource.data.get('hearts', []).toSet())
+            .hasOnly([request.auth.uid]);
+        allow delete: if writable();
+      }
+
+      // 予定 { title, date, createdBy, placeId, address, memo }
+      // stops・lat・lng・suggestionId は、週末の案から作った予定に Cloud Functions (acceptSuggestion) だけが書く。
+      // アプリは足せず変えられないが、消すのは許す (その項目を知らない古い版のアプリが、文書ごと書き直して予定を直せるように)
+      match /plans/{planId} {
+        allow create, update: if writable() && author('createdBy') &&
+          changedKeys().hasOnly(['title', 'date', 'createdBy', 'placeId', 'address', 'memo', 'stops', 'lat', 'lng', 'suggestionId']) &&
+          serverOnly('stops') && serverOnly('lat') && serverOnly('lng') && serverOnly('suggestionId') &&
+          str(request.resource.data.get('title', ''), 1, 200) &&
+          day(request.resource.data.get('date', '')) &&
+          optStr(request.resource.data, 'placeId', 100) &&
+          optStr(request.resource.data, 'address', 300) &&
+          optStr(request.resource.data, 'memo', 1000);
+        allow delete: if writable();
+      }
+
+      // 思い出 { title, date, createdBy, planId, placeId, note, photos }
+      match /memories/{memoryId} {
+        allow create, update: if writable() && author('createdBy') &&
+          changedKeys().hasOnly(['title', 'date', 'createdBy', 'planId', 'placeId', 'note', 'photos']) &&
+          str(request.resource.data.get('title', ''), 1, 200) &&
+          day(request.resource.data.get('date', '')) &&
+          optStr(request.resource.data, 'planId', 100) &&
+          optStr(request.resource.data, 'placeId', 100) &&
+          optStr(request.resource.data, 'note', 2000) &&
+          request.resource.data.get('photos', []) is list &&
+          request.resource.data.get('photos', []).size() <= 100;
+        allow delete: if writable();
+      }
+
+      // 記念日 { kind, title, date, createdBy, yearly }。どちらも直せる (作った人は変えられない)
+      match /specialDays/{dayId} {
+        allow create, update: if writable() && author('createdBy') &&
+          changedKeys().hasOnly(['kind', 'title', 'date', 'createdBy', 'yearly']) &&
+          request.resource.data.get('kind', '') in ['birthday', 'other'] &&
+          str(request.resource.data.get('title', ''), 1, 100) &&
+          day(request.resource.data.get('date', '')) &&
+          request.resource.data.get('yearly', true) is bool;
+        allow delete: if writable();
+      }
+
+
+      // 端末カレンダーから作った「予定あり」の日 { days: ["2024-05-04", …], updatedAt }。文書の id は uid。
+      // 相手も読める (空き日の提案に使う) が、書けるのは本人の分だけ。日付以外の項目は書けない
+      match /busy/{uid} {
+        allow write: if request.auth != null && request.auth.uid == uid &&
+          isMember(pairId) && !isUnpaired(pairData(pairId)) &&
+          (request.method == 'delete' ||
+            (request.resource.data.keys().hasOnly(['days', 'updatedAt']) &&
+              request.resource.data.days is list &&
+              request.resource.data.days.size() <= 400));
+      }
+
+      // 答え合わせの質問の答え { questionId, uid, text, answeredAt }。文書の id は {questionId}_{uid}。
+      // 相手の答えは、自分が同じ質問に答えたあとだけ読める (答えを見てから合わせられないように)。
+      // 答えは書き直せない・消せない (相手に見せたあとで書き換えられないように)。ペアを消すときは Cloud Functions が消す
+      match /answers/{answerId} {
+        allow get: if isMember(pairId) &&
+          (resource.data.uid == request.auth.uid ||
+            exists(/databases/$(database)/documents/pairs/$(pairId)/answers/$(resource.data.questionId + '_' + request.auth.uid)));
+        // 一覧は自分の答えだけ (アプリは where('uid', '==', 自分) で読む)
+        allow list: if isMember(pairId) && resource.data.uid == request.auth.uid;
+        allow create: if isMember(pairId) && !isUnpaired(pairData(pairId)) &&
+          request.resource.data.keys().hasOnly(['questionId', 'uid', 'text', 'answeredAt']) &&
+          request.resource.data.uid == request.auth.uid &&
+          request.resource.data.questionId is string &&
+          answerId == request.resource.data.questionId + '_' + request.auth.uid &&
+          request.resource.data.text is string &&
+          request.resource.data.text.size() >= 1 &&
+          request.resource.data.text.size() <= 200 &&
+          request.resource.data.answeredAt is string;
+        allow update, delete: if false;
+      }
+
+      // 答え合わせの質問に、だれがいつ答えたか { answeredOn: { uid: 'yyyy-MM-dd' } }。文書の id は質問の ID。
+      // 相手も読める (「相手はもう答えました」を出す)。書けるのは answeredOn の自分のキーだけで、
+      // 同じ書き込みで自分の答えができること (答えずに「答えた」にはできない)
+      match /questions/{questionId} {
+        allow read: if isMember(pairId);
+        allow create, update: if isMember(pairId) && !isUnpaired(pairData(pairId)) &&
+          request.resource.data.keys().hasOnly(['answeredOn']) &&
+          request.resource.data.answeredOn is map &&
+          request.resource.data.answeredOn.diff(resource == null ? {} : resource.data.get('answeredOn', {}))
+            .affectedKeys().hasOnly([request.auth.uid]) &&
+          request.resource.data.answeredOn[request.auth.uid] is string &&
+          !exists(/databases/$(database)/documents/pairs/$(pairId)/answers/$(questionId + '_' + request.auth.uid)) &&
+          existsAfter(/databases/$(database)/documents/pairs/$(pairId)/answers/$(questionId + '_' + request.auth.uid));
+        allow delete: if false;
+      }
+    }
+
+    // 招待コード → ペアの索引 { pairId, createdBy }。相手は Cloud Functions (joinPair) を通して加わる。
+    // だれも読めない (コードを総当たりで探したり、一覧したりできないように)。joinPair は管理者の権限で読む。
+    // 作れるのは、自分だけが入っていて招待コードが code のペアを指すものだけ (ペアと同じ書き込みで作る)。
+    // すでにあるコードへの書き込みは update になり拒まれるので、コードは重ならない。
+    // 消せるのは作った人だけで、発行し直してペアのコードでなくなった古いコードだけ (発行し直しと同じ書き込みで消す)
+    match /invites/{code} {
+      allow read: if false;
+      allow create: if signedIn() &&
+        request.resource.data.keys().hasOnly(['pairId', 'createdBy']) &&
+        request.resource.data.createdBy == request.auth.uid &&
+        request.resource.data.pairId is string &&
+        getAfter(/databases/$(database)/documents/pairs/$(request.resource.data.pairId)).data.members == [request.auth.uid] &&
+        getAfter(/databases/$(database)/documents/pairs/$(request.resource.data.pairId)).data.inviteCode == code;
+      allow update: if false;
+      allow delete: if signedIn() &&
+        resource.data.createdBy == request.auth.uid &&
+        getAfter(/databases/$(database)/documents/pairs/$(resource.data.pairId)).data.inviteCode != code;
+    }
+
+    // 週末の案の出かける駅 { name, kana, regionId, lat, lng }。だれのものでもない公開の情報なので、ログインした人は読める
+    // (設定の画面で駅を探すため)。書くのはサーバーだけ。
+    // 案の材料の店 (spots)・イベント (events)・天気 (weather) は、ここにないのでアプリからは読めも書けもしない
+    match /stations/{stationId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+  }
+}
