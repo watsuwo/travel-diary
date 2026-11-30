@@ -44,8 +44,8 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
     bool visited(Place p) =>
         upcomingPlanAt(data.plans, p.id, today) == null &&
         lastVisitAt(data.memories, p.id) != null;
-    final places = rankPlaces(shown.where((p) => !visited(p)), data.pair);
-    final visitedPlaces = rankPlaces(shown.where(visited), data.pair);
+    final places = rankPlaces(shown.where((p) => !visited(p)));
+    final visitedPlaces = rankPlaces(shown.where(visited));
     final selected = _showVisited ? visitedPlaces : places;
     final l = context.l10n;
     return Scaffold(
@@ -152,8 +152,10 @@ class PlaceTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(appControllerProvider).requireValue;
-    final hearted = place.hearts.contains(data.uid);
-    final matched = data.pair != null && place.isMatchedIn(data.pair!);
+    // 相手が保存した場所は、だれが保存したかを出す (相手の行きたい場所が分かるように)
+    final byPartner = place.addedBy != data.uid
+        ? data.pair?.names[place.addedBy]
+        : null;
     final l = context.l10n;
     // 予定が入っている・行ったことがある場所は、それが分かるようにする (タグのすぐあと。切れないように)
     final today = ref.watch(clockProvider)();
@@ -170,37 +172,21 @@ class PlaceTile extends ConsumerWidget {
             l.placeStatusPlanned(formatDate(l, planned.date))
           else if (visited != null)
             l.placeStatusVisited(formatDateNear(l, visited, today)),
-          if (matched) l.placesBothWant,
-          if (place.memo.isNotEmpty) place.memo,
+          if (byPartner != null) l.placeSavedBy(byPartner),
         ].join(l.listSeparator),
         // 予定の日まで読めるよう、2 行まで出す
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
       ),
       leading: CircleAvatar(
-        backgroundColor: matched
-            ? Theme.of(context).colorScheme.primary
-            : Theme.of(context).colorScheme.surfaceContainerHighest,
+        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
         child: Icon(
           placeTagIcon(place.tag),
           // 色を必ず指定する (指定しないと onPrimaryContainer になり、ライトでは白で見えない)
-          color: matched
-              ? Theme.of(context).colorScheme.onPrimary
-              : Theme.of(context).colorScheme.primary,
-        ),
-      ),
-      // 選んでいるか (ハートしたか) も読み上げる
-      trailing: IconButton(
-        tooltip: hearted ? l.placesUnheartTooltip : l.placesHeartTooltip,
-        isSelected: hearted,
-        icon: const Icon(Icons.favorite_border),
-        selectedIcon: Icon(
-          Icons.favorite,
           color: Theme.of(context).colorScheme.primary,
         ),
-        onPressed: () =>
-            ref.read(appControllerProvider.notifier).toggleHeart(place.id),
       ),
+      trailing: const Icon(Icons.chevron_right),
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => PlaceDetailScreen(placeId: place.id),
@@ -219,7 +205,6 @@ class _PlacesMap extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final pair = ref.watch(appControllerProvider).requireValue.pair;
     final placed = [
       for (final p in places)
         if (p.location != null) p,
@@ -241,12 +226,7 @@ class _PlacesMap extends ConsumerWidget {
             MapViewConfig(
               pins: [
                 for (final p in placed)
-                  MapPin(
-                    id: p.id,
-                    title: p.name,
-                    location: p.location!,
-                    highlighted: pair != null && p.isMatchedIn(pair),
-                  ),
+                  MapPin(id: p.id, title: p.name, location: p.location!),
               ],
               onPinTap: onOpen,
             ),

@@ -58,7 +58,7 @@ void main() {
     await openTab('Calendar');
     expect(find.text('May 2024'), findsOneWidget);
     await t.scrollUntilVisible(
-      find.text('No plans'),
+      find.text('1-month anniversary'),
       200,
       scrollable: find
           .descendant(
@@ -67,9 +67,10 @@ void main() {
           )
           .first,
     );
+    // 一覧は月ごとの見出しの下に、日付と記念日を並べる
+    expect(find.text('Plans in May 2024'), findsOneWidget);
     expect(find.text('Wed, May 1'), findsOneWidget);
     expect(find.text('1-month anniversary'), findsOneWidget);
-    expect(find.text('No plans'), findsOneWidget);
 
     await openTab('Places');
     expect(find.text('All'), findsOneWidget);

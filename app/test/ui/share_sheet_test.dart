@@ -56,23 +56,26 @@ void main() {
     expect(place.url, 'https://maps.app.goo.gl/AbCd');
   });
 
-  testWidgets('URL のない文はメモに入れる', (t) async {
+  testWidgets('URL のない文は、短ければ名前に入れ、長ければ使わない', (t) async {
     final repo = MemoryAppRepository(seededData());
     await t.pumpWidget(testApp(overrides(repo)));
     await t.pumpAndSettle();
 
-    shares.add('駅前のパン屋さん、日曜もやってるらしい');
+    shares.add('駅前のパン屋');
     await t.pumpAndSettle();
-
     expect(asked, isEmpty);
     expect(fieldText(t, 'save.url'), isEmpty);
+    expect(fieldText(t, 'save.name'), '駅前のパン屋');
+  });
+
+  testWidgets('URL のない長い文は、名前に入れない', (t) async {
+    final repo = MemoryAppRepository(seededData());
+    await t.pumpWidget(testApp(overrides(repo)));
+    await t.pumpAndSettle();
+
+    shares.add('駅前のパン屋さん、日曜もやってるらしいから今度の休みに行ってみない？');
+    await t.pumpAndSettle();
     expect(fieldText(t, 'save.name'), isEmpty);
-    expect(
-      t
-          .widgetList<TextField>(find.byType(TextField))
-          .map((f) => f.controller!.text),
-      contains('駅前のパン屋さん、日曜もやってるらしい'),
-    );
   });
 
   testWidgets('ペアを解除したあとは、共有されても保存シートを開かない', (t) async {

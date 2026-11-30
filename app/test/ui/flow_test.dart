@@ -30,8 +30,8 @@ void main() {
     await t.pumpAndSettle();
 
     expect(find.text('海辺のカフェ'), findsOneWidget);
-    // 保存した人のハートが付いている
-    expect(repo.data!.places.single.hearts, {'me'});
+    // ハートは付けない (マッチはやめた)
+    expect(repo.data!.places.single.hearts, isEmpty);
 
     await t.tap(find.text('海辺のカフェ'));
     await t.pumpAndSettle();

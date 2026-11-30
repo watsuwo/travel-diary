@@ -272,15 +272,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get makeMemorySave => 'Save memory';
 
   @override
-  String get placesBothWant => 'You both want to go';
-
-  @override
-  String get placesHeartTooltip => 'Add heart';
-
-  @override
-  String get placesUnheartTooltip => 'Remove heart';
-
-  @override
   String get placesEmpty =>
       'No places yet.\nSave spots you find on Instagram or Google Maps with \"Save\".';
 
@@ -330,9 +321,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savePlaceLocationThisPlace => 'this place';
 
   @override
-  String get savePlaceMemoLabel => 'Short memo';
-
-  @override
   String get placeDeleted => 'This place was deleted';
 
   @override
@@ -342,17 +330,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String placeDeleteConfirm(String name) {
     return 'Delete \"$name\" from your places? It will also disappear from your partner\'s list.';
   }
-
-  @override
-  String placeWantedBy(String names) {
-    return 'Wants to go: $names';
-  }
-
-  @override
-  String get placeBothWant => 'You both want to go here';
-
-  @override
-  String get placeMemoHeading => 'Memo';
 
   @override
   String get placeAddressHeading => 'Address or area';
@@ -1607,4 +1584,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get placesHowToShare => 'How to share';
+
+  @override
+  String placeSavedBy(String name) {
+    return 'Saved by $name';
+  }
+
+  @override
+  String calendarMonthPlans(String month) {
+    return 'Plans in $month';
+  }
 }

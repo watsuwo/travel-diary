@@ -13,7 +13,6 @@ import {
   partnerOf,
   routeFor,
   wants,
-  matchedTarget,
   pairTargets,
   questionTargets,
   creationTarget,
@@ -37,7 +36,7 @@ test('解除・参加・削除の予告はオフにできない', () => {
   for (const k of ['unpaired', 'partnerJoined', 'deletionSoon'] as NotificationKind[]) {
     assert.equal(wants(k, allOff), true, k);
   }
-  assert.equal(wants('matched', allOff), false);
+  assert.equal(wants('placeSaved', allOff), false);
 });
 
 test('鳴らさない時間は、その人の時間帯の 22 時から 8 時', () => {
@@ -59,8 +58,7 @@ test('中身を出すときは名前を出し、出さないときは出さな�
   const v = { partner: 'けんた', place: '海辺のカフェ', plan: '水族館', memory: '水族館', date: '2024-05-04' };
   assert.deepEqual(buildMessage('placeSaved', v, ja), { title: 'けんたが行きたい場所を保存しました', body: '海辺のカフェ' });
   assert.deepEqual(buildMessage('planAdded', v, ja), { title: 'けんたが予定を入れました', body: '5月4日(土) 水族館' });
-  assert.deepEqual(buildMessage('matched', v, ja).body, '海辺のカフェ。行く日を決めますか？');
-  for (const k of ['placeSaved', 'matched', 'planAdded', 'memoryAdded', 'planTomorrow', 'makeMemory', 'specialDaySoon', 'specialDay', 'onThisDay'] as NotificationKind[]) {
+  for (const k of ['placeSaved', 'planAdded', 'memoryAdded', 'planTomorrow', 'makeMemory', 'specialDaySoon', 'specialDay', 'onThisDay'] as NotificationKind[]) {
     const m = buildMessage(k, { ...v, label: 'けんたの誕生日', days: 7 }, jaHidden);
     const text = m.title + m.body;
     for (const secret of ['海辺のカフェ', '水族館', 'けんたの誕生日']) {
@@ -78,7 +76,7 @@ test('まとめた保存は件数を出す', () => {
 });
 
 test('文面に「さん」と「マッチ」を使わない (docs/glossary.md)', () => {
-  const kinds: NotificationKind[] = ['partnerJoined', 'placeSaved', 'matched', 'planAdded', 'memoryAdded', 'partnerAnswered', 'revealed', 'unpaired', 'planTomorrow', 'makeMemory', 'specialDaySoon', 'specialDay', 'onThisDay', 'deletionSoon'];
+  const kinds: NotificationKind[] = ['partnerJoined', 'placeSaved', 'planAdded', 'memoryAdded', 'partnerAnswered', 'revealed', 'unpaired', 'planTomorrow', 'makeMemory', 'specialDaySoon', 'specialDay', 'onThisDay', 'deletionSoon'];
   for (const k of kinds) {
     for (const hideContent of [false, true]) {
       const m = buildMessage(k, { partner: 'けんた', place: 'カフェ', plan: '水族館', memory: '水族館', date: '2024-05-04', label: '記念日', days: 7, count: 2 }, { lang: 'ja', hideContent });
@@ -125,15 +123,6 @@ test('夜にためた通知は、種類ごとに 1 つにし、保存は件数�
   assert.equal(merged[0].route, 'places');
 });
 
-test('ハートで、ふたりとも行きたい場所になったら、先に付けていた人に送る', () => {
-  assert.deepEqual(matchedTarget(['a'], ['a', 'b'], ['a', 'b']), { to: 'a', kind: 'matched' });
-  // もうふたりとも付けていた・まだひとりだけ・外した
-  assert.equal(matchedTarget(['a', 'b'], ['a', 'b'], ['a', 'b']), null);
-  assert.equal(matchedTarget([], ['b'], ['a', 'b']), null);
-  assert.equal(matchedTarget(['a', 'b'], ['a'], ['a', 'b']), null);
-  // 相手がまだいない
-  assert.equal(matchedTarget([], ['a'], ['a']), null);
-});
 
 test('相手が加わったら作った人に、解除されたら解除されたほうに送る', () => {
   assert.deepEqual(pairTargets({ members: ['a'] }, { members: ['a', 'b'] }), [{ to: 'a', kind: 'partnerJoined' }]);

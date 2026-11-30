@@ -37,11 +37,8 @@ abstract interface class AppRepository {
 
   Future<void> addPlace(Place place);
 
-  /// 行きたい場所の中身 (名前・タグ・URL・住所・メモ) を書き換える。ハートは [setHeart] で変える。
+  /// 行きたい場所の中身 (名前・タグ・URL・位置) を書き換える。
   Future<void> updatePlace(Place place);
-
-  /// 自分のハートを付ける ([on] が true)・外す。相手のハートには触らない。
-  Future<void> setHeart(String placeId, {required bool on});
 
   Future<void> deletePlace(String placeId);
 
@@ -202,23 +199,6 @@ abstract class WholeAppRepository implements AppRepository {
       places: [
         for (final p in d.places)
           p.id == place.id ? place.copyWith(hearts: p.hearts) : p,
-      ],
-    ),
-  );
-
-  @override
-  Future<void> setHeart(String placeId, {required bool on}) => _mutate(
-    (d) => d.copyWith(
-      places: [
-        for (final p in d.places)
-          if (p.id != placeId)
-            p
-          else
-            p.copyWith(
-              hearts: on
-                  ? {...p.hearts, d.uid}
-                  : ({...p.hearts}..remove(d.uid)),
-            ),
       ],
     ),
   );

@@ -51,18 +51,6 @@ void main() {
       expect((await repo.load())!.places.single.name, 'カフェ');
     });
 
-    test('ハートは自分の分だけ。中身の書き換えでハートは変わらない', () async {
-      final me = seen.single.uid;
-      await repo.addPlace(place({'x'}));
-      await repo.setHeart('p1', on: true);
-      expect(seen.last.places.single.hearts, {'x', me});
-      await repo.updatePlace(place(const {}).copyWith(memo: 'メモ'));
-      expect(seen.last.places.single.memo, 'メモ');
-      expect(seen.last.places.single.hearts, {'x', me});
-      await repo.setHeart('p1', on: false);
-      expect(seen.last.places.single.hearts, {'x'});
-    });
-
     test('招待コードでの参加は、サーバーにつないでいないのでできない', () async {
       expect(repo.canJoinByCode, isFalse);
       await expectLater(

@@ -26,7 +26,7 @@ class PlaceField extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(appControllerProvider).requireValue;
     final l = context.l10n;
-    final places = rankPlaces(data.places, data.pair);
+    final places = rankPlaces(data.places);
     // 消された場所を選んだままなら、選んでいないことにする
     final selected = places.any((p) => p.id == value) ? value : null;
     return DropdownButtonFormField<String?>(
@@ -92,7 +92,7 @@ class PlacesField extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(appControllerProvider).requireValue;
     final l = context.l10n;
-    final all = rankPlaces(data.places, data.pair);
+    final all = rankPlaces(data.places);
     // 消された場所は、選んでいないことにする
     final selected = [for (final id in value) ?data.placeById(id)];
     final candidates = [
