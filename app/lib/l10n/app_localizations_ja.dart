@@ -418,17 +418,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoryPlaceHeading => '行った場所';
 
   @override
-  String get memoryAgain => 'また行きたい';
-
-  @override
-  String get memoryAgainMemo => 'また行きたい';
-
-  @override
-  String memoryAgainAdded(String title) {
-    return '「$title」を行きたい場所に保存しました';
-  }
-
-  @override
   String get pairingFeaturesHeading => 'ふたりでできること';
 
   @override
@@ -1327,6 +1316,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String placeStatusPlanned(String date) {
     return '$dateに行く予定';
   }
+
+  @override
+  String placesVisitedHeading(int count) {
+    return '行った場所($count)';
+  }
+
+  @override
+  String get placesOnlyVisited => '行っていない場所はありません。';
 
   @override
   String placeStatusVisited(String date) {

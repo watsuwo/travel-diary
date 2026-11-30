@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../domain/models.dart';
 import '../state/app_controller.dart';
 import 'confirm.dart';
 import 'format.dart';
@@ -12,31 +11,11 @@ import 'photo_viewer_screen.dart';
 import 'place_detail_screen.dart';
 import 'section_heading.dart';
 
-/// 思い出の詳細。「また行きたい」で行きたい場所に戻す (UC5 振り返る)。右上から編集・削除する。
+/// 思い出の詳細。右上から編集・削除する。
 class MemoryDetailScreen extends ConsumerWidget {
   const MemoryDetailScreen({super.key, required this.memoryId});
 
   final String memoryId;
-
-  Future<void> _again(BuildContext context, WidgetRef ref, Memory m) async {
-    final controller = ref.read(appControllerProvider.notifier);
-    final data = ref.read(appControllerProvider).requireValue;
-    final l = context.l10n;
-    final place = data.placeById(m.placeId);
-    if (place == null) {
-      await controller.addPlace(
-        name: m.title,
-        tag: PlaceTag.outing,
-        memo: l.memoryAgainMemo,
-      );
-    } else if (!place.hearts.contains(data.uid)) {
-      await controller.toggleHeart(place.id);
-    }
-    if (context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l.memoryAgainAdded(m.title))));
-    }
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -141,15 +120,6 @@ class MemoryDetailScreen extends ConsumerWidget {
                     ),
                   ),
                 ],
-                const SizedBox(height: 24),
-                OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(48),
-                  ),
-                  icon: const Icon(Icons.favorite_border),
-                  label: Text(l.memoryAgain),
-                  onPressed: () => _again(context, ref, memory),
-                ),
               ],
             ),
           ),

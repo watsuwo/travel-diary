@@ -31,10 +31,14 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
   @override
   Widget build(BuildContext context) {
     final data = ref.watch(appControllerProvider).requireValue;
-    final places = rankPlaces(
-      data.places.where((p) => _tag == null || p.tag == _tag),
-      data.pair,
-    );
+    final today = ref.watch(clockProvider)();
+    final shown = data.places.where((p) => _tag == null || p.tag == _tag);
+    // 行った場所 (思い出があり、これからの予定がない) は、まだ行っていない場所と分ける
+    bool visited(Place p) =>
+        upcomingPlanAt(data.plans, p.id, today) == null &&
+        lastVisitAt(data.memories, p.id) != null;
+    final places = rankPlaces(shown.where((p) => !visited(p)), data.pair);
+    final visitedPlaces = rankPlaces(shown.where(visited), data.pair);
     final l = context.l10n;
     return Scaffold(
       body: Column(
@@ -74,17 +78,42 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
           Expanded(
             child: _showMap
                 ? _PlacesMap(places: places, onOpen: _openDetail)
-                : places.isEmpty
+                : places.isEmpty && visitedPlaces.isEmpty
                 ? _Empty(
                     tag: data.places.isEmpty ? null : _tag,
                     onShowAll: () => setState(() => _tag = null),
                   )
                 // 1 つずつ白いカードにのせて、生成りの地から浮かせる
-                : ListView.builder(
+                : ListView(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 88),
-                    itemCount: places.length,
-                    itemBuilder: (context, i) =>
-                        Card(child: PlaceTile(place: places[i])),
+                    children: [
+                      for (final p in places) Card(child: PlaceTile(place: p)),
+                      if (places.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Text(
+                            l.placesOnlyVisited,
+                            key: const Key('places.onlyVisited'),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      // 行った場所は、はじめは閉じておく (残っている場所が埋もれないように)
+                      if (visitedPlaces.isNotEmpty)
+                        Card(
+                          child: ExpansionTile(
+                            key: const Key('places.visited'),
+                            shape: const Border(),
+                            collapsedShape: const Border(),
+                            title: Text(
+                              l.placesVisitedHeading(visitedPlaces.length),
+                            ),
+                            children: [
+                              for (final p in visitedPlaces)
+                                PlaceTile(place: p),
+                            ],
+                          ),
+                        ),
+                    ],
                   ),
           ),
         ],

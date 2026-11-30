@@ -50,6 +50,12 @@ AppData data() {
   );
 }
 
+/// 「行った場所」の折りたたみを開く。
+Future<void> openVisited(WidgetTester t) async {
+  await t.tap(find.byKey(const Key('places.visited')));
+  await t.pumpAndSettle();
+}
+
 void main() {
   testWidgets('一覧に、予定の日と行った日を出す', (t) async {
     await t.pumpWidget(
@@ -58,7 +64,28 @@ void main() {
     await t.pumpAndSettle();
     await openTab(t, '行きたい');
     expect(find.text('おでかけ・5月11日(土)に行く予定'), findsOneWidget);
+    // 行った場所は、はじめは折りたたまれている (まだ行っていない場所だけが並ぶ)
+    expect(find.text('おでかけ・4月20日(土)に行った'), findsNothing);
+    expect(find.textContaining('行った場所(1)'), findsOneWidget);
+    await openVisited(t);
     expect(find.text('おでかけ・4月20日(土)に行った'), findsOneWidget);
+  });
+
+  testWidgets('行った場所だけが残っているときは、そのことを出す', (t) async {
+    final d = data();
+    await t.pumpWidget(
+      testApp(
+        testOverrides(
+          repo: MemoryAppRepository(
+            d.copyWith(places: [d.places.firstWhere((p) => p.name == '水族館')]),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await openTab(t, '行きたい');
+    expect(find.byKey(const Key('places.onlyVisited')), findsOneWidget);
+    expect(find.byKey(const Key('places.visited')), findsOneWidget);
   });
 
   testWidgets('予定がある場所は「予定を見る」でカレンダーのその日を開く。別の日も入れられ、そのときは今の予定の日を書く', (
@@ -106,6 +133,7 @@ void main() {
     );
     await t.pumpAndSettle();
     await openTab(t, '行きたい');
+    await openVisited(t);
     await t.tap(find.text('水族館'));
     await t.pumpAndSettle();
     expect(find.text('4月20日(土)に行った'), findsOneWidget);
@@ -118,6 +146,7 @@ void main() {
     await t.pumpWidget(testApp(testOverrides(repo: repo)));
     await t.pumpAndSettle();
     await openTab(t, '行きたい');
+    await openVisited(t);
     await t.tap(find.text('水族館'));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('place.schedule')));
