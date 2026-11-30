@@ -402,6 +402,18 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get memorySavePhotoTooltip => '写真を保存';
+
+  @override
+  String get memoryPhotoSaved => '写真を保存しました';
+
+  @override
+  String get memoryPhotoSaveDenied => '写真を保存できませんでした。端末の設定で、写真への追加を許可してください。';
+
+  @override
+  String get memoryPhotoSaveFailed => '写真を保存できませんでした。もう一度お試しください。';
+
+  @override
   String memoryPhotoCounter(int index, int count) {
     return '$index / $count';
   }
@@ -1376,9 +1388,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get memoryPlaceLabel => '行った場所(なくてもよい)';
-
-  @override
-  String get memoryEditPhotosNote => '写真は、ここでは変えられません。';
 
   @override
   String get pairingModeCreate => '手帳の作成';

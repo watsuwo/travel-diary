@@ -1,4 +1,7 @@
 // 予定と思い出の編集・書きかけの確認 (docs/DESIGN.md「07 カレンダー」「09 思い出の詳細」「書きかけで閉じるとき」)。
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/domain/models.dart';
@@ -42,6 +45,11 @@ Future<void> pickDropdown(WidgetTester t, String key, String item) async {
   await t.tap(find.text(item).last);
   await t.pumpAndSettle();
 }
+
+/// 1 ピクセルの PNG。
+final _png = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+);
 
 void main() {
   group('予定', () {
@@ -137,7 +145,7 @@ void main() {
   });
 
   group('思い出', () {
-    testWidgets('詳細の編集から、名前・日記・行った場所を直せる。写真はそのまま', (t) async {
+    testWidgets('詳細の編集から、名前・日記・行った場所を直せる。写真は触らなければそのまま', (t) async {
       final repo = MemoryAppRepository(data());
       await t.pumpWidget(testApp(testOverrides(repo: repo)));
       await t.pumpAndSettle();
@@ -151,8 +159,9 @@ void main() {
       await t.tap(find.byKey(const Key('memory.edit')));
       await t.pumpAndSettle();
       expect(find.text('思い出の編集'), findsOneWidget);
-      expect(find.text('写真は、ここでは変えられません。'), findsOneWidget);
-      expect(find.byKey(const Key('memory.addPhotos')), findsNothing);
+      // 今の写真と、足すボタンが出る
+      expect(find.byKey(const Key('memory.keptPhoto.0')), findsOneWidget);
+      expect(find.byKey(const Key('memory.addPhotos')), findsOneWidget);
 
       await t.enterText(find.byKey(const Key('memory.note')), 'たのしかった');
       await pickDropdown(t, 'memory.place', '鎌倉の大仏');
@@ -166,6 +175,57 @@ void main() {
       expect(m.photos, ['photos/m1/1.png']);
       expect(m.createdBy, 'you');
       expect(find.byType(MemoryDetailScreen), findsOneWidget);
+    });
+
+    testWidgets('詳細の編集で、写真を外して足せる。足した写真の名前は今の番号の続きになる', (t) async {
+      final dir = Directory.systemTemp.createTempSync('picked');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final picked = File('${dir.path}/new.png')..writeAsBytesSync(_png);
+      final root = Directory.systemTemp.createTempSync('photos');
+      addTearDown(() => root.deleteSync(recursive: true));
+      final repo = MemoryAppRepository(data());
+      await t.pumpWidget(
+        testApp(
+          testOverrides(
+            repo: repo,
+            photoRoot: root,
+            pickedPhotos: [picked.path],
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      t
+          .state<NavigatorState>(find.byType(Navigator).first)
+          .push(
+            MaterialPageRoute<void>(
+              builder: (_) => const MemoryDetailScreen(memoryId: 'm1'),
+            ),
+          );
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('memory.edit')));
+      await t.pumpAndSettle();
+
+      // 今の写真を外し、1 枚足す
+      await t.tap(find.byTooltip('外す'));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('memory.keptPhoto.0')), findsNothing);
+      await t.tap(find.byKey(const Key('memory.addPhotos')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('memory.keptPhoto.0')), findsNothing);
+      await t.ensureVisible(find.byKey(const Key('memory.save')));
+      await t.tap(find.byKey(const Key('memory.save')));
+      // 写真のコピーは実際のファイル操作なので、待つ・描き直すをくり返して終わらせる
+      for (var i = 0; i < 10; i++) {
+        await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await t.pump();
+      }
+      await t.pumpAndSettle();
+
+      // 1 番は外したが、名前は重ねない (相手の端末に残っている写真と取り違えないため)
+      expect(repo.data!.memories.single.photos, ['photos/m1/2.png']);
+      expect(File('${root.path}/photos/m1/2.png').existsSync(), isTrue);
     });
 
     testWidgets('思い出にする画面で書きかけのまま戻ると聞き、「破棄」で閉じる', (t) async {

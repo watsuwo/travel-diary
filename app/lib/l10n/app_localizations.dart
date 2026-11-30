@@ -717,6 +717,30 @@ abstract class AppLocalizations {
   /// **'{name}が残した思い出'**
   String memoryAuthor(String name);
 
+  /// 写真を端末の写真ライブラリに保存するボタンのツールチップ (写真を大きく見る画面)
+  ///
+  /// In ja, this message translates to:
+  /// **'写真を保存'**
+  String get memorySavePhotoTooltip;
+
+  /// 写真を保存できたときの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'写真を保存しました'**
+  String get memoryPhotoSaved;
+
+  /// 写真の保存が許可されていないときの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'写真を保存できませんでした。端末の設定で、写真への追加を許可してください。'**
+  String get memoryPhotoSaveDenied;
+
+  /// 写真の保存に失敗したときの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'写真を保存できませんでした。もう一度お試しください。'**
+  String get memoryPhotoSaveFailed;
+
   /// 写真の何枚目か (思い出の詳細の写真の右上)
   ///
   /// In ja, this message translates to:
@@ -2348,12 +2372,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'行った場所(なくてもよい)'**
   String get memoryPlaceLabel;
-
-  /// 思い出の編集: 写真の欄がない理由
-  ///
-  /// In ja, this message translates to:
-  /// **'写真は、ここでは変えられません。'**
-  String get memoryEditPhotosNote;
 
   /// 01 ペアリング: はじめに選ぶ 2 つのうち、自分で手帳を作るほう
   ///

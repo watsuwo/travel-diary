@@ -70,7 +70,7 @@ void main() {
     expect(now().places.single.hearts, isEmpty);
   });
 
-  test('予定・思い出の編集は、アプリが書ける項目だけを書く (週末の案の項目・写真・作った人はそのまま)', () async {
+  test('予定・思い出の編集は、アプリが書ける項目だけを書く (週末の案の項目・作った人はそのまま。写真は渡した並びで書く)', () async {
     await db.doc('users/alice').set({'pairId': 'pair'});
     await db.doc('pairs/pair').set({
       'members': ['alice', 'bob'],
@@ -113,6 +113,7 @@ void main() {
         createdBy: 'alice',
         placeId: 'p9',
         note: 'たのしかった',
+        photos: memory.photos,
       ),
     );
 
@@ -257,6 +258,8 @@ void main() {
           date: DateTime(2024, 4, 21),
           createdBy: 'alice',
           note: '',
+          // 1 枚外して、1 枚足した
+          photos: const ['pairs/pair/memories/m1/2.jpg'],
         ),
       );
       await pumpEventQueue();
@@ -265,8 +268,8 @@ void main() {
       expect(m.date, DateTime(2024, 4, 21));
       expect(m.placeId, isNull);
       expect(m.note, '');
-      // 写真・予定とのつながり・作った人は、編集では変わらない
-      expect(m.photos, ['pairs/pair/memories/m1/1.jpg']);
+      // 写真は渡した並びになる。予定とのつながり・作った人は、編集では変わらない
+      expect(m.photos, ['pairs/pair/memories/m1/2.jpg']);
       expect(m.planId, 'pl1');
       expect(m.createdBy, 'alice');
 

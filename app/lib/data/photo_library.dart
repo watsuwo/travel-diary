@@ -5,6 +5,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
 import 'package:photo_manager/photo_manager.dart';
 
 import '../domain/models.dart';
@@ -36,7 +37,13 @@ abstract interface class PhotoLibrary {
   Future<String?> filePath(String id);
 
   Future<void> openSettings();
+
+  /// 写真のファイルを、端末の写真ライブラリに保存する。
+  Future<PhotoSaveResult> saveImage(String path);
 }
+
+/// 写真の保存の結果。
+enum PhotoSaveResult { saved, denied, failed }
 
 class DevicePhotoLibrary implements PhotoLibrary {
   final _assets = <String, AssetEntity>{};
@@ -98,6 +105,27 @@ class DevicePhotoLibrary implements PhotoLibrary {
 
   @override
   Future<void> openSettings() => PhotoManager.openSetting();
+
+  @override
+  Future<PhotoSaveResult> saveImage(String path) async {
+    final access = await PhotoManager.requestPermissionExtend(
+      requestOption: const PermissionRequestOption(
+        iosAccessLevel: IosAccessLevel.addOnly,
+      ),
+    );
+    if (!access.hasAccess && access != PermissionState.limited) {
+      return PhotoSaveResult.denied;
+    }
+    try {
+      await PhotoManager.editor.saveImageWithPath(
+        path,
+        title: p.basename(path),
+      );
+      return PhotoSaveResult.saved;
+    } on Object {
+      return PhotoSaveResult.failed;
+    }
+  }
 }
 
 /// 写真ライブラリ。テストでは差し替える。
