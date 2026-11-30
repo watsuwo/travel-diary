@@ -483,11 +483,17 @@ class _MonthGrid extends StatelessWidget {
         onTap: () => onSelect(d),
         child: Container(
           margin: const EdgeInsets.all(2),
+          // 予定のある日は、丸ごと薄いテラコッタで塗り、日付を太く濃くする (点だけでは見落としやすいため)。
+          // 選んだ日はテラコッタで塗りつぶし、今日は線で囲む
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: isSelected ? scheme.primary : null,
+            color: isSelected
+                ? scheme.primary
+                : hasPlan
+                ? scheme.primary.withValues(alpha: 0.16)
+                : null,
             border: isToday && !isSelected
-                ? Border.all(color: scheme.primary)
+                ? Border.all(color: scheme.primary, width: 1.5)
                 : null,
           ),
           // 文字を大きくしても丸からはみ出さないよう、丸の中で縮める
@@ -498,7 +504,14 @@ class _MonthGrid extends StatelessWidget {
               children: [
                 Text(
                   '${d.day}',
-                  style: TextStyle(color: isSelected ? scheme.onPrimary : null),
+                  style: TextStyle(
+                    color: isSelected
+                        ? scheme.onPrimary
+                        : hasPlan
+                        ? scheme.primary
+                        : null,
+                    fontWeight: hasPlan || isSelected ? FontWeight.w700 : null,
+                  ),
                 ),
                 Row(
                   mainAxisSize: MainAxisSize.min,
@@ -580,7 +593,18 @@ class _Legend extends StatelessWidget {
           spacing: 16,
           runSpacing: 4,
           children: [
-            item(CalendarDot.plan(scheme.primary), l.calendarLegendPlan),
+            // 予定のある日は、日付の丸を薄いテラコッタで塗る
+            item(
+              Container(
+                width: 14,
+                height: 14,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: scheme.primary.withValues(alpha: 0.16),
+                ),
+              ),
+              l.calendarLegendPlan,
+            ),
             item(CalendarDot.plan(scheme.tertiary), l.calendarLegendSpecial),
             if (showBusy)
               item(CalendarDot.busy(scheme.outline), l.calendarLegendBusy),
