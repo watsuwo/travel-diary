@@ -1006,6 +1006,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get makeMemoryPickOtherPhotos => 'ほかの写真を選ぶ';
 
   @override
+  String get memoriesYearAll => 'すべて';
+
+  @override
+  String memoriesYear(int year) {
+    return '$year年';
+  }
+
+  @override
   String get memoriesViewTimeline => 'タイムライン';
 
   @override

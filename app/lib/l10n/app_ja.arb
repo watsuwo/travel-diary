@@ -1312,6 +1312,19 @@
   "@makeMemoryPickOtherPhotos": {
     "description": "思い出にする画面: 写真選びの画面を開くボタンの読み上げ (候補があるとき)"
   },
+  "memoriesYearAll": "すべて",
+  "@memoriesYearAll": {
+    "description": "思い出: 年で絞り込まない (すべての年)"
+  },
+  "memoriesYear": "{year}年",
+  "@memoriesYear": {
+    "description": "思い出: 年で絞り込むボタン",
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
   "memoriesViewTimeline": "タイムライン",
   "@memoriesViewTimeline": {
     "description": "思い出のタブの見方の切り替え: タイムライン"

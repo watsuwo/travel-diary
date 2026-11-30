@@ -1713,6 +1713,18 @@ abstract class AppLocalizations {
   /// **'ほかの写真を選ぶ'**
   String get makeMemoryPickOtherPhotos;
 
+  /// 思い出: 年で絞り込まない (すべての年)
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて'**
+  String get memoriesYearAll;
+
+  /// 思い出: 年で絞り込むボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'{year}年'**
+  String memoriesYear(int year);
+
   /// 思い出のタブの見方の切り替え: タイムライン
   ///
   /// In ja, this message translates to:
