@@ -32,7 +32,7 @@ Plan? upcomingPlanAt(Iterable<Plan> plans, String placeId, DateTime today) =>
 DateTime? lastVisitAt(Iterable<Memory> memories, String placeId) {
   DateTime? last;
   for (final m in memories) {
-    if (m.placeId != placeId) continue;
+    if (!m.placeIds.contains(placeId)) continue;
     if (last == null || m.date.isAfter(last)) last = m.date;
   }
   return last;

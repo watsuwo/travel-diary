@@ -1458,6 +1458,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memoryEditTitle => 'Edit memory';
 
   @override
+  String get memoryPlaceAdd => 'Add a place';
+
+  @override
+  String memoryPlaceMore(String name, int count) {
+    return '$name +$count more';
+  }
+
+  @override
   String get memoryPlaceLabel => 'Place (optional)';
 
   @override

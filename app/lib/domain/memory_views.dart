@@ -38,23 +38,33 @@ class const MemoryPin({
       <String, ({String name, PlaceLocation at, List<Memory> ms})>{};
   var unplaced = 0;
   for (final m in newestFirst(memories)) {
-    final place = placeById[m.placeId];
+    // 行った場所のうち、位置のあるものすべてにピンを立てる (1 回で何か所も回ったとき)
+    final located = [
+      for (final id in m.placeIds)
+        if (placeById[id] case final Place place when place.location != null)
+          (place.id, place.name, place.location!),
+    ];
     final plan = planById[m.planId];
-    final (String, String, PlaceLocation)? where = switch ((place, plan)) {
-      (Place(location: final at?), _) => (place!.id, place.name, at),
-      (_, Plan(location: final at?)) => (
-        'plan:${plan!.id}',
-        plan.stops.where((s) => s.isMain).firstOrNull?.name ?? plan.title,
-        at,
-      ),
-      _ => null,
-    };
-    if (where == null) {
+    final List<(String, String, PlaceLocation)> where = located.isNotEmpty
+        ? located
+        : switch (plan) {
+            Plan(location: final at?) => [
+              (
+                'plan:${plan.id}',
+                plan.stops.where((s) => s.isMain).firstOrNull?.name ??
+                    plan.title,
+                at,
+              ),
+            ],
+            _ => const [],
+          };
+    if (where.isEmpty) {
       unplaced++;
       continue;
     }
-    final (id, name, at) = where;
-    (grouped[id] ??= (name: name, at: at, ms: [])).ms.add(m);
+    for (final (id, name, at) in where) {
+      (grouped[id] ??= (name: name, at: at, ms: [])).ms.add(m);
+    }
   }
   return (
     pins: [

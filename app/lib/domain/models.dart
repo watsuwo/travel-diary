@@ -353,7 +353,9 @@ class const Memory({
   required final DateTime date,
   required final String createdBy,
   final String? planId,
-  final String? placeId,
+
+  /// 行った場所 (行きたい場所の id)。1 回のお出かけで何か所も回れるので、複数持てる。
+  final List<String> placeIds = const [],
 
   /// ひとこと日記。
   final String note = '',
@@ -367,7 +369,7 @@ class const Memory({
     'date': ymd(date),
     'createdBy': createdBy,
     'planId': planId,
-    'placeId': placeId,
+    'placeIds': placeIds,
     'note': note,
     'photos': photos,
   };
@@ -378,7 +380,11 @@ class const Memory({
     date: _parseYmd(j['date']! as String),
     createdBy: j['createdBy'] as String? ?? '',
     planId: j['planId'] as String?,
-    placeId: j['placeId'] as String?,
+    // 前は 1 か所 (placeId) だった。placeIds がなければ、それを 1 つの並びとして読む
+    placeIds: switch (j['placeIds']) {
+      final List<Object?> l => l.cast<String>(),
+      _ => [if (j['placeId'] case final String id) id],
+    },
     note: j['note'] as String? ?? '',
     photos: (j['photos'] as List<Object?>? ?? const []).cast<String>(),
   );

@@ -379,6 +379,8 @@
   "planPlaceNone": "None",
   "planEditTooltip": "Edit plan",
   "memoryEditTitle": "Edit memory",
+  "memoryPlaceAdd": "Add a place",
+  "memoryPlaceMore": "{name} +{count} more",
   "memoryPlaceLabel": "Place (optional)",
   "pairingModeCreate": "New notebook",
   "pairingModeJoin": "Join with code",

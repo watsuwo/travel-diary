@@ -384,7 +384,7 @@ class AppController extends AsyncNotifier<AppData> {
     required String title,
     required DateTime date,
     Plan? fromPlan,
-    Place? place,
+    List<String> placeIds = const [],
     String note = '',
     List<String> photoSources = const [],
   }) async {
@@ -405,7 +405,7 @@ class AppController extends AsyncNotifier<AppData> {
       createdBy: _data.uid,
       planId: fromPlan?.id,
       // 選んだ行きたい場所。選ばなければ、予定の元の場所
-      placeId: place?.id ?? fromPlan?.placeId,
+      placeIds: placeIds.isNotEmpty ? placeIds : [?fromPlan?.placeId],
       note: note,
       photos: photos,
     );
@@ -427,7 +427,7 @@ class AppController extends AsyncNotifier<AppData> {
         title: memory.title,
         date: memory.date,
         note: memory.note,
-        place: _data.placeById(memory.placeId),
+        placeIds: memory.placeIds,
         addPhotoSources: sources,
       );
 
@@ -436,7 +436,7 @@ class AppController extends AsyncNotifier<AppData> {
     required String title,
     required DateTime date,
     required String note,
-    Place? place,
+    required List<String> placeIds,
     List<String>? keepPhotos,
     List<String> addPhotoSources = const [],
   }) async {
@@ -461,7 +461,7 @@ class AppController extends AsyncNotifier<AppData> {
       date: dateOnly(date),
       createdBy: memory.createdBy,
       planId: memory.planId,
-      placeId: place?.id,
+      placeIds: placeIds,
       note: note,
       photos: [...keep, ...added],
     );

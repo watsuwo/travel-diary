@@ -540,6 +540,11 @@ describe('firestore.rules', () => {
       await assertFails(ref(ALICE, 'plans', 'b').update({ suggestionId: '2024-05-11' }));
       await assertFails(ref(ALICE, 'plans', 'b').update({ title: '' }));
       await assertFails(ref(ALICE, 'memories', 'b').update({ date: '5月11日' }));
+      // 行った場所は何か所でも (placeIds)。前の形の placeId は消せる
+      await assertSucceeds(ref(ALICE, 'memories', 'b').update({ placeIds: ['p1', 'p2'] }));
+      await assertFails(ref(ALICE, 'memories', 'b').update({ placeIds: 'p1' }));
+      await assertFails(ref(ALICE, 'memories', 'b').update({ placeIds: [1] }));
+      await assertFails(ref(ALICE, 'memories', 'b').update({ placeIds: Array.from({ length: 31 }, (_, i) => `p${i}`) }));
     });
 
     it('ハートは自分の分だけ付け外しできる (相手のハートを付けて「ふたりとも行きたい」にできない)', async () => {

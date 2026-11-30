@@ -482,7 +482,9 @@ class FirestoreAppRepository implements AppRepository {
     _pair.collection('memories').doc(memory.id).update({
       'title': memory.title,
       'date': ymd(memory.date),
-      'placeId': memory.placeId,
+      'placeIds': memory.placeIds,
+      // 前は 1 か所の placeId だった。書き直したら消す
+      'placeId': FieldValue.delete(),
       'note': memory.note,
       'photos': memory.photos,
     }),
