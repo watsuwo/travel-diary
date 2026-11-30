@@ -466,9 +466,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pairingStartedOnHelp => '付き合った日';
 
   @override
-  String get pairingPickStartedOn => '付き合った日を選ぶ';
-
-  @override
   String pairingStartedOn(String date) {
     return '付き合った日: $date';
   }
@@ -524,6 +521,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsMyName => 'あなたの呼び名';
+
+  @override
+  String get settingsStartedOnUnset => '未設定';
 
   @override
   String get settingsStartedOn => '付き合った日';

@@ -101,6 +101,22 @@ void main() {
     expect(pair.copyWith(startedOn: DateTime(2024, 4, 2)).isUnpaired, isFalse);
   });
 
+  test('付き合った日がないペアは、startedOn を書かず、読むと null になる', () {
+    const pair = Pair(
+      id: 'p',
+      members: ['a'],
+      names: {'a': 'さき'},
+      inviteCode: 'ABC234',
+    );
+    expect(pair.toJson().containsKey('startedOn'), isFalse);
+    final back = Pair.fromJson(pair.toJson());
+    expect(back.startedOn, isNull);
+    expect(
+      back.copyWith(startedOn: DateTime(2024, 4, 2)).startedOn,
+      DateTime(2024, 4, 2),
+    );
+  });
+
   test('行きたい場所の位置は lat・lng で保存し、ない・おかしい値は null として読む', () {
     final p = Place(
       id: 'p',

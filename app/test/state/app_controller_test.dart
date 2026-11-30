@@ -40,6 +40,14 @@ void main() {
     expect(pair.inviteCode, matches(RegExp(r'^[A-HJKMNP-Z2-9]{6}$')));
   });
 
+  test('付き合った日は、はじめに入れなくてよい。あとから入れられる', () async {
+    final (_, ctrl, repo) = await make(const AppData(uid: 'me'));
+    await ctrl.createPair(myName: 'さき');
+    expect(repo.data!.pair!.startedOn, isNull);
+    await ctrl.updatePair(startedOn: DateTime(2024, 4, 1, 15));
+    expect(repo.data!.pair!.startedOn, DateTime(2024, 4, 1));
+  });
+
   test('招待コードを再発行すると、新しいコードと発行した時刻になる', () async {
     final (_, ctrl, repo) = await make(const AppData(uid: 'me'));
     await ctrl.createPair(myName: 'さき', startedOn: DateTime(2024, 4, 1));

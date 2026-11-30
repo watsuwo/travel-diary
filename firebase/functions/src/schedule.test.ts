@@ -101,6 +101,18 @@ test('予定の翌朝 9 時に、まだ思い出にしていなければ「思�
   assert.deepEqual(scheduledFor('a', done, at(9, '2024-05-05')), []);
 });
 
+test('付き合った日を入れていなければ、付き合った日からの記念日は送らない (誕生日などは送る)', () => {
+  const none = pair({ startedOn: null });
+  assert.deepEqual(scheduledFor('a', none, at(9, '2024-05-01')), []);
+  const withBirthday = pair({
+    startedOn: null,
+    specialDays: [{ kind: 'birthday', title: 'けんた', date: '1996-05-01', createdBy: 'b', yearly: true }],
+  });
+  const items = scheduledFor('a', withBirthday, at(9, '2024-05-01'));
+  assert.equal(items[0].kind, 'specialDay');
+  assert.equal(items[0].vars.days, undefined);
+});
+
 test('朝の知らせは 1 つだけ: 記念日があれば、思い出にする？・1年前の今日より先', () => {
   const p = pair({
     plans: [{ id: 'p1', title: '水族館', date: '2024-04-30' }],
