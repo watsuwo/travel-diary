@@ -1,8 +1,7 @@
-<!-- Android 13 のテーマアイコン (端末の色で塗られる単色の版)。形だけを使う。前景と同じ大きさ・位置。 -->
+<!-- Android 13 のテーマアイコン (端末の色で塗られる単色の版)。形だけを使う。前景と同じ大きさ・位置。
+     写真の枠・写真面 (抜く)・ピン (写真面の中に残す)・ピンの穴 (抜く) を、evenodd で入れ子にする。 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
-  <g transform="translate(21 21) scale(0.66)">
-    <path d="M30 80 H46 V56 H66 V52" fill="none" stroke="#000" stroke-width="5" stroke-linecap="square" stroke-dasharray="0 8"/>
-    <rect x="16" y="76" width="8" height="8" fill="#000"/>
-    <path transform="translate(66 28)" fill-rule="evenodd" d="M0 22 L-12 -1 A14 14 0 1 1 12 -1 Z M5 -8 A5 5 0 1 0 -5 -8 A5 5 0 1 0 5 -8 Z" fill="#000"/>
+  <g transform="translate(18 18) scale(0.72)">
+    <path transform="rotate(-6 50 50)" fill-rule="evenodd" fill="#000" d="M13 7 H87 A3 3 0 0 1 90 10 V90 A3 3 0 0 1 87 93 H13 A3 3 0 0 1 10 90 V10 A3 3 0 0 1 13 7 Z M16 13 H84 V71 H16 Z M50.00 62.75 L37.70 47.50 A16 16 0 1 1 62.30 47.50 Z M56 35.5 A6 6 0 1 0 44 35.5 A6 6 0 1 0 56 35.5 Z"/>
   </g>
 </svg>

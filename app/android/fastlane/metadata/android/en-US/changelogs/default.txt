@@ -1,1 +1,4 @@
-First release.
+• Memory photos now appear in a grid. Tap one to view it larger and save it to your device's photos.
+• You can now add or remove photos when editing a memory.
+• Settings moved to the bottom tab bar, and screen headers are gone for more room.
+• A new app icon.

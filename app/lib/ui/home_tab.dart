@@ -19,9 +19,7 @@ import 'make_memory_screen.dart';
 import 'memory_detail_screen.dart';
 import 'place_detail_screen.dart';
 import 'question_screen.dart';
-import 'settings_screen.dart';
 import 'special_days_screen.dart';
-import 'app_mark.dart';
 import 'section_heading.dart';
 import 'unpair_screen.dart';
 import 'weekend_card.dart';
@@ -39,10 +37,6 @@ class HomeTab extends ConsumerWidget {
     final l = context.l10n;
     if (pair.isUnpaired) {
       return Scaffold(
-        appBar: AppBar(
-          title: Text(l.appTitle),
-          actions: [_settingsButton(context)],
-        ),
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [UnpairedCard(pair: pair)],
@@ -77,10 +71,6 @@ class HomeTab extends ConsumerWidget {
     final partnerName =
         pair.names[pair.partnerOf(data.uid)] ?? l.placePartnerFallback;
     return Scaffold(
-      appBar: AppBar(
-        title: const _HomeTitle(),
-        actions: [_settingsButton(context)],
-      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
@@ -173,13 +163,6 @@ class HomeTab extends ConsumerWidget {
     );
   }
 }
-
-Widget _settingsButton(BuildContext context) => IconButton(
-  tooltip: context.l10n.settingsTooltip,
-  icon: const Icon(Icons.settings_outlined),
-  onPressed: () => Navigator.of(context)
-      .push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
-);
 
 /// 相手が最近保存した場所・残した思い出 (7 日以内、3 つまで)。押すとその詳細を開く。
 class _PartnerNewsCard extends StatelessWidget {
@@ -445,21 +428,6 @@ class _InviteCard extends ConsumerWidget {
       ),
     );
   }
-}
-
-/// ホームの見出し。てくてくの印とアプリの名前。
-class _HomeTitle extends StatelessWidget {
-  const _HomeTitle();
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      const ExcludeSemantics(child: AppMark(size: 30)),
-      const SizedBox(width: 10),
-      Text(context.l10n.appTitle),
-    ],
-  );
 }
 
 /// 四角い点の道 (アイコンの道と同じ形の点)。

@@ -70,7 +70,7 @@ void main() {
     expect(now().places.single.hearts, isEmpty);
   });
 
-  test('予定・思い出の編集は、アプリが書ける項目だけを書く (週末の案の項目・写真・作った人はそのまま)', () async {
+  test('予定・思い出の編集は、アプリが書ける項目だけを書く (週末の案の項目・作った人はそのまま。写真は渡した並びで書く)', () async {
     await db.doc('users/alice').set({'pairId': 'pair'});
     await db.doc('pairs/pair').set({
       'members': ['alice', 'bob'],
@@ -113,6 +113,7 @@ void main() {
         createdBy: 'alice',
         placeId: 'p9',
         note: 'たのしかった',
+        photos: memory.photos,
       ),
     );
 
@@ -130,6 +131,203 @@ void main() {
     expect(m['placeId'], 'p9');
     expect(m['createdBy'], 'bob');
     expect(m['photos'], ['pairs/pair/memories/m1/1.jpg']);
+  });
+
+  // 行きたい場所・予定・思い出・記念日・予定ありの日の、作る・読む・直す・消す。
+  // 偽物の Firestore なので、ルールに通るか・相手に届くかは結合テストと firebase/tests で見る。
+  group('作る・読む・直す・消す', () {
+    late FirestoreAppRepository r;
+    late AppData Function() now;
+
+    setUp(() async {
+      await db.doc('users/alice').set({'pairId': 'pair'});
+      await db.doc('pairs/pair').set({
+        'members': ['alice', 'bob'],
+        'startedOn': '2023-01-01',
+      });
+      r = repo('alice', join: noJoin);
+      now = await follow(r);
+      // 8 つの購読がそろうまで待つ
+      await pumpEventQueue();
+    });
+
+    Future<Map<String, dynamic>?> raw(String path) async =>
+        (await db.doc(path).get()).data();
+
+    test('行きたい場所: 作って、中身を直し (位置は消せる)、ハートは自分の分だけ、消せる', () async {
+      final place = Place(
+        id: 'p1',
+        name: 'カフェ',
+        tag: PlaceTag.food,
+        addedBy: 'alice',
+        createdAt: DateTime(2024, 5, 1),
+        url: 'https://example.com',
+        address: '東京',
+        memo: 'テラス席',
+        location: const PlaceLocation(35.1, 139.2),
+      );
+      await r.addPlace(place);
+      await pumpEventQueue();
+      expect(now().places.single.name, 'カフェ');
+      expect(now().places.single.location?.lat, 35.1);
+
+      // 相手が付けたハートは、書き換えで消えない
+      await db.doc('pairs/pair/places/p1').update({
+        'hearts': ['bob'],
+      });
+      await r.updatePlace(
+        place.copyWith(name: '海辺のカフェ', memo: '', clearLocation: true),
+      );
+      await pumpEventQueue();
+      var p = now().places.single;
+      expect(p.name, '海辺のカフェ');
+      expect(p.memo, '');
+      expect(p.location, isNull);
+      expect(p.hearts, {'bob'});
+      expect(p.addedBy, 'alice');
+
+      await r.setHeart('p1', on: true);
+      await pumpEventQueue();
+      expect(now().places.single.hearts, {'alice', 'bob'});
+      await r.setHeart('p1', on: false);
+      await pumpEventQueue();
+      expect(now().places.single.hearts, {'bob'});
+
+      await r.deletePlace('p1');
+      await pumpEventQueue();
+      expect(now().places, isEmpty);
+      expect(await raw('pairs/pair/places/p1'), isNull);
+    });
+
+    test('予定: 作って、直し (行きたい場所は外せる)、消せる', () async {
+      final plan = Plan(
+        id: 'pl1',
+        title: '鎌倉',
+        date: DateTime(2024, 5, 4),
+        createdBy: 'alice',
+        placeId: 'p1',
+        address: '鎌倉',
+        memo: '朝から',
+      );
+      await r.addPlan(plan);
+      await pumpEventQueue();
+      expect(now().plans.single.title, '鎌倉');
+      expect(now().plans.single.placeId, 'p1');
+
+      await r.updatePlan(
+        Plan(
+          id: 'pl1',
+          title: '江ノ島',
+          date: DateTime(2024, 5, 5),
+          createdBy: 'alice',
+          memo: '',
+        ),
+      );
+      await pumpEventQueue();
+      final p = now().plans.single;
+      expect(p.title, '江ノ島');
+      expect(p.date, DateTime(2024, 5, 5));
+      expect(p.placeId, isNull);
+      expect(p.memo, '');
+
+      await r.deletePlan('pl1');
+      await pumpEventQueue();
+      expect(now().plans, isEmpty);
+    });
+
+    test('思い出: 作って、直し (行った場所は外せる)、消せる', () async {
+      await r.addMemory(
+        Memory(
+          id: 'm1',
+          title: '花火',
+          date: DateTime(2024, 4, 20),
+          createdBy: 'alice',
+          planId: 'pl1',
+          placeId: 'p1',
+          note: 'きれいだった',
+          photos: const ['pairs/pair/memories/m1/1.jpg'],
+        ),
+      );
+      await pumpEventQueue();
+      expect(now().memories.single.note, 'きれいだった');
+
+      await r.updateMemory(
+        Memory(
+          id: 'm1',
+          title: '花火大会',
+          date: DateTime(2024, 4, 21),
+          createdBy: 'alice',
+          note: '',
+          // 1 枚外して、1 枚足した
+          photos: const ['pairs/pair/memories/m1/2.jpg'],
+        ),
+      );
+      await pumpEventQueue();
+      final m = now().memories.single;
+      expect(m.title, '花火大会');
+      expect(m.date, DateTime(2024, 4, 21));
+      expect(m.placeId, isNull);
+      expect(m.note, '');
+      // 写真は渡した並びになる。予定とのつながり・作った人は、編集では変わらない
+      expect(m.photos, ['pairs/pair/memories/m1/2.jpg']);
+      expect(m.planId, 'pl1');
+      expect(m.createdBy, 'alice');
+
+      await r.deleteMemory('m1');
+      await pumpEventQueue();
+      expect(now().memories, isEmpty);
+    });
+
+    test('記念日: 作って、同じ id で直し、消せる', () async {
+      SpecialDay day(String title) => SpecialDay(
+        id: 'sd1',
+        kind: SpecialDayKind.other,
+        title: title,
+        date: DateTime(2023, 12, 24),
+        createdBy: 'alice',
+      );
+      await r.saveSpecialDay(day('初めて会った日'));
+      await pumpEventQueue();
+      expect(now().specialDays.single.title, '初めて会った日');
+      await r.saveSpecialDay(day('はじめての旅行'));
+      await pumpEventQueue();
+      expect(now().specialDays.single.title, 'はじめての旅行');
+      await r.deleteSpecialDay('sd1');
+      await pumpEventQueue();
+      expect(now().specialDays, isEmpty);
+    });
+
+    test('「予定あり」の日: 自分の分を書き、書き直し、null で消す。相手の分には触れない', () async {
+      await db.doc('pairs/pair/busy/bob').set({
+        'days': ['2024-05-04'],
+      });
+      await r.setBusyDays({DateTime(2024, 5, 11), DateTime(2024, 5, 5)});
+      await pumpEventQueue();
+      expect(now().busy['alice'], {
+        DateTime(2024, 5, 5),
+        DateTime(2024, 5, 11),
+      });
+      await r.setBusyDays({DateTime(2024, 5, 12)});
+      await pumpEventQueue();
+      expect(now().busy['alice'], {DateTime(2024, 5, 12)});
+      await r.setBusyDays(null);
+      await pumpEventQueue();
+      expect(now().busy.containsKey('alice'), isFalse);
+      expect(now().busy['bob'], {DateTime(2024, 5, 4)});
+    });
+
+    test('ペア: 呼び名と付き合った日は、その項目だけを直す', () async {
+      await db.doc('pairs/pair').update({
+        'names': {'alice': 'さき', 'bob': 'けんた'},
+      });
+      await r.updatePair(myName: 'さきちゃん');
+      await r.updatePair(startedOn: DateTime(2022, 12, 25));
+      await pumpEventQueue();
+      final pair = now().pair!;
+      expect(pair.names['alice'], 'さきちゃん');
+      expect(pair.names['bob'], 'けんた');
+      expect(pair.startedOn, DateTime(2022, 12, 25));
+    });
   });
 
   group('招待コードで参加', () {

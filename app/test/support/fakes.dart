@@ -337,6 +337,16 @@ class FakePhotoLibrary implements PhotoLibrary {
 
   @override
   Future<void> openSettings() async => settingsOpened++;
+
+  /// 保存を頼まれた写真のパス。
+  final saved = <String>[];
+  PhotoSaveResult saveResult = PhotoSaveResult.saved;
+
+  @override
+  Future<PhotoSaveResult> saveImage(String path) async {
+    saved.add(path);
+    return saveResult;
+  }
 }
 
 /// 週末の案の偽物。[state] を変えると、画面に流れる (サーバーが案を書き換えたのと同じ)。

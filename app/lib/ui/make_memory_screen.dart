@@ -12,6 +12,7 @@ import '../state/app_controller.dart';
 import 'confirm.dart';
 import 'format.dart';
 import 'l10n.dart';
+import 'memory_photo.dart';
 import 'place_field.dart';
 import 'section_heading.dart';
 
@@ -54,6 +55,9 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
   late DateTime _date = _initialDate;
   late String? _placeId = _initialPlaceId;
   final _photos = <String>[];
+
+  /// 編集のとき、残している今の写真 (外すと減る)。
+  late final _kept = [...?widget.editing?.photos];
   var _saving = false;
 
   /// その日の写真の候補。まだ見ていなければ null。
@@ -75,6 +79,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
           _date != _initialDate ||
           _placeId != _initialPlaceId ||
           _photos.isNotEmpty ||
+          _kept.length != (widget.editing?.photos.length ?? 0) ||
           _chosen.isNotEmpty);
 
   Future<void> _loadCandidates() async {
@@ -126,6 +131,8 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
         date: _date,
         note: _note.text.trim(),
         place: place,
+        keepPhotos: _kept,
+        addPhotoSources: _photos,
       );
       if (mounted) Navigator.of(context).pop();
       return;
@@ -213,25 +220,40 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
               ),
               onChanged: (_) => setState(() {}),
             ),
-            if (editing) ...[
-              const SizedBox(height: 12),
-              Text(
-                l.memoryEditPhotosNote,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
             if (_showCandidates) ...[
               SectionHeading(l.makeMemoryCandidatesTitle),
               _candidateSection(context),
             ],
-            if (!editing) ...[
+            ...[
               SectionHeading(l.makeMemoryPhotosHeading),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
+                  for (final (i, path) in _kept.indexed)
+                    Stack(
+                      key: Key('memory.keptPhoto.$i'),
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(14),
+                          child: SizedBox(
+                            width: 96,
+                            height: 96,
+                            child: MemoryPhoto(path),
+                          ),
+                        ),
+                        Positioned(
+                          right: 0,
+                          top: 0,
+                          child: IconButton.filledTonal(
+                            visualDensity: VisualDensity.compact,
+                            tooltip: l.makeMemoryRemovePhoto,
+                            icon: const Icon(Icons.close, size: 16),
+                            onPressed: () => setState(() => _kept.removeAt(i)),
+                          ),
+                        ),
+                      ],
+                    ),
                   for (final (i, path) in _photos.indexed)
                     Stack(
                       children: [

@@ -1,12 +1,12 @@
-<!-- アプリのアイコン「てくてく」(docs/DESIGN.md の「アイコン」)。テラコッタの地に、点線の道とその先のからしのピン。
-     点線は四角い点を 8 ごとに並べる。道の長さ (16・24・20・4) を 8 の倍数にして、曲がり角と終わりにちょうど点が来るようにする。
-     iOS の各サイズと、Android の古い端末向けのアイコンは、これから作る (tool/make_icons.sh)。 -->
+<!-- アプリのアイコン (docs/DESIGN.md の「アイコン」)。テラコッタの地いっぱいに、少し傾けた生成りの写真 (ポラロイド)。
+     からしの写真面に、テラコッタのピン。「行った場所の思い出」が一目で分かるよう、図柄を 1 つだけにして、余白を少なくする。
+     各サイズの画像は tool/make_icons.sh で作る。 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
   <rect width="100" height="100" fill="#B5553E"/>
-  <path d="M30 80 H46 V56 H66 V52" fill="none" stroke="#FBF8F1" stroke-width="4" stroke-linecap="square" stroke-dasharray="0 8"/>
-  <rect x="16" y="76" width="8" height="8" fill="#FBF8F1"/>
-  <g transform="translate(66 28)">
-    <path d="M0 22 L-12 -1 A14 14 0 1 1 12 -1 Z" fill="#D9A441"/>
-    <circle cx="0" cy="-8" r="5" fill="#B5553E"/>
+  <g transform="rotate(-6 50 50)">
+    <rect x="10" y="7" width="80" height="86" rx="3" fill="#FBF8F1"/>
+    <rect x="16" y="13" width="68" height="58" fill="#D9A441"/>
+    <path transform="translate(50 42) scale(0.5) translate(-50 -49.5)" d="M50 91 L25.4 60.5 A32 32 0 1 1 74.6 60.5 Z" fill="#B5553E"/>
+    <circle cx="50" cy="35.5" r="6" fill="#D9A441"/>
   </g>
 </svg>

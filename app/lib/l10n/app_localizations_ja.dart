@@ -12,7 +12,7 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
-  String get appTitle => 'お出かけ';
+  String get appTitle => 'おでかけ';
 
   @override
   String get appTagline => 'ふたりの「行きたい」を予定に、\n予定を思い出に。';
@@ -136,9 +136,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get addMemoryTooltip => '思い出を追加';
 
   @override
-  String get settingsTooltip => '設定';
-
-  @override
   String homeNextAnniversary(String anniversary, String date, String relative) {
     return '次は$anniversary($date・$relative)';
   }
@@ -208,11 +205,8 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String inviteMessage(String code) {
-    return '「お出かけ」でいっしょに行きたい場所を貯めよう。招待コード: $code';
+    return '「おでかけ」でいっしょに行きたい場所を貯めよう。招待コード: $code';
   }
-
-  @override
-  String get calendarTitle => 'カレンダー';
 
   @override
   String get calendarPrevMonth => '前の月';
@@ -269,9 +263,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get makeMemorySave => '思い出に残す';
-
-  @override
-  String get placesTitle => '行きたい';
 
   @override
   String get placesBothWant => 'ふたりとも行きたい';
@@ -373,9 +364,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get memoriesTitle => '思い出';
-
-  @override
   String get memoriesEmpty => '思い出はまだありません。\nおでかけした翌日に「思い出にする？」から残せます。';
 
   @override
@@ -400,6 +388,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String memoryAuthor(String name) {
     return '$nameが残した思い出';
   }
+
+  @override
+  String get memorySavePhotoTooltip => '写真を保存';
+
+  @override
+  String get memoryPhotoSaved => '写真を保存しました';
+
+  @override
+  String get memoryPhotoSaveDenied => '写真を保存できませんでした。端末の設定で、写真への追加を許可してください。';
+
+  @override
+  String get memoryPhotoSaveFailed => '写真を保存できませんでした。もう一度お試しください。';
 
   @override
   String memoryPhotoCounter(int index, int count) {
@@ -574,7 +574,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appLockEnableReason => 'アプリロックをオンにするために、本人確認をします';
 
   @override
-  String get appLockUnlockReason => '「お出かけ」のロックを解除します';
+  String get appLockUnlockReason => '「おでかけ」のロックを解除します';
 
   @override
   String get lockScreenLocked => 'ロック中';
@@ -1376,9 +1376,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get memoryPlaceLabel => '行った場所(なくてもよい)';
-
-  @override
-  String get memoryEditPhotosNote => '写真は、ここでは変えられません。';
 
   @override
   String get pairingModeCreate => '手帳の作成';

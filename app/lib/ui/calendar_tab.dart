@@ -71,7 +71,6 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
     final doneMemoryPlans = {for (final m in data.memories) m.planId};
 
     return Scaffold(
-      appBar: AppBar(title: Text(l.calendarTitle)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
         children: [

@@ -142,9 +142,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addMemoryTooltip => 'Add memory';
 
   @override
-  String get settingsTooltip => 'Settings';
-
-  @override
   String homeNextAnniversary(String anniversary, String date, String relative) {
     return 'Next: $anniversary ($date · $relative)';
   }
@@ -222,9 +219,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get calendarTitle => 'Calendar';
-
-  @override
   String get calendarPrevMonth => 'Previous month';
 
   @override
@@ -279,9 +273,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get makeMemorySave => 'Save memory';
-
-  @override
-  String get placesTitle => 'Places';
 
   @override
   String get placesBothWant => 'You both want to go';
@@ -384,9 +375,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get memoriesTitle => 'Memories';
-
-  @override
   String get memoriesEmpty =>
       'No memories yet.\nThe day after an outing, save one from \"Turn into a memory?\".';
 
@@ -413,6 +401,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String memoryAuthor(String name) {
     return 'Saved by $name';
   }
+
+  @override
+  String get memorySavePhotoTooltip => 'Save photo';
+
+  @override
+  String get memoryPhotoSaved => 'Photo saved';
+
+  @override
+  String get memoryPhotoSaveDenied =>
+      'Couldn\'t save the photo. Allow adding photos in your device settings.';
+
+  @override
+  String get memoryPhotoSaveFailed =>
+      'Couldn\'t save the photo. Please try again.';
 
   @override
   String memoryPhotoCounter(int index, int count) {
@@ -1451,9 +1453,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memoryPlaceLabel => 'Place (optional)';
-
-  @override
-  String get memoryEditPhotosNote => 'Photos can\'t be changed here.';
 
   @override
   String get pairingModeCreate => 'New notebook';

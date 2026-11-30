@@ -475,7 +475,8 @@ class FirestoreAppRepository implements AppRepository {
         .set(_withoutId(memory.toJson())),
   );
 
-  /// 写真と作った人は書かない (写真は Storage の置き場所とそろえておくため)。
+  /// 作った人・予定とのつながりは書かない。写真は、思い出の編集で足す・外すので書く
+  /// (パスは、足した写真を Storage に上げた置き場所 storagePhotoPath と同じもの)。
   @override
   Future<void> updateMemory(Memory memory) => _fire(
     _pair.collection('memories').doc(memory.id).update({
@@ -483,6 +484,7 @@ class FirestoreAppRepository implements AppRepository {
       'date': ymd(memory.date),
       'placeId': memory.placeId,
       'note': memory.note,
+      'photos': memory.photos,
     }),
   );
 

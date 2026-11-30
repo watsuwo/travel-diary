@@ -102,7 +102,7 @@ abstract class AppLocalizations {
   /// アプリの名前。ペアリング・ホーム・ロック画面の見出し
   ///
   /// In ja, this message translates to:
-  /// **'お出かけ'**
+  /// **'おでかけ'**
   String get appTitle;
 
   /// ペアリング画面の、アプリ名の下のひとこと (読点のあとで改行する)
@@ -273,12 +273,6 @@ abstract class AppLocalizations {
   /// **'思い出を追加'**
   String get addMemoryTooltip;
 
-  /// ホームの設定ボタンのツールチップ
-  ///
-  /// In ja, this message translates to:
-  /// **'設定'**
-  String get settingsTooltip;
-
   /// 次の記念日。anniversary は記念日の名前、date は日付、relative は今日/明日/あとN日
   ///
   /// In ja, this message translates to:
@@ -378,14 +372,8 @@ abstract class AppLocalizations {
   /// LINE などで相手に送る招待のメッセージ
   ///
   /// In ja, this message translates to:
-  /// **'「お出かけ」でいっしょに行きたい場所を貯めよう。招待コード: {code}'**
+  /// **'「おでかけ」でいっしょに行きたい場所を貯めよう。招待コード: {code}'**
   String inviteMessage(String code);
-
-  /// カレンダー画面の見出し
-  ///
-  /// In ja, this message translates to:
-  /// **'カレンダー'**
-  String get calendarTitle;
 
   /// 前の月へ戻るボタンのツールチップ
   ///
@@ -494,12 +482,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'思い出に残す'**
   String get makeMemorySave;
-
-  /// 行きたい場所の一覧の見出し
-  ///
-  /// In ja, this message translates to:
-  /// **'行きたい'**
-  String get placesTitle;
 
   /// ふたりともハートを付けた場所の印
   ///
@@ -681,12 +663,6 @@ abstract class AppLocalizations {
   /// **'{date}に「{name}」を予定に入れました'**
   String datePickScheduled(String date, String name);
 
-  /// 思い出の一覧の見出し
-  ///
-  /// In ja, this message translates to:
-  /// **'思い出'**
-  String get memoriesTitle;
-
   /// 思い出がまだないとき
   ///
   /// In ja, this message translates to:
@@ -716,6 +692,30 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{name}が残した思い出'**
   String memoryAuthor(String name);
+
+  /// 写真を端末の写真ライブラリに保存するボタンのツールチップ (写真を大きく見る画面)
+  ///
+  /// In ja, this message translates to:
+  /// **'写真を保存'**
+  String get memorySavePhotoTooltip;
+
+  /// 写真を保存できたときの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'写真を保存しました'**
+  String get memoryPhotoSaved;
+
+  /// 写真の保存が許可されていないときの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'写真を保存できませんでした。端末の設定で、写真への追加を許可してください。'**
+  String get memoryPhotoSaveDenied;
+
+  /// 写真の保存に失敗したときの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'写真を保存できませんでした。もう一度お試しください。'**
+  String get memoryPhotoSaveFailed;
 
   /// 写真の何枚目か (思い出の詳細の写真の右上)
   ///
@@ -1038,7 +1038,7 @@ abstract class AppLocalizations {
   /// ロックを解除するときに、OS の本人確認の画面に出す理由
   ///
   /// In ja, this message translates to:
-  /// **'「お出かけ」のロックを解除します'**
+  /// **'「おでかけ」のロックを解除します'**
   String get appLockUnlockReason;
 
   /// ロック画面の説明
@@ -2348,12 +2348,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'行った場所(なくてもよい)'**
   String get memoryPlaceLabel;
-
-  /// 思い出の編集: 写真の欄がない理由
-  ///
-  /// In ja, this message translates to:
-  /// **'写真は、ここでは変えられません。'**
-  String get memoryEditPhotosNote;
 
   /// 01 ペアリング: はじめに選ぶ 2 つのうち、自分で手帳を作るほう
   ///

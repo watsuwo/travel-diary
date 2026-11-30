@@ -20,6 +20,7 @@ import 'memories_tab.dart';
 import 'place_detail_screen.dart';
 import 'places_tab.dart';
 import 'save_place_sheet.dart';
+import 'settings_screen.dart';
 import 'weekend_screen.dart';
 
 /// ほかの画面から、カレンダーのタブでその日を開くよう頼む (場所の詳しい画面の「予定を見る」)。
@@ -36,7 +37,7 @@ class CalendarDayRequest extends Notifier<DateTime?> {
   void clear() => state = null;
 }
 
-/// 下部タブ (ホーム・カレンダー・行きたい・思い出)。
+/// 下部タブ (ホーム・カレンダー・行きたい・思い出・設定)。
 /// 追加ボタンはタブの中ではなくここに置く。通知 (SnackBar) はいちばん外の Scaffold に出るので、
 /// タブの中に置くと通知がボタンに重なって押せなくなる。
 /// ペアを解除したあとは、30 日後に消えるので、新しく足すボタンは出さない (見ることはできる)。
@@ -62,6 +63,11 @@ class HomeShellState extends ConsumerState<HomeShell> {
       label: l.tabMemories,
       icon: Icons.photo_library_outlined,
       selected: Icons.photo_library,
+    ),
+    (
+      label: l.settingsTitle,
+      icon: Icons.settings_outlined,
+      selected: Icons.settings,
     ),
   ];
 
@@ -200,14 +206,19 @@ class HomeShellState extends ConsumerState<HomeShell> {
     final unpaired =
         ref.watch(appControllerProvider).value?.pair?.isUnpaired ?? false;
     return Scaffold(
-      body: IndexedStack(
-        index: _index,
-        children: [
-          const HomeTab(),
-          CalendarTab(key: _calendar),
-          const PlacesTab(),
-          const MemoriesTab(),
-        ],
+      // 画面の上の見出し (AppBar) は置かない。上の余白は、ここで状態バーの分だけ空ける
+      body: SafeArea(
+        bottom: false,
+        child: IndexedStack(
+          index: _index,
+          children: [
+            const HomeTab(),
+            CalendarTab(key: _calendar),
+            const PlacesTab(),
+            const MemoriesTab(),
+            const SettingsScreen(),
+          ],
+        ),
       ),
       floatingActionButton: unpaired ? null : _fab(context),
       // 下のタブは白い地にして、上に細い線を引き、画面の地 (生成り) と分ける

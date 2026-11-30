@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/data/authenticator.dart';
 
 import '../support/fakes.dart';
+import 'flow_test.dart' show openTab;
 
 Future<void> setLifecycle(
   WidgetTester t,
@@ -44,7 +45,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    await t.tap(find.byTooltip('設定'));
+    await openTab(t, '設定');
     await t.pumpAndSettle();
 
     final tile = find.byKey(const Key('settings.appLock'));
@@ -76,7 +77,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    await t.tap(find.byTooltip('設定'));
+    await openTab(t, '設定');
     await t.pumpAndSettle();
     final tile = find.byKey(const Key('settings.appLock'));
     await t.ensureVisible(tile);
