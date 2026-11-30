@@ -271,7 +271,7 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
                 !doneMemoryPlans.contains(p.id))
               IconButton(
                 tooltip: l.calendarMakeMemoryTooltip,
-                icon: const Icon(Icons.photo_camera_outlined),
+                icon: const Icon(Icons.add_a_photo_outlined),
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => MakeMemoryScreen(fromPlan: p),
