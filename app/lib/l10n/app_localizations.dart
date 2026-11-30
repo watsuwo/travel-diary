@@ -894,7 +894,7 @@ abstract class AppLocalizations {
   /// 設定の、通知・カレンダー・アプリロックなどのまとまりの見出し
   ///
   /// In ja, this message translates to:
-  /// **'アプリ'**
+  /// **'アカウントとヘルプ'**
   String get settingsGroupApp;
 
   /// 設定: 自分の呼び名
@@ -954,13 +954,13 @@ abstract class AppLocalizations {
   /// 設定: アプリロックのスイッチ
   ///
   /// In ja, this message translates to:
-  /// **'アプリロック(Face ID・指紋など)'**
+  /// **'アプリロック'**
   String get appLockTitle;
 
   /// 設定: アプリロックの説明
   ///
   /// In ja, this message translates to:
-  /// **'開くときと、30秒以上ほかのアプリにいたあとに本人確認をします。この端末だけの設定です。'**
+  /// **'開くときに Face ID・指紋などで本人確認をします。この端末だけの設定です。'**
   String get appLockSubtitle;
 
   /// アプリロックをオンにしたときの知らせ (画面の下に一瞬出るもの)
@@ -1194,13 +1194,13 @@ abstract class AppLocalizations {
   /// 設定: 端末カレンダーの読み取りのスイッチ
   ///
   /// In ja, this message translates to:
-  /// **'端末のカレンダーを空き日の提案に使う'**
+  /// **'端末のカレンダーを使う'**
   String get calendarSyncTitle;
 
   /// 設定: 端末カレンダーの読み取りの説明
   ///
   /// In ja, this message translates to:
-  /// **'予定のある日だけを相手と共有します。予定の名前や時間は送りません。'**
+  /// **'予定のある日だけを相手と共有し、空き日の提案に使います。名前や時間は送りません。'**
   String get calendarSyncSubtitle;
 
   /// カレンダーの許可がないときの知らせ (画面の下に一瞬出るもの)
@@ -2660,6 +2660,36 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'はじめる'**
   String get introStart;
+
+  /// 設定: 週末の案・端末のカレンダーのまとまりの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'おでかけの計画'**
+  String get settingsGroupPlanning;
+
+  /// 設定: 通知・アプリロックのまとまりの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'通知とロック'**
+  String get settingsGroupNotifications;
+
+  /// 設定のいちばん上: ふたりの名前
+  ///
+  /// In ja, this message translates to:
+  /// **'{me} と {partner}'**
+  String settingsHeaderPair(String me, String partner);
+
+  /// 設定のいちばん上: 相手がまだ加わっていないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'{me}(相手の参加を待っています)'**
+  String settingsHeaderWaiting(String me);
+
+  /// 設定: 通知の行の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'相手の動き・予定の前日・思い出など'**
+  String get settingsNotificationsSubtitle;
 }
 
 class _AppLocalizationsDelegate

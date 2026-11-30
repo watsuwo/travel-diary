@@ -517,7 +517,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsGroupPair => 'You two';
 
   @override
-  String get settingsGroupApp => 'App';
+  String get settingsGroupApp => 'Account & help';
 
   @override
   String get settingsMyName => 'Your nickname';
@@ -1645,4 +1645,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get introStart => 'Get started';
+
+  @override
+  String get settingsGroupPlanning => 'Planning';
+
+  @override
+  String get settingsGroupNotifications => 'Notifications & lock';
+
+  @override
+  String settingsHeaderPair(String me, String partner) {
+    return '$me & $partner';
+  }
+
+  @override
+  String settingsHeaderWaiting(String me) {
+    return '$me (waiting for your partner)';
+  }
+
+  @override
+  String get settingsNotificationsSubtitle =>
+      'Partner activity, plan reminders, memories';
 }

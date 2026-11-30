@@ -264,8 +264,18 @@ void main() {
   Future<void> openAccount(WidgetTester t) async {
     await openTab(t, '設定');
     await t.pumpAndSettle();
-    expect(find.text('saki@example.com'), findsOneWidget);
     // 下のタブの後ろに隠れないよう、見えるところまで送る
+    await t.scrollUntilVisible(
+      find.byKey(const Key('settings.account')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('saki@example.com'), findsOneWidget);
+    await t.scrollUntilVisible(
+      find.byKey(const Key('settings.account')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await t.ensureVisible(find.byKey(const Key('settings.account')));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('settings.account')));
@@ -279,6 +289,11 @@ void main() {
     await t.pumpAndSettle();
     await openTab(t, '設定');
     await t.pumpAndSettle();
+    await t.scrollUntilVisible(
+      find.byKey(const Key('settings.account')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await t.ensureVisible(find.byKey(const Key('settings.account')));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('settings.account')));
@@ -430,6 +445,11 @@ void main() {
     await t.pumpAndSettle();
     await openTab(t, '設定');
     await t.pumpAndSettle();
+    await t.scrollUntilVisible(
+      find.byKey(const Key('settings.account')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await t.ensureVisible(find.byKey(const Key('settings.account')));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('settings.account')));

@@ -132,7 +132,7 @@
   "pairJoinUnavailable": "Couldn't join. Please try again with a network connection.",
   "settingsTitle": "Settings",
   "settingsGroupPair": "You two",
-  "settingsGroupApp": "App",
+  "settingsGroupApp": "Account & help",
   "settingsMyName": "Your nickname",
   "settingsStartedOnUnset": "Not set",
   "settingsStartedOn": "Day you started dating",
@@ -429,5 +429,10 @@
   "introStep3Title": "Keep a memory",
   "introStep3Body": "The morning after, we'll ask if you want to make it a memory. Pick photos from that day.",
   "introLater": "You can see this again in Settings > How to use.",
-  "introStart": "Get started"
+  "introStart": "Get started",
+  "settingsGroupPlanning": "Planning",
+  "settingsGroupNotifications": "Notifications & lock",
+  "settingsHeaderPair": "{me} & {partner}",
+  "settingsHeaderWaiting": "{me} (waiting for your partner)",
+  "settingsNotificationsSubtitle": "Partner activity, plan reminders, memories"
 }

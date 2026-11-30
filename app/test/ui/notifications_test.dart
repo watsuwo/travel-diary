@@ -16,7 +16,13 @@ const prompt = Key('home.notificationPrompt');
 Future<void> openNotificationSettings(WidgetTester t) async {
   await openTab(t, '設定');
   await t.pumpAndSettle();
+  await t.scrollUntilVisible(
+    find.byKey(const Key('settings.notifications')),
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
   await t.ensureVisible(find.byKey(const Key('settings.notifications')));
+  await t.pumpAndSettle();
   await t.tap(find.byKey(const Key('settings.notifications')));
   await t.pumpAndSettle();
 }
@@ -233,6 +239,11 @@ void main() {
       await t.pumpAndSettle();
       await openTab(t, '設定');
       await t.pumpAndSettle();
+      await t.scrollUntilVisible(
+        find.byKey(const Key('settings.notifications')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('端末の設定でオフになっています'), findsOneWidget);
       await openNotificationSettingsFromSettings(t);
       expect(find.byKey(const Key('notifications.denied')), findsOneWidget);
@@ -358,6 +369,7 @@ void main() {
 
 Future<void> openNotificationSettingsFromSettings(WidgetTester t) async {
   await t.ensureVisible(find.byKey(const Key('settings.notifications')));
+  await t.pumpAndSettle();
   await t.tap(find.byKey(const Key('settings.notifications')));
   await t.pumpAndSettle();
 }

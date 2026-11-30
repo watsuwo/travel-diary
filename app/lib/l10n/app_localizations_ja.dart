@@ -495,7 +495,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsGroupPair => 'ふたり';
 
   @override
-  String get settingsGroupApp => 'アプリ';
+  String get settingsGroupApp => 'アカウントとヘルプ';
 
   @override
   String get settingsMyName => 'あなたの呼び名';
@@ -527,10 +527,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsUnpair => 'ペアの解除';
 
   @override
-  String get appLockTitle => 'アプリロック(Face ID・指紋など)';
+  String get appLockTitle => 'アプリロック';
 
   @override
-  String get appLockSubtitle => '開くときと、30秒以上ほかのアプリにいたあとに本人確認をします。この端末だけの設定です。';
+  String get appLockSubtitle => '開くときに Face ID・指紋などで本人確認をします。この端末だけの設定です。';
 
   @override
   String get appLockEnabled => 'アプリロックをオンにしました';
@@ -683,10 +683,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mapPickClear => '位置を削除';
 
   @override
-  String get calendarSyncTitle => '端末のカレンダーを空き日の提案に使う';
+  String get calendarSyncTitle => '端末のカレンダーを使う';
 
   @override
-  String get calendarSyncSubtitle => '予定のある日だけを相手と共有します。予定の名前や時間は送りません。';
+  String get calendarSyncSubtitle => '予定のある日だけを相手と共有し、空き日の提案に使います。名前や時間は送りません。';
 
   @override
   String get calendarSyncDenied => 'カレンダーへのアクセスが許可されていません';
@@ -1561,4 +1561,23 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get introStart => 'はじめる';
+
+  @override
+  String get settingsGroupPlanning => 'おでかけの計画';
+
+  @override
+  String get settingsGroupNotifications => '通知とロック';
+
+  @override
+  String settingsHeaderPair(String me, String partner) {
+    return '$me と $partner';
+  }
+
+  @override
+  String settingsHeaderWaiting(String me) {
+    return '$me(相手の参加を待っています)';
+  }
+
+  @override
+  String get settingsNotificationsSubtitle => '相手の動き・予定の前日・思い出など';
 }
