@@ -70,6 +70,68 @@ void main() {
     expect(now().places.single.hearts, isEmpty);
   });
 
+  test('予定・思い出の編集は、アプリが書ける項目だけを書く (週末の案の項目・写真・作った人はそのまま)', () async {
+    await db.doc('users/alice').set({'pairId': 'pair'});
+    await db.doc('pairs/pair').set({
+      'members': ['alice', 'bob'],
+      'startedOn': '2023-01-01',
+    });
+    final stops = [
+      {'startsAt': '13:00', 'name': '美術館'},
+    ];
+    await db.doc('pairs/pair/plans/p1').set({
+      'title': '週末の案',
+      'date': '2024-05-04',
+      'createdBy': 'bob',
+      'stops': stops,
+      'suggestionId': '2024-05-04',
+    });
+    await db.doc('pairs/pair/memories/m1').set({
+      'title': '花火',
+      'date': '2024-04-20',
+      'createdBy': 'bob',
+      'photos': ['pairs/pair/memories/m1/1.jpg'],
+    });
+    final r = repo('alice', join: noJoin);
+    final now = await follow(r);
+    final plan = now().plans.single;
+    await r.updatePlan(
+      Plan(
+        id: plan.id,
+        title: '美術館めぐり',
+        date: DateTime(2024, 5, 5),
+        createdBy: 'alice',
+        placeId: 'p9',
+      ),
+    );
+    final memory = now().memories.single;
+    await r.updateMemory(
+      Memory(
+        id: memory.id,
+        title: '花火大会',
+        date: DateTime(2024, 4, 21),
+        createdBy: 'alice',
+        placeId: 'p9',
+        note: 'たのしかった',
+      ),
+    );
+
+    final p = (await db.doc('pairs/pair/plans/p1').get()).data()!;
+    expect(p['title'], '美術館めぐり');
+    expect(p['date'], '2024-05-05');
+    expect(p['placeId'], 'p9');
+    expect(p['createdBy'], 'bob');
+    expect(p['stops'], stops);
+    expect(p['suggestionId'], '2024-05-04');
+    final m = (await db.doc('pairs/pair/memories/m1').get()).data()!;
+    expect(m['title'], '花火大会');
+    expect(m['date'], '2024-04-21');
+    expect(m['note'], 'たのしかった');
+    expect(m['placeId'], 'p9');
+    expect(m['createdBy'], 'bob');
+    expect(m['photos'], ['pairs/pair/memories/m1/1.jpg']);
+  });
+
   group('招待コードで参加', () {
     test('形の違うコードはサーバーに送らずに「見つからない」にする', () async {
       var called = false;

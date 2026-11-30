@@ -67,6 +67,9 @@ void main() {
     await t.pumpAndSettle();
     await t.enterText(find.byKey(const Key('save.name')), '海辺のカフェ');
     await t.pump();
+    // タグは、はじめは選ばれていない
+    await t.tap(find.byKey(const Key('save.tag.food')));
+    await t.pump();
     await t.tap(find.byKey(const Key('save.submit')));
     await t.pumpAndSettle();
     await shot(t, 'smoke_03_places');

@@ -1,0 +1,133 @@
+// 行きたい場所の、予定と思い出の状態 (docs/DESIGN.md「05 場所詳細」): 一覧と詳しい画面に出し、
+// 予定がある場所では「予定を見る」でカレンダーのその日を開く。予定に入れたあとは「元に戻す」で取り消せる。
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:odekake_techo/domain/models.dart';
+import 'package:odekake_techo/ui/calendar_tab.dart';
+import 'package:odekake_techo/ui/date_pick_screen.dart';
+
+import '../support/fakes.dart';
+import 'flow_test.dart' show openTab;
+
+Place place(String id, String name) => Place(
+  id: id,
+  name: name,
+  tag: PlaceTag.outing,
+  addedBy: 'me',
+  createdAt: DateTime(2024, 4, 1),
+);
+
+AppData data() {
+  final d = seededData(withPartner: true);
+  return d.copyWith(
+    places: [place('kamakura', '鎌倉'), place('aquarium', '水族館')],
+    plans: [
+      Plan(
+        id: 'p1',
+        title: '鎌倉',
+        date: DateTime(2024, 5, 11),
+        createdBy: 'me',
+        placeId: 'kamakura',
+      ),
+      // 過ぎた予定は「行く予定」に数えない
+      Plan(
+        id: 'p0',
+        title: '水族館',
+        date: DateTime(2024, 4, 20),
+        createdBy: 'me',
+        placeId: 'aquarium',
+      ),
+    ],
+    memories: [
+      Memory(
+        id: 'm1',
+        title: '水族館',
+        date: DateTime(2024, 4, 20),
+        createdBy: 'you',
+        placeId: 'aquarium',
+      ),
+    ],
+  );
+}
+
+void main() {
+  testWidgets('一覧に、予定の日と行った日を出す', (t) async {
+    await t.pumpWidget(
+      testApp(testOverrides(repo: MemoryAppRepository(data()))),
+    );
+    await t.pumpAndSettle();
+    await openTab(t, '行きたい');
+    expect(find.text('おでかけ・5月11日(土)に行く予定'), findsOneWidget);
+    expect(find.text('おでかけ・4月20日(土)に行った'), findsOneWidget);
+  });
+
+  testWidgets('予定がある場所は「予定を見る」でカレンダーのその日を開く。別の日も入れられ、そのときは今の予定の日を書く', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      testApp(testOverrides(repo: MemoryAppRepository(data()))),
+    );
+    await t.pumpAndSettle();
+    await openTab(t, '行きたい');
+    await t.tap(find.text('鎌倉'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('place.planned')), findsOneWidget);
+    expect(find.text('5月11日(土)に行く予定'), findsOneWidget);
+    expect(find.byKey(const Key('place.viewPlan')), findsOneWidget);
+
+    // 別の日にも入れるなら、今の予定の日を書いておく
+    await t.tap(find.byKey(const Key('place.schedule')));
+    await t.pumpAndSettle();
+    expect(find.byType(DatePickScreen), findsOneWidget);
+    expect(find.text('5月11日(土)にも予定があります。'), findsOneWidget);
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+
+    await t.tap(find.byKey(const Key('place.viewPlan')));
+    await t.pumpAndSettle();
+    expect(find.byType(CalendarTab).hitTestable(), findsOneWidget);
+    // 予定の一覧は月の表の下にあるので、見えるところまで送る
+    await t.scrollUntilVisible(
+      find.byKey(const Key('calendar.plan.p1')),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(CalendarTab),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(find.byKey(const Key('calendar.plan.p1')), findsOneWidget);
+  });
+
+  testWidgets('行ったことがあり予定のない場所は「行った」と出し、「この日行く」を出す', (t) async {
+    await t.pumpWidget(
+      testApp(testOverrides(repo: MemoryAppRepository(data()))),
+    );
+    await t.pumpAndSettle();
+    await openTab(t, '行きたい');
+    await t.tap(find.text('水族館'));
+    await t.pumpAndSettle();
+    expect(find.text('4月20日(土)に行った'), findsOneWidget);
+    expect(find.byKey(const Key('place.viewPlan')), findsNothing);
+    expect(find.text('この日行く'), findsOneWidget);
+  });
+
+  testWidgets('予定に入れたあと「元に戻す」を押すと、その予定を消す', (t) async {
+    final repo = MemoryAppRepository(data());
+    await t.pumpWidget(testApp(testOverrides(repo: repo)));
+    await t.pumpAndSettle();
+    await openTab(t, '行きたい');
+    await t.tap(find.text('水族館'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('place.schedule')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('datePick.suggestion0')));
+    await t.pumpAndSettle();
+    expect(repo.data!.plans, hasLength(3));
+
+    await t.tap(find.byKey(const Key('datePick.undo')));
+    await t.pumpAndSettle();
+    expect(repo.data!.plans.map((p) => p.id), ['p1', 'p0']);
+  });
+}

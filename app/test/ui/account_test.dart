@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/data/account_service.dart';
 import 'package:odekake_techo/domain/models.dart';
 
+import 'package:odekake_techo/ui/pairing_screen.dart';
+
 import '../support/fakes.dart';
 
 /// 結果を決めておけるアカウント。
@@ -102,6 +104,8 @@ void main() {
     expect(repo.watches, 1);
     expect(find.byKey(const Key('signIn.google')), findsNothing);
     expect(find.byKey(const Key('pairing.start')), findsOneWidget);
+    // 00 ログインで見せた紹介は、01 ペアリングでは出さない
+    expect(find.byType(WelcomePanel), findsNothing);
   });
 
   testWidgets('前のペアがあるアカウントでログインすると、ホームが出る', (t) async {

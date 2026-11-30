@@ -6,11 +6,12 @@ import '../state/app_controller.dart';
 import 'confirm.dart';
 import 'format.dart';
 import 'l10n.dart';
+import 'make_memory_screen.dart';
 import 'memory_photo.dart';
 import 'place_detail_screen.dart';
 import 'section_heading.dart';
 
-/// 思い出の詳細。「また行きたい」で行きたい場所に戻す (UC5 振り返る)。
+/// 思い出の詳細。「また行きたい」で行きたい場所に戻す (UC5 振り返る)。右上から編集・削除する。
 class MemoryDetailScreen extends ConsumerWidget {
   const MemoryDetailScreen({super.key, required this.memoryId});
 
@@ -53,6 +54,16 @@ class MemoryDetailScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(memory.title),
         actions: [
+          IconButton(
+            key: const Key('memory.edit'),
+            tooltip: l.commonEditTooltip,
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => MakeMemoryScreen(editing: memory),
+              ),
+            ),
+          ),
           IconButton(
             tooltip: l.commonDeleteTooltip,
             icon: const Icon(Icons.delete_outline),

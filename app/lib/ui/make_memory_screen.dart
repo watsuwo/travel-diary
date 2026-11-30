@@ -9,8 +9,10 @@ import '../data/photo_library.dart';
 import '../domain/models.dart';
 import '../domain/photo_candidates.dart';
 import '../state/app_controller.dart';
+import 'confirm.dart';
 import 'format.dart';
 import 'l10n.dart';
+import 'place_field.dart';
 import 'section_heading.dart';
 
 /// 写真を選ぶ処理。テストで差し替える。
@@ -26,20 +28,31 @@ final photoPickerProvider = Provider<Future<List<String>> Function()>(
 
 /// 08 思い出にする。写真は自動で上げず、本人が選んだものだけを残す。
 /// 予定から思い出にするときは、その日の写真を候補に並べる (iOS だけ。docs/DESIGN.md の「08 思い出にする: その日の写真の候補」)。
+/// [editing] を渡すと思い出の編集になり、名前・日・行った場所・ひとこと日記だけを直す (写真は変えない)。
+/// 書きかけで閉じようとしたら、閉じてよいか聞く。
 class MakeMemoryScreen extends ConsumerStatefulWidget {
-  const MakeMemoryScreen({super.key, this.fromPlan});
+  const MakeMemoryScreen({super.key, this.fromPlan, this.editing});
 
   final Plan? fromPlan;
+  final Memory? editing;
 
   @override
   ConsumerState<MakeMemoryScreen> createState() => _MakeMemoryScreenState();
 }
 
 class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
-  late final _title = TextEditingController(text: widget.fromPlan?.title);
-  final _note = TextEditingController();
-  late DateTime _date =
-      widget.fromPlan?.date ?? dateOnly(ref.read(clockProvider)());
+  late final _initialTitle =
+      widget.editing?.title ?? widget.fromPlan?.title ?? '';
+  late final _initialDate =
+      widget.editing?.date ??
+      widget.fromPlan?.date ??
+      dateOnly(ref.read(clockProvider)());
+  late final _initialPlaceId =
+      widget.editing?.placeId ?? widget.fromPlan?.placeId;
+  late final _title = TextEditingController(text: _initialTitle);
+  late final _note = TextEditingController(text: widget.editing?.note);
+  late DateTime _date = _initialDate;
+  late String? _placeId = _initialPlaceId;
   final _photos = <String>[];
   var _saving = false;
 
@@ -51,7 +64,18 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
   final _thumbs = <String, Future<Uint8List?>>{};
 
   PhotoLibrary get _library => ref.read(photoLibraryProvider);
-  bool get _showCandidates => widget.fromPlan != null && _library.supported;
+  bool get _showCandidates =>
+      widget.editing == null && widget.fromPlan != null && _library.supported;
+
+  /// 入れたものがあるか (あれば、閉じる前に聞く)。
+  bool get _dirty =>
+      !_saving &&
+      (_title.text.trim() != _initialTitle.trim() ||
+          _note.text.trim() != (widget.editing?.note ?? '').trim() ||
+          _date != _initialDate ||
+          _placeId != _initialPlaceId ||
+          _photos.isNotEmpty ||
+          _chosen.isNotEmpty);
 
   Future<void> _loadCandidates() async {
     setState(() => _loadingCandidates = true);
@@ -93,155 +117,194 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
 
   Future<void> _save() async {
     setState(() => _saving = true);
+    final controller = ref.read(appControllerProvider.notifier);
+    final place = ref.read(appControllerProvider).value?.placeById(_placeId);
+    if (widget.editing case final memory?) {
+      await controller.updateMemory(
+        memory,
+        title: _title.text.trim(),
+        date: _date,
+        note: _note.text.trim(),
+        place: place,
+      );
+      if (mounted) Navigator.of(context).pop();
+      return;
+    }
     // 選んだ候補だけをファイルにして残す (選ばなかった写真は読まない・送らない)
     final chosen = <String>[
       for (final c in _candidates ?? const <PhotoCandidate>[])
         if (_chosen.contains(c.id)) ?await _library.filePath(c.id),
     ];
-    await ref
-        .read(appControllerProvider.notifier)
-        .addMemory(
-          title: _title.text.trim(),
-          date: _date,
-          fromPlan: widget.fromPlan,
-          note: _note.text.trim(),
-          photoSources: [...chosen, ..._photos],
-        );
+    await controller.addMemory(
+      title: _title.text.trim(),
+      date: _date,
+      fromPlan: widget.fromPlan,
+      place: place,
+      note: _note.text.trim(),
+      photoSources: [...chosen, ..._photos],
+    );
     if (mounted) Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return Scaffold(
-      appBar: AppBar(title: Text(l.makeMemoryTitle)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        children: [
-          TextField(
-            key: const Key('memory.title'),
-            controller: _title,
-            style: Theme.of(context).textTheme.titleMedium,
-            decoration: InputDecoration(
-              labelText: l.makeMemoryTitleLabel,
-              prefixIcon: const Icon(Icons.bookmark_border),
-            ),
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: 12),
-          // 日付は、入力欄と同じ形の欄を押して選ぶ
-          InkWell(
-            borderRadius: BorderRadius.circular(14),
-            onTap: () async {
-              final picked = await showDatePicker(
-                context: context,
-                initialDate: _date,
-                firstDate: DateTime(1950),
-                lastDate: ref.read(clockProvider)(),
-              );
-              if (picked != null) setState(() => _date = picked);
-            },
-            child: InputDecorator(
-              decoration: const InputDecoration(
-                prefixIcon: Icon(Icons.event),
-                suffixIcon: Icon(Icons.expand_more),
+    final editing = widget.editing != null;
+    return DiscardGuard(
+      dirty: _dirty,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(editing ? l.memoryEditTitle : l.makeMemoryTitle),
+        ),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          children: [
+            TextField(
+              key: const Key('memory.title'),
+              controller: _title,
+              style: Theme.of(context).textTheme.titleMedium,
+              decoration: InputDecoration(
+                labelText: l.makeMemoryTitleLabel,
+                prefixIcon: const Icon(Icons.bookmark_border),
               ),
-              child: Text(
-                formatDateWithYear(l, _date),
-                style: Theme.of(context).textTheme.bodyLarge,
-              ),
+              onChanged: (_) => setState(() {}),
             ),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            key: const Key('memory.note'),
-            controller: _note,
-            minLines: 3,
-            maxLines: 6,
-            decoration: InputDecoration(
-              labelText: l.makeMemoryNoteLabel,
-              alignLabelWithHint: true,
-            ),
-          ),
-          if (_showCandidates) ...[
-            SectionHeading(l.makeMemoryCandidatesTitle),
-            _candidateSection(context),
-          ],
-          SectionHeading(l.makeMemoryPhotosHeading),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final (i, path) in _photos.indexed)
-                Stack(
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(14),
-                      child: Image.file(
-                        File(path),
-                        width: 96,
-                        height: 96,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                    Positioned(
-                      right: 0,
-                      top: 0,
-                      child: IconButton.filledTonal(
-                        visualDensity: VisualDensity.compact,
-                        tooltip: l.makeMemoryRemovePhoto,
-                        icon: const Icon(Icons.close, size: 16),
-                        onPressed: () => setState(() => _photos.removeAt(i)),
-                      ),
-                    ),
-                  ],
+            const SizedBox(height: 12),
+            // 日付は、入力欄と同じ形の欄を押して選ぶ
+            InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () async {
+                final picked = await showDatePicker(
+                  context: context,
+                  initialDate: _date,
+                  firstDate: DateTime(1950),
+                  lastDate: ref.read(clockProvider)(),
+                );
+                if (picked != null) setState(() => _date = picked);
+              },
+              child: InputDecorator(
+                decoration: const InputDecoration(
+                  prefixIcon: Icon(Icons.event),
+                  suffixIcon: Icon(Icons.expand_more),
                 ),
-              SizedBox(
-                width: 96,
-                height: 96,
-                child: Tooltip(
-                  message: _candidates == null
-                      ? l.makeMemoryPickPhotos
-                      : l.makeMemoryPickOtherPhotos,
-                  child: OutlinedButton(
-                    key: const Key('memory.addPhotos'),
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: Theme.of(context)
-                          .colorScheme
-                          .surfaceContainerLowest,
-                      side: BorderSide(
-                        color: Theme.of(context).colorScheme.outlineVariant,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    onPressed: _pickPhotos,
-                    child: const Icon(Icons.add_photo_alternate_outlined),
-                  ),
+                child: Text(
+                  formatDateWithYear(l, _date),
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            // 行きたい場所から選ぶと、思い出の地図に出る
+            PlaceField(
+              key: const Key('memory.place'),
+              label: l.memoryPlaceLabel,
+              value: _placeId,
+              onChanged: (p) => setState(() => _placeId = p?.id),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('memory.note'),
+              controller: _note,
+              minLines: 3,
+              maxLines: 6,
+              decoration: InputDecoration(
+                labelText: l.makeMemoryNoteLabel,
+                alignLabelWithHint: true,
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+            if (editing) ...[
+              const SizedBox(height: 12),
+              Text(
+                l.memoryEditPhotosNote,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            l.makeMemoryPhotosHint,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            if (_showCandidates) ...[
+              SectionHeading(l.makeMemoryCandidatesTitle),
+              _candidateSection(context),
+            ],
+            if (!editing) ...[
+              SectionHeading(l.makeMemoryPhotosHeading),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final (i, path) in _photos.indexed)
+                    Stack(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(14),
+                          child: Image.file(
+                            File(path),
+                            width: 96,
+                            height: 96,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                        Positioned(
+                          right: 0,
+                          top: 0,
+                          child: IconButton.filledTonal(
+                            visualDensity: VisualDensity.compact,
+                            tooltip: l.makeMemoryRemovePhoto,
+                            icon: const Icon(Icons.close, size: 16),
+                            onPressed: () =>
+                                setState(() => _photos.removeAt(i)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  SizedBox(
+                    width: 96,
+                    height: 96,
+                    child: Tooltip(
+                      message: _candidates == null
+                          ? l.makeMemoryPickPhotos
+                          : l.makeMemoryPickOtherPhotos,
+                      child: OutlinedButton(
+                        key: const Key('memory.addPhotos'),
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: Theme.of(context)
+                              .colorScheme
+                              .surfaceContainerLowest,
+                          side: BorderSide(
+                            color: Theme.of(context).colorScheme.outlineVariant,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        onPressed: _pickPhotos,
+                        child: const Icon(Icons.add_photo_alternate_outlined),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l.makeMemoryPhotosHint,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ],
+        ),
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: FilledButton(
+              key: const Key('memory.save'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+              ),
+              onPressed: _title.text.trim().isEmpty || _saving ? null : _save,
+              child: Text(editing ? l.commonSave : l.makeMemorySave),
             ),
-          ),
-        ],
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: FilledButton(
-            key: const Key('memory.save'),
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(52),
-            ),
-            onPressed: _title.text.trim().isEmpty || _saving ? null : _save,
-            child: Text(l.makeMemorySave),
           ),
         ),
       ),

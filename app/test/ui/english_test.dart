@@ -15,6 +15,9 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Odekake'), findsOneWidget);
     expect(find.text('Get started'), findsOneWidget);
+    expect(find.text('Join with code'), findsOneWidget);
+    await t.tap(find.text('Join with code'));
+    await t.pumpAndSettle();
     expect(find.text('Join with invite code'), findsOneWidget);
   });
 

@@ -523,6 +523,21 @@ describe('firestore.rules', () => {
       await assertFails(ref(ALICE, 'specialDays', 'b').set(specialDay(ALICE)));
     });
 
+    it('相手が作った予定・思い出も、アプリと同じ形で直せる (作った人・週末の案の項目は変えられない)', async () => {
+      await assertSucceeds(ref(BOB, 'plans', 'b').set(plan(BOB)));
+      await assertSucceeds(ref(BOB, 'memories', 'b').set(memory(BOB)));
+      // lib/data/firestore_app_repository.dart の updatePlan・updateMemory と同じ項目
+      await assertSucceeds(
+        ref(ALICE, 'plans', 'b').update({ title: '鎌倉', date: '2024-05-11', placeId: 'p1', address: '鎌倉', memo: '' }),
+      );
+      await assertSucceeds(ref(ALICE, 'memories', 'b').update({ title: '鎌倉', date: '2024-05-11', placeId: 'p1', note: 'たのしかった' }));
+      await assertSucceeds(ref(ALICE, 'plans', 'b').update({ placeId: null }));
+      await assertFails(ref(ALICE, 'plans', 'b').update({ createdBy: ALICE }));
+      await assertFails(ref(ALICE, 'plans', 'b').update({ suggestionId: '2024-05-11' }));
+      await assertFails(ref(ALICE, 'plans', 'b').update({ title: '' }));
+      await assertFails(ref(ALICE, 'memories', 'b').update({ date: '5月11日' }));
+    });
+
     it('ハートは自分の分だけ付け外しできる (相手のハートを付けて「ふたりとも行きたい」にできない)', async () => {
       const { FieldValue } = firebase.firestore;
       await assertSucceeds(ref(ALICE, 'places', 'a').set(place(ALICE)));

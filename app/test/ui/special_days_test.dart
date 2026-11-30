@@ -24,11 +24,22 @@ SpecialDay birthday(
   createdBy: by,
 );
 
+/// 誕生日の案内は、今日の質問より下にあるので、見えるところまで送る。
+Future<void> showPrompt(WidgetTester t) async {
+  await t.scrollUntilVisible(
+    find.byKey(const Key('home.birthdayPrompt')),
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await t.pumpAndSettle();
+}
+
 void main() {
   testWidgets('ホームの案内から誕生日を登録すると、案内が消えてホームに出る', (t) async {
     final repo = MemoryAppRepository(seededData(withPartner: true));
     await t.pumpWidget(testApp(testOverrides(repo: repo)));
     await t.pumpAndSettle();
+    await showPrompt(t);
 
     expect(find.byKey(const Key('home.birthdayPrompt')), findsOneWidget);
     await t.tap(find.byKey(const Key('home.birthdayPrompt.add')));
@@ -71,6 +82,7 @@ void main() {
     final hints = MemoryHintStore();
     await t.pumpWidget(testApp(testOverrides(repo: repo, hints: hints)));
     await t.pumpAndSettle();
+    await showPrompt(t);
 
     await t.tap(find.byKey(const Key('home.birthdayPrompt.later')));
     await t.pumpAndSettle();

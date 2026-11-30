@@ -221,11 +221,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get calendarNextMonth => '次の月';
 
   @override
-  String calendarAddPlanTitle(String date) {
-    return '$dateの予定';
-  }
-
-  @override
   String get calendarAddPlanLabel => '予定の名前';
 
   @override
@@ -463,9 +458,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pairingFeatureMemoriesBody => '行った日の写真とひとことを、ふたりのアルバムに残せます。';
-
-  @override
-  String get pairingFormHeading => '手帳の作成';
 
   @override
   String get pairingNameLabel => 'あなたの呼び名';
@@ -1032,7 +1024,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '位置のない思い出が$count件あります。',
+      other: '位置のない思い出が$count件あります。思い出を編集して行った場所を選ぶと、地図に出ます。',
     );
     return '$_temp0';
   }
@@ -1321,4 +1313,93 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get weekendWeatherSource => '天気: 気象庁';
+
+  @override
+  String placeStatusPlanned(String date) {
+    return '$dateに行く予定';
+  }
+
+  @override
+  String placeStatusVisited(String date) {
+    return '$dateに行った';
+  }
+
+  @override
+  String get placeViewPlan => '予定を見る';
+
+  @override
+  String get placeScheduleAnother => 'ほかの日にも行く';
+
+  @override
+  String datePickAlreadyPlanned(String date) {
+    return '$dateにも予定があります。';
+  }
+
+  @override
+  String get commonUndo => '元に戻す';
+
+  @override
+  String get discardTitle => '書きかけの内容の破棄';
+
+  @override
+  String get discardBody => '入力した内容は保存されません。';
+
+  @override
+  String get discardConfirm => '破棄';
+
+  @override
+  String get discardKeepEditing => '書き続ける';
+
+  @override
+  String get planAddTitle => '予定の追加';
+
+  @override
+  String get planEditTitle => '予定の編集';
+
+  @override
+  String get planDateLabel => '日付';
+
+  @override
+  String get planPlaceLabel => '行きたい場所(なくてもよい)';
+
+  @override
+  String get planPlaceNone => '選ばない';
+
+  @override
+  String get planEditTooltip => '予定を編集';
+
+  @override
+  String get memoryEditTitle => '思い出の編集';
+
+  @override
+  String get memoryPlaceLabel => '行った場所(なくてもよい)';
+
+  @override
+  String get memoryEditPhotosNote => '写真は、ここでは変えられません。';
+
+  @override
+  String get pairingModeCreate => '手帳の作成';
+
+  @override
+  String get pairingModeJoin => '手帳への参加';
+
+  @override
+  String get pairingCreateModeHint => '相手から招待コードが届いている人は、「手帳への参加」を選んでください。';
+
+  @override
+  String get savePlaceDuplicateTitle => '同じ場所の保存';
+
+  @override
+  String savePlaceDuplicateBody(String name) {
+    return '「$name」は、もう行きたい場所にあります。保存すると、一覧に2つ並びます。';
+  }
+
+  @override
+  String get savePlaceTagRequired => 'タグを選んでください。';
+
+  @override
+  String get questionMe => '自分';
+
+  @override
+  String get commonCloseTooltip => '閉じる';
 }

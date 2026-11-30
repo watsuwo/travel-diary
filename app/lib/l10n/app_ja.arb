@@ -270,15 +270,6 @@
   "@calendarNextMonth": {
     "description": "次の月へ進むボタンのツールチップ"
   },
-  "calendarAddPlanTitle": "{date}の予定",
-  "@calendarAddPlanTitle": {
-    "description": "予定を足すダイアログの見出し",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "calendarAddPlanLabel": "予定の名前",
   "@calendarAddPlanLabel": {
     "description": "予定を足すダイアログの入力欄"
@@ -622,10 +613,6 @@
   "pairingFeatureMemoriesBody": "行った日の写真とひとことを、ふたりのアルバムに残せます。",
   "@pairingFeatureMemoriesBody": {
     "description": "はじめの画面: できることの 3 つ目の説明"
-  },
-  "pairingFormHeading": "手帳の作成",
-  "@pairingFormHeading": {
-    "description": "はじめの画面: 呼び名と付き合った日を入れるところの見出し"
   },
   "pairingNameLabel": "あなたの呼び名",
   "@pairingNameLabel": {
@@ -1346,7 +1333,7 @@
   "@memoriesAlbumEmpty": {
     "description": "アルバムで、写真のある思い出がないとき"
   },
-  "memoriesMapUnplaced": "{count, plural, other{位置のない思い出が{count}件あります。}}",
+  "memoriesMapUnplaced": "{count, plural, other{位置のない思い出が{count}件あります。思い出を編集して行った場所を選ぶと、地図に出ます。}}",
   "@memoriesMapUnplaced": {
     "description": "思い出の地図で、地図に置けない思い出 (行きたい場所に位置がない) の数",
     "placeholders": {
@@ -1752,5 +1739,133 @@
   "weekendWeatherSource": "天気: 気象庁",
   "@weekendWeatherSource": {
     "description": "12 週末の案: 天気の出典 (気象庁のコンテンツの利用の決まりで、出典を書く)"
+  },
+  "placeStatusPlanned": "{date}に行く予定",
+  "@placeStatusPlanned": {
+    "description": "行きたい場所の一覧・詳しい画面: これからの予定がある場所に出す",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "placeStatusVisited": "{date}に行った",
+  "@placeStatusVisited": {
+    "description": "行きたい場所の一覧・詳しい画面: 思い出がある場所に出す (いちばん新しい日)",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "placeViewPlan": "予定を見る",
+  "@placeViewPlan": {
+    "description": "05 場所詳細: これからの予定がある場所の下のボタン。カレンダーのその日を開く"
+  },
+  "placeScheduleAnother": "ほかの日にも行く",
+  "@placeScheduleAnother": {
+    "description": "05 場所詳細: 予定がある場所で、別の日の予定も入れるボタン"
+  },
+  "datePickAlreadyPlanned": "{date}にも予定があります。",
+  "@datePickAlreadyPlanned": {
+    "description": "06 日付を選ぶ: その場所にもう予定があるときの説明",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "commonUndo": "元に戻す",
+  "@commonUndo": {
+    "description": "知らせ (画面の下に一瞬出るもの) の、した操作を取り消すボタン"
+  },
+  "discardTitle": "書きかけの内容の破棄",
+  "@discardTitle": {
+    "description": "書きかけで閉じようとしたときのダイアログの見出し"
+  },
+  "discardBody": "入力した内容は保存されません。",
+  "@discardBody": {
+    "description": "書きかけで閉じようとしたときのダイアログの本文"
+  },
+  "discardConfirm": "破棄",
+  "@discardConfirm": {
+    "description": "書きかけで閉じようとしたときの、入力を捨てて閉じるボタン"
+  },
+  "discardKeepEditing": "書き続ける",
+  "@discardKeepEditing": {
+    "description": "書きかけで閉じようとしたときの、閉じずに戻るボタン"
+  },
+  "planAddTitle": "予定の追加",
+  "@planAddTitle": {
+    "description": "予定の追加のシートの見出し (07 カレンダーの追加ボタン)"
+  },
+  "planEditTitle": "予定の編集",
+  "@planEditTitle": {
+    "description": "予定の編集のシートの見出し (07 カレンダーで予定を押す)"
+  },
+  "planDateLabel": "日付",
+  "@planDateLabel": {
+    "description": "予定・思い出のシートの、日付の欄の名前"
+  },
+  "planPlaceLabel": "行きたい場所(なくてもよい)",
+  "@planPlaceLabel": {
+    "description": "予定のシートの、行きたい場所を選ぶ欄の名前"
+  },
+  "planPlaceNone": "選ばない",
+  "@planPlaceNone": {
+    "description": "予定・思い出のシートの、場所を選ばないときの選択肢"
+  },
+  "planEditTooltip": "予定を編集",
+  "@planEditTooltip": {
+    "description": "07 カレンダー: 予定の行を押したときの読み上げ"
+  },
+  "memoryEditTitle": "思い出の編集",
+  "@memoryEditTitle": {
+    "description": "思い出の編集の画面の見出し"
+  },
+  "memoryPlaceLabel": "行った場所(なくてもよい)",
+  "@memoryPlaceLabel": {
+    "description": "思い出の編集の、行きたい場所から行った場所を選ぶ欄の名前。選ぶと思い出の地図に出る"
+  },
+  "memoryEditPhotosNote": "写真は、ここでは変えられません。",
+  "@memoryEditPhotosNote": {
+    "description": "思い出の編集: 写真の欄がない理由"
+  },
+  "pairingModeCreate": "手帳の作成",
+  "@pairingModeCreate": {
+    "description": "01 ペアリング: はじめに選ぶ 2 つのうち、自分で手帳を作るほう"
+  },
+  "pairingModeJoin": "手帳への参加",
+  "@pairingModeJoin": {
+    "description": "01 ペアリング: はじめに選ぶ 2 つのうち、相手の招待コードで参加するほう"
+  },
+  "pairingCreateModeHint": "相手から招待コードが届いている人は、「手帳への参加」を選んでください。",
+  "@pairingCreateModeHint": {
+    "description": "01 ペアリング: 手帳の作成を選んでいるときの、参加する人への案内"
+  },
+  "savePlaceDuplicateTitle": "同じ場所の保存",
+  "@savePlaceDuplicateTitle": {
+    "description": "03 保存シート: 同じ名前か URL の場所がもうあるときのダイアログの見出し"
+  },
+  "savePlaceDuplicateBody": "「{name}」は、もう行きたい場所にあります。保存すると、一覧に2つ並びます。",
+  "@savePlaceDuplicateBody": {
+    "description": "03 保存シート: 同じ場所がもうあるときのダイアログの本文",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "savePlaceTagRequired": "タグを選んでください。",
+  "@savePlaceTagRequired": {
+    "description": "03 保存シート: タグをまだ選んでいないときの、タグの下の説明"
+  },
+  "questionMe": "自分",
+  "@questionMe": {
+    "description": "今日の質問・これまでの質問で、自分の答えに付ける名前"
+  },
+  "commonCloseTooltip": "閉じる",
+  "@commonCloseTooltip": {
+    "description": "シートを閉じるボタンの読み上げ (アイコンだけのボタン)"
   }
 }

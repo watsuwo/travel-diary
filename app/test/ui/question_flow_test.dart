@@ -71,12 +71,18 @@ void main() {
     expect(find.text('今日の答え合わせ'), findsOneWidget);
     expect(find.text('おばあちゃんちの近くの川'), findsOneWidget);
     expect(find.text('白浜'), findsOneWidget);
+    // 自分の答えには、呼び名でなく「自分」と付ける
+    expect(find.text('自分'), findsOneWidget);
+    expect(find.text('さき'), findsNothing);
     expect(find.text('次の質問は明日'), findsOneWidget);
 
     await t.tap(find.byKey(const Key('question.addToPlaces')));
     await t.pumpAndSettle();
     final name = t.widget<TextField>(find.byKey(const Key('save.name')));
     expect(name.controller!.text, '白浜');
+    // タグは、はじめは選ばれていない
+    await t.tap(find.byKey(const Key('save.tag.food')));
+    await t.pump();
     await t.tap(find.byKey(const Key('save.submit')));
     await t.pumpAndSettle();
     expect(repo.data!.places.single.name, '白浜');

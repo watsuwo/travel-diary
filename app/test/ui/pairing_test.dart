@@ -4,18 +4,35 @@ import 'package:odekake_techo/data/app_repository.dart';
 
 import '../support/fakes.dart';
 
+Future<void> chooseJoin(WidgetTester t) async {
+  await t.tap(find.byKey(const Key('pairing.mode.join')));
+  await t.pumpAndSettle();
+}
+
 void main() {
+  // 「手帳への参加」を選んでから、呼び名を入れる
   Future<void> enterName(WidgetTester t) async {
+    await chooseJoin(t);
     await t.enterText(find.byKey(const Key('pairing.name')), 'けんた');
     await t.pump();
-    // 参加のボタンは画面の下のほうにあるので、見えるところまで送る
-    await t.ensureVisible(find.byKey(const Key('pairing.join')));
-    await t.pumpAndSettle();
   }
+
+  testWidgets('はじめは手帳の作成。「手帳への参加」を選ぶと、参加の欄に替わる', (t) async {
+    await t.pumpWidget(testApp(testOverrides(repo: MemoryAppRepository())));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('pairing.start')), findsOneWidget);
+    expect(find.byKey(const Key('pairing.join')), findsNothing);
+    expect(find.text('相手から招待コードが届いている人は、「手帳への参加」を選んでください。'), findsOneWidget);
+    await chooseJoin(t);
+    expect(find.byKey(const Key('pairing.start')), findsNothing);
+    expect(find.byKey(const Key('pairing.join')), findsOneWidget);
+    expect(find.byKey(const Key('pairing.startedOn')), findsNothing);
+  });
 
   testWidgets('招待コードで参加は、呼び名を入れるまで押せない', (t) async {
     await t.pumpWidget(testApp(testOverrides(repo: MemoryAppRepository())));
     await t.pumpAndSettle();
+    await chooseJoin(t);
     final join = find.byKey(const Key('pairing.join'));
     expect(t.widget<ButtonStyleButton>(join).onPressed, isNull);
     await enterName(t);

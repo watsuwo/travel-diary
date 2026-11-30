@@ -24,6 +24,35 @@ Plan? nextPlan(Iterable<Plan> plans, DateTime today) {
   return best;
 }
 
+/// 行きたい場所のこれからの予定 (today を含む、いちばん近いもの)。なければ null。
+Plan? upcomingPlanAt(Iterable<Plan> plans, String placeId, DateTime today) =>
+    nextPlan(plans.where((p) => p.placeId == placeId), today);
+
+/// 行きたい場所で残した思い出のうち、いちばん新しい日。なければ null。
+DateTime? lastVisitAt(Iterable<Memory> memories, String placeId) {
+  DateTime? last;
+  for (final m in memories) {
+    if (m.placeId != placeId) continue;
+    if (last == null || m.date.isAfter(last)) last = m.date;
+  }
+  return last;
+}
+
+/// 同じ場所がもう保存されているか (名前は前後の空白と大文字・小文字を無視、URL は空でなければ一致)。
+Place? findSamePlace(
+  Iterable<Place> places, {
+  required String name,
+  String url = '',
+}) {
+  String norm(String s) => s.trim().toLowerCase();
+  final n = norm(name);
+  final u = url.trim();
+  for (final p in places) {
+    if (norm(p.name) == n || (u.isNotEmpty && p.url.trim() == u)) return p;
+  }
+  return null;
+}
+
 /// 予定の候補日。today の翌日から、週末 (土日) で予定が入っていない日を count 個。
 /// busy は、ふたりのどちらかに予定がある日 (ふたりの予定・個人の「予定あり」)。
 /// 週末だけで見つからなければ (searchDays 日先まで探して)、平日も含めて埋める。

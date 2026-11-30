@@ -23,6 +23,9 @@ void main() {
     await t.pumpAndSettle();
     await t.enterText(find.byKey(const Key('save.name')), '海辺のカフェ');
     await t.pump();
+    // タグは、はじめは選ばれていない
+    await t.tap(find.byKey(const Key('save.tag.food')));
+    await t.pump();
     await t.tap(find.byKey(const Key('save.submit')));
     await t.pumpAndSettle();
 
@@ -42,16 +45,22 @@ void main() {
     final plan = repo.data!.plans.single;
     expect(plan.date, DateTime(2024, 5, 4));
     expect(plan.placeId, repo.data!.places.single.id);
+    // 入れたことの知らせには「元に戻す」がある。出ている間も、保存のボタンは知らせに隠れず押せる
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.byKey(const Key('datePick.undo')), findsOneWidget);
+    expect(find.byKey(const Key('places.add')).hitTestable(), findsOneWidget);
+    // 一覧には、予定の日が出る
+    expect(find.text('ご飯・5月4日(土)に行く予定'), findsOneWidget);
 
+    // タブを替えたら、知らせは閉じる (別のタブの話に見えないように)
     await openTab(t, 'ホーム');
+    expect(find.byType(SnackBar), findsNothing);
     expect(
       find.descendant(of: find.byType(HomeTab), matching: find.text('海辺のカフェ')),
       findsOneWidget,
     );
     expect(find.bySemanticsLabel(RegExp('5月4日\\(土\\)・あと3日')), findsOneWidget);
 
-    // 予定に入れたときの通知が出ている間も、追加ボタンが通知に隠れず押せる
-    expect(find.byType(SnackBar), findsOneWidget);
     await openTab(t, '思い出');
     await t.tap(find.byKey(const Key('memories.add')));
     await t.pumpAndSettle();
@@ -66,9 +75,9 @@ void main() {
     await openTab(t, 'カレンダー');
     await t.tap(find.byKey(const Key('calendar.add')));
     await t.pumpAndSettle();
-    await t.enterText(find.byKey(const Key('calendar.title')), '水族館');
+    await t.enterText(find.byKey(const Key('plan.title')), '水族館');
     await t.pump();
-    await t.tap(find.byKey(const Key('calendar.save')));
+    await t.tap(find.byKey(const Key('plan.save')));
     await t.pumpAndSettle();
     expect(repo.data!.plans.single.date, DateTime(2024, 5, 1));
 
