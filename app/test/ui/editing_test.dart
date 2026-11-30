@@ -281,7 +281,11 @@ void main() {
       await t.ensureVisible(find.byKey(const Key('memory.save')));
       await t.tap(find.byKey(const Key('memory.save')));
       // 写真のコピーは実際のファイル操作なので、待つ・描き直すをくり返して終わらせる
-      for (var i = 0; i < 10; i++) {
+      // (負荷が高いと遅れるので、決まった回数ではなく、写真が入れ替わるまで待つ)
+      for (var i = 0; i < 100; i++) {
+        if (repo.data!.memories.single.photos.contains('photos/m1/2.png')) {
+          break;
+        }
         await t.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 50)),
         );

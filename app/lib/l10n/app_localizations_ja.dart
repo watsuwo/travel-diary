@@ -1482,21 +1482,6 @@ class AppLocalizationsJa extends AppLocalizations {
       '相手が加わったら、設定の「週末の案」で始められます。毎週木曜に、ふたりの空いた週末に合う案が1つ届きます。';
 
   @override
-  String get homeWelcomeTitle => 'はじめに';
-
-  @override
-  String get homeWelcomeShare => 'ほかのアプリの「共有」から「おでかけ」を選ぶと、行きたい場所に貯まります。';
-
-  @override
-  String get homeWelcomePlan => '行きたい場所の「この日行く」で、予定にします。';
-
-  @override
-  String get homeWelcomeMemory => '行った翌朝に、思い出にするかを聞きます。';
-
-  @override
-  String get homeWelcomeMore => '使い方を見る';
-
-  @override
   String get homeWelcomeClose => '閉じる';
 
   @override
@@ -1511,4 +1496,72 @@ class AppLocalizationsJa extends AppLocalizations {
   String calendarMonthPlans(String month) {
     return '$monthの予定';
   }
+
+  @override
+  String get homeMakeMemorySkip => '行かなかった';
+
+  @override
+  String homeMonthsAgo(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$monthsか月前の今日',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeFromMemories => '思い出から';
+
+  @override
+  String homeAddPhotosTitle(String title) {
+    return '「$title」に、あなたの写真も足す？';
+  }
+
+  @override
+  String homeAddPhotosBody(String partner) {
+    return '$partnerが思い出に残しました。あなたが撮った写真も足すと、ふたりのアルバムになります。';
+  }
+
+  @override
+  String get homeTodoTitle => 'やること';
+
+  @override
+  String get homeMemoriesTitle => 'あの日のこと';
+
+  @override
+  String homeAddPhotosShort(String partner) {
+    return '$partnerが残した思い出です';
+  }
+
+  @override
+  String get introTitle => 'おでかけ手帳の使い方';
+
+  @override
+  String get introLead => '「いつか行きたい」を、ふたりの予定と思い出につなげます。';
+
+  @override
+  String get introStep1Title => '行きたい場所を貯める';
+
+  @override
+  String get introStep1Body =>
+      'Instagram・食べログ・Google マップなどの「共有」から「おでかけ」を選ぶと、行きたい場所に入ります。';
+
+  @override
+  String get introStep2Title => '予定にする';
+
+  @override
+  String get introStep2Body => '場所の「この日行く」で、ふたりの空いている日から選べます。';
+
+  @override
+  String get introStep3Title => '思い出に残す';
+
+  @override
+  String get introStep3Body => '行った翌朝に「思い出にする？」が届きます。その日の写真を選んで残しましょう。';
+
+  @override
+  String get introLater => 'あとで設定の「使い方」から見られます。';
+
+  @override
+  String get introStart => 'はじめる';
 }

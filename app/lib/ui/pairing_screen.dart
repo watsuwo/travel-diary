@@ -7,6 +7,7 @@ import '../state/app_controller.dart';
 import 'app_mark.dart';
 import 'section_heading.dart';
 import 'format.dart';
+import 'intro_screen.dart';
 import 'l10n.dart';
 import 'text_input_dialog.dart';
 
@@ -56,6 +57,8 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
 
   Future<void> _start() async {
     setState(() => _saving = true);
+    // 手帳ができたらホームに替わるので、その前に使い方を見せることにしておく
+    ref.read(introPendingProvider.notifier).show();
     await ref
         .read(appControllerProvider.notifier)
         .createPair(myName: _myName, birthday: _birthday!);
@@ -85,12 +88,14 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
     if (code == null || code.isEmpty || !mounted) return;
     setState(() => _saving = true);
     try {
+      ref.read(introPendingProvider.notifier).show();
       await controller.joinPair(
         code: code,
         myName: _myName,
         birthday: _birthday!,
       );
     } on PairJoinException catch (e) {
+      ref.read(introPendingProvider.notifier).done();
       messenger.showSnackBar(
         SnackBar(content: Text(pairJoinErrorMessage(l, e.error))),
       );

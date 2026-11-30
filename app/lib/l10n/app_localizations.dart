@@ -2535,36 +2535,6 @@ abstract class AppLocalizations {
   /// **'相手が加わったら、設定の「週末の案」で始められます。毎週木曜に、ふたりの空いた週末に合う案が1つ届きます。'**
   String get howToWeekendBody;
 
-  /// ホーム: はじめての人への案内の見出し
-  ///
-  /// In ja, this message translates to:
-  /// **'はじめに'**
-  String get homeWelcomeTitle;
-
-  /// ホーム: はじめての案内 1 行目
-  ///
-  /// In ja, this message translates to:
-  /// **'ほかのアプリの「共有」から「おでかけ」を選ぶと、行きたい場所に貯まります。'**
-  String get homeWelcomeShare;
-
-  /// ホーム: はじめての案内 2 行目
-  ///
-  /// In ja, this message translates to:
-  /// **'行きたい場所の「この日行く」で、予定にします。'**
-  String get homeWelcomePlan;
-
-  /// ホーム: はじめての案内 3 行目
-  ///
-  /// In ja, this message translates to:
-  /// **'行った翌朝に、思い出にするかを聞きます。'**
-  String get homeWelcomeMemory;
-
-  /// ホーム: はじめての案内から使い方を開くボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'使い方を見る'**
-  String get homeWelcomeMore;
-
   /// ホーム: はじめての案内を閉じるボタン (もう出さない)
   ///
   /// In ja, this message translates to:
@@ -2588,6 +2558,114 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{month}の予定'**
   String calendarMonthPlans(String month);
+
+  /// ホーム: 「思い出にする？」を、もう出さないボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'行かなかった'**
+  String get homeMakeMemorySkip;
+
+  /// ホーム: n か月前の同じ日の思い出
+  ///
+  /// In ja, this message translates to:
+  /// **'{months, plural, other{{months}か月前の今日}}'**
+  String homeMonthsAgo(int months);
+
+  /// ホーム: 前の思い出を 1 つ出すカードの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'思い出から'**
+  String get homeFromMemories;
+
+  /// ホーム: 相手が残した思い出に、自分の写真を足すよう誘う見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'「{title}」に、あなたの写真も足す？'**
+  String homeAddPhotosTitle(String title);
+
+  /// ホーム: 写真を足すよう誘う説明
+  ///
+  /// In ja, this message translates to:
+  /// **'{partner}が思い出に残しました。あなたが撮った写真も足すと、ふたりのアルバムになります。'**
+  String homeAddPhotosBody(String partner);
+
+  /// ホーム: 答える・思い出にするなど、自分がすることのまとまりの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'やること'**
+  String get homeTodoTitle;
+
+  /// ホーム: 懐かしむ思い出のまとまりの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'あの日のこと'**
+  String get homeMemoriesTitle;
+
+  /// ホーム: 写真を足す行の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'{partner}が残した思い出です'**
+  String homeAddPhotosShort(String partner);
+
+  /// はじめての使い方: 見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'おでかけ手帳の使い方'**
+  String get introTitle;
+
+  /// はじめての使い方: 見出しの下のひとこと
+  ///
+  /// In ja, this message translates to:
+  /// **'「いつか行きたい」を、ふたりの予定と思い出につなげます。'**
+  String get introLead;
+
+  /// はじめての使い方: 手順 1 の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'行きたい場所を貯める'**
+  String get introStep1Title;
+
+  /// はじめての使い方: 手順 1 の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'Instagram・食べログ・Google マップなどの「共有」から「おでかけ」を選ぶと、行きたい場所に入ります。'**
+  String get introStep1Body;
+
+  /// はじめての使い方: 手順 2 の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'予定にする'**
+  String get introStep2Title;
+
+  /// はじめての使い方: 手順 2 の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'場所の「この日行く」で、ふたりの空いている日から選べます。'**
+  String get introStep2Body;
+
+  /// はじめての使い方: 手順 3 の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'思い出に残す'**
+  String get introStep3Title;
+
+  /// はじめての使い方: 手順 3 の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'行った翌朝に「思い出にする？」が届きます。その日の写真を選んで残しましょう。'**
+  String get introStep3Body;
+
+  /// はじめての使い方: ボタンの上の補足
+  ///
+  /// In ja, this message translates to:
+  /// **'あとで設定の「使い方」から見られます。'**
+  String get introLater;
+
+  /// はじめての使い方: ホームに進むボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'はじめる'**
+  String get introStart;
 }
 
 class _AppLocalizationsDelegate

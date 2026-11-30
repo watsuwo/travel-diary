@@ -62,6 +62,8 @@ void main() {
     // 自分が保存したものは出さない
     expect(find.text('ラーメン4'), findsNothing);
 
+    await t.ensureVisible(find.byKey(const Key('home.partnerNews.1')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('home.partnerNews.1')));
     await t.pumpAndSettle();
     expect(find.byType(PlaceDetailScreen), findsOneWidget);

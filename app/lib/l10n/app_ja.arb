@@ -1973,26 +1973,6 @@
   "@howToWeekendBody": {
     "description": "使い方: 週末の案の説明"
   },
-  "homeWelcomeTitle": "はじめに",
-  "@homeWelcomeTitle": {
-    "description": "ホーム: はじめての人への案内の見出し"
-  },
-  "homeWelcomeShare": "ほかのアプリの「共有」から「おでかけ」を選ぶと、行きたい場所に貯まります。",
-  "@homeWelcomeShare": {
-    "description": "ホーム: はじめての案内 1 行目"
-  },
-  "homeWelcomePlan": "行きたい場所の「この日行く」で、予定にします。",
-  "@homeWelcomePlan": {
-    "description": "ホーム: はじめての案内 2 行目"
-  },
-  "homeWelcomeMemory": "行った翌朝に、思い出にするかを聞きます。",
-  "@homeWelcomeMemory": {
-    "description": "ホーム: はじめての案内 3 行目"
-  },
-  "homeWelcomeMore": "使い方を見る",
-  "@homeWelcomeMore": {
-    "description": "ホーム: はじめての案内から使い方を開くボタン"
-  },
   "homeWelcomeClose": "閉じる",
   "@homeWelcomeClose": {
     "description": "ホーム: はじめての案内を閉じるボタン (もう出さない)"
@@ -2018,5 +1998,97 @@
         "type": "String"
       }
     }
+  },
+  "homeMakeMemorySkip": "行かなかった",
+  "@homeMakeMemorySkip": {
+    "description": "ホーム: 「思い出にする？」を、もう出さないボタン"
+  },
+  "homeMonthsAgo": "{months, plural, other{{months}か月前の今日}}",
+  "@homeMonthsAgo": {
+    "description": "ホーム: n か月前の同じ日の思い出",
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "homeFromMemories": "思い出から",
+  "@homeFromMemories": {
+    "description": "ホーム: 前の思い出を 1 つ出すカードの見出し"
+  },
+  "homeAddPhotosTitle": "「{title}」に、あなたの写真も足す？",
+  "@homeAddPhotosTitle": {
+    "description": "ホーム: 相手が残した思い出に、自分の写真を足すよう誘う見出し",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "homeAddPhotosBody": "{partner}が思い出に残しました。あなたが撮った写真も足すと、ふたりのアルバムになります。",
+  "@homeAddPhotosBody": {
+    "description": "ホーム: 写真を足すよう誘う説明",
+    "placeholders": {
+      "partner": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTodoTitle": "やること",
+  "@homeTodoTitle": {
+    "description": "ホーム: 答える・思い出にするなど、自分がすることのまとまりの見出し"
+  },
+  "homeMemoriesTitle": "あの日のこと",
+  "@homeMemoriesTitle": {
+    "description": "ホーム: 懐かしむ思い出のまとまりの見出し"
+  },
+  "homeAddPhotosShort": "{partner}が残した思い出です",
+  "@homeAddPhotosShort": {
+    "description": "ホーム: 写真を足す行の説明",
+    "placeholders": {
+      "partner": {
+        "type": "String"
+      }
+    }
+  },
+  "introTitle": "おでかけ手帳の使い方",
+  "@introTitle": {
+    "description": "はじめての使い方: 見出し"
+  },
+  "introLead": "「いつか行きたい」を、ふたりの予定と思い出につなげます。",
+  "@introLead": {
+    "description": "はじめての使い方: 見出しの下のひとこと"
+  },
+  "introStep1Title": "行きたい場所を貯める",
+  "@introStep1Title": {
+    "description": "はじめての使い方: 手順 1 の見出し"
+  },
+  "introStep1Body": "Instagram・食べログ・Google マップなどの「共有」から「おでかけ」を選ぶと、行きたい場所に入ります。",
+  "@introStep1Body": {
+    "description": "はじめての使い方: 手順 1 の説明"
+  },
+  "introStep2Title": "予定にする",
+  "@introStep2Title": {
+    "description": "はじめての使い方: 手順 2 の見出し"
+  },
+  "introStep2Body": "場所の「この日行く」で、ふたりの空いている日から選べます。",
+  "@introStep2Body": {
+    "description": "はじめての使い方: 手順 2 の説明"
+  },
+  "introStep3Title": "思い出に残す",
+  "@introStep3Title": {
+    "description": "はじめての使い方: 手順 3 の見出し"
+  },
+  "introStep3Body": "行った翌朝に「思い出にする？」が届きます。その日の写真を選んで残しましょう。",
+  "@introStep3Body": {
+    "description": "はじめての使い方: 手順 3 の説明"
+  },
+  "introLater": "あとで設定の「使い方」から見られます。",
+  "@introLater": {
+    "description": "はじめての使い方: ボタンの上の補足"
+  },
+  "introStart": "はじめる",
+  "@introStart": {
+    "description": "はじめての使い方: ホームに進むボタン"
   }
 }

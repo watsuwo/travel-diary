@@ -3,8 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:odekake_techo/domain/models.dart';
 
-import 'package:odekake_techo/data/hint_store.dart';
-
 import 'support/fakes.dart';
 import 'ui/flow_test.dart' show openTab;
 
@@ -28,7 +26,13 @@ void main() {
     await t.tap(find.byKey(const Key('pairing.start')));
     await t.pumpAndSettle();
 
+    // ホームの前に、使い方を 1 回だけ見せる
+    expect(find.text('おでかけ手帳の使い方'), findsOneWidget);
+    expect(find.byKey(const Key('home.hero')), findsNothing);
+    await t.tap(find.byKey(const Key('intro.start')));
+    await t.pumpAndSettle();
     expect(find.byKey(const Key('home.hero')), findsOneWidget);
+    expect(find.text('おでかけ手帳の使い方'), findsNothing);
     // 付き合った日は、はじめに聞かない (入れるまで記念日も出さない)
     expect(repo.data!.pair!.startedOn, isNull);
     // 誕生日は、はじめに記念日として登録する
@@ -75,30 +79,13 @@ void main() {
     expect(find.byType(AppBar), findsNothing);
   });
 
-  testWidgets('はじめは、ホームに「はじめに」の案内を出す。「使い方を見る」で使い方を開き、閉じたら出さない', (t) async {
-    final hints = MemoryHintStore();
+  testWidgets('すでにペアがあるときは、使い方を出さずにホームから始める', (t) async {
     await t.pumpWidget(
-      testApp(
-        testOverrides(
-          repo: MemoryAppRepository(seededData()),
-          hints: hints,
-          welcome: true,
-        ),
-      ),
+      testApp(testOverrides(repo: MemoryAppRepository(seededData()))),
     );
     await t.pumpAndSettle();
-    expect(find.byKey(const Key('home.welcome')), findsOneWidget);
-
-    await t.tap(find.byKey(const Key('home.welcome.more')));
-    await t.pumpAndSettle();
-    expect(find.text('ほかのアプリから共有する'), findsOneWidget);
-    await t.binding.handlePopRoute();
-    await t.pumpAndSettle();
-
-    await t.tap(find.byKey(const Key('home.welcome.close')));
-    await t.pumpAndSettle();
-    expect(find.byKey(const Key('home.welcome')), findsNothing);
-    expect(hints.dismissed, contains('welcome'));
+    expect(find.text('おでかけ手帳の使い方'), findsNothing);
+    expect(find.byKey(const Key('home.hero')), findsOneWidget);
   });
 
   testWidgets('使い方は、設定と、行きたいが空のときの「共有のしかた」から開ける', (t) async {

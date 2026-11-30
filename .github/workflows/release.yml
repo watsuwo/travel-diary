@@ -167,6 +167,10 @@ jobs:
       - name: 署名してアーカイブし、TestFlight に上げる (dry_run では上げない)
         working-directory: app/ios
         env:
+          # macOS のランナーが混んでいると、fastlane が最初に呼ぶ xcodebuild -showBuildSettings が
+          # 既定の待ち時間 (3 秒から倍にして 4 回) で終わらず、ビルドの前に失敗する (2026-12-01 の v1.4.0)。待ち時間を延ばす
+          FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: '60'
+          FASTLANE_XCODEBUILD_SETTINGS_RETRIES: '5'
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}

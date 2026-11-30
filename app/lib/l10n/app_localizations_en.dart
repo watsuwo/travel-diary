@@ -1562,24 +1562,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Once your partner joins, turn on Weekend ideas in Settings. Every Thursday you\'ll get one idea for a free weekend.';
 
   @override
-  String get homeWelcomeTitle => 'Getting started';
-
-  @override
-  String get homeWelcomeShare =>
-      'Share a place from another app and choose this app to save it.';
-
-  @override
-  String get homeWelcomePlan =>
-      'Tap \"Go on this day\" on a place to make a plan.';
-
-  @override
-  String get homeWelcomeMemory =>
-      'The morning after, we\'ll ask if you want to make it a memory.';
-
-  @override
-  String get homeWelcomeMore => 'How to use';
-
-  @override
   String get homeWelcomeClose => 'Close';
 
   @override
@@ -1594,4 +1576,76 @@ class AppLocalizationsEn extends AppLocalizations {
   String calendarMonthPlans(String month) {
     return 'Plans in $month';
   }
+
+  @override
+  String get homeMakeMemorySkip => 'Didn\'t go';
+
+  @override
+  String homeMonthsAgo(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months months ago today',
+      one: '1 month ago today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeFromMemories => 'From your memories';
+
+  @override
+  String homeAddPhotosTitle(String title) {
+    return 'Add your photos to \"$title\"?';
+  }
+
+  @override
+  String homeAddPhotosBody(String partner) {
+    return '$partner saved this memory. Add the photos you took to make it a shared album.';
+  }
+
+  @override
+  String get homeTodoTitle => 'To do';
+
+  @override
+  String get homeMemoriesTitle => 'Looking back';
+
+  @override
+  String homeAddPhotosShort(String partner) {
+    return 'A memory $partner saved';
+  }
+
+  @override
+  String get introTitle => 'How it works';
+
+  @override
+  String get introLead =>
+      'Turn \"someday\" places into plans and memories together.';
+
+  @override
+  String get introStep1Title => 'Save places';
+
+  @override
+  String get introStep1Body =>
+      'Share from Instagram, Tabelog, Google Maps and more, and choose this app.';
+
+  @override
+  String get introStep2Title => 'Make a plan';
+
+  @override
+  String get introStep2Body =>
+      'Tap \"Go on this day\" on a place to pick a day you\'re both free.';
+
+  @override
+  String get introStep3Title => 'Keep a memory';
+
+  @override
+  String get introStep3Body =>
+      'The morning after, we\'ll ask if you want to make it a memory. Pick photos from that day.';
+
+  @override
+  String get introLater => 'You can see this again in Settings > How to use.';
+
+  @override
+  String get introStart => 'Get started';
 }
