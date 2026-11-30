@@ -117,9 +117,6 @@ List<Override> testOverrides({
   FakeCalendarSource? calendar,
   MemoryCalendarSyncStore? calendarSync,
   MemoryHintStore? hints,
-
-  /// ホームの「はじめに」の案内を出すか。ほかのテストの邪魔にならないよう、はじめは閉じた扱いにする。
-  bool welcome = false,
   List<List<String>>? shared,
   MemoryNotificationSettingsStore? notificationSettings,
   FakeNotificationService? notifications,
@@ -142,9 +139,7 @@ List<Override> testOverrides({
   calendarSyncStoreProvider.overrideWithValue(
     calendarSync ?? MemoryCalendarSyncStore(),
   ),
-  hintStoreProvider.overrideWithValue(
-    (hints ?? MemoryHintStore())..dismissed.addAll([if (!welcome) 'welcome']),
-  ),
+  hintStoreProvider.overrideWithValue(hints ?? MemoryHintStore()),
   notificationSettingsStoreProvider.overrideWithValue(
     notificationSettings ?? MemoryNotificationSettingsStore(),
   ),

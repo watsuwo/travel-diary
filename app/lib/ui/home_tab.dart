@@ -14,7 +14,6 @@ import '../state/app_controller.dart';
 import '../state/notification_controller.dart';
 import 'format.dart';
 import 'home_shell.dart';
-import 'how_to_screen.dart';
 import 'l10n.dart';
 import 'make_memory_screen.dart';
 import 'memory_detail_screen.dart';
@@ -52,9 +51,6 @@ class HomeTab extends ConsumerWidget {
         : nextAnniversary(startedOn, today);
     final special = nextSpecialDay(data.specialDays, today);
     ref.watch(dismissedHintsProvider); // 閉じたらすぐ消す
-    final showWelcome = !ref
-        .read(dismissedHintsProvider.notifier)
-        .isDismissed(welcomeHint);
     final showBirthdayPrompt =
         !ref
             .read(dismissedHintsProvider.notifier)
@@ -138,7 +134,7 @@ class HomeTab extends ConsumerWidget {
           // 週末の案は、次のおでかけのすぐ下 (今週末がもう決まっていれば出さない)
           const WeekendHomeCard(),
           // やること: 自分が手を動かすものを、同じ形の行で 1 つのカードにまとめる
-          // (答える・思い出にする・写真を足す・通知・誕生日・使い方)。急ぐものから並べる
+          // (答える・思い出にする・写真を足す・通知・誕生日)。急ぐものから並べる
           _TodoGroup(
             title: l.homeTodoTitle,
             rows: [
@@ -235,25 +231,6 @@ class HomeTab extends ConsumerWidget {
                     key: const Key('home.birthdayPrompt.later'),
                     label: l.homeBirthdayPromptLater,
                     onPressed: () => hints.dismiss(birthdayPromptHint),
-                  ),
-                ),
-              // はじめての人への短い案内。閉じたら、もう出さない (詳しくは設定の「使い方」)
-              if (showWelcome)
-                _TodoRow(
-                  key: const Key('home.welcome'),
-                  tapKey: const Key('home.welcome.more'),
-                  icon: Icons.lightbulb_outline,
-                  title: l.homeWelcomeMore,
-                  subtitle: l.homeWelcomeShare,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const HowToScreen(),
-                    ),
-                  ),
-                  action: (
-                    key: const Key('home.welcome.close'),
-                    label: l.homeWelcomeClose,
-                    onPressed: () => hints.dismiss(welcomeHint),
                   ),
                 ),
             ],
@@ -366,9 +343,6 @@ class _PartnerNewsCard extends StatelessWidget {
 
 /// 閉じた案内の名前 (端末に記録する)。変えると、閉じた案内がまた出る。
 const birthdayPromptHint = 'birthdayPrompt';
-
-/// はじめての人への案内 (ホームのいちばん上)。
-const welcomeHint = 'welcome';
 
 /// 「行かなかった」を押した予定 (もう「思い出にする？」を出さない)。
 String skipMemoryHint(String planId) => 'skipMemory.$planId';

@@ -134,6 +134,9 @@ void main() {
     expect(pair.startedOn, isNull);
     expect(repo.data!.specialDays.single.kind, SpecialDayKind.birthday);
     // 付き合った日を入れていないので、ホームに付き合った日の記念日は出ない
+    // 使い方を見てから、ホームに進む
+    await t.tap(find.byKey(const Key('intro.start')));
+    await t.pumpAndSettle();
     expect(find.byKey(const Key('home.hero')), findsOneWidget);
   });
 

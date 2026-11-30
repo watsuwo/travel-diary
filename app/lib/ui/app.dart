@@ -5,6 +5,7 @@ import '../data/account_service.dart';
 import '../state/app_controller.dart';
 import 'app_lock_gate.dart';
 import 'home_shell.dart';
+import 'intro_screen.dart';
 import 'l10n.dart';
 import 'pairing_screen.dart';
 import 'sign_in_screen.dart';
@@ -60,7 +61,12 @@ class _Root extends ConsumerWidget {
     final data = ref.watch(appControllerProvider);
     return switch (data) {
       AsyncData(:final value) =>
-        value.pair == null ? const PairingScreen() : const HomeShell(),
+        value.pair == null
+            ? const PairingScreen()
+            // ペアリングの直後だけ、ホームの前に使い方を見せる
+            : ref.watch(introPendingProvider)
+            ? const IntroScreen()
+            : const HomeShell(),
       // 行き止まりにしない。圏外などで読めなかったら、もう一度読み込めるようにする (docs/DESIGN.md「使いやすさ」)
       AsyncError(:final error) => Scaffold(
         body: Center(
