@@ -121,6 +121,8 @@
   "pairingFeatureMemoriesTitle": "Keep memories",
   "pairingFeatureMemoriesBody": "Keep photos and a note from each outing in your shared album.",
   "pairingNameLabel": "Your nickname",
+  "pairingBirthdayLabel": "Your birthday",
+  "pairingPickBirthday": "Pick your birthday",
   "pairingStartedOnHelp": "Day you started dating",
   "pairingStartedOn": "Started dating: {date}",
   "pairingStart": "Get started",

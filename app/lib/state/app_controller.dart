@@ -89,6 +89,15 @@ class AppController extends AsyncNotifier<AppData> {
         } else {
           first.complete(shown);
         }
+        // 加わったペアが届いたら、入れておいた誕生日を登録する
+        final birthday = _pendingBirthday;
+        final pair = shown.pair;
+        if (birthday != null &&
+            pair != null &&
+            pair.members.contains(shown.uid)) {
+          _pendingBirthday = null;
+          unawaited(_addMyBirthday(pair.names[shown.uid] ?? '', birthday));
+        }
       },
       onError: (Object e, StackTrace s) {
         if (first.isCompleted) {
@@ -144,8 +153,12 @@ class AppController extends AsyncNotifier<AppData> {
   bool get canJoinByCode => _repo.canJoinByCode;
 
   /// 01 ペアリング: 自分だけのペアを作る (相手は招待コードで加わる)。
-  /// 付き合った日は、はじめは入れない (設定であとから入れる)。
-  Future<void> createPair({required String myName, DateTime? startedOn}) {
+  /// 自分の誕生日を、はじめに記念日として登録する。付き合った日は、はじめは入れない (設定であとから入れる)。
+  Future<void> createPair({
+    required String myName,
+    required DateTime birthday,
+    DateTime? startedOn,
+  }) async {
     final pair = Pair(
       id: newId(),
       members: [_data.uid],
@@ -154,11 +167,18 @@ class AppController extends AsyncNotifier<AppData> {
       inviteCode: newInviteCode(),
       inviteIssuedAt: DateTime.now(),
     );
-    return _update(
+    await _update(
       (d) => d.copyWith(pair: pair),
       (repo) => repo.createPair(pair),
     );
+    await _addMyBirthday(myName, birthday);
   }
+
+  Future<void> _addMyBirthday(String name, DateTime birthday) =>
+      addSpecialDay(kind: SpecialDayKind.birthday, title: name, date: birthday);
+
+  /// 招待コードで加わるときに入れた誕生日。加わったペアが届いたら、記念日に登録する。
+  DateTime? _pendingBirthday;
 
   /// 招待コードを発行し直す (期限が切れた・人に見られたとき)。相手が加わる前だけ。
   Future<void> reissueInviteCode() {
@@ -175,8 +195,19 @@ class AppController extends AsyncNotifier<AppData> {
 
   /// 01 ペアリング: 相手から届いた招待コードで、相手のペアに加わる。
   /// 失敗したら PairJoinException (理由は画面に出す)。加わったペアは watch() から届く。
-  Future<void> joinPair({required String code, required String myName}) =>
-      _repo.joinPair(code: code, myName: myName);
+  Future<void> joinPair({
+    required String code,
+    required String myName,
+    required DateTime birthday,
+  }) async {
+    _pendingBirthday = birthday;
+    try {
+      await _repo.joinPair(code: code, myName: myName);
+    } on Object {
+      _pendingBirthday = null;
+      rethrow;
+    }
+  }
 
   Future<void> updatePair({String? myName, DateTime? startedOn}) {
     final day = startedOn == null ? null : dateOnly(startedOn);

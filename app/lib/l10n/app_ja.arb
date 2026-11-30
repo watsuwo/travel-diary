@@ -618,6 +618,14 @@
   "@pairingNameLabel": {
     "description": "ペアリング画面の呼び名の入力欄"
   },
+  "pairingBirthdayLabel": "あなたの誕生日",
+  "@pairingBirthdayLabel": {
+    "description": "ペアリング画面の誕生日の見出し・日付選択の見出し"
+  },
+  "pairingPickBirthday": "誕生日を選ぶ",
+  "@pairingPickBirthday": {
+    "description": "誕生日を選ぶボタン (未選択)"
+  },
   "pairingStartedOnHelp": "付き合った日",
   "@pairingStartedOnHelp": {
     "description": "付き合った日を選ぶ日付選択の見出し"

@@ -6,13 +6,14 @@ import '../data/app_repository.dart';
 import '../state/app_controller.dart';
 import 'app_mark.dart';
 import 'section_heading.dart';
+import 'format.dart';
 import 'l10n.dart';
 import 'text_input_dialog.dart';
 
 /// 01 ペアリング。はじめに「手帳の作成」と「手帳への参加」を選ぶ。
-/// 作成は、ボタンひとつで始める。相手を待たずに使い始められる。
-/// 参加は、相手から届いた招待コードで参加する。
-/// 呼び名は、ログインで受け取った名前をそのまま使う (入れ直さない)。受け取れなかったときだけ、入力欄を出す。
+/// 作成も参加も、はじめに呼び名と自分の誕生日を入れる (どちらも必須)。
+/// 呼び名は、ログインで受け取った名前を入れた状態で出す (直せる)。誕生日は記念日に登録する。
+/// 作成は相手を待たずに使い始められる。参加は、相手から届いた招待コードで参加する。
 /// 付き合った日は、はじめには聞かない (設定であとから入れる)。
 class PairingScreen extends ConsumerStatefulWidget {
   const PairingScreen({super.key});
@@ -22,7 +23,10 @@ class PairingScreen extends ConsumerStatefulWidget {
 }
 
 class _PairingScreenState extends ConsumerState<PairingScreen> {
-  final _name = TextEditingController();
+  late final _name = TextEditingController(
+    text: ref.read(accountServiceProvider)?.displayName ?? '',
+  );
+  DateTime? _birthday;
   var _saving = false;
 
   /// 「手帳への参加」(相手の招待コードで参加する) を選んでいるか。
@@ -34,17 +38,27 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
     super.dispose();
   }
 
-  /// ログインで受け取った名前。ないときは null (入力欄を出す)。
-  String? get _signInName => ref.read(accountServiceProvider)?.displayName;
+  String get _myName => _name.text.trim();
 
-  /// 作る・参加するときの呼び名。ログインの名前があればそれ、なければ入力欄の値。
-  String get _myName => _signInName ?? _name.text.trim();
+  bool get _ready => _myName.isNotEmpty && _birthday != null;
 
-  bool get _ready => _myName.isNotEmpty;
+  Future<void> _pickBirthday() async {
+    final now = ref.read(clockProvider)();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _birthday ?? DateTime(now.year - 25, now.month, now.day),
+      firstDate: DateTime(1900),
+      lastDate: now,
+      helpText: context.l10n.pairingBirthdayLabel,
+    );
+    if (picked != null) setState(() => _birthday = picked);
+  }
 
   Future<void> _start() async {
     setState(() => _saving = true);
-    await ref.read(appControllerProvider.notifier).createPair(myName: _myName);
+    await ref
+        .read(appControllerProvider.notifier)
+        .createPair(myName: _myName, birthday: _birthday!);
     if (mounted) setState(() => _saving = false);
   }
 
@@ -71,7 +85,11 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
     if (code == null || code.isEmpty || !mounted) return;
     setState(() => _saving = true);
     try {
-      await controller.joinPair(code: code, myName: _myName);
+      await controller.joinPair(
+        code: code,
+        myName: _myName,
+        birthday: _birthday!,
+      );
     } on PairJoinException catch (e) {
       messenger.showSnackBar(
         SnackBar(content: Text(pairJoinErrorMessage(l, e.error))),
@@ -97,20 +115,43 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
         fontWeight: FontWeight.w700,
       ),
     );
-    // ログインの名前を受け取れたときは、聞かない
-    final nameField = _signInName != null
-        ? const <Widget>[]
-        : [
-            _Step(number: 1, label: l.pairingNameLabel),
-            TextField(
-              key: const Key('pairing.name'),
-              controller: _name,
-              textInputAction: TextInputAction.done,
-              decoration: _fieldDecoration(scheme),
-              onChanged: (_) => setState(() {}),
+    final nameField = [
+      _Step(number: 1, label: l.pairingNameLabel),
+      TextField(
+        key: const Key('pairing.name'),
+        controller: _name,
+        textInputAction: TextInputAction.done,
+        decoration: _fieldDecoration(scheme),
+        onChanged: (_) => setState(() {}),
+      ),
+      const SizedBox(height: 24),
+      _Step(number: 2, label: l.pairingBirthdayLabel),
+      // 日付は押して選ぶ。入力欄と同じ形にして、押せることが分かるようにする
+      InkWell(
+        key: const Key('pairing.birthday'),
+        onTap: _pickBirthday,
+        borderRadius: BorderRadius.circular(14),
+        child: InputDecorator(
+          decoration: _fieldDecoration(scheme).copyWith(
+            suffixIcon: Icon(
+              Icons.calendar_month_outlined,
+              color: scheme.primary,
             ),
-            const SizedBox(height: 24),
-          ];
+          ),
+          child: Text(
+            _birthday == null
+                ? l.pairingPickBirthday
+                : formatDateWithYear(l, _birthday!),
+            style: theme.textTheme.bodyLarge?.copyWith(
+              color: _birthday == null
+                  ? scheme.onSurfaceVariant
+                  : scheme.onSurface,
+            ),
+          ),
+        ),
+      ),
+      const SizedBox(height: 32),
+    ];
     return Scaffold(
       body: ListView(
         padding: EdgeInsets.zero,
@@ -163,7 +204,6 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
                     Text(l.pairingJoinHint, style: theme.textTheme.bodyMedium),
                     const SizedBox(height: 20),
                     ...nameField,
-                    const SizedBox(height: 8),
                     FilledButton.icon(
                       key: const Key('pairing.join'),
                       style: buttonStyle,

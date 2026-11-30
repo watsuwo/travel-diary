@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:odekake_techo/domain/models.dart';
+
 import 'support/fakes.dart';
 
 void main() {
@@ -12,6 +14,12 @@ void main() {
     expect(find.text('はじめる'), findsOneWidget);
     await t.enterText(find.byKey(const Key('pairing.name')), 'さき');
     await t.pump();
+    await t.ensureVisible(find.byKey(const Key('pairing.birthday')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('pairing.birthday')));
+    await t.pumpAndSettle();
+    await t.tap(find.text('OK'));
+    await t.pumpAndSettle();
     await t.ensureVisible(find.byKey(const Key('pairing.start')));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('pairing.start')));
@@ -20,6 +28,10 @@ void main() {
     expect(find.byKey(const Key('home.hero')), findsOneWidget);
     // 付き合った日は、はじめに聞かない (入れるまで記念日も出さない)
     expect(repo.data!.pair!.startedOn, isNull);
+    // 誕生日は、はじめに記念日として登録する
+    final birthday = repo.data!.specialDays.single;
+    expect(birthday.kind, SpecialDayKind.birthday);
+    expect(birthday.title, 'さき');
     expect(find.textContaining('日目'), findsNothing);
     expect(find.byKey(const Key('home.inviteCode')), findsOneWidget);
     expect(repo.data!.pair!.names[repo.data!.uid], 'さき');

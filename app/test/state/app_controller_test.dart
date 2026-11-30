@@ -33,16 +33,26 @@ void main() {
 
   test('ペアは自分だけで作られ、招待コードは読み間違えやすい文字を含まない', () async {
     final (_, ctrl, repo) = await make(const AppData(uid: 'me'));
-    await ctrl.createPair(myName: 'さき', startedOn: DateTime(2024, 4, 1, 15));
+    await ctrl.createPair(
+      myName: 'さき',
+      birthday: DateTime(1998, 6, 1),
+      startedOn: DateTime(2024, 4, 1, 15),
+    );
     final pair = repo.data!.pair!;
     expect(pair.members, ['me']);
     expect(pair.startedOn, DateTime(2024, 4, 1));
     expect(pair.inviteCode, matches(RegExp(r'^[A-HJKMNP-Z2-9]{6}$')));
+    // 誕生日は、はじめに自分の記念日として登録する
+    final day = repo.data!.specialDays.single;
+    expect(day.kind, SpecialDayKind.birthday);
+    expect(day.title, 'さき');
+    expect(day.date, DateTime(1998, 6, 1));
+    expect(day.createdBy, 'me');
   });
 
   test('付き合った日は、はじめに入れなくてよい。あとから入れられる', () async {
     final (_, ctrl, repo) = await make(const AppData(uid: 'me'));
-    await ctrl.createPair(myName: 'さき');
+    await ctrl.createPair(myName: 'さき', birthday: DateTime(1998, 6, 1));
     expect(repo.data!.pair!.startedOn, isNull);
     await ctrl.updatePair(startedOn: DateTime(2024, 4, 1, 15));
     expect(repo.data!.pair!.startedOn, DateTime(2024, 4, 1));
@@ -50,7 +60,11 @@ void main() {
 
   test('招待コードを再発行すると、新しいコードと発行した時刻になる', () async {
     final (_, ctrl, repo) = await make(const AppData(uid: 'me'));
-    await ctrl.createPair(myName: 'さき', startedOn: DateTime(2024, 4, 1));
+    await ctrl.createPair(
+      myName: 'さき',
+      birthday: DateTime(1998, 6, 1),
+      startedOn: DateTime(2024, 4, 1),
+    );
     final before = repo.data!.pair!;
     expect(before.inviteIssuedAt, isNotNull);
     expect(before.inviteExpired(DateTime.now()), isFalse);
