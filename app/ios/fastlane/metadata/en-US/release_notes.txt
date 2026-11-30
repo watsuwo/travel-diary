@@ -1,4 +1,5 @@
-• The calendar now lists plans and special days for this month and next.
-• Places to go now shows which places your partner saved.
-• Hearts and notes on places are gone to keep things simple.
-• Fixed an issue where accounts signed in with Apple sometimes couldn't be deleted.
+• Home is now organized into To do, What's new, and Looking back.
+• New users see a short guide when they start.
+• Memories from 1 and 6 months ago now show on Home.
+• Add your photos to a memory your partner saved, right from Home.
+• Tap "Didn't go" to stop memory reminders for plans you skipped.
