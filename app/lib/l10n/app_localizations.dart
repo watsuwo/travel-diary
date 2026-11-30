@@ -2582,6 +2582,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{name}が保存'**
   String placeSavedBy(String name);
+
+  /// カレンダー: 月の表の下の一覧の、月ごとの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'{month}の予定'**
+  String calendarMonthPlans(String month);
 }
 
 class _AppLocalizationsDelegate

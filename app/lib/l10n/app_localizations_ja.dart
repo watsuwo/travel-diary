@@ -1506,4 +1506,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String placeSavedBy(String name) {
     return '$nameが保存';
   }
+
+  @override
+  String calendarMonthPlans(String month) {
+    return '$monthの予定';
+  }
 }

@@ -2009,5 +2009,14 @@
         "type": "String"
       }
     }
+  },
+  "calendarMonthPlans": "{month}の予定",
+  "@calendarMonthPlans": {
+    "description": "カレンダー: 月の表の下の一覧の、月ごとの見出し",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -416,5 +416,6 @@
   "homeWelcomeMore": "How to use",
   "homeWelcomeClose": "Close",
   "placesHowToShare": "How to share",
-  "placeSavedBy": "Saved by {name}"
+  "placeSavedBy": "Saved by {name}",
+  "calendarMonthPlans": "Plans in {month}"
 }
