@@ -3,14 +3,6 @@ import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/domain/planning.dart';
 
 void main() {
-  final pair = Pair(
-    id: 'p',
-    members: const ['a', 'b'],
-    names: const {'a': 'さき', 'b': 'けんた'},
-    startedOn: DateTime(2024, 4, 1),
-    inviteCode: 'ABC123',
-  );
-
   Place place(String id, Set<String> hearts, DateTime createdAt) => Place(
     id: id,
     name: id,
@@ -21,25 +13,13 @@ void main() {
   );
 
   group('rankPlaces', () {
-    test('マッチした場所が上、次にハートの数、同じなら新しい順', () {
+    test('新しく保存した順', () {
       final ranked = rankPlaces([
-        place('old-none', {}, DateTime(2024, 1, 1)),
-        place('one', {'a'}, DateTime(2024, 1, 2)),
-        place('match', {'a', 'b'}, DateTime(2024, 1, 1)),
-        place('new-none', {}, DateTime(2024, 2, 1)),
-      ], pair);
-      expect(ranked.map((p) => p.id), ['match', 'one', 'new-none', 'old-none']);
-    });
-
-    test('相手が未参加ならマッチしない', () {
-      final solo = Pair(
-        id: 'p',
-        members: const ['a'],
-        names: const {'a': 'さき'},
-        startedOn: DateTime(2024, 4, 1),
-        inviteCode: 'X',
-      );
-      expect(place('x', {'a'}, DateTime(2024)).isMatchedIn(solo), isFalse);
+        place('old', {}, DateTime(2024, 1, 1)),
+        place('hearted', {'a', 'b'}, DateTime(2024, 1, 2)),
+        place('new', {}, DateTime(2024, 2, 1)),
+      ]);
+      expect(ranked.map((p) => p.id), ['new', 'hearted', 'old']);
     });
   });
 

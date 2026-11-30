@@ -84,7 +84,6 @@ export { deleteAccount } from './deleteAccount.js';
 export { fetchPlacePreview } from './fetchPlacePreview.js';
 export {
   notifyPlaceSaved,
-  notifyMatched,
   notifyPlanAdded,
   notifyMemoryAdded,
   notifyPairChanged,

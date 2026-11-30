@@ -262,15 +262,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get makeMemorySave => '思い出に残す';
 
   @override
-  String get placesBothWant => 'ふたりとも行きたい';
-
-  @override
-  String get placesHeartTooltip => 'ハートを付ける';
-
-  @override
-  String get placesUnheartTooltip => 'ハートを外す';
-
-  @override
   String get placesEmpty =>
       '行きたい場所はまだありません。\nInstagram や Google マップで見つけた場所を「保存」から貯めましょう。';
 
@@ -319,9 +310,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get savePlaceLocationThisPlace => 'この場所';
 
   @override
-  String get savePlaceMemoLabel => 'ひとことメモ';
-
-  @override
   String get placeDeleted => 'この場所は削除されました';
 
   @override
@@ -331,17 +319,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String placeDeleteConfirm(String name) {
     return '「$name」を行きたい場所から削除しますか？相手の一覧からも消えます。';
   }
-
-  @override
-  String placeWantedBy(String names) {
-    return '行きたい: $names';
-  }
-
-  @override
-  String get placeBothWant => 'ふたりとも行きたい場所です';
-
-  @override
-  String get placeMemoHeading => 'メモ';
 
   @override
   String get placeAddressHeading => '住所・エリア';
@@ -1524,4 +1501,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get placesHowToShare => '共有のしかた';
+
+  @override
+  String placeSavedBy(String name) {
+    return '$nameが保存';
+  }
 }

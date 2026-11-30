@@ -477,24 +477,6 @@ abstract class AppLocalizations {
   /// **'思い出に残す'**
   String get makeMemorySave;
 
-  /// ふたりともハートを付けた場所の印
-  ///
-  /// In ja, this message translates to:
-  /// **'ふたりとも行きたい'**
-  String get placesBothWant;
-
-  /// ハートを付けるボタンのツールチップ
-  ///
-  /// In ja, this message translates to:
-  /// **'ハートを付ける'**
-  String get placesHeartTooltip;
-
-  /// ハートを外すボタンのツールチップ
-  ///
-  /// In ja, this message translates to:
-  /// **'ハートを外す'**
-  String get placesUnheartTooltip;
-
   /// 行きたい場所がまだないとき
   ///
   /// In ja, this message translates to:
@@ -585,12 +567,6 @@ abstract class AppLocalizations {
   /// **'この場所'**
   String get savePlaceLocationThisPlace;
 
-  /// 場所のメモの入力欄
-  ///
-  /// In ja, this message translates to:
-  /// **'ひとことメモ'**
-  String get savePlaceMemoLabel;
-
   /// 開いている場所が削除されたとき
   ///
   /// In ja, this message translates to:
@@ -608,24 +584,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'「{name}」を行きたい場所から削除しますか？相手の一覧からも消えます。'**
   String placeDeleteConfirm(String name);
-
-  /// ハートを付けた人の名前 (names は区切りでつないだもの)
-  ///
-  /// In ja, this message translates to:
-  /// **'行きたい: {names}'**
-  String placeWantedBy(String names);
-
-  /// ふたりともハートを付けた場所の説明
-  ///
-  /// In ja, this message translates to:
-  /// **'ふたりとも行きたい場所です'**
-  String get placeBothWant;
-
-  /// 場所の詳細のメモの見出し
-  ///
-  /// In ja, this message translates to:
-  /// **'メモ'**
-  String get placeMemoHeading;
 
   /// 場所の詳細の住所の見出し
   ///
@@ -2618,6 +2576,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'共有のしかた'**
   String get placesHowToShare;
+
+  /// 行きたい場所: だれが保存したか
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}が保存'**
+  String placeSavedBy(String name);
 }
 
 class _AppLocalizationsDelegate

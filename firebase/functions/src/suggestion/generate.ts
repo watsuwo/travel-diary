@@ -165,8 +165,7 @@ export async function generateSuggestion(
       const g = placeGenre(d.get('tag'));
       const lat = d.get('lat'), lng = d.get('lng');
       if (!g || typeof lat !== 'number' || typeof lng !== 'number') return [];
-      const hearts = strings(d.get('hearts'));
-      return [near({ id: d.id, name: String(d.get('name')), genre: g, both: members.every((m) => hearts.includes(m)), createdAt: String(d.get('createdAt') ?? today), lat, lng, distanceM: 0 })];
+      return [near({ id: d.id, name: String(d.get('name')), genre: g, createdAt: String(d.get('createdAt') ?? today), lat, lng, distanceM: 0 })];
     })
     .filter((p) => p.distanceM <= MAX_DISTANCE_M && !excluded.has(`place:${p.id}`));
 

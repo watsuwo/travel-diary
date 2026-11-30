@@ -6,7 +6,6 @@
 export type NotificationKind =
   | 'partnerJoined'
   | 'placeSaved'
-  | 'matched'
   | 'planAdded'
   | 'memoryAdded'
   | 'partnerAnswered'
@@ -34,7 +33,6 @@ export type NotificationCategory =
 export const CATEGORY: Record<NotificationKind, NotificationCategory> = {
   partnerJoined: 'always',
   placeSaved: 'partner',
-  matched: 'partner',
   planAdded: 'partner',
   memoryAdded: 'partner',
   partnerAnswered: 'questions',
@@ -52,7 +50,6 @@ export const CATEGORY: Record<NotificationKind, NotificationCategory> = {
 /** 夜に鳴らさず、朝にまとめて送る種類 (相手の動き)。時刻で送るものと、解除の知らせは含めない。 */
 export const DEFERRABLE: ReadonlySet<NotificationKind> = new Set([
   'placeSaved',
-  'matched',
   'planAdded',
   'memoryAdded',
   'partnerAnswered',
@@ -189,10 +186,6 @@ export function buildMessage(kind: NotificationKind, v: MessageVars, opts: { lan
       if (hide) return { title: `${p} saved a place`, body: '' };
       return { title, body: n > 1 ? `${v.place} and more` : `${v.place}` };
     }
-    case 'matched':
-      return ja
-        ? { title: 'ふたりとも行きたい場所ができました', body: hide ? '' : `${v.place}。行く日を決めますか？` }
-        : { title: 'You both want to go', body: hide ? '' : `${v.place}. Pick a day?` };
     case 'planAdded':
       return ja
         ? { title: `${p}が予定を入れました`, body: hide ? '' : `${day} ${v.plan}` }
@@ -259,8 +252,6 @@ export function routeFor(kind: NotificationKind, ids: { placeId?: string; date?:
   switch (kind) {
     case 'placeSaved':
       return (ids.count ?? 1) > 1 || !ids.placeId ? 'places' : `place:${ids.placeId}`;
-    case 'matched':
-      return ids.placeId ? `place:${ids.placeId}` : 'places';
     case 'planAdded':
     case 'planTomorrow':
       return ids.date ? `calendar:${ids.date}` : 'home';
@@ -342,21 +333,6 @@ export function mergeQueued(items: QueuedNotification[]): QueuedNotification[] {
 export interface Target {
   to: string;
   kind: NotificationKind;
-}
-
-/** ハートの変化 (places の更新)。この更新で、ふたりとも行きたい場所になったら、ハートした人の相手に送る。 */
-export function matchedTarget(heartsBefore: unknown, heartsAfter: unknown, members: unknown): Target | null {
-  const m = Array.isArray(members) ? members.filter((x): x is string => typeof x === 'string') : [];
-  if (m.length < 2) return null;
-  const before = new Set(Array.isArray(heartsBefore) ? heartsBefore : []);
-  const after = new Set(Array.isArray(heartsAfter) ? heartsAfter : []);
-  const both = (s: Set<unknown>) => m.every((u) => s.has(u));
-  if (both(before) || !both(after)) return null;
-  const added = m.filter((u) => after.has(u) && !before.has(u));
-  // ふたりが同時に付けた (ふつうは起きない) ときは、どちらにも送らない (相手の操作を知らせる通知なので)
-  if (added.length !== 1) return null;
-  const to = partnerOf(m, added[0]);
-  return to === null ? null : { to, kind: 'matched' };
 }
 
 /** ペアの文書の変化。相手が加わった (作った人に送る)・解除された (解除されたほうに送る)。 */

@@ -35,15 +35,11 @@ class PlaceDetailScreen extends ConsumerWidget {
       );
     }
     final pair = data.pair!;
-    final hearted = place.hearts.contains(data.uid);
-    final heartNames = [
-      for (final uid in place.hearts) pair.names[uid] ?? l.placePartnerFallback,
-    ];
+    final savedBy = pair.names[place.addedBy] ?? l.placePartnerFallback;
     // 位置がわかれば、その位置で Google マップを開く
     final location = place.location;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final matched = place.isMatchedIn(pair);
     final today = ref.watch(clockProvider)();
     final planned = upcomingPlanAt(data.plans, place.id, today);
     final visited = lastVisitAt(data.memories, place.id);
@@ -102,20 +98,15 @@ class PlaceDetailScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          // タグと、だれが行きたいか。ハートはここで押す
+          // タグと、だれが保存したか
           Card(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
               child: Row(
                 children: [
                   CircleAvatar(
-                    backgroundColor: matched
-                        ? scheme.primary
-                        : scheme.secondaryContainer,
-                    child: Icon(
-                      placeTagIcon(place.tag),
-                      color: matched ? scheme.onPrimary : scheme.primary,
-                    ),
+                    backgroundColor: scheme.secondaryContainer,
+                    child: Icon(placeTagIcon(place.tag), color: scheme.primary),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -126,21 +117,13 @@ class PlaceDetailScreen extends ConsumerWidget {
                           placeTagLabel(l, place.tag),
                           style: theme.textTheme.titleMedium,
                         ),
-                        if (heartNames.isNotEmpty)
-                          Text(
-                            l.placeWantedBy(heartNames.join(l.listSeparator)),
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                            ),
+                        Text(
+                          l.placeSavedBy(savedBy),
+                          key: const Key('place.savedBy'),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
                           ),
-                        if (matched)
-                          Text(
-                            l.placeBothWant,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: scheme.primary,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
+                        ),
                         if (planned != null)
                           Text(
                             l.placeStatusPlanned(formatDate(l, planned.date)),
@@ -160,29 +143,10 @@ class PlaceDetailScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  IconButton(
-                    iconSize: 28,
-                    icon: Icon(
-                      hearted ? Icons.favorite : Icons.favorite_border,
-                    ),
-                    color: scheme.primary,
-                    onPressed: () => ref
-                        .read(appControllerProvider.notifier)
-                        .toggleHeart(place.id),
-                  ),
                 ],
               ),
             ),
           ),
-          if (place.memo.isNotEmpty) ...[
-            SectionHeading(l.placeMemoHeading),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(place.memo, style: theme.textTheme.bodyLarge),
-              ),
-            ),
-          ],
           if (place.address.isNotEmpty || location != null)
             SectionHeading(l.placeAddressHeading),
           if (place.address.isNotEmpty || location != null)

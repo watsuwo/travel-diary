@@ -63,9 +63,6 @@
   "makeMemoryRemovePhoto": "Remove",
   "makeMemoryPhotosHint": "Only the photos you pick are saved.",
   "makeMemorySave": "Save memory",
-  "placesBothWant": "You both want to go",
-  "placesHeartTooltip": "Add heart",
-  "placesUnheartTooltip": "Remove heart",
   "placesEmpty": "No places yet.\nSave spots you find on Instagram or Google Maps with \"Save\".",
   "placesEmptyTag": "No \"{tag}\" places yet.",
   "placesShowAll": "Show all places",
@@ -81,13 +78,9 @@
   "savePlaceLocationUnset": "Pick on the map (optional)",
   "savePlaceLocationSet": "Set",
   "savePlaceLocationThisPlace": "this place",
-  "savePlaceMemoLabel": "Short memo",
   "placeDeleted": "This place was deleted",
   "placePartnerFallback": "Partner",
   "placeDeleteConfirm": "Delete \"{name}\" from your places? It will also disappear from your partner's list.",
-  "placeWantedBy": "Wants to go: {names}",
-  "placeBothWant": "You both want to go here",
-  "placeMemoHeading": "Memo",
   "placeAddressHeading": "Address or area",
   "placeOpenMap": "Open in Maps",
   "placeOpenSource": "Open source link",
@@ -422,5 +415,6 @@
   "homeWelcomeMemory": "The morning after, we'll ask if you want to make it a memory.",
   "homeWelcomeMore": "How to use",
   "homeWelcomeClose": "Close",
-  "placesHowToShare": "How to share"
+  "placesHowToShare": "How to share",
+  "placeSavedBy": "Saved by {name}"
 }

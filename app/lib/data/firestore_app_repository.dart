@@ -422,18 +422,6 @@ class FirestoreAppRepository implements AppRepository {
   }
 
   @override
-  Future<void> setHeart(String placeId, {required bool on}) {
-    final uid = _me;
-    return _fire(
-      _pair.collection('places').doc(placeId).update({
-        'hearts': on
-            ? FieldValue.arrayUnion([uid])
-            : FieldValue.arrayRemove([uid]),
-      }),
-    );
-  }
-
-  @override
   Future<void> deletePlace(String placeId) =>
       _fire(_pair.collection('places').doc(placeId).delete());
 

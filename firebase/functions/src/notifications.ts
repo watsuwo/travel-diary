@@ -18,7 +18,6 @@ import {
   creationTarget,
   DEFERRABLE,
   isQuiet,
-  matchedTarget,
   mergeQueued,
   pairAllows,
   pairTargets,
@@ -118,17 +117,6 @@ export const notifyPlaceSaved = onDocumentCreated({ document: 'pairs/{pairId}/pl
   const lang = parseSettings((await fs.doc(`users/${t.to}`).get()).get('notifications')).lang;
   const vars: MessageVars = { partner: partnerName(pair?.names, place.addedBy, lang), place: state.firstPlace, count: state.count };
   await deliver(t.to, 'placeSaved', vars, routeFor('placeSaved', { placeId: event.params.placeId, count: state.count }));
-});
-
-/** 相手のハートで、ふたりとも行きたい場所になった。 */
-export const notifyMatched = onDocumentUpdated({ document: 'pairs/{pairId}/places/{placeId}', region }, async (event) => {
-  const before = event.data?.before.data();
-  const after = event.data?.after.data();
-  const pair = await pairOf(event.params.pairId);
-  if (!before || !after || !pairAllows(pair, 'matched')) return;
-  const t = matchedTarget(before.hearts, after.hearts, pair?.members);
-  if (!t) return;
-  await deliver(t.to, 'matched', { partner: '', place: String(after.name ?? '') } /* 文に相手の名前は使わない */, routeFor('matched', { placeId: event.params.placeId }));
 });
 
 /** 相手が予定を入れた。 */
