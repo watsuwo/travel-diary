@@ -1401,6 +1401,22 @@
   "@pairJoinTooManyAttempts": {
     "description": "招待コードでの参加: コードを何度も間違えて、回数の上限に達したとき (総当たりを防ぐ)"
   },
+  "accountSignOutTile": "ログアウト",
+  "@accountSignOutTile": {
+    "description": "設定のアカウント: ログアウトの項目"
+  },
+  "accountSignOutTitle": "ログアウト",
+  "@accountSignOutTitle": {
+    "description": "ログアウトの確認ダイアログの見出し"
+  },
+  "accountSignOutBody": "ログアウトしても、データは消えません。同じアカウントでログインすると、続きから使えます。",
+  "@accountSignOutBody": {
+    "description": "ログアウトの確認ダイアログの本文"
+  },
+  "accountSignOutSubmit": "ログアウト",
+  "@accountSignOutSubmit": {
+    "description": "ログアウトの確認ダイアログの実行ボタン"
+  },
   "accountDeleteTile": "アカウントの削除",
   "@accountDeleteTile": {
     "description": "アカウントの画面: アカウントを削除する画面へ"
