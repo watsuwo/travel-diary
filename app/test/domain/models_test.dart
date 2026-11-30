@@ -40,7 +40,6 @@ void main() {
           date: DateTime(2024, 5, 4),
           createdBy: 'b',
           planId: 'pn',
-          note: 'おいしかった',
           photos: const ['photos/m/1.jpg'],
         ),
       ],

@@ -40,7 +40,6 @@ AppData data() => seededData(withPartner: true).copyWith(
       title: '花火',
       date: DateTime(2024, 4, 20),
       createdBy: 'you',
-      note: 'たのしかた',
       photos: const ['photos/m1/1.png'],
     ),
   ],
@@ -152,7 +151,7 @@ void main() {
   });
 
   group('思い出', () {
-    testWidgets('詳細の編集から、名前・日記・行った場所を直せる。写真は触らなければそのまま', (t) async {
+    testWidgets('詳細の編集から、名前・行った場所を直せる。写真は触らなければそのまま', (t) async {
       final repo = MemoryAppRepository(data());
       await t.pumpWidget(testApp(testOverrides(repo: repo)));
       await t.pumpAndSettle();
@@ -170,7 +169,7 @@ void main() {
       expect(find.byKey(const Key('memory.keptPhoto.0')), findsOneWidget);
       expect(find.byKey(const Key('memory.addPhotos')), findsOneWidget);
 
-      await t.enterText(find.byKey(const Key('memory.note')), 'たのしかった');
+      await t.enterText(find.byKey(const Key('memory.title')), '花火大会');
       await t.tap(find.byKey(const Key('memory.place')));
       await t.pumpAndSettle();
       await t.tap(find.byKey(const Key('place.pick.kamakura')));
@@ -179,8 +178,7 @@ void main() {
       await t.pumpAndSettle();
 
       final m = repo.data!.memories.single;
-      expect(m.title, '花火');
-      expect(m.note, 'たのしかった');
+      expect(m.title, '花火大会');
       expect(m.placeIds, ['kamakura']);
       expect(m.photos, ['photos/m1/1.png']);
       expect(m.createdBy, 'you');
@@ -301,7 +299,7 @@ void main() {
       await openTab(t, '思い出');
       await t.tap(find.byKey(const Key('memories.add')));
       await t.pumpAndSettle();
-      await t.enterText(find.byKey(const Key('memory.note')), '書いている途中');
+      await t.enterText(find.byKey(const Key('memory.title')), '書いている途中');
       await t.pump();
 
       await t.binding.handlePopRoute();

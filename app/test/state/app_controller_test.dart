@@ -210,7 +210,6 @@ void main() {
         title: '花火',
         date: DateTime(2024, 4, 20),
         fromPlan: plan,
-        note: 'きれいだった',
       );
       expect(repo.data!.memories.single.planId, plan.id);
 
@@ -218,13 +217,11 @@ void main() {
         m,
         title: '花火大会',
         date: DateTime(2024, 4, 21),
-        note: '',
         placeIds: const [],
       );
       final saved = repo.data!.memories.single;
       expect(saved.title, '花火大会');
       expect(saved.date, DateTime(2024, 4, 21));
-      expect(saved.note, '');
       expect(saved.planId, plan.id);
       expect(saved.createdBy, 'me');
 

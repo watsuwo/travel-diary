@@ -96,8 +96,6 @@ void main() {
 
     await t.tap(find.text('「水族館」を思い出にする？'));
     await t.pumpAndSettle();
-    await t.enterText(find.byKey(const Key('memory.note')), 'ペンギンがかわいかった');
-    await t.pump();
     await t.tap(find.byKey(const Key('memory.save')));
     await t.pumpAndSettle();
 
