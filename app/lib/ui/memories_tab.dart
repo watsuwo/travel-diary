@@ -26,6 +26,9 @@ enum _View { timeline, album, map }
 class _MemoriesTabState extends ConsumerState<MemoriesTab> {
   var _view = _View.timeline;
 
+  /// 絞り込んでいる年。すべてなら null。
+  int? _year;
+
   void _openMemory(String memoryId) => Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => MemoryDetailScreen(memoryId: memoryId),
@@ -36,6 +39,17 @@ class _MemoriesTabState extends ConsumerState<MemoriesTab> {
   Widget build(BuildContext context) {
     final data = ref.watch(appControllerProvider).requireValue;
     final l = context.l10n;
+    // 思い出のある年 (新しい順)。2 年以上にまたがるときだけ、年で絞り込める
+    final years = ({for (final m in data.memories) m.date.year}.toList()
+      ..sort((a, b) => b.compareTo(a)));
+    // 絞り込んでいた年の思い出がなくなったら (消した・日付を直した)、すべてに戻す
+    final year = years.contains(_year) ? _year : null;
+    final memories = year == null
+        ? data.memories
+        : [
+            for (final m in data.memories)
+              if (m.date.year == year) m,
+          ];
     return Scaffold(
       body: data.memories.isEmpty
           ? Center(
@@ -73,15 +87,39 @@ class _MemoriesTabState extends ConsumerState<MemoriesTab> {
                     ),
                   ),
                 ),
+                if (years.length > 1)
+                  SingleChildScrollView(
+                    key: const Key('memories.years'),
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: Row(
+                      children: [
+                        for (final y in [null, ...years])
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: ChoiceChip(
+                              key: Key('memories.year.${y ?? 'all'}'),
+                              label: Text(
+                                y == null
+                                    ? l.memoriesYearAll
+                                    : l.memoriesYear(y),
+                              ),
+                              selected: year == y,
+                              onSelected: (_) => setState(() => _year = y),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
                 Expanded(
                   child: switch (_view) {
-                    _View.timeline => _Timeline(memories: data.memories),
+                    _View.timeline => _Timeline(memories: memories),
                     _View.album => _Album(
-                      memories: data.memories,
+                      memories: memories,
                       onOpen: _openMemory,
                     ),
                     _View.map => _MemoryMap(
-                      memories: data.memories,
+                      memories: memories,
                       places: data.places,
                       plans: data.plans,
                       onOpen: _openMemory,

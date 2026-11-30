@@ -297,4 +297,35 @@ void main() {
     expect(m.title, 'ペンギン');
     expect(m.placeIds, ['aquarium']);
   });
+
+  testWidgets('思い出が 2 年以上にまたがるときは、年で絞り込める。どの見方にも効く', (t) async {
+    await open(
+      t,
+      list: [
+        memory('a', '今年', DateTime(2024, 5, 4), photos: ['a.jpg']),
+        memory('b', '去年', DateTime(2023, 8, 10), photos: ['b.jpg']),
+      ],
+    );
+    expect(find.byKey(const Key('memories.years')), findsOneWidget);
+    expect(find.text('今年'), findsOneWidget);
+    expect(find.text('去年'), findsOneWidget);
+
+    await t.tap(find.byKey(const Key('memories.year.2023')));
+    await t.pumpAndSettle();
+    expect(find.text('2023年'), findsOneWidget);
+    expect(find.text('今年'), findsNothing);
+    expect(find.text('去年'), findsOneWidget);
+    await show(t, 'アルバム');
+    expect(find.bySemanticsLabel(RegExp('今年')), findsNothing);
+
+    await t.tap(find.byKey(const Key('memories.year.all')));
+    await t.pumpAndSettle();
+    await show(t, 'タイムライン');
+    expect(find.text('今年'), findsOneWidget);
+  });
+
+  testWidgets('思い出が 1 年分だけなら、年の絞り込みは出さない', (t) async {
+    await open(t, list: [memory('a', '今年', DateTime(2024, 5, 4))]);
+    expect(find.byKey(const Key('memories.years')), findsNothing);
+  });
 }

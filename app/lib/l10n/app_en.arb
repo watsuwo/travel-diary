@@ -272,6 +272,8 @@
   "makeMemoryCandidateLabel": "Photo {index}",
   "makeMemoryPickPhotos": "Choose photos",
   "makeMemoryPickOtherPhotos": "Choose other photos",
+  "memoriesYearAll": "All",
+  "memoriesYear": "{year}",
   "memoriesViewTimeline": "Timeline",
   "memoriesViewAlbum": "Album",
   "memoriesViewMap": "Map",
