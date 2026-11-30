@@ -22,7 +22,7 @@ import '../domain/weekend.dart';
 import '../state/weekend_controller.dart';
 import 'weekend_settings_screen.dart';
 
-/// 設定。呼び名・付き合った日・招待コード・アカウント・端末カレンダーの読み取り・アプリロック・ペアの解除。
+/// 設定 (下部タブの 5 つめ)。呼び名・付き合った日・招待コード・アカウント・端末カレンダーの読み取り・アプリロック・ペアの解除。
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -33,7 +33,6 @@ class SettingsScreen extends ConsumerWidget {
     final controller = ref.read(appControllerProvider.notifier);
     final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l.settingsTitle)),
       // ふたりのこと・アプリのこと・ペアの解除を、見出しと白いカードで分ける
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),

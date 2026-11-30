@@ -36,7 +36,6 @@ class _MemoriesTabState extends ConsumerState<MemoriesTab> {
     final data = ref.watch(appControllerProvider).requireValue;
     final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l.memoriesTitle)),
       body: data.memories.isEmpty
           ? Center(
               child: Padding(

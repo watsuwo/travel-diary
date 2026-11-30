@@ -142,9 +142,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addMemoryTooltip => 'Add memory';
 
   @override
-  String get settingsTooltip => 'Settings';
-
-  @override
   String homeNextAnniversary(String anniversary, String date, String relative) {
     return 'Next: $anniversary ($date · $relative)';
   }
@@ -222,9 +219,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get calendarTitle => 'Calendar';
-
-  @override
   String get calendarPrevMonth => 'Previous month';
 
   @override
@@ -279,9 +273,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get makeMemorySave => 'Save memory';
-
-  @override
-  String get placesTitle => 'Places';
 
   @override
   String get placesBothWant => 'You both want to go';
@@ -382,9 +373,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String datePickScheduled(String date, String name) {
     return 'Planned \"$name\" for $date';
   }
-
-  @override
-  String get memoriesTitle => 'Memories';
 
   @override
   String get memoriesEmpty =>

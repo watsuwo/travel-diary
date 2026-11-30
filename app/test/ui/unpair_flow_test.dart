@@ -5,6 +5,7 @@ import 'package:odekake_techo/domain/models.dart';
 import 'package:path/path.dart' as p;
 
 import '../support/fakes.dart';
+import 'flow_test.dart' show openTab;
 
 /// 2024-05-01 に「1年前の今日」と「思い出にする？」が出るデータ。
 AppData homeData() => seededData(withPartner: true).copyWith(
@@ -31,7 +32,7 @@ void main() {
     expect(find.text('1年前の今日'), findsOneWidget);
     expect(find.text('「映画」を思い出にする？'), findsOneWidget);
 
-    await t.tap(find.byTooltip('設定'));
+    await openTab(t, '設定');
     await t.pumpAndSettle();
     // 設定の一番下にあるので、見えるところまでスクロールする
     await t.scrollUntilVisible(
@@ -61,7 +62,8 @@ void main() {
 
     expect(repo.data!.pair!.unpairedAt, fixedToday);
     expect(repo.data!.pair!.unpairedBy, 'me');
-    // ホームに戻り、解除済みの表示になる
+    // ホームのタブを開くと、解除済みの表示になる
+    await openTab(t, 'ホーム');
     expect(find.text('ペアを解除しました'), findsOneWidget);
     expect(find.text('あと30日'), findsOneWidget);
     expect(find.textContaining('2024年5月31日'), findsOneWidget);
@@ -127,7 +129,7 @@ void main() {
     expect(find.text('あと20日'), findsOneWidget);
     expect(find.text('1年前の今日'), findsNothing);
 
-    await t.tap(find.byTooltip('設定'));
+    await openTab(t, '設定');
     await t.pumpAndSettle();
     expect(find.text('ペアは解除済みです'), findsOneWidget);
     expect(find.byKey(const Key('settings.unpair')), findsNothing);

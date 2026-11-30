@@ -149,10 +149,6 @@
   "@addMemoryTooltip": {
     "description": "思い出のタブの追加ボタンのツールチップ"
   },
-  "settingsTooltip": "設定",
-  "@settingsTooltip": {
-    "description": "ホームの設定ボタンのツールチップ"
-  },
   "homeNextAnniversary": "次は{anniversary}({date}・{relative})",
   "@homeNextAnniversary": {
     "description": "次の記念日。anniversary は記念日の名前、date は日付、relative は今日/明日/あとN日",
@@ -258,10 +254,6 @@
       }
     }
   },
-  "calendarTitle": "カレンダー",
-  "@calendarTitle": {
-    "description": "カレンダー画面の見出し"
-  },
   "calendarPrevMonth": "前の月",
   "@calendarPrevMonth": {
     "description": "前の月へ戻るボタンのツールチップ"
@@ -338,10 +330,6 @@
   "makeMemorySave": "思い出に残す",
   "@makeMemorySave": {
     "description": "思い出を保存するボタン"
-  },
-  "placesTitle": "行きたい",
-  "@placesTitle": {
-    "description": "行きたい場所の一覧の見出し"
   },
   "placesBothWant": "ふたりとも行きたい",
   "@placesBothWant": {
@@ -485,10 +473,6 @@
         "type": "String"
       }
     }
-  },
-  "memoriesTitle": "思い出",
-  "@memoriesTitle": {
-    "description": "思い出の一覧の見出し"
   },
   "memoriesEmpty": "思い出はまだありません。\nおでかけした翌日に「思い出にする？」から残せます。",
   "@memoriesEmpty": {

@@ -9,7 +9,7 @@ import '../support/fakes.dart';
 import 'flow_test.dart' show openTab;
 
 Future<void> openSettings(WidgetTester t) async {
-  await t.tap(find.byTooltip('設定'));
+  await openTab(t, '設定');
   await t.pumpAndSettle();
 }
 
@@ -64,8 +64,6 @@ void main() {
     });
 
     // カレンダーに灰色の点が出る
-    t.state<NavigatorState>(find.byType(Navigator).first).pop();
-    await t.pumpAndSettle();
     await openTab(t, 'カレンダー');
     expect(find.byKey(const Key('calendar.busy.2024-05-04')), findsOneWidget);
   });
