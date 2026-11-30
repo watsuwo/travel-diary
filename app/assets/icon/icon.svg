@@ -1,7 +1,12 @@
-<!-- アプリのアイコン (docs/DESIGN.md の「アイコン」)。テラコッタの地いっぱいに、生成りの大きなピンを 1 つ。
-     図柄を 1 つだけにして、余白を少なくする。各サイズの画像は tool/make_icons.sh で作る。 -->
+<!-- アプリのアイコン (docs/DESIGN.md の「アイコン」)。テラコッタの地いっぱいに、少し傾けた生成りの写真 (ポラロイド)。
+     からしの写真面に、テラコッタのピン。「行った場所の思い出」が一目で分かるよう、図柄を 1 つだけにして、余白を少なくする。
+     各サイズの画像は tool/make_icons.sh で作る。 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
   <rect width="100" height="100" fill="#B5553E"/>
-  <path d="M50 91 L25.4 60.5 A32 32 0 1 1 74.6 60.5 Z" fill="#FBF8F1"/>
-  <circle cx="50" cy="40" r="13" fill="#B5553E"/>
+  <g transform="rotate(-6 50 50)">
+    <rect x="10" y="7" width="80" height="86" rx="3" fill="#FBF8F1"/>
+    <rect x="16" y="13" width="68" height="58" fill="#D9A441"/>
+    <path transform="translate(50 42) scale(0.5) translate(-50 -49.5)" d="M50 91 L25.4 60.5 A32 32 0 1 1 74.6 60.5 Z" fill="#B5553E"/>
+    <circle cx="50" cy="35.5" r="6" fill="#D9A441"/>
+  </g>
 </svg>
