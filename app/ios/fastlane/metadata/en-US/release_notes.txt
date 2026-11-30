@@ -1,6 +1,4 @@
-• New "Getting started" tips on Home, and "How to use" in Settings.
-• Set a place's location with a pin on the map instead of an address.
-• Switch Places to go between "Not yet" and "Visited".
-• Filter memories by year. Memory notes are gone.
-• Sign out from Account in Settings.
-• Places shared from Tabelog no longer include the area and genre in the name.
+• The calendar now lists plans and special days for this month and next.
+• Places to go now shows which places your partner saved.
+• Hearts and notes on places are gone to keep things simple.
+• Fixed an issue where accounts signed in with Apple sometimes couldn't be deleted.
