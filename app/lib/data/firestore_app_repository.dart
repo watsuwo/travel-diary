@@ -44,7 +44,7 @@ PairJoinError pairJoinErrorFromCode(String code) => switch (code) {
 
 /// 招待コードの形 (前後の空白を除き、大文字にしたもの) か。
 bool isInviteCode(String code) =>
-    RegExp('^[$inviteCodeChars]{6}\$').hasMatch(code);
+    RegExp('^[$inviteCodeChars]{$inviteCodeLength}\$').hasMatch(code);
 
 class FirestoreAppRepository implements AppRepository {
   FirestoreAppRepository({
@@ -394,7 +394,7 @@ class FirestoreAppRepository implements AppRepository {
 
   @override
   Future<void> joinPair({required String code, required String myName}) async {
-    final normalized = code.trim().toUpperCase();
+    final normalized = normalizeInviteCode(code);
     if (!isInviteCode(normalized)) {
       throw const PairJoinException(PairJoinError.notFound);
     }

@@ -33,12 +33,12 @@ service cloud.firestore {
 
     // 招待コードを変えないか、正しく発行し直すか。発行し直せるのは、相手が加わる前 (自分だけのペア) だけ。
     // 新しいコードの索引 invites/{code} を同じ書き込みで作り、発行した時刻はサーバーの時刻だけ
-    // (joinPair は索引を作った時刻から 7 日で断る。ここの時刻はアプリで期限を見せるためのもの)
+    // (joinPair は索引を作った時刻から 24 時間で断る。ここの時刻はアプリで期限を見せるためのもの)
     function keepsOrReissuesInvite(pairId) {
       return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['inviteCode', 'inviteIssuedAt']) ||
         (resource.data.members == [request.auth.uid] &&
           request.resource.data.inviteCode is string &&
-          request.resource.data.inviteCode.matches('^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$') &&
+          request.resource.data.inviteCode.matches('^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{10}$') &&
           request.resource.data.inviteCode != resource.data.inviteCode &&
           request.resource.data.inviteIssuedAt == request.time &&
           getAfter(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.pairId == pairId);
@@ -119,7 +119,7 @@ service cloud.firestore {
         // 付き合った日は、はじめは入れない (設定であとから入れる)。入れるなら日付の形
         (!request.resource.data.keys().hasAny(['startedOn']) || day(request.resource.data.startedOn)) &&
         request.resource.data.inviteCode is string &&
-        request.resource.data.inviteCode.matches('^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$') &&
+        request.resource.data.inviteCode.matches('^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{10}$') &&
         request.resource.data.inviteIssuedAt == request.time;
       // members はアプリから変えられない (参加・解除は Cloud Functions で行う)。
       // 招待コードは、相手が加わる前に発行し直すときだけ変えられる (invites/{code} と食い違わないように。keepsOrReissuesInvite)

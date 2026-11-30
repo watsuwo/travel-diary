@@ -507,9 +507,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsStartedOn => '付き合った日';
 
   @override
-  String get settingsInviteCode => '招待コード';
-
-  @override
   String get settingsPartner => '相手';
 
   @override

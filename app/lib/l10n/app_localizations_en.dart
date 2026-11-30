@@ -529,9 +529,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsStartedOn => 'Day you started dating';
 
   @override
-  String get settingsInviteCode => 'Invite code';
-
-  @override
   String get settingsPartner => 'Partner';
 
   @override

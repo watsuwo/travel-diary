@@ -345,7 +345,7 @@ abstract class AppLocalizations {
   /// **'この版では、相手はまだ参加できません。'**
   String get inviteServerNote;
 
-  /// 招待コードの有効期限 (発行から7日)
+  /// 招待コードの有効期限 (発行から24時間)
   ///
   /// In ja, this message translates to:
   /// **'{date}まで使えます'**
@@ -855,7 +855,7 @@ abstract class AppLocalizations {
   /// **'招待コードが見つかりません。もう一度確かめてください。'**
   String get pairJoinNotFound;
 
-  /// 参加できなかった理由: コードの有効期限 (発行から7日) が切れている
+  /// 参加できなかった理由: コードの有効期限 (発行から24時間) が切れている
   ///
   /// In ja, this message translates to:
   /// **'この招待コードは有効期限が切れています。相手に新しいコードを発行してもらってください。'**
@@ -914,12 +914,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'付き合った日'**
   String get settingsStartedOn;
-
-  /// 設定: 招待コード
-  ///
-  /// In ja, this message translates to:
-  /// **'招待コード'**
-  String get settingsInviteCode;
 
   /// 設定: 相手の名前
   ///

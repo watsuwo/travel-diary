@@ -110,12 +110,6 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-            // 相手が加わったら、招待コードは使い終わっている (joinPair が消す)
-            if (!pair.isComplete)
-              ListTile(
-                title: Text(l.settingsInviteCode),
-                subtitle: SelectableText(pair.inviteCode),
-              ),
             ListTile(
               title: Text(l.settingsPartner),
               subtitle: Text(

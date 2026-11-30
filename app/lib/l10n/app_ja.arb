@@ -225,7 +225,7 @@
   },
   "inviteExpiresAt": "{date}まで使えます",
   "@inviteExpiresAt": {
-    "description": "招待コードの有効期限 (発行から7日)",
+    "description": "招待コードの有効期限 (発行から24時間)",
     "placeholders": {
       "date": {
         "type": "String",
@@ -635,7 +635,7 @@
   },
   "pairJoinExpired": "この招待コードは有効期限が切れています。相手に新しいコードを発行してもらってください。",
   "@pairJoinExpired": {
-    "description": "参加できなかった理由: コードの有効期限 (発行から7日) が切れている"
+    "description": "参加できなかった理由: コードの有効期限 (発行から24時間) が切れている"
   },
   "pairJoinPairFull": "このペアには、すでに2人が参加しています。",
   "@pairJoinPairFull": {
@@ -672,10 +672,6 @@
   "settingsStartedOn": "付き合った日",
   "@settingsStartedOn": {
     "description": "設定: 付き合った日"
-  },
-  "settingsInviteCode": "招待コード",
-  "@settingsInviteCode": {
-    "description": "設定: 招待コード"
   },
   "settingsPartner": "相手",
   "@settingsPartner": {
