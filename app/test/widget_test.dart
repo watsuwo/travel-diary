@@ -89,12 +89,16 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(const Key('home.welcome')), findsOneWidget);
 
+    await t.ensureVisible(find.byKey(const Key('home.welcome.more')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('home.welcome.more')));
     await t.pumpAndSettle();
     expect(find.text('ほかのアプリから共有する'), findsOneWidget);
     await t.binding.handlePopRoute();
     await t.pumpAndSettle();
 
+    await t.ensureVisible(find.byKey(const Key('home.welcome.close')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('home.welcome.close')));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('home.welcome')), findsNothing);

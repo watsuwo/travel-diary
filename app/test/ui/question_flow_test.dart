@@ -16,6 +16,8 @@ Future<void> _showQuestion(WidgetTester t) async {
 }
 
 Future<void> _answer(WidgetTester t, String text) async {
+  await t.ensureVisible(find.byKey(const Key('question.answer')));
+  await t.pumpAndSettle();
   await t.tap(find.byKey(const Key('question.answer')));
   await t.pumpAndSettle();
   await t.enterText(find.byKey(const Key('question.field')), text);
@@ -76,6 +78,8 @@ void main() {
     expect(find.text('さき'), findsNothing);
     expect(find.text('次の質問は明日'), findsOneWidget);
 
+    await t.ensureVisible(find.byKey(const Key('question.addToPlaces')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('question.addToPlaces')));
     await t.pumpAndSettle();
     final name = t.widget<TextField>(find.byKey(const Key('save.name')));
@@ -109,6 +113,8 @@ void main() {
 
     // 4/29 に答え終えたので、5/1 は 2 問目
     expect(find.text('休みの日の理想の朝ごはんは？'), findsOneWidget);
+    await t.ensureVisible(find.byKey(const Key('question.history')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('question.history')));
     await t.pumpAndSettle();
     expect(find.text('これまでの質問'), findsOneWidget);
@@ -131,7 +137,7 @@ void main() {
     );
     await t.pumpAndSettle();
     await _showQuestion(t);
-    expect(find.text("Today's question"), findsOneWidget);
+    // 相手が先に答えていたら、「今日の質問」の代わりに、相手が答えたことを出す
     expect(
       find.text('What place do you remember most from a childhood trip?'),
       findsOneWidget,

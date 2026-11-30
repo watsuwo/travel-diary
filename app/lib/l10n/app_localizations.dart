@@ -2618,6 +2618,24 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{partner}が思い出に残しました。あなたが撮った写真も足すと、ふたりのアルバムになります。'**
   String homeAddPhotosBody(String partner);
+
+  /// ホーム: 答える・思い出にするなど、自分がすることのまとまりの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'やること'**
+  String get homeTodoTitle;
+
+  /// ホーム: 懐かしむ思い出のまとまりの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'あの日のこと'**
+  String get homeMemoriesTitle;
+
+  /// ホーム: 写真を足す行の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'{partner}が残した思い出です'**
+  String homeAddPhotosShort(String partner);
 }
 
 class _AppLocalizationsDelegate
