@@ -59,6 +59,9 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('pairing.start')));
     await t.pumpAndSettle();
+    await shot(t, 'smoke_02_intro');
+    await t.tap(find.byKey(const Key('intro.start')));
+    await t.pumpAndSettle();
     expect(find.byKey(const Key('home.hero')), findsOneWidget);
     await shot(t, 'smoke_02_home');
 

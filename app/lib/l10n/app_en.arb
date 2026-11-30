@@ -409,11 +409,6 @@
   "howToMemoriesBody": "The morning after, we'll ask if you want to make it a memory. Pick photos from that day to keep it, and it shows on the memory map.",
   "howToWeekendTitle": "Weekend ideas",
   "howToWeekendBody": "Once your partner joins, turn on Weekend ideas in Settings. Every Thursday you'll get one idea for a free weekend.",
-  "homeWelcomeTitle": "Getting started",
-  "homeWelcomeShare": "Share a place from another app and choose this app to save it.",
-  "homeWelcomePlan": "Tap \"Go on this day\" on a place to make a plan.",
-  "homeWelcomeMemory": "The morning after, we'll ask if you want to make it a memory.",
-  "homeWelcomeMore": "How to use",
   "homeWelcomeClose": "Close",
   "placesHowToShare": "How to share",
   "placeSavedBy": "Saved by {name}",
@@ -425,5 +420,15 @@
   "homeAddPhotosBody": "{partner} saved this memory. Add the photos you took to make it a shared album.",
   "homeTodoTitle": "To do",
   "homeMemoriesTitle": "Looking back",
-  "homeAddPhotosShort": "A memory {partner} saved"
+  "homeAddPhotosShort": "A memory {partner} saved",
+  "introTitle": "How it works",
+  "introLead": "Turn \"someday\" places into plans and memories together.",
+  "introStep1Title": "Save places",
+  "introStep1Body": "Share from Instagram, Tabelog, Google Maps and more, and choose this app.",
+  "introStep2Title": "Make a plan",
+  "introStep2Body": "Tap \"Go on this day\" on a place to pick a day you're both free.",
+  "introStep3Title": "Keep a memory",
+  "introStep3Body": "The morning after, we'll ask if you want to make it a memory. Pick photos from that day.",
+  "introLater": "You can see this again in Settings > How to use.",
+  "introStart": "Get started"
 }
