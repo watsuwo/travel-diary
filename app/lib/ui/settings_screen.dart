@@ -150,25 +150,33 @@ class SettingsScreen extends ConsumerWidget {
             const _AppLockTile(),
           ]),
           const SizedBox(height: 24),
-          _Group([
-            if (pair.unpairedAt case final at?)
-              ListTile(
-                title: Text(l.settingsUnpaired),
-                subtitle: Text(l.settingsUnpairedOn(formatDateWithYear(l, at))),
-              )
-            else
-              ListTile(
-                key: const Key('settings.unpair'),
-                title: Text(
-                  l.settingsUnpair,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+          // 相手がまだ加わっていないあいだは、解除するものがないので出さない
+          if (pair.isUnpaired || pair.isComplete)
+            _Group([
+              if (pair.unpairedAt case final at?)
+                ListTile(
+                  title: Text(l.settingsUnpaired),
+                  subtitle: Text(
+                    l.settingsUnpairedOn(formatDateWithYear(l, at)),
+                  ),
+                )
+              else
+                ListTile(
+                  key: const Key('settings.unpair'),
+                  title: Text(
+                    l.settingsUnpair,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const UnpairScreen(),
+                    ),
+                  ),
                 ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const UnpairScreen()),
-                ),
-              ),
-          ]),
+            ]),
         ],
       ),
     );
