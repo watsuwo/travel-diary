@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- ホーム画面のアプリ名。端末の言語が英語なら values-en を使う (それ以外は日本語。アプリの文言の既定と同じ) -->
 <resources>
-    <string name="app_name">お出かけ</string>
+    <string name="app_name">おでかけ</string>
     <!-- 通知のチャンネルの名前 (端末の設定の「通知」に出る)。MainActivity.kt の createNotificationChannels -->
     <string name="notification_channel_partner">相手の動き</string>
     <string name="notification_channel_plan_reminder">予定の前日</string>
