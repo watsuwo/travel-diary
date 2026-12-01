@@ -18,7 +18,8 @@ void main() {
     expect(find.text('Join with code'), findsOneWidget);
     await t.tap(find.text('Join with code'));
     await t.pumpAndSettle();
-    expect(find.text('Join with invite code'), findsOneWidget);
+    expect(find.text('Invite code'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Join'), findsOneWidget);
   });
 
   testWidgets('ホームと 5 つのタブが英語で出る', (t) async {

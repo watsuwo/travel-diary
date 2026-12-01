@@ -8,7 +8,6 @@ import 'app_mark.dart';
 import 'format.dart';
 import 'intro_screen.dart';
 import 'l10n.dart';
-import 'text_input_dialog.dart';
 
 /// 01 ペアリング。はじめに「手帳の作成」と「手帳への参加」を選ぶ。
 /// 作成も参加も、はじめに呼び名と自分の誕生日を入れる (どちらも必須)。
@@ -26,6 +25,7 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
   late final _name = TextEditingController(
     text: ref.read(accountServiceProvider)?.displayName ?? '',
   );
+  final _code = TextEditingController();
   DateTime? _birthday;
   var _saving = false;
 
@@ -35,12 +35,16 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
   @override
   void dispose() {
     _name.dispose();
+    _code.dispose();
     super.dispose();
   }
 
   String get _myName => _name.text.trim();
 
-  bool get _ready => _myName.isNotEmpty && _birthday != null;
+  bool get _ready =>
+      _myName.isNotEmpty &&
+      _birthday != null &&
+      (!_joining || _code.text.trim().isNotEmpty);
 
   Future<void> _pickBirthday() async {
     final now = ref.read(clockProvider)();
@@ -76,15 +80,9 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
       );
       return;
     }
-    final code = await showTextInputDialog(
-      context,
-      title: l.pairingJoinDialogTitle,
-      label: l.pairingCodeLabel,
-      submitLabel: l.pairingJoinSubmit,
-      fieldKey: const Key('pairing.code'),
-      submitKey: const Key('pairing.code.submit'),
-    );
-    if (code == null || code.isEmpty || !mounted) return;
+    final code = _code.text.trim();
+    if (code.isEmpty) return;
+    FocusScope.of(context).unfocus();
     setState(() => _saving = true);
     try {
       ref.read(introPendingProvider.notifier).show();
@@ -110,7 +108,7 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
     final l = context.l10n;
     // 00 ログインで紹介を見せたあとなら、ここでは出さない (同じ紹介を 2 回見せない)
     final signedIn = ref.watch(accountServiceProvider) != null;
-    final hintStyle = theme.textTheme.bodySmall?.copyWith(
+    final hintStyle = theme.textTheme.bodyMedium?.copyWith(
       color: scheme.onSurfaceVariant,
     );
     final buttonStyle = FilledButton.styleFrom(
@@ -119,28 +117,29 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
         fontWeight: FontWeight.w700,
       ),
     );
-    final nameField = [
-      _Step(number: 1, label: l.pairingNameLabel),
+    // 入力欄は、ほかの画面と同じく、ラベルを欄の枠の上に出し、左にアイコンを置く
+    final fields = [
       TextField(
         key: const Key('pairing.name'),
         controller: _name,
         textInputAction: TextInputAction.done,
-        decoration: _fieldDecoration(scheme),
+        decoration: InputDecoration(
+          labelText: l.pairingNameLabel,
+          prefixIcon: const Icon(Icons.person_outline),
+        ),
         onChanged: (_) => setState(() {}),
       ),
-      const SizedBox(height: 24),
-      _Step(number: 2, label: l.pairingBirthdayLabel),
-      // 日付は押して選ぶ。入力欄と同じ形にして、押せることが分かるようにする
+      const SizedBox(height: 16),
+      // 日付は押して選ぶ。予定の日付と同じ形 (左にアイコン・右に ⌄)
       InkWell(
         key: const Key('pairing.birthday'),
         onTap: _pickBirthday,
         borderRadius: BorderRadius.circular(14),
         child: InputDecorator(
-          decoration: _fieldDecoration(scheme).copyWith(
-            suffixIcon: Icon(
-              Icons.calendar_month_outlined,
-              color: scheme.primary,
-            ),
+          decoration: InputDecoration(
+            labelText: l.pairingBirthdayLabel,
+            prefixIcon: const Icon(Icons.cake_outlined),
+            suffixIcon: const Icon(Icons.expand_more),
           ),
           child: Text(
             _birthday == null
@@ -154,7 +153,24 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
           ),
         ),
       ),
-      const SizedBox(height: 32),
+      if (_joining) ...[
+        const SizedBox(height: 16),
+        // 招待コードも同じ画面で入れる (前はボタンのあとのダイアログで入れていた)
+        TextField(
+          key: const Key('pairing.code'),
+          controller: _code,
+          textCapitalization: TextCapitalization.characters,
+          autocorrect: false,
+          textInputAction: TextInputAction.done,
+          decoration: InputDecoration(
+            labelText: l.pairingCodeLabel,
+            hintText: l.pairingCodeHint,
+            prefixIcon: const Icon(Icons.vpn_key_outlined),
+          ),
+          onChanged: (_) => setState(() {}),
+        ),
+      ],
+      const SizedBox(height: 24),
     ];
     return Scaffold(
       body: ListView(
@@ -164,10 +180,25 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
           SafeArea(
             top: signedIn,
             child: Padding(
-              padding: EdgeInsets.fromLTRB(24, signedIn ? 16 : 28, 24, 24),
+              padding: EdgeInsets.fromLTRB(24, signedIn ? 24 : 28, 24, 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  // ログインのあとは上の面がないので、何をする画面かを見出しで書く
+                  if (signedIn) ...[
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        l.pairingTitle,
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(l.pairingSubtitle, style: hintStyle),
+                    const SizedBox(height: 20),
+                  ],
                   // はじめに、作るか参加するかを選ぶ (招待された人が、気づかずに別の手帳を作らないように)
                   SegmentedButton<bool>(
                     segments: [
@@ -192,30 +223,27 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
                         setState(() => _joining = v.first),
                   ),
                   const SizedBox(height: 24),
-                  if (!_joining) ...[
-                    ...nameField,
+                  ...fields,
+                  Text(
+                    _joining ? l.pairingJoinHint : l.pairingStartHint,
+                    style: hintStyle,
+                  ),
+                  const SizedBox(height: 12),
+                  if (!_joining)
                     FilledButton(
                       key: const Key('pairing.start'),
                       style: buttonStyle,
                       onPressed: _ready && !_saving ? _start : null,
                       child: Text(l.pairingStart),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(l.pairingStartHint, style: hintStyle),
-                    const SizedBox(height: 8),
-                    Text(l.pairingCreateModeHint, style: hintStyle),
-                  ] else ...[
-                    Text(l.pairingJoinHint, style: theme.textTheme.bodyMedium),
-                    const SizedBox(height: 20),
-                    ...nameField,
+                    )
+                  else
                     FilledButton.icon(
                       key: const Key('pairing.join'),
                       style: buttonStyle,
                       icon: const Icon(Icons.group_add_outlined),
-                      label: Text(l.pairingJoin),
+                      label: Text(l.pairingJoinSubmit),
                       onPressed: _ready && !_saving ? _join : null,
                     ),
-                  ],
                 ],
               ),
             ),
@@ -224,12 +252,6 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
       ),
     );
   }
-
-  /// 入力欄の形 (地・線・角はテーマ)。
-  static InputDecoration _fieldDecoration(ColorScheme scheme) =>
-      const InputDecoration(
-        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      );
 }
 
 /// はじめに出す面。アイコンと同じテラコッタの地に、てくてくの印・アプリの名前・ひとこと。
@@ -277,52 +299,6 @@ class WelcomePanel extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// 入れる順の番号と見出し (1 呼び名 → 2 付き合った日)。
-class _Step extends StatelessWidget {
-  const _Step({required this.number, required this.label});
-
-  final int number;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8, left: 2),
-      child: Row(
-        children: [
-          ExcludeSemantics(
-            child: Container(
-              width: 22,
-              height: 22,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: scheme.secondaryContainer,
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Text(
-                '$number',
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: scheme.primary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            label,
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
       ),
     );
   }

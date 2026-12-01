@@ -398,20 +398,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pairingStart => 'はじめる';
 
   @override
-  String get pairingStartHint =>
-      'はじめたあと、招待コードを相手に送ってください。相手が参加する前から、行きたい場所を貯められます。';
+  String get pairingStartHint => 'はじめたら、招待コードを相手に送ります。';
 
   @override
-  String get pairingJoinHint => '相手から招待コードが届いたら、呼び名を入れてから参加してください。';
+  String get pairingJoinHint => '相手から届いた招待コードで、相手の手帳に参加します。';
 
   @override
-  String get pairingJoin => '招待コードで参加';
-
-  @override
-  String get pairingJoinDialogTitle => '招待コードで参加';
-
-  @override
-  String get pairingCodeLabel => '相手から届いた6文字のコード';
+  String get pairingCodeLabel => '招待コード';
 
   @override
   String get pairingJoinSubmit => '参加';
@@ -794,13 +787,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get notificationsNotDetermined => '通知はまだオンになっていません。';
 
   @override
-  String get notificationsEnable => '通知をオンにする';
+  String get notificationsEnable => 'オンにする';
 
   @override
   String get notificationsCategoryPartner => '相手の動き';
 
   @override
-  String get notificationsCategoryPartnerDetail => '保存・ふたりとも行きたい・予定・思い出';
+  String get notificationsCategoryPartnerDetail => '保存・予定・思い出';
 
   @override
   String get notificationsCategoryPlanReminder => '予定の前日';
@@ -1287,9 +1280,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pairingModeJoin => '手帳への参加';
 
   @override
-  String get pairingCreateModeHint => '相手から招待コードが届いている人は、「手帳への参加」を選んでください。';
-
-  @override
   String get savePlaceDuplicateTitle => '同じ場所の保存';
 
   @override
@@ -1339,7 +1329,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get howToPlacesBody =>
-      'ふたりで行きたい場所を貯めます。相手もハートを付けると「ふたりとも行きたい」になり、一覧の上に出ます。';
+      'ふたりで行きたい場所を貯めます。相手が保存した場所には、だれが保存したかが出ます。行った場所は「行った」に分けて見られます。';
 
   @override
   String get howToPlansTitle => '予定にする(これから)';
@@ -1581,4 +1571,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get commonAdd => '追加';
+
+  @override
+  String get pairingTitle => 'ふたりの手帳をはじめる';
+
+  @override
+  String get pairingSubtitle => '手帳を作るか、相手の手帳に参加するかを選びます。';
+
+  @override
+  String get pairingCodeHint => '例: ABCDE-23456';
+
+  @override
+  String settingsPartnerBirthdayUnset(String name) {
+    return '$nameが設定すると出ます';
+  }
 }
