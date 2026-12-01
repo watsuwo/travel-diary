@@ -7,6 +7,7 @@ import 'confirm.dart';
 import 'format.dart';
 import 'l10n.dart';
 import 'place_field.dart';
+import 'time_pick_sheet.dart';
 
 /// 予定の追加・編集のシート (07 カレンダー)。名前・日付・行きたい場所 (なくてもよい) を入れる。
 /// [editing] がなければ [date] の日で新しく足す。行きたい場所を選んで名前が空なら、場所の名前を入れる。
@@ -67,22 +68,8 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
   }
 
   Future<void> _pickTime() async {
-    final current = _startTime;
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: current == null
-          ? const TimeOfDay(hour: 12, minute: 0)
-          : TimeOfDay(
-              hour: int.parse(current.substring(0, 2)),
-              minute: int.parse(current.substring(3)),
-            ),
-    );
-    if (picked != null) {
-      setState(
-        () => _startTime =
-            '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}',
-      );
-    }
+    final picked = await pickStartTime(context, _startTime);
+    if (picked != null) setState(() => _startTime = picked);
   }
 
   Future<void> _save() async {

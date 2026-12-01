@@ -7,6 +7,7 @@ import '../state/app_controller.dart';
 import '../state/app_lock_controller.dart';
 import '../state/calendar_sync_controller.dart';
 import 'account_screen.dart';
+import 'anniversary_dialog.dart';
 import 'birthday_pick.dart';
 import 'calendar_pick_screen.dart';
 import 'format.dart';
@@ -19,6 +20,7 @@ import 'notification_settings_screen.dart';
 import 'text_input_dialog.dart';
 import 'unpair_screen.dart';
 import '../data/weekend_service.dart';
+import '../domain/models.dart';
 import '../domain/special_days.dart';
 import '../domain/weekend.dart';
 import '../state/weekend_controller.dart';
@@ -41,11 +43,21 @@ class SettingsScreen extends ConsumerWidget {
         pair.isComplete &&
         !pair.isUnpaired;
     final account = ref.watch(accountServiceProvider);
+    // 好きな名前の記念日は、月日の順に並べる
+    final anniversaries =
+        [
+          for (final d in data.specialDays)
+            if (d.kind == SpecialDayKind.other) d,
+        ]..sort(
+          (a, b) => (a.date.month * 100 + a.date.day).compareTo(
+            b.date.month * 100 + b.date.day,
+          ),
+        );
     return Scaffold(
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
         children: [
-          // ふたりのこと: 呼び名・付き合った日・ふたりの誕生日
+          // ふたりのこと: 呼び名・付き合った日・ふたりの誕生日・記念日
           SectionHeading(l.settingsGroupPair),
           _Group([
             SettingsRow(
@@ -105,6 +117,22 @@ class SettingsScreen extends ConsumerWidget {
                   },
                   trailing: const SizedBox.shrink(),
                 ),
+              // 好きな名前の記念日 (初めて会った日など)。どちらも直せる
+              for (final d in anniversaries)
+                SettingsRow(
+                  key: Key('settings.anniversary.${d.id}'),
+                  icon: Icons.celebration_outlined,
+                  title: d.title,
+                  subtitle: formatBirthday(l, d.date),
+                  onTap: () => showAnniversaryDialog(context, editing: d),
+                ),
+              SettingsRow(
+                key: const Key('settings.addAnniversary'),
+                icon: Icons.add,
+                title: l.settingsAddAnniversary,
+                subtitle: l.settingsAddAnniversaryHint,
+                onTap: () => showAnniversaryDialog(context),
+              ),
             ],
           ]),
           // おでかけの計画: 週末の案・端末のカレンダー

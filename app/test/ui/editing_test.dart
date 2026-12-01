@@ -107,9 +107,21 @@ void main() {
       expect(find.text('なくてもよい'), findsOneWidget);
       await t.tap(find.byKey(const Key('plan.time')));
       await t.pumpAndSettle();
-      await t.tap(find.text('OK'));
+      // よく使う時刻は押すだけで決まる
+      await t.tap(find.byKey(const Key('time.quick.18:00')));
       await t.pumpAndSettle();
-      expect(find.text('12:00'), findsOneWidget);
+      expect(find.text('18:00'), findsOneWidget);
+      // 回す欄から選ぶ (はじめは選んでいる時刻。そのまま決める)
+      await t.tap(find.byKey(const Key('plan.time')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('time.wheel')), findsOneWidget);
+      await t.tap(find.byKey(const Key('time.done')));
+      await t.pumpAndSettle();
+      expect(find.text('18:00'), findsOneWidget);
+      await t.tap(find.byKey(const Key('plan.time')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('time.quick.12:00')));
+      await t.pumpAndSettle();
       await t.tap(find.byKey(const Key('plan.save')));
       await t.pumpAndSettle();
 

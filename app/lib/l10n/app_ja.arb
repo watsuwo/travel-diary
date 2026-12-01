@@ -211,7 +211,7 @@
   "@inviteSendLine": {
     "description": "招待のメッセージを LINE で送るボタン"
   },
-  "inviteCopy": "メッセージをコピー",
+  "inviteCopy": "コピー",
   "@inviteCopy": {
     "description": "招待のメッセージをコピーするボタン"
   },
@@ -223,15 +223,9 @@
   "@inviteServerNote": {
     "description": "サーバーにつないでいない版での注意"
   },
-  "inviteExpiresAt": "{date}まで使えます",
-  "@inviteExpiresAt": {
-    "description": "招待コードの有効期限 (発行から24時間)",
-    "placeholders": {
-      "date": {
-        "type": "String",
-        "example": "12月4日(金) 15:00"
-      }
-    }
+  "inviteLifetime": "発行から24時間使えます",
+  "@inviteLifetime": {
+    "description": "招待コードの有効期限 (発行から24時間)"
   },
   "inviteExpired": "招待コードの有効期限が切れました。新しいコードを発行してください。",
   "@inviteExpired": {
@@ -2044,5 +2038,54 @@
   "planTimeClear": "時刻を外す",
   "@planTimeClear": {
     "description": "予定のシート: 開始時刻を外すボタン"
+  },
+  "settingsAddAnniversary": "記念日を追加",
+  "@settingsAddAnniversary": {
+    "description": "設定: 好きな名前の記念日を足す行"
+  },
+  "settingsAddAnniversaryHint": "初めて会った日など、ふたりの大切な日をカレンダーに出します。",
+  "@settingsAddAnniversaryHint": {
+    "description": "設定: 記念日を追加の説明"
+  },
+  "anniversaryAddTitle": "記念日の追加",
+  "@anniversaryAddTitle": {
+    "description": "記念日を足すダイアログの見出し"
+  },
+  "anniversaryEditTitle": "記念日の編集",
+  "@anniversaryEditTitle": {
+    "description": "記念日を直すダイアログの見出し"
+  },
+  "anniversaryName": "名前",
+  "@anniversaryName": {
+    "description": "記念日の名前の入力欄"
+  },
+  "anniversaryNameHint": "例: 初めて会った日",
+  "@anniversaryNameHint": {
+    "description": "記念日の名前の入力例"
+  },
+  "anniversaryDate": "日付",
+  "@anniversaryDate": {
+    "description": "記念日の日付を選ぶ行"
+  },
+  "anniversaryDateUnset": "未選択",
+  "@anniversaryDateUnset": {
+    "description": "記念日の日付をまだ選んでいないとき"
+  },
+  "anniversaryNote": "毎年この日にカレンダーに出ます。相手にも共有されます。",
+  "@anniversaryNote": {
+    "description": "記念日のダイアログの注意書き"
+  },
+  "anniversaryDeleteConfirm": "「{title}」を削除しますか？相手のカレンダーからも消えます。",
+  "@anniversaryDeleteConfirm": {
+    "description": "記念日を削除する確認",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "planTimeDone": "この時刻にする",
+  "@planTimeDone": {
+    "description": "開始時刻のシートで、回して選んだ時刻に決めるボタン"
   }
 }
