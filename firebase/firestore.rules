@@ -164,72 +164,66 @@ service cloud.firestore {
           : !request.resource.data.diff(resource.data).affectedKeys().hasAny([field]);
       }
 
-      // 行きたい場所 { name, tag, addedBy, createdAt, url, address, memo, hearts, lat, lng }。
-      // どちらも中身を直せるが、ハートは自分の分だけ付け外しできる (相手のハートを付けて「ふたりとも行きたい」にできないように)
+      // 作った時刻 (createdAt) と直した時刻 (updatedAt)。どちらもサーバーの時刻 (request.time) だけ
+      // (端末の時刻を書いて、同じ日の並びを入れ替えられないように)。
+      // 作るときは両方、直すときは updatedAt だけ (createdAt は変えられない)
+      function stamped() {
+        return request.resource.data.get('updatedAt', null) == request.time &&
+          (resource == null
+            ? request.resource.data.get('createdAt', null) == request.time
+            : !changedKeys().hasAny(['createdAt']));
+      }
+
+      // 行きたい場所 { name, tag, addedBy, createdAt, updatedAt, url, address, lat, lng }。ふたりとも中身を直せる
       match /places/{placeId} {
-        allow create, update: if writable() && author('addedBy') &&
-          changedKeys().hasOnly(['name', 'tag', 'addedBy', 'createdAt', 'url', 'address', 'memo', 'hearts', 'lat', 'lng']) &&
+        allow create, update: if writable() && author('addedBy') && stamped() &&
+          changedKeys().hasOnly(['name', 'tag', 'addedBy', 'createdAt', 'updatedAt', 'url', 'address', 'lat', 'lng']) &&
           str(request.resource.data.get('name', ''), 1, 200) &&
-          request.resource.data.get('tag', '') in ['food', 'trip', 'outing'] &&
-          (!changedKeys().hasAny(['createdAt']) || (resource == null && str(request.resource.data.createdAt, 1, 40))) &&
+          request.resource.data.get('tag', '') in ['food', 'shop', 'sightseeing', 'nature', 'trip', 'other'] &&
           optStr(request.resource.data, 'url', 2048) &&
           optStr(request.resource.data, 'address', 300) &&
-          optStr(request.resource.data, 'memo', 1000) &&
-          optNum(request.resource.data, 'lat') && optNum(request.resource.data, 'lng') &&
-          request.resource.data.get('hearts', []) is list &&
-          request.resource.data.get('hearts', []).size() <= 2 &&
-          request.resource.data.get('hearts', []).toSet()
-            .difference(resource == null ? [].toSet() : resource.data.get('hearts', []).toSet())
-            .hasOnly([request.auth.uid]) &&
-          (resource == null ? [].toSet() : resource.data.get('hearts', []).toSet())
-            .difference(request.resource.data.get('hearts', []).toSet())
-            .hasOnly([request.auth.uid]);
+          optNum(request.resource.data, 'lat') && optNum(request.resource.data, 'lng');
         allow delete: if writable();
       }
 
-      // 予定 { title, date, startTime, createdBy, placeIds, placeId, address, memo }。placeIds は行く場所 (複数)。
-      // placeId は前の形 (1 か所)。古い版のアプリが読めるよう、アプリは最初の場所を書き続ける
+      // 予定 { title, date, startTime, createdBy, createdAt, updatedAt, placeIds, address }。placeIds は行く場所 (複数)。
       // stops・lat・lng・suggestionId は、週末の案から作った予定に Cloud Functions (acceptSuggestion) だけが書く。
-      // アプリは足せず変えられないが、消すのは許す (その項目を知らない古い版のアプリが、文書ごと書き直して予定を直せるように)
+      // アプリは足せず変えられないが、消すのは許す
       match /plans/{planId} {
-        allow create, update: if writable() && author('createdBy') &&
-          changedKeys().hasOnly(['title', 'date', 'createdBy', 'placeId', 'placeIds', 'address', 'memo', 'startTime', 'stops', 'lat', 'lng', 'suggestionId']) &&
+        allow create, update: if writable() && author('createdBy') && stamped() &&
+          changedKeys().hasOnly(['title', 'date', 'createdBy', 'createdAt', 'updatedAt', 'placeIds', 'address', 'startTime', 'stops', 'lat', 'lng', 'suggestionId']) &&
           // 開始時刻は "HH:mm" (なくてもよい)
           (!request.resource.data.keys().hasAny(['startTime']) || request.resource.data.startTime == null ||
             (request.resource.data.startTime is string && request.resource.data.startTime.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$'))) &&
           serverOnly('stops') && serverOnly('lat') && serverOnly('lng') && serverOnly('suggestionId') &&
           str(request.resource.data.get('title', ''), 1, 200) &&
           day(request.resource.data.get('date', '')) &&
-          optStr(request.resource.data, 'placeId', 100) &&
           request.resource.data.get('placeIds', []) is list &&
           request.resource.data.get('placeIds', []).size() <= 30 &&
           (request.resource.data.get('placeIds', []).size() == 0 || request.resource.data.placeIds[0] is string) &&
-          optStr(request.resource.data, 'address', 300) &&
-          optStr(request.resource.data, 'memo', 1000);
+          optStr(request.resource.data, 'address', 300);
         allow delete: if writable();
       }
 
-      // 思い出 { title, date, createdBy, planId, placeIds, note, photos }。placeId は前の形 (行った場所が 1 か所)。書き直すときに消す
+      // 思い出 { title, date, createdBy, createdAt, updatedAt, planId, placeIds, photos }
       match /memories/{memoryId} {
-        allow create, update: if writable() && author('createdBy') &&
-          changedKeys().hasOnly(['title', 'date', 'createdBy', 'planId', 'placeId', 'placeIds', 'note', 'photos']) &&
+        allow create, update: if writable() && author('createdBy') && stamped() &&
+          changedKeys().hasOnly(['title', 'date', 'createdBy', 'createdAt', 'updatedAt', 'planId', 'placeIds', 'photos']) &&
           str(request.resource.data.get('title', ''), 1, 200) &&
           day(request.resource.data.get('date', '')) &&
           optStr(request.resource.data, 'planId', 100) &&
-          optStr(request.resource.data, 'placeId', 100) &&
           request.resource.data.get('placeIds', []) is list &&
           request.resource.data.get('placeIds', []).size() <= 30 &&
           (request.resource.data.get('placeIds', []).size() == 0 || request.resource.data.placeIds[0] is string) &&
-          optStr(request.resource.data, 'note', 2000) &&
           request.resource.data.get('photos', []) is list &&
           request.resource.data.get('photos', []).size() <= 100;
         allow delete: if writable();
       }
 
-      // 記念日 { kind, title, date, createdBy, yearly }。どちらも直せる (作った人は変えられない)
+      // 記念日 { kind, title, date, createdBy, createdAt, updatedAt, yearly }。どちらも直せる (作った人は変えられない)
       match /specialDays/{dayId} {
-        allow create, update: if writable() && author('createdBy') &&
-          changedKeys().hasOnly(['kind', 'title', 'date', 'createdBy', 'yearly']) &&
+        allow create, update: if writable() && author('createdBy') && stamped() &&
+          changedKeys().hasOnly(['kind', 'title', 'date', 'createdBy', 'createdAt', 'updatedAt', 'yearly']) &&
           request.resource.data.get('kind', '') in ['birthday', 'other'] &&
           str(request.resource.data.get('title', ''), 1, 100) &&
           day(request.resource.data.get('date', '')) &&

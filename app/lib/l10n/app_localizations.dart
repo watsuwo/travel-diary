@@ -213,17 +213,35 @@ abstract class AppLocalizations {
   /// **'ご飯'**
   String get placeTagFood;
 
+  /// 行きたい場所のタグ: お店
+  ///
+  /// In ja, this message translates to:
+  /// **'お店'**
+  String get placeTagShop;
+
+  /// 行きたい場所のタグ: 観光
+  ///
+  /// In ja, this message translates to:
+  /// **'観光'**
+  String get placeTagSightseeing;
+
+  /// 行きたい場所のタグ: 自然
+  ///
+  /// In ja, this message translates to:
+  /// **'自然'**
+  String get placeTagNature;
+
   /// 行きたい場所のタグ: 旅行
   ///
   /// In ja, this message translates to:
   /// **'旅行'**
   String get placeTagTrip;
 
-  /// 行きたい場所のタグ: おでかけ
+  /// 行きたい場所のタグ: その他
   ///
   /// In ja, this message translates to:
-  /// **'おでかけ'**
-  String get placeTagOuting;
+  /// **'その他'**
+  String get placeTagOther;
 
   /// 行きたい場所をタグで絞り込まない選択肢
   ///

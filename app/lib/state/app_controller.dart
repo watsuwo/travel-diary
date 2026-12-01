@@ -175,16 +175,17 @@ class AppController extends AsyncNotifier<AppData> {
     await _addMyBirthday(myName, birthday);
   }
 
-  Future<void> _addMyBirthday(String name, DateTime birthday) =>
-      _saveSpecialDay(
-        SpecialDay(
-          id: newId(),
-          kind: SpecialDayKind.birthday,
-          title: name,
-          date: dateOnly(birthday),
-          createdBy: _data.uid,
-        ),
-      );
+  Future<void> _addMyBirthday(String name, DateTime birthday) => _addSpecialDay(
+    SpecialDay(
+      id: newId(),
+      kind: SpecialDayKind.birthday,
+      title: name,
+      date: dateOnly(birthday),
+      createdBy: _data.uid,
+      createdAt: _now(),
+      updatedAt: _now(),
+    ),
+  );
 
   /// 招待コードで加わるときに入れた誕生日。加わったペアが届いたら、記念日に登録する。
   DateTime? _pendingBirthday;
@@ -234,7 +235,7 @@ class AppController extends AsyncNotifier<AppData> {
         ? null
         : birthdayOf(_data.specialDays, _data.uid);
     if (mine != null && mine.title != myName) {
-      await _saveSpecialDay(mine.copyWith(title: myName));
+      await _updateSpecialDay(mine.copyWith(title: myName));
     }
   }
 
@@ -246,7 +247,7 @@ class AppController extends AsyncNotifier<AppData> {
       await _addMyBirthday(name, date);
       return;
     }
-    await _saveSpecialDay(
+    await _updateSpecialDay(
       mine.copyWith(
         title: name.isEmpty ? mine.title : name,
         date: dateOnly(date),
@@ -260,18 +261,18 @@ class AppController extends AsyncNotifier<AppData> {
     required PlaceTag tag,
     String url = '',
     String address = '',
-    String memo = '',
     PlaceLocation? location,
   }) async {
+    final now = _now();
     final place = Place(
       id: newId(),
       name: name,
       tag: tag,
       addedBy: _data.uid,
-      createdAt: _now(),
+      createdAt: now,
+      updatedAt: now,
       url: url,
       address: address,
-      memo: memo,
       location: location,
     );
     await _update(
@@ -281,37 +282,41 @@ class AppController extends AsyncNotifier<AppData> {
     return place;
   }
 
-  Future<void> updatePlace(Place place) => _update(
-    (d) => d.copyWith(
-      places: [for (final p in d.places) p.id == place.id ? place : p],
-    ),
-    (repo) => repo.updatePlace(place),
-  );
+  Future<void> updatePlace(Place place) {
+    final next = place.copyWith(updatedAt: _now());
+    return _update(
+      (d) => d.copyWith(
+        places: [for (final p in d.places) p.id == next.id ? next : p],
+      ),
+      (repo) => repo.updatePlace(next),
+    );
+  }
 
   Future<void> deletePlace(String placeId) => _update(
     (d) => d.copyWith(places: [...d.places.where((p) => p.id != placeId)]),
     (repo) => repo.deletePlace(placeId),
   );
 
-  /// 06 日付を選ぶ / 07 カレンダー: 予定を足す。行きたい場所からなら、住所とメモを引き継ぐ。
+  /// 06 日付を選ぶ / 07 カレンダー: 予定を足す。行きたい場所からなら、住所を引き継ぐ。
   Future<Plan> addPlan({
     required String title,
     required DateTime date,
     Place? fromPlace,
     List<Place>? places,
-    String memo = '',
     String? startTime,
   }) async {
     final chosen = places ?? [?fromPlace];
+    final now = _now();
     final plan = Plan(
       id: newId(),
       title: title,
       date: dateOnly(date),
       startTime: startTime,
       createdBy: _data.uid,
+      createdAt: now,
+      updatedAt: now,
       placeIds: [for (final p in chosen) p.id],
       address: chosen.firstOrNull?.address ?? '',
-      memo: memo,
     );
     await _update(
       (d) => d.copyWith(plans: [...d.plans, plan]),
@@ -330,16 +335,17 @@ class AppController extends AsyncNotifier<AppData> {
     String? startTime,
   }) {
     final place = places.firstOrNull;
-    final placeChanged = place?.id != plan.placeId;
+    final placeChanged = place?.id != plan.firstPlaceId;
     final next = Plan(
       id: plan.id,
       title: title,
       date: dateOnly(date),
       startTime: startTime,
       createdBy: plan.createdBy,
+      createdAt: plan.createdAt,
+      updatedAt: _now(),
       placeIds: [for (final p in places) p.id],
       address: placeChanged ? (place?.address ?? '') : plan.address,
-      memo: plan.memo,
       stops: plan.stops,
       location: plan.location,
       suggestionId: plan.suggestionId,
@@ -362,14 +368,17 @@ class AppController extends AsyncNotifier<AppData> {
     required String title,
     required DateTime date,
   }) async {
+    final now = _now();
     final day = SpecialDay(
       id: newId(),
       kind: SpecialDayKind.other,
       title: title,
       date: dateOnly(date),
       createdBy: _data.uid,
+      createdAt: now,
+      updatedAt: now,
     );
-    await _saveSpecialDay(day);
+    await _addSpecialDay(day);
     return day;
   }
 
@@ -378,7 +387,7 @@ class AppController extends AsyncNotifier<AppData> {
     SpecialDay day, {
     required String title,
     required DateTime date,
-  }) => _saveSpecialDay(day.copyWith(title: title, date: dateOnly(date)));
+  }) => _updateSpecialDay(day.copyWith(title: title, date: dateOnly(date)));
 
   Future<void> deleteSpecialDay(String dayId) => _update(
     (d) =>
@@ -386,16 +395,22 @@ class AppController extends AsyncNotifier<AppData> {
     (repo) => repo.deleteSpecialDay(dayId),
   );
 
-  Future<void> _saveSpecialDay(SpecialDay day) => _update(
-    (d) => d.copyWith(
-      specialDays: [
-        for (final s in d.specialDays)
-          if (s.id != day.id) s,
-        day,
-      ],
-    ),
-    (repo) => repo.saveSpecialDay(day),
+  Future<void> _addSpecialDay(SpecialDay day) => _update(
+    (d) => d.copyWith(specialDays: [...d.specialDays, day]),
+    (repo) => repo.addSpecialDay(day),
   );
+
+  Future<void> _updateSpecialDay(SpecialDay day) {
+    final next = day.copyWith(updatedAt: _now());
+    return _update(
+      (d) => d.copyWith(
+        specialDays: [
+          for (final s in d.specialDays) s.id == next.id ? next : s,
+        ],
+      ),
+      (repo) => repo.updateSpecialDay(next),
+    );
+  }
 
   /// 08 思い出にする: 写真はアプリのフォルダに写してから保存する (つないだ版は Storage にも上げる)。
   Future<Memory> addMemory({
@@ -415,11 +430,14 @@ class AppController extends AsyncNotifier<AppData> {
                 memoryId: id,
                 sources: photoSources,
               );
+    final now = _now();
     final memory = Memory(
       id: id,
       title: title,
       date: dateOnly(date),
       createdBy: _data.uid,
+      createdAt: now,
+      updatedAt: now,
       planId: fromPlan?.id,
       // 選んだ行きたい場所。選ばなければ、予定の元の場所
       placeIds: placeIds.isNotEmpty ? placeIds : [...?fromPlan?.placeIds],
@@ -474,6 +492,8 @@ class AppController extends AsyncNotifier<AppData> {
       title: title,
       date: dateOnly(date),
       createdBy: memory.createdBy,
+      createdAt: memory.createdAt,
+      updatedAt: _now(),
       planId: memory.planId,
       placeIds: placeIds,
       photos: [...keep, ...added],

@@ -14,18 +14,19 @@ void main() {
       ),
       places: [
         Place(
+          updatedAt: DateTime(2024, 5, 2, 8),
           id: 'pl',
           name: 'カフェ',
           tag: PlaceTag.food,
           addedBy: 'a',
           createdAt: DateTime(2024, 5, 1, 12, 30),
           url: 'https://example.com',
-          memo: '朝が空いてる',
-          hearts: const {'b', 'a'},
         ),
       ],
       plans: [
         Plan(
+          createdAt: DateTime(2024, 5, 1, 9),
+          updatedAt: DateTime(2024, 5, 3, 9),
           id: 'pn',
           title: 'カフェ',
           date: DateTime(2024, 5, 4),
@@ -33,8 +34,21 @@ void main() {
           placeIds: ['pl'],
         ),
       ],
+      specialDays: [
+        SpecialDay(
+          createdAt: DateTime(2024, 5, 1, 10),
+          updatedAt: DateTime(2024, 5, 3, 10),
+          id: 'sd',
+          kind: SpecialDayKind.other,
+          title: '初めて会った日',
+          date: DateTime(2023, 12, 24),
+          createdBy: 'a',
+        ),
+      ],
       memories: [
         Memory(
+          createdAt: DateTime(2024, 5, 4, 20),
+          updatedAt: DateTime(2024, 5, 5, 20),
           id: 'm',
           title: 'カフェ',
           date: DateTime(2024, 5, 4),
@@ -47,21 +61,60 @@ void main() {
     final back = AppData.fromJson(data.toJson());
     expect(back.toJson(), data.toJson());
     expect(back.pair!.startedOn, DateTime(2024, 4, 1));
-    expect(back.places.single.hearts, {'a', 'b'});
+    // 行きたい場所・予定・思い出・記念日は、作った時刻と直した時刻を持つ
+    expect(back.places.single.createdAt, DateTime(2024, 5, 1, 12, 30));
+    expect(back.places.single.updatedAt, DateTime(2024, 5, 2, 8));
+    expect(back.plans.single.createdAt, DateTime(2024, 5, 1, 9));
+    expect(back.plans.single.updatedAt, DateTime(2024, 5, 3, 9));
+    expect(back.memories.single.createdAt, DateTime(2024, 5, 4, 20));
+    expect(back.memories.single.updatedAt, DateTime(2024, 5, 5, 20));
+    expect(back.specialDays.single.createdAt, DateTime(2024, 5, 1, 10));
+    expect(back.specialDays.single.updatedAt, DateTime(2024, 5, 3, 10));
+    // 保存データには前の形・使っていない項目を書かない
+    final place = data.places.single.toJson();
+    expect(place.containsKey('memo'), isFalse);
+    expect(place.containsKey('hearts'), isFalse);
+    final plan = data.plans.single.toJson();
+    expect(plan.containsKey('placeId'), isFalse);
+    expect(plan.containsKey('memo'), isFalse);
   });
 
-  test('項目が欠けた古い形の JSON も既定値で読める', () {
-    final back = AppData.fromJson({
-      'uid': 'a',
-      'places': [
-        {'id': 'pl', 'name': 'カフェ', 'createdAt': '2024-05-01T00:00:00.000'},
-      ],
+  test('作った時刻・直した時刻は、文字列 (端末の中の JSON) でも DateTime (Firestore から) でも読める', () {
+    final place = Place(
+      id: 'pl',
+      name: 'カフェ',
+      tag: PlaceTag.food,
+      addedBy: 'a',
+      createdAt: DateTime(2024, 5, 1, 12, 30),
+      updatedAt: DateTime(2024, 5, 2, 8),
+    );
+    final json = place.toJson();
+    expect(json['createdAt'], '2024-05-01T12:30:00.000');
+    expect(Place.fromJson(json).updatedAt, DateTime(2024, 5, 2, 8));
+    final fromServer = Place.fromJson({
+      ...json,
+      'createdAt': DateTime(2024, 5, 1, 12, 30),
+      'updatedAt': DateTime(2024, 5, 2, 8),
     });
-    final p = back.places.single;
-    expect(p.tag, PlaceTag.outing);
-    expect(p.hearts, isEmpty);
-    expect(back.pair, isNull);
-    expect(back.plans, isEmpty);
+    expect(fromServer.createdAt, DateTime(2024, 5, 1, 12, 30));
+    expect(fromServer.updatedAt, DateTime(2024, 5, 2, 8));
+    // copyWith は作った時刻を変えず、直した時刻だけ変えられる
+    final next = place.copyWith(updatedAt: DateTime(2024, 6, 1));
+    expect(next.createdAt, place.createdAt);
+    expect(next.updatedAt, DateTime(2024, 6, 1));
+  });
+
+  test('タグは 6 つ。名前で書き、知らない名前は other として読む', () {
+    expect(PlaceTag.values.map((t) => t.name), [
+      'food',
+      'shop',
+      'sightseeing',
+      'nature',
+      'trip',
+      'other',
+    ]);
+    expect(PlaceTag.fromName('nature'), PlaceTag.nature);
+    expect(PlaceTag.fromName(null), PlaceTag.other);
   });
 
   test('ペアの解除は JSON にして戻しても残る', () {
@@ -79,7 +132,7 @@ void main() {
     expect(back.toJson(), pair.toJson());
   });
 
-  test('解除の項目がない前の版のペアは、解除していないとして読める', () {
+  test('解除の項目がないペアは、解除していないとして読める', () {
     final back = AppData.fromJson({
       'version': 1,
       'uid': 'a',
@@ -100,32 +153,10 @@ void main() {
     expect(pair.copyWith(startedOn: DateTime(2024, 4, 2)).isUnpaired, isFalse);
   });
 
-  test('思い出の行った場所は placeIds で読み書きする。前の形 (placeId 1 つ) も読める', () {
-    final legacy = Memory.fromJson({
-      'id': 'm',
-      'title': '花火',
-      'date': '2024-04-20',
-      'placeId': 'old',
-    });
-    expect(legacy.placeIds, ['old']);
-    final now = Memory.fromJson({
-      'id': 'm',
-      'title': '花火',
-      'date': '2024-04-20',
-      'placeIds': ['a', 'b'],
-      'placeId': 'old',
-    });
-    expect(now.placeIds, ['a', 'b']);
-    expect(Memory.fromJson(now.toJson()).placeIds, ['a', 'b']);
-    expect(now.toJson().containsKey('placeId'), isFalse);
-    expect(
-      Memory.fromJson({'id': 'm', 'title': 't', 'date': '2024-04-20'}).placeIds,
-      isEmpty,
-    );
-  });
-
-  test('予定の場所は placeIds で読み書きし、古い版のために placeId に最初の場所も書く', () {
+  test('思い出の行った場所と、予定の場所は placeIds で読み書きする', () {
     final plan = Plan(
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
       id: 'p',
       title: '鎌倉',
       date: DateTime(2024, 5, 4),
@@ -134,14 +165,22 @@ void main() {
     );
     final j = plan.toJson();
     expect(j['placeIds'], ['x', 'y']);
-    expect(j['placeId'], 'x');
     expect(Plan.fromJson(j).placeIds, ['x', 'y']);
-    // 前の形 (placeId だけ)
-    expect(planPlaceIdsFromJson(null, 'x'), ['x']);
-    expect(planPlaceIdsFromJson(null, null), isEmpty);
-    // 古い版のアプリが placeId だけを書き直した・外した
-    expect(planPlaceIdsFromJson(['x', 'y'], 'z'), ['z']);
-    expect(planPlaceIdsFromJson(['x', 'y'], null), isEmpty);
+    // 最初の場所は、住所・写真の候補の位置に使う。保存データには書かない
+    expect(plan.firstPlaceId, 'x');
+    expect(j.containsKey('placeId'), isFalse);
+
+    final memory = Memory(
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+      id: 'm',
+      title: '花火',
+      date: DateTime(2024, 4, 20),
+      createdBy: 'a',
+      placeIds: ['a', 'b'],
+    );
+    expect(Memory.fromJson(memory.toJson()).placeIds, ['a', 'b']);
+    expect(memory.toJson().containsKey('placeId'), isFalse);
   });
 
   test('付き合った日がないペアは、startedOn を書かず、読むと null になる', () {
@@ -162,6 +201,7 @@ void main() {
 
   test('行きたい場所の位置は lat・lng で保存し、ない・おかしい値は null として読む', () {
     final p = Place(
+      updatedAt: DateTime(2024, 4, 1),
       id: 'p',
       name: '喫茶 ふたり',
       tag: PlaceTag.food,
@@ -180,7 +220,7 @@ void main() {
     expect(none['lat'], isNull);
     expect(Place.fromJson(none).location, isNull);
 
-    // 前の版のデータ (lat・lng がない)
+    // lat・lng がなければ位置なし
     expect(
       Place.fromJson(
         {...json}
@@ -200,6 +240,7 @@ void main() {
 
   test('copyWith は位置を変えなければ残す', () {
     final p = Place(
+      updatedAt: DateTime(2024, 4, 1),
       id: 'p',
       name: 'a',
       tag: PlaceTag.food,
@@ -214,7 +255,7 @@ void main() {
     );
   });
 
-  test('ふたりの「予定あり」の日を保存し、読み戻せる。前の版のデータ (busy がない) も読める', () {
+  test('ふたりの「予定あり」の日を保存し、読み戻せる', () {
     final data = AppData(
       uid: 'me',
       busy: {
@@ -234,10 +275,9 @@ void main() {
       DateTime(2024, 5, 5),
       DateTime(2024, 5, 11),
     });
-    expect(AppData.fromJson({...json}..remove('busy')).busy, isEmpty);
   });
 
-  test('招待コードは発行から 24 時間で期限が切れる。発行した時刻のない古いペアは切れているとみなす', () {
+  test('招待コードは発行から 24 時間で期限が切れる。発行した時刻が決まっていないペアは切れているとみなす', () {
     final issued = DateTime(2026, 11, 1, 15);
     final pair = Pair(
       id: 'p',

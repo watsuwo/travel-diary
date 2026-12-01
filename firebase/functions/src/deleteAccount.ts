@@ -121,8 +121,6 @@ async function removeMine(db: Firestore, bucket: Bucket, pairId: string, uid: st
     await pairRef.update(new FieldPath('names', uid), FieldValue.delete(), new FieldPath('weekend', 'genres', uid), FieldValue.delete());
   }
   const writer = db.bulkWriter();
-  // 消す文書。同じ書き込みの中で、消した文書を書き換えない (自分の場所に付けた自分のハートなど)
-  const deleted = new Set<string>();
   for (const { collection, field } of OWN_POSTS) {
     const snap = await pairRef.collection(collection).where(field, '==', uid).get();
     for (const d of snap.docs) {
@@ -130,15 +128,9 @@ async function removeMine(db: Firestore, bucket: Bucket, pairId: string, uid: st
         await bucket.deleteFiles({ prefix: memoryPhotoPrefix(pairId, d.id) });
       }
       writer.delete(d.ref);
-      deleted.add(d.ref.path);
     }
   }
   writer.delete(pairRef.collection('busy').doc(uid));
-  // 相手が作った場所に付けた自分のハート
-  const hearted = await pairRef.collection('places').where('hearts', 'array-contains', uid).get();
-  for (const d of hearted.docs) {
-    if (!deleted.has(d.ref.path)) writer.update(d.ref, { hearts: FieldValue.arrayRemove(uid) });
-  }
   // 今日の質問に、いつ答えたか (答えの文は answers で消した)
   const answered = await pairRef.collection('questions').where(new FieldPath('answeredOn', uid), '>=', '').get();
   for (const d of answered.docs) writer.update(d.ref, new FieldPath('answeredOn', uid), FieldValue.delete());

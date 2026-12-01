@@ -224,14 +224,9 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
                 p.stops.first.name,
               ),
             )
-          : p.address.isEmpty && p.memo.isEmpty
+          : p.address.isEmpty
           ? null
-          : Text(
-              [
-                p.address,
-                p.memo,
-              ].where((s) => s.isNotEmpty).join(l.listSeparator),
-            ),
+          : Text(p.address),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

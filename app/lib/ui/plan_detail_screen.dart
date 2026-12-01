@@ -45,10 +45,6 @@ class PlanDetailScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 16),
                 PlanTimeline(stops: plan.stops),
-                if (plan.memo.isNotEmpty) ...[
-                  const SizedBox(height: 16),
-                  Text(plan.memo),
-                ],
               ],
             ),
     );

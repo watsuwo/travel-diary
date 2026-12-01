@@ -52,30 +52,34 @@ void main() {
     return seededData(withPartner: true).copyWith(
       places: [
         Place(
+          updatedAt: DateTime(2024, 4, 10),
           id: 'pl-me',
           name: 'カフェ',
           tag: PlaceTag.food,
           addedBy: 'me',
           createdAt: DateTime(2024, 4, 10),
-          hearts: const {'me', 'you'},
         ),
         Place(
+          updatedAt: DateTime(2024, 4, 11),
           id: 'pl-you',
           name: 'ラーメン',
           tag: PlaceTag.food,
           addedBy: 'you',
           createdAt: DateTime(2024, 4, 11),
-          hearts: const {'me', 'you'},
         ),
       ],
       plans: [
         Plan(
+          createdAt: DateTime(2024),
+          updatedAt: DateTime(2024),
           id: 'pn-me',
           title: '水族館',
           date: DateTime(2024, 4, 20),
           createdBy: 'me',
         ),
         Plan(
+          createdAt: DateTime(2024),
+          updatedAt: DateTime(2024),
           id: 'pn-you',
           title: '映画',
           date: DateTime(2024, 4, 21),
@@ -84,6 +88,8 @@ void main() {
       ],
       memories: [
         Memory(
+          createdAt: DateTime(2024),
+          updatedAt: DateTime(2024),
           id: 'm-me',
           title: '水族館',
           date: DateTime(2024, 4, 20),
@@ -91,6 +97,8 @@ void main() {
           photos: const ['photos/m-me/1.jpg'],
         ),
         Memory(
+          createdAt: DateTime(2024),
+          updatedAt: DateTime(2024),
           id: 'm-you',
           title: '映画',
           date: DateTime(2024, 4, 21),
@@ -132,8 +140,7 @@ void main() {
     expect(ids('plans'), ['pn-me']);
     expect(ids('memories'), ['m-me']);
     final place = (json['places']! as List<Object?>).single! as Map;
-    // 相手のハートは書き出さない
-    expect(place['hearts'], ['me']);
+    expect(place.containsKey('hearts'), isFalse);
     final memory = (json['memories']! as List<Object?>).single! as Map;
     expect(memory['photos'], ['m-me-1.jpg']);
     expect(json['uid'], 'me');

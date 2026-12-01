@@ -8,6 +8,7 @@ import 'package:odekake_techo/domain/models.dart';
 import '../support/fakes.dart';
 
 Place place(String id, String name, String by, int day) => Place(
+  updatedAt: DateTime(2024, 4, day),
   id: id,
   name: name,
   tag: PlaceTag.food,
@@ -46,7 +47,7 @@ void main() {
     await t.pumpAndSettle();
     final plan = repo.data!.plans.single;
     expect(plan.title, '古い店');
-    expect(plan.placeId, 'old');
+    expect(plan.firstPlaceId, 'old');
     expect(plan.date, DateTime(2024, 5, 5));
     expect(find.text('5月5日(日)の予定に入れました'), findsOneWidget);
     // 予定が入ったので、面は次のおでかけになる
@@ -71,6 +72,8 @@ void main() {
 
   testWidgets('予定があれば面は次のおでかけ。ほかの予定と 1 か月以内の記念日は「これから」に日付の順で並べる', (t) async {
     Plan plan(String id, String title, int day) => Plan(
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
       id: id,
       title: title,
       date: DateTime(2024, 5, day),
@@ -84,6 +87,8 @@ void main() {
               plans: [plan('a', '水族館', 4), plan('b', '花火', 20)],
               specialDays: [
                 SpecialDay(
+                  createdAt: DateTime(2024),
+                  updatedAt: DateTime(2024),
                   id: 'bd',
                   kind: SpecialDayKind.birthday,
                   title: 'けんた',

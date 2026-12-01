@@ -118,14 +118,16 @@ crawlRuns/{runId}                        巡回の記録
 
 | コレクション | 項目 | メモ |
 | --- | --- | --- |
-| `places` | `name`・`tag`(`food`・`trip`・`outing`)・`addedBy`・`createdAt`・`url`・`address`・`memo`(2026-11-30 からアプリでは使わない)・`hearts`(uid の並び、2 つまで。2026-11-30 からアプリでは付けない)・`lat`・`lng` | ハートは自分の分だけ付け外しできる |
-| `plans` | `title`・`date`・`startTime`(開始時刻 `HH:mm`。なくてもよい。2026-12-01)・`createdBy`・`placeIds`(行く場所の並び、30 まで。2026-12-01)・`placeId`(前の形。古い版のアプリが読めるよう、アプリは最初の場所を書き続ける。古い版が `placeId` だけを書き直したときは、`placeIds` の先頭と食い違うので `placeId` の方を正とする)・`address`・`memo`。案から作った予定は `stops`・`lat`・`lng`・`suggestionId` も | 案の項目は関数だけが書く(アプリは消すだけできる) |
-| `memories` | `title`・`date`・`createdBy`・`planId`・`placeIds`(行った場所の並び、30 まで。前の形の `placeId` は、書き直すときに消す)・`photos`(Storage のパスの並び、100 まで)。`note`(ひとこと日記、2,000 文字まで)は 2026-11-30 にアプリで使うのをやめた。前の版のアプリが書くので、ルールでは書けるまま残す | |
-| `specialDays` | `kind`(`birthday`・`other`)・`title`・`date`・`createdBy`・`yearly` | 毎年の日と「◯周年」は表示のときに計算する |
+| `places` | `name`・`tag`(`food`・`shop`・`sightseeing`・`nature`・`trip`・`other`。2026-12-02 に 6 つにした)・`addedBy`・`createdAt`・`updatedAt`・`url`・`address`・`lat`・`lng` | 行きたい場所の `memo`・`hearts` は、使わなくなったので 2026-12-02 にデータからも消した |
+| `plans` | `title`・`date`・`startTime`(開始時刻 `HH:mm`。なくてもよい)・`createdBy`・`createdAt`・`updatedAt`・`placeIds`(行く場所の並び、30 まで)・`address`。案から作った予定は `stops`・`lat`・`lng`・`suggestionId` も(作るのも関数。`createdAt`・`updatedAt` は関数が `FieldValue.serverTimestamp()` で書く) | 案の項目は関数だけが書く(アプリは消すだけできる)。予定の `memo`・前の形の `placeId` は 2026-12-02 に消した |
+| `memories` | `title`・`date`・`createdBy`・`createdAt`・`updatedAt`・`planId`・`placeIds`(行った場所の並び、30 まで)・`photos`(Storage のパスの並び、100 まで) | 前の形の `placeId`・ひとこと日記の `note` は 2026-12-02 に消した |
+| `specialDays` | `kind`(`birthday`・`other`)・`title`・`date`・`createdBy`・`createdAt`・`updatedAt`・`yearly` | 毎年の日と「◯周年」は表示のときに計算する |
 | `busy/{uid}` | `days`(日付の並び、400 まで)・`updatedAt` | 予定の名前・時刻は送らない |
 | `answers/{questionId}_{uid}` | `questionId`・`uid`・`text`(200 文字まで)・`answeredAt` | 書き直せない・消せない |
 | `questions/{questionId}` | `answeredOn`(`uid → 日付`) | 自分の答えと同じ書き込みでだけ |
 | `suggestions/{土曜}` | 下の表 | |
+
+`places`・`plans`・`memories`・`specialDays` の **`createdAt`・`updatedAt`**(2026-12-02): どちらもサーバーの時刻(Firestore の Timestamp)。作るときは両方、直すときは `updatedAt` だけを `FieldValue.serverTimestamp()` で書く。ルールは、作るときは `createdAt == request.time && updatedAt == request.time`、直すときは `createdAt` を変えさせず `updatedAt == request.time` を求める(端末の時刻をずらして並び順を入れ替えられないように)。アプリは DateTime で持ち、書いた直後でサーバーの時刻が決まるまで(null)は端末の時刻(いま)で読む。端末だけに保存する版は ISO 8601 の文字列。使い道は同じ日の並び順で、思い出は `createdAt` の新しい順、予定は日付・開始時刻のあと `createdAt` の古い順(並べ替えはアプリでする)。答え(`answers`)の `answeredAt` は変えていない。
 
 予定の `stops` の 1 つ: `startsAt`(`HH:mm`)・`name`・`note`・`walkMinutes`・`isMain`・`lat`・`lng`・`placeId`。案から作った予定の ID は、ペアと週から決める(`suggestionPlanId`。二重に押しても 1 つ)。
 

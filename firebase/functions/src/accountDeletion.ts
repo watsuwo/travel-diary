@@ -44,7 +44,7 @@ export function planCleanup(uid: string, pairs: readonly MemberPair[]): PairClea
 
 /**
  * ペアの下で、作った人の項目を持つコレクション (firestore.rules の author と、答えの uid)。
- * ここに挙げたものを、作った人が [uid] のものだけ消す。busy/{uid}・questions の answeredOn・places の hearts は別に片づける。
+ * ここに挙げたものを、作った人が [uid] のものだけ消す。busy/{uid}・questions の answeredOn は別に片づける。
  */
 export const OWN_POSTS: readonly { collection: string; field: string }[] = [
   { collection: 'places', field: 'addedBy' },

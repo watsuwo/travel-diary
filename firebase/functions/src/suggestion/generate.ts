@@ -10,7 +10,7 @@
 //   pairs/{pairId}.weekend         { active, stationId, stationName, genres: { uid: Genre[] } }  週末の案の設定。書くのはサーバーだけ
 //   pairs/{pairId}/suggestions/{その週末の土曜}  下の SuggestionDoc。書くのはサーバーだけ。ペアの 2 人が読める
 import type { Firestore } from 'firebase-admin/firestore';
-import { FieldValue } from 'firebase-admin/firestore';
+import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import {
   addDays,
   composeSuggestion,
@@ -117,9 +117,7 @@ export async function generateSuggestion(
   // 出さないもの: この週にもう出した場所、最近予定にした行きたい場所、最近決めた案の場所
   const excluded = new Set<string>(current?.shownIds ?? []);
   for (const d of plansSnap.docs) {
-    const placeId = d.get('placeId');
-    if (typeof placeId === 'string') excluded.add(`place:${placeId}`);
-    // アプリの予定は、行く場所を placeIds に複数持つ
+    // 予定は、行く場所を placeIds に複数持つ
     const placeIds: unknown = d.get('placeIds');
     if (Array.isArray(placeIds)) for (const id of placeIds) if (typeof id === 'string') excluded.add(`place:${id}`);
   }
@@ -168,7 +166,7 @@ export async function generateSuggestion(
       const g = placeGenre(d.get('tag'));
       const lat = d.get('lat'), lng = d.get('lng');
       if (!g || typeof lat !== 'number' || typeof lng !== 'number') return [];
-      return [near({ id: d.id, name: String(d.get('name')), genre: g, createdAt: String(d.get('createdAt') ?? today), lat, lng, distanceM: 0 })];
+      return [near({ id: d.id, name: String(d.get('name')), genre: g, createdAt: savedAt(d.get('createdAt'), today), lat, lng, distanceM: 0 })];
     })
     .filter((p) => p.distanceM <= MAX_DISTANCE_M && !excluded.has(`place:${p.id}`));
 
@@ -223,7 +221,14 @@ function genre(v: unknown): Genre | null {
   return typeof v === 'string' && (GENRES as readonly string[]).includes(v) ? (v as Genre) : null;
 }
 
-/** 行きたい場所のタグから。旅行 (trip) は半日の案にならないので使わない。 */
-function placeGenre(tag: unknown): StopGenre | null {
-  return tag === 'food' ? 'food' : tag === 'outing' ? 'outing' : null;
+/** 行きたい場所のタグから。旅行 (trip) は半日の案にならないので使わない。ご飯以外 (お店・観光・自然・その他) は「おでかけ」。 */
+export function placeGenre(tag: unknown): StopGenre | null {
+  if (tag === 'food') return 'food';
+  if (tag === 'trip') return null;
+  return typeof tag === 'string' ? 'outing' : null;
+}
+
+/** 行きたい場所を保存した時刻 (サーバーの時刻 Timestamp) を ISO 8601 の文字列にする。読めなければ today。 */
+function savedAt(value: unknown, today: string): string {
+  return value instanceof Timestamp ? value.toDate().toISOString() : today;
 }

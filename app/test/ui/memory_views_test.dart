@@ -14,9 +14,10 @@ import '../support/fakes.dart';
 import 'flow_test.dart' show openTab;
 
 Place place(String id, String name, {PlaceLocation? location}) => Place(
+  updatedAt: DateTime(2024, 1, 1),
   id: id,
   name: name,
-  tag: PlaceTag.outing,
+  tag: PlaceTag.other,
   addedBy: 'me',
   createdAt: DateTime(2024, 1, 1),
   location: location,
@@ -29,6 +30,8 @@ Memory memory(
   List<String> placeIds = const [],
   List<String> photos = const [],
 }) => Memory(
+  createdAt: DateTime(2024),
+  updatedAt: DateTime(2024),
   id: id,
   title: title,
   date: date,
@@ -187,6 +190,29 @@ void main() {
       ], places).unplaced,
       1,
     );
+  });
+
+  test('同じ日の思い出は、作った時刻の新しい順に並べる', () {
+    Memory at(String id, DateTime date, DateTime createdAt) => Memory(
+      createdAt: createdAt,
+      updatedAt: createdAt,
+      id: id,
+      title: id,
+      date: date,
+      createdBy: 'me',
+    );
+    final sorted = newestFirst([
+      at('old-same-day', DateTime(2024, 5, 4), DateTime(2024, 5, 4, 9)),
+      at('newer-day', DateTime(2024, 5, 5), DateTime(2024, 5, 5, 8)),
+      at('new-same-day', DateTime(2024, 5, 4), DateTime(2024, 5, 4, 21)),
+      at('mid-same-day', DateTime(2024, 5, 4), DateTime(2024, 5, 4, 15)),
+    ]);
+    expect(sorted.map((m) => m.id), [
+      'newer-day',
+      'new-same-day',
+      'mid-same-day',
+      'old-same-day',
+    ]);
   });
 
   testWidgets('思い出の詳細で、写真が一覧で見え、押すと大きく見られる。めくると何枚目かが変わる', (t) async {

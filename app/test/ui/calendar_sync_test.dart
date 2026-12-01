@@ -166,6 +166,7 @@ void main() {
       data.copyWith(
         places: [
           Place(
+            updatedAt: DateTime(2024, 4, 1),
             id: 'p',
             name: '海辺のカフェ',
             tag: PlaceTag.food,

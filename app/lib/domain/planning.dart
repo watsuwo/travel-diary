@@ -17,15 +17,17 @@ Plan? nextPlan(Iterable<Plan> plans, DateTime today) {
 }
 
 /// 予定の並び: 日付の順、同じ日は開始時刻の順 (時刻のない予定はその日の最後)。
+/// 日付も時刻も同じなら、作った時刻の古い順 (先に決めた予定が先)。
 int comparePlans(Plan a, Plan b) {
   final d = a.date.compareTo(b.date);
   if (d != 0) return d;
-  return switch ((a.startTime, b.startTime)) {
+  final byTime = switch ((a.startTime, b.startTime)) {
     (final x?, final y?) => x.compareTo(y),
     (_?, null) => -1,
     (null, _?) => 1,
     _ => 0,
   };
+  return byTime != 0 ? byTime : a.createdAt.compareTo(b.createdAt);
 }
 
 /// 行きたい場所のこれからの予定 (today を含む、いちばん近いもの)。なければ null。

@@ -39,15 +39,21 @@ String specialDayLabel(AppLocalizations l, SpecialDay day, [DateTime? on]) {
 /// 行きたい場所のタグのアイコン (一覧・保存シートで同じものを使う)。
 IconData placeTagIcon(PlaceTag tag) => switch (tag) {
   PlaceTag.food => Icons.restaurant,
+  PlaceTag.shop => Icons.shopping_bag,
+  PlaceTag.sightseeing => Icons.photo_camera,
+  PlaceTag.nature => Icons.park,
   PlaceTag.trip => Icons.luggage,
-  PlaceTag.outing => Icons.park,
+  PlaceTag.other => Icons.more_horiz,
 };
 
 /// 行きたい場所のタグの表示名。
 String placeTagLabel(AppLocalizations l, PlaceTag tag) => switch (tag) {
   PlaceTag.food => l.placeTagFood,
+  PlaceTag.shop => l.placeTagShop,
+  PlaceTag.sightseeing => l.placeTagSightseeing,
+  PlaceTag.nature => l.placeTagNature,
   PlaceTag.trip => l.placeTagTrip,
-  PlaceTag.outing => l.placeTagOuting,
+  PlaceTag.other => l.placeTagOther,
 };
 
 /// 招待コードで参加できなかった理由の文。

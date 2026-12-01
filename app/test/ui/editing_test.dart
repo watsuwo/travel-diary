@@ -16,26 +16,37 @@ import 'flow_test.dart' show openTab;
 AppData data() => seededData(withPartner: true).copyWith(
   places: [
     Place(
+      updatedAt: DateTime(2024, 4, 1),
       id: 'kamakura',
       name: '鎌倉の大仏',
-      tag: PlaceTag.outing,
+      tag: PlaceTag.other,
       addedBy: 'you',
       createdAt: DateTime(2024, 4, 1),
       address: '鎌倉市',
     ),
     Place(
+      updatedAt: DateTime(2024, 4, 2),
       id: 'enoshima',
       name: '江の島',
-      tag: PlaceTag.outing,
+      tag: PlaceTag.other,
       addedBy: 'you',
       createdAt: DateTime(2024, 4, 2),
     ),
   ],
   plans: [
-    Plan(id: 'p1', title: 'おでかけ', date: DateTime(2024, 5, 1), createdBy: 'you'),
+    Plan(
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+      id: 'p1',
+      title: 'おでかけ',
+      date: DateTime(2024, 5, 1),
+      createdBy: 'you',
+    ),
   ],
   memories: [
     Memory(
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
       id: 'm1',
       title: '花火',
       date: DateTime(2024, 4, 20),
@@ -89,7 +100,7 @@ void main() {
       final plan = repo.data!.plans.single;
       expect(plan.title, '鎌倉');
       expect(plan.date, DateTime(2024, 5, 1));
-      expect(plan.placeId, 'kamakura');
+      expect(plan.firstPlaceId, 'kamakura');
       // 選んだ場所の住所を引き継ぐ。作った人は変えない
       expect(plan.address, '鎌倉市');
       expect(plan.createdBy, 'you');
@@ -172,7 +183,7 @@ void main() {
       await t.pumpAndSettle();
       final added = repo.data!.plans.last;
       expect(added.title, '鎌倉の大仏');
-      expect(added.placeId, 'kamakura');
+      expect(added.firstPlaceId, 'kamakura');
     });
 
     testWidgets('予定には行きたい場所をいくつでも選べる。選んだ場所はどれも「行く予定」になる', (t) async {
@@ -350,7 +361,7 @@ void main() {
 
       final added = repo.data!.places.firstWhere((p) => p.name == '江の島の灯台');
       expect(added.location, fakeMapTapLocation);
-      expect(added.tag, PlaceTag.outing);
+      expect(added.tag, PlaceTag.other);
       expect(find.byKey(Key('memory.placeChip.${added.id}')), findsOneWidget);
 
       await t.ensureVisible(find.byKey(const Key('memory.save')));

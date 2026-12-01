@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../data/hint_store.dart';
+import '../domain/memory_views.dart';
 import '../domain/models.dart';
 import '../domain/place_preview.dart';
 import '../domain/planning.dart';
@@ -65,10 +66,10 @@ class PlaceDetailScreen extends ConsumerWidget {
       skipped: skipped,
     );
     // ここでの思い出 (新しい順)
-    final memories = [
+    final memories = newestFirst([
       for (final m in data.memories)
         if (m.placeIds.contains(place.id)) m,
-    ]..sort((a, b) => b.date.compareTo(a.date));
+    ]);
     final source = webUrl(place.url);
 
     return Scaffold(

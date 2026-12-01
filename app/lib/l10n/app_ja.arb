@@ -109,13 +109,25 @@
   "@placeTagFood": {
     "description": "行きたい場所のタグ: ご飯"
   },
+  "placeTagShop": "お店",
+  "@placeTagShop": {
+    "description": "行きたい場所のタグ: お店"
+  },
+  "placeTagSightseeing": "観光",
+  "@placeTagSightseeing": {
+    "description": "行きたい場所のタグ: 観光"
+  },
+  "placeTagNature": "自然",
+  "@placeTagNature": {
+    "description": "行きたい場所のタグ: 自然"
+  },
   "placeTagTrip": "旅行",
   "@placeTagTrip": {
     "description": "行きたい場所のタグ: 旅行"
   },
-  "placeTagOuting": "おでかけ",
-  "@placeTagOuting": {
-    "description": "行きたい場所のタグ: おでかけ"
+  "placeTagOther": "その他",
+  "@placeTagOther": {
+    "description": "行きたい場所のタグ: その他"
   },
   "placeTagAll": "すべて",
   "@placeTagAll": {

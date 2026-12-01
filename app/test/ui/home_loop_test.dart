@@ -13,6 +13,8 @@ void main() {
       seededData(withPartner: true).copyWith(
         plans: [
           Plan(
+            createdAt: DateTime(2024),
+            updatedAt: DateTime(2024),
             id: 'p',
             title: '水族館',
             date: DateTime(2024, 4, 28),
@@ -42,12 +44,16 @@ void main() {
       seededData(withPartner: true).copyWith(
         memories: [
           Memory(
+            createdAt: DateTime(2024),
+            updatedAt: DateTime(2024),
             id: 'm',
             title: '花火',
             date: DateTime(2024, 4, 30),
             createdBy: 'you',
           ),
           Memory(
+            createdAt: DateTime(2024),
+            updatedAt: DateTime(2024),
             id: 'mine',
             title: '自分の',
             date: DateTime(2024, 4, 30),
@@ -85,6 +91,8 @@ void main() {
             seededData(withPartner: true).copyWith(
               memories: [
                 Memory(
+                  createdAt: DateTime(2024),
+                  updatedAt: DateTime(2024),
                   id: 'a',
                   title: '桜',
                   date: DateTime(2024, 4, 1),
@@ -114,6 +122,8 @@ void main() {
             seededData(withPartner: true).copyWith(
               memories: [
                 Memory(
+                  createdAt: DateTime(2024),
+                  updatedAt: DateTime(2024),
                   id: 'b',
                   title: '海',
                   date: DateTime(2024, 3, 10),

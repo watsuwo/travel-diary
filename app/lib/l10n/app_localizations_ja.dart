@@ -106,10 +106,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get placeTagFood => 'ご飯';
 
   @override
+  String get placeTagShop => 'お店';
+
+  @override
+  String get placeTagSightseeing => '観光';
+
+  @override
+  String get placeTagNature => '自然';
+
+  @override
   String get placeTagTrip => '旅行';
 
   @override
-  String get placeTagOuting => 'おでかけ';
+  String get placeTagOther => 'その他';
 
   @override
   String get placeTagAll => 'すべて';

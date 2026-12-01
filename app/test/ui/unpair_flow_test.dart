@@ -10,10 +10,24 @@ import 'flow_test.dart' show openTab;
 /// 2024-05-01 に「1年前の今日」と「思い出にする？」が出るデータ。
 AppData homeData() => seededData(withPartner: true).copyWith(
   plans: [
-    Plan(id: 'pn', title: '映画', date: DateTime(2024, 4, 28), createdBy: 'you'),
+    Plan(
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+      id: 'pn',
+      title: '映画',
+      date: DateTime(2024, 4, 28),
+      createdBy: 'you',
+    ),
   ],
   memories: [
-    Memory(id: 'm', title: '花火', date: DateTime(2023, 5, 1), createdBy: 'me'),
+    Memory(
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+      id: 'm',
+      title: '花火',
+      date: DateTime(2023, 5, 1),
+      createdBy: 'me',
+    ),
   ],
 );
 

@@ -9,6 +9,7 @@ import 'flow_test.dart' show openTab;
 AppData data() => seededData(withPartner: true).copyWith(
   places: [
     Place(
+      updatedAt: DateTime(2024, 4, 1),
       id: 'cafe',
       name: '海辺のカフェ',
       tag: PlaceTag.food,
@@ -38,10 +39,32 @@ void main() {
     await t.pump();
     expect(find.text('タグを選んでください。'), findsOneWidget);
     expect(submit(t).onPressed, isNull);
-    await t.tap(find.byKey(const Key('save.tag.outing')));
+    await t.tap(find.byKey(const Key('save.tag.other')));
     await t.pump();
     expect(find.text('タグを選んでください。'), findsNothing);
     expect(submit(t).onPressed, isNotNull);
+  });
+
+  testWidgets('タグの札は 6 つで、3 つずつ 2 段に並ぶ', (t) async {
+    await openSheet(t);
+    Offset at(String name) => t.getCenter(find.byKey(Key('save.tag.$name')));
+    for (final name in [
+      'food',
+      'shop',
+      'sightseeing',
+      'nature',
+      'trip',
+      'other',
+    ]) {
+      expect(find.byKey(Key('save.tag.$name')), findsOneWidget);
+    }
+    // 1 段目 (ご飯・お店・観光) と 2 段目 (自然・旅行・その他) で、縦の位置がそろう
+    expect(at('food').dy, at('shop').dy);
+    expect(at('shop').dy, at('sightseeing').dy);
+    expect(at('nature').dy, at('trip').dy);
+    expect(at('trip').dy, at('other').dy);
+    expect(at('nature').dy, greaterThan(at('food').dy));
+    expect(at('nature').dx, at('food').dx);
   });
 
   testWidgets('同じ名前の場所がもうあれば聞く。「やめる」なら保存せず、「保存」なら 2 つにする', (t) async {

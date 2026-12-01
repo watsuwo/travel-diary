@@ -1,6 +1,6 @@
 // FirestoreAppRepository のユニットテスト。偽物の Firestore (fake_cloud_firestore) で、端末なしで速く確かめる。
 //
-// ここで見るのは、Firebase がなくても決まることだけ: 前からある文書の読み方・招待コードの形の判定・
+// ここで見るのは、Firebase がなくても決まることだけ: 書く項目・作った時刻と直した時刻の扱い・招待コードの形の判定・
 // サーバーのエラーの置き換え。読み書きが相手に届くか、セキュリティルール・Cloud Functions の joinPair・
 // サーバーの時刻とかみ合うかは、結合テスト (integration_test/firebase_emulator_test.dart) で
 // Firebase Local Emulator Suite につないで確かめる (偽物では hasPendingWrites などが本物と違うため)。
@@ -8,6 +8,7 @@
 import 'dart:async';
 
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:odekake_techo/data/app_repository.dart';
@@ -54,20 +55,24 @@ void main() {
     return () => latest!;
   }
 
-  test('前からある文書 (項目が欠けている) も読める', () async {
-    await db.doc('users/alice').set({'pairId': 'old'});
-    await db.doc('pairs/old').set({
+  test('書いた直後でサーバーの時刻がまだ決まっていない (null) 文書は、端末の時刻 (いま) で読む', () async {
+    await db.doc('users/alice').set({'pairId': 'pair'});
+    await db.doc('pairs/pair').set({
       'members': ['alice'],
-      'startedOn': '2023-01-01',
+      'inviteCode': 'ABC234',
     });
-    await db.doc('pairs/old/places/p1').set({
+    await db.doc('pairs/pair/places/p1').set({
       'name': 'カフェ',
-      'createdAt': '2023-02-01T10:00:00.000',
+      'tag': 'food',
+      'addedBy': 'alice',
+      'createdAt': null,
+      'updatedAt': null,
     });
+    final before = DateTime.now();
     final now = await follow(repo('alice', join: noJoin));
-    expect(now().pair!.inviteCode, '');
-    expect(now().places.single.tag, PlaceTag.outing);
-    expect(now().places.single.hearts, isEmpty);
+    final place = now().places.single;
+    expect(place.createdAt.isBefore(before), isFalse);
+    expect(place.updatedAt.isBefore(before), isFalse);
   });
 
   test('予定・思い出の編集は、アプリが書ける項目だけを書く (週末の案の項目・作った人はそのまま。写真は渡した並びで書く)', () async {
@@ -79,10 +84,13 @@ void main() {
     final stops = [
       {'startsAt': '13:00', 'name': '美術館'},
     ];
+    final created = Timestamp.fromDate(DateTime(2024, 4, 1));
     await db.doc('pairs/pair/plans/p1').set({
       'title': '週末の案',
       'date': '2024-05-04',
       'createdBy': 'bob',
+      'createdAt': created,
+      'updatedAt': created,
       'stops': stops,
       'suggestionId': '2024-05-04',
     });
@@ -90,6 +98,8 @@ void main() {
       'title': '花火',
       'date': '2024-04-20',
       'createdBy': 'bob',
+      'createdAt': created,
+      'updatedAt': created,
       'photos': ['pairs/pair/memories/m1/1.jpg'],
     });
     final r = repo('alice', join: noJoin);
@@ -97,6 +107,8 @@ void main() {
     final plan = now().plans.single;
     await r.updatePlan(
       Plan(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
         id: plan.id,
         title: '美術館めぐり',
         date: DateTime(2024, 5, 5),
@@ -107,6 +119,8 @@ void main() {
     final memory = now().memories.single;
     await r.updateMemory(
       Memory(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
         id: memory.id,
         title: '花火大会',
         date: DateTime(2024, 4, 21),
@@ -119,8 +133,12 @@ void main() {
     final p = (await db.doc('pairs/pair/plans/p1').get()).data()!;
     expect(p['title'], '美術館めぐり');
     expect(p['date'], '2024-05-05');
-    expect(p['placeId'], 'p9');
+    expect(p['placeIds'], ['p9']);
+    expect(p.containsKey('placeId'), isFalse);
     expect(p['createdBy'], 'bob');
+    // 作った時刻はそのまま、直した時刻だけサーバーの時刻に変わる
+    expect(p['createdAt'], created);
+    expect(p['updatedAt'], isNot(created));
     expect(p['stops'], stops);
     expect(p['suggestionId'], '2024-05-04');
     final m = (await db.doc('pairs/pair/memories/m1').get()).data()!;
@@ -128,6 +146,8 @@ void main() {
     expect(m['date'], '2024-04-21');
     expect(m['placeIds'], ['p9']);
     expect(m['createdBy'], 'bob');
+    expect(m['createdAt'], created);
+    expect(m['updatedAt'], isNot(created));
     expect(m['photos'], ['pairs/pair/memories/m1/1.jpg']);
   });
 
@@ -152,8 +172,9 @@ void main() {
     Future<Map<String, dynamic>?> raw(String path) async =>
         (await db.doc(path).get()).data();
 
-    test('行きたい場所: 作って、中身を直し (位置は消せる)、ハートは自分の分だけ、消せる', () async {
+    test('行きたい場所: 作って (作った時刻と直した時刻はサーバーの時刻)、中身を直し (位置は消せる)、消せる', () async {
       final place = Place(
+        updatedAt: DateTime(2024, 5, 1),
         id: 'p1',
         name: 'カフェ',
         tag: PlaceTag.food,
@@ -161,28 +182,29 @@ void main() {
         createdAt: DateTime(2024, 5, 1),
         url: 'https://example.com',
         address: '東京',
-        memo: 'テラス席',
         location: const PlaceLocation(35.1, 139.2),
       );
       await r.addPlace(place);
       await pumpEventQueue();
       expect(now().places.single.name, 'カフェ');
       expect(now().places.single.location?.lat, 35.1);
+      // 作った時刻・直した時刻は、端末の時刻ではなくサーバーの時刻 (Timestamp) で書く
+      var raw1 = (await raw('pairs/pair/places/p1'))!;
+      expect(raw1['createdAt'], isA<Timestamp>());
+      expect(raw1['updatedAt'], isA<Timestamp>());
+      expect(raw1.containsKey('memo'), isFalse);
+      expect(raw1.containsKey('hearts'), isFalse);
+      final createdAt = raw1['createdAt'];
 
-      // 相手が付けたハートは、書き換えで消えない
-      await db.doc('pairs/pair/places/p1').update({
-        'hearts': ['bob'],
-      });
-      await r.updatePlace(
-        place.copyWith(name: '海辺のカフェ', memo: '', clearLocation: true),
-      );
+      await r.updatePlace(place.copyWith(name: '海辺のカフェ', clearLocation: true));
       await pumpEventQueue();
-      var p = now().places.single;
+      final p = now().places.single;
       expect(p.name, '海辺のカフェ');
-      expect(p.memo, '');
       expect(p.location, isNull);
-      expect(p.hearts, {'bob'});
       expect(p.addedBy, 'alice');
+      // 作った時刻は変わらない
+      raw1 = (await raw('pairs/pair/places/p1'))!;
+      expect(raw1['createdAt'], createdAt);
 
       await r.deletePlace('p1');
       await pumpEventQueue();
@@ -192,34 +214,39 @@ void main() {
 
     test('予定: 作って、直し (行きたい場所は外せる)、消せる', () async {
       final plan = Plan(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
         id: 'pl1',
         title: '鎌倉',
         date: DateTime(2024, 5, 4),
         createdBy: 'alice',
         placeIds: ['p1'],
         address: '鎌倉',
-        memo: '朝から',
       );
       await r.addPlan(plan);
       await pumpEventQueue();
       expect(now().plans.single.title, '鎌倉');
-      expect(now().plans.single.placeId, 'p1');
+      expect(now().plans.single.placeIds, ['p1']);
+      expect(
+        (await raw('pairs/pair/plans/pl1'))!['createdAt'],
+        isA<Timestamp>(),
+      );
 
       await r.updatePlan(
         Plan(
+          createdAt: DateTime(2024),
+          updatedAt: DateTime(2024),
           id: 'pl1',
           title: '江ノ島',
           date: DateTime(2024, 5, 5),
           createdBy: 'alice',
-          memo: '',
         ),
       );
       await pumpEventQueue();
       final p = now().plans.single;
       expect(p.title, '江ノ島');
       expect(p.date, DateTime(2024, 5, 5));
-      expect(p.placeId, isNull);
-      expect(p.memo, '');
+      expect(p.placeIds, isEmpty);
 
       await r.deletePlan('pl1');
       await pumpEventQueue();
@@ -229,6 +256,8 @@ void main() {
     test('思い出: 作って、直し (行った場所は外せる)、消せる', () async {
       await r.addMemory(
         Memory(
+          createdAt: DateTime(2024),
+          updatedAt: DateTime(2024),
           id: 'm1',
           title: '花火',
           date: DateTime(2024, 4, 20),
@@ -243,6 +272,8 @@ void main() {
 
       await r.updateMemory(
         Memory(
+          createdAt: DateTime(2024),
+          updatedAt: DateTime(2024),
           id: 'm1',
           title: '花火大会',
           date: DateTime(2024, 4, 21),
@@ -268,18 +299,26 @@ void main() {
 
     test('記念日: 作って、同じ id で直し、消せる', () async {
       SpecialDay day(String title) => SpecialDay(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
         id: 'sd1',
         kind: SpecialDayKind.other,
         title: title,
         date: DateTime(2023, 12, 24),
         createdBy: 'alice',
       );
-      await r.saveSpecialDay(day('初めて会った日'));
+      await r.addSpecialDay(day('初めて会った日'));
       await pumpEventQueue();
       expect(now().specialDays.single.title, '初めて会った日');
-      await r.saveSpecialDay(day('はじめての旅行'));
+      final createdAt = (await raw('pairs/pair/specialDays/sd1'))!['createdAt'];
+      expect(createdAt, isA<Timestamp>());
+      await r.updateSpecialDay(day('はじめての旅行'));
       await pumpEventQueue();
       expect(now().specialDays.single.title, 'はじめての旅行');
+      expect(
+        (await raw('pairs/pair/specialDays/sd1'))!['createdAt'],
+        createdAt,
+      );
       await r.deleteSpecialDay('sd1');
       await pumpEventQueue();
       expect(now().specialDays, isEmpty);
