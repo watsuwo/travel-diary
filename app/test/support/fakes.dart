@@ -447,11 +447,13 @@ class FakeWeekendService implements WeekendService {
 
 /// 日付を回して選ぶシート (pickDateWheel) で、[date] にして「この日にする」を押す。省略したらはじめの日のまま。
 Future<void> chooseWheelDate(WidgetTester t, [DateTime? date]) async {
-  if (date != null) {
-    t
-        .widget<CupertinoDatePicker>(find.byKey(const Key('date.wheel')))
-        .onDateTimeChanged(date);
-  }
+  // 日を渡さなければ、ホイールを回して元の日に戻したことにする
+  // (誕生日のように、回すまで「完了」を押せないシートがある)
+  final wheel = t.widget<CupertinoDatePicker>(
+    find.byKey(const Key('date.wheel')),
+  );
+  wheel.onDateTimeChanged(date ?? wheel.initialDateTime);
+  await t.pump();
   await t.tap(find.byKey(const Key('date.done')));
   await t.pumpAndSettle();
 }

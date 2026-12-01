@@ -53,6 +53,8 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
       context,
       title: context.l10n.pairingBirthdayLabel,
       initial: _birthday ?? DateTime(now.year - 25, now.month, now.day),
+      // まだ選んでいなければ、仮の日のまま「完了」を押せない (今日が誕生日になってしまうので)
+      mustTurn: _birthday == null,
       first: DateTime(1900),
       last: now,
     );
