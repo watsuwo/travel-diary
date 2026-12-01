@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/place_search.dart';
 import '../domain/models.dart';
 import '../state/app_controller.dart';
 import 'l10n.dart';
@@ -22,8 +23,9 @@ Future<MapPickResult?> pickLocationOnMap(
 );
 
 /// 行きたい場所の地図の位置を決める。地図を押した所にピンを立て、「この位置にする」で決める。
+/// 上の検索欄で、住所・駅・施設の名前から探せる (端末の住所検索。はじめは場所の名前を入れておく)。
 /// 住所は手で入れず、ここで位置を決める (docs/DESIGN.md「03 保存シート」)。
-/// 場所の検索 (Places API) は従量課金なので使わない (docs/PRODUCT.md「システム構成」)。
+/// Google の場所の検索 (Places API) は従量課金なので使わない (docs/PRODUCT.md「システム構成」)。
 class MapPickScreen extends ConsumerStatefulWidget {
   const MapPickScreen({super.key, required this.name, this.initial});
 
@@ -36,6 +38,47 @@ class MapPickScreen extends ConsumerStatefulWidget {
 
 class _MapPickScreenState extends ConsumerState<MapPickScreen> {
   late PlaceLocation? _picked = widget.initial;
+  late final _query = TextEditingController(text: widget.name);
+
+  /// 地図を動かす先 (検索で選んだ位置)。
+  PlaceLocation? _focus;
+
+  /// 検索の結果。null なら、まだ探していない (または選び終えた)。
+  List<PlaceSearchResult>? _results;
+  var _searching = false;
+
+  @override
+  void dispose() {
+    _query.dispose();
+    super.dispose();
+  }
+
+  Future<void> _search() async {
+    final query = _query.text.trim();
+    if (query.isEmpty) return;
+    FocusScope.of(context).unfocus();
+    setState(() => _searching = true);
+    final results = await ref.read(placeSearchProvider)(
+      query,
+      Localizations.localeOf(context),
+    );
+    if (!mounted) return;
+    setState(() {
+      _searching = false;
+      // 1 つだけなら、すぐそこにピンを立てる
+      if (results.length == 1) {
+        _choose(results.single);
+      } else {
+        _results = results;
+      }
+    });
+  }
+
+  void _choose(PlaceSearchResult r) {
+    _picked = r.location;
+    _focus = r.location;
+    _results = null;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -63,9 +106,67 @@ class _MapPickScreenState extends ConsumerState<MapPickScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: Text(l.mapPickHint(widget.name)),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+            child: TextField(
+              key: const Key('mapPick.search'),
+              controller: _query,
+              textInputAction: TextInputAction.search,
+              onSubmitted: (_) => _search(),
+              decoration: InputDecoration(
+                labelText: l.mapPickSearchLabel,
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _searching
+                    ? const Padding(
+                        padding: EdgeInsets.all(14),
+                        child: SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      )
+                    : IconButton(
+                        key: const Key('mapPick.searchGo'),
+                        tooltip: l.mapPickSearchTooltip,
+                        icon: const Icon(Icons.arrow_forward),
+                        onPressed: _search,
+                      ),
+              ),
+            ),
           ),
+          if (_results case final results?)
+            results.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                    child: Text(
+                      l.mapPickSearchEmpty,
+                      key: const Key('mapPick.searchEmpty'),
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  )
+                : ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 240),
+                    child: ListView(
+                      shrinkWrap: true,
+                      children: [
+                        for (final (i, r) in results.indexed)
+                          ListTile(
+                            key: Key('mapPick.result.$i'),
+                            leading: const Icon(Icons.place_outlined),
+                            title: Text(r.label),
+                            onTap: () => setState(() => _choose(r)),
+                          ),
+                      ],
+                    ),
+                  )
+          else
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              child: Text(
+                l.mapPickHint(widget.name),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
           Expanded(
             child: ref.watch(mapViewBuilderProvider)(
               MapViewConfig(
@@ -74,6 +175,7 @@ class _MapPickScreenState extends ConsumerState<MapPickScreen> {
                     MapPin(id: 'picked', title: widget.name, location: picked),
                 ],
                 fallbackCenter: others.isEmpty ? null : others.last,
+                focus: _focus,
                 onMapTap: (loc) => setState(() => _picked = loc),
               ),
             ),

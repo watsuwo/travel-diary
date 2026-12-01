@@ -1,6 +1,7 @@
 // 行きたい場所を地図で見る・地図で位置を決める。
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:odekake_techo/data/place_search.dart';
 import 'package:odekake_techo/domain/models.dart';
 
 import '../support/fakes.dart';
@@ -70,6 +71,53 @@ void main() {
     expect(repo.data!.places.single.location, fakeMapTapLocation);
     // 詳細に戻り、小さな地図にピンが出る
     expect(find.byKey(const Key('map.pin.b')), findsOneWidget);
+  });
+
+  testWidgets('地図の画面で検索できる。はじめは場所の名前が入っていて、いくつか見つかれば選ぶ', (t) async {
+    final queries = <String>[];
+    Future<List<PlaceSearchResult>> search(String q, Locale _) async {
+      queries.add(q);
+      return switch (q) {
+        '海辺のカフェ' => const [],
+        '鎌倉駅' => const [
+          (label: '鎌倉駅(神奈川県 鎌倉市)', location: PlaceLocation(35.319, 139.550)),
+          (label: '鎌倉駅(東京都 葛飾区)', location: PlaceLocation(35.74, 139.86)),
+        ],
+        _ => const [],
+      };
+    }
+
+    final repo = MemoryAppRepository(
+      seededData().copyWith(places: [place('b', '海辺のカフェ')]),
+    );
+    await t.pumpWidget(testApp(testOverrides(repo: repo, placeSearch: search)));
+    await t.pumpAndSettle();
+    await openTab(t, '行きたい');
+    await t.tap(find.text('海辺のカフェ'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('place.pickLocation')));
+    await t.pumpAndSettle();
+
+    // 場所の名前で探して、見つからなければそう書く
+    await t.tap(find.byKey(const Key('mapPick.searchGo')));
+    await t.pumpAndSettle();
+    expect(queries, ['海辺のカフェ']);
+    expect(find.byKey(const Key('mapPick.searchEmpty')), findsOneWidget);
+
+    await t.enterText(find.byKey(const Key('mapPick.search')), '鎌倉駅');
+    await t.testTextInput.receiveAction(TextInputAction.search);
+    await t.pumpAndSettle();
+    expect(find.text('鎌倉駅(東京都 葛飾区)'), findsOneWidget);
+    await t.tap(find.byKey(const Key('mapPick.result.0')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('mapPick.result.0')), findsNothing);
+
+    await t.tap(find.byKey(const Key('mapPick.save')));
+    await t.pumpAndSettle();
+    expect(
+      repo.data!.places.single.location,
+      const PlaceLocation(35.319, 139.550),
+    );
   });
 
   testWidgets('位置を消せる', (t) async {

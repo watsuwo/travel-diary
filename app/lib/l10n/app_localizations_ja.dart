@@ -1591,4 +1591,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get homeUpcomingTitle => 'これから';
+
+  @override
+  String get mapPickSearchLabel => '住所・駅・施設の名前で探す';
+
+  @override
+  String get mapPickSearchTooltip => '検索';
+
+  @override
+  String get mapPickSearchEmpty => '見つかりませんでした。住所や駅の名前で探すか、地図を押して決めてください。';
 }

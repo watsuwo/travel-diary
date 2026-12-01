@@ -2720,6 +2720,24 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'これから'**
   String get homeUpcomingTitle;
+
+  /// 地図で位置を決める画面の検索欄のラベル
+  ///
+  /// In ja, this message translates to:
+  /// **'住所・駅・施設の名前で探す'**
+  String get mapPickSearchLabel;
+
+  /// 検索欄の右のボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'検索'**
+  String get mapPickSearchTooltip;
+
+  /// 検索で見つからなかったとき
+  ///
+  /// In ja, this message translates to:
+  /// **'見つかりませんでした。住所や駅の名前で探すか、地図を押して決めてください。'**
+  String get mapPickSearchEmpty;
 }
 
 class _AppLocalizationsDelegate

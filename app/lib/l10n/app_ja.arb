@@ -2116,5 +2116,17 @@
   "homeUpcomingTitle": "これから",
   "@homeUpcomingTitle": {
     "description": "ホーム: これからの予定と記念日の見出し"
+  },
+  "mapPickSearchLabel": "住所・駅・施設の名前で探す",
+  "@mapPickSearchLabel": {
+    "description": "地図で位置を決める画面の検索欄のラベル"
+  },
+  "mapPickSearchTooltip": "検索",
+  "@mapPickSearchTooltip": {
+    "description": "検索欄の右のボタン"
+  },
+  "mapPickSearchEmpty": "見つかりませんでした。住所や駅の名前で探すか、地図を押して決めてください。",
+  "@mapPickSearchEmpty": {
+    "description": "検索で見つからなかったとき"
   }
 }

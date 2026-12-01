@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';
+import 'package:odekake_techo/data/place_search.dart';
 import 'package:odekake_techo/data/app_lock_store.dart';
 import 'package:odekake_techo/data/app_repository.dart';
 import 'package:odekake_techo/data/authenticator.dart';
@@ -123,6 +124,7 @@ List<Override> testOverrides({
   FakePhotoLibrary? photoLibrary,
   MapViewBuilder? mapView,
   FakeWeekendService? weekend,
+  PlaceSearch? placeSearch,
 }) => [
   appRepositoryProvider.overrideWithValue(repo),
   photoStoreProvider.overrideWithValue(
@@ -154,6 +156,10 @@ List<Override> testOverrides({
   // 地図はネイティブの部品なので、代わりの部品を出す
   mapViewBuilderProvider.overrideWithValue(
     mapView ?? (c) => FakeMapView(config: c),
+  ),
+  // 地図の検索は端末の機能なので、渡さなければ何も見つからないことにする
+  placeSearchProvider.overrideWithValue(
+    placeSearch ?? (_, _) async => const [],
   ),
   // 週末の案は、渡さなければ使えない版 (Firebase につないでいない) と同じにする
   weekendServiceProvider.overrideWithValue(weekend),
