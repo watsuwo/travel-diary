@@ -15,6 +15,7 @@ import 'package:odekake_techo/data/authenticator.dart';
 import 'package:odekake_techo/data/calendar_sync_store.dart';
 import 'package:odekake_techo/data/device_calendar_source.dart';
 import 'package:odekake_techo/data/hint_store.dart';
+import 'package:odekake_techo/data/list_settings_store.dart';
 import 'package:odekake_techo/data/notification_service.dart';
 import 'package:odekake_techo/data/photo_library.dart';
 import 'package:odekake_techo/domain/photo_candidates.dart';
@@ -120,6 +121,7 @@ List<Override> testOverrides({
   FakeCalendarSource? calendar,
   MemoryCalendarSyncStore? calendarSync,
   MemoryHintStore? hints,
+  MemoryListSettingsStore? listSettings,
   List<List<String>>? shared,
   MemoryNotificationSettingsStore? notificationSettings,
   FakeNotificationService? notifications,
@@ -127,6 +129,7 @@ List<Override> testOverrides({
   MapViewBuilder? mapView,
   FakeWeekendService? weekend,
   PlaceSearch? placeSearch,
+  PlaceAreaLookup? placeAreaLookup,
 }) => [
   appRepositoryProvider.overrideWithValue(repo),
   photoStoreProvider.overrideWithValue(
@@ -144,6 +147,9 @@ List<Override> testOverrides({
     calendarSync ?? MemoryCalendarSyncStore(),
   ),
   hintStoreProvider.overrideWithValue(hints ?? MemoryHintStore()),
+  listSettingsStoreProvider.overrideWithValue(
+    listSettings ?? MemoryListSettingsStore(),
+  ),
   notificationSettingsStoreProvider.overrideWithValue(
     notificationSettings ?? MemoryNotificationSettingsStore(),
   ),
@@ -162,6 +168,10 @@ List<Override> testOverrides({
   // 地図の検索は端末の機能なので、渡さなければ何も見つからないことにする
   placeSearchProvider.overrideWithValue(
     placeSearch ?? (_, _) async => const [],
+  ),
+  // 逆の住所検索 (位置から地域) も端末の機能なので、渡さなければ何も見つからないことにする
+  placeAreaLookupProvider.overrideWithValue(
+    placeAreaLookup ?? (_, _) async => null,
   ),
   // 週末の案は、渡さなければ使えない版 (Firebase につないでいない) と同じにする
   weekendServiceProvider.overrideWithValue(weekend),

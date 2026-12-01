@@ -167,6 +167,10 @@ class const Place({
 
   /// 地図に置く位置。共有元の URL から読み取るか、地図で決める。わからなければ null (地図には出ない)。
   final PlaceLocation? location,
+
+  /// 位置のある都道府県・市区町村 (地域で絞り込むため)。位置が決まったときに端末の住所検索で出す。
+  /// 位置がない・まだ出せていなければ null (docs/DESIGN.md「04 行きたい: 探す・絞り込む・並べ替える」)。
+  final PlaceArea? area,
 }) {
   Place copyWith({
     String? name,
@@ -176,6 +180,8 @@ class const Place({
     String? address,
     PlaceLocation? location,
     bool clearLocation = false,
+    PlaceArea? area,
+    bool clearArea = false,
   }) => Place(
     id: id,
     name: name ?? this.name,
@@ -186,6 +192,7 @@ class const Place({
     url: url ?? this.url,
     address: address ?? this.address,
     location: clearLocation ? null : location ?? this.location,
+    area: clearArea ? null : area ?? this.area,
   );
 
   Map<String, Object?> toJson() => {
@@ -200,6 +207,7 @@ class const Place({
     // 位置がないときも null を書く (書き換えで位置を消せるように)
     'lat': location?.lat,
     'lng': location?.lng,
+    'area': area?.toJson(),
   };
 
   factory fromJson(Map<String, Object?> j) => Place(
@@ -212,7 +220,40 @@ class const Place({
     url: j['url'] as String? ?? '',
     address: j['address'] as String? ?? '',
     location: PlaceLocation.tryParse(j['lat'], j['lng']),
+    area: PlaceArea.tryParse(j['area']),
   );
+}
+
+/// 行きたい場所の地域 (都道府県と市区町村)。市区町村が分からなければ空。
+class const PlaceArea({
+  required final String prefecture,
+  final String city = '',
+}) {
+  Map<String, Object?> toJson() => {'prefecture': prefecture, 'city': city};
+
+  /// 保存データを読む。都道府県がなければ null。
+  static PlaceArea? tryParse(Object? json) {
+    if (json is! Map) return null;
+    final prefecture = json['prefecture'];
+    if (prefecture is! String || prefecture.isEmpty) return null;
+    final city = json['city'];
+    return PlaceArea(prefecture: prefecture, city: city is String ? city : '');
+  }
+
+  /// 一覧・検索に出す名前 (「神奈川県 鎌倉市」)。
+  String get label => city.isEmpty ? prefecture : '$prefecture $city';
+
+  @override
+  bool operator ==(Object other) =>
+      other is PlaceArea &&
+      other.prefecture == prefecture &&
+      other.city == city;
+
+  @override
+  int get hashCode => Object.hash(prefecture, city);
+
+  @override
+  String toString() => 'PlaceArea($label)';
 }
 
 /// 緯度経度。

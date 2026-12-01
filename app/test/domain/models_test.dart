@@ -104,6 +104,38 @@ void main() {
     expect(next.updatedAt, DateTime(2024, 6, 1));
   });
 
+  test('地域: 保存して読める。位置を消すのとは別に、地域だけ消せる。都道府県がなければ読まない', () {
+    final place = Place(
+      id: 'pl',
+      name: 'カフェ',
+      tag: PlaceTag.food,
+      addedBy: 'a',
+      createdAt: DateTime(2024, 5, 1),
+      updatedAt: DateTime(2024, 5, 1),
+      location: const PlaceLocation(35.3, 139.5),
+      area: const PlaceArea(prefecture: '神奈川県', city: '鎌倉市'),
+    );
+    expect(place.toJson()['area'], {'prefecture': '神奈川県', 'city': '鎌倉市'});
+    expect(Place.fromJson(place.toJson()).area, place.area);
+    expect(place.area!.label, '神奈川県 鎌倉市');
+    expect(const PlaceArea(prefecture: '東京都').label, '東京都');
+    // 地域がないときも null を書く (書き換えで消せるように)
+    final cleared = place.copyWith(clearArea: true);
+    expect(cleared.area, isNull);
+    expect(cleared.toJson().containsKey('area'), isTrue);
+    expect(cleared.toJson()['area'], isNull);
+    expect(Place.fromJson(cleared.toJson()).area, isNull);
+    // 市区町村がなくても、都道府県があれば読める。都道府県がなければ読まない
+    expect(
+      PlaceArea.tryParse({'prefecture': '東京都'}),
+      const PlaceArea(prefecture: '東京都'),
+    );
+    expect(PlaceArea.tryParse({'city': '鎌倉市'}), isNull);
+    expect(PlaceArea.tryParse({'prefecture': '', 'city': '鎌倉市'}), isNull);
+    expect(PlaceArea.tryParse('神奈川県'), isNull);
+    expect(PlaceArea.tryParse(null), isNull);
+  });
+
   test('タグは 6 つ。名前で書き、知らない名前は other として読む', () {
     expect(PlaceTag.values.map((t) => t.name), [
       'food',

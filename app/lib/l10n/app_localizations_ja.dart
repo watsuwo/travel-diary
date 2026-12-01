@@ -121,9 +121,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get placeTagOther => 'その他';
 
   @override
-  String get placeTagAll => 'すべて';
-
-  @override
   String get tabHome => 'ホーム';
 
   @override
@@ -252,14 +249,6 @@ class AppLocalizationsJa extends AppLocalizations {
       '行きたい場所はまだありません。\nInstagram や Google マップで見つけた場所を「保存」から貯めましょう。';
 
   @override
-  String placesEmptyTag(String tag) {
-    return '「$tag」の行きたい場所はまだありません。';
-  }
-
-  @override
-  String get placesShowAll => 'すべての場所を見る';
-
-  @override
   String get savePlaceNewTitle => '行きたい場所の保存';
 
   @override
@@ -304,6 +293,16 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String placeDeleteConfirm(String name) {
     return '「$name」を行きたい場所から削除しますか？相手の一覧からも消えます。';
+  }
+
+  @override
+  String placeDeleteConfirmPlan(String name, String date) {
+    return '「$name」を行きたい場所から削除しますか？相手の一覧からも消えます。$dateの予定は残ります。';
+  }
+
+  @override
+  String placeDeleteConfirmPlans(String name, int count) {
+    return '「$name」を行きたい場所から削除しますか？相手の一覧からも消えます。この場所を入れた予定$count件は残ります。';
   }
 
   @override
@@ -1680,4 +1679,89 @@ class AppLocalizationsJa extends AppLocalizations {
   String notificationsAlwaysNote(String name) {
     return '$nameの参加・ペアの解除・データの削除の予告は、オフにできません。';
   }
+
+  @override
+  String get searchClearTooltip => '文字を消す';
+
+  @override
+  String get placesSearchHint => '名前・地域で探す';
+
+  @override
+  String get memoriesSearchHint => '題名・場所で探す';
+
+  @override
+  String get listSortTitle => '並べ替え';
+
+  @override
+  String get placeSortNewest => '新しく保存した順';
+
+  @override
+  String get placeSortOldest => '古く保存した順';
+
+  @override
+  String placeSortNearStation(String station) {
+    return '$station駅から近い順';
+  }
+
+  @override
+  String get memorySortNewest => '新しい順';
+
+  @override
+  String get memorySortOldest => '古い順';
+
+  @override
+  String get filterTag => 'タグ';
+
+  @override
+  String get filterArea => '地域';
+
+  @override
+  String get filterAddedBy => '保存した人';
+
+  @override
+  String filterChipMore(String first, int count) {
+    return '$firstほか$count';
+  }
+
+  @override
+  String get areaNone => '地域なし';
+
+  @override
+  String areaWholePrefecture(String prefecture) {
+    return '$prefectureすべて';
+  }
+
+  @override
+  String get addedByMe => '自分';
+
+  @override
+  String filterSummary(String conditions, int count) {
+    return '$conditionsで$count件';
+  }
+
+  @override
+  String get filterClear => '条件を外す';
+
+  @override
+  String get filterSheetClear => '外す';
+
+  @override
+  String filterSheetShow(int count) {
+    return '$count件を見る';
+  }
+
+  @override
+  String get placesNoMatch => '条件に合う場所がありません。';
+
+  @override
+  String get memoriesNoMatch => '条件に合う思い出がありません。';
+
+  @override
+  String get placeSortChipNewest => '新しい順';
+
+  @override
+  String get placeSortChipOldest => '古い順';
+
+  @override
+  String get placeSortChipNearStation => '駅から近い順';
 }

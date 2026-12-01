@@ -288,7 +288,13 @@ void main() {
     await t.scrollUntilVisible(
       find.byKey(const Key('memories.thumb.m5')),
       200,
-      scrollable: find.byType(Scrollable).first,
+      // 思い出の一覧 (検索欄の中の Scrollable ではなく)
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     expect(find.byKey(const Key('memories.thumb.m5')), findsOneWidget);
     expect(find.text('3/1'), findsOneWidget);
@@ -339,6 +345,9 @@ void main() {
     expect(find.text('今年'), findsOneWidget);
     expect(find.text('去年'), findsOneWidget);
 
+    // 年の札は横に流せる (右に並べ替えの札がある)。見えるところまで送ってから押す
+    await t.ensureVisible(find.byKey(const Key('memories.year.2023')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('memories.year.2023')));
     await t.pumpAndSettle();
     expect(find.text('2023年'), findsOneWidget);
@@ -347,6 +356,8 @@ void main() {
     await show(t, 'アルバム');
     expect(find.bySemanticsLabel(RegExp('今年')), findsNothing);
 
+    await t.ensureVisible(find.byKey(const Key('memories.year.all')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('memories.year.all')));
     await t.pumpAndSettle();
     await show(t, 'タイムライン');

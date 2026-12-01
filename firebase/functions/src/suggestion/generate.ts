@@ -7,7 +7,7 @@
 //   events/{id}                    { regionId, status, title, genre, spotId, venueName, startsOn, endsOn,
 //                                    closedDates, priceYen, requiresReservation, lat, lng, area }  同上。status が published のものだけ使う
 //   weather/{regionId}_{yyyy-MM-dd} { summary, precipitationProbability }               同上
-//   pairs/{pairId}.weekend         { active, stationId, stationName, genres: { uid: Genre[] } }  週末の案の設定。書くのはサーバーだけ
+//   pairs/{pairId}.weekend         { active, stationId, stationName, stationLat, stationLng, genres: { uid: Genre[] } }  週末の案の設定。書くのはサーバーだけ
 //   pairs/{pairId}/suggestions/{その週末の土曜}  下の SuggestionDoc。書くのはサーバーだけ。ペアの 2 人が読める
 import type { Firestore } from 'firebase-admin/firestore';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
