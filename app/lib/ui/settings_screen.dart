@@ -14,6 +14,7 @@ import 'format.dart';
 import '../data/notification_service.dart';
 import '../state/notification_controller.dart';
 import 'how_to_screen.dart';
+import 'date_wheel_sheet.dart';
 import 'l10n.dart';
 import 'section_heading.dart';
 import 'notification_settings_screen.dart';
@@ -82,12 +83,12 @@ class SettingsScreen extends ConsumerWidget {
                   ? l.settingsStartedOnUnset
                   : formatDateWithYear(l, pair.startedOn!),
               onTap: () async {
-                final picked = await showDatePicker(
-                  context: context,
-                  initialDate: pair.startedOn ?? ref.read(clockProvider)(),
-                  firstDate: DateTime(1950),
-                  lastDate: ref.read(clockProvider)(),
-                  helpText: l.pairingStartedOnHelp,
+                final picked = await pickDateWheel(
+                  context,
+                  title: l.settingsStartedOn,
+                  initial: pair.startedOn ?? ref.read(clockProvider)(),
+                  first: DateTime(1950),
+                  last: ref.read(clockProvider)(),
                 );
                 if (picked != null) {
                   await controller.updatePair(startedOn: picked);

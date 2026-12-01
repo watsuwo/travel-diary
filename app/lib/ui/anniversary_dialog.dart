@@ -5,6 +5,7 @@ import '../domain/models.dart';
 import '../state/app_controller.dart';
 import 'confirm.dart';
 import 'format.dart';
+import 'date_wheel_sheet.dart';
 import 'l10n.dart';
 
 /// 好きな名前の記念日を足す・直す (設定の「ふたり」から)。毎年くり返す。
@@ -44,12 +45,15 @@ class _AnniversaryDialogState extends ConsumerState<_AnniversaryDialog> {
 
   Future<void> _pickDate() async {
     final today = dateOnly(ref.read(clockProvider)());
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _date ?? today,
-      firstDate: DateTime(1900),
-      lastDate: DateTime(today.year + 10, 12, 31),
-      helpText: context.l10n.anniversaryDate,
+    final picked = await pickDateWheel(
+      context,
+      // 名前を入れていれば、その名前を見出しにする (「初めて会った日」)
+      title: _title.text.trim().isEmpty
+          ? context.l10n.anniversaryDate
+          : _title.text.trim(),
+      initial: _date ?? today,
+      first: DateTime(1900),
+      last: DateTime(today.year + 10, 12, 31),
     );
     if (picked != null) setState(() => _date = picked);
   }

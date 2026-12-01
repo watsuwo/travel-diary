@@ -19,8 +19,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('pairing.birthday')));
     await t.pumpAndSettle();
-    await t.tap(find.text('OK'));
-    await t.pumpAndSettle();
+    await chooseWheelDate(t);
     await t.ensureVisible(find.byKey(const Key('pairing.start')));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('pairing.start')));

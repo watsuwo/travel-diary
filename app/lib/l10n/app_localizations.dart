@@ -705,12 +705,6 @@ abstract class AppLocalizations {
   /// **'誕生日を選ぶ'**
   String get pairingPickBirthday;
 
-  /// 付き合った日を選ぶ日付選択の見出し
-  ///
-  /// In ja, this message translates to:
-  /// **'付き合った日'**
-  String get pairingStartedOnHelp;
-
   /// 付き合った日を選ぶボタン (選択済み)
   ///
   /// In ja, this message translates to:
@@ -2708,6 +2702,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{name}が設定すると出ます'**
   String settingsPartnerBirthdayUnset(String name);
+
+  /// 日付を回して選ぶシートの決定のボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'この日にする'**
+  String get dateWheelDone;
 }
 
 class _AppLocalizationsDelegate

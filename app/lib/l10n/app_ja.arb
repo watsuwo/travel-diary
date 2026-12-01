@@ -506,10 +506,6 @@
   "@pairingPickBirthday": {
     "description": "誕生日を選ぶボタン (未選択)"
   },
-  "pairingStartedOnHelp": "付き合った日",
-  "@pairingStartedOnHelp": {
-    "description": "付き合った日を選ぶ日付選択の見出し"
-  },
   "pairingStartedOn": "付き合った日: {date}",
   "@pairingStartedOn": {
     "description": "付き合った日を選ぶボタン (選択済み)",
@@ -2113,5 +2109,9 @@
         "type": "String"
       }
     }
+  },
+  "dateWheelDone": "この日にする",
+  "@dateWheelDone": {
+    "description": "日付を回して選ぶシートの決定のボタン"
   }
 }

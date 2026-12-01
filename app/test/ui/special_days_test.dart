@@ -46,8 +46,7 @@ void main() {
     await t.pumpAndSettle();
 
     // 日付を選ぶだけで登録する (はじめの日付は今日の 25 年前)。名前は自分の呼び名
-    await t.tap(find.text('OK'));
-    await t.pumpAndSettle();
+    await chooseWheelDate(t);
 
     final saved = repo.data!.specialDays.single;
     expect(saved.kind, SpecialDayKind.birthday);
@@ -164,14 +163,12 @@ void main() {
     // 相手の分は押しても何も開かない
     await t.tap(partner);
     await t.pumpAndSettle();
-    expect(find.byType(DatePickerDialog), findsNothing);
+    expect(find.byKey(const Key('date.wheel')), findsNothing);
 
     expect(find.text('1999年8月1日'), findsOneWidget);
     await tapTile(t, 'settings.birthday.me');
-    expect(find.byType(DatePickerDialog), findsOneWidget);
-    await t.tap(find.text('15'));
-    await t.tap(find.text('OK'));
-    await t.pumpAndSettle();
+    expect(find.byKey(const Key('date.wheel')), findsOneWidget);
+    await chooseWheelDate(t, DateTime(1999, 8, 15));
     final mine = repo.data!.specialDays.firstWhere((d) => d.createdBy == 'me');
     expect(mine.id, 'a');
     expect(mine.date, DateTime(1999, 8, 15));
@@ -194,8 +191,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.descendant(of: me, matching: find.text('未設定')), findsOneWidget);
     await tapTile(t, 'settings.birthday.me');
-    await t.tap(find.text('OK'));
-    await t.pumpAndSettle();
+    await chooseWheelDate(t);
     final saved = repo.data!.specialDays.single;
     expect(saved.kind, SpecialDayKind.birthday);
     expect(saved.title, 'さき');
