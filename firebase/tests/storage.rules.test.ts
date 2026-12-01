@@ -1,10 +1,14 @@
 // storage.rules のテスト。思い出の写真はペアの 2 人だけが読み書きでき、決まった置き場所に、画像で 10MB 未満だけ上げられること。
 import { after, before, beforeEach, describe, it } from 'node:test';
-import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { ALICE, BOB, EVE, PAIR, seedPair, setup } from './helpers.mjs';
+import { assertFails as assertFailsPromise, assertSucceeds as assertSucceedsPromise, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
+import { ALICE, BOB, EVE, PAIR, seedPair, setup } from './helpers.ts';
+
+// put() が返す UploadTask は Promise でなく thenable なので、Promise にしてから渡す
+const assertFails = (task: PromiseLike<unknown>) => assertFailsPromise(Promise.resolve(task));
+const assertSucceeds = <T>(task: PromiseLike<T>) => assertSucceedsPromise(Promise.resolve(task));
 
 describe('storage.rules', () => {
-  let env;
+  let env: RulesTestEnvironment;
   before(async () => {
     env = await setup();
   });
@@ -17,7 +21,7 @@ describe('storage.rules', () => {
     await seedPair(env);
   });
 
-  const ref = (uid, path) => env.authenticatedContext(uid).storage().ref(path);
+  const ref = (uid: string, path: string) => env.authenticatedContext(uid).storage().ref(path);
   const jpeg = new Uint8Array([0xff, 0xd8, 0xff]);
 
   it('ペアの人は写真を上げて読める', async () => {
@@ -77,8 +81,8 @@ describe('storage.rules', () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       await ctx.storage().ref(`pairs/${PAIR}/memories/m1/1.jpg`).put(jpeg, { contentType: 'image/jpeg' });
     });
-    const anon = (path) => env.unauthenticatedContext().storage().ref(path);
-    for (const r of [(p) => ref(EVE, p), anon]) {
+    const anon = (path: string) => env.unauthenticatedContext().storage().ref(path);
+    for (const r of [(p: string) => ref(EVE, p), anon]) {
       await assertFails(r(`pairs/${PAIR}/memories/m1`).listAll());
       await assertFails(r(`pairs/${PAIR}/memories/m1/1.jpg`).getMetadata());
       await assertFails(r(`pairs/${PAIR}/memories/m1/1.jpg`).delete());

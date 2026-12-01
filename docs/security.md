@@ -26,7 +26,7 @@ NICT のサイバー攻撃分析チーム (LETTICE) が 2026-10-13 に注意を�
 
 コレクションの図と、アプリ・関数・crawler のだれが読み書きできるかの一覧は [data-model.md](data-model.md)。
 
-| 守ること | 決まり | テスト (`firebase/tests/firestore.rules.test.mjs`) |
+| 守ること | 決まり | テスト (`firebase/tests/firestore.rules.test.ts`) |
 | --- | --- | --- |
 | ほかのペア・ほかの人のデータ (IDOR/BOLA) | ペアの下は、`pairs/{pairId}.members` に入っている 2 人だけが読み書きできる。`pairId` や uid を書き換えても、members に入っていなければ読めない。ペア・ユーザーの一覧や、ペアをまたぐ検索 (collectionGroup) はだれもできない | 「他の人のデータは見えない」 |
 | `users/{uid}` (入っているペア・通知の設定・通知の端末) | 本人だけ。決まった項目 (`pairId`・`notifications`) だけ。`pairId` に書けるのは自分が入っているペアだけ。通知のまとめの状態・ためた通知は本人も読めない | 「ユーザーの情報は本人だけ」「通知 (users/{uid} の下)」「users には決まった項目しか書けない」 |
@@ -49,7 +49,7 @@ NICT のサイバー攻撃分析チーム (LETTICE) が 2026-10-13 に注意を�
 - 上げられるのは、アプリが使う置き場所 `pairs/{pairId}/memories/{memoryId}/{file}` だけ
 - 上げられるのは写真の種類 (JPEG・PNG・HEIC/HEIF・WebP・GIF) で 10MB 未満だけ。SVG・HTML などスクリプトを含められるものは断る
 - 解除したペアには上げられず、消すこともできない (30 日のあいだに書き出す前に、相手に写真を消されないように。消すのは `purgeUnpairedPairs` だけ)
-- テストは `firebase/tests/storage.rules.test.mjs`
+- テストは `firebase/tests/storage.rules.test.ts`
 
 ### Cloud Functions (公開している関数の一覧)
 

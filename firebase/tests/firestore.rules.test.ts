@@ -1,37 +1,36 @@
 // firestore.rules のテスト。ペアの 2 人だけが読み書きでき、メンバーはアプリから変えられないこと。
 import { after, before, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import firebase from 'firebase/compat/app';
+import { assertFails, assertSucceeds, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
 import 'firebase/compat/firestore';
-import { ALICE, BOB, EVE, PAIR, seedPair, setup } from './helpers.mjs';
+import { ALICE, BOB, EVE, PAIR, firebase, seedPair, setup } from './helpers.ts';
 
 // アプリ (lib/domain/models.dart の toJson) と同じ形の文書
-const place = (by, extra = {}) => ({
+const place = (by: string, extra: Record<string, unknown> = {}) => ({
   name: 'カフェ', tag: 'food', addedBy: by, createdAt: '2024-05-01T10:00:00.000', url: '', address: '', memo: '',
   hearts: [by], lat: null, lng: null, ...extra,
 });
-const plan = (by, extra = {}) => ({ title: '水族館', date: '2024-05-04', createdBy: by, placeId: null, address: '', memo: '', ...extra });
-const memory = (by, extra = {}) => ({
+const plan = (by: string, extra: Record<string, unknown> = {}) => ({ title: '水族館', date: '2024-05-04', createdBy: by, placeId: null, address: '', memo: '', ...extra });
+const memory = (by: string, extra: Record<string, unknown> = {}) => ({
   title: '水族館', date: '2024-05-04', createdBy: by, planId: null, placeId: null, note: '', photos: [], ...extra,
 });
-const specialDay = (by, extra = {}) => ({ kind: 'birthday', title: 'さき', date: '1999-05-04', createdBy: by, yearly: true, ...extra });
+const specialDay = (by: string, extra: Record<string, unknown> = {}) => ({ kind: 'birthday', title: 'さき', date: '1999-05-04', createdBy: by, yearly: true, ...extra });
 // コレクションごとの、ペアの人なら書ける文書 (ペアでない人で失敗するのが、形のせいでないように)
-const validDoc = (c, uid) =>
+const validDoc = (c: string, uid: string): Record<string, unknown> =>
   ({
     places: place(uid), plans: plan(uid), memories: memory(uid), specialDays: specialDay(uid), proposals: { title: 'x' },
     suggestions: { title: 'x', status: 'proposed' },
     busy: { days: ['2024-05-04'] },
     answers: { questionId: 'q001', uid, text: 'こたえ', answeredAt: '2024-05-01T10:00:00.000' },
     questions: { answeredOn: { [uid]: '2024-05-01' } },
-  })[c];
+  })[c]!;
 const now = () => firebase.firestore.FieldValue.serverTimestamp();
-const newPair = (uid, extra = {}) => ({
+const newPair = (uid: string, extra: Record<string, unknown> = {}) => ({
   members: [uid], names: { [uid]: 'え' }, startedOn: '2024-04-01', inviteCode: 'XYZ789ABCD', inviteIssuedAt: now(), ...extra,
 });
 
 describe('firestore.rules', () => {
-  let env;
+  let env: RulesTestEnvironment;
   before(async () => {
     env = await setup();
   });
@@ -43,7 +42,7 @@ describe('firestore.rules', () => {
     await seedPair(env);
   });
 
-  const db = (uid) => (uid ? env.authenticatedContext(uid) : env.unauthenticatedContext()).firestore();
+  const db = (uid: string | null) => (uid ? env.authenticatedContext(uid) : env.unauthenticatedContext()).firestore();
 
   it('ペアの 2 人は、ペアと下のデータを読み書きできる', async () => {
     for (const uid of [ALICE, BOB]) {
@@ -102,7 +101,7 @@ describe('firestore.rules', () => {
     // テストの文書は compat の API (ctx.firestore()) で書くので、値も compat のものを使う
     const { FieldValue, Timestamp } = firebase.firestore;
     const serverTimestamp = () => FieldValue.serverTimestamp();
-    const unpair = (uid, fields = {}) =>
+    const unpair = (uid: string, fields: Record<string, unknown> = {}) =>
       db(uid).doc(`pairs/${PAIR}`).update({ unpairedAt: serverTimestamp(), unpairedBy: uid, ...fields });
 
     it('ペアのどちらか一方だけで、サーバーの時刻で解除できる', async () => {
@@ -146,7 +145,7 @@ describe('firestore.rules', () => {
 
   describe('「予定あり」の日 (busy)', () => {
     const { FieldValue } = firebase.firestore;
-    const busy = (uid, owner = uid) => db(uid).doc(`pairs/${PAIR}/busy/${owner}`);
+    const busy = (uid: string, owner = uid) => db(uid).doc(`pairs/${PAIR}/busy/${owner}`);
     const days = { days: ['2024-05-04', '2024-05-05'], updatedAt: FieldValue.serverTimestamp() };
 
     it('本人の分だけ書け・消せる。相手の分も読める', async () => {
@@ -176,9 +175,9 @@ describe('firestore.rules', () => {
   describe('答え合わせの質問 (answers・questions)', () => {
     const { FieldValue } = firebase.firestore;
     const Q = 'q001';
-    const answerRef = (uid, owner = uid, q = Q) => db(uid).doc(`pairs/${PAIR}/answers/${q}_${owner}`);
-    const questionRef = (uid, q = Q) => db(uid).doc(`pairs/${PAIR}/questions/${q}`);
-    const answerData = (uid, fields = {}) => ({
+    const answerRef = (uid: string, owner = uid, q = Q) => db(uid).doc(`pairs/${PAIR}/answers/${q}_${owner}`);
+    const questionRef = (uid: string, q = Q) => db(uid).doc(`pairs/${PAIR}/questions/${q}`);
+    const answerData = (uid: string, fields: Record<string, unknown> = {}) => ({
       questionId: Q,
       uid,
       text: '白浜の海',
@@ -186,7 +185,10 @@ describe('firestore.rules', () => {
       ...fields,
     });
     // アプリ (FirestoreAppRepository.answerQuestion) と同じ形で、答えと「だれがいつ答えたか」を 1 回で書く
-    const answer = (uid, { data = answerData(uid), owner = uid, progress = { answeredOn: { [uid]: '2026-11-26' } } } = {}) => {
+    const answer = (
+      uid: string,
+      { data = answerData(uid), owner = uid, progress = { answeredOn: { [uid]: '2026-11-26' } } }: { data?: Record<string, unknown>; owner?: string; progress?: Record<string, unknown> } = {},
+    ) => {
       const fs = db(uid);
       const batch = fs.batch();
       batch.set(fs.doc(`pairs/${PAIR}/answers/${Q}_${owner}`), data);
@@ -200,10 +202,10 @@ describe('firestore.rules', () => {
       await assertFails(answerRef(BOB, ALICE).get());
       // 相手が答えたことは読める
       const q = await assertSucceeds(questionRef(BOB).get());
-      assert.deepEqual(Object.keys(q.data().answeredOn), [ALICE]);
+      assert.deepEqual(Object.keys(q.data()!.answeredOn), [ALICE]);
       await assertSucceeds(answer(BOB));
       const a = await assertSucceeds(answerRef(BOB, ALICE).get());
-      assert.equal(a.data().text, '白浜の海');
+      assert.equal(a.data()!.text, '白浜の海');
     });
 
     it('答えの一覧は自分の分だけ読める', async () => {
@@ -260,7 +262,7 @@ describe('firestore.rules', () => {
 
   describe('招待コード (invites)', () => {
     // アプリ (FirestoreAppRepository.createPair) と同じ形で、ペア・招待コード・自分のペアを 1 回で書く
-    const createPair = (uid, pairId, code, invite = { pairId, createdBy: uid }) => {
+    const createPair = (uid: string, pairId: string, code: string, invite: Record<string, unknown> = { pairId, createdBy: uid }) => {
       const fs = db(uid);
       const batch = fs.batch();
       batch.set(fs.doc(`pairs/${pairId}`), newPair(uid, { inviteCode: code }));
@@ -311,7 +313,13 @@ describe('firestore.rules', () => {
     });
 
     // アプリ (FirestoreAppRepository.reissueInviteCode) と同じ形で、新しいコードを作り、ペアを書き換え、古いコードを消す
-    const reissue = (uid, pairId, oldCode, code, { pair = {}, invite = { pairId, createdBy: uid }, deleteOld = true } = {}) => {
+    const reissue = (
+      uid: string,
+      pairId: string,
+      oldCode: string,
+      code: string,
+      { pair = {}, invite = { pairId, createdBy: uid }, deleteOld = true }: { pair?: Record<string, unknown>; invite?: Record<string, unknown>; deleteOld?: boolean } = {},
+    ) => {
       const fs = db(uid);
       const batch = fs.batch();
       batch.set(fs.doc(`invites/${code}`), invite);
@@ -394,7 +402,7 @@ describe('firestore.rules', () => {
       for (const uid of [EVE, null]) {
         await assertFails(db(uid).doc(`pairs/${PAIR}`).get());
         for (const c of COLLECTIONS) {
-          await assertFails(db(uid).doc(`pairs/${PAIR}/${c}/d1`).get(), `${uid} が ${c} を読めた`);
+          await assertFails(db(uid).doc(`pairs/${PAIR}/${c}/d1`).get()); // ${uid} が ${c} を読めた
         }
       }
     });
@@ -402,7 +410,7 @@ describe('firestore.rules', () => {
     it('ペアの下のどの一覧も読めない', async () => {
       for (const uid of [EVE, null]) {
         for (const c of COLLECTIONS) {
-          await assertFails(db(uid).collection(`pairs/${PAIR}/${c}`).get(), `${uid} が ${c} の一覧を読めた`);
+          await assertFails(db(uid).collection(`pairs/${PAIR}/${c}`).get()); // ${uid} が ${c} の一覧を読めた
         }
       }
     });
@@ -419,7 +427,7 @@ describe('firestore.rules', () => {
     it('ペアをまたいで集める検索 (collectionGroup) は、だれもできない (ペアの人でも)', async () => {
       for (const uid of [ALICE, EVE, null]) {
         for (const c of COLLECTIONS) {
-          await assertFails(db(uid).collectionGroup(c).get(), `${uid} が ${c} をペアをまたいで集められた`);
+          await assertFails(db(uid).collectionGroup(c).get()); // ${uid} が ${c} をペアをまたいで集められた
         }
       }
     });
@@ -450,8 +458,8 @@ describe('firestore.rules', () => {
 
     it('人のペアに書き込んだり、人のペアの文書を自分のペアに作ったりはできない', async () => {
       for (const c of COLLECTIONS) {
-        await assertFails(db(EVE).doc(`pairs/${PAIR}/${c}/x`).set(validDoc(c, EVE)), `${c} に書けた`);
-        await assertFails(db(EVE).doc(`pairs/${PAIR}/${c}/d1`).delete(), `${c} を消せた`);
+        await assertFails(db(EVE).doc(`pairs/${PAIR}/${c}/x`).set(validDoc(c, EVE))); // ${c} に書けた
+        await assertFails(db(EVE).doc(`pairs/${PAIR}/${c}/d1`).delete()); // ${c} を消せた
       }
       // 人のペアの ID で、自分だけのペアを作り直すこともできない (すでにあるペアの上書きは update になる)
       await assertFails(db(EVE).doc(`pairs/${PAIR}`).set({ members: [EVE] }));
@@ -460,7 +468,7 @@ describe('firestore.rules', () => {
 
   describe('通知 (users/{uid} の下)', () => {
     const { FieldValue } = firebase.firestore;
-    const device = (uid, owner = uid) => db(uid).doc(`users/${owner}/devices/token-1`);
+    const device = (uid: string | null, owner: string | null = uid) => db(uid).doc(`users/${owner}/devices/token-1`);
 
     it('通知を受け取る端末は、本人だけが書け・読め・消せる', async () => {
       await assertSucceeds(device(ALICE).set({ platform: 'ios', updatedAt: FieldValue.serverTimestamp() }));
@@ -495,7 +503,7 @@ describe('firestore.rules', () => {
   // アプリを通さず、Firestore に直接書かれたとき (App-to-Backend 攻撃。docs/security.md)。
   // ペアの人でも、相手になりすましたり、決まった形でないものを書いたりはできない
   describe('ペアの中でのなりすまし・形の違う書き込み', () => {
-    const ref = (uid, c, id) => db(uid).doc(`pairs/${PAIR}/${c}/${id}`);
+    const ref = (uid: string, c: string, id: string) => db(uid).doc(`pairs/${PAIR}/${c}/${id}`);
 
     it('ルールにないコレクション (やめた proposals など) は、ペアの人でも読み書きできない', async () => {
       await assertFails(ref(ALICE, 'proposals', 'x').set({ title: '海辺のカフェ', createdBy: ALICE }));
@@ -636,7 +644,7 @@ describe('firestore.rules', () => {
   // 週末の案。案・設定・材料は Cloud Functions だけが書く (suggestion/functions.ts)。docs/security.md
   describe('週末の案 (suggestions・stations・案から作った予定)', () => {
     const stop = { startsAt: '13:00', name: '珈琲 汐見', note: null, walkMinutes: null, isMain: true, lat: 35.68, lng: 139.8, placeId: null };
-    const fromSuggestion = (by, extra = {}) => plan(by, { title: '清澄白河でアートの午後', stops: [stop], lat: 35.68, lng: 139.8, suggestionId: '2024-05-04', ...extra });
+    const fromSuggestion = (by: string, extra: Record<string, unknown> = {}) => plan(by, { title: '清澄白河でアートの午後', stops: [stop], lat: 35.68, lng: 139.8, suggestionId: '2024-05-04', ...extra });
 
     beforeEach(async () => {
       await env.withSecurityRulesDisabled(async (ctx) => {
