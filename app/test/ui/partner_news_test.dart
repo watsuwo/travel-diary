@@ -56,6 +56,12 @@ void main() {
       testApp(testOverrides(repo: MemoryAppRepository(data()))),
     );
     await t.pumpAndSettle();
+    // 新着は、今日の質問・これから・やることより下にある
+    await t.scrollUntilVisible(
+      find.text('思い出を残しました・2日前'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('けんたの新着'), findsOneWidget);
     expect(find.text('保存しました・今日'), findsOneWidget);
     expect(find.text('思い出を残しました・2日前'), findsOneWidget);

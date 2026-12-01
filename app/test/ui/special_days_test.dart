@@ -91,7 +91,7 @@ void main() {
     expect(find.byKey(const Key('home.birthdayPrompt')), findsOneWidget);
   });
 
-  testWidgets('近い誕生日はホームに出す', (t) async {
+  testWidgets('1 か月以内の誕生日は、次のおでかけとは別の行でホームに出す', (t) async {
     final repo = MemoryAppRepository(
       withBirthdays([birthday('a', 'さき', DateTime(1999, 5, 10))]),
     );
@@ -99,6 +99,14 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(const Key('home.nextSpecialDay')), findsOneWidget);
     expect(find.textContaining('さきの25歳の誕生日'), findsOneWidget);
+    // 次のおでかけの面の中には、記念日を書かない
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('home.hero')),
+        matching: find.textContaining('誕生日'),
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('1 か月より先の誕生日は、ホームに出さない', (t) async {

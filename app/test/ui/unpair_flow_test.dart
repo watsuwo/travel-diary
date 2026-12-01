@@ -23,6 +23,8 @@ void main() {
     final shared = <List<String>>[];
     await t.pumpWidget(testApp(testOverrides(repo: repo, shared: shared)));
     await t.pumpAndSettle();
+    // 4/28 の映画は 3 日前なので、いちばん上の面に「思い出にする」を出す
+    expect(find.byKey(const Key('home.makeMemory.pn')), findsOneWidget);
     // 1年前の今日は、まだ答えていない今日の質問より下にある
     await t.scrollUntilVisible(
       find.text('1年前の今日'),
@@ -30,7 +32,6 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('1年前の今日'), findsOneWidget);
-    expect(find.text('「映画」を思い出にする？'), findsOneWidget);
 
     await openTab(t, '設定');
     await t.pumpAndSettle();
@@ -68,7 +69,7 @@ void main() {
     expect(find.text('あと30日'), findsOneWidget);
     expect(find.textContaining('2024年5月31日'), findsOneWidget);
     expect(find.text('1年前の今日'), findsNothing);
-    expect(find.text('「映画」を思い出にする？'), findsNothing);
+    expect(find.byKey(const Key('home.makeMemory.pn')), findsNothing);
     expect(find.byKey(const Key('home.hero')), findsNothing);
 
     // 解除したあとは、新しく足すボタンを出さない

@@ -149,32 +149,9 @@
   "@addMemoryTooltip": {
     "description": "思い出のタブの追加ボタンのツールチップ"
   },
-  "homeNextAnniversary": "次は{anniversary}({date}・{relative})",
-  "@homeNextAnniversary": {
-    "description": "次の記念日。anniversary は記念日の名前、date は日付、relative は今日/明日/あとN日",
-    "placeholders": {
-      "anniversary": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      },
-      "relative": {
-        "type": "String"
-      }
-    }
-  },
   "homeNextPlanHeading": "次のおでかけ",
   "@homeNextPlanHeading": {
     "description": "ホームの、次の予定の見出し"
-  },
-  "homeNoNextPlan": "次のおでかけは未定",
-  "@homeNoNextPlan": {
-    "description": "次の予定がないとき"
-  },
-  "homeNoNextPlanHint": "行きたい場所から「この日行く」で予定にできます。",
-  "@homeNoNextPlanHint": {
-    "description": "次の予定がないときの案内"
   },
   "homeMakeMemoryPrompt": "「{title}」を思い出にする？",
   "@homeMakeMemoryPrompt": {
@@ -197,15 +174,6 @@
   "inviteTitle": "相手の招待",
   "@inviteTitle": {
     "description": "相手が未参加のときの招待カードの見出し"
-  },
-  "invitePlacesSaved": "{count, plural, other{行きたい場所が{count}件貯まっています}}",
-  "@invitePlacesSaved": {
-    "description": "すでに保存した行きたい場所の数",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
   },
   "inviteSendLine": "LINEで送る",
   "@inviteSendLine": {
@@ -976,21 +944,6 @@
       },
       "years": {
         "type": "int"
-      }
-    }
-  },
-  "homeNextSpecialDay": "{label}({date}・{relative})",
-  "@homeNextSpecialDay": {
-    "description": "ホーム: 近い記念日・誕生日",
-    "placeholders": {
-      "label": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      },
-      "relative": {
-        "type": "String"
       }
     }
   },
@@ -2116,5 +2069,52 @@
   "placeNoLocation": "まだ位置がありません。地図で位置を決めると、行きたいの地図にピンが立ちます。",
   "@placeNoLocation": {
     "description": "場所詳細: 位置がないときの案内"
+  },
+  "homeSuggestHeading": "次はどこ行く？",
+  "@homeSuggestHeading": {
+    "description": "ホーム: 予定がないときの面の見出し"
+  },
+  "homeSuggestFreeDay": "{date}が空いています",
+  "@homeSuggestFreeDay": {
+    "description": "ホーム: いちばん近い空いている週末",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSuggestNoPlaces": "行きたい場所を保存すると、ここに候補が出ます。",
+  "@homeSuggestNoPlaces": {
+    "description": "ホーム: 候補にする行きたい場所がないとき"
+  },
+  "homeSuggestOpenPlaces": "行きたい場所を見る",
+  "@homeSuggestOpenPlaces": {
+    "description": "ホーム: 行きたいのタブを開くボタン"
+  },
+  "homeSuggestAnother": "ほかの場所",
+  "@homeSuggestAnother": {
+    "description": "ホーム: 候補の行きたい場所を次のものに替えるボタン"
+  },
+  "homeSuggestAdded": "{date}の予定に入れました",
+  "@homeSuggestAdded": {
+    "description": "ホーム: 候補を予定に入れたときの知らせ",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeJustWentHeading": "{date}のおでかけ",
+  "@homeJustWentHeading": {
+    "description": "ホーム: おでかけが終わった直後の面の見出し",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeUpcomingTitle": "これから",
+  "@homeUpcomingTitle": {
+    "description": "ホーム: これからの予定と記念日の見出し"
   }
 }

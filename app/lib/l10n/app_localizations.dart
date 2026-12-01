@@ -273,29 +273,11 @@ abstract class AppLocalizations {
   /// **'思い出を追加'**
   String get addMemoryTooltip;
 
-  /// 次の記念日。anniversary は記念日の名前、date は日付、relative は今日/明日/あとN日
-  ///
-  /// In ja, this message translates to:
-  /// **'次は{anniversary}({date}・{relative})'**
-  String homeNextAnniversary(String anniversary, String date, String relative);
-
   /// ホームの、次の予定の見出し
   ///
   /// In ja, this message translates to:
   /// **'次のおでかけ'**
   String get homeNextPlanHeading;
-
-  /// 次の予定がないとき
-  ///
-  /// In ja, this message translates to:
-  /// **'次のおでかけは未定'**
-  String get homeNoNextPlan;
-
-  /// 次の予定がないときの案内
-  ///
-  /// In ja, this message translates to:
-  /// **'行きたい場所から「この日行く」で予定にできます。'**
-  String get homeNoNextPlanHint;
 
   /// 終わった予定を思い出にするよう促すカード
   ///
@@ -314,12 +296,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'相手の招待'**
   String get inviteTitle;
-
-  /// すでに保存した行きたい場所の数
-  ///
-  /// In ja, this message translates to:
-  /// **'{count, plural, other{行きたい場所が{count}件貯まっています}}'**
-  String invitePlacesSaved(int count);
 
   /// 招待のメッセージを LINE で送るボタン
   ///
@@ -1298,12 +1274,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{title}({years}周年)'**
   String specialDayYearsLabel(String title, int years);
-
-  /// ホーム: 近い記念日・誕生日
-  ///
-  /// In ja, this message translates to:
-  /// **'{label}({date}・{relative})'**
-  String homeNextSpecialDay(String label, String date, String relative);
 
   /// ホームの案内カード
   ///
@@ -2702,6 +2672,54 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'まだ位置がありません。地図で位置を決めると、行きたいの地図にピンが立ちます。'**
   String get placeNoLocation;
+
+  /// ホーム: 予定がないときの面の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'次はどこ行く？'**
+  String get homeSuggestHeading;
+
+  /// ホーム: いちばん近い空いている週末
+  ///
+  /// In ja, this message translates to:
+  /// **'{date}が空いています'**
+  String homeSuggestFreeDay(String date);
+
+  /// ホーム: 候補にする行きたい場所がないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'行きたい場所を保存すると、ここに候補が出ます。'**
+  String get homeSuggestNoPlaces;
+
+  /// ホーム: 行きたいのタブを開くボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'行きたい場所を見る'**
+  String get homeSuggestOpenPlaces;
+
+  /// ホーム: 候補の行きたい場所を次のものに替えるボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'ほかの場所'**
+  String get homeSuggestAnother;
+
+  /// ホーム: 候補を予定に入れたときの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'{date}の予定に入れました'**
+  String homeSuggestAdded(String date);
+
+  /// ホーム: おでかけが終わった直後の面の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'{date}のおでかけ'**
+  String homeJustWentHeading(String date);
+
+  /// ホーム: これからの予定と記念日の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'これから'**
+  String get homeUpcomingTitle;
 }
 
 class _AppLocalizationsDelegate

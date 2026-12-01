@@ -136,18 +136,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get addMemoryTooltip => '思い出を追加';
 
   @override
-  String homeNextAnniversary(String anniversary, String date, String relative) {
-    return '次は$anniversary($date・$relative)';
-  }
-
-  @override
   String get homeNextPlanHeading => '次のおでかけ';
-
-  @override
-  String get homeNoNextPlan => '次のおでかけは未定';
-
-  @override
-  String get homeNoNextPlanHint => '行きたい場所から「この日行く」で予定にできます。';
 
   @override
   String homeMakeMemoryPrompt(String title) {
@@ -166,16 +155,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get inviteTitle => '相手の招待';
-
-  @override
-  String invitePlacesSaved(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '行きたい場所が$count件貯まっています',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get inviteSendLine => 'LINEで送る';
@@ -740,11 +719,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String specialDayYearsLabel(String title, int years) {
     return '$title($years周年)';
-  }
-
-  @override
-  String homeNextSpecialDay(String label, String date, String relative) {
-    return '$label($date・$relative)';
   }
 
   @override
@@ -1587,4 +1561,34 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get placeNoLocation => 'まだ位置がありません。地図で位置を決めると、行きたいの地図にピンが立ちます。';
+
+  @override
+  String get homeSuggestHeading => '次はどこ行く？';
+
+  @override
+  String homeSuggestFreeDay(String date) {
+    return '$dateが空いています';
+  }
+
+  @override
+  String get homeSuggestNoPlaces => '行きたい場所を保存すると、ここに候補が出ます。';
+
+  @override
+  String get homeSuggestOpenPlaces => '行きたい場所を見る';
+
+  @override
+  String get homeSuggestAnother => 'ほかの場所';
+
+  @override
+  String homeSuggestAdded(String date) {
+    return '$dateの予定に入れました';
+  }
+
+  @override
+  String homeJustWentHeading(String date) {
+    return '$dateのおでかけ';
+  }
+
+  @override
+  String get homeUpcomingTitle => 'これから';
 }

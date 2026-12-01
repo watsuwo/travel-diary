@@ -142,19 +142,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addMemoryTooltip => 'Add memory';
 
   @override
-  String homeNextAnniversary(String anniversary, String date, String relative) {
-    return 'Next: $anniversary ($date · $relative)';
-  }
-
-  @override
   String get homeNextPlanHeading => 'Next outing';
-
-  @override
-  String get homeNoNextPlan => 'No outing planned yet';
-
-  @override
-  String get homeNoNextPlanHint =>
-      'Pick a place and tap \"Go on this day\" to make a plan';
 
   @override
   String homeMakeMemoryPrompt(String title) {
@@ -174,17 +162,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inviteTitle => 'Invite your partner';
-
-  @override
-  String invitePlacesSaved(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count places saved so far',
-      one: '1 place saved so far',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get inviteSendLine => 'Send via LINE';
@@ -785,11 +762,6 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 year',
     );
     return '$title ($_temp0)';
-  }
-
-  @override
-  String homeNextSpecialDay(String label, String date, String relative) {
-    return '$label ($date, $relative)';
   }
 
   @override
@@ -1674,4 +1646,35 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get placeNoLocation =>
       'No location yet. Set it on the map to add a pin to your places map.';
+
+  @override
+  String get homeSuggestHeading => 'Where to next?';
+
+  @override
+  String homeSuggestFreeDay(String date) {
+    return '$date is free';
+  }
+
+  @override
+  String get homeSuggestNoPlaces =>
+      'Save places you want to go, and ideas will show up here.';
+
+  @override
+  String get homeSuggestOpenPlaces => 'See places';
+
+  @override
+  String get homeSuggestAnother => 'Another place';
+
+  @override
+  String homeSuggestAdded(String date) {
+    return 'Added to $date';
+  }
+
+  @override
+  String homeJustWentHeading(String date) {
+    return 'Your outing on $date';
+  }
+
+  @override
+  String get homeUpcomingTitle => 'Coming up';
 }
