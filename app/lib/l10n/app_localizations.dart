@@ -564,7 +564,7 @@ abstract class AppLocalizations {
   /// 場所の詳細の住所の見出し
   ///
   /// In ja, this message translates to:
-  /// **'住所・エリア'**
+  /// **'場所'**
   String get placeAddressHeading;
 
   /// 地図アプリで開くボタン
@@ -2145,12 +2145,6 @@ abstract class AppLocalizations {
   /// **'予定を見る'**
   String get placeViewPlan;
 
-  /// 05 場所詳細: 予定がある場所で、別の日の予定も入れるボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'ほかの日にも行く'**
-  String get placeScheduleAnother;
-
   /// 06 日付を選ぶ: その場所にもう予定があるときの説明
   ///
   /// In ja, this message translates to:
@@ -2648,6 +2642,36 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'この時刻にする'**
   String get planTimeDone;
+
+  /// 場所詳細: だれがいつ保存したか
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}が{date}に保存'**
+  String placeSavedByOn(String name, String date);
+
+  /// 場所詳細: その場所の思い出の数
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, other{{count}回行った}}'**
+  String placeVisitCount(int count);
+
+  /// 場所詳細: 共有して保存したページの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'保存元'**
+  String get placeSourceHeading;
+
+  /// 場所詳細: この場所の思い出の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'ここでの思い出'**
+  String get placeMemoriesHeading;
+
+  /// 場所詳細: 位置がないときの案内
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ位置がありません。地図で位置を決めると、行きたいの地図にピンが立ちます。'**
+  String get placeNoLocation;
 
   /// ホーム: 予定がないときの面の見出し
   ///

@@ -307,7 +307,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get placeAddressHeading => 'Address or area';
+  String get placeAddressHeading => 'Location';
 
   @override
   String get placeOpenMap => 'Open in Maps';
@@ -1332,9 +1332,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeViewPlan => 'View plan';
 
   @override
-  String get placeScheduleAnother => 'Go on another day too';
-
-  @override
   String datePickAlreadyPlanned(String date) {
     return 'This place is already planned for $date.';
   }
@@ -1623,6 +1620,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planTimeDone => 'Use this time';
+
+  @override
+  String placeSavedByOn(String name, String date) {
+    return 'Saved by $name on $date';
+  }
+
+  @override
+  String placeVisitCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Visited $count times',
+      one: 'Visited once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get placeSourceHeading => 'Saved from';
+
+  @override
+  String get placeMemoriesHeading => 'Memories here';
+
+  @override
+  String get placeNoLocation =>
+      'No location yet. Set it on the map to add a pin to your places map.';
 
   @override
   String get homeSuggestHeading => 'Where to next?';

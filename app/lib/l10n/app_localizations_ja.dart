@@ -298,7 +298,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get placeAddressHeading => '住所・エリア';
+  String get placeAddressHeading => '場所';
 
   @override
   String get placeOpenMap => '地図で見る';
@@ -1260,9 +1260,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get placeViewPlan => '予定を見る';
 
   @override
-  String get placeScheduleAnother => 'ほかの日にも行く';
-
-  @override
   String datePickAlreadyPlanned(String date) {
     return '$dateにも予定があります。';
   }
@@ -1540,6 +1537,30 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get planTimeDone => 'この時刻にする';
+
+  @override
+  String placeSavedByOn(String name, String date) {
+    return '$nameが$dateに保存';
+  }
+
+  @override
+  String placeVisitCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count回行った',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get placeSourceHeading => '保存元';
+
+  @override
+  String get placeMemoriesHeading => 'ここでの思い出';
+
+  @override
+  String get placeNoLocation => 'まだ位置がありません。地図で位置を決めると、行きたいの地図にピンが立ちます。';
 
   @override
   String get homeSuggestHeading => '次はどこ行く？';

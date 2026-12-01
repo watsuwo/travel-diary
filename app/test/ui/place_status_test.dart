@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/ui/calendar_tab.dart';
-import 'package:odekake_techo/ui/date_pick_screen.dart';
 
 import '../support/fakes.dart';
 import 'flow_test.dart' show openTab;
@@ -96,9 +95,7 @@ void main() {
     expect(find.text('水族館'), findsOneWidget);
   });
 
-  testWidgets('予定がある場所は「予定を見る」でカレンダーのその日を開く。別の日も入れられ、そのときは今の予定の日を書く', (
-    t,
-  ) async {
+  testWidgets('予定がある場所は「予定を見る」でカレンダーのその日を開く。「ほかの日にも行く」は出さない', (t) async {
     await t.pumpWidget(
       testApp(testOverrides(repo: MemoryAppRepository(data()))),
     );
@@ -110,13 +107,7 @@ void main() {
     expect(find.text('5月11日(土)に行く予定'), findsOneWidget);
     expect(find.byKey(const Key('place.viewPlan')), findsOneWidget);
 
-    // 別の日にも入れるなら、今の予定の日を書いておく
-    await t.tap(find.byKey(const Key('place.schedule')));
-    await t.pumpAndSettle();
-    expect(find.byType(DatePickScreen), findsOneWidget);
-    expect(find.text('5月11日(土)にも予定があります。'), findsOneWidget);
-    await t.binding.handlePopRoute();
-    await t.pumpAndSettle();
+    expect(find.byKey(const Key('place.schedule')), findsNothing);
 
     await t.tap(find.byKey(const Key('place.viewPlan')));
     await t.pumpAndSettle();
@@ -199,6 +190,6 @@ void main() {
     await t.tap(find.text('相手のカフェ'));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('place.savedBy')), findsOneWidget);
-    expect(find.text('けんたが保存'), findsOneWidget);
+    expect(find.text('ご飯・けんたが4月2日(火)に保存'), findsOneWidget);
   });
 }
