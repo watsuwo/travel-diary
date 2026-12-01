@@ -15,6 +15,7 @@ import 'l10n.dart';
 import 'list_filter_widgets.dart';
 import 'map_view.dart';
 import 'place_detail_screen.dart';
+import 'place_filter_sheet.dart';
 
 /// 04 行きたい。行っていない・行ったを切り替え、名前・地域で探し、タグ・地域・保存した人で絞り込み、並べ替える
 /// (docs/DESIGN.md「04 行きたい: 探す・絞り込む・並べ替える」)。
@@ -49,11 +50,6 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
     ),
   );
 
-  void _clear() => setState(() {
-    _search.clear();
-    _filter = PlaceFilter.empty;
-  });
-
   @override
   Widget build(BuildContext context) {
     final data = ref.watch(appControllerProvider).requireValue;
@@ -72,38 +68,44 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
         upcomingPlanAt(data.plans, p.id, today) == null &&
         lastVisitAt(data.plans, data.memories, p.id, today, skipped: skipped) !=
             null;
-    List<Place> pick(PlaceFilter f, {required bool visitedSide}) => [
+    final visitedIds = {
       for (final p in data.places)
-        if (visited(p) == visitedSide && f.matches(p)) p,
+        if (visited(p)) p.id,
+    };
+    final searching = _search.text.trim().isNotEmpty;
+    final scope = [
+      for (final p in data.places)
+        if (searching || visitedIds.contains(p.id) == _showVisited) p,
     ];
-    final todo = sortPlaces(
-      pick(filter, visitedSide: false),
+    final matching = data.places.where(filter.matches).toList();
+    final doneCount = matching.where((p) => visitedIds.contains(p.id)).length;
+    final selected = sortPlaces(
+      scope.where(filter.matches),
       sort,
       station: station,
     );
-    final done = sortPlaces(
-      pick(filter, visitedSide: true),
-      sort,
-      station: station,
-    );
-    final selected = _showVisited ? done : todo;
-    // シートで選んでいる途中の件数 (いま見ている側で数える)
-    int countWith(PlaceFilter f) => pick(f, visitedSide: _showVisited).length;
 
     final partner = [
       for (final uid in data.pair?.members ?? const <String>[])
         if (uid != data.uid) uid,
     ].firstOrNull;
-    String whoName(String uid) =>
-        uid == data.uid ? l.addedByMe : data.pair?.names[uid] ?? '';
-    String areaName(AreaChoice a) =>
-        a.prefecture == null ? l.areaNone : a.city ?? a.prefecture!;
-    final tagNames = [
-      for (final t in PlaceTag.values)
-        if (_filter.tags.contains(t)) placeTagLabel(l, t),
-    ];
-    final areaNames = [for (final a in _filter.areas) areaName(a)];
-    final whoNames = [for (final u in _filter.addedBy) whoName(u)];
+    final people = {
+      data.uid: l.addedByMe,
+      ?partner: data.pair?.names[partner] ?? l.filterAddedBy,
+    };
+
+    Future<void> chooseFilters() async {
+      FocusManager.instance.primaryFocus?.unfocus();
+      final next = await showPlaceFilterSheet(
+        context,
+        places: scope,
+        initial: filter,
+        people: people,
+      );
+      if (next != null && mounted) {
+        setState(() => _filter = next.copyWith(query: ''));
+      }
+    }
 
     Future<void> chooseSort() async {
       final picked = await showSingleChoiceSheet<PlaceSort>(
@@ -125,209 +127,152 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
       await ref.read(listSettingsStoreProvider).setPlaceSort(picked);
     }
 
-    Future<void> chooseTags() async {
-      final picked = await showMultiChoiceSheet<PlaceTag>(
-        context,
-        title: l.filterTag,
-        selected: _filter.tags,
-        options: [
-          for (final t in PlaceTag.values)
-            SheetOption(value: t, label: placeTagLabel(l, t)),
-        ],
-        countFor: (v) => countWith(filter.copyWith(tags: v)),
-      );
-      if (picked != null) {
-        setState(() => _filter = _filter.copyWith(tags: picked));
-      }
-    }
-
-    Future<void> chooseAreas() async {
-      // 地域の札には、いま見ている側 (行っていない・行った) の場所がある地域だけを出す
-      final (:groups, :noArea) = areaGroups([
-        for (final p in data.places)
-          if (visited(p) == _showVisited) p,
-      ]);
-      final picked = await showMultiChoiceSheet<AreaChoice>(
-        context,
-        title: l.filterArea,
-        selected: _filter.areas,
-        options: [
-          for (final g in groups) ...[
-            SheetOption(
-              value: AreaChoice(prefecture: g.prefecture),
-              label: l.areaWholePrefecture(g.prefecture),
-              count: g.count,
-            ),
-            for (final c in g.cities)
-              SheetOption(
-                value: AreaChoice(prefecture: g.prefecture, city: c.city),
-                label: c.city,
-                count: c.count,
-                parent: AreaChoice(prefecture: g.prefecture),
-              ),
-          ],
-          if (noArea > 0)
-            SheetOption(
-              value: AreaChoice.none,
-              label: l.areaNone,
-              count: noArea,
-            ),
-        ],
-        countFor: (v) => countWith(filter.copyWith(areas: v)),
-      );
-      if (picked != null) {
-        setState(() => _filter = _filter.copyWith(areas: picked));
-      }
-    }
-
-    Future<void> chooseWho() async {
-      final picked = await showMultiChoiceSheet<String>(
-        context,
-        title: l.filterAddedBy,
-        selected: _filter.addedBy,
-        options: [
-          for (final uid in [data.uid, ?partner])
-            SheetOption(value: uid, label: whoName(uid)),
-        ],
-        countFor: (v) => countWith(filter.copyWith(addedBy: v)),
-      );
-      if (picked != null) {
-        setState(() => _filter = _filter.copyWith(addedBy: picked));
-      }
-    }
-
-    // 札は短く (札の列が長くなり、地域などの札が画面の外に押し出されないように)。長い名前はシートで出す
-    final sortLabel = switch (sort) {
-      PlaceSort.newest => l.placeSortChipNewest,
-      PlaceSort.oldest => l.placeSortChipOldest,
-      PlaceSort.nearStation => l.placeSortChipNearStation,
-    };
     return Scaffold(
       body: Column(
         children: [
-          // 行っていない・行ったの切り替え (数は、探す・絞り込んだ中の数)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: SegmentedButton<bool>(
-              key: const Key('places.visitedFilter'),
-              segments: [
-                ButtonSegment(
-                  value: false,
-                  label: Text(
-                    l.placesFilterTodo(todo.length),
-                    key: const Key('places.filter.todo'),
-                  ),
-                ),
-                ButtonSegment(
-                  value: true,
-                  label: Text(
-                    l.placesFilterVisited(done.length),
-                    key: const Key('places.filter.visited'),
-                  ),
-                ),
-              ],
-              selected: {_showVisited},
-              showSelectedIcon: false,
-              onSelectionChanged: (v) => setState(() => _showVisited = v.first),
-            ),
-          ),
           if (data.places.isNotEmpty) ...[
             ListSearchField(
               controller: _search,
               hint: l.placesSearchHint,
               onChanged: (_) => setState(() {}),
+              trailing: TextButton.icon(
+                key: const Key('places.filters'),
+                icon: Icon(
+                  _filter.isActive ? Icons.filter_alt : Icons.tune,
+                  size: 18,
+                ),
+                label: Text(l.browseCommonFilter),
+                onPressed: chooseFilters,
+              ),
             ),
-            // 並べ替えと絞り込みの札 (横に流せる 1 列) と、一覧・地図の切り替え
-            Row(
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.only(left: 16),
-                    child: Row(
-                      children: [
-                        FilterSheetChip(
-                          key: const Key('places.sort'),
-                          icon: Icons.swap_vert,
-                          label: sortLabel,
-                          active: false,
-                          semanticLabel: '${l.listSortTitle}、$sortLabel',
-                          onPressed: chooseSort,
-                        ),
-                        FilterSheetChip(
-                          key: const Key('places.tags'),
-                          label: tagNames.isEmpty
-                              ? l.filterTag
-                              : chipValue(context, tagNames),
-                          active: tagNames.isNotEmpty,
-                          semanticLabel: [
-                            l.filterTag,
-                            if (tagNames.isNotEmpty)
-                              chipValue(context, tagNames),
-                          ].join('、'),
-                          onPressed: chooseTags,
-                        ),
-                        FilterSheetChip(
-                          key: const Key('places.areas'),
-                          label: areaNames.isEmpty
-                              ? l.filterArea
-                              : chipValue(context, areaNames),
-                          active: areaNames.isNotEmpty,
-                          semanticLabel: [
-                            l.filterArea,
-                            if (areaNames.isNotEmpty)
-                              chipValue(context, areaNames),
-                          ].join('、'),
-                          onPressed: chooseAreas,
-                        ),
-                        // 相手が加わる前は、保存した人は自分だけなので出さない
-                        if (partner != null)
-                          FilterSheetChip(
-                            key: const Key('places.addedBy'),
-                            label: whoNames.isEmpty
-                                ? l.filterAddedBy
-                                : chipValue(context, whoNames),
-                            active: whoNames.isNotEmpty,
-                            semanticLabel: [
-                              l.filterAddedBy,
-                              if (whoNames.isNotEmpty)
-                                chipValue(context, whoNames),
-                            ].join('、'),
-                            onPressed: chooseWho,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: searching
+                        ? Text(
+                            '${l.browsePlaceAllStatus}  ${l.browseCommonResultCount(selected.length)}',
+                            key: const Key('list.filterSummary'),
+                            style: Theme.of(context).textTheme.titleSmall,
+                          )
+                        : SegmentedButton<bool>(
+                            key: const Key('places.visitedFilter'),
+                            style: SegmentedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                              ),
+                            ),
+                            segments: [
+                              ButtonSegment(
+                                value: false,
+                                label: Text(
+                                  l.placesFilterTodo(
+                                    matching.length - doneCount,
+                                  ),
+                                  key: const Key('places.filter.todo'),
+                                ),
+                              ),
+                              ButtonSegment(
+                                value: true,
+                                label: Text(
+                                  l.placesFilterVisited(doneCount),
+                                  key: const Key('places.filter.visited'),
+                                ),
+                              ),
+                            ],
+                            selected: {_showVisited},
+                            showSelectedIcon: false,
+                            onSelectionChanged: (v) =>
+                                setState(() => _showVisited = v.single),
                           ),
-                      ],
-                    ),
                   ),
-                ),
-                IconButton(
-                  key: const Key('places.viewToggle'),
-                  tooltip: _showMap ? l.placesShowList : l.placesShowMap,
-                  icon: Icon(_showMap ? Icons.list : Icons.map_outlined),
-                  onPressed: () => setState(() => _showMap = !_showMap),
-                ),
-              ],
-            ),
-            if (filter.isActive)
-              FilterSummary(
-                conditions: [
-                  if (_search.text.trim().isNotEmpty)
-                    '「${_search.text.trim()}」',
-                  ...tagNames,
-                  ...areaNames,
-                  ...whoNames,
+                  if (!_showMap)
+                    IconButton(
+                      key: const Key('places.sort'),
+                      tooltip:
+                          '${l.listSortTitle}${l.listSeparator}${switch (sort) {
+                            PlaceSort.newest => l.placeSortChipNewest,
+                            PlaceSort.oldest => l.placeSortChipOldest,
+                            PlaceSort.nearStation => l.placeSortChipNearStation,
+                          }}',
+                      onPressed: chooseSort,
+                      icon: const Icon(Icons.sort),
+                    ),
+                  IconButton(
+                    key: const Key('places.viewToggle'),
+                    tooltip: _showMap ? l.placesShowList : l.placesShowMap,
+                    icon: Icon(_showMap ? Icons.list : Icons.map_outlined),
+                    onPressed: () => setState(() => _showMap = !_showMap),
+                  ),
                 ],
-                count: selected.length,
-                onClear: _clear,
+              ),
+            ),
+            if (_filter.isActive)
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  spacing: 6,
+                  children: [
+                    for (final t in _filter.tags)
+                      InputChip(
+                        label: Text(placeTagLabel(l, t)),
+                        deleteButtonTooltipMessage: l.filterChipRemove(
+                          placeTagLabel(l, t),
+                        ),
+                        onDeleted: () => setState(
+                          () => _filter = _filter.copyWith(
+                            tags: {..._filter.tags}..remove(t),
+                          ),
+                        ),
+                      ),
+                    for (final a in _filter.areas)
+                      InputChip(
+                        label: Text(a.city ?? a.prefecture ?? l.areaNone),
+                        deleteButtonTooltipMessage: l.filterChipRemove(
+                          a.city ?? a.prefecture ?? l.areaNone,
+                        ),
+                        onDeleted: () => setState(
+                          () => _filter = _filter.copyWith(
+                            areas: {..._filter.areas}..remove(a),
+                          ),
+                        ),
+                      ),
+                    for (final uid in _filter.addedBy)
+                      InputChip(
+                        label: Text(people[uid] ?? l.filterAddedBy),
+                        deleteButtonTooltipMessage: l.filterChipRemove(
+                          people[uid] ?? l.filterAddedBy,
+                        ),
+                        onDeleted: () => setState(
+                          () => _filter = _filter.copyWith(
+                            addedBy: {..._filter.addedBy}..remove(uid),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
           ],
           Expanded(
             child: data.places.isEmpty
                 ? const _Empty()
-                : _showMap
-                ? _PlacesMap(places: selected, onOpen: _openDetail)
                 : selected.isEmpty
                 ? filter.isActive
-                      ? NoMatch(message: l.placesNoMatch, onClear: _clear)
+                      ? NoMatch(
+                          message: l.placesNoMatch,
+                          actionLabel: _filter.isActive
+                              ? l.filterClear
+                              : l.searchClearTooltip,
+                          onClear: () => setState(() {
+                            if (_filter.isActive) {
+                              _filter = PlaceFilter.empty;
+                            } else {
+                              _search.clear();
+                            }
+                          }),
+                        )
                       : Center(
                           child: Padding(
                             padding: const EdgeInsets.all(32),
@@ -341,6 +286,12 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
                           ),
                         )
                 // 1 つずつ白いカードにのせて、生成りの地から浮かせる
+                : _showMap
+                ? _PlacesMap(
+                    places: selected,
+                    onOpen: _openDetail,
+                    onList: () => setState(() => _showMap = false),
+                  )
                 : ListView.builder(
                     // 条件や並びを変えたら、一覧を先頭から見せる (前の位置のままだと、先頭の場所が上で切れる)
                     key: ValueKey((
@@ -355,8 +306,12 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
                     itemCount: selected.length,
-                    itemBuilder: (context, i) =>
-                        Card(child: PlaceTile(place: selected[i])),
+                    itemBuilder: (context, i) => Card(
+                      child: PlaceTile(
+                        place: selected[i],
+                        searchResult: searching,
+                      ),
+                    ),
                   ),
           ),
         ],
@@ -366,7 +321,9 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
 }
 
 class PlaceTile extends ConsumerWidget {
-  const PlaceTile({super.key, required this.place});
+  const PlaceTile({super.key, required this.place, this.searchResult = false});
+
+  final bool searchResult;
 
   final Place place;
 
@@ -394,11 +351,14 @@ class PlaceTile extends ConsumerWidget {
       title: Text(place.name, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(
         [
+          if (place.area case final area?) area.label,
           placeTagLabel(l, place.tag),
           if (planned != null)
             l.placeStatusPlanned(formatDate(l, planned.date))
           else if (visited != null)
             l.placeStatusVisited(formatDateNear(l, visited, today)),
+          if (searchResult && planned == null && visited == null)
+            l.browsePlaceUnvisited,
           if (byPartner != null) l.placeSavedBy(byPartner),
         ].join(l.listSeparator),
         // 予定の日まで読めるよう、2 行まで出す
@@ -425,7 +385,13 @@ class PlaceTile extends ConsumerWidget {
 
 /// 行きたい場所の地図。位置がわからない場所の数は上に出す (詳細の画面で地図に置ける)。
 class _PlacesMap extends ConsumerWidget {
-  const _PlacesMap({required this.places, required this.onOpen});
+  const _PlacesMap({
+    required this.places,
+    required this.onOpen,
+    required this.onList,
+  });
+
+  final VoidCallback onList;
 
   final List<Place> places;
   final void Function(String placeId) onOpen;
@@ -437,6 +403,13 @@ class _PlacesMap extends ConsumerWidget {
         if (p.location != null) p,
     ];
     final unplaced = places.length - placed.length;
+    if (placed.isEmpty) {
+      return NoMatch(
+        message: context.l10n.browsePlaceMapMissing(unplaced),
+        actionLabel: context.l10n.browseCommonList,
+        onClear: onList,
+      );
+    }
     return Column(
       children: [
         if (unplaced > 0)

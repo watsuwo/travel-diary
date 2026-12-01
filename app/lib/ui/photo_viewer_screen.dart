@@ -12,10 +12,14 @@ class PhotoViewerScreen extends ConsumerStatefulWidget {
     super.key,
     required this.photos,
     this.initialIndex = 0,
+    this.detailBuilder,
   });
 
   final List<String> photos;
   final int initialIndex;
+
+  /// アルバムから開いたときに、この写真が属する思い出へ移る。
+  final WidgetBuilder? detailBuilder;
 
   @override
   ConsumerState<PhotoViewerScreen> createState() => _PhotoViewerScreenState();
@@ -70,11 +74,21 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen> {
       appBar: AppBar(
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
+        titleTextStyle: Theme.of(context).textTheme.titleLarge
+            ?.copyWith(color: Colors.white),
         title: Text(
           l.memoryPhotoCounter(_index + 1, count),
           key: const Key('photoViewer.counter'),
         ),
         actions: [
+          if (widget.detailBuilder case final detail?)
+            IconButton(
+              key: const Key('photoViewer.memory'),
+              tooltip: l.browseMemoryViewEntry,
+              icon: const Icon(Icons.menu_book_outlined),
+              onPressed: () => Navigator.of(context)
+                  .pushReplacement(MaterialPageRoute<void>(builder: detail)),
+            ),
           IconButton(
             key: const Key('photoViewer.save'),
             tooltip: l.memorySavePhotoTooltip,

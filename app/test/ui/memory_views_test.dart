@@ -107,14 +107,25 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  testWidgets('はじめはタイムライン。アルバムでは写真を新しい思い出から並べ、押すとその思い出を開く', (t) async {
+  testWidgets('はじめはタイムライン。アルバムでは写真を新しい思い出から並べ、押した写真を大きく表示し、その思い出を開ける', (
+    t,
+  ) async {
     await open(t);
     expect(find.text('また海辺のカフェ'), findsOneWidget);
     await show(t, 'アルバム');
     // 5/4 の 1 枚 → 4/6 の 2 枚。写真のない思い出は出さない
     expect(find.byKey(const Key('memories.album.2')), findsOneWidget);
     expect(find.byKey(const Key('memories.album.3')), findsNothing);
-    await t.tap(find.byKey(const Key('memories.album.1')));
+    await t.tap(find.byKey(const Key('memories.album.2')));
+    await t.pumpAndSettle();
+    expect(find.text('2 / 2'), findsOneWidget);
+    expect(
+      DefaultTextStyle.of(
+        t.element(find.byKey(const Key('photoViewer.counter'))),
+      ).style.color,
+      Colors.white,
+    );
+    await t.tap(find.byKey(const Key('photoViewer.memory')));
     await t.pumpAndSettle();
     expect(find.byType(MemoryDetailScreen), findsOneWidget);
     expect(find.text('初めてのカフェ'), findsWidgets);
@@ -128,6 +139,10 @@ void main() {
       t.getSemantics(find.byKey(const Key('memories.album.0'))),
       isSemantics(label: 'また海辺のカフェ・5月4日(土)', isButton: true),
     );
+    expect(
+      t.getSemantics(find.byKey(const Key('memories.album.2'))).label,
+      contains('写真(2枚中2枚目)'),
+    );
     handle.dispose();
   });
 
@@ -137,13 +152,40 @@ void main() {
     expect(find.text('写真のある思い出はまだありません。'), findsOneWidget);
   });
 
+  testWidgets('年を広げても検索語が残り、写真や場所のない結果を一覧で開ける', (t) async {
+    await open(
+      t,
+      list: [
+        memory('new', '遠足', DateTime(2025)),
+        memory('old', '海辺の散歩', DateTime(2024)),
+      ],
+    );
+    await t.tap(find.byKey(const Key('memories.years')));
+    await t.pumpAndSettle();
+    await t.tap(find.text('2025年'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const Key('list.search')), '海辺');
+    await t.pump();
+    await t.tap(find.text('すべての年で検索'));
+    await t.pumpAndSettle();
+    expect(find.text('海辺の散歩'), findsOneWidget);
+    await show(t, 'アルバム');
+    expect(find.text('条件に合う思い出に写真がありません。'), findsOneWidget);
+    await show(t, '地図');
+    expect(find.text('地図に表示できる場所がありません。'), findsOneWidget);
+    await t.tap(find.text('一覧で見る'));
+    await t.pumpAndSettle();
+    expect(find.text('海辺の散歩'), findsOneWidget);
+    expect(find.text('遠足'), findsNothing);
+  });
+
   testWidgets('地図では同じ場所の思い出を 1 本にまとめ、位置のない思い出の数を出す', (t) async {
     await open(t);
     await show(t, '地図');
     expect(find.text('pin:海辺のカフェ(2件)'), findsOneWidget);
     expect(find.text('pin:水族館'), findsOneWidget);
     expect(
-      find.text('位置のない思い出が2件あります。思い出を編集して行った場所を選ぶと、地図に出ます。'),
+      find.text('地図に表示できない思い出が2件あります。思い出を編集して行った場所を選ぶと、地図に出ます。'),
       findsOneWidget,
     );
 
@@ -217,9 +259,12 @@ void main() {
 
   testWidgets('思い出の詳細で、写真が一覧で見え、押すと大きく見られる。めくると何枚目かが変わる', (t) async {
     await open(t);
-    // アルバムの 2 枚目 (初めてのカフェの 1 枚目) から開く
+    // アルバムの 3 枚目 (初めてのカフェの 2 枚目) から開く
     await show(t, 'アルバム');
-    await t.tap(find.byKey(const Key('memories.album.1')));
+    await t.tap(find.byKey(const Key('memories.album.2')));
+    await t.pumpAndSettle();
+    expect(find.text('2 / 2'), findsOneWidget);
+    await t.tap(find.byKey(const Key('photoViewer.memory')));
     await t.pumpAndSettle();
     expect(find.byType(MemoryDetailScreen), findsOneWidget);
     // 2 枚とも一覧に出ている
@@ -248,8 +293,6 @@ void main() {
     await open(t, library: library);
     await show(t, 'アルバム');
     await t.tap(find.byKey(const Key('memories.album.1')));
-    await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('memory.photo.0')));
     await t.pumpAndSettle();
 
     await t.runAsync(() async {
@@ -301,7 +344,7 @@ void main() {
     expect(find.byKey(const Key('memories.thumb.m2')), findsNothing);
   });
 
-  testWidgets('一覧の「写真を足す」で、編集を開かずに写真を足せる。ほかの項目は変わらない', (t) async {
+  testWidgets('詳細の「写真を足す」で、編集を開かずに写真を足せる。ほかの項目は変わらない', (t) async {
     final png = base64Decode(
       'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
     );
@@ -315,7 +358,11 @@ void main() {
           .copyWith(places: places, memories: memories),
     );
     await open(t, repo: repo, photoRoot: root, pickedPhotos: [picked.path]);
-    await t.tap(find.byKey(const Key('memories.addPhoto.m3')));
+    await t.ensureVisible(find.text('ペンギン'));
+    await t.tap(find.text('ペンギン'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('memory.photos')), findsNothing);
+    await t.tap(find.byKey(const Key('memory.addPhoto')));
     for (var i = 0; i < 100; i++) {
       if (repo.data!.memories.any((m) => m.id == 'm3' && m.photos.isNotEmpty)) {
         break;
@@ -345,10 +392,9 @@ void main() {
     expect(find.text('今年'), findsOneWidget);
     expect(find.text('去年'), findsOneWidget);
 
-    // 年の札は横に流せる (右に並べ替えの札がある)。見えるところまで送ってから押す
-    await t.ensureVisible(find.byKey(const Key('memories.year.2023')));
+    await t.tap(find.byKey(const Key('memories.years')));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('memories.year.2023')));
+    await t.tap(find.text('2023年'));
     await t.pumpAndSettle();
     expect(find.text('2023年'), findsOneWidget);
     expect(find.text('今年'), findsNothing);
@@ -356,12 +402,39 @@ void main() {
     await show(t, 'アルバム');
     expect(find.bySemanticsLabel(RegExp('今年')), findsNothing);
 
-    await t.ensureVisible(find.byKey(const Key('memories.year.all')));
+    await t.tap(find.byKey(const Key('memories.years')));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('memories.year.all')));
+    await t.tap(find.text('すべての年'));
     await t.pumpAndSettle();
     await show(t, 'タイムライン');
     expect(find.text('今年'), findsOneWidget);
+  });
+
+  testWidgets('小さい画面で文字を大きくしても検索、年、表示形式を選べる', (t) async {
+    await open(
+      t,
+      list: [
+        memory('new', '散歩', DateTime(2025)),
+        memory('old', '海辺の散歩', DateTime(2024)),
+      ],
+    );
+    t.view.physicalSize = const Size(320, 667) * t.view.devicePixelRatio;
+    t.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('memories.years')));
+    await t.pumpAndSettle();
+    await t.tap(find.text('2024年'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const Key('list.search')), '海辺');
+    await t.pumpAndSettle();
+    expect(find.text('海辺の散歩'), findsOneWidget);
+    await t.tap(find.byKey(const Key('memories.view')));
+    await t.pumpAndSettle();
+    await t.tap(find.text('アルバム'));
+    await t.pumpAndSettle();
+    expect(find.text('条件に合う思い出に写真がありません。'), findsOneWidget);
+    expect(t.takeException(), isNull);
   });
 
   testWidgets('思い出が 1 年分だけなら、年の絞り込みは出さない', (t) async {

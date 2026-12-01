@@ -44,6 +44,24 @@ void main() {
     expect(find.text('位置を変更'), findsOneWidget);
   });
 
+  testWidgets('表示できるピンがなければ、絞り込みを保ったまま一覧に戻れる', (t) async {
+    final repo = MemoryAppRepository(
+      seededData().copyWith(places: [place('a', '鎌倉の海'), place('b', '横浜の海')]),
+    );
+    await t.pumpWidget(testApp(testOverrides(repo: repo)));
+    await t.pumpAndSettle();
+    await openTab(t, '行きたい');
+    await t.enterText(find.byKey(const Key('list.search')), '鎌倉');
+    await t.pump();
+    await t.tap(find.byKey(const Key('places.viewToggle')));
+    await t.pumpAndSettle();
+    expect(find.text('地図上の位置が未設定の場所が1件あります。'), findsOneWidget);
+    await t.tap(find.text('一覧で見る'));
+    await t.pumpAndSettle();
+    expect(find.text('鎌倉の海'), findsOneWidget);
+    expect(find.text('横浜の海'), findsNothing);
+  });
+
   testWidgets('位置のない場所は、詳細から地図を押して位置を決められる', (t) async {
     final data = seededData();
     final repo = MemoryAppRepository(

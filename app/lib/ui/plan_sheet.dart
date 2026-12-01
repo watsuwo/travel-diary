@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/models.dart';
 import '../state/app_controller.dart';
 import 'confirm.dart';
+import 'diary_calendar.dart';
 import 'format.dart';
 import 'field_label.dart';
 import 'l10n.dart';
@@ -60,13 +61,18 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
 
   Future<void> _pickDate() async {
     final today = ref.read(clockProvider)();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _date,
-      firstDate: DateTime(today.year - 1),
-      lastDate: DateTime(today.year + 3),
+    final picked = await pickDiaryDate(
+      context,
+      today: today,
+      initial: _date,
+      first: _date.isBefore(DateTime(today.year - 1))
+          ? _date
+          : DateTime(today.year - 1),
+      last: _date.isAfter(DateTime(today.year + 3))
+          ? _date
+          : DateTime(today.year + 3),
     );
-    if (picked != null) setState(() => _date = dateOnly(picked));
+    if (picked != null && mounted) setState(() => _date = dateOnly(picked));
   }
 
   Future<void> _pickTime() async {

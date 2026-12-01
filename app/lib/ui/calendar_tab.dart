@@ -7,6 +7,7 @@ import '../domain/planning.dart';
 import '../domain/special_days.dart';
 import '../state/app_controller.dart';
 import 'confirm.dart';
+import 'diary_calendar.dart';
 import 'format.dart';
 import 'l10n.dart';
 import 'make_memory_screen.dart';
@@ -123,34 +124,21 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
               padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
               child: Column(
                 children: [
-                  Row(
-                    children: [
-                      IconButton(
-                        tooltip: l.calendarPrevMonth,
-                        icon: const Icon(Icons.chevron_left),
-                        onPressed: () => setState(
-                          () =>
-                              _month = DateTime(_month.year, _month.month - 1),
-                        ),
-                      ),
-                      Expanded(
-                        child: Text(
-                          formatMonth(l, _month),
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: l.calendarNextMonth,
-                        icon: const Icon(Icons.chevron_right),
-                        onPressed: () => setState(
-                          () =>
-                              _month = DateTime(_month.year, _month.month + 1),
-                        ),
-                      ),
-                    ],
+                  DiaryMonthHeader(
+                    month: _month,
+                    onMonth: (month) => setState(() {
+                      _month = month;
+                      _selected =
+                          month.year == today.year && month.month == today.month
+                          ? today
+                          : month;
+                    }),
+                    onToday: () => setState(() {
+                      _month = DateTime(today.year, today.month);
+                      _selected = today;
+                    }),
                   ),
-                  _MonthGrid(
+                  DiaryMonthGrid(
                     month: _month,
                     today: today,
                     selected: _selected,
@@ -241,15 +229,25 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
                 ),
               ),
             ),
-          IconButton(
-            tooltip: l.commonDeleteTooltip,
-            icon: const Icon(Icons.delete_outline),
-            onPressed: () async {
+          PopupMenuButton<String>(
+            key: Key('calendar.more.${p.id}'),
+            icon: const Icon(Icons.more_horiz),
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: 'delete',
+                child: Text(l.commonDeleteTooltip),
+              ),
+            ],
+            onSelected: (_) async {
               if (await confirmDelete(
                 context,
                 l.calendarDeletePlanConfirm(p.title),
               )) {
-                await ref.read(appControllerProvider.notifier).deletePlan(p.id);
+                if (mounted) {
+                  await ref
+                      .read(appControllerProvider.notifier)
+                      .deletePlan(p.id);
+                }
               }
             },
           ),
@@ -282,10 +280,6 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
 /// 一覧の記念日 1 つ (付き合った日からの記念日・誕生日など)。
 typedef _Special = ({String label, bool birthday});
 
-/// 月の表の日の丸を塗る濃さ。からしは薄いと見えにくいので、テラコッタより濃くする。
-const _planTint = 0.16;
-const _specialTint = 0.28;
-
 /// 一覧の 1 行 (予定と記念日で同じ形)。左に月の表と同じ色で塗った丸いアイコン。
 class _EntryCard extends StatelessWidget {
   const _EntryCard({
@@ -315,7 +309,7 @@ class _EntryCard extends StatelessWidget {
         leading: CircleAvatar(
           radius: 18,
           backgroundColor: tint.withValues(
-            alpha: tint == scheme.tertiary ? _specialTint : _planTint,
+            alpha: tint == scheme.tertiary ? diarySpecialTint : diaryPlanTint,
           ),
           child: Icon(icon, size: 20, color: iconColor),
         ),
@@ -392,189 +386,6 @@ class _DayEntries extends StatelessWidget {
   }
 }
 
-class _MonthGrid extends StatelessWidget {
-  const _MonthGrid({
-    required this.month,
-    required this.today,
-    required this.selected,
-    required this.planDays,
-    required this.anniversaryDays,
-    this.busyDays = const {},
-    required this.onSelect,
-  });
-
-  final DateTime month;
-  final DateTime today;
-  final DateTime selected;
-  final Set<DateTime> planDays;
-
-  /// ふたりのどちらかに「予定あり」の日 (端末カレンダー。中身は出さない)。
-  final Set<DateTime> busyDays;
-  final Set<DateTime> anniversaryDays;
-  final ValueChanged<DateTime> onSelect;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    // 日曜はじまり
-    final first = DateTime(month.year, month.month);
-    final leading = first.weekday % 7;
-    final daysInMonth = DateTime(month.year, month.month + 1, 0).day;
-    final cells = leading + daysInMonth;
-    // 日曜から土曜の 1 文字 (日 月 火… / S M T…)
-    final weekdays = MaterialLocalizations.of(context).narrowWeekdays;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              for (final w in weekdays)
-                Expanded(
-                  child: Center(
-                    child: Text(
-                      w,
-                      style: Theme.of(context).textTheme.labelSmall,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          GridView.count(
-            crossAxisCount: 7,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            children: [
-              for (var i = 0; i < cells; i++)
-                if (i < leading)
-                  const SizedBox()
-                else
-                  _cell(
-                    context,
-                    scheme,
-                    DateTime(month.year, month.month, i - leading + 1),
-                  ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _cell(BuildContext context, ColorScheme scheme, DateTime d) {
-    final l = context.l10n;
-    final isSelected = d == selected;
-    final isToday = d == today;
-    final hasPlan = planDays.contains(d);
-    final hasAnniversary = anniversaryDays.contains(d);
-    final isBusy = busyDays.contains(d);
-    // 読み上げでは、点の意味を言葉で読む (「5月4日(土)、今日、ふたりの予定」)
-    final label = [
-      formatDate(l, d),
-      if (isToday) l.calendarToday,
-      if (hasPlan) l.calendarLegendPlan,
-      if (hasAnniversary) l.calendarLegendSpecial,
-      if (isBusy) l.calendarLegendBusy,
-    ].join(l.listSeparator);
-    return Semantics(
-      label: label,
-      button: true,
-      selected: isSelected,
-      excludeSemantics: true,
-      onTap: () => onSelect(d),
-      child: InkWell(
-        key: Key('calendar.day.${d.month}-${d.day}'),
-        customBorder: const CircleBorder(),
-        onTap: () => onSelect(d),
-        child: Container(
-          margin: const EdgeInsets.all(2),
-          // 予定のある日は丸ごと薄いテラコッタ、記念日は薄いからしで塗り、日付を太くする
-          // (点だけでは見落としやすいため)。両方ある日は予定の色。
-          // 選んだ日はテラコッタで塗りつぶし、今日は線で囲む
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: isSelected
-                ? scheme.primary
-                : hasPlan
-                ? scheme.primary.withValues(alpha: _planTint)
-                : hasAnniversary
-                ? scheme.tertiary.withValues(alpha: _specialTint)
-                : null,
-            border: isToday && !isSelected
-                ? Border.all(color: scheme.primary, width: 1.5)
-                : null,
-          ),
-          // 文字を大きくしても丸からはみ出さないよう、丸の中で縮める
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  '${d.day}',
-                  style: TextStyle(
-                    color: isSelected
-                        ? scheme.onPrimary
-                        : hasPlan
-                        ? scheme.primary
-                        : null,
-                    fontWeight: hasPlan || hasAnniversary || isSelected
-                        ? FontWeight.w700
-                        : null,
-                  ),
-                ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (hasPlan)
-                      CalendarDot.plan(
-                        isSelected ? scheme.onPrimary : scheme.primary,
-                      ),
-                    if (hasAnniversary) CalendarDot.plan(scheme.tertiary),
-                    if (isBusy)
-                      CalendarDot.busy(
-                        isSelected ? scheme.onPrimary : scheme.outline,
-                        key: Key('calendar.busy.${ymd(d)}'),
-                      ),
-                  ],
-                ),
-                // 点がない日も高さをそろえる (日付の位置がずれないように)
-                if (!hasPlan && !hasAnniversary && !isBusy)
-                  const SizedBox(height: CalendarDot.size),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// カレンダーの点。ふたりの予定・記念日は塗った丸、個人の「予定あり」は輪にする
-/// (選んだ日は点がどれも白くなるので、形で見分ける)。
-class CalendarDot extends StatelessWidget {
-  const CalendarDot.plan(this.color, {super.key}) : hollow = false;
-  const CalendarDot.busy(this.color, {super.key}) : hollow = true;
-
-  static const size = 5.0;
-
-  final Color color;
-  final bool hollow;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    margin: const EdgeInsets.symmetric(horizontal: 1),
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: hollow ? null : color,
-      border: hollow ? Border.all(color: color, width: 1.2) : null,
-    ),
-  );
-}
-
 /// 点の凡例。予定ありは、端末カレンダーの読み取りをオンにした人がいるときだけ出す。
 /// 点そのものは読み上げない (日付ごとに意味を読むので)。
 class _Legend extends StatelessWidget {
@@ -613,9 +424,9 @@ class _Legend extends StatelessWidget {
           runSpacing: 4,
           children: [
             // 予定のある日はテラコッタ、記念日はからしで、日付の丸を薄く塗る
-            item(tinted(scheme.primary, _planTint), l.calendarLegendPlan),
+            item(tinted(scheme.primary, diaryPlanTint), l.calendarLegendPlan),
             item(
-              tinted(scheme.tertiary, _specialTint),
+              tinted(scheme.tertiary, diarySpecialTint),
               l.calendarLegendSpecial,
             ),
             if (showBusy)

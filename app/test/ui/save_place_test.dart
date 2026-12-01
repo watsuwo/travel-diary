@@ -1,4 +1,4 @@
-// 03 保存シート: タグは選ぶまで保存できない。同じ場所がもうあれば聞く。書きかけで閉じようとしたら聞く。
+// 03 保存シート: タグを選ばなくても保存できる。同じ場所がもうあれば聞く。書きかけで閉じようとしたら聞く。
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/domain/models.dart';
@@ -33,16 +33,17 @@ ButtonStyleButton submit(WidgetTester t) =>
     t.widget<ButtonStyleButton>(find.byKey(const Key('save.submit')));
 
 void main() {
-  testWidgets('タグは、はじめは選ばれておらず、選ぶまで保存できない', (t) async {
-    await openSheet(t);
+  testWidgets('名前だけで保存するとタグは「その他」になる', (t) async {
+    final repo = await openSheet(t);
+    expect(submit(t).onPressed, isNull);
     await t.enterText(find.byKey(const Key('save.name')), '代々木公園');
     await t.pump();
-    expect(find.text('タグを選んでください。'), findsOneWidget);
-    expect(submit(t).onPressed, isNull);
-    await t.tap(find.byKey(const Key('save.tag.other')));
-    await t.pump();
-    expect(find.text('タグを選んでください。'), findsNothing);
-    expect(submit(t).onPressed, isNotNull);
+    await t.tap(find.byKey(const Key('save.submit')));
+    await t.pumpAndSettle();
+    expect(
+      repo.data!.places.singleWhere((p) => p.name == '代々木公園').tag,
+      PlaceTag.other,
+    );
   });
 
   testWidgets('タグの札は 6 つで、3 つずつ 2 段に並ぶ', (t) async {
