@@ -354,6 +354,35 @@ class AppController extends AsyncNotifier<AppData> {
     (repo) => repo.deletePlan(planId),
   );
 
+  /// 好きな名前の記念日を足す (設定の「記念日を追加」)。毎年くり返す。
+  Future<SpecialDay> addAnniversary({
+    required String title,
+    required DateTime date,
+  }) async {
+    final day = SpecialDay(
+      id: newId(),
+      kind: SpecialDayKind.other,
+      title: title,
+      date: dateOnly(date),
+      createdBy: _data.uid,
+    );
+    await _saveSpecialDay(day);
+    return day;
+  }
+
+  /// 記念日の名前と日付を直す。
+  Future<void> updateAnniversary(
+    SpecialDay day, {
+    required String title,
+    required DateTime date,
+  }) => _saveSpecialDay(day.copyWith(title: title, date: dateOnly(date)));
+
+  Future<void> deleteSpecialDay(String dayId) => _update(
+    (d) =>
+        d.copyWith(specialDays: [...d.specialDays.where((s) => s.id != dayId)]),
+    (repo) => repo.deleteSpecialDay(dayId),
+  );
+
   Future<void> _saveSpecialDay(SpecialDay day) => _update(
     (d) => d.copyWith(
       specialDays: [

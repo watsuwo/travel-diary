@@ -181,7 +181,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get inviteSendLine => 'LINEで送る';
 
   @override
-  String get inviteCopy => 'メッセージをコピー';
+  String get inviteCopy => 'コピー';
 
   @override
   String get inviteCopied => '招待のメッセージをコピーしました';
@@ -190,9 +190,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get inviteServerNote => 'この版では、相手はまだ参加できません。';
 
   @override
-  String inviteExpiresAt(String date) {
-    return '$dateまで使えます';
-  }
+  String get inviteLifetime => '発行から24時間使えます';
 
   @override
   String get inviteExpired => '招待コードの有効期限が切れました。新しいコードを発行してください。';
@@ -1533,4 +1531,39 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get planTimeClear => '時刻を外す';
+
+  @override
+  String get settingsAddAnniversary => '記念日を追加';
+
+  @override
+  String get settingsAddAnniversaryHint => '初めて会った日など、ふたりの大切な日をカレンダーに出します。';
+
+  @override
+  String get anniversaryAddTitle => '記念日の追加';
+
+  @override
+  String get anniversaryEditTitle => '記念日の編集';
+
+  @override
+  String get anniversaryName => '名前';
+
+  @override
+  String get anniversaryNameHint => '例: 初めて会った日';
+
+  @override
+  String get anniversaryDate => '日付';
+
+  @override
+  String get anniversaryDateUnset => '未選択';
+
+  @override
+  String get anniversaryNote => '毎年この日にカレンダーに出ます。相手にも共有されます。';
+
+  @override
+  String anniversaryDeleteConfirm(String title) {
+    return '「$title」を削除しますか？相手のカレンダーからも消えます。';
+  }
+
+  @override
+  String get planTimeDone => 'この時刻にする';
 }

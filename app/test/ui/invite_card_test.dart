@@ -22,12 +22,12 @@ MemoryAppRepository _online(DateTime? issued) =>
     MemoryAppRepository(_data(issued), (_, _) async {});
 
 void main() {
-  testWidgets('期限内なら、いつまで使えるかを見せる', (t) async {
+  testWidgets('期限内なら、使える長さを書く (日時は出さない)', (t) async {
     final repo = _online(DateTime.now());
     await t.pumpWidget(testApp(testOverrides(repo: repo)));
     await t.pumpAndSettle();
-    expect(find.byKey(const Key('home.inviteExpiresAt')), findsOneWidget);
-    expect(find.textContaining('まで使えます'), findsOneWidget);
+    expect(find.byKey(const Key('home.inviteLifetime')), findsOneWidget);
+    expect(find.text('発行から24時間使えます'), findsOneWidget);
     expect(find.byKey(const Key('home.inviteExpired')), findsNothing);
     expect(find.text('LINEで送る'), findsOneWidget);
   });

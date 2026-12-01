@@ -190,7 +190,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inviteSendLine => 'Send via LINE';
 
   @override
-  String get inviteCopy => 'Copy message';
+  String get inviteCopy => 'Copy';
 
   @override
   String get inviteCopied => 'Invitation copied';
@@ -200,9 +200,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your partner can join once the app is connected to the server.';
 
   @override
-  String inviteExpiresAt(String date) {
-    return 'Valid until $date';
-  }
+  String get inviteLifetime => 'Valid for 24 hours after it is issued';
 
   @override
   String get inviteExpired => 'This invite code has expired. Issue a new one.';
@@ -1616,4 +1614,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planTimeClear => 'Remove time';
+
+  @override
+  String get settingsAddAnniversary => 'Add anniversary';
+
+  @override
+  String get settingsAddAnniversaryHint =>
+      'Show special days, like the day you first met, on the calendar.';
+
+  @override
+  String get anniversaryAddTitle => 'New anniversary';
+
+  @override
+  String get anniversaryEditTitle => 'Edit anniversary';
+
+  @override
+  String get anniversaryName => 'Name';
+
+  @override
+  String get anniversaryNameHint => 'e.g. The day we first met';
+
+  @override
+  String get anniversaryDate => 'Date';
+
+  @override
+  String get anniversaryDateUnset => 'Not selected';
+
+  @override
+  String get anniversaryNote =>
+      'Shown on the calendar every year. Shared with your partner.';
+
+  @override
+  String anniversaryDeleteConfirm(String title) {
+    return 'Delete “$title”? It will also be removed from your partner\'s calendar.';
+  }
+
+  @override
+  String get planTimeDone => 'Use this time';
 }

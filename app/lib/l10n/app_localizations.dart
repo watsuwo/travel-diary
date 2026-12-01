@@ -330,7 +330,7 @@ abstract class AppLocalizations {
   /// 招待のメッセージをコピーするボタン
   ///
   /// In ja, this message translates to:
-  /// **'メッセージをコピー'**
+  /// **'コピー'**
   String get inviteCopy;
 
   /// 招待のメッセージをコピーしたときの知らせ (画面の下に一瞬出るもの)
@@ -348,8 +348,8 @@ abstract class AppLocalizations {
   /// 招待コードの有効期限 (発行から24時間)
   ///
   /// In ja, this message translates to:
-  /// **'{date}まで使えます'**
-  String inviteExpiresAt(String date);
+  /// **'発行から24時間使えます'**
+  String get inviteLifetime;
 
   /// 招待コードの有効期限が切れたときの案内
   ///
@@ -2612,6 +2612,72 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'時刻を外す'**
   String get planTimeClear;
+
+  /// 設定: 好きな名前の記念日を足す行
+  ///
+  /// In ja, this message translates to:
+  /// **'記念日を追加'**
+  String get settingsAddAnniversary;
+
+  /// 設定: 記念日を追加の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'初めて会った日など、ふたりの大切な日をカレンダーに出します。'**
+  String get settingsAddAnniversaryHint;
+
+  /// 記念日を足すダイアログの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'記念日の追加'**
+  String get anniversaryAddTitle;
+
+  /// 記念日を直すダイアログの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'記念日の編集'**
+  String get anniversaryEditTitle;
+
+  /// 記念日の名前の入力欄
+  ///
+  /// In ja, this message translates to:
+  /// **'名前'**
+  String get anniversaryName;
+
+  /// 記念日の名前の入力例
+  ///
+  /// In ja, this message translates to:
+  /// **'例: 初めて会った日'**
+  String get anniversaryNameHint;
+
+  /// 記念日の日付を選ぶ行
+  ///
+  /// In ja, this message translates to:
+  /// **'日付'**
+  String get anniversaryDate;
+
+  /// 記念日の日付をまだ選んでいないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'未選択'**
+  String get anniversaryDateUnset;
+
+  /// 記念日のダイアログの注意書き
+  ///
+  /// In ja, this message translates to:
+  /// **'毎年この日にカレンダーに出ます。相手にも共有されます。'**
+  String get anniversaryNote;
+
+  /// 記念日を削除する確認
+  ///
+  /// In ja, this message translates to:
+  /// **'「{title}」を削除しますか？相手のカレンダーからも消えます。'**
+  String anniversaryDeleteConfirm(String title);
+
+  /// 開始時刻のシートで、回して選んだ時刻に決めるボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'この時刻にする'**
+  String get planTimeDone;
 }
 
 class _AppLocalizationsDelegate

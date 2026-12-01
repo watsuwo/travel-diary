@@ -542,7 +542,7 @@ class _LookBackCard extends StatelessWidget {
 }
 
 /// 相手が未参加のとき、招待コードを見せて LINE で送れるようにする。
-/// サーバーにつないだ版では、コードの有効期限 (発行から 24 時間) を見せ、再発行できるようにする。
+/// サーバーにつないだ版では、コードの有効期限 (発行から 24 時間) を書き、再発行できるようにする。
 class _InviteCard extends ConsumerWidget {
   const _InviteCard({required this.pair});
 
@@ -554,7 +554,6 @@ class _InviteCard extends ConsumerWidget {
     final controller = ref.read(appControllerProvider.notifier);
     final online = controller.canJoinByCode;
     final expired = online && pair.inviteExpired(DateTime.now());
-    final expiresAt = pair.inviteExpiresAt;
     final l = context.l10n;
     final small = Theme.of(context).textTheme.bodySmall;
     final message = l.inviteMessage(formatInviteCode(pair.inviteCode));
@@ -582,10 +581,10 @@ class _InviteCard extends ConsumerWidget {
                   color: Theme.of(context).colorScheme.error,
                 ),
               )
-            else if (online && expiresAt != null)
+            else if (online)
               Text(
-                l.inviteExpiresAt(formatDateTime(l, expiresAt)),
-                key: const Key('home.inviteExpiresAt'),
+                l.inviteLifetime,
+                key: const Key('home.inviteLifetime'),
                 style: small,
               ),
             if (places > 0) Text(l.invitePlacesSaved(places)),
