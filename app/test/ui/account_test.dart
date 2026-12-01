@@ -157,7 +157,8 @@ void main() {
 
     await openTab(t, '設定');
     await t.pumpAndSettle();
-    expect(find.text('未設定'), findsOneWidget);
+    // 付き合った日と、自分の誕生日 (このデータでは未登録) の 2 つ
+    expect(find.text('未設定'), findsNWidgets(2));
     await t.tap(find.text('付き合った日'));
     await t.pumpAndSettle();
     await t.tap(find.text('OK'));

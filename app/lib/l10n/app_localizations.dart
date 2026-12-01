@@ -903,6 +903,18 @@ abstract class AppLocalizations {
   /// **'あなたの呼び名'**
   String get settingsMyName;
 
+  /// 設定: 自分の誕生日 (押すと日付を選ぶ)。相手の分は specialDayBirthdayLabel で出す
+  ///
+  /// In ja, this message translates to:
+  /// **'あなたの誕生日'**
+  String get settingsMyBirthday;
+
+  /// 設定: 誕生日をまだ登録していないときの表示
+  ///
+  /// In ja, this message translates to:
+  /// **'未設定'**
+  String get settingsBirthdayUnset;
+
   /// 設定: 付き合った日をまだ入れていないときの表示
   ///
   /// In ja, this message translates to:
@@ -1269,96 +1281,6 @@ abstract class AppLocalizations {
   /// **'ログインできませんでした。通信の状態を確かめて、もう一度試してください。'**
   String get accountSignInFailed;
 
-  /// 設定・画面の見出し: 付き合った日のほかの記念日 (誕生日など)
-  ///
-  /// In ja, this message translates to:
-  /// **'記念日'**
-  String get specialDaysTitle;
-
-  /// 設定: 記念日の説明
-  ///
-  /// In ja, this message translates to:
-  /// **'誕生日やふたりの大切な日をカレンダーに出します。'**
-  String get specialDaysTileSubtitle;
-
-  /// 記念日の一覧が空のとき
-  ///
-  /// In ja, this message translates to:
-  /// **'まだありません。誕生日や、初めて会った日などを登録しましょう。'**
-  String get specialDaysEmpty;
-
-  /// 記念日の一覧の注意書き
-  ///
-  /// In ja, this message translates to:
-  /// **'登録した日付は、ふたりだけに共有されます。'**
-  String get specialDaysShared;
-
-  /// 記念日を足すボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'記念日を追加'**
-  String get specialDaysAdd;
-
-  /// 記念日の編集シートの見出し
-  ///
-  /// In ja, this message translates to:
-  /// **'記念日の編集'**
-  String get specialDaysEditTitle;
-
-  /// 記念日の種類
-  ///
-  /// In ja, this message translates to:
-  /// **'誕生日'**
-  String get specialDayKindBirthday;
-
-  /// 記念日の種類 (誕生日以外)
-  ///
-  /// In ja, this message translates to:
-  /// **'そのほか'**
-  String get specialDayKindOther;
-
-  /// 誕生日の名前の入力欄
-  ///
-  /// In ja, this message translates to:
-  /// **'お祝いする人の名前'**
-  String get specialDayNameBirthday;
-
-  /// そのほかの記念日の名前の入力欄
-  ///
-  /// In ja, this message translates to:
-  /// **'記念日の名前'**
-  String get specialDayNameOther;
-
-  /// 記念日の名前の候補
-  ///
-  /// In ja, this message translates to:
-  /// **'初めて会った日'**
-  String get specialDayPresetMet;
-
-  /// 記念日の名前の候補
-  ///
-  /// In ja, this message translates to:
-  /// **'結婚記念日'**
-  String get specialDayPresetWedding;
-
-  /// 記念日の日付を選ぶボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'日付を選ぶ'**
-  String get specialDayPickDate;
-
-  /// 選んだ日付
-  ///
-  /// In ja, this message translates to:
-  /// **'{date}'**
-  String specialDayDate(String date);
-
-  /// そのほかの記念日のスイッチ
-  ///
-  /// In ja, this message translates to:
-  /// **'毎年くり返す'**
-  String get specialDayYearly;
-
   /// 誕生日の表示名。name は祝う人の名前
   ///
   /// In ja, this message translates to:
@@ -1376,12 +1298,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{title}({years}周年)'**
   String specialDayYearsLabel(String title, int years);
-
-  /// 記念日を削除する確認
-  ///
-  /// In ja, this message translates to:
-  /// **'「{title}」を削除しますか？相手のカレンダーからも消えます。'**
-  String specialDayDeleteConfirm(String title);
 
   /// ホーム: 近い記念日・誕生日
   ///

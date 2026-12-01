@@ -222,33 +222,42 @@ void main() {
       expect(repo.data!.plans, hasLength(1));
     });
 
-    test('記念日: 作る (誕生日は毎年)・直す・消す', () async {
-      final (_, ctrl, repo) = await make(seededData());
-      final birthday = await ctrl.addSpecialDay(
+    test('自分の誕生日: なければ登録し、あれば日付を直す。呼び名を変えると誕生日の名前もそろう', () async {
+      final (_, ctrl, repo) = await make(seededData(withPartner: true));
+      await ctrl.setMyBirthday(DateTime(1995, 8, 1, 9));
+      final saved = repo.data!.specialDays.single;
+      expect(saved.kind, SpecialDayKind.birthday);
+      expect(saved.title, 'さき');
+      expect(saved.date, DateTime(1995, 8, 1));
+      expect(saved.createdBy, 'me');
+      expect(saved.yearly, isTrue);
+
+      await ctrl.setMyBirthday(DateTime(1995, 8, 2));
+      expect(repo.data!.specialDays.single.id, saved.id);
+      expect(repo.data!.specialDays.single.date, DateTime(1995, 8, 2));
+
+      await ctrl.updatePair(myName: 'さきちゃん');
+      expect(repo.data!.specialDays.single.title, 'さきちゃん');
+    });
+
+    test('相手の誕生日は、自分の誕生日として扱わない', () async {
+      final partners = SpecialDay(
+        id: 'you-bd',
         kind: SpecialDayKind.birthday,
         title: 'けんた',
-        date: DateTime(1995, 8, 1, 9),
-        yearly: false,
+        date: DateTime(1994, 1, 1),
+        createdBy: 'you',
       );
-      expect(repo.data!.specialDays.single.yearly, isTrue);
-      expect(repo.data!.specialDays.single.date, DateTime(1995, 8, 1));
-
-      await ctrl.updateSpecialDay(
-        SpecialDay(
-          id: birthday.id,
-          kind: SpecialDayKind.other,
-          title: '初めて会った日',
-          date: DateTime(2023, 12, 24),
-          createdBy: 'me',
-          yearly: false,
-        ),
+      final (_, ctrl, repo) = await make(
+        seededData(withPartner: true).copyWith(specialDays: [partners]),
       );
-      expect(repo.data!.specialDays, hasLength(1));
-      expect(repo.data!.specialDays.single.title, '初めて会った日');
-      expect(repo.data!.specialDays.single.yearly, isFalse);
-
-      await ctrl.deleteSpecialDay(birthday.id);
-      expect(repo.data!.specialDays, isEmpty);
+      await ctrl.setMyBirthday(DateTime(1995, 8, 1));
+      await ctrl.updatePair(myName: 'さきちゃん');
+      expect(repo.data!.specialDays, hasLength(2));
+      expect(
+        repo.data!.specialDays.firstWhere((d) => d.id == 'you-bd'),
+        partners,
+      );
     });
 
     test('行きたい場所を消しても、それを指す予定・思い出は残り、場所だけがなくなる', () async {

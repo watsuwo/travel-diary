@@ -1,4 +1,4 @@
-// 誕生日・記念日: ホームの案内から登録し、カレンダーとホームに出る。設定の一覧から直す・消す。
+// 誕生日: ホームの案内から登録し、カレンダーとホームに出る。設定でふたりの誕生日を見られ、自分の分を直せる。
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/data/hint_store.dart';
@@ -45,25 +45,8 @@ void main() {
     await t.tap(find.byKey(const Key('home.birthdayPrompt.add')));
     await t.pumpAndSettle();
 
-    // 名前は自分の名前が入っている。日付を選ぶ (はじめの日付は今日の 25 年前 = 今日)
-    expect(
-      t
-          .widget<TextField>(find.byKey(const Key('specialDay.title')))
-          .controller!
-          .text,
-      'さき',
-    );
-    expect(
-      t
-          .widget<FilledButton>(find.byKey(const Key('specialDay.save')))
-          .onPressed,
-      isNull,
-    );
-    await t.tap(find.byKey(const Key('specialDay.date')));
-    await t.pumpAndSettle();
+    // 日付を選ぶだけで登録する (はじめの日付は今日の 25 年前)。名前は自分の呼び名
     await t.tap(find.text('OK'));
-    await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('specialDay.save')));
     await t.pumpAndSettle();
 
     final saved = repo.data!.specialDays.single;
@@ -144,58 +127,70 @@ void main() {
     expect(find.textContaining('けんたの26歳の誕生日'), findsOneWidget);
   });
 
-  testWidgets('設定の一覧から、そのほかの記念日を足し、直し、消せる', (t) async {
+  testWidgets('設定にふたりの誕生日を出し、自分の分だけ直せる', (t) async {
+    final repo = MemoryAppRepository(
+      withBirthdays([
+        birthday('a', 'さき', DateTime(1999, 8, 1)),
+        birthday('b', 'けんた', DateTime(1998, 5, 20), by: 'you'),
+      ]),
+    );
+    await t.pumpWidget(testApp(testOverrides(repo: repo)));
+    await t.pumpAndSettle();
+    await openSettings(t);
+
+    final partner = find.byKey(const Key('settings.birthday.partner'));
+    await t.scrollUntilVisible(
+      partner,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await t.pumpAndSettle();
+    expect(
+      find.descendant(of: partner, matching: find.text('けんたの誕生日')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: partner, matching: find.text('1998年5月20日')),
+      findsOneWidget,
+    );
+    // 相手の分は押しても何も開かない
+    await t.tap(partner);
+    await t.pumpAndSettle();
+    expect(find.byType(DatePickerDialog), findsNothing);
+
+    expect(find.text('1999年8月1日'), findsOneWidget);
+    await tapTile(t, 'settings.birthday.me');
+    expect(find.byType(DatePickerDialog), findsOneWidget);
+    await t.tap(find.text('15'));
+    await t.tap(find.text('OK'));
+    await t.pumpAndSettle();
+    final mine = repo.data!.specialDays.firstWhere((d) => d.createdBy == 'me');
+    expect(mine.id, 'a');
+    expect(mine.date, DateTime(1999, 8, 15));
+    expect(repo.data!.specialDays, hasLength(2));
+    expect(find.text('1999年8月15日'), findsOneWidget);
+  });
+
+  testWidgets('自分の誕生日がなければ「未設定」と出し、設定から登録できる', (t) async {
     final repo = MemoryAppRepository(seededData(withPartner: true));
     await t.pumpWidget(testApp(testOverrides(repo: repo)));
     await t.pumpAndSettle();
     await openSettings(t);
-    await tapTile(t, 'settings.specialDays');
 
-    await t.tap(find.byKey(const Key('specialDays.add')));
-    await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('specialDay.kind.other')));
-    await t.pumpAndSettle();
-    // 自分の名前ははじめに入れたものなので、そのほかにすると消える
-    expect(
-      t
-          .widget<TextField>(find.byKey(const Key('specialDay.title')))
-          .controller!
-          .text,
-      isEmpty,
+    final me = find.byKey(const Key('settings.birthday.me'));
+    await t.scrollUntilVisible(
+      me,
+      200,
+      scrollable: find.byType(Scrollable).first,
     );
-    await t.tap(find.text('初めて会った日'));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('specialDay.yearly')));
-    await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('specialDay.date')));
-    await t.pumpAndSettle();
+    expect(find.descendant(of: me, matching: find.text('未設定')), findsOneWidget);
+    await tapTile(t, 'settings.birthday.me');
     await t.tap(find.text('OK'));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('specialDay.save')));
-    await t.pumpAndSettle();
-
     final saved = repo.data!.specialDays.single;
-    expect(saved.kind, SpecialDayKind.other);
-    expect(saved.title, '初めて会った日');
-    expect(saved.yearly, isFalse);
-    expect(find.text('初めて会った日'), findsOneWidget);
-
-    // 直す
-    await t.tap(find.byKey(Key('specialDays.item.${saved.id}')));
-    await t.pumpAndSettle();
-    await t.enterText(find.byKey(const Key('specialDay.title')), 'はじめての旅行');
-    await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('specialDay.save')));
-    await t.pumpAndSettle();
-    expect(repo.data!.specialDays.single.title, 'はじめての旅行');
-    expect(repo.data!.specialDays.single.id, saved.id);
-
-    // 消す
-    await t.tap(find.byTooltip('削除'));
-    await t.pumpAndSettle();
-    await t.tap(find.text('削除'));
-    await t.pumpAndSettle();
-    expect(repo.data!.specialDays, isEmpty);
-    expect(find.byKey(const Key('specialDays.add')), findsOneWidget);
+    expect(saved.kind, SpecialDayKind.birthday);
+    expect(saved.title, 'さき');
+    expect(saved.createdBy, 'me');
   });
 }

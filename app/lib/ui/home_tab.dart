@@ -13,6 +13,7 @@ import '../domain/special_days.dart';
 import '../data/hint_store.dart';
 import '../state/app_controller.dart';
 import '../state/notification_controller.dart';
+import 'birthday_pick.dart';
 import 'format.dart';
 import 'home_shell.dart';
 import 'l10n.dart';
@@ -21,7 +22,6 @@ import 'memory_detail_screen.dart';
 import 'memory_photo.dart';
 import 'place_detail_screen.dart';
 import 'question_screen.dart';
-import 'special_days_screen.dart';
 import 'section_heading.dart';
 import 'unpair_screen.dart';
 import 'weekend_card.dart';
@@ -227,10 +227,7 @@ class HomeTab extends ConsumerWidget {
                   icon: Icons.cake_outlined,
                   title: l.homeBirthdayPromptTitle,
                   subtitle: l.homeBirthdayPromptBody,
-                  onTap: () => showSpecialDaySheet(
-                    context,
-                    kind: SpecialDayKind.birthday,
-                  ),
+                  onTap: () => pickMyBirthday(context, ref),
                   action: (
                     key: const Key('home.birthdayPrompt.later'),
                     label: l.homeBirthdayPromptLater,
