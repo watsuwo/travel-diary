@@ -118,6 +118,23 @@ void main() {
     );
   });
 
+  test('設定に駅の位置 (stationLat・stationLng) があれば読む。片方だけ・数でなければ null', () {
+    Map<String, Object?> json(Object? lat, Object? lng) => {
+      'active': true,
+      'stationId': 'kiyosumi',
+      'stationName': '清澄白河',
+      'stationLat': lat,
+      'stationLng': lng,
+    };
+    final s = WeekendSettings.tryParse(json(35.6823, 139.7985))!;
+    expect(s.stationLocation, const PlaceLocation(35.6823, 139.7985));
+    expect(
+      WeekendSettings.tryParse(json(35.6823, null))!.stationLocation,
+      isNull,
+    );
+    expect(WeekendSettings.tryParse(json('x', 139.7))!.stationLocation, isNull);
+  });
+
   test('設定を読む。知らない好きな過ごし方は除く', () {
     final s = WeekendSettings.tryParse({
       'active': true,
@@ -129,6 +146,7 @@ void main() {
       },
     })!;
     expect(s.active, isTrue);
+    expect(s.stationLocation, isNull);
     expect(s.genres, {
       'me': [Genre.art, Genre.cafe],
     });

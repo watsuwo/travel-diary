@@ -65,6 +65,8 @@ test('はじめて設定を保存すると、その場で今週末の案を作�
   const weekend = (await db.doc('pairs/p1').get()).get('weekend');
   assert.equal(weekend.active, true);
   assert.equal(weekend.stationName, '清澄白河');
+  assert.equal(weekend.stationLat, 35.6823);
+  assert.equal(weekend.stationLng, 139.7985);
   assert.deepEqual(weekend.genres, { 'p1-a': ['art', 'cafe'], 'p1-b': ['food'] });
   assert.equal((await db.doc(`pairs/p1/suggestions/${SAT}`).get()).get('status'), 'proposed');
 });

@@ -196,11 +196,31 @@ void main() {
       expect(raw1.containsKey('hearts'), isFalse);
       final createdAt = raw1['createdAt'];
 
+      // 地域がなければ null を書く
+      expect(raw1.containsKey('area'), isTrue);
+      expect(raw1['area'], isNull);
+
+      await r.updatePlace(
+        place.copyWith(
+          area: const PlaceArea(prefecture: '神奈川県', city: '鎌倉市'),
+        ),
+      );
+      await pumpEventQueue();
+      expect((await raw('pairs/pair/places/p1'))!['area'], {
+        'prefecture': '神奈川県',
+        'city': '鎌倉市',
+      });
+      expect(
+        now().places.single.area,
+        const PlaceArea(prefecture: '神奈川県', city: '鎌倉市'),
+      );
+
       await r.updatePlace(place.copyWith(name: '海辺のカフェ', clearLocation: true));
       await pumpEventQueue();
       final p = now().places.single;
       expect(p.name, '海辺のカフェ');
       expect(p.location, isNull);
+      expect(p.area, isNull);
       expect(p.addedBy, 'alice');
       // 作った時刻は変わらない
       raw1 = (await raw('pairs/pair/places/p1'))!;

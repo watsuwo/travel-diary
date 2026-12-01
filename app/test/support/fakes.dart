@@ -129,6 +129,7 @@ List<Override> testOverrides({
   MapViewBuilder? mapView,
   FakeWeekendService? weekend,
   PlaceSearch? placeSearch,
+  PlaceAreaLookup? placeAreaLookup,
 }) => [
   appRepositoryProvider.overrideWithValue(repo),
   photoStoreProvider.overrideWithValue(
@@ -167,6 +168,10 @@ List<Override> testOverrides({
   // 地図の検索は端末の機能なので、渡さなければ何も見つからないことにする
   placeSearchProvider.overrideWithValue(
     placeSearch ?? (_, _) async => const [],
+  ),
+  // 逆の住所検索 (位置から地域) も端末の機能なので、渡さなければ何も見つからないことにする
+  placeAreaLookupProvider.overrideWithValue(
+    placeAreaLookup ?? (_, _) async => null,
   ),
   // 週末の案は、渡さなければ使えない版 (Firebase につないでいない) と同じにする
   weekendServiceProvider.overrideWithValue(weekend),
