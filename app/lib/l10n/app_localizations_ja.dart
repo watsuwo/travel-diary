@@ -798,10 +798,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get notificationsEnable => 'オンにする';
 
   @override
-  String get notificationsCategoryPartner => '相手の動き';
+  String notificationsCategoryPartner(String name) {
+    return '$nameの動き';
+  }
 
   @override
-  String get notificationsCategoryPartnerDetail => '保存・予定・思い出';
+  String notificationsCategoryPartnerDetail(String name) {
+    return '$nameが行きたい場所を保存した・予定を入れた・思い出を残したとき。夜（22時〜8時）の分は8時にまとめます。';
+  }
 
   @override
   String get notificationsCategoryPlanReminder => '予定の前日';
@@ -824,9 +828,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get notificationsShowContentDetail =>
       'オフにすると、場所・予定・思い出の名前を出さずに通知します。アプリロックがオンのときも、名前は出しません。';
-
-  @override
-  String get notificationsQuietNote => '22時から8時のあいだの相手の動きは、8時にまとめて通知します。';
 
   @override
   String notificationPromptTitle(String name) {
@@ -1633,5 +1634,41 @@ class AppLocalizationsJa extends AppLocalizations {
       zero: '選ばない',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get notificationsCategoryPlanReminderDetail =>
+      '予定の前の日の20時に、明日の予定を知らせます。';
+
+  @override
+  String get notificationsCategoryMakeMemoryDetail =>
+      '予定の次の日の9時に、思い出を残すよう声をかけます。';
+
+  @override
+  String notificationsCategorySpecialDaysDetail(String name) {
+    return '記念日の当日と、$nameの誕生日の7日前・前日の9時に知らせます。';
+  }
+
+  @override
+  String notificationsCategoryQuestionsDetail(String name) {
+    return '$nameが今日の質問に答えたときと、答え合わせができたときに知らせます。';
+  }
+
+  @override
+  String get notificationsCategoryWeekendIdeaDetail => '木曜の20時に、今週末の案を知らせます。';
+
+  @override
+  String get notificationsCategoryOnThisDayDetail =>
+      '1年前の同じ日の思い出があれば、9時に知らせます。';
+
+  @override
+  String get notificationsKindsHeading => '知らせること';
+
+  @override
+  String get notificationsStyleHeading => '通知の出し方';
+
+  @override
+  String notificationsAlwaysNote(String name) {
+    return '$nameの参加・ペアの解除・データの削除の予告は、オフにできません。';
   }
 }
