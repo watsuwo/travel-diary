@@ -131,6 +131,11 @@ void main() {
 
     await openTab(t, '設定');
     await t.pumpAndSettle();
+    await t.scrollUntilVisible(
+      find.text('ペアは解除済みです'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('ペアは解除済みです'), findsOneWidget);
     expect(find.byKey(const Key('settings.unpair')), findsNothing);
   });

@@ -517,7 +517,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsGroupPair => 'You two';
 
   @override
-  String get settingsGroupApp => 'App';
+  String get settingsGroupApp => 'Account & help';
 
   @override
   String get settingsMyName => 'Your nickname';
@@ -527,18 +527,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsStartedOn => 'Day you started dating';
-
-  @override
-  String get settingsInviteCode => 'Invite code';
-
-  @override
-  String get settingsPartner => 'Partner';
-
-  @override
-  String get settingsPartnerJoined => 'Joined';
-
-  @override
-  String get settingsPartnerNotJoined => 'Not joined yet';
 
   @override
   String get settingsUnpaired => 'This pair has been dissolved';
@@ -1648,4 +1636,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get introStart => 'Get started';
+
+  @override
+  String get settingsGroupPlanning => 'Planning';
+
+  @override
+  String get settingsGroupNotifications => 'Notifications & lock';
+
+  @override
+  String get settingsNotificationsSubtitle =>
+      'Partner activity, plan reminders, memories';
+
+  @override
+  String get memoryPlaceFromMap => 'Pick on the map';
+
+  @override
+  String get memoryPlaceFromMapHint =>
+      'Drop a pin for a place that isn\'t in your list.';
+
+  @override
+  String get memoryPlaceNameTitle => 'Place name';
+
+  @override
+  String get planTimeLabel => 'Start time';
+
+  @override
+  String get planTimeUnset => 'Optional';
+
+  @override
+  String get planTimeClear => 'Remove time';
 }

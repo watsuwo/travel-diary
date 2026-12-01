@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/anniversary.dart';
 import '../domain/models.dart';
+import '../domain/planning.dart';
 import '../domain/special_days.dart';
 import '../state/app_controller.dart';
 import 'confirm.dart';
@@ -78,6 +79,10 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
     final plansByDay = <DateTime, List<Plan>>{};
     for (final p in data.plans) {
       (plansByDay[p.date] ??= []).add(p);
+    }
+    // 同じ日は、開始時刻の順 (時刻のない予定は最後)
+    for (final list in plansByDay.values) {
+      list.sort(comparePlans);
     }
     final startedOn = pair.startedOn;
     // 表示している月と、その次の月の記念日 (日付 → 表示名)。月の表と、下の一覧の両方に使う
@@ -239,7 +244,10 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
       child: ListTile(
         key: Key('calendar.plan.${p.id}'),
         leading: Icon(Icons.event, color: theme.colorScheme.primary),
-        title: Text(p.title),
+        // 開始時刻があれば、名前の前に出す
+        title: Text(
+          p.startTime == null ? p.title : '${p.startTime}  ${p.title}',
+        ),
         // 週末の案から作った予定は、3 か所のタイムラインを開ける。ほかの予定は編集のシートを開く
         onTap: p.stops.isEmpty
             ? () => showPlanSheet(context, editing: p)
@@ -271,7 +279,7 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
                 !doneMemoryPlans.contains(p.id))
               IconButton(
                 tooltip: l.calendarMakeMemoryTooltip,
-                icon: const Icon(Icons.photo_camera_outlined),
+                icon: const Icon(Icons.add_a_photo_outlined),
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => MakeMemoryScreen(fromPlan: p),
@@ -483,11 +491,17 @@ class _MonthGrid extends StatelessWidget {
         onTap: () => onSelect(d),
         child: Container(
           margin: const EdgeInsets.all(2),
+          // 予定のある日は、丸ごと薄いテラコッタで塗り、日付を太く濃くする (点だけでは見落としやすいため)。
+          // 選んだ日はテラコッタで塗りつぶし、今日は線で囲む
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: isSelected ? scheme.primary : null,
+            color: isSelected
+                ? scheme.primary
+                : hasPlan
+                ? scheme.primary.withValues(alpha: 0.16)
+                : null,
             border: isToday && !isSelected
-                ? Border.all(color: scheme.primary)
+                ? Border.all(color: scheme.primary, width: 1.5)
                 : null,
           ),
           // 文字を大きくしても丸からはみ出さないよう、丸の中で縮める
@@ -498,7 +512,14 @@ class _MonthGrid extends StatelessWidget {
               children: [
                 Text(
                   '${d.day}',
-                  style: TextStyle(color: isSelected ? scheme.onPrimary : null),
+                  style: TextStyle(
+                    color: isSelected
+                        ? scheme.onPrimary
+                        : hasPlan
+                        ? scheme.primary
+                        : null,
+                    fontWeight: hasPlan || isSelected ? FontWeight.w700 : null,
+                  ),
                 ),
                 Row(
                   mainAxisSize: MainAxisSize.min,
@@ -580,7 +601,18 @@ class _Legend extends StatelessWidget {
           spacing: 16,
           runSpacing: 4,
           children: [
-            item(CalendarDot.plan(scheme.primary), l.calendarLegendPlan),
+            // 予定のある日は、日付の丸を薄いテラコッタで塗る
+            item(
+              Container(
+                width: 14,
+                height: 14,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: scheme.primary.withValues(alpha: 0.16),
+                ),
+              ),
+              l.calendarLegendPlan,
+            ),
             item(CalendarDot.plan(scheme.tertiary), l.calendarLegendSpecial),
             if (showBusy)
               item(CalendarDot.busy(scheme.outline), l.calendarLegendBusy),

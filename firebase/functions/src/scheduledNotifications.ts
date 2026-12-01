@@ -49,7 +49,12 @@ async function sendForPair(fs: Firestore, p: QueryDocumentSnapshot, now: Date): 
     names: (d.names ?? {}) as Record<string, string>,
     startedOn: typeof d.startedOn === 'string' && d.startedOn ? d.startedOn : null,
     unpairedAt,
-    plans: plans.docs.map((x) => ({ id: x.id, title: String(x.get('title') ?? ''), date: String(x.get('date') ?? '') })),
+    plans: plans.docs.map((x) => ({
+      id: x.id,
+      title: String(x.get('title') ?? ''),
+      date: String(x.get('date') ?? ''),
+      startTime: typeof x.get('startTime') === 'string' ? (x.get('startTime') as string) : null,
+    })),
     memories: memories.docs.map((x) => ({
       id: x.id,
       title: String(x.get('title') ?? ''),

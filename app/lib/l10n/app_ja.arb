@@ -225,7 +225,7 @@
   },
   "inviteExpiresAt": "{date}まで使えます",
   "@inviteExpiresAt": {
-    "description": "招待コードの有効期限 (発行から7日)",
+    "description": "招待コードの有効期限 (発行から24時間)",
     "placeholders": {
       "date": {
         "type": "String",
@@ -635,7 +635,7 @@
   },
   "pairJoinExpired": "この招待コードは有効期限が切れています。相手に新しいコードを発行してもらってください。",
   "@pairJoinExpired": {
-    "description": "参加できなかった理由: コードの有効期限 (発行から7日) が切れている"
+    "description": "参加できなかった理由: コードの有効期限 (発行から24時間) が切れている"
   },
   "pairJoinPairFull": "このペアには、すでに2人が参加しています。",
   "@pairJoinPairFull": {
@@ -657,7 +657,7 @@
   "@settingsGroupPair": {
     "description": "設定の、呼び名・付き合った日・記念日・招待コード・相手のまとまりの見出し"
   },
-  "settingsGroupApp": "アプリ",
+  "settingsGroupApp": "アカウントとヘルプ",
   "@settingsGroupApp": {
     "description": "設定の、通知・カレンダー・アプリロックなどのまとまりの見出し"
   },
@@ -672,22 +672,6 @@
   "settingsStartedOn": "付き合った日",
   "@settingsStartedOn": {
     "description": "設定: 付き合った日"
-  },
-  "settingsInviteCode": "招待コード",
-  "@settingsInviteCode": {
-    "description": "設定: 招待コード"
-  },
-  "settingsPartner": "相手",
-  "@settingsPartner": {
-    "description": "設定: 相手の名前"
-  },
-  "settingsPartnerJoined": "参加済み",
-  "@settingsPartnerJoined": {
-    "description": "設定: 相手は参加済み (名前が分からないとき)"
-  },
-  "settingsPartnerNotJoined": "まだ参加していません",
-  "@settingsPartnerNotJoined": {
-    "description": "設定: 相手がまだ参加していない"
   },
   "settingsUnpaired": "ペアは解除済みです",
   "@settingsUnpaired": {
@@ -706,11 +690,11 @@
   "@settingsUnpair": {
     "description": "設定: ペアを解除する画面へ"
   },
-  "appLockTitle": "アプリロック(Face ID・指紋など)",
+  "appLockTitle": "アプリロック",
   "@appLockTitle": {
     "description": "設定: アプリロックのスイッチ"
   },
-  "appLockSubtitle": "開くときと、30秒以上ほかのアプリにいたあとに本人確認をします。この端末だけの設定です。",
+  "appLockSubtitle": "開くときに Face ID・指紋などで本人確認をします。この端末だけの設定です。",
   "@appLockSubtitle": {
     "description": "設定: アプリロックの説明"
   },
@@ -896,11 +880,11 @@
   "@mapPickClear": {
     "description": "場所の位置を消すボタン"
   },
-  "calendarSyncTitle": "端末のカレンダーを空き日の提案に使う",
+  "calendarSyncTitle": "端末のカレンダーを使う",
   "@calendarSyncTitle": {
     "description": "設定: 端末カレンダーの読み取りのスイッチ"
   },
-  "calendarSyncSubtitle": "予定のある日だけを相手と共有します。予定の名前や時間は送りません。",
+  "calendarSyncSubtitle": "予定のある日だけを相手と共有し、空き日の提案に使います。名前や時間は送りません。",
   "@calendarSyncSubtitle": {
     "description": "設定: 端末カレンダーの読み取りの説明"
   },
@@ -2090,5 +2074,41 @@
   "introStart": "はじめる",
   "@introStart": {
     "description": "はじめての使い方: ホームに進むボタン"
+  },
+  "settingsGroupPlanning": "おでかけの計画",
+  "@settingsGroupPlanning": {
+    "description": "設定: 週末の案・端末のカレンダーのまとまりの見出し"
+  },
+  "settingsGroupNotifications": "通知とロック",
+  "@settingsGroupNotifications": {
+    "description": "設定: 通知・アプリロックのまとまりの見出し"
+  },
+  "settingsNotificationsSubtitle": "相手の動き・予定の前日・思い出など",
+  "@settingsNotificationsSubtitle": {
+    "description": "設定: 通知の行の説明"
+  },
+  "memoryPlaceFromMap": "地図から選ぶ",
+  "@memoryPlaceFromMap": {
+    "description": "思い出の場所を足す一覧: 地図から選ぶ"
+  },
+  "memoryPlaceFromMapHint": "行きたい場所にない場所に、ピンを立てて足します。",
+  "@memoryPlaceFromMapHint": {
+    "description": "思い出の場所を足す一覧: 地図から選ぶの説明"
+  },
+  "memoryPlaceNameTitle": "場所の名前",
+  "@memoryPlaceNameTitle": {
+    "description": "地図で選んだ場所に名前を付けるダイアログの見出し"
+  },
+  "planTimeLabel": "開始時刻",
+  "@planTimeLabel": {
+    "description": "予定のシート: 開始時刻の欄"
+  },
+  "planTimeUnset": "なくてもよい",
+  "@planTimeUnset": {
+    "description": "予定のシート: 開始時刻を入れていないとき"
+  },
+  "planTimeClear": "時刻を外す",
+  "@planTimeClear": {
+    "description": "予定のシート: 開始時刻を外すボタン"
   }
 }

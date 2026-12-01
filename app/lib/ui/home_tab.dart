@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../domain/anniversary.dart';
+import '../domain/ids.dart';
 import '../domain/models.dart';
 import '../domain/partner_news.dart';
 import '../domain/planning.dart';
@@ -159,9 +160,12 @@ class HomeTab extends ConsumerWidget {
               for (final plan in awaiting.take(3))
                 _TodoRow(
                   key: Key('home.makeMemory.${plan.id}'),
-                  icon: Icons.photo_camera_outlined,
+                  icon: Icons.add_a_photo_outlined,
                   title: l.homeMakeMemoryPrompt(plan.title),
-                  subtitle: formatDate(l, plan.date),
+                  subtitle: [
+                    formatDate(l, plan.date),
+                    ?plan.startTime,
+                  ].join(' '),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => MakeMemoryScreen(fromPlan: plan),
@@ -541,7 +545,7 @@ class _LookBackCard extends StatelessWidget {
 }
 
 /// 相手が未参加のとき、招待コードを見せて LINE で送れるようにする。
-/// サーバーにつないだ版では、コードの有効期限 (発行から 7 日) を見せ、再発行できるようにする。
+/// サーバーにつないだ版では、コードの有効期限 (発行から 24 時間) を見せ、再発行できるようにする。
 class _InviteCard extends ConsumerWidget {
   const _InviteCard({required this.pair});
 
@@ -556,7 +560,7 @@ class _InviteCard extends ConsumerWidget {
     final expiresAt = pair.inviteExpiresAt;
     final l = context.l10n;
     final small = Theme.of(context).textTheme.bodySmall;
-    final message = l.inviteMessage(pair.inviteCode);
+    final message = l.inviteMessage(formatInviteCode(pair.inviteCode));
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -566,7 +570,7 @@ class _InviteCard extends ConsumerWidget {
             Text(l.inviteTitle),
             const SizedBox(height: 8),
             SelectableText(
-              pair.inviteCode,
+              formatInviteCode(pair.inviteCode),
               key: const Key('home.inviteCode'),
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 letterSpacing: 4,
@@ -763,7 +767,7 @@ class _NextOutingHero extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
-                      formatDate(l, p.date),
+                      [formatDate(l, p.date), ?p.startTime].join(' '),
                       style: theme.textTheme.titleMedium?.copyWith(
                         color: on,
                         fontWeight: FontWeight.w500,

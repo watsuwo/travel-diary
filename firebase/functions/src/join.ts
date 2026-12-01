@@ -2,13 +2,13 @@
 // ペアの members はアプリから変えられない (firestore.rules) ので、加わる処理はここで行う。
 
 /** 招待コードの形。アプリの newInviteCode (app/lib/domain/ids.dart) と合わせる。読み間違えやすい 0/O・1/I/L を使わない。 */
-export const INVITE_CODE = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/;
+export const INVITE_CODE = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{10}$/;
 
 /**
  * 招待コードが使える期間 (作ってから)。漏れたコードや、総当たりで当てられるコードがいつまでも残らないように。
  * 過ぎたら、招待した人がアプリで新しいコードを発行する。アプリの inviteCodeLifetime (app/lib/domain/models.dart) と合わせる。
  */
-export const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+export const INVITE_TTL_MS = 24 * 60 * 60 * 1000;
 
 /** 呼び名の長さの上限。 */
 export const MAX_NAME_LENGTH = 40;
@@ -41,7 +41,8 @@ export function parseJoinRequest(data: unknown): JoinRequest {
   if (typeof d.code !== 'string' || typeof d.name !== 'string') {
     throw new JoinError('invalid-argument', 'code と name が要る');
   }
-  const code = d.code.trim().toUpperCase();
+  // 5 文字ずつの区切り (ABCDE-FGHJK) と空白は除く
+  const code = d.code.toUpperCase().replace(/[\s\-ー－]/g, '');
   const name = d.name.trim();
   if (!INVITE_CODE.test(code)) {
     throw new JoinError('invalid-argument', '招待コードの形が違う');

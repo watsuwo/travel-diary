@@ -56,9 +56,9 @@ flowchart LR
 
 | 関数 | コード | いつ | アプリでの扱い |
 | --- | --- | --- | --- |
-| `joinPair` | `invalid-argument` | コード・呼び名の形が違う(呼び名は 1〜40 文字) | 「招待コードが見つかりません」(`PairJoinError.notFound`) |
+| `joinPair` | `invalid-argument` | コード・呼び名の形が違う(コードは 10 文字。区切りの「-」と空白は除いて読む。呼び名は 1〜40 文字) | 「招待コードが見つかりません」(`PairJoinError.notFound`) |
 | | `not-found` | コードが見つからない・もう使われていない・解除されたペア | 同上 |
-| | `permission-denied` | 招待コードの有効期限(7 日)が切れている | 期限切れ(`expired`) |
+| | `permission-denied` | 招待コードの有効期限(24 時間)が切れている | 期限切れ(`expired`) |
 | | `failed-precondition` | 相手のペアがもう 2 人そろっている | ペアがいっぱい(`pairFull`) |
 | | `already-exists` | 自分がもう別のペアに入っている | もう別のペア(`alreadyPaired`) |
 | | `resource-exhausted` | 見つからない失敗が 1 人 1 時間 10 回・1 つの IP から 50 回を超えた | 試しすぎ(`tooManyAttempts`) |

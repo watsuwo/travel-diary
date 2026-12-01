@@ -69,11 +69,11 @@ void main() {
     await enterName(t);
     await t.tap(find.byKey(const Key('pairing.join')));
     await t.pumpAndSettle();
-    await t.enterText(find.byKey(const Key('pairing.code')), 'abc234');
+    await t.enterText(find.byKey(const Key('pairing.code')), 'abcde-23456');
     await t.tap(find.byKey(const Key('pairing.code.submit')));
     await t.pumpAndSettle();
 
-    expect(calls, [('abc234', 'けんた')]);
+    expect(calls, [('abcde-23456', 'けんた')]);
     expect(find.text('このペアには、すでに2人が参加しています。'), findsOneWidget);
     // 失敗してもペアリングの画面のまま、もう一度押せる
     expect(

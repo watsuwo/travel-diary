@@ -41,7 +41,7 @@ void main() {
     final pair = repo.data!.pair!;
     expect(pair.members, ['me']);
     expect(pair.startedOn, DateTime(2024, 4, 1));
-    expect(pair.inviteCode, matches(RegExp(r'^[A-HJKMNP-Z2-9]{6}$')));
+    expect(pair.inviteCode, matches(RegExp(r'^[A-HJKMNP-Z2-9]{10}$')));
     // 誕生日は、はじめに自分の記念日として登録する
     final day = repo.data!.specialDays.single;
     expect(day.kind, SpecialDayKind.birthday);
@@ -71,7 +71,7 @@ void main() {
     await ctrl.reissueInviteCode();
     final after = repo.data!.pair!;
     expect(after.inviteCode, isNot(before.inviteCode));
-    expect(after.inviteCode, matches(RegExp(r'^[A-HJKMNP-Z2-9]{6}$')));
+    expect(after.inviteCode, matches(RegExp(r'^[A-HJKMNP-Z2-9]{10}$')));
     expect(after.inviteIssuedAt!.isBefore(before.inviteIssuedAt!), isFalse);
   });
 

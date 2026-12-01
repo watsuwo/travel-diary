@@ -345,7 +345,7 @@ abstract class AppLocalizations {
   /// **'この版では、相手はまだ参加できません。'**
   String get inviteServerNote;
 
-  /// 招待コードの有効期限 (発行から7日)
+  /// 招待コードの有効期限 (発行から24時間)
   ///
   /// In ja, this message translates to:
   /// **'{date}まで使えます'**
@@ -855,7 +855,7 @@ abstract class AppLocalizations {
   /// **'招待コードが見つかりません。もう一度確かめてください。'**
   String get pairJoinNotFound;
 
-  /// 参加できなかった理由: コードの有効期限 (発行から7日) が切れている
+  /// 参加できなかった理由: コードの有効期限 (発行から24時間) が切れている
   ///
   /// In ja, this message translates to:
   /// **'この招待コードは有効期限が切れています。相手に新しいコードを発行してもらってください。'**
@@ -894,7 +894,7 @@ abstract class AppLocalizations {
   /// 設定の、通知・カレンダー・アプリロックなどのまとまりの見出し
   ///
   /// In ja, this message translates to:
-  /// **'アプリ'**
+  /// **'アカウントとヘルプ'**
   String get settingsGroupApp;
 
   /// 設定: 自分の呼び名
@@ -914,30 +914,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'付き合った日'**
   String get settingsStartedOn;
-
-  /// 設定: 招待コード
-  ///
-  /// In ja, this message translates to:
-  /// **'招待コード'**
-  String get settingsInviteCode;
-
-  /// 設定: 相手の名前
-  ///
-  /// In ja, this message translates to:
-  /// **'相手'**
-  String get settingsPartner;
-
-  /// 設定: 相手は参加済み (名前が分からないとき)
-  ///
-  /// In ja, this message translates to:
-  /// **'参加済み'**
-  String get settingsPartnerJoined;
-
-  /// 設定: 相手がまだ参加していない
-  ///
-  /// In ja, this message translates to:
-  /// **'まだ参加していません'**
-  String get settingsPartnerNotJoined;
 
   /// 設定: ペアを解除したあと
   ///
@@ -960,13 +936,13 @@ abstract class AppLocalizations {
   /// 設定: アプリロックのスイッチ
   ///
   /// In ja, this message translates to:
-  /// **'アプリロック(Face ID・指紋など)'**
+  /// **'アプリロック'**
   String get appLockTitle;
 
   /// 設定: アプリロックの説明
   ///
   /// In ja, this message translates to:
-  /// **'開くときと、30秒以上ほかのアプリにいたあとに本人確認をします。この端末だけの設定です。'**
+  /// **'開くときに Face ID・指紋などで本人確認をします。この端末だけの設定です。'**
   String get appLockSubtitle;
 
   /// アプリロックをオンにしたときの知らせ (画面の下に一瞬出るもの)
@@ -1200,13 +1176,13 @@ abstract class AppLocalizations {
   /// 設定: 端末カレンダーの読み取りのスイッチ
   ///
   /// In ja, this message translates to:
-  /// **'端末のカレンダーを空き日の提案に使う'**
+  /// **'端末のカレンダーを使う'**
   String get calendarSyncTitle;
 
   /// 設定: 端末カレンダーの読み取りの説明
   ///
   /// In ja, this message translates to:
-  /// **'予定のある日だけを相手と共有します。予定の名前や時間は送りません。'**
+  /// **'予定のある日だけを相手と共有し、空き日の提案に使います。名前や時間は送りません。'**
   String get calendarSyncSubtitle;
 
   /// カレンダーの許可がないときの知らせ (画面の下に一瞬出るもの)
@@ -2666,6 +2642,60 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'はじめる'**
   String get introStart;
+
+  /// 設定: 週末の案・端末のカレンダーのまとまりの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'おでかけの計画'**
+  String get settingsGroupPlanning;
+
+  /// 設定: 通知・アプリロックのまとまりの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'通知とロック'**
+  String get settingsGroupNotifications;
+
+  /// 設定: 通知の行の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'相手の動き・予定の前日・思い出など'**
+  String get settingsNotificationsSubtitle;
+
+  /// 思い出の場所を足す一覧: 地図から選ぶ
+  ///
+  /// In ja, this message translates to:
+  /// **'地図から選ぶ'**
+  String get memoryPlaceFromMap;
+
+  /// 思い出の場所を足す一覧: 地図から選ぶの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'行きたい場所にない場所に、ピンを立てて足します。'**
+  String get memoryPlaceFromMapHint;
+
+  /// 地図で選んだ場所に名前を付けるダイアログの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'場所の名前'**
+  String get memoryPlaceNameTitle;
+
+  /// 予定のシート: 開始時刻の欄
+  ///
+  /// In ja, this message translates to:
+  /// **'開始時刻'**
+  String get planTimeLabel;
+
+  /// 予定のシート: 開始時刻を入れていないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'なくてもよい'**
+  String get planTimeUnset;
+
+  /// 予定のシート: 開始時刻を外すボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'時刻を外す'**
+  String get planTimeClear;
 }
 
 class _AppLocalizationsDelegate

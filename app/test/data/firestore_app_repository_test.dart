@@ -319,6 +319,19 @@ void main() {
   });
 
   group('招待コードで参加', () {
+    test('コードは区切りの「-」と空白を除き、大文字の 10 文字にしてサーバーに送る', () async {
+      String? sent;
+      final r = repo(
+        'bob',
+        join: ({required code, required name}) async {
+          sent = code;
+        },
+      );
+      await follow(r);
+      await r.joinPair(code: ' abcde-23456 ', myName: 'けんた');
+      expect(sent, 'ABCDE23456');
+    });
+
     test('形の違うコードはサーバーに送らずに「見つからない」にする', () async {
       var called = false;
       final r = repo(
@@ -354,7 +367,7 @@ void main() {
               throw FirebaseFunctionsException(message: 'x', code: errorCode),
         );
         await expectLater(
-          r.joinPair(code: 'ABC234', myName: 'けんた'),
+          r.joinPair(code: 'ABCDE-23456', myName: 'けんた'),
           throwsA(
             isA<PairJoinException>().having((e) => e.error, errorCode, error),
           ),
