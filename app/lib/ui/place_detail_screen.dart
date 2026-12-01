@@ -64,14 +64,11 @@ class PlaceDetailScreen extends ConsumerWidget {
       today,
       skipped: skipped,
     );
-    // ここでの思い出 (新しい順)。いちばん新しい写真を上に大きく出す
+    // ここでの思い出 (新しい順)
     final memories = [
       for (final m in data.memories)
         if (m.placeIds.contains(place.id)) m,
     ]..sort((a, b) => b.date.compareTo(a.date));
-    final photo = memories
-        .expand((m) => m.photos.isEmpty ? const <String>[] : [m.photos.first])
-        .firstOrNull;
     final source = webUrl(place.url);
 
     return Scaffold(
@@ -103,18 +100,6 @@ class PlaceDetailScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [
-          if (photo != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: AspectRatio(
-                  key: const Key('place.photo'),
-                  aspectRatio: 16 / 10,
-                  child: MemoryPhoto(photo),
-                ),
-              ),
-            ),
           // 名前とタグ、だれがいつ保存したか
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
