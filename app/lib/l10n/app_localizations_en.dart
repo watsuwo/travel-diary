@@ -1358,9 +1358,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planPlaceLabel => 'Place';
 
   @override
-  String get planPlaceNone => 'None';
-
-  @override
   String get planEditTooltip => 'Edit plan';
 
   @override
@@ -1682,9 +1679,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonOptional => 'Optional';
 
   @override
-  String get planPlacePick => 'Pick a place';
-
-  @override
   String get makeMemoryAddMore => 'Add';
 
   @override
@@ -1706,4 +1700,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dateWheelDone => 'Use this date';
+
+  @override
+  String get placePickTitle => 'Choose from places';
+
+  @override
+  String get placePickSearchHint => 'Filter by name';
+
+  @override
+  String get placePickEmpty => 'No places yet.';
+
+  @override
+  String get placePickNoMatch => 'No places match that name.';
+
+  @override
+  String placePickDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Choose $count places',
+      one: 'Choose 1 place',
+      zero: 'Choose none',
+    );
+    return '$_temp0';
+  }
 }

@@ -82,7 +82,7 @@ void main() {
       expect(find.text('予定の編集'), findsOneWidget);
 
       await t.enterText(find.byKey(const Key('plan.title')), '鎌倉');
-      await pickDropdown(t, 'plan.place', '鎌倉の大仏');
+      await pickPlaces(t, 'plan', ['kamakura']);
       await t.tap(find.byKey(const Key('plan.save')));
       await t.pumpAndSettle();
 
@@ -167,12 +167,37 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('予定の追加'), findsOneWidget);
       expect(find.text('5月1日(水)'), findsOneWidget);
-      await pickDropdown(t, 'plan.place', '鎌倉の大仏');
+      await pickPlaces(t, 'plan', ['kamakura']);
       await t.tap(find.byKey(const Key('plan.save')));
       await t.pumpAndSettle();
       final added = repo.data!.plans.last;
       expect(added.title, '鎌倉の大仏');
       expect(added.placeId, 'kamakura');
+    });
+
+    testWidgets('予定には行きたい場所をいくつでも選べる。選んだ場所はどれも「行く予定」になる', (t) async {
+      final repo = MemoryAppRepository(data());
+      await t.pumpWidget(testApp(testOverrides(repo: repo)));
+      await t.pumpAndSettle();
+      await openTab(t, 'カレンダー');
+      await t.tap(find.byKey(const Key('calendar.add')));
+      await t.pumpAndSettle();
+      await pickPlaces(t, 'plan', ['kamakura', 'enoshima']);
+      expect(find.byKey(const Key('plan.placeChip.kamakura')), findsOneWidget);
+      expect(find.byKey(const Key('plan.placeChip.enoshima')), findsOneWidget);
+      // もう一度開くと、選んだ場所にチェックが付いている。押すと外れる
+      await pickPlaces(t, 'plan', ['kamakura']);
+      expect(find.byKey(const Key('plan.placeChip.kamakura')), findsNothing);
+      await pickPlaces(t, 'plan', ['kamakura']);
+      await t.tap(find.byKey(const Key('plan.save')));
+      await t.pumpAndSettle();
+      final added = repo.data!.plans.last;
+      expect(added.placeIds, ['enoshima', 'kamakura']);
+      // 名前は、はじめに選んだときの最初の場所 (あとから外しても、入れた名前は変えない)
+      expect(added.title, '鎌倉の大仏');
+
+      await openTab(t, '行きたい');
+      expect(find.textContaining('に行く予定'), findsNWidgets(2));
     });
 
     testWidgets('書きかけで閉じようとしたら聞く。「書き続ける」で残り、「破棄」で閉じる', (t) async {
@@ -235,10 +260,7 @@ void main() {
       expect(find.byKey(const Key('memory.addPhotos')), findsOneWidget);
 
       await t.enterText(find.byKey(const Key('memory.title')), '花火大会');
-      await t.tap(find.byKey(const Key('memory.place')));
-      await t.pumpAndSettle();
-      await t.tap(find.byKey(const Key('place.pick.kamakura')));
-      await t.pumpAndSettle();
+      await pickPlaces(t, 'memory', ['kamakura']);
       await t.tap(find.byKey(const Key('memory.save')));
       await t.pumpAndSettle();
 
@@ -265,12 +287,8 @@ void main() {
       await t.tap(find.byKey(const Key('memory.edit')));
       await t.pumpAndSettle();
 
-      for (final id in ['kamakura', 'enoshima']) {
-        await t.tap(find.byKey(const Key('memory.place')));
-        await t.pumpAndSettle();
-        await t.tap(find.byKey(Key('place.pick.$id')));
-        await t.pumpAndSettle();
-      }
+      // シートでまとめて選ぶ
+      await pickPlaces(t, 'memory', ['kamakura', 'enoshima']);
       expect(
         find.byKey(const Key('memory.placeChip.kamakura')),
         findsOneWidget,
@@ -291,10 +309,7 @@ void main() {
       );
       await t.pumpAndSettle();
       expect(find.byKey(const Key('memory.placeChip.kamakura')), findsNothing);
-      await t.tap(find.byKey(const Key('memory.place')));
-      await t.pumpAndSettle();
-      await t.tap(find.byKey(const Key('place.pick.kamakura')));
-      await t.pumpAndSettle();
+      await pickPlaces(t, 'memory', ['kamakura']);
 
       await t.ensureVisible(find.byKey(const Key('memory.save')));
       await t.tap(find.byKey(const Key('memory.save')));

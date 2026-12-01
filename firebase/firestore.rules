@@ -187,12 +187,13 @@ service cloud.firestore {
         allow delete: if writable();
       }
 
-      // 予定 { title, date, startTime, createdBy, placeId, address, memo }
+      // 予定 { title, date, startTime, createdBy, placeIds, placeId, address, memo }。placeIds は行く場所 (複数)。
+      // placeId は前の形 (1 か所)。古い版のアプリが読めるよう、アプリは最初の場所を書き続ける
       // stops・lat・lng・suggestionId は、週末の案から作った予定に Cloud Functions (acceptSuggestion) だけが書く。
       // アプリは足せず変えられないが、消すのは許す (その項目を知らない古い版のアプリが、文書ごと書き直して予定を直せるように)
       match /plans/{planId} {
         allow create, update: if writable() && author('createdBy') &&
-          changedKeys().hasOnly(['title', 'date', 'createdBy', 'placeId', 'address', 'memo', 'startTime', 'stops', 'lat', 'lng', 'suggestionId']) &&
+          changedKeys().hasOnly(['title', 'date', 'createdBy', 'placeId', 'placeIds', 'address', 'memo', 'startTime', 'stops', 'lat', 'lng', 'suggestionId']) &&
           // 開始時刻は "HH:mm" (なくてもよい)
           (!request.resource.data.keys().hasAny(['startTime']) || request.resource.data.startTime == null ||
             (request.resource.data.startTime is string && request.resource.data.startTime.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$'))) &&
@@ -200,6 +201,9 @@ service cloud.firestore {
           str(request.resource.data.get('title', ''), 1, 200) &&
           day(request.resource.data.get('date', '')) &&
           optStr(request.resource.data, 'placeId', 100) &&
+          request.resource.data.get('placeIds', []) is list &&
+          request.resource.data.get('placeIds', []).size() <= 30 &&
+          (request.resource.data.get('placeIds', []).size() == 0 || request.resource.data.placeIds[0] is string) &&
           optStr(request.resource.data, 'address', 300) &&
           optStr(request.resource.data, 'memo', 1000);
         allow delete: if writable();

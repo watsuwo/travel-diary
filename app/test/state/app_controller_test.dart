@@ -169,7 +169,7 @@ void main() {
         plan,
         title: '美術館めぐり',
         date: DateTime(2024, 5, 5),
-        place: place,
+        places: [place],
       );
       var p = repo.data!.plans.single;
       expect(p.title, '美術館めぐり');
@@ -184,7 +184,7 @@ void main() {
         p,
         title: '美術館めぐり',
         date: DateTime(2024, 5, 5),
-        place: null,
+        places: const [],
       );
       p = repo.data!.plans.single;
       expect(p.placeId, isNull);

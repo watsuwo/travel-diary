@@ -1283,9 +1283,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get planPlaceLabel => '行きたい場所';
 
   @override
-  String get planPlaceNone => '選ばない';
-
-  @override
   String get planEditTooltip => '予定を編集';
 
   @override
@@ -1593,9 +1590,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get commonOptional => '任意';
 
   @override
-  String get planPlacePick => '場所を選ぶ';
-
-  @override
   String get makeMemoryAddMore => '追加';
 
   @override
@@ -1617,4 +1611,27 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dateWheelDone => 'この日にする';
+
+  @override
+  String get placePickTitle => '行きたい場所から選ぶ';
+
+  @override
+  String get placePickSearchHint => '名前で絞り込む';
+
+  @override
+  String get placePickEmpty => '行きたい場所はまだありません。';
+
+  @override
+  String get placePickNoMatch => 'その名前の場所はありません。';
+
+  @override
+  String placePickDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countか所を選ぶ',
+      zero: '選ばない',
+    );
+    return '$_temp0';
+  }
 }

@@ -298,17 +298,19 @@ class AppController extends AsyncNotifier<AppData> {
     required String title,
     required DateTime date,
     Place? fromPlace,
+    List<Place>? places,
     String memo = '',
     String? startTime,
   }) async {
+    final chosen = places ?? [?fromPlace];
     final plan = Plan(
       id: newId(),
       title: title,
       date: dateOnly(date),
       startTime: startTime,
       createdBy: _data.uid,
-      placeId: fromPlace?.id,
-      address: fromPlace?.address ?? '',
+      placeIds: [for (final p in chosen) p.id],
+      address: chosen.firstOrNull?.address ?? '',
       memo: memo,
     );
     await _update(
@@ -319,14 +321,15 @@ class AppController extends AsyncNotifier<AppData> {
   }
 
   /// 予定の編集・カレンダーの追加: 名前・日・行きたい場所を変える。
-  /// 行きたい場所を選び直したら、住所はその場所のものにする。週末の案の項目はそのまま。
+  /// 最初の行きたい場所を選び直したら、住所はその場所のものにする。週末の案の項目はそのまま。
   Future<void> updatePlan(
     Plan plan, {
     required String title,
     required DateTime date,
-    Place? place,
+    List<Place> places = const [],
     String? startTime,
   }) {
+    final place = places.firstOrNull;
     final placeChanged = place?.id != plan.placeId;
     final next = Plan(
       id: plan.id,
@@ -334,7 +337,7 @@ class AppController extends AsyncNotifier<AppData> {
       date: dateOnly(date),
       startTime: startTime,
       createdBy: plan.createdBy,
-      placeId: place?.id,
+      placeIds: [for (final p in places) p.id],
       address: placeChanged ? (place?.address ?? '') : plan.address,
       memo: plan.memo,
       stops: plan.stops,
@@ -419,7 +422,7 @@ class AppController extends AsyncNotifier<AppData> {
       createdBy: _data.uid,
       planId: fromPlan?.id,
       // 選んだ行きたい場所。選ばなければ、予定の元の場所
-      placeIds: placeIds.isNotEmpty ? placeIds : [?fromPlan?.placeId],
+      placeIds: placeIds.isNotEmpty ? placeIds : [...?fromPlan?.placeIds],
       photos: photos,
     );
     await _update(

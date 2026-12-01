@@ -301,10 +301,11 @@ class const Plan({
   required final DateTime date,
   required final String createdBy,
 
-  /// 行きたい場所から予定にしたときの元の場所。
   /// 開始時刻 ("HH:mm")。なくてもよい (その日のいつか)。
   final String? startTime,
-  final String? placeId,
+
+  /// 行く場所 (行きたい場所の id、選んだ順)。1 回のおでかけで何か所も回れるので、複数持てる。
+  final List<String> placeIds = const [],
   final String address = '',
   final String memo = '',
 
@@ -317,6 +318,9 @@ class const Plan({
   /// 週末の案から作った予定なら、その案の週 (その週末の土曜の `yyyy-MM-dd`)。
   final String? suggestionId,
 }) {
+  /// 最初の場所 (住所・写真の候補の位置に使う)。
+  String? get placeId => placeIds.firstOrNull;
+
   /// 行きたい場所の位置、なければ予定の位置 (週末の案の主役)。
   PlaceLocation? locationWith(Place? place) => place?.location ?? location;
 
@@ -327,7 +331,9 @@ class const Plan({
     'title': title,
     'date': ymd(date),
     'createdBy': createdBy,
+    // placeId は前の形 (1 か所)。古い版のアプリが読めるよう、最初の場所を書き続ける
     'placeId': placeId,
+    'placeIds': placeIds,
     'address': address,
     'memo': memo,
     'startTime': ?startTime,
@@ -341,7 +347,7 @@ class const Plan({
     title: j['title']! as String,
     date: _parseYmd(j['date']! as String),
     createdBy: j['createdBy'] as String? ?? '',
-    placeId: j['placeId'] as String?,
+    placeIds: planPlaceIdsFromJson(j['placeIds'], j['placeId']),
     address: j['address'] as String? ?? '',
     memo: j['memo'] as String? ?? '',
     startTime: switch (j['startTime']) {
@@ -353,6 +359,17 @@ class const Plan({
     location: PlaceLocation.tryParse(j['lat'], j['lng']),
     suggestionId: j['suggestionId'] as String?,
   );
+}
+
+/// 予定の場所を読む。前は 1 か所 (placeId) だった。古い版のアプリは placeId だけを書き直すので、
+/// placeIds の先頭が placeId と食い違っていれば、placeId の方を正とする (外したなら空)。
+List<String> planPlaceIdsFromJson(Object? placeIds, Object? placeId) {
+  final single = placeId is String ? placeId : null;
+  if (placeIds is List<Object?>) {
+    final ids = [for (final id in placeIds) ?(id is String ? id : null)];
+    if (ids.firstOrNull == single) return ids;
+  }
+  return [?single];
 }
 
 /// 思い出。予定から作るか、単独で作る。
