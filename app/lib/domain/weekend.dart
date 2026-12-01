@@ -39,6 +39,9 @@ class const WeekendSettings({
   required final String stationId,
   required final String stationName,
 
+  /// 出かける駅の位置 (行きたい場所を「駅から近い順」に並べるため)。
+  final PlaceLocation? stationLocation,
+
   /// uid → その人の好きな過ごし方。選んでいない人はない。
   final Map<String, List<Genre>> genres = const {},
 }) {
@@ -52,6 +55,10 @@ class const WeekendSettings({
       active: json['active'] == true,
       stationId: stationId,
       stationName: json['stationName'] as String? ?? '',
+      stationLocation: PlaceLocation.tryParse(
+        json['stationLat'],
+        json['stationLng'],
+      ),
       genres: {
         if (raw is Map)
           for (final MapEntry(:key, :value) in raw.entries)
