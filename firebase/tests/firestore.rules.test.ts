@@ -635,6 +635,39 @@ describe('firestore.rules', () => {
       await assertSucceeds(ref(ALICE, 'places', 't-food').update({ tag: 'nature', updatedAt: now() }));
     });
 
+    it('地域 (area) は、なし・null か、都道府県 (1〜20 文字) と市区町村 (0〜40 文字) だけの map', async () => {
+      const kamakura = { prefecture: '神奈川県', city: '鎌倉市' };
+      // 通る形
+      await assertSucceeds(ref(ALICE, 'places', 'a1').set(place(ALICE)));
+      await assertSucceeds(ref(ALICE, 'places', 'a2').set(place(ALICE, { area: null })));
+      await assertSucceeds(ref(ALICE, 'places', 'a3').set(place(ALICE, { area: kamakura })));
+      await assertSucceeds(ref(ALICE, 'places', 'a4').set(place(ALICE, { area: { prefecture: '東京都', city: '' } })));
+      // あとから地域を足す・消す (相手の場所にも足せる。地域は住所検索で出すもので、だれの端末でもよい)
+      await assertSucceeds(ref(ALICE, 'places', 'a1').update({ area: kamakura, updatedAt: now() }));
+      await assertSucceeds(ref(BOB, 'places', 'a2').update({ area: kamakura, updatedAt: now() }));
+      await assertSucceeds(ref(ALICE, 'places', 'a3').update({ area: null, updatedAt: now() }));
+      // 拒む形
+      const bad: unknown[] = [
+        { ...kamakura, x: 1 }, // 余計なキー
+        { prefecture: '', city: '鎌倉市' }, // 都道府県が空
+        { prefecture: 'あ'.repeat(21), city: '' }, // 都道府県が長すぎる
+        { prefecture: 1, city: '' }, // 都道府県が文字列でない
+        { prefecture: '神奈川県', city: 'あ'.repeat(41) }, // 市区町村が長すぎる
+        { prefecture: '神奈川県', city: 2 }, // 市区町村が文字列でない
+        { prefecture: '神奈川県' }, // 市区町村がない
+        { city: '鎌倉市' }, // 都道府県がない
+        '神奈川県 鎌倉市', // map でない
+        42,
+        ['神奈川県', '鎌倉市'],
+      ];
+      for (const [i, area] of bad.entries()) {
+        await assertFails(ref(ALICE, 'places', `b${i}`).set(place(ALICE, { area })));
+        await assertFails(ref(ALICE, 'places', 'a1').update({ area, updatedAt: now() }));
+      }
+      // 地域を付けても、作った人の書き換えは拒まれたまま
+      await assertFails(ref(ALICE, 'places', 'a1').update({ area: kamakura, addedBy: BOB, updatedAt: now() }));
+    });
+
     describe('作った時刻 (createdAt) と直した時刻 (updatedAt)', () => {
       const make: Record<string, (by: string, extra?: Record<string, unknown>) => Record<string, unknown>> = {
         places: place, plans: plan, memories: memory, specialDays: specialDay,
