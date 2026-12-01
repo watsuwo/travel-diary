@@ -110,6 +110,10 @@
 	<string>空き日の提案に使うため、予定のある日を読みます。共有するのは予定のある日付だけで、予定の名前や時間は送りません。</string>
 	<key>NSCameraUsageDescription</key>
 	<string>思い出に残す写真を撮るために使います。</string>
+	<!-- アプリは現在地を使わない (位置情報の許可を求める処理もない)。ただし地図 (google_maps_flutter の Google Maps SDK) が位置情報の API を参照していて、
+	     この説明が無いと App Store Connect の検証 (ITMS-90683) で警告になるので入れてある。画面には出ない -->
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>地図の表示に使う部品が位置情報の機能を含むため、この説明を付けています。現在地は取得も保存もしません。</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>アプリロックがオンのとき、「おでかけ」を開くときに本人確認をするために使います。</string>
 </dict>
