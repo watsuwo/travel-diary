@@ -1,11 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/list_settings_store.dart';
+import '../domain/list_filters.dart';
 import '../domain/memory_views.dart';
 import '../domain/models.dart';
 import '../state/app_controller.dart';
 import 'format.dart';
 import 'l10n.dart';
+import 'list_filter_widgets.dart';
 import 'section_heading.dart';
 import 'map_view.dart';
 import 'make_memory_screen.dart' show photoPickerProvider;
@@ -29,6 +32,37 @@ class _MemoriesTabState extends ConsumerState<MemoriesTab> {
   /// 絞り込んでいる年。すべてなら null。
   int? _year;
 
+  /// 検索の文字 (題名と行った場所の名前)。開き直すと外れる。
+  final _search = TextEditingController();
+  late var _sort = ref.read(listSettingsStoreProvider).memorySort;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  Future<void> _chooseSort() async {
+    final l = context.l10n;
+    final picked = await showSingleChoiceSheet<MemorySort>(
+      context,
+      title: l.listSortTitle,
+      selected: _sort,
+      options: [
+        (value: MemorySort.newest, label: l.memorySortNewest),
+        (value: MemorySort.oldest, label: l.memorySortOldest),
+      ],
+    );
+    if (picked == null) return;
+    setState(() => _sort = picked);
+    await ref.read(listSettingsStoreProvider).setMemorySort(picked);
+  }
+
+  void _clear() => setState(() {
+    _search.clear();
+    _year = null;
+  });
+
   void _openMemory(String memoryId) => Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => MemoryDetailScreen(memoryId: memoryId),
@@ -44,12 +78,20 @@ class _MemoriesTabState extends ConsumerState<MemoriesTab> {
       ..sort((a, b) => b.compareTo(a)));
     // 絞り込んでいた年の思い出がなくなったら (消した・日付を直した)、すべてに戻す
     final year = years.contains(_year) ? _year : null;
-    final memories = year == null
-        ? data.memories
-        : [
-            for (final m in data.memories)
-              if (m.date.year == year) m,
-          ];
+    // 年で絞り、検索の文字で絞り、並べ替える (タイムライン・アルバム・地図のどれにも同じものを出す)
+    final memories = filterMemories(
+      [
+        for (final m in data.memories)
+          if (year == null || m.date.year == year) m,
+      ],
+      data.places,
+      query: _search.text,
+      sort: _sort,
+    );
+    final searching = _search.text.trim().isNotEmpty;
+    final sortLabel = _sort == MemorySort.newest
+        ? l.memorySortNewest
+        : l.memorySortOldest;
     return Scaffold(
       body: data.memories.isEmpty
           ? Center(
@@ -87,32 +129,74 @@ class _MemoriesTabState extends ConsumerState<MemoriesTab> {
                     ),
                   ),
                 ),
-                if (years.length > 1)
-                  SingleChildScrollView(
-                    key: const Key('memories.years'),
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                    child: Row(
-                      children: [
-                        for (final y in [null, ...years])
-                          Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: ChoiceChip(
-                              key: Key('memories.year.${y ?? 'all'}'),
-                              label: Text(
-                                y == null
-                                    ? l.memoriesYearAll
-                                    : l.memoriesYear(y),
-                              ),
-                              selected: year == y,
-                              onSelected: (_) => setState(() => _year = y),
-                            ),
-                          ),
-                      ],
-                    ),
+                ListSearchField(
+                  controller: _search,
+                  hint: l.memoriesSearchHint,
+                  onChanged: (_) => setState(() {}),
+                ),
+                // 年の札 (2 年以上にまたがるときだけ。横に流せる) と、右に並べ替えの札
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(0, 0, 8, 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: years.length > 1
+                            ? SingleChildScrollView(
+                                key: const Key('memories.years'),
+                                scrollDirection: Axis.horizontal,
+                                padding: const EdgeInsets.only(left: 16),
+                                child: Row(
+                                  children: [
+                                    for (final y in [null, ...years])
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          right: 8,
+                                        ),
+                                        child: ChoiceChip(
+                                          key: Key(
+                                            'memories.year.${y ?? 'all'}',
+                                          ),
+                                          label: Text(
+                                            y == null
+                                                ? l.memoriesYearAll
+                                                : l.memoriesYear(y),
+                                          ),
+                                          selected: year == y,
+                                          onSelected: (_) =>
+                                              setState(() => _year = y),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                      FilterSheetChip(
+                        key: const Key('memories.sort'),
+                        icon: Icons.swap_vert,
+                        label: sortLabel,
+                        active: false,
+                        semanticLabel: '${l.listSortTitle}、$sortLabel',
+                        onPressed: _chooseSort,
+                      ),
+                    ],
+                  ),
+                ),
+                if (searching)
+                  FilterSummary(
+                    conditions: [
+                      '「${_search.text.trim()}」',
+                      if (year != null) l.memoriesYear(year),
+                    ],
+                    count: memories.length,
+                    onClear: _clear,
                   ),
                 Expanded(
                   child: switch (_view) {
+                    _ when searching && memories.isEmpty => NoMatch(
+                      message: l.memoriesNoMatch,
+                      onClear: _clear,
+                    ),
                     _View.timeline => _Timeline(memories: memories),
                     _View.album => _Album(
                       memories: memories,
@@ -142,7 +226,8 @@ class _Timeline extends StatelessWidget {
     final l = context.l10n;
     final children = <Widget>[];
     DateTime? month;
-    for (final m in newestFirst(memories)) {
+    // 並べ替えた順のまま、月が変わるところに見出しを入れる
+    for (final m in memories) {
       final mMonth = DateTime(m.date.year, m.date.month);
       if (mMonth != month) {
         month = mMonth;
@@ -172,7 +257,11 @@ class _Album extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final photos = albumPhotos(memories);
+    // 並べ替えた思い出の順に、1 つの思い出の写真は残した順
+    final photos = [
+      for (final m in memories)
+        for (final path in m.photos) (memory: m, path: path),
+    ];
     if (photos.isEmpty) {
       return Center(
         child: Padding(
