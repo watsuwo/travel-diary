@@ -1,6 +1,6 @@
-・New home screen: suggests a free weekend and a saved place when nothing is planned, and asks to save memories after an outing.
-・Add your own anniversaries in Settings.
-・Place details show memories there, the source page, and visit count.
-・Search by address or station when setting a location on the map.
-・Pick a start time in one tap.
-・Refreshed dialogs, fields, notebook setup, and settings.
+・Add as many saved places as you like to a single plan, with a clearer place picker.
+・Past plans now count as visits for your saved places, even before you turn them into memories.
+・Notification settings now explain what each one tells you and when.
+・Pick birthdays and anniversaries by spinning the year, month, and day.
+・Clearer screens for deleting your account and unpairing.
+・Plans on the selected day in the calendar are no longer outlined.
