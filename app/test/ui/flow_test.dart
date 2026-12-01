@@ -75,7 +75,7 @@ void main() {
       await t.pumpAndSettle();
       await t.enterText(find.byKey(const Key('save.name')), name);
       await t.pump();
-      await t.tap(find.byKey(const Key('save.tag.outing')));
+      await t.tap(find.byKey(const Key('save.tag.sightseeing')));
       await t.pump();
       await t.tap(find.byKey(const Key('save.submit')));
       await t.pumpAndSettle();
