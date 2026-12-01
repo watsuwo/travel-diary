@@ -1,6 +1,1 @@
-・Add as many saved places as you like to a single plan, with a clearer place picker.
-・Past plans now count as visits for your saved places, even before you turn them into memories.
-・Notification settings now explain what each one tells you and when.
-・Pick birthdays and anniversaries by spinning the year, month, and day.
-・Clearer screens for deleting your account and unpairing.
-・Plans on the selected day in the calendar are no longer outlined.
+・Place details now start with the name for a cleaner look. Photos from your memories there are still under "Memories here".
