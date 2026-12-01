@@ -99,7 +99,7 @@ JavaScript で描くサイト(候補の `needs_browser` が `true` のもの。�
 
 ## 置き場所と実行
 
-- コードは `crawler/`(TypeScript を Node 24 でそのまま動かす)。定期実行は `.github/workflows/crawl-events.yml`(本番に書くので main のコードを取り出して動かす)、型とテストは `check.yml` の `crawler` ジョブ
+- コードは `crawler/`(TypeScript を Node 26 でそのまま動かす)。定期実行は `.github/workflows/crawl-events.yml`(本番に書くので main のコードを取り出して動かす)、型とテストは `check.yml` の `crawler` ジョブ
 - 手元では `cd crawler && npm ci` のあと `npm run typecheck` と `npm test`。Firestore への書き込みは `cd firebase && npm run test:crawler`(エミュレーター)
 - GitHub に入れるもの(リポジトリの変数 `FIREBASE_PROJECT_ID` がなければ、定期実行は何もしない)
 

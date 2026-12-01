@@ -166,7 +166,7 @@ sequenceDiagram
 | `app/ios`・`app/android` | 各 OS の設定と、共有シートの受け口。ストアの掲載文は `fastlane/metadata/` |
 | `firebase/` | `firebase.json`・ルール(`firestore.rules`・`storage.rules`)・索引・Hosting のページ(`hosting/`)。ルールのテストは `tests/` |
 | `firebase/functions/` | Cloud Functions(TypeScript)。入口は `src/index.ts`、週末の案は `src/suggestion/`、管理画面の関数は `src/consoles/` |
-| `crawler/` | イベントの収集(TypeScript を Node 24 でそのまま動かす)。巡回先の候補は `sources/`、駅は `stations/` |
+| `crawler/` | イベントの収集(TypeScript を Node 26 でそのまま動かす)。巡回先の候補は `sources/`、駅は `stations/` |
 | `admin/` | 運営の管理画面(Vite・React・TypeScript)。呼ぶのは `adminConsole` だけ([consoles.md](consoles.md)) |
 | `docs/` | 設計の文書。一覧は [README.md](README.md) |
 | `.github/workflows/` | CI・デプロイ・リリース・収集の定期実行・Claude の自動化([release-flow.md](release-flow.md)) |
@@ -176,8 +176,8 @@ sequenceDiagram
 
 | ワークフロー | きっかけ | 中身 |
 | --- | --- | --- |
-| `pr.yml` | PR を作る・更新する | `check.yml`(アプリ・バックエンド・crawler のテスト)と Claude のレビュー・直し。main 向けはエミュレーターでの e2e も。dev 向けは、通って人が Approve していれば squash でマージする |
-| `check.yml` | ほかのワークフローから | flutter analyze・テスト、ルールと Functions のテスト、crawler の型とテスト |
+| `pr.yml` | PR を作る・更新する | `check.yml`(アプリ・バックエンド・crawler・管理画面のテスト)と Claude のレビュー・直し。main 向けはエミュレーターでの e2e も。dev 向けは、通って人が Approve していれば squash でマージする |
+| `check.yml` | ほかのワークフローから | flutter analyze・テスト、ルールと Functions のテスト、crawler の型とテスト、管理画面の型・テスト・ビルド |
 | `merge.yml` | 人が Approve した | チェックと Claude のレビューが通っていれば、dev 向けの PR を squash でマージする |
 | `deploy-backend.yml` | main への push(`firebase/` が変わったとき) | ルール・索引・Functions・Hosting をデプロイする |
 | `release.yml` | main への push | 両 OS をビルドしてテスト配信し、タグを付ける |

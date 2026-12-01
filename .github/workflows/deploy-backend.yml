@@ -32,10 +32,10 @@ jobs:
       run:
         working-directory: firebase
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
           cache-dependency-path: |
             firebase/package-lock.json
@@ -53,7 +53,8 @@ jobs:
             echo "::notice::export された関数がないので、Functions はデプロイしない"
             echo "only=firestore,storage,hosting" >> "$GITHUB_OUTPUT"
           fi
-      - uses: google-github-actions/auth@v2
+      # 認証情報に触れるので、タグではなくコミットに固定する
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
       - name: デプロイする

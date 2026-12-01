@@ -4,6 +4,7 @@
 
 文書の一覧は `docs/README.md`。全体の構成は `docs/architecture.md`、データの形とだれが読み書きできるかは `docs/data-model.md`、関数の一覧と状態の移り変わりは `docs/functions.md`。
 コレクション・項目・ルール・関数を変えたら、同じ PR でこれらの図と表も直す。図は Mermaid で書く。
+使うソフトウェアの版 (Node・Java・Flutter・Ruby・Xcode など) と決め方は `docs/versions.md`。版を変えたら、同じ PR でその表も直す。
 
 ## Flutter / Dart
 
