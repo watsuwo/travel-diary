@@ -1580,4 +1580,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsNotificationsSubtitle => '相手の動き・予定の前日・思い出など';
+
+  @override
+  String get memoryPlaceFromMap => '地図から選ぶ';
+
+  @override
+  String get memoryPlaceFromMapHint => '行きたい場所にない場所に、ピンを立てて足します。';
+
+  @override
+  String get memoryPlaceNameTitle => '場所の名前';
 }

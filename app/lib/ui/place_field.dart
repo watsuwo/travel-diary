@@ -5,6 +5,8 @@ import '../domain/models.dart';
 import '../domain/planning.dart';
 import '../state/app_controller.dart';
 import 'l10n.dart';
+import 'text_input_dialog.dart';
+import 'map_pick_screen.dart';
 
 /// 行きたい場所から 1 つ選ぶ欄 (選ばなくてもよい)。予定と思い出のシートで使う。
 /// 並びは行きたい場所の一覧と同じ。
@@ -50,7 +52,8 @@ class PlaceField extends ConsumerWidget {
 }
 
 /// 行きたい場所から、いくつでも選ぶ欄 (選ばなくてもよい)。思い出の「行った場所」で使う。
-/// 選んだ場所は札で並べ、「場所を追加」で一覧から足す。
+/// 選んだ場所は札で並べ、「場所を追加」で一覧から足す。一覧にない場所は、いちばん上の「地図から選ぶ」で
+/// 地図にピンを立て、名前を付けて足す (行きたい場所にも入り、思い出があるので「行った」になる)。
 class PlacesField extends ConsumerWidget {
   const PlacesField({
     super.key,
@@ -65,7 +68,15 @@ class PlacesField extends ConsumerWidget {
   final List<String> value;
   final ValueChanged<List<String>> onChanged;
 
-  Future<void> _add(BuildContext context, List<Place> candidates) async {
+  /// 「地図から選ぶ」を選んだしるし (場所の id とは重ならない)。
+  static const _fromMap = '#map';
+
+  Future<void> _add(
+    BuildContext context,
+    WidgetRef ref,
+    List<Place> candidates,
+  ) async {
+    final l = context.l10n;
     final picked = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
@@ -74,6 +85,17 @@ class PlacesField extends ConsumerWidget {
         child: ListView(
           shrinkWrap: true,
           children: [
+            ListTile(
+              key: const Key('place.pick.map'),
+              leading: Icon(
+                Icons.add_location_alt_outlined,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              title: Text(l.memoryPlaceFromMap),
+              subtitle: Text(l.memoryPlaceFromMapHint),
+              onTap: () => Navigator.of(context).pop(_fromMap),
+            ),
+            if (candidates.isNotEmpty) const Divider(height: 1),
             for (final p in candidates)
               ListTile(
                 key: Key('place.pick.${p.id}'),
@@ -85,7 +107,30 @@ class PlacesField extends ConsumerWidget {
         ),
       ),
     );
-    if (picked != null) onChanged([...value, picked]);
+    if (picked == null || !context.mounted) return;
+    if (picked != _fromMap) {
+      onChanged([...value, picked]);
+      return;
+    }
+    // 地図でピンを立て、名前を付けて、行きたい場所として足す
+    final at = await pickLocationOnMap(
+      context,
+      name: l.savePlaceLocationThisPlace,
+    );
+    final location = at?.location;
+    if (location == null || !context.mounted) return;
+    final name = await showTextInputDialog(
+      context,
+      title: l.memoryPlaceNameTitle,
+      label: l.savePlaceNameLabel,
+      fieldKey: const Key('place.map.name'),
+      submitKey: const Key('place.map.submit'),
+    );
+    if (name == null || name.trim().isEmpty) return;
+    final place = await ref
+        .read(appControllerProvider.notifier)
+        .addPlace(name: name.trim(), tag: PlaceTag.outing, location: location);
+    onChanged([...value, place.id]);
   }
 
   @override
@@ -118,13 +163,13 @@ class PlacesField extends ConsumerWidget {
                   if (id != p.id) id,
               ]),
             ),
-          if (candidates.isNotEmpty)
-            ActionChip(
-              key: const Key('memory.place'),
-              avatar: const Icon(Icons.add, size: 18),
-              label: Text(l.memoryPlaceAdd),
-              onPressed: () => _add(context, candidates),
-            ),
+          // 一覧にない場所も地図から足せるので、いつでも出す
+          ActionChip(
+            key: const Key('memory.place'),
+            avatar: const Icon(Icons.add, size: 18),
+            label: Text(l.memoryPlaceAdd),
+            onPressed: () => _add(context, ref, candidates),
+          ),
         ],
       ),
     );
