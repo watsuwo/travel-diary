@@ -279,18 +279,6 @@ abstract class AppLocalizations {
   /// **'次のおでかけ'**
   String get homeNextPlanHeading;
 
-  /// 次の予定がないとき
-  ///
-  /// In ja, this message translates to:
-  /// **'次のおでかけは未定'**
-  String get homeNoNextPlan;
-
-  /// 次の予定がないときの案内
-  ///
-  /// In ja, this message translates to:
-  /// **'行きたい場所から「この日行く」で予定にできます。'**
-  String get homeNoNextPlanHint;
-
   /// 終わった予定を思い出にするよう促すカード
   ///
   /// In ja, this message translates to:
@@ -2660,6 +2648,54 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'この時刻にする'**
   String get planTimeDone;
+
+  /// ホーム: 予定がないときの面の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'次はどこ行く？'**
+  String get homeSuggestHeading;
+
+  /// ホーム: いちばん近い空いている週末
+  ///
+  /// In ja, this message translates to:
+  /// **'{date}が空いています'**
+  String homeSuggestFreeDay(String date);
+
+  /// ホーム: 候補にする行きたい場所がないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'行きたい場所を保存すると、ここに候補が出ます。'**
+  String get homeSuggestNoPlaces;
+
+  /// ホーム: 行きたいのタブを開くボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'行きたい場所を見る'**
+  String get homeSuggestOpenPlaces;
+
+  /// ホーム: 候補の行きたい場所を次のものに替えるボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'ほかの場所'**
+  String get homeSuggestAnother;
+
+  /// ホーム: 候補を予定に入れたときの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'{date}の予定に入れました'**
+  String homeSuggestAdded(String date);
+
+  /// ホーム: おでかけが終わった直後の面の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'{date}のおでかけ'**
+  String homeJustWentHeading(String date);
+
+  /// ホーム: これからの予定と記念日の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'これから'**
+  String get homeUpcomingTitle;
 }
 
 class _AppLocalizationsDelegate

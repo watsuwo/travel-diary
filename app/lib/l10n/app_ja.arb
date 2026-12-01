@@ -153,14 +153,6 @@
   "@homeNextPlanHeading": {
     "description": "ホームの、次の予定の見出し"
   },
-  "homeNoNextPlan": "次のおでかけは未定",
-  "@homeNoNextPlan": {
-    "description": "次の予定がないとき"
-  },
-  "homeNoNextPlanHint": "行きたい場所から「この日行く」で予定にできます。",
-  "@homeNoNextPlanHint": {
-    "description": "次の予定がないときの案内"
-  },
   "homeMakeMemoryPrompt": "「{title}」を思い出にする？",
   "@homeMakeMemoryPrompt": {
     "description": "終わった予定を思い出にするよう促すカード",
@@ -2048,5 +2040,52 @@
   "planTimeDone": "この時刻にする",
   "@planTimeDone": {
     "description": "開始時刻のシートで、回して選んだ時刻に決めるボタン"
+  },
+  "homeSuggestHeading": "次はどこ行く？",
+  "@homeSuggestHeading": {
+    "description": "ホーム: 予定がないときの面の見出し"
+  },
+  "homeSuggestFreeDay": "{date}が空いています",
+  "@homeSuggestFreeDay": {
+    "description": "ホーム: いちばん近い空いている週末",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSuggestNoPlaces": "行きたい場所を保存すると、ここに候補が出ます。",
+  "@homeSuggestNoPlaces": {
+    "description": "ホーム: 候補にする行きたい場所がないとき"
+  },
+  "homeSuggestOpenPlaces": "行きたい場所を見る",
+  "@homeSuggestOpenPlaces": {
+    "description": "ホーム: 行きたいのタブを開くボタン"
+  },
+  "homeSuggestAnother": "ほかの場所",
+  "@homeSuggestAnother": {
+    "description": "ホーム: 候補の行きたい場所を次のものに替えるボタン"
+  },
+  "homeSuggestAdded": "{date}の予定に入れました",
+  "@homeSuggestAdded": {
+    "description": "ホーム: 候補を予定に入れたときの知らせ",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeJustWentHeading": "{date}のおでかけ",
+  "@homeJustWentHeading": {
+    "description": "ホーム: おでかけが終わった直後の面の見出し",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeUpcomingTitle": "これから",
+  "@homeUpcomingTitle": {
+    "description": "ホーム: これからの予定と記念日の見出し"
   }
 }

@@ -30,8 +30,6 @@
   "savePlaceButton": "Save",
   "addMemoryTooltip": "Add memory",
   "homeNextPlanHeading": "Next outing",
-  "homeNoNextPlan": "No outing planned yet",
-  "homeNoNextPlanHint": "Pick a place and tap \"Go on this day\" to make a plan",
   "homeMakeMemoryPrompt": "Turn \"{title}\" into a memory?",
   "homeOnThisDay": "{years, plural, =1{1 year ago today} other{{years} years ago today}}",
   "inviteTitle": "Invite your partner",
@@ -429,5 +427,13 @@
   "anniversaryDateUnset": "Not selected",
   "anniversaryNote": "Shown on the calendar every year. Shared with your partner.",
   "anniversaryDeleteConfirm": "Delete “{title}”? It will also be removed from your partner's calendar.",
-  "planTimeDone": "Use this time"
+  "planTimeDone": "Use this time",
+  "homeSuggestHeading": "Where to next?",
+  "homeSuggestFreeDay": "{date} is free",
+  "homeSuggestNoPlaces": "Save places you want to go, and ideas will show up here.",
+  "homeSuggestOpenPlaces": "See places",
+  "homeSuggestAnother": "Another place",
+  "homeSuggestAdded": "Added to {date}",
+  "homeJustWentHeading": "Your outing on {date}",
+  "homeUpcomingTitle": "Coming up"
 }

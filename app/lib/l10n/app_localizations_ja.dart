@@ -139,12 +139,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get homeNextPlanHeading => '次のおでかけ';
 
   @override
-  String get homeNoNextPlan => '次のおでかけは未定';
-
-  @override
-  String get homeNoNextPlanHint => '行きたい場所から「この日行く」で予定にできます。';
-
-  @override
   String homeMakeMemoryPrompt(String title) {
     return '「$title」を思い出にする？';
   }
@@ -1546,4 +1540,34 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get planTimeDone => 'この時刻にする';
+
+  @override
+  String get homeSuggestHeading => '次はどこ行く？';
+
+  @override
+  String homeSuggestFreeDay(String date) {
+    return '$dateが空いています';
+  }
+
+  @override
+  String get homeSuggestNoPlaces => '行きたい場所を保存すると、ここに候補が出ます。';
+
+  @override
+  String get homeSuggestOpenPlaces => '行きたい場所を見る';
+
+  @override
+  String get homeSuggestAnother => 'ほかの場所';
+
+  @override
+  String homeSuggestAdded(String date) {
+    return '$dateの予定に入れました';
+  }
+
+  @override
+  String homeJustWentHeading(String date) {
+    return '$dateのおでかけ';
+  }
+
+  @override
+  String get homeUpcomingTitle => 'これから';
 }

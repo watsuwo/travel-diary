@@ -145,13 +145,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeNextPlanHeading => 'Next outing';
 
   @override
-  String get homeNoNextPlan => 'No outing planned yet';
-
-  @override
-  String get homeNoNextPlanHint =>
-      'Pick a place and tap \"Go on this day\" to make a plan';
-
-  @override
   String homeMakeMemoryPrompt(String title) {
     return 'Turn \"$title\" into a memory?';
   }
@@ -1630,4 +1623,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planTimeDone => 'Use this time';
+
+  @override
+  String get homeSuggestHeading => 'Where to next?';
+
+  @override
+  String homeSuggestFreeDay(String date) {
+    return '$date is free';
+  }
+
+  @override
+  String get homeSuggestNoPlaces =>
+      'Save places you want to go, and ideas will show up here.';
+
+  @override
+  String get homeSuggestOpenPlaces => 'See places';
+
+  @override
+  String get homeSuggestAnother => 'Another place';
+
+  @override
+  String homeSuggestAdded(String date) {
+    return 'Added to $date';
+  }
+
+  @override
+  String homeJustWentHeading(String date) {
+    return 'Your outing on $date';
+  }
+
+  @override
+  String get homeUpcomingTitle => 'Coming up';
 }

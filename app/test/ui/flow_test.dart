@@ -67,7 +67,7 @@ void main() {
     expect(find.byKey(const Key('memory.title')), findsOneWidget);
   });
 
-  testWidgets('終わった予定は、ホームの「思い出にする？」から思い出にできる', (t) async {
+  testWidgets('終わった予定は、ホームの面の「思い出にする」から思い出にできる', (t) async {
     final repo = MemoryAppRepository(seededData());
     // 予定の日に、予定を入れておく
     await t.pumpWidget(testApp(testOverrides(repo: repo)));
@@ -87,14 +87,9 @@ void main() {
       testApp(testOverrides(repo: repo, now: DateTime(2024, 5, 2, 8))),
     );
     await t.pumpAndSettle();
-    await t.scrollUntilVisible(
-      find.text('「水族館」を思い出にする？'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('「水族館」を思い出にする？'), findsOneWidget);
-
-    await t.tap(find.text('「水族館」を思い出にする？'));
+    final planId = repo.data!.plans.single.id;
+    expect(find.byKey(const Key('home.justWent')), findsOneWidget);
+    await t.tap(find.byKey(Key('home.makeMemory.$planId')));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('memory.save')));
     await t.pumpAndSettle();
@@ -102,7 +97,7 @@ void main() {
     final memory = repo.data!.memories.single;
     expect(memory.title, '水族館');
     expect(memory.planId, repo.data!.plans.single.id);
-    expect(find.text('「水族館」を思い出にする？'), findsNothing);
+    expect(find.byKey(const Key('home.justWent')), findsNothing);
 
     await openTab(t, '思い出');
     expect(find.text('水族館'), findsOneWidget);

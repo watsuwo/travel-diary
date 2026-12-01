@@ -7,7 +7,7 @@ import 'package:odekake_techo/domain/models.dart';
 import '../support/fakes.dart';
 
 void main() {
-  testWidgets('「行かなかった」を押すと、その予定の「思い出にする？」を出さない', (t) async {
+  testWidgets('おでかけの直後は面に「思い出にする」を出し、「行かなかった」を押すともう出さない', (t) async {
     final hints = MemoryHintStore();
     final repo = MemoryAppRepository(
       seededData(withPartner: true).copyWith(
@@ -23,11 +23,14 @@ void main() {
     );
     await t.pumpWidget(testApp(testOverrides(repo: repo, hints: hints)));
     await t.pumpAndSettle();
-    expect(find.text('「水族館」を思い出にする？'), findsOneWidget);
+    // 4/28 は 3 日前なので、いちばん上の面に出す
+    expect(find.byKey(const Key('home.justWent')), findsOneWidget);
+    expect(find.text('4月28日(日)のおでかけ'), findsOneWidget);
 
     await t.tap(find.byKey(const Key('home.skipMemory.p')));
     await t.pumpAndSettle();
-    expect(find.text('「水族館」を思い出にする？'), findsNothing);
+    expect(find.byKey(const Key('home.justWent')), findsNothing);
+    expect(find.byKey(const Key('home.makeMemory.p')), findsNothing);
     expect(hints.dismissed, contains('skipMemory.p'));
     // 予定は消さない
     expect(repo.data!.plans, hasLength(1));
@@ -64,7 +67,9 @@ void main() {
     expect(find.text('「花火」に、あなたの写真も足す？'), findsOneWidget);
     expect(find.byKey(const Key('home.addPhotos.mine')), findsNothing);
 
-    await t.ensureVisible(find.byKey(const Key('home.addPhotos.close.m')));
+    // 行が画面の下の端にかからないよう、もう少し送る
+    await t.drag(find.byType(Scrollable).first, const Offset(0, -200));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('home.addPhotos.close.m')));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('home.addPhotos.m')), findsNothing);

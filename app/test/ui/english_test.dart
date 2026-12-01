@@ -32,7 +32,7 @@ void main() {
 
     // 2024-04-01 から 2024-05-01 は、今日が 1 か月の記念日
     expect(find.text('1-month anniversary'), findsOneWidget);
-    expect(find.text('No outing planned yet'), findsOneWidget);
+    expect(find.text('Where to next?'), findsOneWidget);
     expect(find.text('Invite your partner'), findsOneWidget);
     expect(
       find.descendant(
@@ -78,6 +78,6 @@ void main() {
     expect(find.textContaining('No memories yet.'), findsOneWidget);
 
     await openTab('Home');
-    expect(find.text('No outing planned yet'), findsOneWidget);
+    expect(find.text('Where to next?'), findsOneWidget);
   });
 }
