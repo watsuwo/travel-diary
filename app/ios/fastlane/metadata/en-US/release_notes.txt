@@ -1,5 +1,3 @@
-• Add a start time to plans. The reminder the day before includes it.
-• Add a place to a memory by dropping a pin on the map.
-• Days with plans stand out more on the calendar.
-• Settings are grouped by purpose and easier to scan.
-• Invite codes are longer and expire after 24 hours for better security.
+・Anniversaries and birthdays are now highlighted on the calendar
+・In the calendar list, anniversaries now look the same as plans, making the list easier to read
+・Settings now show both of your birthdays at a glance
