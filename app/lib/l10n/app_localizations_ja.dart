@@ -136,11 +136,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get addMemoryTooltip => '思い出を追加';
 
   @override
-  String homeNextAnniversary(String anniversary, String date, String relative) {
-    return '次は$anniversary($date・$relative)';
-  }
-
-  @override
   String get homeNextPlanHeading => '次のおでかけ';
 
   @override
@@ -166,16 +161,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get inviteTitle => '相手の招待';
-
-  @override
-  String invitePlacesSaved(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '行きたい場所が$count件貯まっています',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get inviteSendLine => 'LINEで送る';
@@ -740,11 +725,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String specialDayYearsLabel(String title, int years) {
     return '$title($years周年)';
-  }
-
-  @override
-  String homeNextSpecialDay(String label, String date, String relative) {
-    return '$label($date・$relative)';
   }
 
   @override

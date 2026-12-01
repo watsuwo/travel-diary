@@ -51,6 +51,25 @@ class HomeTab extends ConsumerWidget {
         ? null
         : nextAnniversary(startedOn, today);
     final special = nextSpecialDay(data.specialDays, today);
+    // 1 か月以内の記念日・誕生日 (付き合った日の記念日と、誕生日などの近いもの。日付の順)
+    final soonDays =
+        <({String label, DateTime date, bool birthday, Key key})>[
+            if (anniversary != null)
+              (
+                label: anniversaryLabel(l, anniversary),
+                date: anniversary.date,
+                birthday: false,
+                key: const Key('home.nextAnniversary'),
+              ),
+            if (special != null)
+              (
+                label: specialDayLabel(l, special.day, special.date),
+                date: special.date,
+                birthday: special.day.kind == SpecialDayKind.birthday,
+                key: const Key('home.nextSpecialDay'),
+              ),
+          ].where((d) => daysUntil(d.date, today) <= 30).toList()
+          ..sort((a, b) => a.date.compareTo(b.date));
     ref.watch(dismissedHintsProvider); // 閉じたらすぐ消す
     final showBirthdayPrompt =
         !ref
@@ -104,21 +123,6 @@ class HomeTab extends ConsumerWidget {
           _NextOutingHero(
             plan: next,
             today: today,
-            anniversary: anniversary == null
-                ? null
-                : l.homeNextAnniversary(
-                    anniversaryLabel(l, anniversary),
-                    formatDate(l, anniversary.date),
-                    formatRelative(l, anniversary.date, today),
-                  ),
-            // 誕生日などの記念日は、1 か月以内になったら出す
-            special: special != null && daysUntil(special.date, today) <= 30
-                ? l.homeNextSpecialDay(
-                    specialDayLabel(l, special.day, special.date),
-                    formatDate(l, special.date),
-                    formatRelative(l, special.date, today),
-                  )
-                : null,
             // 未定なら行きたい場所から決める。決まっていればカレンダーのその日を開く
             onTap: () {
               final shell = context.findAncestorStateOfType<HomeShellState>();
@@ -129,6 +133,19 @@ class HomeTab extends ConsumerWidget {
               }
             },
           ),
+          // 1 か月以内の記念日・誕生日は、次のおでかけとは分けて 1 行で出す
+          for (final d in soonDays) ...[
+            const SizedBox(height: 8),
+            _SoonDayRow(
+              key: d.key,
+              icon: d.birthday ? Icons.cake_outlined : Icons.flag_outlined,
+              label: d.label,
+              when: formatDateWithRelative(l, d.date, today),
+              onTap: () => context
+                  .findAncestorStateOfType<HomeShellState>()
+                  ?.showOnCalendar(d.date),
+            ),
+          ],
           const SizedBox(height: 8),
           // 相手がまだいなければ、招待がいちばん大事なので、すぐ下に置く
           if (!pair.isComplete) _InviteCard(pair: pair),
@@ -550,7 +567,6 @@ class _InviteCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final places = ref.watch(appControllerProvider).requireValue.places.length;
     final controller = ref.read(appControllerProvider.notifier);
     final online = controller.canJoinByCode;
     final expired = online && pair.inviteExpired(DateTime.now());
@@ -587,7 +603,6 @@ class _InviteCard extends ConsumerWidget {
                 key: const Key('home.inviteLifetime'),
                 style: small,
               ),
-            if (places > 0) Text(l.invitePlacesSaved(places)),
             const SizedBox(height: 8),
             if (!expired)
               Wrap(
@@ -645,53 +660,18 @@ class _InviteCard extends ConsumerWidget {
   }
 }
 
-/// 四角い点の道 (アイコンの道と同じ形の点)。
-class _Route extends StatelessWidget {
-  const _Route({required this.color});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    height: 4,
-    width: double.infinity,
-    child: CustomPaint(painter: _RoutePainter(color)),
-  );
-}
-
-class _RoutePainter extends CustomPainter {
-  _RoutePainter(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color;
-    for (var x = 0.0; x + 4 <= size.width; x += 10) {
-      canvas.drawRect(Rect.fromLTWH(x, 0, 4, 4), paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_RoutePainter oldDelegate) => oldDelegate.color != color;
-}
-
-/// ホームのいちばん上。次のおでかけを、アイコンと同じテラコッタの地に大きく出す。
-/// 四角い点の道で区切り、その下に次の記念日と、1 か月以内の誕生日などを並べる。
+/// ホームのいちばん上。次のおでかけ (どこへ・いつ・あと何日) だけを、アイコンと同じテラコッタの地に大きく出す。
+/// 記念日はここには混ぜない (1 か月以内なら下の [_SoonDayRow])。
 /// 押すと、決まっていればカレンダーのその日、未定なら行きたい場所を開く。
 class _NextOutingHero extends StatelessWidget {
   const _NextOutingHero({
     required this.plan,
     required this.today,
-    required this.anniversary,
     required this.onTap,
-    this.special,
   });
 
   final Plan? plan;
   final DateTime today;
-  final String? anniversary;
-  final String? special;
   final VoidCallback onTap;
 
   @override
@@ -702,24 +682,6 @@ class _NextOutingHero extends StatelessWidget {
     final on = scheme.onPrimaryContainer;
     final p = plan;
     final soft = on.withValues(alpha: 0.85);
-
-    Widget line(IconData icon, String text, Key? key) => Row(
-      key: key,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 2),
-          child: Icon(icon, size: 18, color: scheme.tertiary),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            text,
-            style: theme.textTheme.bodyMedium?.copyWith(color: on),
-          ),
-        ),
-      ],
-    );
 
     final outing = p == null
         ? Column(
@@ -827,29 +789,42 @@ class _NextOutingHero extends StatelessWidget {
               ),
             ),
           ),
-          // 付き合った日を入れていなくて、近い記念日もなければ、下の段は出さない
-          if (anniversary != null || special != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _Route(color: on.withValues(alpha: 0.55)),
-                  const SizedBox(height: 14),
-                  if (anniversary case final a?)
-                    line(Icons.flag_outlined, a, null),
-                  if (special case final s?) ...[
-                    if (anniversary != null) const SizedBox(height: 6),
-                    line(
-                      Icons.cake_outlined,
-                      s,
-                      const Key('home.nextSpecialDay'),
-                    ),
-                  ],
-                ],
-              ),
-            ),
         ],
+      ),
+    );
+  }
+}
+
+/// 1 か月以内の記念日・誕生日の 1 行 (次のおでかけの下)。押すとカレンダーのその日を開く。
+class _SoonDayRow extends StatelessWidget {
+  const _SoonDayRow({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.when,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final String when;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Card(
+      margin: EdgeInsets.zero,
+      child: ListTile(
+        leading: CircleAvatar(
+          radius: 18,
+          backgroundColor: scheme.tertiary.withValues(alpha: 0.28),
+          child: Icon(icon, size: 20, color: scheme.onSurface),
+        ),
+        title: Text(label),
+        subtitle: Text(when),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: onTap,
       ),
     );
   }

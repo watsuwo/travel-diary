@@ -149,21 +149,6 @@
   "@addMemoryTooltip": {
     "description": "思い出のタブの追加ボタンのツールチップ"
   },
-  "homeNextAnniversary": "次は{anniversary}({date}・{relative})",
-  "@homeNextAnniversary": {
-    "description": "次の記念日。anniversary は記念日の名前、date は日付、relative は今日/明日/あとN日",
-    "placeholders": {
-      "anniversary": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      },
-      "relative": {
-        "type": "String"
-      }
-    }
-  },
   "homeNextPlanHeading": "次のおでかけ",
   "@homeNextPlanHeading": {
     "description": "ホームの、次の予定の見出し"
@@ -197,15 +182,6 @@
   "inviteTitle": "相手の招待",
   "@inviteTitle": {
     "description": "相手が未参加のときの招待カードの見出し"
-  },
-  "invitePlacesSaved": "{count, plural, other{行きたい場所が{count}件貯まっています}}",
-  "@invitePlacesSaved": {
-    "description": "すでに保存した行きたい場所の数",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
   },
   "inviteSendLine": "LINEで送る",
   "@inviteSendLine": {
@@ -976,21 +952,6 @@
       },
       "years": {
         "type": "int"
-      }
-    }
-  },
-  "homeNextSpecialDay": "{label}({date}・{relative})",
-  "@homeNextSpecialDay": {
-    "description": "ホーム: 近い記念日・誕生日",
-    "placeholders": {
-      "label": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      },
-      "relative": {
-        "type": "String"
       }
     }
   },

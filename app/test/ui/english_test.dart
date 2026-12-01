@@ -31,10 +31,7 @@ void main() {
     await t.pumpAndSettle();
 
     // 2024-04-01 から 2024-05-01 は、今日が 1 か月の記念日
-    expect(
-      find.text('Next: 1-month anniversary (Wed, May 1 · Today)'),
-      findsOneWidget,
-    );
+    expect(find.text('1-month anniversary'), findsOneWidget);
     expect(find.text('No outing planned yet'), findsOneWidget);
     expect(find.text('Invite your partner'), findsOneWidget);
     expect(

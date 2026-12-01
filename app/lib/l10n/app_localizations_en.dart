@@ -142,11 +142,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addMemoryTooltip => 'Add memory';
 
   @override
-  String homeNextAnniversary(String anniversary, String date, String relative) {
-    return 'Next: $anniversary ($date · $relative)';
-  }
-
-  @override
   String get homeNextPlanHeading => 'Next outing';
 
   @override
@@ -174,17 +169,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inviteTitle => 'Invite your partner';
-
-  @override
-  String invitePlacesSaved(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count places saved so far',
-      one: '1 place saved so far',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get inviteSendLine => 'Send via LINE';
@@ -785,11 +769,6 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 year',
     );
     return '$title ($_temp0)';
-  }
-
-  @override
-  String homeNextSpecialDay(String label, String date, String relative) {
-    return '$label ($date, $relative)';
   }
 
   @override

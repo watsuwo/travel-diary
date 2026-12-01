@@ -273,12 +273,6 @@ abstract class AppLocalizations {
   /// **'思い出を追加'**
   String get addMemoryTooltip;
 
-  /// 次の記念日。anniversary は記念日の名前、date は日付、relative は今日/明日/あとN日
-  ///
-  /// In ja, this message translates to:
-  /// **'次は{anniversary}({date}・{relative})'**
-  String homeNextAnniversary(String anniversary, String date, String relative);
-
   /// ホームの、次の予定の見出し
   ///
   /// In ja, this message translates to:
@@ -314,12 +308,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'相手の招待'**
   String get inviteTitle;
-
-  /// すでに保存した行きたい場所の数
-  ///
-  /// In ja, this message translates to:
-  /// **'{count, plural, other{行きたい場所が{count}件貯まっています}}'**
-  String invitePlacesSaved(int count);
 
   /// 招待のメッセージを LINE で送るボタン
   ///
@@ -1298,12 +1286,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{title}({years}周年)'**
   String specialDayYearsLabel(String title, int years);
-
-  /// ホーム: 近い記念日・誕生日
-  ///
-  /// In ja, this message translates to:
-  /// **'{label}({date}・{relative})'**
-  String homeNextSpecialDay(String label, String date, String relative);
 
   /// ホームの案内カード
   ///
