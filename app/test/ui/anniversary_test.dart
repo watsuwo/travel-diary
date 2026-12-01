@@ -22,8 +22,7 @@ void main() {
     expect(t.widget<FilledButton>(save).onPressed, isNull);
     await t.tap(find.byKey(const Key('anniversary.date')));
     await t.pumpAndSettle();
-    await t.tap(find.text('OK')); // 今日 (2024-05-01)
-    await t.pumpAndSettle();
+    await chooseWheelDate(t); // 今日 (2024-05-01)
     await t.tap(save);
     await t.pumpAndSettle();
 

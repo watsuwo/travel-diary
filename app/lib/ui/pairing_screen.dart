@@ -7,6 +7,7 @@ import '../state/app_controller.dart';
 import 'app_mark.dart';
 import 'format.dart';
 import 'intro_screen.dart';
+import 'date_wheel_sheet.dart';
 import 'l10n.dart';
 
 /// 01 ペアリング。はじめに「手帳の作成」と「手帳への参加」を選ぶ。
@@ -48,12 +49,12 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
 
   Future<void> _pickBirthday() async {
     final now = ref.read(clockProvider)();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _birthday ?? DateTime(now.year - 25, now.month, now.day),
-      firstDate: DateTime(1900),
-      lastDate: now,
-      helpText: context.l10n.pairingBirthdayLabel,
+    final picked = await pickDateWheel(
+      context,
+      title: context.l10n.pairingBirthdayLabel,
+      initial: _birthday ?? DateTime(now.year - 25, now.month, now.day),
+      first: DateTime(1900),
+      last: now,
     );
     if (picked != null) setState(() => _birthday = picked);
   }

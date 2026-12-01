@@ -18,8 +18,7 @@ void main() {
     await t.ensureVisible(find.byKey(const Key('pairing.birthday')));
     await t.tap(find.byKey(const Key('pairing.birthday')));
     await t.pumpAndSettle();
-    await t.tap(find.text('OK'));
-    await t.pumpAndSettle();
+    await chooseWheelDate(t);
   }
 
   testWidgets('はじめは手帳の作成。「手帳への参加」を選ぶと、参加の欄に替わる', (t) async {

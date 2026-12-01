@@ -400,9 +400,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pairingPickBirthday => 'Pick your birthday';
 
   @override
-  String get pairingStartedOnHelp => 'Day you started dating';
-
-  @override
   String pairingStartedOn(String date) {
     return 'Started dating: $date';
   }
@@ -1706,4 +1703,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String settingsPartnerBirthdayUnset(String name) {
     return 'Shows up once $name adds it';
   }
+
+  @override
+  String get dateWheelDone => 'Use this date';
 }

@@ -101,7 +101,6 @@
   "pairingNameLabel": "Your nickname",
   "pairingBirthdayLabel": "Your birthday",
   "pairingPickBirthday": "Pick your birthday",
-  "pairingStartedOnHelp": "Day you started dating",
   "pairingStartedOn": "Started dating: {date}",
   "pairingStart": "Get started",
   "pairingStartHint": "After you start, send the invite code to your partner.",
@@ -446,5 +445,6 @@
   "pairingTitle": "Start your shared notebook",
   "pairingSubtitle": "Create a notebook, or join your partner's.",
   "pairingCodeHint": "e.g. ABCDE-23456",
-  "settingsPartnerBirthdayUnset": "Shows up once {name} adds it"
+  "settingsPartnerBirthdayUnset": "Shows up once {name} adds it",
+  "dateWheelDone": "Use this date"
 }

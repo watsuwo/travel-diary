@@ -387,9 +387,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pairingPickBirthday => '誕生日を選ぶ';
 
   @override
-  String get pairingStartedOnHelp => '付き合った日';
-
-  @override
   String pairingStartedOn(String date) {
     return '付き合った日: $date';
   }
@@ -1617,4 +1614,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String settingsPartnerBirthdayUnset(String name) {
     return '$nameが設定すると出ます';
   }
+
+  @override
+  String get dateWheelDone => 'この日にする';
 }
