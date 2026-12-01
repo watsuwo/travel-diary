@@ -344,6 +344,38 @@ void main() {
     expect(find.byKey(const Key('memories.thumb.m2')), findsNothing);
   });
 
+  testWidgets('一覧の「写真を足す」で、編集を開かずに写真を足せる。ほかの項目は変わらない', (t) async {
+    final png = base64Decode(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+    );
+    final dir = Directory.systemTemp.createTempSync('picked');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final picked = File('${dir.path}/new.png')..writeAsBytesSync(png);
+    final root = Directory.systemTemp.createTempSync('photos');
+    addTearDown(() => root.deleteSync(recursive: true));
+    final repo = MemoryAppRepository(
+      seededData(withPartner: true)
+          .copyWith(places: places, memories: memories),
+    );
+    await open(t, repo: repo, photoRoot: root, pickedPhotos: [picked.path]);
+    await t.tap(find.byKey(const Key('memories.addPhoto.m3')));
+    for (var i = 0; i < 100; i++) {
+      if (repo.data!.memories.any((m) => m.id == 'm3' && m.photos.isNotEmpty)) {
+        break;
+      }
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await t.pump();
+    }
+    await t.pumpAndSettle();
+
+    final m = repo.data!.memories.firstWhere((m) => m.id == 'm3');
+    expect(m.photos, hasLength(1));
+    expect(m.title, 'ペンギン');
+    expect(m.placeIds, ['aquarium']);
+  });
+
   testWidgets('詳細の「写真を足す」で、編集を開かずに写真を足せる。ほかの項目は変わらない', (t) async {
     final png = base64Decode(
       'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',

@@ -10,6 +10,7 @@ import 'format.dart';
 import 'l10n.dart';
 import 'list_filter_widgets.dart';
 import 'section_heading.dart';
+import 'make_memory_screen.dart' show photoPickerProvider;
 import 'map_view.dart';
 import 'memory_detail_screen.dart';
 import 'memory_photo.dart';
@@ -535,6 +536,15 @@ class _MemoryCard extends ConsumerWidget {
 
   final Memory memory;
 
+  /// 写真を選んで、そのまま足す (編集の画面を開かない)。
+  Future<void> _addPhotos(WidgetRef ref) async {
+    final picked = await ref.read(photoPickerProvider)();
+    if (picked.isEmpty) return;
+    await ref
+        .read(appControllerProvider.notifier)
+        .addMemoryPhotos(memory, picked);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
@@ -543,6 +553,12 @@ class _MemoryCard extends ConsumerWidget {
     // 行った場所 (消えた場所は除く)。サムネと 2 行目には先頭の場所を出し、残りは数にする
     final places = [for (final id in memory.placeIds) ?data.placeById(id)];
     final place = places.firstOrNull;
+    final addButton = IconButton.filledTonal(
+      key: Key('memories.addPhoto.${memory.id}'),
+      tooltip: l.memoriesAddPhotoTooltip,
+      icon: const Icon(Icons.add_a_photo_outlined),
+      onPressed: () => _addPhotos(ref),
+    );
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       clipBehavior: Clip.antiAlias,
@@ -583,7 +599,8 @@ class _MemoryCard extends ConsumerWidget {
                                   ),
                             ),
                     ),
-              trailing: const Icon(Icons.chevron_right, size: 20),
+              // 写真を足すボタンは、写真の上に重ねず、名前の行の右に置く (右下の追加ボタンと重ならないように)
+              trailing: addButton,
               title: Text(memory.title),
               subtitle: Text(
                 [
