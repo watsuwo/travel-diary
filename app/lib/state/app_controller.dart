@@ -5,12 +5,14 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart' show Locale;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../data/account_service.dart';
 import '../data/app_repository.dart';
 import '../data/photo_store.dart';
+import '../data/place_search.dart';
 import '../domain/export.dart';
 import '../domain/ids.dart';
 import '../domain/models.dart';
@@ -99,6 +101,8 @@ class AppController extends AsyncNotifier<AppData> {
           _pendingBirthday = null;
           unawaited(_addMyBirthday(pair.names[shown.uid] ?? '', birthday));
         }
+        // 位置があって地域がない場所 (前に住所検索に失敗した・相手が保存した) の地域を出し直す
+        unawaited(first.future.then((_) => _fillMissingAreas(shown.places)));
       },
       onError: (Object e, StackTrace s) {
         if (first.isCompleted) {
@@ -279,17 +283,62 @@ class AppController extends AsyncNotifier<AppData> {
       (d) => d.copyWith(places: [...d.places, place]),
       (repo) => repo.addPlace(place),
     );
+    // 住所検索を待たずに保存し、地域は出せたら直す
+    unawaited(_fillArea(place));
     return place;
   }
 
-  Future<void> updatePlace(Place place) {
-    final next = place.copyWith(updatedAt: _now());
-    return _update(
+  Future<void> updatePlace(Place place) async {
+    final before = _data.places.where((p) => p.id == place.id).firstOrNull;
+    // 位置を消したら地域も消す。位置を変えたら、前の位置の地域は捨てて出し直す
+    final moved = place.location == null || place.location != before?.location;
+    final next = (moved ? place.copyWith(clearArea: true) : place).copyWith(
+      updatedAt: _now(),
+    );
+    await _update(
       (d) => d.copyWith(
         places: [for (final p in d.places) p.id == next.id ? next : p],
       ),
       (repo) => repo.updatePlace(next),
     );
+    unawaited(_fillArea(next));
+  }
+
+  /// 地域を出し終えた (または出そうとした) 位置。同じ場所の同じ位置では、1 回の起動で 1 度しか住所検索しない。
+  final _areaTried = <String>{};
+
+  Future<void> _fillMissingAreas(List<Place> places) async {
+    for (final place in places) {
+      await _fillArea(place);
+    }
+  }
+
+  /// 位置があって地域がない [place] に、地域を入れる。出せなければそのまま。
+  Future<void> _fillArea(Place place) async {
+    final at = place.location;
+    if (at == null || place.area != null) return;
+    if (!_areaTried.add('${place.id}:${at.lat},${at.lng}')) return;
+    PlaceArea? area;
+    try {
+      area = await ref.read(placeAreaLookupProvider)(at, const Locale('ja'));
+    } on Object {
+      return;
+    }
+    if (area == null || !state.hasValue) return;
+    // 調べているあいだに、場所が消された・位置が変わった・地域が入ったときは何もしない
+    final now = _data.places.where((p) => p.id == place.id).firstOrNull;
+    if (now == null || now.location != at || now.area != null) return;
+    final next = now.copyWith(area: area, updatedAt: _now());
+    try {
+      await _update(
+        (d) => d.copyWith(
+          places: [for (final p in d.places) p.id == next.id ? next : p],
+        ),
+        (repo) => repo.updatePlace(next),
+      );
+    } on Object {
+      // 書けなかったら、地域なしのまま (次の起動でもう一度出す)
+    }
   }
 
   Future<void> deletePlace(String placeId) => _update(

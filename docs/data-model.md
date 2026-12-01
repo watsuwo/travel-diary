@@ -112,13 +112,13 @@ crawlRuns/{runId}                        巡回の記録
 | `startedOn` | 日付(なくてもよい) | 付き合った日。はじめは入れず、設定であとから入れる。なければ付き合った日からの記念日は出さない・通知しない | アプリ |
 | `inviteCode`・`inviteIssuedAt` | 文字列・時刻 | 招待コード(10 文字。2026-12-01 に 6 文字から増やした)と発行した時刻(サーバーの時刻) | アプリ(相手が加わる前だけ) |
 | `unpairedAt`・`unpairedBy` | 時刻・uid | 解除した時刻(サーバーの時刻)と人。解除したあとは何も変えられない | アプリ・`deleteAccount` |
-| `weekend` | map | 週末の案の設定 `{ active, stationId, stationName, genres: { uid: [過ごし方] }, updatedAt }` | 関数だけ |
+| `weekend` | map | 週末の案の設定 `{ active, stationId, stationName, stationLat, stationLng(駅の位置。「駅から近い順」の並べ替えに使う。保存のとき駅の文書の lat・lng を写す。2026-12-02), genres: { uid: [過ごし方] }, updatedAt }` | 関数だけ |
 
 ### ペアの下
 
 | コレクション | 項目 | メモ |
 | --- | --- | --- |
-| `places` | `name`・`tag`(`food`・`shop`・`sightseeing`・`nature`・`trip`・`other`。2026-12-02 に 6 つにした)・`addedBy`・`createdAt`・`updatedAt`・`url`・`address`・`lat`・`lng` | 行きたい場所の `memo`・`hearts` は、使わなくなったので 2026-12-02 にデータからも消した |
+| `places` | `name`・`tag`(`food`・`shop`・`sightseeing`・`nature`・`trip`・`other`。2026-12-02 に 6 つにした)・`addedBy`・`createdAt`・`updatedAt`・`url`・`address`・`lat`・`lng`・`area`(`{ prefecture, city }` か null。位置の都道府県・市区町村で、地域で絞り込むため。端末の住所検索で出して入れる。ルールは、null か、`prefecture` 1〜20 文字と `city` 0〜40 文字だけの map。2026-12-02) | 行きたい場所の `memo`・`hearts` は、使わなくなったので 2026-12-02 にデータからも消した |
 | `plans` | `title`・`date`・`startTime`(開始時刻 `HH:mm`。なくてもよい)・`createdBy`・`createdAt`・`updatedAt`・`placeIds`(行く場所の並び、30 まで)・`address`。案から作った予定は `stops`・`lat`・`lng`・`suggestionId` も(作るのも関数。`createdAt`・`updatedAt` は関数が `FieldValue.serverTimestamp()` で書く) | 案の項目は関数だけが書く(アプリは消すだけできる)。予定の `memo`・前の形の `placeId` は 2026-12-02 に消した |
 | `memories` | `title`・`date`・`createdBy`・`createdAt`・`updatedAt`・`planId`・`placeIds`(行った場所の並び、30 まで)・`photos`(Storage のパスの並び、100 まで) | 前の形の `placeId`・ひとこと日記の `note` は 2026-12-02 に消した |
 | `specialDays` | `kind`(`birthday`・`other`)・`title`・`date`・`createdBy`・`createdAt`・`updatedAt`・`yearly` | 毎年の日と「◯周年」は表示のときに計算する |

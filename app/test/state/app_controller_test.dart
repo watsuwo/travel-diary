@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:odekake_techo/data/place_search.dart';
 import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/state/app_controller.dart';
 import 'package:path/path.dart' as p;
@@ -15,10 +16,15 @@ void main() {
 
   Future<(ProviderContainer, AppController, MemoryAppRepository)> make([
     AppData? data,
+    PlaceAreaLookup? areaLookup,
   ]) async {
     final repo = MemoryAppRepository(data);
     final c = ProviderContainer(
-      overrides: testOverrides(repo: repo, photoRoot: root),
+      overrides: testOverrides(
+        repo: repo,
+        photoRoot: root,
+        placeAreaLookup: areaLookup,
+      ),
     );
     addTearDown(c.dispose);
     await c.read(appControllerProvider.future);
@@ -177,6 +183,144 @@ void main() {
 
   // 行きたい場所・予定・思い出・記念日の、作る・直す・消す (画面の操作が呼ぶ AppController の入口)。
   // 画面にある値の変わり方と、保存先に書かれる値が一致することを見る。
+  group('行きたい場所の地域', () {
+    const kamakura = PlaceArea(prefecture: '神奈川県', city: '鎌倉市');
+    const tokyo = PlaceArea(prefecture: '東京都', city: '港区');
+
+    test('位置つきで保存すると、保存してから地域が入る (日本語で引く)', () async {
+      final asked = <(PlaceLocation, String)>[];
+      final (_, ctrl, repo) = await make(seededData(), (at, locale) async {
+        asked.add((at, locale.languageCode));
+        return kamakura;
+      });
+      final place = await ctrl.addPlace(
+        name: 'カフェ',
+        tag: PlaceTag.food,
+        location: const PlaceLocation(35.3, 139.5),
+      );
+      // 保存は住所検索を待たない
+      expect(place.area, isNull);
+      expect(repo.data!.places.single.name, 'カフェ');
+      await pumpEventQueue();
+      expect(repo.data!.places.single.area, kamakura);
+      expect(asked, [(const PlaceLocation(35.3, 139.5), 'ja')]);
+    });
+
+    test('位置を変えると出し直す。同じ位置で直しても引き直さない', () async {
+      var calls = 0;
+      final (_, ctrl, repo) = await make(seededData(), (at, _) async {
+        calls++;
+        return at.lat > 35.5 ? tokyo : kamakura;
+      });
+      await ctrl.addPlace(
+        name: 'カフェ',
+        tag: PlaceTag.food,
+        location: const PlaceLocation(35.3, 139.5),
+      );
+      await pumpEventQueue();
+      expect(repo.data!.places.single.area, kamakura);
+
+      await ctrl.updatePlace(repo.data!.places.single.copyWith(name: '海のカフェ'));
+      await pumpEventQueue();
+      expect(calls, 1);
+      expect(repo.data!.places.single.area, kamakura);
+
+      await ctrl.updatePlace(
+        repo.data!.places.single.copyWith(
+          location: const PlaceLocation(35.66, 139.73),
+        ),
+      );
+      // 位置を変えた直後は前の地域を残さない
+      expect(repo.data!.places.single.area, isNull);
+      await pumpEventQueue();
+      expect(calls, 2);
+      expect(repo.data!.places.single.area, tokyo);
+    });
+
+    test('位置を消すと地域も消える', () async {
+      final (_, ctrl, repo) = await make(
+        seededData(),
+        (_, _) async => kamakura,
+      );
+      await ctrl.addPlace(
+        name: 'カフェ',
+        tag: PlaceTag.food,
+        location: const PlaceLocation(35.3, 139.5),
+      );
+      await pumpEventQueue();
+      expect(repo.data!.places.single.area, kamakura);
+      await ctrl.updatePlace(
+        repo.data!.places.single.copyWith(clearLocation: true),
+      );
+      await pumpEventQueue();
+      expect(repo.data!.places.single.location, isNull);
+      expect(repo.data!.places.single.area, isNull);
+    });
+
+    test('住所検索に失敗しても保存はできて、地域は null。同じ位置では 1 回の起動で 1 度しか引かない', () async {
+      var calls = 0;
+      final (_, ctrl, repo) = await make(seededData(), (_, _) async {
+        calls++;
+        throw Exception('圏外');
+      });
+      final place = await ctrl.addPlace(
+        name: 'カフェ',
+        tag: PlaceTag.food,
+        location: const PlaceLocation(35.3, 139.5),
+      );
+      await pumpEventQueue();
+      expect(repo.data!.places.single.name, 'カフェ');
+      expect(repo.data!.places.single.area, isNull);
+      await ctrl.updatePlace(place.copyWith(name: '海のカフェ'));
+      await pumpEventQueue();
+      expect(calls, 1);
+      expect(repo.data!.places.single.area, isNull);
+    });
+
+    test('地域がないまま起動したとき (相手が保存した場所など) は、出して入れる。位置がない場所は引かない', () async {
+      final asked = <PlaceLocation>[];
+      final base = seededData();
+      final (_, _, repo) = await make(
+        base.copyWith(
+          places: [
+            ...base.places,
+            Place(
+              id: 'near',
+              name: '相手のカフェ',
+              tag: PlaceTag.food,
+              addedBy: 'you',
+              createdAt: DateTime(2024, 5, 1),
+              updatedAt: DateTime(2024, 5, 1),
+              location: const PlaceLocation(35.3, 139.5),
+            ),
+            Place(
+              id: 'nowhere',
+              name: '位置なし',
+              tag: PlaceTag.other,
+              addedBy: 'you',
+              createdAt: DateTime(2024, 5, 1),
+              updatedAt: DateTime(2024, 5, 1),
+            ),
+          ],
+        ),
+        (at, _) async {
+          asked.add(at);
+          return kamakura;
+        },
+      );
+      await pumpEventQueue();
+      expect(asked, [const PlaceLocation(35.3, 139.5)]);
+      expect(
+        repo.data!.places.firstWhere((p) => p.id == 'near').area,
+        kamakura,
+      );
+      expect(
+        repo.data!.places.firstWhere((p) => p.id == 'nowhere').area,
+        isNull,
+      );
+    });
+  });
+
   group('作る・直す・消す', () {
     test('行きたい場所: 作る・直す (位置は消せる)・消す', () async {
       final (c, ctrl, repo) = await make(seededData());

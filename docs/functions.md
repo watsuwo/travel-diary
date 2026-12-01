@@ -45,7 +45,7 @@ flowchart LR
 | `joinPair` | `{ code, name }` | `{ pairId }` | 招待コードでペアに加わる(メンバー・呼び名・`users/{uid}.pairId`・使ったコードの削除を 1 つのトランザクションで) | コードが見つからない失敗を 1 人 1 時間 10 回・1 つの IP から 50 回 |
 | `fetchPlacePreview` | `{ url }` | `{ title, siteName, location }` | 共有された URL のページを読み、場所の名前と位置の候補を返す(内側のアドレスには行かない) | 1 人 1 時間 60 回 |
 | `deleteAccount` | なし | なし | 呼んだ本人のアカウントと投稿を消す(相手の投稿は 30 日残す) | — |
-| `saveWeekendSettings` | `{ stationId, genres }` | `{ suggestion }` | 週末の案の設定を保存する。止めていた・はじめてなら、その週の案を作る | 1 人 1 時間 20 回 |
+| `saveWeekendSettings` | `{ stationId, genres }` | `{ suggestion }` | 週末の案の設定を保存する (駅の位置 `stationLat`・`stationLng` も駅の文書から写して書く)。止めていた・はじめてなら、その週の案を作る | 1 人 1 時間 20 回 |
 | `stopWeekendSuggestions` | なし | `{}` | 週末の案を止める(駅と好きな過ごし方は残す) | — |
 | `skipSuggestion` | `{ weekId, reason }` | `{ result }` | 別の案を作る(1 週に 5 回まで) | — |
 | `acceptSuggestion` | `{ weekId }` | `{ planId, date }` | 案の日にふたりの予定を作り、案を決めたことにする | — |
