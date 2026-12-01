@@ -2119,5 +2119,17 @@
   "settingsNotificationsSubtitle": "相手の動き・予定の前日・思い出など",
   "@settingsNotificationsSubtitle": {
     "description": "設定: 通知の行の説明"
+  },
+  "planTimeLabel": "開始時刻",
+  "@planTimeLabel": {
+    "description": "予定のシート: 開始時刻の欄"
+  },
+  "planTimeUnset": "なくてもよい",
+  "@planTimeUnset": {
+    "description": "予定のシート: 開始時刻を入れていないとき"
+  },
+  "planTimeClear": "時刻を外す",
+  "@planTimeClear": {
+    "description": "予定のシート: 開始時刻を外すボタン"
   }
 }

@@ -439,6 +439,8 @@ class FirestoreAppRepository implements AppRepository {
       'placeId': plan.placeId,
       'address': plan.address,
       'memo': plan.memo,
+      // 時刻を外したら消す
+      'startTime': plan.startTime ?? FieldValue.delete(),
     }),
   );
 

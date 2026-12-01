@@ -1665,4 +1665,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsNotificationsSubtitle =>
       'Partner activity, plan reminders, memories';
+
+  @override
+  String get planTimeLabel => 'Start time';
+
+  @override
+  String get planTimeUnset => 'Optional';
+
+  @override
+  String get planTimeClear => 'Remove time';
 }

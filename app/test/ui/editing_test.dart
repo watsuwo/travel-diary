@@ -95,6 +95,57 @@ void main() {
       expect(plan.createdBy, 'you');
     });
 
+    testWidgets('予定に開始時刻を入れられ、外せる。カレンダーでは名前の前に時刻を出す', (t) async {
+      final repo = MemoryAppRepository(data());
+      await t.pumpWidget(testApp(testOverrides(repo: repo)));
+      await t.pumpAndSettle();
+      await openTab(t, 'カレンダー');
+      await t.tap(find.byKey(const Key('calendar.add')));
+      await t.pumpAndSettle();
+      await t.enterText(find.byKey(const Key('plan.title')), '水族館');
+      await t.pump();
+      expect(find.text('なくてもよい'), findsOneWidget);
+      await t.tap(find.byKey(const Key('plan.time')));
+      await t.pumpAndSettle();
+      await t.tap(find.text('OK'));
+      await t.pumpAndSettle();
+      expect(find.text('12:00'), findsOneWidget);
+      await t.tap(find.byKey(const Key('plan.save')));
+      await t.pumpAndSettle();
+
+      final added = repo.data!.plans.firstWhere((p) => p.title == '水族館');
+      expect(added.startTime, '12:00');
+      await t.scrollUntilVisible(
+        find.text('12:00  水族館'),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(CalendarTab),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      // 同じ日の時刻のない予定 (おでかけ) より上に並ぶ
+      expect(
+        t.getTopLeft(find.text('12:00  水族館')).dy,
+        lessThan(t.getTopLeft(find.text('おでかけ')).dy),
+      );
+
+      // 編集で時刻を外す
+      await t.ensureVisible(find.byKey(Key('calendar.plan.${added.id}')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(Key('calendar.plan.${added.id}')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('plan.time.clear')));
+      await t.pump();
+      await t.tap(find.byKey(const Key('plan.save')));
+      await t.pumpAndSettle();
+      expect(
+        repo.data!.plans.firstWhere((p) => p.id == added.id).startTime,
+        isNull,
+      );
+    });
+
     testWidgets('追加のシートで行きたい場所を選ぶと、名前が空なら場所の名前を入れる', (t) async {
       final repo = MemoryAppRepository(data());
       await t.pumpWidget(testApp(testOverrides(repo: repo)));

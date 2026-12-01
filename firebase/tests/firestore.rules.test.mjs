@@ -536,6 +536,12 @@ describe('firestore.rules', () => {
       );
       await assertSucceeds(ref(ALICE, 'memories', 'b').update({ title: '鎌倉', date: '2024-05-11', placeId: 'p1', note: 'たのしかった' }));
       await assertSucceeds(ref(ALICE, 'plans', 'b').update({ placeId: null }));
+      // 開始時刻は "HH:mm" だけ。消すのは許す
+      await assertSucceeds(ref(ALICE, 'plans', 'b').update({ startTime: '09:30' }));
+      await assertSucceeds(ref(ALICE, 'plans', 'b').update({ startTime: firebase.firestore.FieldValue.delete() }));
+      await assertFails(ref(ALICE, 'plans', 'b').update({ startTime: '25:00' }));
+      await assertFails(ref(ALICE, 'plans', 'b').update({ startTime: '9:30' }));
+      await assertFails(ref(ALICE, 'plans', 'b').update({ startTime: 930 }));
       await assertFails(ref(ALICE, 'plans', 'b').update({ createdBy: ALICE }));
       await assertFails(ref(ALICE, 'plans', 'b').update({ suggestionId: '2024-05-11' }));
       await assertFails(ref(ALICE, 'plans', 'b').update({ title: '' }));

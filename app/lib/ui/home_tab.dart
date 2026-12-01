@@ -162,7 +162,10 @@ class HomeTab extends ConsumerWidget {
                   key: Key('home.makeMemory.${plan.id}'),
                   icon: Icons.add_a_photo_outlined,
                   title: l.homeMakeMemoryPrompt(plan.title),
-                  subtitle: formatDate(l, plan.date),
+                  subtitle: [
+                    formatDate(l, plan.date),
+                    ?plan.startTime,
+                  ].join(' '),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => MakeMemoryScreen(fromPlan: plan),
@@ -764,7 +767,7 @@ class _NextOutingHero extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
-                      formatDate(l, p.date),
+                      [formatDate(l, p.date), ?p.startTime].join(' '),
                       style: theme.textTheme.titleMedium?.copyWith(
                         color: on,
                         fontWeight: FontWeight.w500,

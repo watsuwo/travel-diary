@@ -434,5 +434,8 @@
   "settingsGroupNotifications": "Notifications & lock",
   "settingsHeaderPair": "{me} & {partner}",
   "settingsHeaderWaiting": "{me} (waiting for your partner)",
-  "settingsNotificationsSubtitle": "Partner activity, plan reminders, memories"
+  "settingsNotificationsSubtitle": "Partner activity, plan reminders, memories",
+  "planTimeLabel": "Start time",
+  "planTimeUnset": "Optional",
+  "planTimeClear": "Remove time"
 }
