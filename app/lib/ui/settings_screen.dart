@@ -23,7 +23,7 @@ import '../domain/weekend.dart';
 import '../state/weekend_controller.dart';
 import 'weekend_settings_screen.dart';
 
-/// 設定 (下部タブの 5 つめ)。上にふたりの名前、その下を目的ごとのまとまりに分け、どの行も同じ形にそろえる
+/// 設定 (下部タブの 5 つめ)。目的ごとのまとまりに分け、どの行も同じ形にそろえる
 /// (左に丸いアイコン・題・短い説明・右に › かスイッチ)。docs/DESIGN.md「設定」。
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -35,9 +35,6 @@ class SettingsScreen extends ConsumerWidget {
     final controller = ref.read(appControllerProvider.notifier);
     final l = context.l10n;
     final myName = pair.names[data.uid] ?? '';
-    final partnerName = pair.isComplete
-        ? pair.names[pair.partnerOf(data.uid)] ?? l.settingsPartnerJoined
-        : null;
     final showWeekend =
         ref.watch(weekendServiceProvider) != null &&
         pair.isComplete &&
@@ -45,9 +42,8 @@ class SettingsScreen extends ConsumerWidget {
     final account = ref.watch(accountServiceProvider);
     return Scaffold(
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
         children: [
-          _PairHeader(me: myName, partner: partnerName),
           // ふたりのこと: 呼び名・付き合った日・記念日
           SectionHeading(l.settingsGroupPair),
           _Group([
@@ -183,74 +179,6 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ),
             ]),
-        ],
-      ),
-    );
-  }
-}
-
-/// 設定のいちばん上。ふたりの名前の頭文字の丸と、「さき と けんた」。相手がまだなら、そう書く。
-class _PairHeader extends StatelessWidget {
-  const _PairHeader({required this.me, required this.partner});
-
-  final String me;
-  final String? partner;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    Widget initial(String name) => CircleAvatar(
-      radius: 22,
-      backgroundColor: scheme.secondaryContainer,
-      child: Text(
-        name.isEmpty ? '?' : name.characters.first,
-        style: theme.textTheme.titleMedium?.copyWith(
-          color: scheme.primary,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    );
-    return Padding(
-      key: const Key('settings.header'),
-      padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 76,
-            height: 44,
-            child: Stack(
-              children: [
-                initial(me),
-                Positioned(
-                  left: 32,
-                  child: partner == null
-                      ? CircleAvatar(
-                          radius: 22,
-                          backgroundColor: scheme.surfaceContainerHighest,
-                          child: Icon(
-                            Icons.person_add_alt,
-                            size: 20,
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        )
-                      : initial(partner!),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              partner == null
-                  ? l.settingsHeaderWaiting(me)
-                  : l.settingsHeaderPair(me, partner!),
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
         ],
       ),
     );
