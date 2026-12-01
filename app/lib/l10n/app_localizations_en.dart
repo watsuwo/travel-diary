@@ -1667,6 +1667,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Partner activity, plan reminders, memories';
 
   @override
+  String get memoryPlaceFromMap => 'Pick on the map';
+
+  @override
+  String get memoryPlaceFromMapHint =>
+      'Drop a pin for a place that isn\'t in your list.';
+
+  @override
+  String get memoryPlaceNameTitle => 'Place name';
+
+  @override
   String get planTimeLabel => 'Start time';
 
   @override

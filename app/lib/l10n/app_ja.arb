@@ -2120,6 +2120,18 @@
   "@settingsNotificationsSubtitle": {
     "description": "設定: 通知の行の説明"
   },
+  "memoryPlaceFromMap": "地図から選ぶ",
+  "@memoryPlaceFromMap": {
+    "description": "思い出の場所を足す一覧: 地図から選ぶ"
+  },
+  "memoryPlaceFromMapHint": "行きたい場所にない場所に、ピンを立てて足します。",
+  "@memoryPlaceFromMapHint": {
+    "description": "思い出の場所を足す一覧: 地図から選ぶの説明"
+  },
+  "memoryPlaceNameTitle": "場所の名前",
+  "@memoryPlaceNameTitle": {
+    "description": "地図で選んだ場所に名前を付けるダイアログの見出し"
+  },
   "planTimeLabel": "開始時刻",
   "@planTimeLabel": {
     "description": "予定のシート: 開始時刻の欄"

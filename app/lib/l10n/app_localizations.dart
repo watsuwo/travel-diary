@@ -2691,6 +2691,24 @@ abstract class AppLocalizations {
   /// **'相手の動き・予定の前日・思い出など'**
   String get settingsNotificationsSubtitle;
 
+  /// 思い出の場所を足す一覧: 地図から選ぶ
+  ///
+  /// In ja, this message translates to:
+  /// **'地図から選ぶ'**
+  String get memoryPlaceFromMap;
+
+  /// 思い出の場所を足す一覧: 地図から選ぶの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'行きたい場所にない場所に、ピンを立てて足します。'**
+  String get memoryPlaceFromMapHint;
+
+  /// 地図で選んだ場所に名前を付けるダイアログの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'場所の名前'**
+  String get memoryPlaceNameTitle;
+
   /// 予定のシート: 開始時刻の欄
   ///
   /// In ja, this message translates to:
