@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../data/hint_store.dart';
 import '../domain/models.dart';
 import '../domain/place_preview.dart';
 import '../domain/planning.dart';
@@ -10,7 +11,9 @@ import 'confirm.dart';
 import 'date_pick_screen.dart';
 import 'format.dart';
 import 'home_shell.dart';
+import 'home_tab.dart' show skippedPlanIds;
 import 'l10n.dart';
+import 'make_memory_screen.dart';
 import 'map_pick_screen.dart';
 import 'map_view.dart';
 import 'memory_detail_screen.dart';
@@ -19,7 +22,7 @@ import 'save_place_sheet.dart';
 import 'section_heading.dart';
 
 /// 05 場所詳細 (docs/DESIGN.md「05 場所詳細」)。
-/// 上から、ここでの思い出の写真 (あれば)・名前とタグ・だれがいつ保存したか・予定と行った日・場所 (地図と住所)・
+/// 上から、ここでの思い出の写真 (あれば)・名前とタグ・だれがいつ保存したか・予定と行った日 (まだ思い出にしていなければ「思い出にする」)・場所 (地図と住所)・
 /// 保存元のページ・ここでの思い出を並べる。下のボタンは、予定がなければ「この日行く」、あれば「予定を見る」。
 class PlaceDetailScreen extends ConsumerWidget {
   const PlaceDetailScreen({super.key, required this.placeId});
@@ -43,7 +46,24 @@ class PlaceDetailScreen extends ConsumerWidget {
     final scheme = theme.colorScheme;
     final today = ref.watch(clockProvider)();
     final planned = upcomingPlanAt(data.plans, place.id, today);
-    final visited = lastVisitAt(data.memories, place.id);
+    // 行った日は、思い出の日と過ぎた予定の日 (「行かなかった」を押した予定は除く)
+    final skipped = skippedPlanIds(ref.watch(dismissedHintsProvider));
+    final visits = visitDates(
+      data.plans,
+      data.memories,
+      place.id,
+      today,
+      skipped: skipped,
+    );
+    final visited = visits.firstOrNull;
+    // 過ぎた予定をまだ思い出にしていなければ、「思い出にする」を出す
+    final awaiting = pastPlanAwaitingMemory(
+      data.plans,
+      data.memories,
+      place.id,
+      today,
+      skipped: skipped,
+    );
     // ここでの思い出 (新しい順)。いちばん新しい写真を上に大きく出す
     final memories = [
       for (final m in data.memories)
@@ -162,9 +182,21 @@ class PlaceDetailScreen extends ConsumerWidget {
                       title: Text(
                         l.placeStatusVisited(formatDateNear(l, visited, today)),
                       ),
-                      subtitle: memories.length > 1
-                          ? Text(l.placeVisitCount(memories.length))
+                      subtitle: visits.length > 1
+                          ? Text(l.placeVisitCount(visits.length))
                           : null,
+                      trailing: awaiting == null
+                          ? null
+                          : TextButton(
+                              key: const Key('place.makeMemory'),
+                              onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) =>
+                                      MakeMemoryScreen(fromPlan: awaiting),
+                                ),
+                              ),
+                              child: Text(l.calendarMakeMemoryTooltip),
+                            ),
                     ),
                 ],
               ),
