@@ -6,12 +6,16 @@ import 'l10n.dart';
 /// 誕生日・付き合った日・記念日の日付を選ぶ下からのシート。年・月・日を回して選ぶ
 /// (何十年も前の日を、月の表を何度もめくらずに選べるように)。開始時刻のシートと同じ形。
 /// 選んだ日、やめたら null。
+///
+/// [mustTurn] なら、ホイールを回すまで「完了」を押せない。まだ入っていない誕生日のように、
+/// [initial] が仮の日 (今日の 25 年前など) のときに使う (開いてすぐ「完了」を押すと、仮の日が入ってしまうので)。
 Future<DateTime?> pickDateWheel(
   BuildContext context, {
   required String title,
   required DateTime initial,
   required DateTime first,
   required DateTime last,
+  bool mustTurn = false,
 }) => showModalBottomSheet<DateTime>(
   context: context,
   isScrollControlled: true,
@@ -20,6 +24,7 @@ Future<DateTime?> pickDateWheel(
     initial: _clamp(_dateOnly(initial), _dateOnly(first), _dateOnly(last)),
     first: _dateOnly(first),
     last: _dateOnly(last),
+    mustTurn: mustTurn,
   ),
 );
 
@@ -34,12 +39,14 @@ class _DateWheelSheet extends StatefulWidget {
     required this.initial,
     required this.first,
     required this.last,
+    required this.mustTurn,
   });
 
   final String title;
   final DateTime initial;
   final DateTime first;
   final DateTime last;
+  final bool mustTurn;
 
   @override
   State<_DateWheelSheet> createState() => _DateWheelSheetState();
@@ -47,6 +54,7 @@ class _DateWheelSheet extends StatefulWidget {
 
 class _DateWheelSheetState extends State<_DateWheelSheet> {
   late DateTime _date = widget.initial;
+  var _turned = false;
 
   @override
   Widget build(BuildContext context) {
@@ -89,7 +97,10 @@ class _DateWheelSheetState extends State<_DateWheelSheet> {
                   initialDateTime: widget.initial,
                   minimumDate: widget.first,
                   maximumDate: widget.last,
-                  onDateTimeChanged: (d) => _date = _dateOnly(d),
+                  onDateTimeChanged: (d) {
+                    _date = _dateOnly(d);
+                    if (!_turned) setState(() => _turned = true);
+                  },
                 ),
               ),
               const SizedBox(height: 8),
@@ -98,7 +109,9 @@ class _DateWheelSheetState extends State<_DateWheelSheet> {
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(48),
                 ),
-                onPressed: () => Navigator.of(context).pop(_date),
+                onPressed: widget.mustTurn && !_turned
+                    ? null
+                    : () => Navigator.of(context).pop(_date),
                 child: Text(l.dateWheelDone),
               ),
             ],
