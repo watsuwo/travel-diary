@@ -34,6 +34,9 @@ class const MapViewConfig({
 
   /// ピンがないときの中心。null なら東京駅のあたり。
   final PlaceLocation? fallbackCenter,
+
+  /// 変わったら、地図をこの位置に動かす (位置を決める画面の検索)。
+  final PlaceLocation? focus,
 });
 
 typedef MapViewBuilder = Widget Function(MapViewConfig config);
@@ -70,6 +73,12 @@ class _GoogleMapViewState extends State<GoogleMapView> {
     final after = widget.config.pins.map((p) => p.id).toSet();
     if (before.length != after.length || !before.containsAll(after)) {
       _fit();
+    }
+    final focus = widget.config.focus;
+    if (focus != null && focus != old.config.focus) {
+      _controller?.animateCamera(
+        CameraUpdate.newLatLngZoom(_latLng(focus), 16),
+      );
     }
   }
 

@@ -1677,4 +1677,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeUpcomingTitle => 'Coming up';
+
+  @override
+  String get mapPickSearchLabel => 'Search by address, station, or landmark';
+
+  @override
+  String get mapPickSearchTooltip => 'Search';
+
+  @override
+  String get mapPickSearchEmpty =>
+      'Nothing found. Try an address or station name, or tap the map.';
 }

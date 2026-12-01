@@ -439,5 +439,8 @@
   "homeSuggestAnother": "Another place",
   "homeSuggestAdded": "Added to {date}",
   "homeJustWentHeading": "Your outing on {date}",
-  "homeUpcomingTitle": "Coming up"
+  "homeUpcomingTitle": "Coming up",
+  "mapPickSearchLabel": "Search by address, station, or landmark",
+  "mapPickSearchTooltip": "Search",
+  "mapPickSearchEmpty": "Nothing found. Try an address or station name, or tap the map."
 }
