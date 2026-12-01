@@ -6,6 +6,7 @@
 - プロダクト(コンセプト・機能・収益・プライバシー・システム構成): [docs/PRODUCT.md](docs/PRODUCT.md)
 - デザイン(色・フォント・画面の構成と流れ): [docs/DESIGN.md](docs/DESIGN.md)
 - ブランチとリリースの運用 (CI/CD・Claude による自動化): [docs/release-flow.md](docs/release-flow.md)
+- 使うソフトウェアの版 (Node・Java・Flutter・Ruby など): [docs/versions.md](docs/versions.md)
 - アプリ本体: [app/](app/)
 - Firebase (セキュリティルール・Cloud Functions): [firebase/](firebase/)
 
@@ -22,7 +23,7 @@ flutter test
 
 ## Firebase
 
-Node.js 22 と、エミュレーター用に Java 21 が要る。
+Cloud Functions 用に Node.js 24、収集・管理画面用に Node.js 26、エミュレーター用に Java 25 が要る (版の一覧と決め方は [docs/versions.md](docs/versions.md))。
 
 ```sh
 cd firebase/functions && npm ci && npm test   # Cloud Functions のテスト

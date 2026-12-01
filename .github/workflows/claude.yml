@@ -31,7 +31,7 @@ jobs:
       issues: write
       id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # 直したあとに flutter analyze / flutter test を回してから push できるように入れる
       - uses: subosito/flutter-action@v2
         with:
@@ -41,9 +41,9 @@ jobs:
           cache: true
       # Cloud Functions (firebase/functions) の npm test を回せるように入れる。
       # セキュリティルールのテストは Java のエミュレーターが要るので、ここでは回さず check.yml の backend に任せる
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
       - uses: anthropics/claude-code-action@v1
         env:
           # flutter test は既定の 2 分を超えうる

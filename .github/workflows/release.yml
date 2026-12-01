@@ -39,7 +39,7 @@ jobs:
       ios: ${{ steps.v.outputs.ios }}
       android: ${{ steps.v.outputs.android }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: v
@@ -87,11 +87,11 @@ jobs:
       run:
         working-directory: app
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 25
           # Gradle の依存とラッパーをキャッシュする (エミュレーターの action と同じ)
           cache: gradle
       - uses: subosito/flutter-action@v2
@@ -102,7 +102,7 @@ jobs:
           cache: true
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '3.3'
+          ruby-version: '4.0'
           bundler-cache: true
       - name: アップロード鍵を置く
         env:
@@ -130,7 +130,7 @@ jobs:
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: bundle exec fastlane internal
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: android-aab
           path: app/build/app/outputs/bundle/release/app-release.aab
@@ -145,7 +145,7 @@ jobs:
       run:
         working-directory: app
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with:
           # 版は app/pubspec.yaml の environment.flutter で決める
@@ -154,7 +154,7 @@ jobs:
           cache: true
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '3.3'
+          ruby-version: '4.0'
           bundler-cache: true
       - run: flutter pub get
       # Xcode のプロジェクトの設定 (Generated.xcconfig の版名・ビルド番号、Swift Package の依存) だけを作り、ビルドはしない。
@@ -179,7 +179,7 @@ jobs:
           MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
           MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
         run: bundle exec fastlane beta upload:${{ inputs.dry_run != true }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ios-ipa
           path: app/build/ios/ipa/*.ipa
@@ -198,7 +198,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: タグと GitHub Release を作る
         env:
           GH_TOKEN: ${{ github.token }}

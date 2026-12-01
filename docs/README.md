@@ -17,6 +17,7 @@ flowchart TB
   con["consoles.md<br/>運営の管理画面"]
   test["testing.md<br/>テストの分け方"]
   rel["release-flow.md<br/>ブランチ・リリース・CI"]
+  ver["versions.md<br/>使うソフトウェアの版"]
 
   PRODUCT --> DESIGN
   PRODUCT --> arch
@@ -31,6 +32,7 @@ flowchart TB
   ev --> sec
   sec --> test
   test --> rel
+  rel --> ver
 ```
 
 ## 一覧
@@ -49,6 +51,7 @@ flowchart TB
 | [consoles.md](consoles.md) | 運営の管理画面の画面・仕組みの図・関数 `adminConsole` の中身・運営の足し方・手元での動かし方 | 管理画面を直す・運営を足すとき |
 | [testing.md](testing.md) | テストの層と置き場所、偽物の使い方、結合テストの動かし方 | テストを足すとき |
 | [release-flow.md](release-flow.md) | ブランチ・PR・リリース・ストアの掲載、Claude による自動化 | PR を出す・リリースするとき |
+| [versions.md](versions.md) | Node・Java・Flutter・Ruby・Xcode などの版と、その決め方・上げ方 | 版を上げる・環境を作るとき |
 
 ## 書き方
 

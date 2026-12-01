@@ -4,7 +4,7 @@
   "description": "Cloud Functions (共有 URL の OGP の読み取り・通知・ペア解除後の削除)。docs/PRODUCT.md「システム構成」",
   "main": "lib/index.js",
   "engines": {
-    "node": "22"
+    "node": "24"
   },
   "scripts": {
     "build": "tsc",
@@ -15,7 +15,7 @@
     "firebase-functions": "7.4.0"
   },
   "devDependencies": {
-    "@types/node": "22.20.6",
-    "typescript": "5.9.3"
+    "@types/node": "24.19.4",
+    "typescript": "7.0.2"
   }
 }
