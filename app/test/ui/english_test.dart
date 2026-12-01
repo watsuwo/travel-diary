@@ -18,7 +18,8 @@ void main() {
     expect(find.text('Join with code'), findsOneWidget);
     await t.tap(find.text('Join with code'));
     await t.pumpAndSettle();
-    expect(find.text('Join with invite code'), findsOneWidget);
+    expect(find.text('Invite code'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Join'), findsOneWidget);
   });
 
   testWidgets('ホームと 5 つのタブが英語で出る', (t) async {
@@ -31,11 +32,8 @@ void main() {
     await t.pumpAndSettle();
 
     // 2024-04-01 から 2024-05-01 は、今日が 1 か月の記念日
-    expect(
-      find.text('Next: 1-month anniversary (Wed, May 1 · Today)'),
-      findsOneWidget,
-    );
-    expect(find.text('No outing planned yet'), findsOneWidget);
+    expect(find.text('1-month anniversary'), findsOneWidget);
+    expect(find.text('Where to next?'), findsOneWidget);
     expect(find.text('Invite your partner'), findsOneWidget);
     expect(
       find.descendant(
@@ -81,6 +79,6 @@ void main() {
     expect(find.textContaining('No memories yet.'), findsOneWidget);
 
     await openTab('Home');
-    expect(find.text('No outing planned yet'), findsOneWidget);
+    expect(find.text('Where to next?'), findsOneWidget);
   });
 }

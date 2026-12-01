@@ -14,7 +14,7 @@ import 'plan_detail_screen.dart';
 import 'plan_sheet.dart';
 import 'section_heading.dart';
 
-/// 07 カレンダー。ふたりの予定と記念日を月の表に出し、選んだ日の予定を下に並べる。
+/// 07 カレンダー。ふたりの予定と記念日を月の表に出し、その月の予定と記念日を下に並べる。
 /// 個人の予定 (端末カレンダーの「予定あり」) は灰色の輪で出す (設定で読み取りをオンにした人の分)。
 /// 点は色だけで見分けなくてよいよう、形を変え、月の表の下に凡例を置く (docs/DESIGN.md「07 カレンダーの点」)。
 class CalendarTab extends ConsumerStatefulWidget {
@@ -28,19 +28,13 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
   late DateTime _month;
   late DateTime _selected;
 
-  /// 月の表で日を押したか (押した日に予定も記念日もなければ、一覧の上にそう出す)。
-  var _picked = false;
-
   /// 一覧の日ごとの位置 (月の表で日を押したら、そこまで送る)。
   final _dayKeys = <DateTime, GlobalKey>{};
 
   GlobalKey _dayKey(DateTime d) => _dayKeys.putIfAbsent(d, GlobalKey.new);
 
   void _select(DateTime d) {
-    setState(() {
-      _selected = d;
-      _picked = true;
-    });
+    setState(() => _selected = d);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final target = _dayKeys[d]?.currentContext;
       if (target != null && target.mounted) {
@@ -85,45 +79,37 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
       list.sort(comparePlans);
     }
     final startedOn = pair.startedOn;
-    // 表示している月と、その次の月の記念日 (日付 → その日の記念日)。月の表と、下の一覧の両方に使う
-    final nextMonth = DateTime(_month.year, _month.month + 1);
+    // 表示している月の記念日 (日付 → その日の記念日)。月の表と、下の一覧の両方に使う
     final anniversaryDays = <DateTime, List<_Special>>{};
-    for (final month in [_month, nextMonth]) {
-      if (startedOn != null) {
-        for (final MapEntry(:key, :value) in _anniversariesIn(
-          l,
-          startedOn,
-          month,
-        ).entries) {
-          (anniversaryDays[key] ??= []).add((label: value, birthday: false));
-        }
-      }
-      // 付き合った日のほかの記念日 (誕生日など) も同じ色で出す
-      for (final MapEntry(:key, :value) in specialDaysInMonth(
-        data.specialDays,
-        month,
+    if (startedOn != null) {
+      for (final MapEntry(:key, :value) in _anniversariesIn(
+        l,
+        startedOn,
+        _month,
       ).entries) {
-        for (final d in value) {
-          (anniversaryDays[key] ??= []).add((
-            label: specialDayLabel(l, d, key),
-            birthday: d.kind == SpecialDayKind.birthday,
-          ));
-        }
+        (anniversaryDays[key] ??= []).add((label: value, birthday: false));
       }
     }
-    // 下の一覧: 表示している月と次の月の、予定と記念日の日 (日付順)
-    final listEnd = DateTime(_month.year, _month.month + 2);
-    bool inList(DateTime d) => !d.isBefore(_month) && d.isBefore(listEnd);
+    // 付き合った日のほかの記念日 (誕生日など) も同じ色で出す
+    for (final MapEntry(:key, :value) in specialDaysInMonth(
+      data.specialDays,
+      _month,
+    ).entries) {
+      for (final d in value) {
+        (anniversaryDays[key] ??= []).add((
+          label: specialDayLabel(l, d, key),
+          birthday: d.kind == SpecialDayKind.birthday,
+        ));
+      }
+    }
+    // 下の一覧: 表示している月の、予定と記念日の日 (日付順)
+    bool inMonth(DateTime d) =>
+        d.year == _month.year && d.month == _month.month;
     final listDays = {
       for (final d in plansByDay.keys)
-        if (inList(d)) d,
-      for (final d in anniversaryDays.keys)
-        if (inList(d)) d,
+        if (inMonth(d)) d,
+      ...anniversaryDays.keys,
     }.toList()..sort();
-    final selectedEmpty =
-        _picked &&
-        !plansByDay.containsKey(_selected) &&
-        !anniversaryDays.containsKey(_selected);
     final theme = Theme.of(context);
     final doneMemoryPlans = {for (final m in data.memories) m.planId};
 
@@ -178,49 +164,30 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
               ),
             ),
           ),
-          // 押した日に予定も記念日もなければ、そう出す (その日に足すのは右下の追加ボタンから)
-          if (selectedEmpty) ...[
-            SectionHeading(formatDate(l, _selected)),
+          // 表示している月の予定と記念日を、日付順で並べる
+          SectionHeading(l.calendarMonthPlans(formatMonth(l, _month))),
+          if (listDays.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Text(
                 l.calendarNoPlans,
-                key: const Key('calendar.dayEmpty'),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
-          ],
-          // 表示している月と次の月の予定と記念日を、月ごとに日付順で並べる
-          for (final month in [_month, nextMonth]) ...[
-            SectionHeading(l.calendarMonthPlans(formatMonth(l, month))),
-            if (!listDays.any(
-              (d) => d.year == month.year && d.month == month.month,
-            ))
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Text(
-                  l.calendarNoPlans,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            for (final d in listDays)
-              if (d.year == month.year && d.month == month.month)
-                _DayEntries(
-                  key: _dayKey(d),
-                  day: d,
-                  past: d.isBefore(today),
-                  selected: d == _selected,
-                  specials: anniversaryDays[d] ?? const [],
-                  children: [
-                    for (final p in plansByDay[d] ?? const <Plan>[])
-                      _planTile(context, p, today, doneMemoryPlans),
-                  ],
-                ),
-          ],
+          for (final d in listDays)
+            _DayEntries(
+              key: _dayKey(d),
+              day: d,
+              past: d.isBefore(today),
+              selected: d == _selected,
+              specials: anniversaryDays[d] ?? const [],
+              children: [
+                for (final p in plansByDay[d] ?? const <Plan>[])
+                  _planTile(context, p, today, doneMemoryPlans),
+              ],
+            ),
         ],
       ),
     );
@@ -390,50 +357,50 @@ class _DayEntries extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final key = ymd(day);
-    return Opacity(
-      opacity: past ? 0.6 : 1,
-      child: Container(
-        key: Key('calendar.entry.$key'),
-        margin: const EdgeInsets.only(bottom: 4),
-        padding: const EdgeInsets.fromLTRB(4, 6, 4, 2),
-        decoration: selected
-            ? BoxDecoration(
-                border: Border.all(color: scheme.primary, width: 1.5),
-                borderRadius: BorderRadius.circular(16),
-              )
-            : null,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
-              child: Text(
-                formatDate(l, day),
-                style: theme.textTheme.titleSmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
+    // 過ぎた日は、カードは薄くせず (くすんで見えるので)、日付の見出しだけを薄くする
+    return Container(
+      key: Key('calendar.entry.$key'),
+      margin: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.fromLTRB(4, 6, 4, 2),
+      decoration: selected
+          ? BoxDecoration(
+              border: Border.all(color: scheme.primary, width: 1.5),
+              borderRadius: BorderRadius.circular(16),
+            )
+          : null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
+            child: Text(
+              formatDate(l, day),
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: past
+                    ? scheme.onSurfaceVariant.withValues(alpha: 0.6)
+                    : scheme.onSurfaceVariant,
               ),
             ),
-            if (specials.isNotEmpty)
-              Column(
-                key: Key('calendar.special.$key'),
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final s in specials)
-                    _EntryCard(
-                      // ハートでは飾らない (DESIGN.md の方針)
-                      icon: s.birthday
-                          ? Icons.cake_outlined
-                          : Icons.flag_outlined,
-                      tint: scheme.tertiary,
-                      iconColor: scheme.onSurface,
-                      title: s.label,
-                    ),
-                ],
-              ),
-            ...children,
-          ],
-        ),
+          ),
+          if (specials.isNotEmpty)
+            Column(
+              key: Key('calendar.special.$key'),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final s in specials)
+                  _EntryCard(
+                    // ハートでは飾らない (DESIGN.md の方針)
+                    icon: s.birthday
+                        ? Icons.cake_outlined
+                        : Icons.flag_outlined,
+                    tint: scheme.tertiary,
+                    iconColor: scheme.onSurface,
+                    title: s.label,
+                  ),
+              ],
+            ),
+          ...children,
+        ],
       ),
     );
   }

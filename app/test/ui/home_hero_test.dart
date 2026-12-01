@@ -1,0 +1,147 @@
+// 02 ホームのいちばん上の面 (docs/DESIGN.md「02 ホーム: 見た目」): おでかけの状態で主役を 1 つにする。
+// 予定がなければ、空いている週末と行きたい場所 1 つから、その場で予定にできる。
+// まだ答えていない今日の質問は目立たせ、これからの予定と記念日は 1 枚のカードに並べる。
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:odekake_techo/domain/models.dart';
+
+import '../support/fakes.dart';
+
+Place place(String id, String name, String by, int day) => Place(
+  id: id,
+  name: name,
+  tag: PlaceTag.food,
+  addedBy: by,
+  createdAt: DateTime(2024, 4, day),
+);
+
+void main() {
+  testWidgets('予定がなければ、空いている週末と行きたい場所を出し、その場で予定に入れられる (元に戻せる)', (t) async {
+    final repo = MemoryAppRepository(
+      seededData(withPartner: true).copyWith(
+        places: [
+          place('old', '古い店', 'me', 1),
+          place('new', '海辺のカフェ', 'you', 20),
+        ],
+        // 5/4 (土) は端末カレンダーで予定あり
+        busy: {
+          'you': {DateTime(2024, 5, 4)},
+        },
+      ),
+    );
+    await t.pumpWidget(testApp(testOverrides(repo: repo)));
+    await t.pumpAndSettle();
+
+    expect(find.text('次はどこ行く？'), findsOneWidget);
+    expect(find.text('5月5日(日)が空いています'), findsOneWidget);
+    // 新しく保存した順。相手が保存した場所は、だれが保存したかを出す
+    expect(find.byKey(const Key('home.suggest.place.new')), findsOneWidget);
+    expect(find.text('けんたが保存'), findsOneWidget);
+
+    await t.tap(find.byKey(const Key('home.suggest.another')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('home.suggest.place.old')), findsOneWidget);
+
+    await t.tap(find.byKey(const Key('home.suggest.schedule')));
+    await t.pumpAndSettle();
+    final plan = repo.data!.plans.single;
+    expect(plan.title, '古い店');
+    expect(plan.placeId, 'old');
+    expect(plan.date, DateTime(2024, 5, 5));
+    expect(find.text('5月5日(日)の予定に入れました'), findsOneWidget);
+    // 予定が入ったので、面は次のおでかけになる
+    expect(find.byKey(const Key('home.nextPlan')), findsOneWidget);
+
+    await t.tap(find.byKey(const Key('home.suggest.undo')));
+    await t.pumpAndSettle();
+    expect(repo.data!.plans, isEmpty);
+  });
+
+  testWidgets('行きたい場所がなければ、保存するよう案内する', (t) async {
+    await t.pumpWidget(
+      testApp(
+        testOverrides(repo: MemoryAppRepository(seededData(withPartner: true))),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('行きたい場所を保存すると、ここに候補が出ます。'), findsOneWidget);
+    expect(find.byKey(const Key('home.suggest.openPlaces')), findsOneWidget);
+    expect(find.byKey(const Key('home.suggest.schedule')), findsNothing);
+  });
+
+  testWidgets('予定があれば面は次のおでかけ。ほかの予定と 1 か月以内の記念日は「これから」に日付の順で並べる', (t) async {
+    Plan plan(String id, String title, int day) => Plan(
+      id: id,
+      title: title,
+      date: DateTime(2024, 5, day),
+      createdBy: 'me',
+    );
+    await t.pumpWidget(
+      testApp(
+        testOverrides(
+          repo: MemoryAppRepository(
+            seededData(withPartner: true).copyWith(
+              plans: [plan('a', '水族館', 4), plan('b', '花火', 20)],
+              specialDays: [
+                SpecialDay(
+                  id: 'bd',
+                  kind: SpecialDayKind.birthday,
+                  title: 'けんた',
+                  date: DateTime(1998, 5, 14),
+                  createdBy: 'you',
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('home.nextPlan')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('home.hero')),
+        matching: find.text('水族館'),
+      ),
+      findsOneWidget,
+    );
+
+    await t.scrollUntilVisible(
+      find.byKey(const Key('home.upcoming.b')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    // 面に出した予定は、これからに重ねない。今日 (5/1) は付き合って 1 か月の記念日
+    expect(find.byKey(const Key('home.upcoming.a')), findsNothing);
+    final y = [
+      'home.nextAnniversary',
+      'home.nextSpecialDay',
+      'home.upcoming.b',
+    ].map((k) => t.getTopLeft(find.byKey(Key(k))).dy).toList();
+    expect(y, orderedEquals([...y]..sort()));
+    expect(find.text('けんたの26歳の誕生日'), findsOneWidget);
+  });
+
+  testWidgets('まだ答えていない今日の質問は、「答える」のボタンのあるカードで出す', (t) async {
+    await t.pumpWidget(
+      testApp(
+        testOverrides(repo: MemoryAppRepository(seededData(withPartner: true))),
+      ),
+    );
+    await t.pumpAndSettle();
+    final card = find.byKey(const Key('home.question'));
+    await t.scrollUntilVisible(
+      card,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(
+      find.descendant(of: card, matching: find.byType(FilledButton)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: card, matching: find.text('今日の質問')),
+      findsOneWidget,
+    );
+  });
+}

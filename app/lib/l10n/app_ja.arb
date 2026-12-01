@@ -149,32 +149,9 @@
   "@addMemoryTooltip": {
     "description": "思い出のタブの追加ボタンのツールチップ"
   },
-  "homeNextAnniversary": "次は{anniversary}({date}・{relative})",
-  "@homeNextAnniversary": {
-    "description": "次の記念日。anniversary は記念日の名前、date は日付、relative は今日/明日/あとN日",
-    "placeholders": {
-      "anniversary": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      },
-      "relative": {
-        "type": "String"
-      }
-    }
-  },
   "homeNextPlanHeading": "次のおでかけ",
   "@homeNextPlanHeading": {
     "description": "ホームの、次の予定の見出し"
-  },
-  "homeNoNextPlan": "次のおでかけは未定",
-  "@homeNoNextPlan": {
-    "description": "次の予定がないとき"
-  },
-  "homeNoNextPlanHint": "行きたい場所から「この日行く」で予定にできます。",
-  "@homeNoNextPlanHint": {
-    "description": "次の予定がないときの案内"
   },
   "homeMakeMemoryPrompt": "「{title}」を思い出にする？",
   "@homeMakeMemoryPrompt": {
@@ -198,20 +175,11 @@
   "@inviteTitle": {
     "description": "相手が未参加のときの招待カードの見出し"
   },
-  "invitePlacesSaved": "{count, plural, other{行きたい場所が{count}件貯まっています}}",
-  "@invitePlacesSaved": {
-    "description": "すでに保存した行きたい場所の数",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "inviteSendLine": "LINEで送る",
   "@inviteSendLine": {
     "description": "招待のメッセージを LINE で送るボタン"
   },
-  "inviteCopy": "メッセージをコピー",
+  "inviteCopy": "コピー",
   "@inviteCopy": {
     "description": "招待のメッセージをコピーするボタン"
   },
@@ -223,15 +191,9 @@
   "@inviteServerNote": {
     "description": "サーバーにつないでいない版での注意"
   },
-  "inviteExpiresAt": "{date}まで使えます",
-  "@inviteExpiresAt": {
-    "description": "招待コードの有効期限 (発行から24時間)",
-    "placeholders": {
-      "date": {
-        "type": "String",
-        "example": "12月4日(金) 15:00"
-      }
-    }
+  "inviteLifetime": "発行から24時間使えます",
+  "@inviteLifetime": {
+    "description": "招待コードの有効期限 (発行から24時間)"
   },
   "inviteExpired": "招待コードの有効期限が切れました。新しいコードを発行してください。",
   "@inviteExpired": {
@@ -360,7 +322,7 @@
   "@savePlaceTagLabel": {
     "description": "保存シートの、タグを選ぶところの見出し"
   },
-  "savePlaceUrlLabel": "URL(なくてもよい)",
+  "savePlaceUrlLabel": "URL",
   "@savePlaceUrlLabel": {
     "description": "場所の URL の入力欄"
   },
@@ -380,7 +342,7 @@
   "@savePlaceLocationLabel": {
     "description": "保存シート: 地図の位置の欄 (押すと地図で決める)"
   },
-  "savePlaceLocationUnset": "地図で選ぶ(なくてもよい)",
+  "savePlaceLocationUnset": "地図で選ぶ",
   "@savePlaceLocationUnset": {
     "description": "保存シート: 地図の位置がまだないとき"
   },
@@ -409,7 +371,7 @@
       }
     }
   },
-  "placeAddressHeading": "住所・エリア",
+  "placeAddressHeading": "場所",
   "@placeAddressHeading": {
     "description": "場所の詳細の住所の見出し"
   },
@@ -532,46 +494,6 @@
   "@memoryPlaceHeading": {
     "description": "思い出の詳細の、場所の見出し"
   },
-  "pairingFeaturesHeading": "ふたりでできること",
-  "@pairingFeaturesHeading": {
-    "description": "はじめの画面: アプリでできることの見出し"
-  },
-  "pairingFeaturePlacesLabel": "いつか",
-  "@pairingFeaturePlacesLabel": {
-    "description": "はじめの画面: できることの 1 つ目の小見出し (コンセプトの「いつか」)"
-  },
-  "pairingFeaturePlacesTitle": "行きたい場所を貯める",
-  "@pairingFeaturePlacesTitle": {
-    "description": "はじめの画面: できることの 1 つ目"
-  },
-  "pairingFeaturePlacesBody": "Instagram や Google マップで見つけたお店を、ふたりで保存できます。",
-  "@pairingFeaturePlacesBody": {
-    "description": "はじめの画面: できることの 1 つ目の説明"
-  },
-  "pairingFeaturePlansLabel": "これから",
-  "@pairingFeaturePlansLabel": {
-    "description": "はじめの画面: できることの 2 つ目の小見出し (コンセプトの「これから」)"
-  },
-  "pairingFeaturePlansTitle": "予定にする",
-  "@pairingFeaturePlansTitle": {
-    "description": "はじめの画面: できることの 2 つ目"
-  },
-  "pairingFeaturePlansBody": "ふたりとも空いている日を出すので、行く日をすぐ決められます。",
-  "@pairingFeaturePlansBody": {
-    "description": "はじめの画面: できることの 2 つ目の説明"
-  },
-  "pairingFeatureMemoriesLabel": "これまで",
-  "@pairingFeatureMemoriesLabel": {
-    "description": "はじめの画面: できることの 3 つ目の小見出し (コンセプトの「これまで」)"
-  },
-  "pairingFeatureMemoriesTitle": "思い出に残す",
-  "@pairingFeatureMemoriesTitle": {
-    "description": "はじめの画面: できることの 3 つ目"
-  },
-  "pairingFeatureMemoriesBody": "行った日の写真とひとことを、ふたりのアルバムに残せます。",
-  "@pairingFeatureMemoriesBody": {
-    "description": "はじめの画面: できることの 3 つ目の説明"
-  },
   "pairingNameLabel": "あなたの呼び名",
   "@pairingNameLabel": {
     "description": "ペアリング画面の呼び名の入力欄"
@@ -601,23 +523,15 @@
   "@pairingStart": {
     "description": "ペアを作って始めるボタン"
   },
-  "pairingStartHint": "はじめたあと、招待コードを相手に送ってください。相手が参加する前から、行きたい場所を貯められます。",
+  "pairingStartHint": "はじめたら、招待コードを相手に送ります。",
   "@pairingStartHint": {
     "description": "はじめるボタンの下の説明"
   },
-  "pairingJoinHint": "相手から招待コードが届いたら、呼び名を入れてから参加してください。",
+  "pairingJoinHint": "相手から届いた招待コードで、相手の手帳に参加します。",
   "@pairingJoinHint": {
     "description": "招待コードで参加する説明"
   },
-  "pairingJoin": "招待コードで参加",
-  "@pairingJoin": {
-    "description": "招待コードで参加するボタン"
-  },
-  "pairingJoinDialogTitle": "招待コードで参加",
-  "@pairingJoinDialogTitle": {
-    "description": "招待コードを入れるダイアログの見出し"
-  },
-  "pairingCodeLabel": "相手から届いた6文字のコード",
+  "pairingCodeLabel": "招待コード",
   "@pairingCodeLabel": {
     "description": "招待コードの入力欄"
   },
@@ -985,21 +899,6 @@
       }
     }
   },
-  "homeNextSpecialDay": "{label}({date}・{relative})",
-  "@homeNextSpecialDay": {
-    "description": "ホーム: 近い記念日・誕生日",
-    "placeholders": {
-      "label": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      },
-      "relative": {
-        "type": "String"
-      }
-    }
-  },
   "homeBirthdayPromptTitle": "誕生日を登録しませんか",
   "@homeBirthdayPromptTitle": {
     "description": "ホームの案内カード"
@@ -1099,7 +998,7 @@
   "@notificationsNotDetermined": {
     "description": "通知の設定: まだ許可を聞いていないときの説明"
   },
-  "notificationsEnable": "通知をオンにする",
+  "notificationsEnable": "オンにする",
   "@notificationsEnable": {
     "description": "通知の設定: 通知の許可を求めるボタン"
   },
@@ -1107,7 +1006,7 @@
   "@notificationsCategoryPartner": {
     "description": "通知の種類: 相手の保存・ふたりとも行きたい・予定・思い出"
   },
-  "notificationsCategoryPartnerDetail": "保存・ふたりとも行きたい・予定・思い出",
+  "notificationsCategoryPartnerDetail": "保存・予定・思い出",
   "@notificationsCategoryPartnerDetail": {
     "description": "通知の種類「相手の動き」の説明"
   },
@@ -1705,10 +1604,6 @@
   "@placeViewPlan": {
     "description": "05 場所詳細: これからの予定がある場所の下のボタン。カレンダーのその日を開く"
   },
-  "placeScheduleAnother": "ほかの日にも行く",
-  "@placeScheduleAnother": {
-    "description": "05 場所詳細: 予定がある場所で、別の日の予定も入れるボタン"
-  },
   "datePickAlreadyPlanned": "{date}にも予定があります。",
   "@datePickAlreadyPlanned": {
     "description": "06 日付を選ぶ: その場所にもう予定があるときの説明",
@@ -1722,7 +1617,7 @@
   "@commonUndo": {
     "description": "知らせ (画面の下に一瞬出るもの) の、した操作を取り消すボタン"
   },
-  "discardTitle": "書きかけの内容の破棄",
+  "discardTitle": "書きかけの内容を破棄しますか？",
   "@discardTitle": {
     "description": "書きかけで閉じようとしたときのダイアログの見出し"
   },
@@ -1750,7 +1645,7 @@
   "@planDateLabel": {
     "description": "予定・思い出のシートの、日付の欄の名前"
   },
-  "planPlaceLabel": "行きたい場所(なくてもよい)",
+  "planPlaceLabel": "行きたい場所",
   "@planPlaceLabel": {
     "description": "予定のシートの、行きたい場所を選ぶ欄の名前"
   },
@@ -1782,7 +1677,7 @@
       }
     }
   },
-  "memoryPlaceLabel": "行った場所(なくてもよい)",
+  "memoryPlaceLabel": "行った場所",
   "@memoryPlaceLabel": {
     "description": "思い出の編集の、行きたい場所から行った場所を選ぶ欄の名前。選ぶと思い出の地図に出る"
   },
@@ -1793,10 +1688,6 @@
   "pairingModeJoin": "手帳への参加",
   "@pairingModeJoin": {
     "description": "01 ペアリング: はじめに選ぶ 2 つのうち、相手の招待コードで参加するほう"
-  },
-  "pairingCreateModeHint": "相手から招待コードが届いている人は、「手帳への参加」を選んでください。",
-  "@pairingCreateModeHint": {
-    "description": "01 ペアリング: 手帳の作成を選んでいるときの、参加する人への案内"
   },
   "savePlaceDuplicateTitle": "同じ場所の保存",
   "@savePlaceDuplicateTitle": {
@@ -1863,7 +1754,7 @@
   "@howToPlacesTitle": {
     "description": "使い方: 行きたい場所の見出し"
   },
-  "howToPlacesBody": "ふたりで行きたい場所を貯めます。相手もハートを付けると「ふたりとも行きたい」になり、一覧の上に出ます。",
+  "howToPlacesBody": "ふたりで行きたい場所を貯めます。相手が保存した場所には、だれが保存したかが出ます。行った場所は「行った」に分けて見られます。",
   "@howToPlacesBody": {
     "description": "使い方: 行きたい場所の説明"
   },
@@ -2037,12 +1928,190 @@
   "@planTimeLabel": {
     "description": "予定のシート: 開始時刻の欄"
   },
-  "planTimeUnset": "なくてもよい",
+  "planTimeUnset": "時刻を選ぶ",
   "@planTimeUnset": {
     "description": "予定のシート: 開始時刻を入れていないとき"
   },
   "planTimeClear": "時刻を外す",
   "@planTimeClear": {
     "description": "予定のシート: 開始時刻を外すボタン"
+  },
+  "settingsAddAnniversary": "記念日を追加",
+  "@settingsAddAnniversary": {
+    "description": "設定: 好きな名前の記念日を足す行"
+  },
+  "settingsAddAnniversaryHint": "初めて会った日など、ふたりの大切な日をカレンダーに出します。",
+  "@settingsAddAnniversaryHint": {
+    "description": "設定: 記念日を追加の説明"
+  },
+  "anniversaryAddTitle": "記念日の追加",
+  "@anniversaryAddTitle": {
+    "description": "記念日を足すダイアログの見出し"
+  },
+  "anniversaryEditTitle": "記念日の編集",
+  "@anniversaryEditTitle": {
+    "description": "記念日を直すダイアログの見出し"
+  },
+  "anniversaryName": "名前",
+  "@anniversaryName": {
+    "description": "記念日の名前の入力欄"
+  },
+  "anniversaryNameHint": "例: 初めて会った日",
+  "@anniversaryNameHint": {
+    "description": "記念日の名前の入力例"
+  },
+  "anniversaryDate": "日付",
+  "@anniversaryDate": {
+    "description": "記念日の日付を選ぶ行"
+  },
+  "anniversaryDateUnset": "未選択",
+  "@anniversaryDateUnset": {
+    "description": "記念日の日付をまだ選んでいないとき"
+  },
+  "anniversaryNote": "毎年この日にカレンダーに出ます。相手にも共有されます。",
+  "@anniversaryNote": {
+    "description": "記念日のダイアログの注意書き"
+  },
+  "anniversaryDeleteConfirm": "「{title}」を削除しますか？相手のカレンダーからも消えます。",
+  "@anniversaryDeleteConfirm": {
+    "description": "記念日を削除する確認",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "planTimeDone": "この時刻にする",
+  "@planTimeDone": {
+    "description": "開始時刻のシートで、回して選んだ時刻に決めるボタン"
+  },
+  "placeSavedByOn": "{name}が{date}に保存",
+  "@placeSavedByOn": {
+    "description": "場所詳細: だれがいつ保存したか",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "placeVisitCount": "{count, plural, other{{count}回行った}}",
+  "@placeVisitCount": {
+    "description": "場所詳細: その場所の思い出の数",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "placeSourceHeading": "保存元",
+  "@placeSourceHeading": {
+    "description": "場所詳細: 共有して保存したページの見出し"
+  },
+  "placeMemoriesHeading": "ここでの思い出",
+  "@placeMemoriesHeading": {
+    "description": "場所詳細: この場所の思い出の見出し"
+  },
+  "placeNoLocation": "まだ位置がありません。地図で位置を決めると、行きたいの地図にピンが立ちます。",
+  "@placeNoLocation": {
+    "description": "場所詳細: 位置がないときの案内"
+  },
+  "homeSuggestHeading": "次はどこ行く？",
+  "@homeSuggestHeading": {
+    "description": "ホーム: 予定がないときの面の見出し"
+  },
+  "homeSuggestFreeDay": "{date}が空いています",
+  "@homeSuggestFreeDay": {
+    "description": "ホーム: いちばん近い空いている週末",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSuggestNoPlaces": "行きたい場所を保存すると、ここに候補が出ます。",
+  "@homeSuggestNoPlaces": {
+    "description": "ホーム: 候補にする行きたい場所がないとき"
+  },
+  "homeSuggestOpenPlaces": "行きたい場所を見る",
+  "@homeSuggestOpenPlaces": {
+    "description": "ホーム: 行きたいのタブを開くボタン"
+  },
+  "homeSuggestAnother": "ほかの場所",
+  "@homeSuggestAnother": {
+    "description": "ホーム: 候補の行きたい場所を次のものに替えるボタン"
+  },
+  "homeSuggestAdded": "{date}の予定に入れました",
+  "@homeSuggestAdded": {
+    "description": "ホーム: 候補を予定に入れたときの知らせ",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeJustWentHeading": "{date}のおでかけ",
+  "@homeJustWentHeading": {
+    "description": "ホーム: おでかけが終わった直後の面の見出し",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeUpcomingTitle": "これから",
+  "@homeUpcomingTitle": {
+    "description": "ホーム: これからの予定と記念日の見出し"
+  },
+  "mapPickSearchLabel": "住所・駅・施設の名前で探す",
+  "@mapPickSearchLabel": {
+    "description": "地図で位置を決める画面の検索欄のラベル"
+  },
+  "mapPickSearchTooltip": "検索",
+  "@mapPickSearchTooltip": {
+    "description": "検索欄の右のボタン"
+  },
+  "mapPickSearchEmpty": "見つかりませんでした。住所や駅の名前で探すか、地図を押して決めてください。",
+  "@mapPickSearchEmpty": {
+    "description": "検索で見つからなかったとき"
+  },
+  "commonOptional": "任意",
+  "@commonOptional": {
+    "description": "入力欄のラベルの横に小さく付ける、入れなくてもよいしるし"
+  },
+  "planPlacePick": "場所を選ぶ",
+  "@planPlacePick": {
+    "description": "行きたい場所の欄で、まだ選んでいないときに出す文字"
+  },
+  "makeMemoryAddMore": "追加",
+  "@makeMemoryAddMore": {
+    "description": "思い出にする画面で、写真を選んだあとにさらに足すボタン"
+  },
+  "commonAdd": "追加",
+  "@commonAdd": {
+    "description": "右下の追加ボタン (予定・思い出)"
+  },
+  "pairingTitle": "ふたりの手帳をはじめる",
+  "@pairingTitle": {
+    "description": "01 ペアリング (ログインのあと) の見出し"
+  },
+  "pairingSubtitle": "手帳を作るか、相手の手帳に参加するかを選びます。",
+  "@pairingSubtitle": {
+    "description": "01 ペアリングの見出しの下の説明"
+  },
+  "pairingCodeHint": "例: ABCDE-23456",
+  "@pairingCodeHint": {
+    "description": "招待コードの欄の入力例"
+  },
+  "settingsPartnerBirthdayUnset": "{name}が設定すると出ます",
+  "@settingsPartnerBirthdayUnset": {
+    "description": "設定: 相手の誕生日がまだないとき (相手が自分で入れる)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

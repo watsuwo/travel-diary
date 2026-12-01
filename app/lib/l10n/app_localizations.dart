@@ -273,29 +273,11 @@ abstract class AppLocalizations {
   /// **'思い出を追加'**
   String get addMemoryTooltip;
 
-  /// 次の記念日。anniversary は記念日の名前、date は日付、relative は今日/明日/あとN日
-  ///
-  /// In ja, this message translates to:
-  /// **'次は{anniversary}({date}・{relative})'**
-  String homeNextAnniversary(String anniversary, String date, String relative);
-
   /// ホームの、次の予定の見出し
   ///
   /// In ja, this message translates to:
   /// **'次のおでかけ'**
   String get homeNextPlanHeading;
-
-  /// 次の予定がないとき
-  ///
-  /// In ja, this message translates to:
-  /// **'次のおでかけは未定'**
-  String get homeNoNextPlan;
-
-  /// 次の予定がないときの案内
-  ///
-  /// In ja, this message translates to:
-  /// **'行きたい場所から「この日行く」で予定にできます。'**
-  String get homeNoNextPlanHint;
 
   /// 終わった予定を思い出にするよう促すカード
   ///
@@ -315,12 +297,6 @@ abstract class AppLocalizations {
   /// **'相手の招待'**
   String get inviteTitle;
 
-  /// すでに保存した行きたい場所の数
-  ///
-  /// In ja, this message translates to:
-  /// **'{count, plural, other{行きたい場所が{count}件貯まっています}}'**
-  String invitePlacesSaved(int count);
-
   /// 招待のメッセージを LINE で送るボタン
   ///
   /// In ja, this message translates to:
@@ -330,7 +306,7 @@ abstract class AppLocalizations {
   /// 招待のメッセージをコピーするボタン
   ///
   /// In ja, this message translates to:
-  /// **'メッセージをコピー'**
+  /// **'コピー'**
   String get inviteCopy;
 
   /// 招待のメッセージをコピーしたときの知らせ (画面の下に一瞬出るもの)
@@ -348,8 +324,8 @@ abstract class AppLocalizations {
   /// 招待コードの有効期限 (発行から24時間)
   ///
   /// In ja, this message translates to:
-  /// **'{date}まで使えます'**
-  String inviteExpiresAt(String date);
+  /// **'発行から24時間使えます'**
+  String get inviteLifetime;
 
   /// 招待コードの有効期限が切れたときの案内
   ///
@@ -522,7 +498,7 @@ abstract class AppLocalizations {
   /// 場所の URL の入力欄
   ///
   /// In ja, this message translates to:
-  /// **'URL(なくてもよい)'**
+  /// **'URL'**
   String get savePlaceUrlLabel;
 
   /// 場所の URL の入力欄に、打つ前に薄く出す例
@@ -552,7 +528,7 @@ abstract class AppLocalizations {
   /// 保存シート: 地図の位置がまだないとき
   ///
   /// In ja, this message translates to:
-  /// **'地図で選ぶ(なくてもよい)'**
+  /// **'地図で選ぶ'**
   String get savePlaceLocationUnset;
 
   /// 保存シート: 地図の位置があるとき (URL から読み取った・地図で決めた)
@@ -588,7 +564,7 @@ abstract class AppLocalizations {
   /// 場所の詳細の住所の見出し
   ///
   /// In ja, this message translates to:
-  /// **'住所・エリア'**
+  /// **'場所'**
   String get placeAddressHeading;
 
   /// 地図アプリで開くボタン
@@ -711,66 +687,6 @@ abstract class AppLocalizations {
   /// **'行った場所'**
   String get memoryPlaceHeading;
 
-  /// はじめの画面: アプリでできることの見出し
-  ///
-  /// In ja, this message translates to:
-  /// **'ふたりでできること'**
-  String get pairingFeaturesHeading;
-
-  /// はじめの画面: できることの 1 つ目の小見出し (コンセプトの「いつか」)
-  ///
-  /// In ja, this message translates to:
-  /// **'いつか'**
-  String get pairingFeaturePlacesLabel;
-
-  /// はじめの画面: できることの 1 つ目
-  ///
-  /// In ja, this message translates to:
-  /// **'行きたい場所を貯める'**
-  String get pairingFeaturePlacesTitle;
-
-  /// はじめの画面: できることの 1 つ目の説明
-  ///
-  /// In ja, this message translates to:
-  /// **'Instagram や Google マップで見つけたお店を、ふたりで保存できます。'**
-  String get pairingFeaturePlacesBody;
-
-  /// はじめの画面: できることの 2 つ目の小見出し (コンセプトの「これから」)
-  ///
-  /// In ja, this message translates to:
-  /// **'これから'**
-  String get pairingFeaturePlansLabel;
-
-  /// はじめの画面: できることの 2 つ目
-  ///
-  /// In ja, this message translates to:
-  /// **'予定にする'**
-  String get pairingFeaturePlansTitle;
-
-  /// はじめの画面: できることの 2 つ目の説明
-  ///
-  /// In ja, this message translates to:
-  /// **'ふたりとも空いている日を出すので、行く日をすぐ決められます。'**
-  String get pairingFeaturePlansBody;
-
-  /// はじめの画面: できることの 3 つ目の小見出し (コンセプトの「これまで」)
-  ///
-  /// In ja, this message translates to:
-  /// **'これまで'**
-  String get pairingFeatureMemoriesLabel;
-
-  /// はじめの画面: できることの 3 つ目
-  ///
-  /// In ja, this message translates to:
-  /// **'思い出に残す'**
-  String get pairingFeatureMemoriesTitle;
-
-  /// はじめの画面: できることの 3 つ目の説明
-  ///
-  /// In ja, this message translates to:
-  /// **'行った日の写真とひとことを、ふたりのアルバムに残せます。'**
-  String get pairingFeatureMemoriesBody;
-
   /// ペアリング画面の呼び名の入力欄
   ///
   /// In ja, this message translates to:
@@ -810,31 +726,19 @@ abstract class AppLocalizations {
   /// はじめるボタンの下の説明
   ///
   /// In ja, this message translates to:
-  /// **'はじめたあと、招待コードを相手に送ってください。相手が参加する前から、行きたい場所を貯められます。'**
+  /// **'はじめたら、招待コードを相手に送ります。'**
   String get pairingStartHint;
 
   /// 招待コードで参加する説明
   ///
   /// In ja, this message translates to:
-  /// **'相手から招待コードが届いたら、呼び名を入れてから参加してください。'**
+  /// **'相手から届いた招待コードで、相手の手帳に参加します。'**
   String get pairingJoinHint;
-
-  /// 招待コードで参加するボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'招待コードで参加'**
-  String get pairingJoin;
-
-  /// 招待コードを入れるダイアログの見出し
-  ///
-  /// In ja, this message translates to:
-  /// **'招待コードで参加'**
-  String get pairingJoinDialogTitle;
 
   /// 招待コードの入力欄
   ///
   /// In ja, this message translates to:
-  /// **'相手から届いた6文字のコード'**
+  /// **'招待コード'**
   String get pairingCodeLabel;
 
   /// 招待コードで参加するダイアログの確定ボタン
@@ -1299,12 +1203,6 @@ abstract class AppLocalizations {
   /// **'{title}({years}周年)'**
   String specialDayYearsLabel(String title, int years);
 
-  /// ホーム: 近い記念日・誕生日
-  ///
-  /// In ja, this message translates to:
-  /// **'{label}({date}・{relative})'**
-  String homeNextSpecialDay(String label, String date, String relative);
-
   /// ホームの案内カード
   ///
   /// In ja, this message translates to:
@@ -1434,7 +1332,7 @@ abstract class AppLocalizations {
   /// 通知の設定: 通知の許可を求めるボタン
   ///
   /// In ja, this message translates to:
-  /// **'通知をオンにする'**
+  /// **'オンにする'**
   String get notificationsEnable;
 
   /// 通知の種類: 相手の保存・ふたりとも行きたい・予定・思い出
@@ -1446,7 +1344,7 @@ abstract class AppLocalizations {
   /// 通知の種類「相手の動き」の説明
   ///
   /// In ja, this message translates to:
-  /// **'保存・ふたりとも行きたい・予定・思い出'**
+  /// **'保存・予定・思い出'**
   String get notificationsCategoryPartnerDetail;
 
   /// 通知の種類: 予定の前日
@@ -2175,12 +2073,6 @@ abstract class AppLocalizations {
   /// **'予定を見る'**
   String get placeViewPlan;
 
-  /// 05 場所詳細: 予定がある場所で、別の日の予定も入れるボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'ほかの日にも行く'**
-  String get placeScheduleAnother;
-
   /// 06 日付を選ぶ: その場所にもう予定があるときの説明
   ///
   /// In ja, this message translates to:
@@ -2196,7 +2088,7 @@ abstract class AppLocalizations {
   /// 書きかけで閉じようとしたときのダイアログの見出し
   ///
   /// In ja, this message translates to:
-  /// **'書きかけの内容の破棄'**
+  /// **'書きかけの内容を破棄しますか？'**
   String get discardTitle;
 
   /// 書きかけで閉じようとしたときのダイアログの本文
@@ -2238,7 +2130,7 @@ abstract class AppLocalizations {
   /// 予定のシートの、行きたい場所を選ぶ欄の名前
   ///
   /// In ja, this message translates to:
-  /// **'行きたい場所(なくてもよい)'**
+  /// **'行きたい場所'**
   String get planPlaceLabel;
 
   /// 予定・思い出のシートの、場所を選ばないときの選択肢
@@ -2274,7 +2166,7 @@ abstract class AppLocalizations {
   /// 思い出の編集の、行きたい場所から行った場所を選ぶ欄の名前。選ぶと思い出の地図に出る
   ///
   /// In ja, this message translates to:
-  /// **'行った場所(なくてもよい)'**
+  /// **'行った場所'**
   String get memoryPlaceLabel;
 
   /// 01 ペアリング: はじめに選ぶ 2 つのうち、自分で手帳を作るほう
@@ -2288,12 +2180,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'手帳への参加'**
   String get pairingModeJoin;
-
-  /// 01 ペアリング: 手帳の作成を選んでいるときの、参加する人への案内
-  ///
-  /// In ja, this message translates to:
-  /// **'相手から招待コードが届いている人は、「手帳への参加」を選んでください。'**
-  String get pairingCreateModeHint;
 
   /// 03 保存シート: 同じ名前か URL の場所がもうあるときのダイアログの見出し
   ///
@@ -2388,7 +2274,7 @@ abstract class AppLocalizations {
   /// 使い方: 行きたい場所の説明
   ///
   /// In ja, this message translates to:
-  /// **'ふたりで行きたい場所を貯めます。相手もハートを付けると「ふたりとも行きたい」になり、一覧の上に出ます。'**
+  /// **'ふたりで行きたい場所を貯めます。相手が保存した場所には、だれが保存したかが出ます。行った場所は「行った」に分けて見られます。'**
   String get howToPlacesBody;
 
   /// 使い方: 予定の見出し
@@ -2604,7 +2490,7 @@ abstract class AppLocalizations {
   /// 予定のシート: 開始時刻を入れていないとき
   ///
   /// In ja, this message translates to:
-  /// **'なくてもよい'**
+  /// **'時刻を選ぶ'**
   String get planTimeUnset;
 
   /// 予定のシート: 開始時刻を外すボタン
@@ -2612,6 +2498,216 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'時刻を外す'**
   String get planTimeClear;
+
+  /// 設定: 好きな名前の記念日を足す行
+  ///
+  /// In ja, this message translates to:
+  /// **'記念日を追加'**
+  String get settingsAddAnniversary;
+
+  /// 設定: 記念日を追加の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'初めて会った日など、ふたりの大切な日をカレンダーに出します。'**
+  String get settingsAddAnniversaryHint;
+
+  /// 記念日を足すダイアログの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'記念日の追加'**
+  String get anniversaryAddTitle;
+
+  /// 記念日を直すダイアログの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'記念日の編集'**
+  String get anniversaryEditTitle;
+
+  /// 記念日の名前の入力欄
+  ///
+  /// In ja, this message translates to:
+  /// **'名前'**
+  String get anniversaryName;
+
+  /// 記念日の名前の入力例
+  ///
+  /// In ja, this message translates to:
+  /// **'例: 初めて会った日'**
+  String get anniversaryNameHint;
+
+  /// 記念日の日付を選ぶ行
+  ///
+  /// In ja, this message translates to:
+  /// **'日付'**
+  String get anniversaryDate;
+
+  /// 記念日の日付をまだ選んでいないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'未選択'**
+  String get anniversaryDateUnset;
+
+  /// 記念日のダイアログの注意書き
+  ///
+  /// In ja, this message translates to:
+  /// **'毎年この日にカレンダーに出ます。相手にも共有されます。'**
+  String get anniversaryNote;
+
+  /// 記念日を削除する確認
+  ///
+  /// In ja, this message translates to:
+  /// **'「{title}」を削除しますか？相手のカレンダーからも消えます。'**
+  String anniversaryDeleteConfirm(String title);
+
+  /// 開始時刻のシートで、回して選んだ時刻に決めるボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'この時刻にする'**
+  String get planTimeDone;
+
+  /// 場所詳細: だれがいつ保存したか
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}が{date}に保存'**
+  String placeSavedByOn(String name, String date);
+
+  /// 場所詳細: その場所の思い出の数
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, other{{count}回行った}}'**
+  String placeVisitCount(int count);
+
+  /// 場所詳細: 共有して保存したページの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'保存元'**
+  String get placeSourceHeading;
+
+  /// 場所詳細: この場所の思い出の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'ここでの思い出'**
+  String get placeMemoriesHeading;
+
+  /// 場所詳細: 位置がないときの案内
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ位置がありません。地図で位置を決めると、行きたいの地図にピンが立ちます。'**
+  String get placeNoLocation;
+
+  /// ホーム: 予定がないときの面の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'次はどこ行く？'**
+  String get homeSuggestHeading;
+
+  /// ホーム: いちばん近い空いている週末
+  ///
+  /// In ja, this message translates to:
+  /// **'{date}が空いています'**
+  String homeSuggestFreeDay(String date);
+
+  /// ホーム: 候補にする行きたい場所がないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'行きたい場所を保存すると、ここに候補が出ます。'**
+  String get homeSuggestNoPlaces;
+
+  /// ホーム: 行きたいのタブを開くボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'行きたい場所を見る'**
+  String get homeSuggestOpenPlaces;
+
+  /// ホーム: 候補の行きたい場所を次のものに替えるボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'ほかの場所'**
+  String get homeSuggestAnother;
+
+  /// ホーム: 候補を予定に入れたときの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'{date}の予定に入れました'**
+  String homeSuggestAdded(String date);
+
+  /// ホーム: おでかけが終わった直後の面の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'{date}のおでかけ'**
+  String homeJustWentHeading(String date);
+
+  /// ホーム: これからの予定と記念日の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'これから'**
+  String get homeUpcomingTitle;
+
+  /// 地図で位置を決める画面の検索欄のラベル
+  ///
+  /// In ja, this message translates to:
+  /// **'住所・駅・施設の名前で探す'**
+  String get mapPickSearchLabel;
+
+  /// 検索欄の右のボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'検索'**
+  String get mapPickSearchTooltip;
+
+  /// 検索で見つからなかったとき
+  ///
+  /// In ja, this message translates to:
+  /// **'見つかりませんでした。住所や駅の名前で探すか、地図を押して決めてください。'**
+  String get mapPickSearchEmpty;
+
+  /// 入力欄のラベルの横に小さく付ける、入れなくてもよいしるし
+  ///
+  /// In ja, this message translates to:
+  /// **'任意'**
+  String get commonOptional;
+
+  /// 行きたい場所の欄で、まだ選んでいないときに出す文字
+  ///
+  /// In ja, this message translates to:
+  /// **'場所を選ぶ'**
+  String get planPlacePick;
+
+  /// 思い出にする画面で、写真を選んだあとにさらに足すボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'追加'**
+  String get makeMemoryAddMore;
+
+  /// 右下の追加ボタン (予定・思い出)
+  ///
+  /// In ja, this message translates to:
+  /// **'追加'**
+  String get commonAdd;
+
+  /// 01 ペアリング (ログインのあと) の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'ふたりの手帳をはじめる'**
+  String get pairingTitle;
+
+  /// 01 ペアリングの見出しの下の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'手帳を作るか、相手の手帳に参加するかを選びます。'**
+  String get pairingSubtitle;
+
+  /// 招待コードの欄の入力例
+  ///
+  /// In ja, this message translates to:
+  /// **'例: ABCDE-23456'**
+  String get pairingCodeHint;
+
+  /// 設定: 相手の誕生日がまだないとき (相手が自分で入れる)
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}が設定すると出ます'**
+  String settingsPartnerBirthdayUnset(String name);
 }
 
 class _AppLocalizationsDelegate

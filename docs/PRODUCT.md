@@ -144,7 +144,7 @@ flowchart LR
 | Cloud Functions | 共有URLのOGP読取、通知の送信、ペア解除後30日の削除、週末の案を作る | 定期実行で「翌朝の思い出通知」と、木曜の週末の案もここ。案の文章は Functions から Claude API で書く(上限を決めて使い、使えなければ決まった形の文章にする) |
 | イベントの収集 | 公式サイトの巡回と、AI での取り出し(週末の案の材料) | GitHub Actions で毎日。odekake の `crawler/` を、書き込み先を Firestore にして持ち込む。巡回の User-Agent に連絡先(サポートのページ)を入れる |
 | Cloud Messaging | プッシュ通知 | 相手の保存・予定の確認 |
-| Google Maps SDK | 地図表示 | 場所検索（Places API）は従量課金なのでMVPでは使わず、OGPと手入力で始める |
+| Google Maps SDK | 地図表示 | 場所検索（Places API）は従量課金なのでMVPでは使わず、OGPと地図で決める。地図の画面の検索は端末の住所検索（無料） |
 
 無料で運用するための注意：
 

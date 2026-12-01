@@ -136,18 +136,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get addMemoryTooltip => '思い出を追加';
 
   @override
-  String homeNextAnniversary(String anniversary, String date, String relative) {
-    return '次は$anniversary($date・$relative)';
-  }
-
-  @override
   String get homeNextPlanHeading => '次のおでかけ';
-
-  @override
-  String get homeNoNextPlan => '次のおでかけは未定';
-
-  @override
-  String get homeNoNextPlanHint => '行きたい場所から「この日行く」で予定にできます。';
 
   @override
   String homeMakeMemoryPrompt(String title) {
@@ -168,20 +157,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get inviteTitle => '相手の招待';
 
   @override
-  String invitePlacesSaved(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '行きたい場所が$count件貯まっています',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get inviteSendLine => 'LINEで送る';
 
   @override
-  String get inviteCopy => 'メッセージをコピー';
+  String get inviteCopy => 'コピー';
 
   @override
   String get inviteCopied => '招待のメッセージをコピーしました';
@@ -190,9 +169,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get inviteServerNote => 'この版では、相手はまだ参加できません。';
 
   @override
-  String inviteExpiresAt(String date) {
-    return '$dateまで使えます';
-  }
+  String get inviteLifetime => '発行から24時間使えます';
 
   @override
   String get inviteExpired => '招待コードの有効期限が切れました。新しいコードを発行してください。';
@@ -286,7 +263,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get savePlaceTagLabel => 'タグ';
 
   @override
-  String get savePlaceUrlLabel => 'URL(なくてもよい)';
+  String get savePlaceUrlLabel => 'URL';
 
   @override
   String get savePlaceUrlHint => 'Instagram・Google マップなどのリンク';
@@ -301,7 +278,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get savePlaceLocationLabel => '地図の位置';
 
   @override
-  String get savePlaceLocationUnset => '地図で選ぶ(なくてもよい)';
+  String get savePlaceLocationUnset => '地図で選ぶ';
 
   @override
   String get savePlaceLocationSet => '決めました';
@@ -321,7 +298,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get placeAddressHeading => '住所・エリア';
+  String get placeAddressHeading => '場所';
 
   @override
   String get placeOpenMap => '地図で見る';
@@ -401,37 +378,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoryPlaceHeading => '行った場所';
 
   @override
-  String get pairingFeaturesHeading => 'ふたりでできること';
-
-  @override
-  String get pairingFeaturePlacesLabel => 'いつか';
-
-  @override
-  String get pairingFeaturePlacesTitle => '行きたい場所を貯める';
-
-  @override
-  String get pairingFeaturePlacesBody =>
-      'Instagram や Google マップで見つけたお店を、ふたりで保存できます。';
-
-  @override
-  String get pairingFeaturePlansLabel => 'これから';
-
-  @override
-  String get pairingFeaturePlansTitle => '予定にする';
-
-  @override
-  String get pairingFeaturePlansBody => 'ふたりとも空いている日を出すので、行く日をすぐ決められます。';
-
-  @override
-  String get pairingFeatureMemoriesLabel => 'これまで';
-
-  @override
-  String get pairingFeatureMemoriesTitle => '思い出に残す';
-
-  @override
-  String get pairingFeatureMemoriesBody => '行った日の写真とひとことを、ふたりのアルバムに残せます。';
-
-  @override
   String get pairingNameLabel => 'あなたの呼び名';
 
   @override
@@ -452,20 +398,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pairingStart => 'はじめる';
 
   @override
-  String get pairingStartHint =>
-      'はじめたあと、招待コードを相手に送ってください。相手が参加する前から、行きたい場所を貯められます。';
+  String get pairingStartHint => 'はじめたら、招待コードを相手に送ります。';
 
   @override
-  String get pairingJoinHint => '相手から招待コードが届いたら、呼び名を入れてから参加してください。';
+  String get pairingJoinHint => '相手から届いた招待コードで、相手の手帳に参加します。';
 
   @override
-  String get pairingJoin => '招待コードで参加';
-
-  @override
-  String get pairingJoinDialogTitle => '招待コードで参加';
-
-  @override
-  String get pairingCodeLabel => '相手から届いた6文字のコード';
+  String get pairingCodeLabel => '招待コード';
 
   @override
   String get pairingJoinSubmit => '参加';
@@ -745,11 +684,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String homeNextSpecialDay(String label, String date, String relative) {
-    return '$label($date・$relative)';
-  }
-
-  @override
   String get homeBirthdayPromptTitle => '誕生日を登録しませんか';
 
   @override
@@ -853,13 +787,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get notificationsNotDetermined => '通知はまだオンになっていません。';
 
   @override
-  String get notificationsEnable => '通知をオンにする';
+  String get notificationsEnable => 'オンにする';
 
   @override
   String get notificationsCategoryPartner => '相手の動き';
 
   @override
-  String get notificationsCategoryPartnerDetail => '保存・ふたりとも行きたい・予定・思い出';
+  String get notificationsCategoryPartnerDetail => '保存・予定・思い出';
 
   @override
   String get notificationsCategoryPlanReminder => '予定の前日';
@@ -1288,9 +1222,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get placeViewPlan => '予定を見る';
 
   @override
-  String get placeScheduleAnother => 'ほかの日にも行く';
-
-  @override
   String datePickAlreadyPlanned(String date) {
     return '$dateにも予定があります。';
   }
@@ -1299,7 +1230,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get commonUndo => '元に戻す';
 
   @override
-  String get discardTitle => '書きかけの内容の破棄';
+  String get discardTitle => '書きかけの内容を破棄しますか？';
 
   @override
   String get discardBody => '入力した内容は保存されません。';
@@ -1320,7 +1251,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get planDateLabel => '日付';
 
   @override
-  String get planPlaceLabel => '行きたい場所(なくてもよい)';
+  String get planPlaceLabel => '行きたい場所';
 
   @override
   String get planPlaceNone => '選ばない';
@@ -1340,16 +1271,13 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get memoryPlaceLabel => '行った場所(なくてもよい)';
+  String get memoryPlaceLabel => '行った場所';
 
   @override
   String get pairingModeCreate => '手帳の作成';
 
   @override
   String get pairingModeJoin => '手帳への参加';
-
-  @override
-  String get pairingCreateModeHint => '相手から招待コードが届いている人は、「手帳への参加」を選んでください。';
 
   @override
   String get savePlaceDuplicateTitle => '同じ場所の保存';
@@ -1401,7 +1329,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get howToPlacesBody =>
-      'ふたりで行きたい場所を貯めます。相手もハートを付けると「ふたりとも行きたい」になり、一覧の上に出ます。';
+      'ふたりで行きたい場所を貯めます。相手が保存した場所には、だれが保存したかが出ます。行った場所は「行った」に分けて見られます。';
 
   @override
   String get howToPlansTitle => '予定にする(これから)';
@@ -1529,8 +1457,132 @@ class AppLocalizationsJa extends AppLocalizations {
   String get planTimeLabel => '開始時刻';
 
   @override
-  String get planTimeUnset => 'なくてもよい';
+  String get planTimeUnset => '時刻を選ぶ';
 
   @override
   String get planTimeClear => '時刻を外す';
+
+  @override
+  String get settingsAddAnniversary => '記念日を追加';
+
+  @override
+  String get settingsAddAnniversaryHint => '初めて会った日など、ふたりの大切な日をカレンダーに出します。';
+
+  @override
+  String get anniversaryAddTitle => '記念日の追加';
+
+  @override
+  String get anniversaryEditTitle => '記念日の編集';
+
+  @override
+  String get anniversaryName => '名前';
+
+  @override
+  String get anniversaryNameHint => '例: 初めて会った日';
+
+  @override
+  String get anniversaryDate => '日付';
+
+  @override
+  String get anniversaryDateUnset => '未選択';
+
+  @override
+  String get anniversaryNote => '毎年この日にカレンダーに出ます。相手にも共有されます。';
+
+  @override
+  String anniversaryDeleteConfirm(String title) {
+    return '「$title」を削除しますか？相手のカレンダーからも消えます。';
+  }
+
+  @override
+  String get planTimeDone => 'この時刻にする';
+
+  @override
+  String placeSavedByOn(String name, String date) {
+    return '$nameが$dateに保存';
+  }
+
+  @override
+  String placeVisitCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count回行った',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get placeSourceHeading => '保存元';
+
+  @override
+  String get placeMemoriesHeading => 'ここでの思い出';
+
+  @override
+  String get placeNoLocation => 'まだ位置がありません。地図で位置を決めると、行きたいの地図にピンが立ちます。';
+
+  @override
+  String get homeSuggestHeading => '次はどこ行く？';
+
+  @override
+  String homeSuggestFreeDay(String date) {
+    return '$dateが空いています';
+  }
+
+  @override
+  String get homeSuggestNoPlaces => '行きたい場所を保存すると、ここに候補が出ます。';
+
+  @override
+  String get homeSuggestOpenPlaces => '行きたい場所を見る';
+
+  @override
+  String get homeSuggestAnother => 'ほかの場所';
+
+  @override
+  String homeSuggestAdded(String date) {
+    return '$dateの予定に入れました';
+  }
+
+  @override
+  String homeJustWentHeading(String date) {
+    return '$dateのおでかけ';
+  }
+
+  @override
+  String get homeUpcomingTitle => 'これから';
+
+  @override
+  String get mapPickSearchLabel => '住所・駅・施設の名前で探す';
+
+  @override
+  String get mapPickSearchTooltip => '検索';
+
+  @override
+  String get mapPickSearchEmpty => '見つかりませんでした。住所や駅の名前で探すか、地図を押して決めてください。';
+
+  @override
+  String get commonOptional => '任意';
+
+  @override
+  String get planPlacePick => '場所を選ぶ';
+
+  @override
+  String get makeMemoryAddMore => '追加';
+
+  @override
+  String get commonAdd => '追加';
+
+  @override
+  String get pairingTitle => 'ふたりの手帳をはじめる';
+
+  @override
+  String get pairingSubtitle => '手帳を作るか、相手の手帳に参加するかを選びます。';
+
+  @override
+  String get pairingCodeHint => '例: ABCDE-23456';
+
+  @override
+  String settingsPartnerBirthdayUnset(String name) {
+    return '$nameが設定すると出ます';
+  }
 }

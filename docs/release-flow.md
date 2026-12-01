@@ -250,7 +250,7 @@ CI のマシンには Xcode のアカウントがないので、配布用の証�
    - iOS のキーは Maps SDK for iOS だけに使え、バンドル ID `com.watsuwo.odekake` からだけ使えるように制限している。`app/ios/Runner/AppDelegate.swift` の `GMSServices.provideAPIKey` に入れる。
    - Android のキーは Maps SDK for Android だけに使えるように制限している。`app/android/app/src/main/AndroidManifest.xml` の `com.google.android.geo.API_KEY` に入れる。アプリでの制限(パッケージ名と署名の SHA-1)は、アップロード鍵と Play のアプリ署名鍵の SHA-1 がそろってから、デバッグ用の鍵の分と合わせて足す(足す前に足りない鍵で作ったビルドは地図が出なくなる)。
    - どちらのキーもアプリに入るので秘密ではない(守りは上の制限で行う)。モバイルの SDK で地図を出すのは無料。
-2. 場所の検索(Places API)と住所からの位置の検索(Geocoding API)は従量課金なので使わない。位置は共有元の URL(Google マップの URL・ページに書かれた緯度経度)から Cloud Functions の `fetchPlacePreview` で読み取るか、場所の画面の「地図で位置を決める」で地図を押して決める。
+2. 場所の検索(Places API)と住所からの位置の検索(Geocoding API)は従量課金なので使わない。位置は共有元の URL(Google マップの URL・ページに書かれた緯度経度)から Cloud Functions の `fetchPlacePreview` で読み取るか、場所の画面の「地図で位置を決める」で地図を押して決める。地図の画面の検索は、端末の住所検索(iOS の CLGeocoder・Android の Geocoder。`geocoding` パッケージ)を使う。無料で、キーも要らない。
 
 ### 9.6 費用の目安
 

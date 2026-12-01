@@ -352,13 +352,7 @@ class _MemoryCard extends ConsumerWidget {
             if (memory.photos.isNotEmpty)
               AspectRatio(
                 aspectRatio: 16 / 9,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    MemoryPhoto(memory.photos.first),
-                    Positioned(right: 4, bottom: 4, child: addButton),
-                  ],
-                ),
+                child: MemoryPhoto(memory.photos.first),
               ),
             ListTile(
               // 写真がないときは、行った場所のタグのアイコン (場所がなければ日付) を、サムネの代わりに出す
@@ -383,7 +377,8 @@ class _MemoryCard extends ConsumerWidget {
                                   ),
                             ),
                     ),
-              trailing: memory.photos.isNotEmpty ? null : addButton,
+              // 写真を足すボタンは、写真の上に重ねず、名前の行の右に置く (右下の追加ボタンと重ならないように)
+              trailing: addButton,
               title: Text(memory.title),
               subtitle: Text(
                 [

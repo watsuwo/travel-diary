@@ -142,19 +142,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addMemoryTooltip => 'Add memory';
 
   @override
-  String homeNextAnniversary(String anniversary, String date, String relative) {
-    return 'Next: $anniversary ($date · $relative)';
-  }
-
-  @override
   String get homeNextPlanHeading => 'Next outing';
-
-  @override
-  String get homeNoNextPlan => 'No outing planned yet';
-
-  @override
-  String get homeNoNextPlanHint =>
-      'Pick a place and tap \"Go on this day\" to make a plan';
 
   @override
   String homeMakeMemoryPrompt(String title) {
@@ -176,21 +164,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inviteTitle => 'Invite your partner';
 
   @override
-  String invitePlacesSaved(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count places saved so far',
-      one: '1 place saved so far',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get inviteSendLine => 'Send via LINE';
 
   @override
-  String get inviteCopy => 'Copy message';
+  String get inviteCopy => 'Copy';
 
   @override
   String get inviteCopied => 'Invitation copied';
@@ -200,9 +177,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your partner can join once the app is connected to the server.';
 
   @override
-  String inviteExpiresAt(String date) {
-    return 'Valid until $date';
-  }
+  String get inviteLifetime => 'Valid for 24 hours after it is issued';
 
   @override
   String get inviteExpired => 'This invite code has expired. Issue a new one.';
@@ -296,7 +271,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savePlaceTagLabel => 'Tag';
 
   @override
-  String get savePlaceUrlLabel => 'URL (optional)';
+  String get savePlaceUrlLabel => 'URL';
 
   @override
   String get savePlaceUrlHint => 'A link from Instagram, Google Maps, etc.';
@@ -312,7 +287,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savePlaceLocationLabel => 'Location on the map';
 
   @override
-  String get savePlaceLocationUnset => 'Pick on the map (optional)';
+  String get savePlaceLocationUnset => 'Pick on the map';
 
   @override
   String get savePlaceLocationSet => 'Set';
@@ -332,7 +307,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get placeAddressHeading => 'Address or area';
+  String get placeAddressHeading => 'Location';
 
   @override
   String get placeOpenMap => 'Open in Maps';
@@ -416,39 +391,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memoryPlaceHeading => 'Place';
 
   @override
-  String get pairingFeaturesHeading => 'What you can do together';
-
-  @override
-  String get pairingFeaturePlacesLabel => 'Someday';
-
-  @override
-  String get pairingFeaturePlacesTitle => 'Collect places to go';
-
-  @override
-  String get pairingFeaturePlacesBody =>
-      'Save spots you find on Instagram or Google Maps, together.';
-
-  @override
-  String get pairingFeaturePlansLabel => 'Next';
-
-  @override
-  String get pairingFeaturePlansTitle => 'Make plans';
-
-  @override
-  String get pairingFeaturePlansBody =>
-      'See the days you\'re both free and pick one right away.';
-
-  @override
-  String get pairingFeatureMemoriesLabel => 'So far';
-
-  @override
-  String get pairingFeatureMemoriesTitle => 'Keep memories';
-
-  @override
-  String get pairingFeatureMemoriesBody =>
-      'Keep photos and a note from each outing in your shared album.';
-
-  @override
   String get pairingNameLabel => 'Your nickname';
 
   @override
@@ -470,20 +412,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pairingStartHint =>
-      'After you start, send the invite code to your partner. You can save places even before they join.';
+      'After you start, send the invite code to your partner.';
 
   @override
   String get pairingJoinHint =>
-      'If your partner sent you an invite code, enter your nickname and then join.';
+      'Join your partner\'s notebook with the invite code they sent you.';
 
   @override
-  String get pairingJoin => 'Join with invite code';
-
-  @override
-  String get pairingJoinDialogTitle => 'Join with invite code';
-
-  @override
-  String get pairingCodeLabel => '6-character code from your partner';
+  String get pairingCodeLabel => 'Invite code';
 
   @override
   String get pairingJoinSubmit => 'Join';
@@ -790,11 +726,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String homeNextSpecialDay(String label, String date, String relative) {
-    return '$label ($date, $relative)';
-  }
-
-  @override
   String get homeBirthdayPromptTitle => 'Add your birthday?';
 
   @override
@@ -901,14 +832,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsNotDetermined => 'Notifications are not on yet.';
 
   @override
-  String get notificationsEnable => 'Turn on notifications';
+  String get notificationsEnable => 'Turn on';
 
   @override
   String get notificationsCategoryPartner => 'Partner activity';
 
   @override
-  String get notificationsCategoryPartnerDetail =>
-      'Saves, places you both want, plans, memories';
+  String get notificationsCategoryPartnerDetail => 'Saves, plans, memories';
 
   @override
   String get notificationsCategoryPlanReminder => 'Day before a plan';
@@ -1362,9 +1292,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeViewPlan => 'View plan';
 
   @override
-  String get placeScheduleAnother => 'Go on another day too';
-
-  @override
   String datePickAlreadyPlanned(String date) {
     return 'This place is already planned for $date.';
   }
@@ -1394,7 +1321,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planDateLabel => 'Date';
 
   @override
-  String get planPlaceLabel => 'Place (optional)';
+  String get planPlaceLabel => 'Place';
 
   @override
   String get planPlaceNone => 'None';
@@ -1414,17 +1341,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get memoryPlaceLabel => 'Place (optional)';
+  String get memoryPlaceLabel => 'Place';
 
   @override
   String get pairingModeCreate => 'New notebook';
 
   @override
   String get pairingModeJoin => 'Join with code';
-
-  @override
-  String get pairingCreateModeHint =>
-      'If your partner sent you an invite code, choose \"Join with code\".';
 
   @override
   String get savePlaceDuplicateTitle => 'Save again?';
@@ -1477,7 +1400,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get howToPlacesBody =>
-      'Save places you want to go together. When you both heart a place, it moves to the top.';
+      'Save places you want to go together. Places your partner saved show who saved them. Places you have been move to the Visited list.';
 
   @override
   String get howToPlansTitle => 'Make a plan (upcoming)';
@@ -1612,8 +1535,138 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planTimeLabel => 'Start time';
 
   @override
-  String get planTimeUnset => 'Optional';
+  String get planTimeUnset => 'Pick a time';
 
   @override
   String get planTimeClear => 'Remove time';
+
+  @override
+  String get settingsAddAnniversary => 'Add anniversary';
+
+  @override
+  String get settingsAddAnniversaryHint =>
+      'Show special days, like the day you first met, on the calendar.';
+
+  @override
+  String get anniversaryAddTitle => 'New anniversary';
+
+  @override
+  String get anniversaryEditTitle => 'Edit anniversary';
+
+  @override
+  String get anniversaryName => 'Name';
+
+  @override
+  String get anniversaryNameHint => 'e.g. The day we first met';
+
+  @override
+  String get anniversaryDate => 'Date';
+
+  @override
+  String get anniversaryDateUnset => 'Not selected';
+
+  @override
+  String get anniversaryNote =>
+      'Shown on the calendar every year. Shared with your partner.';
+
+  @override
+  String anniversaryDeleteConfirm(String title) {
+    return 'Delete “$title”? It will also be removed from your partner\'s calendar.';
+  }
+
+  @override
+  String get planTimeDone => 'Use this time';
+
+  @override
+  String placeSavedByOn(String name, String date) {
+    return 'Saved by $name on $date';
+  }
+
+  @override
+  String placeVisitCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Visited $count times',
+      one: 'Visited once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get placeSourceHeading => 'Saved from';
+
+  @override
+  String get placeMemoriesHeading => 'Memories here';
+
+  @override
+  String get placeNoLocation =>
+      'No location yet. Set it on the map to add a pin to your places map.';
+
+  @override
+  String get homeSuggestHeading => 'Where to next?';
+
+  @override
+  String homeSuggestFreeDay(String date) {
+    return '$date is free';
+  }
+
+  @override
+  String get homeSuggestNoPlaces =>
+      'Save places you want to go, and ideas will show up here.';
+
+  @override
+  String get homeSuggestOpenPlaces => 'See places';
+
+  @override
+  String get homeSuggestAnother => 'Another place';
+
+  @override
+  String homeSuggestAdded(String date) {
+    return 'Added to $date';
+  }
+
+  @override
+  String homeJustWentHeading(String date) {
+    return 'Your outing on $date';
+  }
+
+  @override
+  String get homeUpcomingTitle => 'Coming up';
+
+  @override
+  String get mapPickSearchLabel => 'Search by address, station, or landmark';
+
+  @override
+  String get mapPickSearchTooltip => 'Search';
+
+  @override
+  String get mapPickSearchEmpty =>
+      'Nothing found. Try an address or station name, or tap the map.';
+
+  @override
+  String get commonOptional => 'Optional';
+
+  @override
+  String get planPlacePick => 'Pick a place';
+
+  @override
+  String get makeMemoryAddMore => 'Add';
+
+  @override
+  String get commonAdd => 'Add';
+
+  @override
+  String get pairingTitle => 'Start your shared notebook';
+
+  @override
+  String get pairingSubtitle => 'Create a notebook, or join your partner\'s.';
+
+  @override
+  String get pairingCodeHint => 'e.g. ABCDE-23456';
+
+  @override
+  String settingsPartnerBirthdayUnset(String name) {
+    return 'Shows up once $name adds it';
+  }
 }

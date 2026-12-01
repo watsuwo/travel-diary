@@ -168,14 +168,16 @@ class HomeShellState extends ConsumerState<HomeShell> {
   }
 
   Widget? _fab(BuildContext context) => switch (_index) {
-    1 => FloatingActionButton(
+    // 右下の追加ボタンは、どのタブも「＋ 文字」の形にそろえる (docs/DESIGN.md「追加ボタン」)
+    1 => FloatingActionButton.extended(
       key: const Key('calendar.add'),
       // タブを切り替えた直後に画面を開くと (通知を押したときなど)、切り替わりの途中で古いボタンと新しいボタンが
       // 同時にあり、同じ名札 (Hero のタグ) だと例外になる。タブごとに分ける
       heroTag: 'fab.calendar',
       tooltip: context.l10n.addPlanTooltip,
       onPressed: () => _calendar.currentState?.addPlan(),
-      child: const Icon(Icons.add),
+      icon: const Icon(Icons.add),
+      label: Text(context.l10n.commonAdd),
     ),
     2 => FloatingActionButton.extended(
       key: const Key('places.add'),
@@ -184,14 +186,15 @@ class HomeShellState extends ConsumerState<HomeShell> {
       label: Text(context.l10n.savePlaceButton),
       onPressed: () => showSavePlaceSheet(context),
     ),
-    3 => FloatingActionButton(
+    3 => FloatingActionButton.extended(
       key: const Key('memories.add'),
       heroTag: 'fab.memories',
       tooltip: context.l10n.addMemoryTooltip,
       onPressed: () => Navigator.of(
         context,
       ).push(MaterialPageRoute<void>(builder: (_) => const MakeMemoryScreen())),
-      child: const Icon(Icons.add),
+      icon: const Icon(Icons.add),
+      label: Text(context.l10n.commonAdd),
     ),
     _ => null,
   };

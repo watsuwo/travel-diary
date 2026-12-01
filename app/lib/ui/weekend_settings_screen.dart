@@ -7,6 +7,7 @@ import '../data/weekend_service.dart';
 import '../domain/weekend.dart';
 import '../state/app_controller.dart';
 import '../state/weekend_controller.dart';
+import 'confirm.dart';
 import 'l10n.dart';
 import 'section_heading.dart';
 
@@ -122,23 +123,15 @@ class _WeekendSettingsScreenState extends ConsumerState<WeekendSettingsScreen> {
 
   Future<void> _stop() async {
     final l = context.l10n;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(l.weekendStop),
-        content: Text(l.weekendStopBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialog).pop(false),
-            child: Text(l.commonCancel),
-          ),
-          TextButton(
-            key: const Key('weekendSettings.stopConfirm'),
-            onPressed: () => Navigator.of(dialog).pop(true),
-            child: Text(l.weekendStopConfirm),
-          ),
-        ],
-      ),
+    final ok = await showConfirmDialog(
+      context,
+      title: l.weekendStop,
+      body: l.weekendStopBody,
+      cancelLabel: l.commonCancel,
+      confirmLabel: l.weekendStopConfirm,
+      destructive: true,
+
+      confirmKey: const Key('weekendSettings.stopConfirm'),
     );
     if (ok != true || !mounted) return;
     final messenger = ScaffoldMessenger.of(context);

@@ -4,7 +4,7 @@ description: "おでかけ — ふたりの行きたい場所・予定・思い�
 publish_to: 'none'
 
 # バージョン名+ビルド番号。上げ方は docs/release-flow.md の「バージョン名の上げ方」。+N は CI が上書きする
-version: 1.6.1+9
+version: 1.7.0+10
 
 environment:
   sdk: ^3.14.0
@@ -53,6 +53,8 @@ dependencies:
   flutter_timezone: ^5.1.1
   photo_manager: ^3.12.0
   firebase_app_check: 0.5.1
+  cupertino_ui: ^1.1.7
+  geocoding: ^5.0.1
 
 dev_dependencies:
   flutter_test:

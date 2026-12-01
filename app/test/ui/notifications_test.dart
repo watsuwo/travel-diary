@@ -13,6 +13,18 @@ import 'flow_test.dart' show openTab;
 
 const prompt = Key('home.notificationPrompt');
 
+/// ホームのやることの行のボタンを押す。行は今日の質問・これからより下にあるので、見えるところまで送ってから押す。
+Future<void> tapHomeRow(WidgetTester t, Key key) async {
+  await t.scrollUntilVisible(
+    find.byKey(key),
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await t.drag(find.byType(Scrollable).first, const Offset(0, -200));
+  await t.pumpAndSettle();
+  await t.tap(find.byKey(key));
+}
+
 Future<void> openNotificationSettings(WidgetTester t) async {
   await openTab(t, '設定');
   await t.pumpAndSettle();
@@ -69,7 +81,7 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      await t.tap(find.byKey(const Key('home.notificationPrompt.enable')));
+      await tapHomeRow(t, const Key('home.notificationPrompt.enable'));
       await t.pumpAndSettle();
 
       expect(service.requests, 1);
@@ -103,7 +115,7 @@ void main() {
       }
 
       await open(DateTime(2024, 5, 1, 10));
-      await t.tap(find.byKey(const Key('home.notificationPrompt.later')));
+      await tapHomeRow(t, const Key('home.notificationPrompt.later'));
       await t.pumpAndSettle();
       expect(find.byKey(prompt), findsNothing);
       expect(service.requests, 0);
@@ -112,7 +124,7 @@ void main() {
       expect(find.byKey(prompt), findsNothing, reason: '6 日後');
       await open(DateTime(2024, 5, 8, 10));
       expect(find.byKey(prompt), findsOneWidget, reason: '7 日後');
-      await t.tap(find.byKey(const Key('home.notificationPrompt.later')));
+      await tapHomeRow(t, const Key('home.notificationPrompt.later'));
       await t.pumpAndSettle();
 
       await open(DateTime(2024, 6, 1, 10));
@@ -195,6 +207,8 @@ void main() {
       await t.pumpAndSettle();
       expect(service.registered.last['hideContent'], isFalse);
       await openNotificationSettings(t);
+      await t.ensureVisible(find.byKey(const Key('notifications.showContent')));
+      await t.pumpAndSettle();
       await t.tap(find.byKey(const Key('notifications.showContent')));
       await t.pumpAndSettle();
       expect(service.registered.last['hideContent'], isTrue);
