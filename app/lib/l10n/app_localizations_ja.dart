@@ -506,25 +506,36 @@ class AppLocalizationsJa extends AppLocalizations {
   String get unpairIntro => '解除すると、次のようになります。';
 
   @override
-  String get unpairConsequenceSharing =>
-      '相手との共有が止まります。「1年前の今日」や「思い出にする？」も出なくなります。';
+  String get unpairConsequenceSharing => '共有が止まります';
 
   @override
-  String get unpairConsequenceNoApproval => '相手の承認はいりません。解除すると元に戻せません。';
+  String get unpairConsequenceSharingDetail => '「1年前の今日」や「思い出にする？」も出なくなります。';
+
+  @override
+  String get unpairConsequenceNoApproval => '元に戻せません';
+
+  @override
+  String get unpairConsequenceNoApprovalDetail => '相手の承認はいりません。';
 
   @override
   String unpairConsequenceDeletion(int days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '$days日後に、ふたりの行きたい場所・予定・思い出・写真をすべて削除します。',
+      other: '$days日後にすべて削除します',
     );
     return '$_temp0';
   }
 
   @override
-  String get unpairConsequenceExport =>
-      'それまでは、自分が作った行きたい場所・予定・思い出と写真を書き出せます。相手が作ったものは書き出せません。';
+  String get unpairConsequenceDeletionDetail => 'ふたりの行きたい場所・予定・思い出・写真を削除します。';
+
+  @override
+  String get unpairConsequenceExport => 'それまでは書き出せます';
+
+  @override
+  String get unpairConsequenceExportDetail =>
+      '自分が作った行きたい場所・予定・思い出と写真です。相手が作ったものは書き出せません。';
 
   @override
   String get unpairConfirmTitle => 'ペアを解除しますか？';
@@ -948,30 +959,51 @@ class AppLocalizationsJa extends AppLocalizations {
   String get deleteAccountIntro => '削除すると、次のようになります。';
 
   @override
-  String get deleteAccountConsequenceUnpair =>
-      'ペアを解除し、相手との共有が止まります。相手の承認はいりません。';
+  String get deleteAccountConsequenceUnpair => 'ペアを解除します';
 
   @override
-  String get deleteAccountConsequenceMine =>
-      '自分が作った行きたい場所・予定・思い出と写真・記念日・今日の質問の答えを、すぐに削除します。相手の画面からも消えます。';
+  String get deleteAccountConsequenceUnpairDetail =>
+      '相手との共有が止まります。相手の承認はいりません。';
+
+  @override
+  String get deleteAccountConsequenceMine => '自分の投稿をすぐに削除します';
+
+  @override
+  String get deleteAccountConsequenceMineDetail =>
+      '自分が作った行きたい場所・予定・思い出と写真・記念日・今日の質問の答えです。相手の画面からも消えます。';
 
   @override
   String deleteAccountConsequencePartner(int days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '相手が作ったものは、相手が書き出せるように残し、ペアの解除から$days日後に削除します。',
+      other: '相手の投稿は$days日後に削除します',
     );
     return '$_temp0';
   }
 
   @override
-  String get deleteAccountConsequenceIrreversible =>
-      '削除すると元に戻せません。Apple・Google のアカウントでログインし直しても、データには戻れません。';
+  String deleteAccountConsequencePartnerDetail(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '相手が書き出せるように、ペアの解除から$days日のあいだ残します。',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get deleteAccountConsequenceApple =>
-      '削除の前に、本人の確かめのため、Apple でもう一度ログインします。';
+  String get deleteAccountConsequenceIrreversible => '元に戻せません';
+
+  @override
+  String get deleteAccountConsequenceIrreversibleDetail =>
+      'Apple・Google のアカウントでログインし直しても、データには戻れません。';
+
+  @override
+  String get deleteAccountConsequenceApple => 'Apple でもう一度ログインします';
+
+  @override
+  String get deleteAccountConsequenceAppleDetail => '削除の前に、本人の確かめのために出ます。';
 
   @override
   String get deleteAccountExportHint => '残しておきたい投稿は、削除の前に書き出してください。';

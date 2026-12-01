@@ -8,6 +8,7 @@ import '../state/app_controller.dart';
 import 'confirm.dart';
 import 'format.dart';
 import 'l10n.dart';
+import 'section_heading.dart';
 
 /// ファイルを OS の共有シートで渡す。origin は iPad で共有シートを出す位置。テストでは差し替える。
 final shareFilesProvider =
@@ -26,11 +27,31 @@ final shareFilesProvider =
 class UnpairScreen extends ConsumerWidget {
   const UnpairScreen({super.key});
 
-  static List<(IconData, String)> _consequences(AppLocalizations l) => [
-    (Icons.link_off, l.unpairConsequenceSharing),
-    (Icons.person_off_outlined, l.unpairConsequenceNoApproval),
-    (Icons.delete_outline, l.unpairConsequenceDeletion(retentionDays)),
-    (Icons.ios_share, l.unpairConsequenceExport),
+  static List<Consequence> _consequences(AppLocalizations l) => [
+    (
+      Icons.link_off,
+      l.unpairConsequenceSharing,
+      l.unpairConsequenceSharingDetail,
+      warn: false,
+    ),
+    (
+      Icons.delete_outline,
+      l.unpairConsequenceDeletion(retentionDays),
+      l.unpairConsequenceDeletionDetail,
+      warn: false,
+    ),
+    (
+      Icons.ios_share,
+      l.unpairConsequenceExport,
+      l.unpairConsequenceExportDetail,
+      warn: false,
+    ),
+    (
+      Icons.undo,
+      l.unpairConsequenceNoApproval,
+      l.unpairConsequenceNoApprovalDetail,
+      warn: true,
+    ),
   ];
 
   Future<void> _unpair(BuildContext context, WidgetRef ref) async {
@@ -42,7 +63,6 @@ class UnpairScreen extends ConsumerWidget {
       cancelLabel: l.commonCancel,
       confirmLabel: l.unpairConfirmSubmit,
       destructive: true,
-
       confirmKey: const Key('unpair.confirm'),
     );
     if (ok != true) return;
@@ -54,33 +74,164 @@ class UnpairScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final l = context.l10n;
     return Scaffold(
       appBar: AppBar(title: Text(l.unpairTitle)),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [
-          Text(l.unpairIntro, style: theme.textTheme.titleMedium),
-          const SizedBox(height: 8),
-          for (final (icon, text) in _consequences(l))
-            ListTile(leading: Icon(icon), title: Text(text)),
-          const SizedBox(height: 24),
-          FilledButton(
-            key: const Key('unpair.submit'),
-            style: FilledButton.styleFrom(
-              backgroundColor: theme.colorScheme.error,
-              foregroundColor: theme.colorScheme.onError,
-            ),
-            onPressed: () => _unpair(context, ref),
-            child: Text(l.unpairSubmit),
+          SectionHeading(
+            l.unpairIntro,
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 10),
           ),
-          const SizedBox(height: 8),
-          OutlinedButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(l.commonCancel),
-          ),
+          ConsequenceCard(_consequences(l)),
         ],
+      ),
+      bottomNavigationBar: DestructiveActions(
+        submitKey: const Key('unpair.submit'),
+        submitLabel: l.unpairSubmit,
+        onSubmit: () => _unpair(context, ref),
+      ),
+    );
+  }
+}
+
+/// 解除・削除で起きることの 1 行: アイコン・短い題・説明。
+typedef Consequence = (IconData icon, String title, String detail, {bool warn});
+
+/// 解除・削除の画面の「起きること」のカード。設定の行と同じ形 (左に丸いアイコン、太字の題、灰色の説明)。
+/// 元に戻せないことの行 (warn) は赤くする。
+class ConsequenceCard extends StatelessWidget {
+  const ConsequenceCard(this.items, {super.key});
+
+  final List<Consequence> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Card(
+      child: Column(
+        children: [
+          for (final (i, (icon, title, detail, :warn)) in items.indexed) ...[
+            if (i > 0) const Divider(height: 1, indent: 68),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CircleAvatar(
+                    radius: 18,
+                    backgroundColor: warn
+                        ? scheme.errorContainer
+                        : scheme.secondaryContainer,
+                    child: Icon(
+                      icon,
+                      size: 20,
+                      color: warn ? scheme.error : scheme.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 2),
+                        Text(
+                          title,
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: warn ? scheme.error : null,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          detail,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// 解除・削除の画面の下に固定するボタン: 赤い実行のボタンと「やめる」。
+/// [busy] のあいだは、ボタンの代わりに [busyLabel] とくるくるを出す。
+class DestructiveActions extends StatelessWidget {
+  const DestructiveActions({
+    super.key,
+    required this.submitKey,
+    required this.submitLabel,
+    required this.onSubmit,
+    this.busy = false,
+    this.busyLabel,
+  });
+
+  final Key submitKey;
+  final String submitLabel;
+  final VoidCallback onSubmit;
+  final bool busy;
+  final String? busyLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final l = context.l10n;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+        child: busy
+            ? SizedBox(
+                height: 52 + 8 + 44,
+                child: Semantics(
+                  liveRegion: true,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                      const SizedBox(width: 12),
+                      Flexible(child: Text(busyLabel ?? '')),
+                    ],
+                  ),
+                ),
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  FilledButton(
+                    key: submitKey,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                      backgroundColor: scheme.error,
+                      foregroundColor: scheme.onError,
+                    ),
+                    onPressed: onSubmit,
+                    child: Text(submitLabel),
+                  ),
+                  const SizedBox(height: 8),
+                  TextButton(
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size.fromHeight(44),
+                      foregroundColor: scheme.onSurfaceVariant,
+                    ),
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text(l.commonCancel),
+                  ),
+                ],
+              ),
       ),
     );
   }
@@ -140,43 +291,37 @@ class UnpairedCard extends ConsumerWidget {
 /// 「自分の投稿を書き出す」。自分が作ったものをファイルにして、OS の共有シートに渡す。
 /// ペアを解除したあとのホームと、アカウントの削除の画面で使う。
 class ExportMyPostsButton extends ConsumerWidget {
-  const ExportMyPostsButton({super.key, this.outlined = false});
-
-  /// 枠線だけのボタンにする (ほかに主なボタンがある画面で)。
-  final bool outlined;
-
-  Future<void> _export(BuildContext context, WidgetRef ref) async {
-    final l = context.l10n;
-    final box = context.findRenderObject() as RenderBox?;
-    final origin = box == null
-        ? null
-        : box.localToGlobal(Offset.zero) & box.size;
-    try {
-      final result = await ref
-          .read(appControllerProvider.notifier)
-          .exportMyPosts(questionText: l.question);
-      if (result.missingPhotos > 0 && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l.exportMissingPhotos(result.missingPhotos))),
-        );
-      }
-      await ref.read(shareFilesProvider)(result.paths, origin);
-    } on Object {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l.exportFailed)));
-      }
-    }
-  }
+  const ExportMyPostsButton({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final icon = const Icon(Icons.ios_share);
     final label = Text(l.unpairedExport);
-    void onPressed() => _export(context, ref);
-    return outlined
-        ? OutlinedButton.icon(icon: icon, label: label, onPressed: onPressed)
-        : FilledButton.icon(icon: icon, label: label, onPressed: onPressed);
+    void onPressed() => exportMyPosts(context, ref);
+    return FilledButton.icon(icon: icon, label: label, onPressed: onPressed);
+  }
+}
+
+/// 自分が作ったものをファイルにして、OS の共有シートに渡す。共有シートは [context] の位置から出す (iPad)。
+Future<void> exportMyPosts(BuildContext context, WidgetRef ref) async {
+  final l = context.l10n;
+  final box = context.findRenderObject() as RenderBox?;
+  final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+  try {
+    final result = await ref
+        .read(appControllerProvider.notifier)
+        .exportMyPosts(questionText: l.question);
+    if (result.missingPhotos > 0 && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l.exportMissingPhotos(result.missingPhotos))),
+      );
+    }
+    await ref.read(shareFilesProvider)(result.paths, origin);
+  } on Object {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.exportFailed)));
+    }
   }
 }

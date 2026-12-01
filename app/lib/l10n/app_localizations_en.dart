@@ -528,28 +528,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unpairIntro => 'If you dissolve the pair:';
 
   @override
-  String get unpairConsequenceSharing =>
-      'Sharing with your partner stops. \"1 year ago today\" and \"Turn into a memory?\" will no longer appear.';
+  String get unpairConsequenceSharing => 'Sharing stops';
 
   @override
-  String get unpairConsequenceNoApproval =>
-      'Your partner\'s approval isn\'t needed. This can\'t be undone.';
+  String get unpairConsequenceSharingDetail =>
+      '\"1 year ago today\" and \"Turn into a memory?\" will no longer appear.';
+
+  @override
+  String get unpairConsequenceNoApproval => 'This can\'t be undone';
+
+  @override
+  String get unpairConsequenceNoApprovalDetail =>
+      'Your partner\'s approval isn\'t needed.';
 
   @override
   String unpairConsequenceDeletion(int days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other:
-          'After $days days, all of your shared places, plans, memories, and photos will be deleted.',
-      one: 'After 1 day, all of your shared places, plans, memories, and photos will be deleted.',
+      other: 'Everything is deleted after $days days',
+      one: 'Everything is deleted after 1 day',
     );
     return '$_temp0';
   }
 
   @override
-  String get unpairConsequenceExport =>
-      'Until then, you can export the places, plans, memories, and photos you created. You can\'t export your partner\'s.';
+  String get unpairConsequenceDeletionDetail =>
+      'All of your shared places, plans, memories, and photos.';
+
+  @override
+  String get unpairConsequenceExport => 'You can export until then';
+
+  @override
+  String get unpairConsequenceExportDetail =>
+      'The places, plans, memories, and photos you created. You can\'t export your partner\'s.';
 
   @override
   String get unpairConfirmTitle => 'Dissolve the pair?';
@@ -996,32 +1008,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteAccountIntro => 'If you delete your account:';
 
   @override
-  String get deleteAccountConsequenceUnpair =>
-      'Your pair is dissolved and sharing with your partner stops. Your partner\'s approval isn\'t needed.';
+  String get deleteAccountConsequenceUnpair => 'Your pair is dissolved';
+
+  @override
+  String get deleteAccountConsequenceUnpairDetail =>
+      'Sharing with your partner stops. Your partner\'s approval isn\'t needed.';
 
   @override
   String get deleteAccountConsequenceMine =>
-      'The places, plans, memories and photos, special days, and answers you created are deleted right away. They also disappear from your partner\'s app.';
+      'Your posts are deleted right away';
+
+  @override
+  String get deleteAccountConsequenceMineDetail =>
+      'The places, plans, memories and photos, special days, and answers you created. They also disappear from your partner\'s app.';
 
   @override
   String deleteAccountConsequencePartner(int days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other:
-          'What your partner created is kept so they can export it, and deleted $days days after the pair is dissolved.',
-      one: 'What your partner created is kept so they can export it, and deleted 1 day after the pair is dissolved.',
+      other: 'Your partner\'s posts are deleted after $days days',
+      one: 'Your partner\'s posts are deleted after 1 day',
     );
     return '$_temp0';
   }
 
   @override
-  String get deleteAccountConsequenceIrreversible =>
-      'This can\'t be undone. Signing in again with Apple or Google won\'t bring your data back.';
+  String deleteAccountConsequencePartnerDetail(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other:
+          'They\'re kept for $days days after the pair is dissolved so your partner can export them.',
+      one: 'They\'re kept for 1 day after the pair is dissolved so your partner can export them.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteAccountConsequenceIrreversible => 'This can\'t be undone';
+
+  @override
+  String get deleteAccountConsequenceIrreversibleDetail =>
+      'Signing in again with Apple or Google won\'t bring your data back.';
 
   @override
   String get deleteAccountConsequenceApple =>
-      'To confirm it\'s you, you\'ll sign in with Apple once more before deleting.';
+      'You\'ll sign in with Apple again';
+
+  @override
+  String get deleteAccountConsequenceAppleDetail =>
+      'This confirms it\'s you before deleting.';
 
   @override
   String get deleteAccountExportHint =>
