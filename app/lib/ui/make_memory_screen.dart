@@ -97,7 +97,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
       ref
           .read(appControllerProvider)
           .value
-          ?.placeById(widget.fromPlan!.placeId),
+          ?.placeById(widget.fromPlan!.firstPlaceId),
     );
     if (!mounted) return;
     setState(() {

@@ -1,1 +1,6 @@
-・Place details now start with the name for a cleaner look. Photos from your memories there are still under "Memories here".
+・Search saved places by name or area, filter them by tag, area or who saved them, and sort them.
+・Search memories by title or place name, and sort them newest or oldest first.
+・Place tags are now six: Food, Shops, Sightseeing, Nature, Trips and Other.
+・Deleting a place that's in a plan now tells you the plan stays.
+・Fixed "Undo" messages piling up and showing on a different tab.
+・The birthday sheet's button now stays off until you turn the wheel.

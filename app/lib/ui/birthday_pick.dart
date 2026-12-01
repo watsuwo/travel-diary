@@ -11,14 +11,15 @@ import 'l10n.dart';
 Future<void> pickMyBirthday(BuildContext context, WidgetRef ref) async {
   final data = ref.read(appControllerProvider).requireValue;
   final today = dateOnly(ref.read(clockProvider)());
+  final current = birthdayOf(data.specialDays, data.uid)?.date;
   final picked = await pickDateWheel(
     context,
     title: context.l10n.settingsMyBirthday,
-    initial:
-        birthdayOf(data.specialDays, data.uid)?.date ??
-        DateTime(today.year - 25, today.month, today.day),
+    initial: current ?? DateTime(today.year - 25, today.month, today.day),
     first: DateTime(1900),
     last: today,
+    // まだ入っていなければ、仮の日のまま「完了」を押せない (pairing_screen.dart と同じ)
+    mustTurn: current == null,
   );
   if (picked != null) {
     await ref.read(appControllerProvider.notifier).setMyBirthday(picked);

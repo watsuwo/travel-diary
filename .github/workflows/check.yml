@@ -67,6 +67,8 @@ jobs:
         run: |
           npm ci
           npm test
+      - name: セキュリティルールのテストの型
+        run: npm run typecheck
       - name: セキュリティルールのテスト (エミュレーター)
         run: npm test
       - name: 週末の案の関数のテスト (エミュレーター)

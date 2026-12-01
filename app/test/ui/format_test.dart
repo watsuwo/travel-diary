@@ -74,8 +74,11 @@ void main() {
     );
     expect(PlaceTag.values.map((t) => placeTagLabel(l, t)), [
       'ご飯',
+      'お店',
+      '観光',
+      '自然',
       '旅行',
-      'おでかけ',
+      'その他',
     ]);
 
     l = await load(t, const Locale('en'));
@@ -93,8 +96,11 @@ void main() {
     );
     expect(PlaceTag.values.map((t) => placeTagLabel(l, t)), [
       'Food',
-      'Trip',
-      'Outing',
+      'Shops',
+      'Sightseeing',
+      'Nature',
+      'Trips',
+      'Other',
     ]);
   });
 }

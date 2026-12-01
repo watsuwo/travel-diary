@@ -11,7 +11,7 @@
 
 ## 置き場所(Firestore)
 
-どれもアプリからは読めず書けない(`firebase/firestore.rules`。テストは `firebase/tests/firestore.rules.test.mjs` の「週末の案」)。書くのは `crawler/` が管理者の権限で、読むのは案を作る関数。
+どれもアプリからは読めず書けない(`firebase/firestore.rules`。テストは `firebase/tests/firestore.rules.test.ts` の「週末の案」)。書くのは `crawler/` が管理者の権限で、読むのは案を作る関数。
 
 | コレクション | 中身 |
 | --- | --- |

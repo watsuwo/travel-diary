@@ -14,9 +14,10 @@ import '../support/fakes.dart';
 import 'flow_test.dart' show openTab;
 
 Place place(String id, String name, {PlaceLocation? location}) => Place(
+  updatedAt: DateTime(2024, 1, 1),
   id: id,
   name: name,
-  tag: PlaceTag.outing,
+  tag: PlaceTag.other,
   addedBy: 'me',
   createdAt: DateTime(2024, 1, 1),
   location: location,
@@ -29,6 +30,8 @@ Memory memory(
   List<String> placeIds = const [],
   List<String> photos = const [],
 }) => Memory(
+  createdAt: DateTime(2024),
+  updatedAt: DateTime(2024),
   id: id,
   title: title,
   date: date,
@@ -189,6 +192,29 @@ void main() {
     );
   });
 
+  test('同じ日の思い出は、作った時刻の新しい順に並べる', () {
+    Memory at(String id, DateTime date, DateTime createdAt) => Memory(
+      createdAt: createdAt,
+      updatedAt: createdAt,
+      id: id,
+      title: id,
+      date: date,
+      createdBy: 'me',
+    );
+    final sorted = newestFirst([
+      at('old-same-day', DateTime(2024, 5, 4), DateTime(2024, 5, 4, 9)),
+      at('newer-day', DateTime(2024, 5, 5), DateTime(2024, 5, 5, 8)),
+      at('new-same-day', DateTime(2024, 5, 4), DateTime(2024, 5, 4, 21)),
+      at('mid-same-day', DateTime(2024, 5, 4), DateTime(2024, 5, 4, 15)),
+    ]);
+    expect(sorted.map((m) => m.id), [
+      'newer-day',
+      'new-same-day',
+      'mid-same-day',
+      'old-same-day',
+    ]);
+  });
+
   testWidgets('思い出の詳細で、写真が一覧で見え、押すと大きく見られる。めくると何枚目かが変わる', (t) async {
     await open(t);
     // アルバムの 2 枚目 (初めてのカフェの 1 枚目) から開く
@@ -262,7 +288,13 @@ void main() {
     await t.scrollUntilVisible(
       find.byKey(const Key('memories.thumb.m5')),
       200,
-      scrollable: find.byType(Scrollable).first,
+      // 思い出の一覧 (検索欄の中の Scrollable ではなく)
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     expect(find.byKey(const Key('memories.thumb.m5')), findsOneWidget);
     expect(find.text('3/1'), findsOneWidget);
@@ -313,6 +345,9 @@ void main() {
     expect(find.text('今年'), findsOneWidget);
     expect(find.text('去年'), findsOneWidget);
 
+    // 年の札は横に流せる (右に並べ替えの札がある)。見えるところまで送ってから押す
+    await t.ensureVisible(find.byKey(const Key('memories.year.2023')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('memories.year.2023')));
     await t.pumpAndSettle();
     expect(find.text('2023年'), findsOneWidget);
@@ -321,6 +356,8 @@ void main() {
     await show(t, 'アルバム');
     expect(find.bySemanticsLabel(RegExp('今年')), findsNothing);
 
+    await t.ensureVisible(find.byKey(const Key('memories.year.all')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('memories.year.all')));
     await t.pumpAndSettle();
     await show(t, 'タイムライン');

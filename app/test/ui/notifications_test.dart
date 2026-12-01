@@ -274,6 +274,7 @@ void main() {
     final data = seededData(withPartner: true).copyWith(
       places: [
         Place(
+          updatedAt: fixedToday,
           id: 'p1',
           name: '海辺のカフェ',
           tag: PlaceTag.food,
@@ -283,6 +284,8 @@ void main() {
       ],
       plans: [
         Plan(
+          createdAt: DateTime(2024),
+          updatedAt: DateTime(2024),
           id: 'plan1',
           title: '水族館',
           date: DateTime(2024, 6, 8),
@@ -291,6 +294,8 @@ void main() {
       ],
       memories: [
         Memory(
+          createdAt: DateTime(2024),
+          updatedAt: DateTime(2024),
           id: 'm1',
           title: '花火大会',
           date: DateTime(2024, 4, 20),

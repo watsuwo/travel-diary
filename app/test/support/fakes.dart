@@ -15,6 +15,7 @@ import 'package:odekake_techo/data/authenticator.dart';
 import 'package:odekake_techo/data/calendar_sync_store.dart';
 import 'package:odekake_techo/data/device_calendar_source.dart';
 import 'package:odekake_techo/data/hint_store.dart';
+import 'package:odekake_techo/data/list_settings_store.dart';
 import 'package:odekake_techo/data/notification_service.dart';
 import 'package:odekake_techo/data/photo_library.dart';
 import 'package:odekake_techo/domain/photo_candidates.dart';
@@ -120,6 +121,7 @@ List<Override> testOverrides({
   FakeCalendarSource? calendar,
   MemoryCalendarSyncStore? calendarSync,
   MemoryHintStore? hints,
+  MemoryListSettingsStore? listSettings,
   List<List<String>>? shared,
   MemoryNotificationSettingsStore? notificationSettings,
   FakeNotificationService? notifications,
@@ -127,6 +129,7 @@ List<Override> testOverrides({
   MapViewBuilder? mapView,
   FakeWeekendService? weekend,
   PlaceSearch? placeSearch,
+  PlaceAreaLookup? placeAreaLookup,
 }) => [
   appRepositoryProvider.overrideWithValue(repo),
   photoStoreProvider.overrideWithValue(
@@ -144,6 +147,9 @@ List<Override> testOverrides({
     calendarSync ?? MemoryCalendarSyncStore(),
   ),
   hintStoreProvider.overrideWithValue(hints ?? MemoryHintStore()),
+  listSettingsStoreProvider.overrideWithValue(
+    listSettings ?? MemoryListSettingsStore(),
+  ),
   notificationSettingsStoreProvider.overrideWithValue(
     notificationSettings ?? MemoryNotificationSettingsStore(),
   ),
@@ -162,6 +168,10 @@ List<Override> testOverrides({
   // 地図の検索は端末の機能なので、渡さなければ何も見つからないことにする
   placeSearchProvider.overrideWithValue(
     placeSearch ?? (_, _) async => const [],
+  ),
+  // 逆の住所検索 (位置から地域) も端末の機能なので、渡さなければ何も見つからないことにする
+  placeAreaLookupProvider.overrideWithValue(
+    placeAreaLookup ?? (_, _) async => null,
   ),
   // 週末の案は、渡さなければ使えない版 (Firebase につないでいない) と同じにする
   weekendServiceProvider.overrideWithValue(weekend),
@@ -447,11 +457,13 @@ class FakeWeekendService implements WeekendService {
 
 /// 日付を回して選ぶシート (pickDateWheel) で、[date] にして「この日にする」を押す。省略したらはじめの日のまま。
 Future<void> chooseWheelDate(WidgetTester t, [DateTime? date]) async {
-  if (date != null) {
-    t
-        .widget<CupertinoDatePicker>(find.byKey(const Key('date.wheel')))
-        .onDateTimeChanged(date);
-  }
+  // 日を渡さなければ、ホイールを回して元の日に戻したことにする
+  // (誕生日のように、回すまで「完了」を押せないシートがある)
+  final wheel = t.widget<CupertinoDatePicker>(
+    find.byKey(const Key('date.wheel')),
+  );
+  wheel.onDateTimeChanged(date ?? wheel.initialDateTime);
+  await t.pump();
   await t.tap(find.byKey(const Key('date.done')));
   await t.pumpAndSettle();
 }

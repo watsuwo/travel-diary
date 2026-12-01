@@ -191,7 +191,7 @@ void main() {
     }
   });
 
-  test('Answer と、だれがいつ答えたかは JSON で往復でき、古いデータ (項目なし) は空として読む', () {
+  test('Answer と、だれがいつ答えたかは JSON で往復できる', () {
     final data = _data(
       progress: {
         'q001': {'me': DateTime(2024, 5, 1), 'you': DateTime(2024, 4, 30)},
@@ -204,9 +204,6 @@ void main() {
     expect(back.questionProgress, data.questionProgress);
     expect(back.answers.single.toJson(), data.answers.single.toJson());
 
-    final old = AppData.fromJson({'uid': 'me'});
-    expect(old.answers, isEmpty);
-    expect(old.questionProgress, isEmpty);
     // 日付として読めないものは除く
     expect(questionProgressFromJson({'me': '2024-05-01', 'you': 3}), {
       'me': DateTime(2024, 5, 1),

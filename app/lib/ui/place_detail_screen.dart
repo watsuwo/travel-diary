@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../data/hint_store.dart';
+import '../domain/memory_views.dart';
 import '../domain/models.dart';
 import '../domain/place_preview.dart';
 import '../domain/planning.dart';
@@ -65,10 +66,10 @@ class PlaceDetailScreen extends ConsumerWidget {
       skipped: skipped,
     );
     // ここでの思い出 (新しい順)
-    final memories = [
+    final memories = newestFirst([
       for (final m in data.memories)
         if (m.placeIds.contains(place.id)) m,
-    ]..sort((a, b) => b.date.compareTo(a.date));
+    ]);
     final source = webUrl(place.url);
 
     return Scaffold(
@@ -83,10 +84,19 @@ class PlaceDetailScreen extends ConsumerWidget {
             tooltip: l.commonDeleteTooltip,
             icon: const Icon(Icons.delete_outline),
             onPressed: () async {
-              if (!await confirmDelete(
-                context,
-                l.placeDeleteConfirm(place.name),
-              )) {
+              // 予定に入れていれば、予定は残ることも書く (場所と一緒に消えるのか分からないので)
+              final plans = [
+                for (final p in data.plans)
+                  if (p.placeIds.contains(place.id)) p,
+              ];
+              if (!await confirmDelete(context, switch (plans) {
+                [] => l.placeDeleteConfirm(place.name),
+                [final only] => l.placeDeleteConfirmPlan(
+                  place.name,
+                  formatDate(l, only.date),
+                ),
+                _ => l.placeDeleteConfirmPlans(place.name, plans.length),
+              })) {
                 return;
               }
               await ref

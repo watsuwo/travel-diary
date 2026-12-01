@@ -8,6 +8,7 @@ import 'package:odekake_techo/ui/place_detail_screen.dart';
 import '../support/fakes.dart';
 
 Place place(String id, String by, DateTime at) => Place(
+  updatedAt: at,
   id: id,
   name: 'ラーメン$id',
   tag: PlaceTag.food,
@@ -15,8 +16,14 @@ Place place(String id, String by, DateTime at) => Place(
   createdAt: at,
 );
 
-Memory memory(String id, String by, DateTime date) =>
-    Memory(id: id, title: '思い出$id', date: date, createdBy: by);
+Memory memory(String id, String by, DateTime date) => Memory(
+  createdAt: DateTime(2024),
+  updatedAt: DateTime(2024),
+  id: id,
+  title: '思い出$id',
+  date: date,
+  createdBy: by,
+);
 
 /// 今日は 2024-05-01 (水) 10:00 (fixedToday)。
 AppData data() => seededData(withPartner: true).copyWith(

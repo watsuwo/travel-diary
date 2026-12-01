@@ -60,7 +60,9 @@ test('案から作る予定は、案のタイトル・3 か所・主役の位置
   assert.equal(plan.title, doc.title);
   assert.equal(plan.date, '2026-12-06');
   assert.equal(plan.createdBy, 'b');
-  assert.equal(plan.placeId, null, '主役が行きたい場所でなければ、行きたい場所につながない');
+  assert.deepEqual(plan.placeIds, [], '主役が行きたい場所でなければ、行きたい場所につながない');
+  assert.ok('createdAt' in plan && 'updatedAt' in plan, '作った時刻と直した時刻も書く (サーバーの時刻)');
+  assert.ok(!('placeId' in plan) && !('memo' in plan));
   assert.deepEqual([plan.lat, plan.lng], [35.68, 139.8]);
   assert.equal(plan.suggestionId, SAT);
   assert.deepEqual((plan.stops as { name: string; startsAt: string }[]).map((s) => `${s.startsAt} ${s.name}`), ['13:00 らーめん一番', '14:00 紙と光']);

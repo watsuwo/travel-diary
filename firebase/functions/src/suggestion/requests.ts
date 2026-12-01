@@ -1,6 +1,7 @@
 // 週末の案の、アプリから呼ぶ関数 (functions.ts) の入力の確かめと、案から予定を作る形。
 // Firestore を呼ばない純粋な関数だけにしてテストする (requests.test.ts)。
 import { createHash } from 'node:crypto';
+import { FieldValue } from 'firebase-admin/firestore';
 import { GENRES, type Genre } from './compose.js';
 import type { Skip, SuggestionDoc } from './generate.js';
 
@@ -106,9 +107,12 @@ export function planFromSuggestion(doc: SuggestionDoc, uid: string, weekId: stri
     // 案の 1 か所目の時刻を、予定の開始時刻にする
     ...(doc.stops[0]?.startsAt ? { startTime: doc.stops[0].startsAt } : {}),
     createdBy: uid,
-    placeId: main?.placeId ?? null,
+    // 主役が行きたい場所なら、その場所につなぐ
+    placeIds: main?.placeId ? [main.placeId] : [],
     address: '',
-    memo: '',
+    // 作った時刻と直した時刻はサーバーの時刻 (Admin SDK はルールを通らないので、ここで書く)
+    createdAt: FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
     stops,
     lat: main?.lat ?? null,
     lng: main?.lng ?? null,

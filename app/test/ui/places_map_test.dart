@@ -8,6 +8,7 @@ import '../support/fakes.dart';
 import 'flow_test.dart' show openTab;
 
 Place place(String id, String name, {PlaceLocation? at}) => Place(
+  updatedAt: DateTime(2024, 4, 1),
   id: id,
   name: name,
   tag: PlaceTag.food,

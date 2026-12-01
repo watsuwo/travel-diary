@@ -68,3 +68,42 @@ String placemarkLabel(Placemark m, {required String fallback}) {
   ];
   return parts.isEmpty ? fallback : parts.toSet().join(' ');
 }
+
+/// 位置から、都道府県と市区町村を出す。出せなければ null (圏外・見つからないなど)。
+typedef PlaceAreaLookup = Future<PlaceArea?> Function(
+  PlaceLocation location,
+  Locale locale,
+);
+
+/// 端末の住所検索で地域を出す。テストでは差し替える。
+final placeAreaLookupProvider = Provider<PlaceAreaLookup>(
+  (ref) => deviceAreaLookup,
+);
+
+Future<PlaceArea?> deviceAreaLookup(
+  PlaceLocation location,
+  Locale locale,
+) async {
+  final List<Placemark> marks;
+  try {
+    marks = await Geocoding(locale: locale)
+        .placemarkFromCoordinates(location.lat, location.lng);
+  } on Exception {
+    return null;
+  }
+  final mark = marks.firstOrNull;
+  return mark == null ? null : placemarkArea(mark);
+}
+
+/// 住所の部品から地域を取る。都道府県 (administrativeArea) がなければ null。
+/// 市区町村は locality、なければ subAdministrativeArea。
+PlaceArea? placemarkArea(Placemark m) {
+  final prefecture = m.administrativeArea?.trim() ?? '';
+  if (prefecture.isEmpty) return null;
+  final locality = m.locality?.trim() ?? '';
+  final sub = m.subAdministrativeArea?.trim() ?? '';
+  return PlaceArea(
+    prefecture: prefecture,
+    city: locality.isNotEmpty ? locality : sub,
+  );
+}

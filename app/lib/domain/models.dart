@@ -1,5 +1,5 @@
 // アプリのデータ。設計書の 3 つの柱 (行きたい場所・予定・思い出) とペア。
-// JSON の項目名は保存データの形なので、変えるときは古い形を読めるようにする (pr-review 2.2)。
+// JSON の項目名は保存データの形 (firebase/firestore.rules と合わせる)。
 import 'busy_days.dart';
 
 /// 日付だけを扱う (時刻は 0 時にそろえる)。予定・記念日・思い出の日付に使う。
@@ -14,15 +14,26 @@ DateTime _parseYmd(String s) {
   return DateTime(y, m, d);
 }
 
-/// 行きたい場所のタグ (設計書: ご飯・旅行・おでかけ)。名前 (name) を保存データに書く。
-/// 表示名は画面の側で、端末の言語に合わせて作る (ui/labels.dart)。
+/// 作った時刻・直した時刻を読む。端末の中の JSON は ISO 8601 の文字列、Firestore からは DateTime
+/// (Timestamp を置き換えたもの。data/firestore_app_repository.dart) で届く。
+DateTime _parseTime(Object? v) => switch (v) {
+  final String s => DateTime.parse(s),
+  final DateTime d => d,
+  _ => throw FormatException('時刻として読めない: $v'),
+};
+
+/// 行きたい場所のタグ (ご飯・お店・観光・自然・旅行・その他)。名前 (name) を保存データに書く。
+/// 表示名は画面の側で、端末の言語に合わせて作る (ui/l10n.dart)。
 enum PlaceTag {
   food,
+  shop,
+  sightseeing,
+  nature,
   trip,
-  outing;
+  other;
 
   static PlaceTag fromName(String? name) =>
-      values.firstWhere((t) => t.name == name, orElse: () => outing);
+      values.firstWhere((t) => t.name == name, orElse: () => other);
 }
 
 /// 招待コードが使える期間 (発行してから)。過ぎたら発行し直す。
@@ -45,7 +56,7 @@ class const Pair({
   required final String inviteCode,
 
   /// 招待コードを発行した時刻。[inviteCodeLifetime] のあいだ使える。
-  /// 後から足した項目なので、古いデータにはない (null)。
+  /// 時刻が決まっていなければ null。
   final DateTime? inviteIssuedAt,
 
   /// ペアを解除した時刻。解除していなければ null。ここから 30 日後にデータを消す (retention.dart)。
@@ -129,8 +140,7 @@ class const Pair({
       final DateTime d => d,
       _ => null,
     },
-    // 解除の項目は後から足した。古いデータにはないので null (解除していない) として読む。
-    // 端末の中の JSON は ISO 8601 の文字列、Firestore からは DateTime (Timestamp を置き換えたもの) で届く
+    // 解除していなければ項目がない (null)。端末の中の JSON は ISO 8601 の文字列、Firestore からは DateTime (Timestamp を置き換えたもの) で届く
     unpairedAt: switch (j['unpairedAt']) {
       final String s => DateTime.parse(s),
       final DateTime d => d,
@@ -146,41 +156,43 @@ class const Place({
   required final String name,
   required final PlaceTag tag,
   required final String addedBy,
+
+  /// 作った時刻と直した時刻。Firestore ではサーバーの時刻 (Timestamp) で書く。
   required final DateTime createdAt,
+  required final DateTime updatedAt,
 
   /// 共有元の URL (Instagram・Google マップなど)。
   final String url = '',
   final String address = '',
-  final String memo = '',
-
-  /// ハートした人の uid。
-  final Set<String> hearts = const {},
 
   /// 地図に置く位置。共有元の URL から読み取るか、地図で決める。わからなければ null (地図には出ない)。
   final PlaceLocation? location,
-}) {
-  /// ふたりともハートした (マッチ)。
 
+  /// 位置のある都道府県・市区町村 (地域で絞り込むため)。位置が決まったときに端末の住所検索で出す。
+  /// 位置がない・まだ出せていなければ null (docs/DESIGN.md「04 行きたい: 探す・絞り込む・並べ替える」)。
+  final PlaceArea? area,
+}) {
   Place copyWith({
     String? name,
     PlaceTag? tag,
+    DateTime? updatedAt,
     String? url,
     String? address,
-    String? memo,
-    Set<String>? hearts,
     PlaceLocation? location,
     bool clearLocation = false,
+    PlaceArea? area,
+    bool clearArea = false,
   }) => Place(
     id: id,
     name: name ?? this.name,
     tag: tag ?? this.tag,
     addedBy: addedBy,
     createdAt: createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
     url: url ?? this.url,
     address: address ?? this.address,
-    memo: memo ?? this.memo,
-    hearts: hearts ?? this.hearts,
     location: clearLocation ? null : location ?? this.location,
+    area: clearArea ? null : area ?? this.area,
   );
 
   Map<String, Object?> toJson() => {
@@ -189,13 +201,13 @@ class const Place({
     'tag': tag.name,
     'addedBy': addedBy,
     'createdAt': createdAt.toIso8601String(),
+    'updatedAt': updatedAt.toIso8601String(),
     'url': url,
     'address': address,
-    'memo': memo,
-    'hearts': hearts.toList()..sort(),
-    // 位置がないときも null を書く (書き換えで位置を消せるように)。古い版は読まずに無視する
+    // 位置がないときも null を書く (書き換えで位置を消せるように)
     'lat': location?.lat,
     'lng': location?.lng,
+    'area': area?.toJson(),
   };
 
   factory fromJson(Map<String, Object?> j) => Place(
@@ -203,13 +215,45 @@ class const Place({
     name: j['name']! as String,
     tag: PlaceTag.fromName(j['tag'] as String?),
     addedBy: j['addedBy'] as String? ?? '',
-    createdAt: DateTime.parse(j['createdAt']! as String),
+    createdAt: _parseTime(j['createdAt']),
+    updatedAt: _parseTime(j['updatedAt']),
     url: j['url'] as String? ?? '',
     address: j['address'] as String? ?? '',
-    memo: j['memo'] as String? ?? '',
-    hearts: {...(j['hearts'] as List<Object?>? ?? const []).cast<String>()},
     location: PlaceLocation.tryParse(j['lat'], j['lng']),
+    area: PlaceArea.tryParse(j['area']),
   );
+}
+
+/// 行きたい場所の地域 (都道府県と市区町村)。市区町村が分からなければ空。
+class const PlaceArea({
+  required final String prefecture,
+  final String city = '',
+}) {
+  Map<String, Object?> toJson() => {'prefecture': prefecture, 'city': city};
+
+  /// 保存データを読む。都道府県がなければ null。
+  static PlaceArea? tryParse(Object? json) {
+    if (json is! Map) return null;
+    final prefecture = json['prefecture'];
+    if (prefecture is! String || prefecture.isEmpty) return null;
+    final city = json['city'];
+    return PlaceArea(prefecture: prefecture, city: city is String ? city : '');
+  }
+
+  /// 一覧・検索に出す名前 (「神奈川県 鎌倉市」)。
+  String get label => city.isEmpty ? prefecture : '$prefecture $city';
+
+  @override
+  bool operator ==(Object other) =>
+      other is PlaceArea &&
+      other.prefecture == prefecture &&
+      other.city == city;
+
+  @override
+  int get hashCode => Object.hash(prefecture, city);
+
+  @override
+  String toString() => 'PlaceArea($label)';
 }
 
 /// 緯度経度。
@@ -301,13 +345,16 @@ class const Plan({
   required final DateTime date,
   required final String createdBy,
 
+  /// 作った時刻と直した時刻。Firestore ではサーバーの時刻 (Timestamp) で書く。
+  required final DateTime createdAt,
+  required final DateTime updatedAt,
+
   /// 開始時刻 ("HH:mm")。なくてもよい (その日のいつか)。
   final String? startTime,
 
   /// 行く場所 (行きたい場所の id、選んだ順)。1 回のおでかけで何か所も回れるので、複数持てる。
   final List<String> placeIds = const [],
   final String address = '',
-  final String memo = '',
 
   /// 週末の案から作った予定の 3 か所 (時刻の順)。ほかの予定は空。
   final List<PlanStop> stops = const [],
@@ -318,8 +365,8 @@ class const Plan({
   /// 週末の案から作った予定なら、その案の週 (その週末の土曜の `yyyy-MM-dd`)。
   final String? suggestionId,
 }) {
-  /// 最初の場所 (住所・写真の候補の位置に使う)。
-  String? get placeId => placeIds.firstOrNull;
+  /// 最初の場所 (住所・写真の候補の位置に使う)。保存データには書かない。
+  String? get firstPlaceId => placeIds.firstOrNull;
 
   /// 行きたい場所の位置、なければ予定の位置 (週末の案の主役)。
   PlaceLocation? locationWith(Place? place) => place?.location ?? location;
@@ -331,11 +378,10 @@ class const Plan({
     'title': title,
     'date': ymd(date),
     'createdBy': createdBy,
-    // placeId は前の形 (1 か所)。古い版のアプリが読めるよう、最初の場所を書き続ける
-    'placeId': placeId,
+    'createdAt': createdAt.toIso8601String(),
+    'updatedAt': updatedAt.toIso8601String(),
     'placeIds': placeIds,
     'address': address,
-    'memo': memo,
     'startTime': ?startTime,
     if (stops.isNotEmpty) 'stops': [for (final s in stops) s.toJson()],
     if (location case final at?) ...{'lat': at.lat, 'lng': at.lng},
@@ -347,29 +393,19 @@ class const Plan({
     title: j['title']! as String,
     date: _parseYmd(j['date']! as String),
     createdBy: j['createdBy'] as String? ?? '',
-    placeIds: planPlaceIdsFromJson(j['placeIds'], j['placeId']),
+    createdAt: _parseTime(j['createdAt']),
+    updatedAt: _parseTime(j['updatedAt']),
+    placeIds: (j['placeIds'] as List<Object?>? ?? const []).cast<String>(),
     address: j['address'] as String? ?? '',
-    memo: j['memo'] as String? ?? '',
     startTime: switch (j['startTime']) {
       final String t when isTimeOfDay(t) => t,
       _ => null,
     },
-    // 週末の案の項目は後から足した。古いデータ・アプリで作った予定にはない
+    // 週末の案から作った予定だけにある
     stops: PlanStop.listFromJson(j['stops']),
     location: PlaceLocation.tryParse(j['lat'], j['lng']),
     suggestionId: j['suggestionId'] as String?,
   );
-}
-
-/// 予定の場所を読む。前は 1 か所 (placeId) だった。古い版のアプリは placeId だけを書き直すので、
-/// placeIds の先頭が placeId と食い違っていれば、placeId の方を正とする (外したなら空)。
-List<String> planPlaceIdsFromJson(Object? placeIds, Object? placeId) {
-  final single = placeId is String ? placeId : null;
-  if (placeIds is List<Object?>) {
-    final ids = [for (final id in placeIds) ?(id is String ? id : null)];
-    if (ids.firstOrNull == single) return ids;
-  }
-  return [?single];
 }
 
 /// 思い出。予定から作るか、単独で作る。
@@ -378,6 +414,10 @@ class const Memory({
   required final String title,
   required final DateTime date,
   required final String createdBy,
+
+  /// 作った時刻と直した時刻。Firestore ではサーバーの時刻 (Timestamp) で書く。
+  required final DateTime createdAt,
+  required final DateTime updatedAt,
   final String? planId,
 
   /// 行った場所 (行きたい場所の id)。1 回のお出かけで何か所も回れるので、複数持てる。
@@ -391,6 +431,8 @@ class const Memory({
     'title': title,
     'date': ymd(date),
     'createdBy': createdBy,
+    'createdAt': createdAt.toIso8601String(),
+    'updatedAt': updatedAt.toIso8601String(),
     'planId': planId,
     'placeIds': placeIds,
     'photos': photos,
@@ -401,12 +443,10 @@ class const Memory({
     title: j['title']! as String,
     date: _parseYmd(j['date']! as String),
     createdBy: j['createdBy'] as String? ?? '',
+    createdAt: _parseTime(j['createdAt']),
+    updatedAt: _parseTime(j['updatedAt']),
     planId: j['planId'] as String?,
-    // 前は 1 か所 (placeId) だった。placeIds がなければ、それを 1 つの並びとして読む
-    placeIds: switch (j['placeIds']) {
-      final List<Object?> l => l.cast<String>(),
-      _ => [if (j['placeId'] case final String id) id],
-    },
+    placeIds: (j['placeIds'] as List<Object?>? ?? const []).cast<String>(),
     photos: (j['photos'] as List<Object?>? ?? const []).cast<String>(),
   );
 }
@@ -452,6 +492,10 @@ class const SpecialDay({
   required final DateTime date,
   required final String createdBy,
 
+  /// 作った時刻と直した時刻。Firestore ではサーバーの時刻 (Timestamp) で書く。
+  required final DateTime createdAt,
+  required final DateTime updatedAt,
+
   /// 毎年くり返すか。誕生日はいつもくり返す。
   final bool yearly = true,
 }) {
@@ -460,12 +504,15 @@ class const SpecialDay({
     String? title,
     DateTime? date,
     bool? yearly,
+    DateTime? updatedAt,
   }) => SpecialDay(
     id: id,
     kind: kind ?? this.kind,
     title: title ?? this.title,
     date: date ?? this.date,
     createdBy: createdBy,
+    createdAt: createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
     yearly: yearly ?? this.yearly,
   );
 
@@ -475,6 +522,8 @@ class const SpecialDay({
     'title': title,
     'date': ymd(date),
     'createdBy': createdBy,
+    'createdAt': createdAt.toIso8601String(),
+    'updatedAt': updatedAt.toIso8601String(),
     'yearly': yearly,
   };
 
@@ -486,6 +535,8 @@ class const SpecialDay({
       title: j['title'] as String? ?? '',
       date: _parseYmd(j['date']! as String),
       createdBy: j['createdBy'] as String? ?? '',
+      createdAt: _parseTime(j['createdAt']),
+      updatedAt: _parseTime(j['updatedAt']),
       yearly: kind == SpecialDayKind.birthday || (j['yearly'] as bool? ?? true),
     );
   }
@@ -587,14 +638,12 @@ class const AppData({
       places: list('places', Place.fromJson),
       plans: list('plans', Plan.fromJson),
       memories: list('memories', Memory.fromJson),
-      // 記念日は後から足した。古いデータにはないので空として読む
       specialDays: list('specialDays', SpecialDay.fromJson),
       busy: {
         for (final MapEntry(:key, :value)
             in (j['busy'] as Map<String, Object?>? ?? const {}).entries)
           key: busyDaysFromJson(value),
       },
-      // 答え合わせの質問は後から足した。古いデータにはないので空として読む
       answers: list('answers', Answer.fromJson),
       questionProgress: {
         for (final MapEntry(:key, :value)

@@ -3,7 +3,7 @@
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { initializeApp } from 'firebase-admin/app';
-import { getFirestore, type Firestore } from 'firebase-admin/firestore';
+import { getFirestore, Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { generateSuggestion } from './generate.js';
 
 // 2026-12-03 (木)。その週末は 12月5日(土)・6日(日)。
@@ -46,6 +46,8 @@ before(async () => {
   }
 });
 
+const saved = Timestamp.fromDate(new Date('2026-11-01T00:00:00.000Z'));
+
 async function seedPair(id: string, o: { busyA?: string[]; planOn?: string; weekend?: boolean } = {}) {
   const pair = db.doc(`pairs/${id}`);
   await pair.set({
@@ -56,10 +58,10 @@ async function seedPair(id: string, o: { busyA?: string[]; planOn?: string; week
   });
   await pair.collection('busy').doc('a').set({ days: o.busyA ?? [] });
   await pair.collection('places').doc('p-ramen').set({
-    name: 'らーめん一番', tag: 'food', addedBy: 'b', createdAt: '2026-11-01T00:00:00.000Z', hearts: ['b'], lat: MUSEUM.lat + 0.004, lng: MUSEUM.lng,
+    name: 'らーめん一番', tag: 'food', addedBy: 'b', createdAt: saved, updatedAt: saved, lat: MUSEUM.lat + 0.004, lng: MUSEUM.lng,
   });
-  await pair.collection('places').doc('p-trip').set({ name: '白浜', tag: 'trip', addedBy: 'a', createdAt: '2026-11-01T00:00:00.000Z', hearts: ['a', 'b'], lat: 33.68, lng: 135.34 });
-  if (o.planOn) await pair.collection('plans').doc('plan1').set({ title: '水族館', date: o.planOn, createdBy: 'a' });
+  await pair.collection('places').doc('p-trip').set({ name: '白浜', tag: 'trip', addedBy: 'a', createdAt: saved, updatedAt: saved, lat: 33.68, lng: 135.34 });
+  if (o.planOn) await pair.collection('plans').doc('plan1').set({ title: '水族館', date: o.planOn, createdBy: 'a', createdAt: saved, updatedAt: saved, placeIds: [] });
 }
 
 test('ふたりの空いている日 (日曜) に、イベントを主役にした案を作って保存する', async () => {

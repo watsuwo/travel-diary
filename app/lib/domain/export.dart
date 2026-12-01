@@ -46,11 +46,7 @@ OwnPostsExport buildOwnPostsExport(
       'name': data.pair?.names[uid],
       'places': [
         for (final pl in data.places)
-          if (pl.addedBy == uid)
-            {
-              ...pl.toJson(),
-              'hearts': [if (pl.hearts.contains(uid)) uid],
-            },
+          if (pl.addedBy == uid) pl.toJson(),
       ],
       'plans': [
         for (final pn in data.plans)

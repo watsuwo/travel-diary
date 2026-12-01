@@ -30,8 +30,6 @@ void main() {
     await t.pumpAndSettle();
 
     expect(find.text('海辺のカフェ'), findsOneWidget);
-    // ハートは付けない (マッチはやめた)
-    expect(repo.data!.places.single.hearts, isEmpty);
 
     await t.tap(find.text('海辺のカフェ'));
     await t.pumpAndSettle();
@@ -44,7 +42,7 @@ void main() {
 
     final plan = repo.data!.plans.single;
     expect(plan.date, DateTime(2024, 5, 4));
-    expect(plan.placeId, repo.data!.places.single.id);
+    expect(plan.firstPlaceId, repo.data!.places.single.id);
     // 入れたことの知らせには「元に戻す」がある。出ている間も、保存のボタンは知らせに隠れず押せる
     expect(find.byType(SnackBar), findsOneWidget);
     expect(find.byKey(const Key('datePick.undo')), findsOneWidget);
@@ -65,6 +63,43 @@ void main() {
     await t.tap(find.byKey(const Key('memories.add')));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('memory.title')), findsOneWidget);
+  });
+
+  testWidgets('続けて予定に入れても、知らせは最後の 1 つだけ。タブを替えたら、前の知らせも出てこない', (t) async {
+    final repo = MemoryAppRepository(seededData());
+    await t.pumpWidget(testApp(testOverrides(repo: repo)));
+    await t.pumpAndSettle();
+    await openTab(t, '行きたい');
+    for (final name in ['海辺のカフェ', '水族館']) {
+      await t.tap(find.byKey(const Key('places.add')));
+      await t.pumpAndSettle();
+      await t.enterText(find.byKey(const Key('save.name')), name);
+      await t.pump();
+      await t.tap(find.byKey(const Key('save.tag.sightseeing')));
+      await t.pump();
+      await t.tap(find.byKey(const Key('save.submit')));
+      await t.pumpAndSettle();
+    }
+
+    for (final name in ['海辺のカフェ', '水族館']) {
+      await t.tap(find.text(name));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('place.schedule')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('datePick.suggestion0')));
+      await t.pumpAndSettle();
+    }
+    expect(repo.data!.plans, hasLength(2));
+    // 前の知らせは閉じ、最後に入れた予定の知らせだけが出ている
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.textContaining('「水族館」を予定に入れました'), findsOneWidget);
+
+    // タブを替えたら閉じ、待っていた前の知らせ (「元に戻す」付き) が別のタブで出てこない
+    await openTab(t, 'カレンダー');
+    expect(find.byType(SnackBar), findsNothing);
+    await t.pump(const Duration(seconds: 5));
+    await t.pumpAndSettle();
+    expect(find.byType(SnackBar), findsNothing);
   });
 
   testWidgets('終わった予定は、ホームの面の「思い出にする」から思い出にできる', (t) async {

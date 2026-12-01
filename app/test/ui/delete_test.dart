@@ -12,18 +12,28 @@ import 'flow_test.dart' show openTab;
 AppData data() => seededData(withPartner: true).copyWith(
   places: [
     Place(
+      updatedAt: DateTime(2024, 4, 1),
       id: 'kamakura',
       name: '鎌倉の大仏',
-      tag: PlaceTag.outing,
+      tag: PlaceTag.other,
       addedBy: 'you',
       createdAt: DateTime(2024, 4, 1),
     ),
   ],
   plans: [
-    Plan(id: 'p1', title: 'おでかけ', date: DateTime(2024, 5, 1), createdBy: 'you'),
+    Plan(
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+      id: 'p1',
+      title: 'おでかけ',
+      date: DateTime(2024, 5, 1),
+      createdBy: 'you',
+    ),
   ],
   memories: [
     Memory(
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
       id: 'm1',
       title: '花火',
       date: DateTime(2024, 4, 20),
@@ -32,6 +42,8 @@ AppData data() => seededData(withPartner: true).copyWith(
   ],
   specialDays: [
     SpecialDay(
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
       id: 'sd1',
       kind: SpecialDayKind.other,
       title: '初めて会った日',

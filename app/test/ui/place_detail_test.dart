@@ -20,6 +20,7 @@ void main() {
   }
 
   final cafe = Place(
+    updatedAt: DateTime(2024, 4, 2),
     id: 'cafe',
     name: '海辺のカフェ',
     tag: PlaceTag.food,
@@ -31,6 +32,8 @@ void main() {
     places: [cafe],
     memories: [
       Memory(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
         id: 'm1',
         title: '海辺でランチ',
         date: DateTime(2024, 3, 10),
@@ -38,6 +41,8 @@ void main() {
         placeIds: ['cafe'],
       ),
       Memory(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
         id: 'm2',
         title: 'また海辺',
         date: DateTime(2024, 4, 20),

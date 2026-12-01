@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // 思い出の写真は pairs/{pairId}/memories/{memoryId}/{file} に置き、そのペアの 2 人だけが読み書きできる。
-// ペアの判定は Firestore の pairs/{pairId}.members を見る。変えたら tests/storage.rules.test.mjs も直す。
+// ペアの判定は Firestore の pairs/{pairId}.members を見る。変えたら tests/storage.rules.test.ts も直す。
 service firebase.storage {
   match /b/{bucket}/o {
     function pair(pairId) {

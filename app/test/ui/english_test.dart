@@ -71,8 +71,8 @@ void main() {
     expect(find.text('1-month anniversary'), findsOneWidget);
 
     await openTab('Places');
-    expect(find.text('All'), findsOneWidget);
-    expect(find.text('Food'), findsOneWidget);
+    // 場所がまだないので、検索欄と絞り込みの札は出さない
+    expect(find.byKey(const Key('list.search')), findsNothing);
     expect(find.textContaining('No places yet.'), findsOneWidget);
 
     await openTab('Memories');

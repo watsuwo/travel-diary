@@ -8,6 +8,8 @@ SpecialDay day(
   bool yearly = true,
   SpecialDayKind kind = SpecialDayKind.other,
 }) => SpecialDay(
+  createdAt: DateTime(2024),
+  updatedAt: DateTime(2024),
   id: 'd',
   kind: kind,
   title: 't',
@@ -96,6 +98,8 @@ void main() {
   group('保存データ', () {
     test('JSON に書いて読み直せる', () {
       final d = SpecialDay(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
         id: 'x',
         kind: SpecialDayKind.other,
         title: '初めて会った日',
@@ -114,14 +118,11 @@ void main() {
         'kind': 'birthday',
         'title': 'さき',
         'date': '1999-05-04',
+        'createdAt': '2024-05-01T10:00:00.000',
+        'updatedAt': '2024-05-01T10:00:00.000',
         'yearly': false,
       });
       expect(d.yearly, isTrue);
-    });
-
-    test('記念日の項目がない古いデータは、空として読める', () {
-      final data = AppData.fromJson({'uid': 'me'});
-      expect(data.specialDays, isEmpty);
     });
 
     test('AppData に書いて読み直せる', () {

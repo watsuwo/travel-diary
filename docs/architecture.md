@@ -97,7 +97,7 @@ sequenceDiagram
   App->>FN: { url }
   FN->>Web: ページを読む (内側のアドレスには行かない)
   FN-->>App: 名前・位置の候補
-  U->>App: タグとメモを付けて保存
+  U->>App: タグを付けて保存
   App->>FS: places に書く
   FS-->>N: できた
   N-->>P: 通知 (続けて保存したらまとめる)

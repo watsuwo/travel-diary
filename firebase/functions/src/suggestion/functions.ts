@@ -71,6 +71,10 @@ export async function saveSettings(fs: Firestore, uid: string, data: unknown, to
   const pairId = await pairOf(fs, uid);
   const station = (await fs.doc(`stations/${stationId}`).get()).data();
   if (!station || typeof station.name !== 'string') throw new RequestError('not-found', '駅が見つからない');
+  // 駅の位置は、行きたい場所を「駅から近い順」に並べるためにアプリへ渡す
+  const stationLat = Number(station.lat);
+  const stationLng = Number(station.lng);
+  if (!Number.isFinite(stationLat) || !Number.isFinite(stationLng)) throw new RequestError('not-found', '駅の位置が見つからない');
   const pairRef = fs.doc(`pairs/${pairId}`);
   const wasActive = await fs.runTransaction(async (tx) => {
     const before = (await tx.get(pairRef)).get('weekend') as { active?: unknown } | undefined;
@@ -79,6 +83,8 @@ export async function saveSettings(fs: Firestore, uid: string, data: unknown, to
       new FieldPath('weekend', 'active'), true,
       new FieldPath('weekend', 'stationId'), stationId,
       new FieldPath('weekend', 'stationName'), station.name,
+      new FieldPath('weekend', 'stationLat'), stationLat,
+      new FieldPath('weekend', 'stationLng'), stationLng,
       new FieldPath('weekend', 'genres', uid), genres,
       new FieldPath('weekend', 'updatedAt'), FieldValue.serverTimestamp(),
     );

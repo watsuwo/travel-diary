@@ -3,23 +3,23 @@ import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/domain/planning.dart';
 
 void main() {
-  Place place(String id, Set<String> hearts, DateTime createdAt) => Place(
+  Place place(String id, DateTime createdAt) => Place(
+    updatedAt: createdAt,
     id: id,
     name: id,
     tag: PlaceTag.food,
     addedBy: 'a',
     createdAt: createdAt,
-    hearts: hearts,
   );
 
   group('rankPlaces', () {
     test('新しく保存した順', () {
       final ranked = rankPlaces([
-        place('old', {}, DateTime(2024, 1, 1)),
-        place('hearted', {'a', 'b'}, DateTime(2024, 1, 2)),
-        place('new', {}, DateTime(2024, 2, 1)),
+        place('old', DateTime(2024, 1, 1)),
+        place('mid', DateTime(2024, 1, 2)),
+        place('new', DateTime(2024, 2, 1)),
       ]);
-      expect(ranked.map((p) => p.id), ['new', 'hearted', 'old']);
+      expect(ranked.map((p) => p.id), ['new', 'mid', 'old']);
     });
   });
 
@@ -59,8 +59,14 @@ void main() {
   });
 
   group('nextPlan', () {
-    Plan plan(String id, DateTime d) =>
-        Plan(id: id, title: id, date: d, createdBy: 'a');
+    Plan plan(String id, DateTime d) => Plan(
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+      id: id,
+      title: id,
+      date: d,
+      createdBy: 'a',
+    );
 
     test('今日を含めて、いちばん近い予定', () {
       final today = DateTime(2024, 5, 3, 20);
@@ -82,13 +88,43 @@ void main() {
 
   test('plansAwaitingMemory: 終わって思い出にしていない予定を新しい順に', () {
     final plans = [
-      Plan(id: '1', title: '1', date: DateTime(2024, 5, 1), createdBy: 'a'),
-      Plan(id: '2', title: '2', date: DateTime(2024, 5, 2), createdBy: 'a'),
-      Plan(id: '3', title: '3', date: DateTime(2024, 5, 3), createdBy: 'a'),
-      Plan(id: '4', title: '4', date: DateTime(2024, 5, 4), createdBy: 'a'),
+      Plan(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
+        id: '1',
+        title: '1',
+        date: DateTime(2024, 5, 1),
+        createdBy: 'a',
+      ),
+      Plan(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
+        id: '2',
+        title: '2',
+        date: DateTime(2024, 5, 2),
+        createdBy: 'a',
+      ),
+      Plan(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
+        id: '3',
+        title: '3',
+        date: DateTime(2024, 5, 3),
+        createdBy: 'a',
+      ),
+      Plan(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
+        id: '4',
+        title: '4',
+        date: DateTime(2024, 5, 4),
+        createdBy: 'a',
+      ),
     ];
     final memories = [
       Memory(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
         id: 'm',
         title: 'm',
         date: DateTime(2024, 5, 1),
@@ -101,8 +137,14 @@ void main() {
   });
 
   test('plansAwaitingMemory: 2 週間より前の予定と、「行かなかった」を押した予定は出さない', () {
-    Plan plan(String id, DateTime d) =>
-        Plan(id: id, title: id, date: d, createdBy: 'a');
+    Plan plan(String id, DateTime d) => Plan(
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+      id: id,
+      title: id,
+      date: d,
+      createdBy: 'a',
+    );
     final plans = [
       plan('old', DateTime(2024, 4, 19)),
       plan('edge', DateTime(2024, 4, 20)),
@@ -120,6 +162,8 @@ void main() {
 
   test('予定の並び: 日付の順、同じ日は開始時刻の順で、時刻のない予定は最後', () {
     Plan plan(String id, int day, [String? time]) => Plan(
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
       id: id,
       title: id,
       date: DateTime(2024, 5, day),
@@ -140,6 +184,8 @@ void main() {
         'id': 'p',
         'title': 't',
         'date': '2024-05-04',
+        'createdAt': '2024-05-01T10:00:00.000',
+        'updatedAt': '2024-05-01T10:00:00.000',
         'startTime': '9:30',
       }).startTime,
       isNull,
@@ -147,9 +193,41 @@ void main() {
     expect(Plan.fromJson(plan('x', 4, '09:30').toJson()).startTime, '09:30');
   });
 
+  test('予定の並び: 日付も時刻も同じなら、作った時刻の古い順 (時刻のない予定どうしも)', () {
+    Plan plan(String id, DateTime createdAt, [String? time]) => Plan(
+      createdAt: createdAt,
+      updatedAt: createdAt,
+      id: id,
+      title: id,
+      date: DateTime(2024, 5, 4),
+      createdBy: 'a',
+      startTime: time,
+    );
+    final sorted = [
+      plan('none-new', DateTime(2024, 5, 3, 12)),
+      plan('timed', DateTime(2024, 5, 3, 13), '10:00'),
+      plan('none-old', DateTime(2024, 5, 1, 12)),
+      plan('timed-old', DateTime(2024, 5, 1, 9), '10:00'),
+      plan('none-mid', DateTime(2024, 5, 2, 12)),
+    ]..sort(comparePlans);
+    expect(sorted.map((p) => p.id), [
+      'timed-old',
+      'timed',
+      'none-old',
+      'none-mid',
+      'none-new',
+    ]);
+  });
+
   group('懐かしむ', () {
-    Memory m(String id, DateTime d, {String by = 'a'}) =>
-        Memory(id: id, title: id, date: d, createdBy: by);
+    Memory m(String id, DateTime d, {String by = 'a'}) => Memory(
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+      id: id,
+      title: id,
+      date: d,
+      createdBy: by,
+    );
 
     test('1 か月前・半年前・n 年前の同じ日の思い出を、近い順に出す', () {
       final r = lookBackMemories([
@@ -205,8 +283,14 @@ void main() {
   });
 
   group('memoriesOnThisDay', () {
-    Memory memory(String id, DateTime d) =>
-        Memory(id: id, title: id, date: d, createdBy: 'a');
+    Memory memory(String id, DateTime d) => Memory(
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+      id: id,
+      title: id,
+      date: d,
+      createdBy: 'a',
+    );
 
     test('前の年の同じ月日だけ、新しい年から', () {
       final r = memoriesOnThisDay([
@@ -229,6 +313,8 @@ void main() {
 
   group('行きたい場所の状態', () {
     Plan plan(String id, String? placeId, DateTime date) => Plan(
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
       id: id,
       title: id,
       date: date,
@@ -251,6 +337,8 @@ void main() {
     test('行った日は、思い出の日と過ぎた予定の日。「行かなかった」の予定と、今日からの予定は数えない', () {
       Memory m(String id, String placeId, DateTime date, {String? planId}) =>
           Memory(
+            createdAt: DateTime(2024),
+            updatedAt: DateTime(2024),
             id: id,
             title: id,
             date: date,
@@ -259,6 +347,8 @@ void main() {
             planId: planId,
           );
       Plan p(String id, String placeId, DateTime date) => Plan(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
         id: id,
         title: id,
         date: date,
@@ -301,6 +391,7 @@ void main() {
     test('findSamePlace は、名前 (空白と大文字・小文字を無視) か URL が同じ場所を返す', () {
       final places = [
         Place(
+          updatedAt: DateTime(2024),
           id: 'cafe',
           name: 'Cafe Futari',
           tag: PlaceTag.food,

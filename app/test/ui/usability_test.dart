@@ -19,11 +19,23 @@ class FlakyAppRepository extends MemoryAppRepository {
   }
 }
 
-Plan plan(String title, DateTime date) =>
-    Plan(id: title, title: title, date: date, createdBy: 'me');
+Plan plan(String title, DateTime date) => Plan(
+  createdAt: DateTime(2024),
+  updatedAt: DateTime(2024),
+  id: title,
+  title: title,
+  date: date,
+  createdBy: 'me',
+);
 
-Place place(String name, PlaceTag tag) =>
-    Place(id: name, name: name, tag: tag, addedBy: 'me', createdAt: fixedToday);
+Place place(String name, PlaceTag tag) => Place(
+  updatedAt: fixedToday,
+  id: name,
+  name: name,
+  tag: tag,
+  addedBy: 'me',
+  createdAt: fixedToday,
+);
 
 /// スマートフォンの縦の画面 (iPhone 13 くらい)。テストの既定 (800x600) だと、カレンダーの表が縦に長くなり、
 /// 凡例と選んだ日の予定が画面の外に出る。
@@ -63,7 +75,7 @@ void main() {
     expect(find.text('水族館'), findsOneWidget);
   });
 
-  testWidgets('タグで絞り込んで 1 件もないときは、そう書き、絞り込みを外せる', (t) async {
+  testWidgets('タグで絞り込んで 1 件もないときは、そう書き、条件を外せる', (t) async {
     final repo = MemoryAppRepository(
       seededData().copyWith(places: [place('海辺のカフェ', PlaceTag.food)]),
     );
@@ -71,13 +83,19 @@ void main() {
     await t.pumpAndSettle();
     await openTab(t, '行きたい');
 
-    await t.tap(find.widgetWithText(ChoiceChip, '旅行'));
+    await t.tap(find.byKey(const Key('places.tags')));
     await t.pumpAndSettle();
-    expect(find.text('「旅行」の行きたい場所はまだありません。'), findsOneWidget);
+    await t.tap(find.widgetWithText(CheckboxListTile, '旅行'));
+    await t.pump();
+    // 選んでいる途中でも、その条件での件数が分かる
+    expect(find.text('0件を見る'), findsOneWidget);
+    await t.tap(find.byKey(const Key('sheet.apply')));
+    await t.pumpAndSettle();
+    expect(find.text('条件に合う場所がありません。'), findsOneWidget);
     // はじめての人向けの案内は出さない (場所はもうある)
     expect(find.textContaining('Instagram'), findsNothing);
 
-    await t.tap(find.byKey(const Key('places.showAll')));
+    await t.tap(find.byKey(const Key('list.filterClear')));
     await t.pumpAndSettle();
     expect(find.text('海辺のカフェ'), findsOneWidget);
   });

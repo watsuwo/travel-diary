@@ -266,14 +266,14 @@ Pair newPair(Device owner) => Pair(
   inviteCode: newInviteCode(),
 );
 
-Place place(Device by, String id, {Set<String>? hearts}) => Place(
+Place place(Device by, String id) => Place(
+  updatedAt: DateTime(2024, 5, 1, 10),
   id: id,
   name: 'カフェ',
   tag: PlaceTag.food,
   addedBy: by.uid,
   createdAt: DateTime(2024, 5, 1, 10),
   address: '鎌倉',
-  hearts: hearts ?? {by.uid},
 );
 
 void main() {
@@ -484,6 +484,8 @@ void main() {
 
     await kenta.repo.addPlan(
       Plan(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
         id: 'plan1',
         title: 'カフェ',
         date: DateTime(2024, 5, 4),
@@ -493,6 +495,8 @@ void main() {
     );
     await kenta.repo.addMemory(
       Memory(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
         id: 'm1',
         title: '水族館',
         date: DateTime(2024, 4, 20),
@@ -500,13 +504,15 @@ void main() {
       ),
     );
     final birthday = SpecialDay(
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
       id: 'sd1',
       kind: SpecialDayKind.birthday,
       title: 'けんた',
       date: DateTime(1998, 8, 1),
       createdBy: kenta.uid,
     );
-    await kenta.repo.saveSpecialDay(birthday);
+    await kenta.repo.addSpecialDay(birthday);
     await saki.until(
       (d) =>
           d.plans.length == 1 &&
@@ -517,7 +523,7 @@ void main() {
     expect(saki.now.plans.single.date, DateTime(2024, 5, 4));
 
     // 相手が作ったものも直せて、消せる
-    await saki.repo.saveSpecialDay(birthday.copyWith(title: 'ケンタ'));
+    await saki.repo.updateSpecialDay(birthday.copyWith(title: 'ケンタ'));
     await kenta.until((d) => d.specialDays.single.title == 'ケンタ');
     await saki.repo.deletePlan('plan1');
     await saki.repo.deleteMemory('m1');
@@ -533,7 +539,7 @@ void main() {
     );
   });
 
-  testWidgets('アプリの状態 (AppController) にも相手の変更が届き、ハートを付けるとマッチする', (t) async {
+  testWidgets('アプリの状態 (AppController) にも相手の変更が届く', (t) async {
     final saki = await device('saki');
     final c = ProviderContainer(overrides: testOverrides(repo: saki.repo));
     addTearDown(c.dispose);
@@ -570,6 +576,8 @@ void main() {
     await saki.repo.addPlace(place(saki, 'p1'));
     await saki.repo.addPlan(
       Plan(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
         id: 'plan1',
         title: '水族館',
         date: DateTime(2024, 5, 4),
@@ -578,14 +586,18 @@ void main() {
     );
     await saki.repo.addMemory(
       Memory(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
         id: 'm1',
         title: '水族館',
         date: DateTime(2024, 4, 20),
         createdBy: saki.uid,
       ),
     );
-    await saki.repo.saveSpecialDay(
+    await saki.repo.addSpecialDay(
       SpecialDay(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
         id: 'sd1',
         kind: SpecialDayKind.birthday,
         title: 'さき',
@@ -700,6 +712,8 @@ void main() {
     }, SetOptions(merge: true));
     await saki.repo.addPlan(
       Plan(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
         id: 'plan1',
         title: '水族館',
         date: DateTime(2024, 5, 4),
@@ -796,6 +810,107 @@ void main() {
     );
   });
 
+  testWidgets('作るときは作った時刻と直した時刻にサーバーの時刻が入り、直すときは直した時刻だけが変わる', (t) async {
+    final (saki, kenta, pair) = await paired();
+    // 端末の時刻を 2000 年にしても、ルールはサーバーの時刻 (request.time) しか受け付けない
+    final old = DateTime(2000);
+    await saki.repo.addPlace(
+      Place(
+        id: 'p1',
+        name: 'カフェ',
+        tag: PlaceTag.food,
+        addedBy: saki.uid,
+        createdAt: old,
+        updatedAt: old,
+      ),
+    );
+    await saki.repo.addPlan(
+      Plan(
+        id: 'plan1',
+        title: '鎌倉',
+        date: DateTime(2024, 5, 4),
+        createdBy: saki.uid,
+        createdAt: old,
+        updatedAt: old,
+      ),
+    );
+    await saki.repo.addMemory(
+      Memory(
+        id: 'm1',
+        title: '花火',
+        date: DateTime(2024, 4, 20),
+        createdBy: saki.uid,
+        createdAt: old,
+        updatedAt: old,
+      ),
+    );
+    await saki.repo.addSpecialDay(
+      SpecialDay(
+        id: 'sd1',
+        kind: SpecialDayKind.other,
+        title: '初めて会った日',
+        date: DateTime(2023, 12, 24),
+        createdBy: saki.uid,
+        createdAt: old,
+        updatedAt: old,
+      ),
+    );
+    // 相手の端末に届く (さきの書き込みがサーバーに届いたことの確かめにもなる)
+    await kenta.until(
+      (d) =>
+          d.places.length == 1 &&
+          d.plans.length == 1 &&
+          d.memories.length == 1 &&
+          d.specialDays.length == 1,
+      reason: '作ったものが届く',
+    );
+    for (final d in [
+      kenta.now.places.single,
+      kenta.now.plans.single,
+      kenta.now.memories.single,
+      kenta.now.specialDays.single,
+    ]) {
+      final (created, updated) = switch (d) {
+        Place(:final createdAt, :final updatedAt) => (createdAt, updatedAt),
+        Plan(:final createdAt, :final updatedAt) => (createdAt, updatedAt),
+        Memory(:final createdAt, :final updatedAt) => (createdAt, updatedAt),
+        SpecialDay(:final createdAt, :final updatedAt) => (
+          createdAt,
+          updatedAt,
+        ),
+        _ => throw StateError('対象外'),
+      };
+      expect(created.year, greaterThan(2000), reason: '$d');
+      expect(updated, created, reason: '作るときは同じサーバーの時刻 ($d)');
+    }
+
+    // サーバーに届いた形 (Timestamp) を読む
+    Future<Map<String, Object?>> server(String path) async =>
+        (await saki.db
+                .doc('pairs/${pair.id}/$path')
+                .get(const GetOptions(source: Source.server)))
+            .data()!;
+    final before = await server('places/p1');
+    expect(before['createdAt'], isA<Timestamp>());
+    expect(before['updatedAt'], isA<Timestamp>());
+    expect(before['createdAt'], before['updatedAt']);
+
+    // 直すと、直した時刻だけが進む
+    await saki.repo.updatePlace(place(saki, 'p1').copyWith(name: '海辺のカフェ'));
+    await kenta.until(
+      (d) => d.places.single.name == '海辺のカフェ',
+      reason: '直したものが届く',
+    );
+    final after = await server('places/p1');
+    expect(after['createdAt'], before['createdAt']);
+    expect(
+      (after['updatedAt']! as Timestamp).compareTo(
+        before['updatedAt']! as Timestamp,
+      ),
+      greaterThan(0),
+    );
+  });
+
   testWidgets('解除すると、時刻はサーバーの時刻で書かれて相手に届き、そのあとペアには書けない', (t) async {
     final (saki, kenta, pair) = await paired();
     await saki.repo.addPlace(place(saki, 'p1'));
@@ -841,10 +956,12 @@ void main() {
     t,
   ) async {
     final (saki, kenta, pair) = await paired();
-    // さきの投稿 (消える) と、けんたの投稿にさきが付けたハート (外れる)
+    // さきの投稿 (消える) と、けんたの投稿 (残る)
     await saki.repo.addPlace(place(saki, 'sakiPlace'));
     await saki.repo.addPlan(
       Plan(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
         id: 'sakiPlan',
         title: '水族館',
         date: DateTime(2024, 5, 4),
@@ -852,17 +969,9 @@ void main() {
       ),
     );
     await saki.repo.setBusyDays({DateTime(2024, 5, 5)});
-    await kenta.repo.addPlace(place(kenta, 'kentaPlace', hearts: {kenta.uid}));
+    await kenta.repo.addPlace(place(kenta, 'kentaPlace'));
     await kenta.until((d) => d.places.length == 2, reason: 'さきの場所が届く');
     await saki.until((d) => d.places.length == 2, reason: 'けんたの場所が届く');
-    // ハートは今のアプリでは付けないが、前の版で付けたものを、アカウントの削除で片づけるか見る
-    await saki.db.doc('pairs/${pair.id}/places/kentaPlace').update({
-      'hearts': FieldValue.arrayUnion([saki.uid]),
-    });
-    await kenta.until(
-      (d) => d.placeById('kentaPlace')!.hearts.contains(saki.uid),
-      reason: 'さきのハートが届く',
-    );
     await kenta.until((d) => d.plans.length == 1 && d.busy.isNotEmpty);
     final sakiUid = saki.uid;
 
@@ -871,7 +980,7 @@ void main() {
       region: functionsRegion,
     ).httpsCallable('deleteAccount').call<Object?>();
 
-    // けんたの側: ペアは、さきが解除したことになり、さきの投稿・呼び名・ハートは消え、けんたの場所は残る
+    // けんたの側: ペアは、さきが解除したことになり、さきの投稿・呼び名は消え、けんたの場所は残る
     await kenta.until(
       (d) =>
           d.pair!.isUnpaired &&
@@ -883,7 +992,6 @@ void main() {
     expect(kenta.now.pair!.unpairedBy, sakiUid);
     expect(kenta.now.pair!.names.containsKey(sakiUid), isFalse);
     expect(kenta.now.places.single.id, 'kentaPlace');
-    expect(kenta.now.places.single.hearts, {kenta.uid});
     // さきの情報 (users/{uid}) も Authentication のアカウントもない
     expect(await adminGet('users/$sakiUid'), isNull);
     await expectLater(

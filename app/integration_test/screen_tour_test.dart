@@ -69,18 +69,15 @@ AppData tourData() {
     int daysAgo,
     double lat,
     double lng, {
-    Set<String> hearts = const {},
-    String memo = '',
     String address = '',
   }) => Place(
+    updatedAt: ago(daysAgo),
     id: id,
     name: name,
     tag: tag,
     addedBy: by,
     createdAt: ago(daysAgo),
     location: PlaceLocation(lat, lng),
-    hearts: hearts,
-    memo: memo,
     address: address,
   );
 
@@ -102,36 +99,35 @@ AppData tourData() {
         1,
         35.3072,
         139.5000,
-        hearts: {'me', 'you'},
-        memo: 'テラス席が空いていたら外で',
         address: '神奈川県藤沢市',
       ),
-      place('books', '谷中の古書店', PlaceTag.outing, 'you', 4, 35.7262, 139.7666),
+      place('books', '谷中の古書店', PlaceTag.shop, 'you', 4, 35.7262, 139.7666),
+      place('hakone', '箱根の温泉宿', PlaceTag.trip, 'me', 30, 35.2324, 139.1069),
       place(
-        'hakone',
-        '箱根の温泉宿',
-        PlaceTag.trip,
+        'kamakura',
+        '鎌倉の大仏',
+        PlaceTag.sightseeing,
         'me',
-        30,
-        35.2324,
-        139.1069,
-        hearts: {'me'},
+        60,
+        35.3167,
+        139.5358,
       ),
-      place('kamakura', '鎌倉の大仏', PlaceTag.outing, 'me', 60, 35.3167, 139.5358),
       place('curry', '下北沢のカレー', PlaceTag.food, 'you', 90, 35.6613, 139.6680),
       place(
         'aquarium',
         '江の島の水族館',
-        PlaceTag.outing,
+        PlaceTag.sightseeing,
         'me',
         80,
         35.3086,
         139.4807,
       ),
-      place('takao', '高尾山', PlaceTag.outing, 'you', 400, 35.6251, 139.2436),
+      place('takao', '高尾山', PlaceTag.nature, 'you', 400, 35.6251, 139.2436),
     ],
     plans: [
       Plan(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
         id: 'p1',
         title: '鎌倉の大仏',
         date: DateTime(2026, 12, 6),
@@ -139,6 +135,8 @@ AppData tourData() {
         placeIds: ['kamakura'],
       ),
       Plan(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
         id: 'p2',
         title: '箱根の温泉宿',
         date: DateTime(2026, 12, 19),
@@ -148,6 +146,8 @@ AppData tourData() {
     ],
     memories: [
       Memory(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
         id: 'm1',
         title: '江の島の水族館',
         date: DateTime(2026, 11, 22),
@@ -156,6 +156,8 @@ AppData tourData() {
         photos: ['photos/m1/1.png', 'photos/m1/2.png', 'photos/m1/3.png'],
       ),
       Memory(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
         id: 'm2',
         title: '下北沢のカレー',
         date: DateTime(2026, 10, 3),
@@ -164,6 +166,8 @@ AppData tourData() {
         photos: ['photos/m2/1.png', 'photos/m2/2.png'],
       ),
       Memory(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
         id: 'm3',
         title: '花火大会',
         date: DateTime(2026, 8, 10),
@@ -171,6 +175,8 @@ AppData tourData() {
         photos: ['photos/m3/1.png'],
       ),
       Memory(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
         id: 'm4',
         title: '紅葉の高尾山',
         date: DateTime(2025, 11, 26),
@@ -181,6 +187,8 @@ AppData tourData() {
     ],
     specialDays: [
       SpecialDay(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
         id: 'b1',
         kind: SpecialDayKind.birthday,
         title: 'けんた',

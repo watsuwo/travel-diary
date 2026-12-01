@@ -138,8 +138,9 @@ jobs:
   ios:
     needs: [prepare, check]
     if: needs.prepare.outputs.ios == 'true'
-    # App Store には最新の Xcode でビルドしたものしか上げられないので、新しいイメージを使う
-    runs-on: macos-26
+    # App Store には最新の SDK でビルドしたものしか上げられない (2027 年 4 月から iOS 27 SDK = Xcode 27 以降が必須。ITMS-90725)。
+    # macos-26 のイメージは Xcode 26 までなので、Xcode 27 のイメージ (xcode-27) を使う
+    runs-on: xcode-27
     defaults:
       run:
         working-directory: app

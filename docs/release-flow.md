@@ -146,6 +146,7 @@ App Store の掲載の情報は、上のファイルが正で、`promote` で新
 - 審査の連絡先(名前・電話・メール)は個人の情報なので、リポジトリに置かずにシークレット `ASC_REVIEW_FIRST_NAME`・`ASC_REVIEW_LAST_NAME`・`ASC_REVIEW_PHONE`・`ASC_REVIEW_EMAIL` から入れる。登録していなければ送らない(App Store Connect にすでに入っているものが使われる)。
 - 「App のプライバシー」は App Store Connect API で送れないので、手元で `cd app/ios && FASTLANE_USER=<Apple ID> bundle exec fastlane privacy` を実行する(パスワードと 2 ファクタ認証を聞かれる)。扱う情報を変えたときだけでよい。
 - 輸出の規制(暗号)は、`Info.plist` の `ITSAppUsesNonExemptEncryption`(`false`。HTTPS などの標準の暗号だけ)で答えている。
+- 位置情報の使用目的の文言(`Info.plist` の `NSLocationWhenInUseUsageDescription`)は、アプリが現在地を使わなくても入れておく。地図の部品(Google Maps SDK)が位置情報の API を参照しているので、無いと App Store Connect の検証が ITMS-90683 の警告を出す。画面には出ない。
 - 値段(無料)と配信する国は、App Store Connect で最初に 1 回だけ手で決める(fastlane の値段の設定は、いまの API では使えない)。
 
 Google Play の名前・簡単な説明・詳しい説明は `promote` で本番に昇格するときに送る(`app/android/fastlane/Fastfile` の `listing`)。最初のリリースは手で作るので、そのときは Play Console に手で入力する。連絡先・プライバシーポリシーの URL・データ セーフティ・コンテンツのレーティングは API で送れないので、Play Console で手で入れる。
@@ -220,6 +221,8 @@ CI のマシンには Xcode のアカウントがないので、配布用の証�
 2. 先に Apple Developer で App ID `com.watsuwo.odekake` と、共有シートの拡張の App ID `com.watsuwo.odekake.ShareExtension` を作り、App Store Connect でアプリを作る。Mac のリポジトリ直下で `bundle install && cd app/ios && bundle exec fastlane match appstore --app_identifier com.watsuwo.odekake,com.watsuwo.odekake.ShareExtension` を実行する(fastlane の `Gemfile` はリポジトリ直下にある)。リポジトリの URL と、暗号化のパスワード(= `MATCH_PASSWORD`)を聞かれる。Ruby は Homebrew などで 3.3 を入れる(macOS 標準の 2.6 では fastlane が動かない)。
 3. `MATCH_GIT_BASIC_AUTHORIZATION` は、保管先のリポジトリを読める fine-grained トークンを使って `echo -n "watsuwo:<トークン>" | base64` で作る。
 4. 手元で Xcode からアーカイブする場合は、これまでどおり自動署名のままでよい(CI だけビルド時に手動署名に切り替える)。
+
+iOS のビルドに使う Xcode(= iOS の SDK)は、`release.yml` の `ios` ジョブの `runs-on` で決まる(fastlane や Xcode のプロジェクトでは指定していない)。App Store Connect は、2027 年 4 月以降、iOS 27 SDK 以降(Xcode 27 以降)でビルドしたものしか受け付けない(ITMS-90725。期限までは警告だけで、アップロードはできる)。`macos-26` のイメージは Xcode 26.x までなので、Xcode 27 が入る `xcode-27` のイメージ(2026-10-15 から GA)を使う。次の Xcode のメジャー版が出たときも、同じように、そのイメージのラベルへ上げる([actions/runner-images](https://github.com/actions/runner-images) の `images/macos/` で確かめる)。
 
 ### 9.3 Android
 

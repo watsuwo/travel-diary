@@ -195,9 +195,10 @@ void main() {
         data: seededData(withPartner: true).copyWith(
           places: [
             Place(
+              updatedAt: DateTime(2024, 4, 20),
               id: 'museum',
               name: '紙と光',
-              tag: PlaceTag.outing,
+              tag: PlaceTag.other,
               addedBy: 'you',
               createdAt: DateTime(2024, 4, 20),
             ),
@@ -302,6 +303,8 @@ void main() {
       'title': '清澄白河でアートとコーヒーの午後',
       'date': '2024-05-01',
       'createdBy': 'you',
+      'createdAt': '2024-04-30T10:00:00.000',
+      'updatedAt': '2024-04-30T10:00:00.000',
       'stops': suggestionJson()['stops'],
       'lat': 35.68,
       'lng': 139.8,
