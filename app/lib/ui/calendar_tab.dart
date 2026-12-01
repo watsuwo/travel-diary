@@ -181,7 +181,6 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
               key: _dayKey(d),
               day: d,
               past: d.isBefore(today),
-              selected: d == _selected,
               specials: anniversaryDays[d] ?? const [],
               children: [
                 for (final p in plansByDay[d] ?? const <Plan>[])
@@ -334,20 +333,18 @@ class _EntryCard extends StatelessWidget {
   }
 }
 
-/// 一覧の 1 日分。日付の見出しと、記念日・予定を並べる。過ぎた日は薄く、押した日は線で囲む。
+/// 一覧の 1 日分。日付の見出しと、記念日・予定を並べる。過ぎた日は日付の見出しを薄くする。
 class _DayEntries extends StatelessWidget {
   const _DayEntries({
     super.key,
     required this.day,
     required this.past,
-    required this.selected,
     required this.specials,
     required this.children,
   });
 
   final DateTime day;
   final bool past;
-  final bool selected;
   final List<_Special> specials;
   final List<Widget> children;
 
@@ -362,12 +359,6 @@ class _DayEntries extends StatelessWidget {
       key: Key('calendar.entry.$key'),
       margin: const EdgeInsets.only(bottom: 4),
       padding: const EdgeInsets.fromLTRB(4, 6, 4, 2),
-      decoration: selected
-          ? BoxDecoration(
-              border: Border.all(color: scheme.primary, width: 1.5),
-              borderRadius: BorderRadius.circular(16),
-            )
-          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
