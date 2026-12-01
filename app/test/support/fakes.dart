@@ -15,6 +15,7 @@ import 'package:odekake_techo/data/authenticator.dart';
 import 'package:odekake_techo/data/calendar_sync_store.dart';
 import 'package:odekake_techo/data/device_calendar_source.dart';
 import 'package:odekake_techo/data/hint_store.dart';
+import 'package:odekake_techo/data/list_settings_store.dart';
 import 'package:odekake_techo/data/notification_service.dart';
 import 'package:odekake_techo/data/photo_library.dart';
 import 'package:odekake_techo/domain/photo_candidates.dart';
@@ -120,6 +121,7 @@ List<Override> testOverrides({
   FakeCalendarSource? calendar,
   MemoryCalendarSyncStore? calendarSync,
   MemoryHintStore? hints,
+  MemoryListSettingsStore? listSettings,
   List<List<String>>? shared,
   MemoryNotificationSettingsStore? notificationSettings,
   FakeNotificationService? notifications,
@@ -144,6 +146,9 @@ List<Override> testOverrides({
     calendarSync ?? MemoryCalendarSyncStore(),
   ),
   hintStoreProvider.overrideWithValue(hints ?? MemoryHintStore()),
+  listSettingsStoreProvider.overrideWithValue(
+    listSettings ?? MemoryListSettingsStore(),
+  ),
   notificationSettingsStoreProvider.overrideWithValue(
     notificationSettings ?? MemoryNotificationSettingsStore(),
   ),

@@ -127,9 +127,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeTagOther => 'Other';
 
   @override
-  String get placeTagAll => 'All';
-
-  @override
   String get tabHome => 'Home';
 
   @override
@@ -258,14 +255,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get placesEmpty =>
       'No places yet.\nSave spots you find on Instagram or Google Maps with \"Save\".';
-
-  @override
-  String placesEmptyTag(String tag) {
-    return 'No \"$tag\" places yet.';
-  }
-
-  @override
-  String get placesShowAll => 'Show all places';
 
   @override
   String get savePlaceNewTitle => 'Save a place';
@@ -1770,4 +1759,80 @@ class AppLocalizationsEn extends AppLocalizations {
   String notificationsAlwaysNote(String name) {
     return 'Notifications about $name joining, the pair being dissolved, and data deletion can\'t be turned off.';
   }
+
+  @override
+  String get searchClearTooltip => 'Clear text';
+
+  @override
+  String get placesSearchHint => 'Search by name or area';
+
+  @override
+  String get memoriesSearchHint => 'Search by title or place';
+
+  @override
+  String get listSortTitle => 'Sort';
+
+  @override
+  String get placeSortNewest => 'Newest saved';
+
+  @override
+  String get placeSortOldest => 'Oldest saved';
+
+  @override
+  String placeSortNearStation(String station) {
+    return 'Nearest to $station Station';
+  }
+
+  @override
+  String get memorySortNewest => 'Newest first';
+
+  @override
+  String get memorySortOldest => 'Oldest first';
+
+  @override
+  String get filterTag => 'Tags';
+
+  @override
+  String get filterArea => 'Area';
+
+  @override
+  String get filterAddedBy => 'Saved by';
+
+  @override
+  String filterChipMore(String first, int count) {
+    return '$first +$count';
+  }
+
+  @override
+  String get areaNone => 'No area';
+
+  @override
+  String areaWholePrefecture(String prefecture) {
+    return 'All of $prefecture';
+  }
+
+  @override
+  String get addedByMe => 'Me';
+
+  @override
+  String filterSummary(String conditions, int count) {
+    return '$count matching $conditions';
+  }
+
+  @override
+  String get filterClear => 'Clear filters';
+
+  @override
+  String get filterSheetClear => 'Clear';
+
+  @override
+  String filterSheetShow(int count) {
+    return 'Show $count';
+  }
+
+  @override
+  String get placesNoMatch => 'No places match.';
+
+  @override
+  String get memoriesNoMatch => 'No memories match.';
 }

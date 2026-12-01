@@ -243,12 +243,6 @@ abstract class AppLocalizations {
   /// **'その他'**
   String get placeTagOther;
 
-  /// 行きたい場所をタグで絞り込まない選択肢
-  ///
-  /// In ja, this message translates to:
-  /// **'すべて'**
-  String get placeTagAll;
-
   /// 下部タブ: ホーム
   ///
   /// In ja, this message translates to:
@@ -476,18 +470,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'行きたい場所はまだありません。\nInstagram や Google マップで見つけた場所を「保存」から貯めましょう。'**
   String get placesEmpty;
-
-  /// タグで絞り込んで 1 件もないとき。tag はタグの名前 (ご飯・旅行・おでかけ)
-  ///
-  /// In ja, this message translates to:
-  /// **'「{tag}」の行きたい場所はまだありません。'**
-  String placesEmptyTag(String tag);
-
-  /// タグで絞り込んで 1 件もないときに、絞り込みを外すボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'すべての場所を見る'**
-  String get placesShowAll;
 
   /// 場所を保存するシートの見出し (新しく保存)
   ///
@@ -2846,6 +2828,138 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{name}の参加・ペアの解除・データの削除の予告は、オフにできません。'**
   String notificationsAlwaysNote(String name);
+
+  /// 検索欄: 入れた文字を消すボタン (アイコン) のツールチップ
+  ///
+  /// In ja, this message translates to:
+  /// **'文字を消す'**
+  String get searchClearTooltip;
+
+  /// 行きたい: 検索欄に、入力前に薄く出す文字
+  ///
+  /// In ja, this message translates to:
+  /// **'名前・地域で探す'**
+  String get placesSearchHint;
+
+  /// 思い出: 検索欄に、入力前に薄く出す文字
+  ///
+  /// In ja, this message translates to:
+  /// **'題名・場所で探す'**
+  String get memoriesSearchHint;
+
+  /// 並べ替えのシートの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'並べ替え'**
+  String get listSortTitle;
+
+  /// 行きたい: 並べ替え (はじめ)
+  ///
+  /// In ja, this message translates to:
+  /// **'新しく保存した順'**
+  String get placeSortNewest;
+
+  /// 行きたい: 並べ替え
+  ///
+  /// In ja, this message translates to:
+  /// **'古く保存した順'**
+  String get placeSortOldest;
+
+  /// 行きたい: 並べ替え。station は週末の案の出かける駅の名前
+  ///
+  /// In ja, this message translates to:
+  /// **'{station}駅から近い順'**
+  String placeSortNearStation(String station);
+
+  /// 思い出: 並べ替え (はじめ)
+  ///
+  /// In ja, this message translates to:
+  /// **'新しい順'**
+  String get memorySortNewest;
+
+  /// 思い出: 並べ替え
+  ///
+  /// In ja, this message translates to:
+  /// **'古い順'**
+  String get memorySortOldest;
+
+  /// 行きたい: 絞り込みの札とシートの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'タグ'**
+  String get filterTag;
+
+  /// 行きたい: 絞り込みの札とシートの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'地域'**
+  String get filterArea;
+
+  /// 行きたい: 絞り込みの札とシートの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'保存した人'**
+  String get filterAddedBy;
+
+  /// 絞り込みの札に、選んだものを出すとき (2 つ以上選んだとき)。first は 1 つ目の名前、count は残りの数
+  ///
+  /// In ja, this message translates to:
+  /// **'{first}ほか{count}'**
+  String filterChipMore(String first, int count);
+
+  /// 行きたい: 地域のシートで、位置がない・地域が分からない場所
+  ///
+  /// In ja, this message translates to:
+  /// **'地域なし'**
+  String get areaNone;
+
+  /// 行きたい: 地域のシートで、都道府県ごと選ぶ行
+  ///
+  /// In ja, this message translates to:
+  /// **'{prefecture}すべて'**
+  String areaWholePrefecture(String prefecture);
+
+  /// 行きたい: 保存した人のシートで、自分
+  ///
+  /// In ja, this message translates to:
+  /// **'自分'**
+  String get addedByMe;
+
+  /// 行きたい・思い出: かけている条件と件数。conditions は「「パン」・ご飯・鎌倉市」の形
+  ///
+  /// In ja, this message translates to:
+  /// **'{conditions}で{count}件'**
+  String filterSummary(String conditions, int count);
+
+  /// 行きたい・思い出: 検索と絞り込みをすべて外すボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'条件を外す'**
+  String get filterClear;
+
+  /// 絞り込みのシート: そのシートで選んだものを外すボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'外す'**
+  String get filterSheetClear;
+
+  /// 絞り込みのシート: 選んだ条件で一覧に戻るボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}件を見る'**
+  String filterSheetShow(int count);
+
+  /// 行きたい: 検索・絞り込みで 1 件もないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'条件に合う場所がありません。'**
+  String get placesNoMatch;
+
+  /// 思い出: 検索で 1 件もないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'条件に合う思い出がありません。'**
+  String get memoriesNoMatch;
 }
 
 class _AppLocalizationsDelegate

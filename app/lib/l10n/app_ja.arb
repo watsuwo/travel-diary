@@ -129,10 +129,6 @@
   "@placeTagOther": {
     "description": "行きたい場所のタグ: その他"
   },
-  "placeTagAll": "すべて",
-  "@placeTagAll": {
-    "description": "行きたい場所をタグで絞り込まない選択肢"
-  },
   "tabHome": "ホーム",
   "@tabHome": {
     "description": "下部タブ: ホーム"
@@ -304,19 +300,6 @@
   "placesEmpty": "行きたい場所はまだありません。\nInstagram や Google マップで見つけた場所を「保存」から貯めましょう。",
   "@placesEmpty": {
     "description": "行きたい場所がまだないとき"
-  },
-  "placesEmptyTag": "「{tag}」の行きたい場所はまだありません。",
-  "@placesEmptyTag": {
-    "description": "タグで絞り込んで 1 件もないとき。tag はタグの名前 (ご飯・旅行・おでかけ)",
-    "placeholders": {
-      "tag": {
-        "type": "String"
-      }
-    }
-  },
-  "placesShowAll": "すべての場所を見る",
-  "@placesShowAll": {
-    "description": "タグで絞り込んで 1 件もないときに、絞り込みを外すボタン"
   },
   "savePlaceNewTitle": "行きたい場所の保存",
   "@savePlaceNewTitle": {
@@ -2240,5 +2223,124 @@
         "type": "String"
       }
     }
+  },
+  "searchClearTooltip": "文字を消す",
+  "@searchClearTooltip": {
+    "description": "検索欄: 入れた文字を消すボタン (アイコン) のツールチップ"
+  },
+  "placesSearchHint": "名前・地域で探す",
+  "@placesSearchHint": {
+    "description": "行きたい: 検索欄に、入力前に薄く出す文字"
+  },
+  "memoriesSearchHint": "題名・場所で探す",
+  "@memoriesSearchHint": {
+    "description": "思い出: 検索欄に、入力前に薄く出す文字"
+  },
+  "listSortTitle": "並べ替え",
+  "@listSortTitle": {
+    "description": "並べ替えのシートの見出し"
+  },
+  "placeSortNewest": "新しく保存した順",
+  "@placeSortNewest": {
+    "description": "行きたい: 並べ替え (はじめ)"
+  },
+  "placeSortOldest": "古く保存した順",
+  "@placeSortOldest": {
+    "description": "行きたい: 並べ替え"
+  },
+  "placeSortNearStation": "{station}駅から近い順",
+  "@placeSortNearStation": {
+    "description": "行きたい: 並べ替え。station は週末の案の出かける駅の名前",
+    "placeholders": {
+      "station": {
+        "type": "String"
+      }
+    }
+  },
+  "memorySortNewest": "新しい順",
+  "@memorySortNewest": {
+    "description": "思い出: 並べ替え (はじめ)"
+  },
+  "memorySortOldest": "古い順",
+  "@memorySortOldest": {
+    "description": "思い出: 並べ替え"
+  },
+  "filterTag": "タグ",
+  "@filterTag": {
+    "description": "行きたい: 絞り込みの札とシートの見出し"
+  },
+  "filterArea": "地域",
+  "@filterArea": {
+    "description": "行きたい: 絞り込みの札とシートの見出し"
+  },
+  "filterAddedBy": "保存した人",
+  "@filterAddedBy": {
+    "description": "行きたい: 絞り込みの札とシートの見出し"
+  },
+  "filterChipMore": "{first}ほか{count}",
+  "@filterChipMore": {
+    "description": "絞り込みの札に、選んだものを出すとき (2 つ以上選んだとき)。first は 1 つ目の名前、count は残りの数",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "areaNone": "地域なし",
+  "@areaNone": {
+    "description": "行きたい: 地域のシートで、位置がない・地域が分からない場所"
+  },
+  "areaWholePrefecture": "{prefecture}すべて",
+  "@areaWholePrefecture": {
+    "description": "行きたい: 地域のシートで、都道府県ごと選ぶ行",
+    "placeholders": {
+      "prefecture": {
+        "type": "String"
+      }
+    }
+  },
+  "addedByMe": "自分",
+  "@addedByMe": {
+    "description": "行きたい: 保存した人のシートで、自分"
+  },
+  "filterSummary": "{conditions}で{count}件",
+  "@filterSummary": {
+    "description": "行きたい・思い出: かけている条件と件数。conditions は「「パン」・ご飯・鎌倉市」の形",
+    "placeholders": {
+      "conditions": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterClear": "条件を外す",
+  "@filterClear": {
+    "description": "行きたい・思い出: 検索と絞り込みをすべて外すボタン"
+  },
+  "filterSheetClear": "外す",
+  "@filterSheetClear": {
+    "description": "絞り込みのシート: そのシートで選んだものを外すボタン"
+  },
+  "filterSheetShow": "{count}件を見る",
+  "@filterSheetShow": {
+    "description": "絞り込みのシート: 選んだ条件で一覧に戻るボタン",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "placesNoMatch": "条件に合う場所がありません。",
+  "@placesNoMatch": {
+    "description": "行きたい: 検索・絞り込みで 1 件もないとき"
+  },
+  "memoriesNoMatch": "条件に合う思い出がありません。",
+  "@memoriesNoMatch": {
+    "description": "思い出: 検索で 1 件もないとき"
   }
 }
