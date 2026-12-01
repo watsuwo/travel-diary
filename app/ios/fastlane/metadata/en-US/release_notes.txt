@@ -1,3 +1,6 @@
-・Anniversaries and birthdays are now highlighted on the calendar
-・In the calendar list, anniversaries now look the same as plans, making the list easier to read
-・Settings now show both of your birthdays at a glance
+・A redesigned home screen. When nothing is planned, it suggests a free weekend and a saved place you can book right away. After an outing, it asks you to turn it into a memory.
+・Add your own anniversaries, like the day you first met, in Settings.
+・Place details now show your memories there, the page you saved it from, and how many times you've been.
+・Search by address or station when setting a place's location on the map.
+・Pick a plan's start time in one tap from common times.
+・Refreshed dialogs, input fields, notebook setup, and settings.
