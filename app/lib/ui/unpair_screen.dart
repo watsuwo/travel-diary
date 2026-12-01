@@ -35,23 +35,15 @@ class UnpairScreen extends ConsumerWidget {
 
   Future<void> _unpair(BuildContext context, WidgetRef ref) async {
     final l = context.l10n;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l.unpairConfirmTitle),
-        content: Text(l.unpairConfirmBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l.commonCancel),
-          ),
-          TextButton(
-            key: const Key('unpair.confirm'),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l.unpairConfirmSubmit),
-          ),
-        ],
-      ),
+    final ok = await showConfirmDialog(
+      context,
+      title: l.unpairConfirmTitle,
+      body: l.unpairConfirmBody,
+      cancelLabel: l.commonCancel,
+      confirmLabel: l.unpairConfirmSubmit,
+      destructive: true,
+
+      confirmKey: const Key('unpair.confirm'),
     );
     if (ok != true) return;
     await ref.read(appControllerProvider.notifier).unpair();

@@ -322,7 +322,7 @@
   "@savePlaceTagLabel": {
     "description": "保存シートの、タグを選ぶところの見出し"
   },
-  "savePlaceUrlLabel": "URL(なくてもよい)",
+  "savePlaceUrlLabel": "URL",
   "@savePlaceUrlLabel": {
     "description": "場所の URL の入力欄"
   },
@@ -342,7 +342,7 @@
   "@savePlaceLocationLabel": {
     "description": "保存シート: 地図の位置の欄 (押すと地図で決める)"
   },
-  "savePlaceLocationUnset": "地図で選ぶ(なくてもよい)",
+  "savePlaceLocationUnset": "地図で選ぶ",
   "@savePlaceLocationUnset": {
     "description": "保存シート: 地図の位置がまだないとき"
   },
@@ -493,46 +493,6 @@
   "memoryPlaceHeading": "行った場所",
   "@memoryPlaceHeading": {
     "description": "思い出の詳細の、場所の見出し"
-  },
-  "pairingFeaturesHeading": "ふたりでできること",
-  "@pairingFeaturesHeading": {
-    "description": "はじめの画面: アプリでできることの見出し"
-  },
-  "pairingFeaturePlacesLabel": "いつか",
-  "@pairingFeaturePlacesLabel": {
-    "description": "はじめの画面: できることの 1 つ目の小見出し (コンセプトの「いつか」)"
-  },
-  "pairingFeaturePlacesTitle": "行きたい場所を貯める",
-  "@pairingFeaturePlacesTitle": {
-    "description": "はじめの画面: できることの 1 つ目"
-  },
-  "pairingFeaturePlacesBody": "Instagram や Google マップで見つけたお店を、ふたりで保存できます。",
-  "@pairingFeaturePlacesBody": {
-    "description": "はじめの画面: できることの 1 つ目の説明"
-  },
-  "pairingFeaturePlansLabel": "これから",
-  "@pairingFeaturePlansLabel": {
-    "description": "はじめの画面: できることの 2 つ目の小見出し (コンセプトの「これから」)"
-  },
-  "pairingFeaturePlansTitle": "予定にする",
-  "@pairingFeaturePlansTitle": {
-    "description": "はじめの画面: できることの 2 つ目"
-  },
-  "pairingFeaturePlansBody": "ふたりとも空いている日を出すので、行く日をすぐ決められます。",
-  "@pairingFeaturePlansBody": {
-    "description": "はじめの画面: できることの 2 つ目の説明"
-  },
-  "pairingFeatureMemoriesLabel": "これまで",
-  "@pairingFeatureMemoriesLabel": {
-    "description": "はじめの画面: できることの 3 つ目の小見出し (コンセプトの「これまで」)"
-  },
-  "pairingFeatureMemoriesTitle": "思い出に残す",
-  "@pairingFeatureMemoriesTitle": {
-    "description": "はじめの画面: できることの 3 つ目"
-  },
-  "pairingFeatureMemoriesBody": "行った日の写真とひとことを、ふたりのアルバムに残せます。",
-  "@pairingFeatureMemoriesBody": {
-    "description": "はじめの画面: できることの 3 つ目の説明"
   },
   "pairingNameLabel": "あなたの呼び名",
   "@pairingNameLabel": {
@@ -1665,7 +1625,7 @@
   "@commonUndo": {
     "description": "知らせ (画面の下に一瞬出るもの) の、した操作を取り消すボタン"
   },
-  "discardTitle": "書きかけの内容の破棄",
+  "discardTitle": "書きかけの内容を破棄しますか？",
   "@discardTitle": {
     "description": "書きかけで閉じようとしたときのダイアログの見出し"
   },
@@ -1693,7 +1653,7 @@
   "@planDateLabel": {
     "description": "予定・思い出のシートの、日付の欄の名前"
   },
-  "planPlaceLabel": "行きたい場所(なくてもよい)",
+  "planPlaceLabel": "行きたい場所",
   "@planPlaceLabel": {
     "description": "予定のシートの、行きたい場所を選ぶ欄の名前"
   },
@@ -1725,7 +1685,7 @@
       }
     }
   },
-  "memoryPlaceLabel": "行った場所(なくてもよい)",
+  "memoryPlaceLabel": "行った場所",
   "@memoryPlaceLabel": {
     "description": "思い出の編集の、行きたい場所から行った場所を選ぶ欄の名前。選ぶと思い出の地図に出る"
   },
@@ -1980,7 +1940,7 @@
   "@planTimeLabel": {
     "description": "予定のシート: 開始時刻の欄"
   },
-  "planTimeUnset": "なくてもよい",
+  "planTimeUnset": "時刻を選ぶ",
   "@planTimeUnset": {
     "description": "予定のシート: 開始時刻を入れていないとき"
   },
@@ -2128,5 +2088,21 @@
   "mapPickSearchEmpty": "見つかりませんでした。住所や駅の名前で探すか、地図を押して決めてください。",
   "@mapPickSearchEmpty": {
     "description": "検索で見つからなかったとき"
+  },
+  "commonOptional": "任意",
+  "@commonOptional": {
+    "description": "入力欄のラベルの横に小さく付ける、入れなくてもよいしるし"
+  },
+  "planPlacePick": "場所を選ぶ",
+  "@planPlacePick": {
+    "description": "行きたい場所の欄で、まだ選んでいないときに出す文字"
+  },
+  "makeMemoryAddMore": "追加",
+  "@makeMemoryAddMore": {
+    "description": "思い出にする画面で、写真を選んだあとにさらに足すボタン"
+  },
+  "commonAdd": "追加",
+  "@commonAdd": {
+    "description": "右下の追加ボタン (予定・思い出)"
   }
 }

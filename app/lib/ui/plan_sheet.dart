@@ -5,6 +5,7 @@ import '../domain/models.dart';
 import '../state/app_controller.dart';
 import 'confirm.dart';
 import 'format.dart';
+import 'field_label.dart';
 import 'l10n.dart';
 import 'place_field.dart';
 import 'time_pick_sheet.dart';
@@ -175,7 +176,7 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
                     onTap: _pickTime,
                     child: InputDecorator(
                       decoration: InputDecoration(
-                        labelText: l.planTimeLabel,
+                        label: optionalLabel(context, l.planTimeLabel),
                         prefixIcon: const Icon(Icons.schedule),
                         suffixIcon: _startTime == null
                             ? const Icon(Icons.expand_more)

@@ -48,8 +48,10 @@ void main() {
     await tapTile(t, 'settings.anniversary.${added.id}');
     await t.tap(find.byKey(const Key('anniversary.delete')));
     await t.pumpAndSettle();
-    expect(find.text('「出会った日」を削除しますか？相手のカレンダーからも消えます。'), findsOneWidget);
-    await t.tap(find.text('削除').last);
+    // 問いを見出しに、結果を説明にし、削除は赤い塗りのボタン
+    expect(find.text('「出会った日」を削除しますか？'), findsOneWidget);
+    expect(find.text('相手のカレンダーからも消えます。'), findsOneWidget);
+    await t.tap(find.widgetWithText(FilledButton, '削除'));
     await t.pumpAndSettle();
     expect(repo.data!.specialDays, isEmpty);
     expect(find.byKey(Key('settings.anniversary.${added.id}')), findsNothing);

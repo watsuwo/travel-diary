@@ -69,10 +69,13 @@ class _TextInputDialogState extends State<_TextInputDialog> {
       ),
       actions: [
         TextButton(
+          style: TextButton.styleFrom(
+            foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
           onPressed: () => Navigator.of(context).pop(),
           child: Text(context.l10n.commonCancel),
         ),
-        TextButton(
+        FilledButton(
           key: widget.submitKey,
           onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
           child: Text(widget.submitLabel),

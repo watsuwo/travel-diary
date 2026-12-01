@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/account_service.dart';
 import 'delete_account_screen.dart';
+import 'confirm.dart';
 import 'l10n.dart';
 
 /// Apple・Google のボタンの文言。
@@ -26,23 +27,14 @@ class AccountScreen extends ConsumerWidget {
   Future<void> _signOut(BuildContext context, AccountService service) async {
     final l = context.l10n;
     final navigator = Navigator.of(context);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l.accountSignOutTitle),
-        content: Text(l.accountSignOutBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l.commonCancel),
-          ),
-          TextButton(
-            key: const Key('account.signOut.confirm'),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l.accountSignOutSubmit),
-          ),
-        ],
-      ),
+    final ok = await showConfirmDialog(
+      context,
+      title: l.accountSignOutTitle,
+      body: l.accountSignOutBody,
+      cancelLabel: l.commonCancel,
+      confirmLabel: l.accountSignOutSubmit,
+
+      confirmKey: const Key('account.signOut.confirm'),
     );
     if (ok != true) return;
     await service.signOut();

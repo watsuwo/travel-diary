@@ -271,7 +271,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savePlaceTagLabel => 'Tag';
 
   @override
-  String get savePlaceUrlLabel => 'URL (optional)';
+  String get savePlaceUrlLabel => 'URL';
 
   @override
   String get savePlaceUrlHint => 'A link from Instagram, Google Maps, etc.';
@@ -287,7 +287,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savePlaceLocationLabel => 'Location on the map';
 
   @override
-  String get savePlaceLocationUnset => 'Pick on the map (optional)';
+  String get savePlaceLocationUnset => 'Pick on the map';
 
   @override
   String get savePlaceLocationSet => 'Set';
@@ -389,39 +389,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memoryPlaceHeading => 'Place';
-
-  @override
-  String get pairingFeaturesHeading => 'What you can do together';
-
-  @override
-  String get pairingFeaturePlacesLabel => 'Someday';
-
-  @override
-  String get pairingFeaturePlacesTitle => 'Collect places to go';
-
-  @override
-  String get pairingFeaturePlacesBody =>
-      'Save spots you find on Instagram or Google Maps, together.';
-
-  @override
-  String get pairingFeaturePlansLabel => 'Next';
-
-  @override
-  String get pairingFeaturePlansTitle => 'Make plans';
-
-  @override
-  String get pairingFeaturePlansBody =>
-      'See the days you\'re both free and pick one right away.';
-
-  @override
-  String get pairingFeatureMemoriesLabel => 'So far';
-
-  @override
-  String get pairingFeatureMemoriesTitle => 'Keep memories';
-
-  @override
-  String get pairingFeatureMemoriesBody =>
-      'Keep photos and a note from each outing in your shared album.';
 
   @override
   String get pairingNameLabel => 'Your nickname';
@@ -1361,7 +1328,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planDateLabel => 'Date';
 
   @override
-  String get planPlaceLabel => 'Place (optional)';
+  String get planPlaceLabel => 'Place';
 
   @override
   String get planPlaceNone => 'None';
@@ -1381,7 +1348,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get memoryPlaceLabel => 'Place (optional)';
+  String get memoryPlaceLabel => 'Place';
 
   @override
   String get pairingModeCreate => 'New notebook';
@@ -1579,7 +1546,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planTimeLabel => 'Start time';
 
   @override
-  String get planTimeUnset => 'Optional';
+  String get planTimeUnset => 'Pick a time';
 
   @override
   String get planTimeClear => 'Remove time';
@@ -1687,4 +1654,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mapPickSearchEmpty =>
       'Nothing found. Try an address or station name, or tap the map.';
+
+  @override
+  String get commonOptional => 'Optional';
+
+  @override
+  String get planPlacePick => 'Pick a place';
+
+  @override
+  String get makeMemoryAddMore => 'Add';
+
+  @override
+  String get commonAdd => 'Add';
 }
