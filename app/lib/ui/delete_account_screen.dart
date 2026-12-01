@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/account_service.dart';
 import '../domain/retention.dart';
 import '../state/app_controller.dart';
+import 'confirm.dart';
 import 'l10n.dart';
 import 'unpair_screen.dart';
 
@@ -23,23 +24,15 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
 
   Future<void> _delete(AccountService account) async {
     final l = context.l10n;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l.deleteAccountConfirmTitle),
-        content: Text(l.deleteAccountConfirmBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l.commonCancel),
-          ),
-          TextButton(
-            key: const Key('deleteAccount.confirm'),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l.commonConfirmDelete),
-          ),
-        ],
-      ),
+    final ok = await showConfirmDialog(
+      context,
+      title: l.deleteAccountConfirmTitle,
+      body: l.deleteAccountConfirmBody,
+      cancelLabel: l.commonCancel,
+      confirmLabel: l.commonConfirmDelete,
+      destructive: true,
+
+      confirmKey: const Key('deleteAccount.confirm'),
     );
     if (ok != true || !mounted) return;
     // 消せたら画面が入れ替わる (ログアウトして 00 ログインになる) ので、知らせる先と戻り先を先に取っておく

@@ -357,50 +357,50 @@ class _DayEntries extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final key = ymd(day);
-    return Opacity(
-      opacity: past ? 0.6 : 1,
-      child: Container(
-        key: Key('calendar.entry.$key'),
-        margin: const EdgeInsets.only(bottom: 4),
-        padding: const EdgeInsets.fromLTRB(4, 6, 4, 2),
-        decoration: selected
-            ? BoxDecoration(
-                border: Border.all(color: scheme.primary, width: 1.5),
-                borderRadius: BorderRadius.circular(16),
-              )
-            : null,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
-              child: Text(
-                formatDate(l, day),
-                style: theme.textTheme.titleSmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
+    // 過ぎた日は、カードは薄くせず (くすんで見えるので)、日付の見出しだけを薄くする
+    return Container(
+      key: Key('calendar.entry.$key'),
+      margin: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.fromLTRB(4, 6, 4, 2),
+      decoration: selected
+          ? BoxDecoration(
+              border: Border.all(color: scheme.primary, width: 1.5),
+              borderRadius: BorderRadius.circular(16),
+            )
+          : null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
+            child: Text(
+              formatDate(l, day),
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: past
+                    ? scheme.onSurfaceVariant.withValues(alpha: 0.6)
+                    : scheme.onSurfaceVariant,
               ),
             ),
-            if (specials.isNotEmpty)
-              Column(
-                key: Key('calendar.special.$key'),
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final s in specials)
-                    _EntryCard(
-                      // ハートでは飾らない (DESIGN.md の方針)
-                      icon: s.birthday
-                          ? Icons.cake_outlined
-                          : Icons.flag_outlined,
-                      tint: scheme.tertiary,
-                      iconColor: scheme.onSurface,
-                      title: s.label,
-                    ),
-                ],
-              ),
-            ...children,
-          ],
-        ),
+          ),
+          if (specials.isNotEmpty)
+            Column(
+              key: Key('calendar.special.$key'),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final s in specials)
+                  _EntryCard(
+                    // ハートでは飾らない (DESIGN.md の方針)
+                    icon: s.birthday
+                        ? Icons.cake_outlined
+                        : Icons.flag_outlined,
+                    tint: scheme.tertiary,
+                    iconColor: scheme.onSurface,
+                    title: s.label,
+                  ),
+              ],
+            ),
+          ...children,
+        ],
       ),
     );
   }

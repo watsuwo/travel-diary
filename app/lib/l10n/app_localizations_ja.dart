@@ -263,7 +263,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get savePlaceTagLabel => 'タグ';
 
   @override
-  String get savePlaceUrlLabel => 'URL(なくてもよい)';
+  String get savePlaceUrlLabel => 'URL';
 
   @override
   String get savePlaceUrlHint => 'Instagram・Google マップなどのリンク';
@@ -278,7 +278,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get savePlaceLocationLabel => '地図の位置';
 
   @override
-  String get savePlaceLocationUnset => '地図で選ぶ(なくてもよい)';
+  String get savePlaceLocationUnset => '地図で選ぶ';
 
   @override
   String get savePlaceLocationSet => '決めました';
@@ -376,37 +376,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get memoryPlaceHeading => '行った場所';
-
-  @override
-  String get pairingFeaturesHeading => 'ふたりでできること';
-
-  @override
-  String get pairingFeaturePlacesLabel => 'いつか';
-
-  @override
-  String get pairingFeaturePlacesTitle => '行きたい場所を貯める';
-
-  @override
-  String get pairingFeaturePlacesBody =>
-      'Instagram や Google マップで見つけたお店を、ふたりで保存できます。';
-
-  @override
-  String get pairingFeaturePlansLabel => 'これから';
-
-  @override
-  String get pairingFeaturePlansTitle => '予定にする';
-
-  @override
-  String get pairingFeaturePlansBody => 'ふたりとも空いている日を出すので、行く日をすぐ決められます。';
-
-  @override
-  String get pairingFeatureMemoriesLabel => 'これまで';
-
-  @override
-  String get pairingFeatureMemoriesTitle => '思い出に残す';
-
-  @override
-  String get pairingFeatureMemoriesBody => '行った日の写真とひとことを、ふたりのアルバムに残せます。';
 
   @override
   String get pairingNameLabel => 'あなたの呼び名';
@@ -1268,7 +1237,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get commonUndo => '元に戻す';
 
   @override
-  String get discardTitle => '書きかけの内容の破棄';
+  String get discardTitle => '書きかけの内容を破棄しますか？';
 
   @override
   String get discardBody => '入力した内容は保存されません。';
@@ -1289,7 +1258,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get planDateLabel => '日付';
 
   @override
-  String get planPlaceLabel => '行きたい場所(なくてもよい)';
+  String get planPlaceLabel => '行きたい場所';
 
   @override
   String get planPlaceNone => '選ばない';
@@ -1309,7 +1278,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get memoryPlaceLabel => '行った場所(なくてもよい)';
+  String get memoryPlaceLabel => '行った場所';
 
   @override
   String get pairingModeCreate => '手帳の作成';
@@ -1498,7 +1467,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get planTimeLabel => '開始時刻';
 
   @override
-  String get planTimeUnset => 'なくてもよい';
+  String get planTimeUnset => '時刻を選ぶ';
 
   @override
   String get planTimeClear => '時刻を外す';
@@ -1600,4 +1569,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mapPickSearchEmpty => '見つかりませんでした。住所や駅の名前で探すか、地図を押して決めてください。';
+
+  @override
+  String get commonOptional => '任意';
+
+  @override
+  String get planPlacePick => '場所を選ぶ';
+
+  @override
+  String get makeMemoryAddMore => '追加';
+
+  @override
+  String get commonAdd => '追加';
 }

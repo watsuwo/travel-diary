@@ -100,6 +100,13 @@ class _AnniversaryDialogState extends ConsumerState<_AnniversaryDialog> {
             controller: _title,
             autofocus: editing == null,
             maxLength: 100,
+            // 文字数は、上限に近づいたときだけ出す
+            buildCounter: (
+              _, {
+              required currentLength,
+              required isFocused,
+              maxLength,
+            }) => currentLength > 80 ? Text('$currentLength/$maxLength') : null,
             textInputAction: TextInputAction.done,
             decoration: InputDecoration(
               labelText: l.anniversaryName,
@@ -132,6 +139,9 @@ class _AnniversaryDialogState extends ConsumerState<_AnniversaryDialog> {
             child: Text(l.commonConfirmDelete),
           ),
         TextButton(
+          style: TextButton.styleFrom(
+            foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l.commonCancel),
         ),

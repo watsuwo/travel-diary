@@ -72,7 +72,7 @@ void main() {
     await t.pump();
     await t.tap(find.byKey(const Key('save.close')));
     await t.pumpAndSettle();
-    expect(find.text('書きかけの内容の破棄'), findsOneWidget);
+    expect(find.text('書きかけの内容を破棄しますか？'), findsOneWidget);
     await t.tap(find.byKey(const Key('discard.confirm')));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('save.name')), findsNothing);

@@ -261,8 +261,11 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
                         ),
                       ],
                     ),
+                  // 写真がまだなければ横いっぱいに「写真を選ぶ」と書き、あれば並びの最後に小さく置く
                   SizedBox(
-                    width: 96,
+                    width: _kept.isEmpty && _photos.isEmpty
+                        ? double.infinity
+                        : 96,
                     height: 96,
                     child: Tooltip(
                       message: _candidates == null
@@ -282,7 +285,20 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
                           ),
                         ),
                         onPressed: _pickPhotos,
-                        child: const Icon(Icons.add_a_photo_outlined),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.add_a_photo_outlined),
+                            const SizedBox(height: 6),
+                            Text(
+                              _kept.isEmpty && _photos.isEmpty
+                                  ? l.makeMemoryPickPhotos
+                                  : l.makeMemoryAddMore,
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.labelMedium,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

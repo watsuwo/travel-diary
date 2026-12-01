@@ -104,7 +104,7 @@ void main() {
       await t.pumpAndSettle();
       await t.enterText(find.byKey(const Key('plan.title')), '水族館');
       await t.pump();
-      expect(find.text('なくてもよい'), findsOneWidget);
+      expect(find.text('時刻を選ぶ'), findsOneWidget);
       await t.tap(find.byKey(const Key('plan.time')));
       await t.pumpAndSettle();
       // よく使う時刻は押すだけで決まる
@@ -187,7 +187,7 @@ void main() {
 
       await t.tap(find.byKey(const Key('plan.close')));
       await t.pumpAndSettle();
-      expect(find.text('書きかけの内容の破棄'), findsOneWidget);
+      expect(find.text('書きかけの内容を破棄しますか？'), findsOneWidget);
       await t.tap(find.byKey(const Key('discard.keep')));
       await t.pumpAndSettle();
       expect(find.byKey(const Key('plan.title')), findsOneWidget);
@@ -210,7 +210,7 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(find.byKey(const Key('plan.close')));
       await t.pumpAndSettle();
-      expect(find.text('書きかけの内容の破棄'), findsNothing);
+      expect(find.text('書きかけの内容を破棄しますか？'), findsNothing);
       expect(find.byKey(const Key('plan.title')), findsNothing);
     });
   });
@@ -412,7 +412,7 @@ void main() {
       await t.binding.handlePopRoute();
       await t.pumpAndSettle();
       expect(find.byType(MakeMemoryScreen), findsOneWidget);
-      expect(find.text('書きかけの内容の破棄'), findsOneWidget);
+      expect(find.text('書きかけの内容を破棄しますか？'), findsOneWidget);
       await t.tap(find.byKey(const Key('discard.confirm')));
       await t.pumpAndSettle();
       expect(find.byType(MakeMemoryScreen), findsNothing);
@@ -432,6 +432,6 @@ void main() {
     await t.binding.handlePopRoute();
     await t.pumpAndSettle();
     expect(find.byType(AnswerScreen), findsOneWidget);
-    expect(find.text('書きかけの内容の破棄'), findsOneWidget);
+    expect(find.text('書きかけの内容を破棄しますか？'), findsOneWidget);
   });
 }

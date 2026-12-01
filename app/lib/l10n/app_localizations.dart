@@ -498,7 +498,7 @@ abstract class AppLocalizations {
   /// 場所の URL の入力欄
   ///
   /// In ja, this message translates to:
-  /// **'URL(なくてもよい)'**
+  /// **'URL'**
   String get savePlaceUrlLabel;
 
   /// 場所の URL の入力欄に、打つ前に薄く出す例
@@ -528,7 +528,7 @@ abstract class AppLocalizations {
   /// 保存シート: 地図の位置がまだないとき
   ///
   /// In ja, this message translates to:
-  /// **'地図で選ぶ(なくてもよい)'**
+  /// **'地図で選ぶ'**
   String get savePlaceLocationUnset;
 
   /// 保存シート: 地図の位置があるとき (URL から読み取った・地図で決めた)
@@ -686,66 +686,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'行った場所'**
   String get memoryPlaceHeading;
-
-  /// はじめの画面: アプリでできることの見出し
-  ///
-  /// In ja, this message translates to:
-  /// **'ふたりでできること'**
-  String get pairingFeaturesHeading;
-
-  /// はじめの画面: できることの 1 つ目の小見出し (コンセプトの「いつか」)
-  ///
-  /// In ja, this message translates to:
-  /// **'いつか'**
-  String get pairingFeaturePlacesLabel;
-
-  /// はじめの画面: できることの 1 つ目
-  ///
-  /// In ja, this message translates to:
-  /// **'行きたい場所を貯める'**
-  String get pairingFeaturePlacesTitle;
-
-  /// はじめの画面: できることの 1 つ目の説明
-  ///
-  /// In ja, this message translates to:
-  /// **'Instagram や Google マップで見つけたお店を、ふたりで保存できます。'**
-  String get pairingFeaturePlacesBody;
-
-  /// はじめの画面: できることの 2 つ目の小見出し (コンセプトの「これから」)
-  ///
-  /// In ja, this message translates to:
-  /// **'これから'**
-  String get pairingFeaturePlansLabel;
-
-  /// はじめの画面: できることの 2 つ目
-  ///
-  /// In ja, this message translates to:
-  /// **'予定にする'**
-  String get pairingFeaturePlansTitle;
-
-  /// はじめの画面: できることの 2 つ目の説明
-  ///
-  /// In ja, this message translates to:
-  /// **'ふたりとも空いている日を出すので、行く日をすぐ決められます。'**
-  String get pairingFeaturePlansBody;
-
-  /// はじめの画面: できることの 3 つ目の小見出し (コンセプトの「これまで」)
-  ///
-  /// In ja, this message translates to:
-  /// **'これまで'**
-  String get pairingFeatureMemoriesLabel;
-
-  /// はじめの画面: できることの 3 つ目
-  ///
-  /// In ja, this message translates to:
-  /// **'思い出に残す'**
-  String get pairingFeatureMemoriesTitle;
-
-  /// はじめの画面: できることの 3 つ目の説明
-  ///
-  /// In ja, this message translates to:
-  /// **'行った日の写真とひとことを、ふたりのアルバムに残せます。'**
-  String get pairingFeatureMemoriesBody;
 
   /// ペアリング画面の呼び名の入力欄
   ///
@@ -2160,7 +2100,7 @@ abstract class AppLocalizations {
   /// 書きかけで閉じようとしたときのダイアログの見出し
   ///
   /// In ja, this message translates to:
-  /// **'書きかけの内容の破棄'**
+  /// **'書きかけの内容を破棄しますか？'**
   String get discardTitle;
 
   /// 書きかけで閉じようとしたときのダイアログの本文
@@ -2202,7 +2142,7 @@ abstract class AppLocalizations {
   /// 予定のシートの、行きたい場所を選ぶ欄の名前
   ///
   /// In ja, this message translates to:
-  /// **'行きたい場所(なくてもよい)'**
+  /// **'行きたい場所'**
   String get planPlaceLabel;
 
   /// 予定・思い出のシートの、場所を選ばないときの選択肢
@@ -2238,7 +2178,7 @@ abstract class AppLocalizations {
   /// 思い出の編集の、行きたい場所から行った場所を選ぶ欄の名前。選ぶと思い出の地図に出る
   ///
   /// In ja, this message translates to:
-  /// **'行った場所(なくてもよい)'**
+  /// **'行った場所'**
   String get memoryPlaceLabel;
 
   /// 01 ペアリング: はじめに選ぶ 2 つのうち、自分で手帳を作るほう
@@ -2568,7 +2508,7 @@ abstract class AppLocalizations {
   /// 予定のシート: 開始時刻を入れていないとき
   ///
   /// In ja, this message translates to:
-  /// **'なくてもよい'**
+  /// **'時刻を選ぶ'**
   String get planTimeUnset;
 
   /// 予定のシート: 開始時刻を外すボタン
@@ -2738,6 +2678,30 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'見つかりませんでした。住所や駅の名前で探すか、地図を押して決めてください。'**
   String get mapPickSearchEmpty;
+
+  /// 入力欄のラベルの横に小さく付ける、入れなくてもよいしるし
+  ///
+  /// In ja, this message translates to:
+  /// **'任意'**
+  String get commonOptional;
+
+  /// 行きたい場所の欄で、まだ選んでいないときに出す文字
+  ///
+  /// In ja, this message translates to:
+  /// **'場所を選ぶ'**
+  String get planPlacePick;
+
+  /// 思い出にする画面で、写真を選んだあとにさらに足すボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'追加'**
+  String get makeMemoryAddMore;
+
+  /// 右下の追加ボタン (予定・思い出)
+  ///
+  /// In ja, this message translates to:
+  /// **'追加'**
+  String get commonAdd;
 }
 
 class _AppLocalizationsDelegate

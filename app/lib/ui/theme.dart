@@ -126,6 +126,8 @@ abstract final class AppTheme {
       ),
       // 入力欄: 白い地に細い線、角の丸み 14。選んでいる欄はテラコッタの線
       inputDecorationTheme: InputDecorationTheme(
+        // ラベルは入力の前から欄の上に出す (中に出すと、入力した値や「任意」の欄の空の文字と見分けにくい)
+        floatingLabelBehavior: FloatingLabelBehavior.always,
         filled: true,
         fillColor: scheme.surfaceContainerLowest,
         border: _field(scheme.outlineVariant),
@@ -145,6 +147,26 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: scheme.outlineVariant),
         ),
+      ),
+      // ダイアログ: カードと同じ白い地。見出しは太く、説明は少し薄く (docs/DESIGN.md「ダイアログ」)
+      dialogTheme: DialogThemeData(
+        backgroundColor: scheme.surfaceContainerLowest,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        titleTextStyle: TextStyle(
+          fontFamily: fontFamily,
+          fontSize: 19,
+          fontWeight: FontWeight.w700,
+          height: 1.4,
+          color: scheme.onSurface,
+        ),
+        contentTextStyle: TextStyle(
+          fontFamily: fontFamily,
+          fontSize: 15,
+          height: 1.6,
+          color: scheme.onSurfaceVariant,
+        ),
+        actionsPadding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
       ),
       // 見出しは左に寄せて太く。スクロールしても色を変えず、生成りのまま
       appBarTheme: AppBarTheme(

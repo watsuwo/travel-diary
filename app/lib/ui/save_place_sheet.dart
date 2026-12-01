@@ -9,6 +9,7 @@ import '../domain/place_preview.dart';
 import '../domain/planning.dart';
 import '../state/app_controller.dart';
 import 'confirm.dart';
+import 'field_label.dart';
 import 'l10n.dart';
 import 'map_pick_screen.dart';
 
@@ -206,28 +207,17 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
   }
 
   /// 同じ場所がもうあるとき、それでも保存するか聞く。保存するなら true。
-  Future<bool> _confirmDuplicate(Place same) async {
+  Future<bool> _confirmDuplicate(Place same) {
     final l = context.l10n;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l.savePlaceDuplicateTitle),
-        content: Text(l.savePlaceDuplicateBody(same.name)),
-        actions: [
-          TextButton(
-            key: const Key('save.duplicate.cancel'),
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l.commonCancel),
-          ),
-          TextButton(
-            key: const Key('save.duplicate.save'),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l.commonSave),
-          ),
-        ],
-      ),
+    return showConfirmDialog(
+      context,
+      title: l.savePlaceDuplicateTitle,
+      body: l.savePlaceDuplicateBody(same.name),
+      cancelLabel: l.commonCancel,
+      confirmLabel: l.commonSave,
+      cancelKey: const Key('save.duplicate.cancel'),
+      confirmKey: const Key('save.duplicate.save'),
     );
-    return ok ?? false;
   }
 
   @override
@@ -308,7 +298,8 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
                         ],
                       ],
                     ),
-                    if (_tag == null)
+                    // タグがないと保存できないことは、名前を入れてから (保存が押せない理由が要るときだけ) 書く
+                    if (_tag == null && _name.text.trim().isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.fromLTRB(2, 8, 2, 0),
                         child: Text(
@@ -330,7 +321,9 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
                             scheme,
                             label: l.savePlaceUrlLabel,
                             icon: Icons.link,
+                            optionalIn: context,
                           ).copyWith(
+                            hintText: l.savePlaceUrlHint,
                             helperText: _previewing
                                 ? l.savePlaceReadingUrl
                                 : _previewFailed
@@ -374,6 +367,7 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
                           scheme,
                           label: l.savePlaceLocationLabel,
                           icon: Icons.push_pin_outlined,
+                          optionalIn: context,
                         ).copyWith(suffixIcon: const Icon(Icons.chevron_right)),
                         child: Text(
                           _location == null
@@ -416,8 +410,10 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
     ColorScheme scheme, {
     required String label,
     required IconData icon,
+    BuildContext? optionalIn,
   }) => InputDecoration(
-    labelText: label,
+    labelText: optionalIn == null ? label : null,
+    label: optionalIn == null ? null : optionalLabel(optionalIn, label),
     prefixIcon: Icon(icon, color: scheme.onSurfaceVariant),
   );
 }

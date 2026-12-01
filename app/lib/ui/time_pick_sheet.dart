@@ -11,7 +11,6 @@ const quickStartTimes = ['10:00', '12:00', '15:00', '18:00', '19:00'];
 Future<String?> pickStartTime(BuildContext context, String? current) =>
     showModalBottomSheet<String>(
       context: context,
-      showDragHandle: true,
       isScrollControlled: true,
       builder: (_) => _TimePickSheet(current: current),
     );
@@ -46,16 +45,34 @@ class _TimePickSheetState extends State<_TimePickSheet> {
     return SafeArea(
       child: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          // 見出しと閉じるボタンは、予定のシートと同じ形にそろえる
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                l.planTimeLabel,
-                style: Theme.of(context).textTheme.titleMedium,
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l.planTimeLabel,
+                      style: Theme.of(context).textTheme.titleLarge
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  // 予定のシートの × と同じ位置 (右の端から 8) にそろえる
+                  Transform.translate(
+                    offset: const Offset(12, 0),
+                    child: IconButton(
+                      key: const Key('time.close'),
+                      tooltip: l.commonCloseTooltip,
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,

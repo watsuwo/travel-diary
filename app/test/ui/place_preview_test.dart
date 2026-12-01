@@ -140,7 +140,7 @@ void main() {
   testWidgets('住所の欄はなく、位置は地図で選ぶ (なくてもよい)', (t) async {
     await openSaveSheet(t, overrides(null));
     expect(find.text('住所・エリア'), findsNothing);
-    expect(find.text('地図で選ぶ(なくてもよい)'), findsOneWidget);
+    expect(find.text('地図で選ぶ'), findsOneWidget);
     await t.enterText(find.byKey(const Key('save.name')), '海辺のカフェ');
     await t.tap(find.byKey(const Key('save.tag.food')));
     await t.pump();

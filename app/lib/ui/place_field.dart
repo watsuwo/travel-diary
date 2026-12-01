@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/models.dart';
 import '../domain/planning.dart';
 import '../state/app_controller.dart';
+import 'field_label.dart';
 import 'l10n.dart';
 import 'text_input_dialog.dart';
 import 'map_pick_screen.dart';
@@ -35,9 +36,19 @@ class PlaceField extends ConsumerWidget {
       initialValue: selected,
       isExpanded: true,
       decoration: InputDecoration(
-        labelText: label,
+        label: optionalLabel(context, label),
         prefixIcon: const Icon(Icons.place_outlined),
       ),
+      // 選んでいないときは、値に見えないよう灰色の「場所を選ぶ」を出す (一覧の中では「選ばない」)
+      selectedItemBuilder: (context) => [
+        Text(
+          l.planPlacePick,
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+        for (final p in places) Text(p.name, overflow: TextOverflow.ellipsis),
+      ],
       items: [
         DropdownMenuItem(value: null, child: Text(l.planPlaceNone)),
         for (final p in places)
@@ -146,7 +157,7 @@ class PlacesField extends ConsumerWidget {
     ];
     return InputDecorator(
       decoration: InputDecoration(
-        labelText: label,
+        label: optionalLabel(context, label),
         prefixIcon: const Icon(Icons.place_outlined),
       ),
       child: Wrap(
