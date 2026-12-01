@@ -915,24 +915,6 @@ abstract class AppLocalizations {
   /// **'付き合った日'**
   String get settingsStartedOn;
 
-  /// 設定: 相手の名前
-  ///
-  /// In ja, this message translates to:
-  /// **'相手'**
-  String get settingsPartner;
-
-  /// 設定: 相手は参加済み (名前が分からないとき)
-  ///
-  /// In ja, this message translates to:
-  /// **'参加済み'**
-  String get settingsPartnerJoined;
-
-  /// 設定: 相手がまだ参加していない
-  ///
-  /// In ja, this message translates to:
-  /// **'まだ参加していません'**
-  String get settingsPartnerNotJoined;
-
   /// 設定: ペアを解除したあと
   ///
   /// In ja, this message translates to:
@@ -2672,18 +2654,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'通知とロック'**
   String get settingsGroupNotifications;
-
-  /// 設定のいちばん上: ふたりの名前
-  ///
-  /// In ja, this message translates to:
-  /// **'{me} と {partner}'**
-  String settingsHeaderPair(String me, String partner);
-
-  /// 設定のいちばん上: 相手がまだ加わっていないとき
-  ///
-  /// In ja, this message translates to:
-  /// **'{me}(相手の参加を待っています)'**
-  String settingsHeaderWaiting(String me);
 
   /// 設定: 通知の行の説明
   ///

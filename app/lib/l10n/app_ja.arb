@@ -673,18 +673,6 @@
   "@settingsStartedOn": {
     "description": "設定: 付き合った日"
   },
-  "settingsPartner": "相手",
-  "@settingsPartner": {
-    "description": "設定: 相手の名前"
-  },
-  "settingsPartnerJoined": "参加済み",
-  "@settingsPartnerJoined": {
-    "description": "設定: 相手は参加済み (名前が分からないとき)"
-  },
-  "settingsPartnerNotJoined": "まだ参加していません",
-  "@settingsPartnerNotJoined": {
-    "description": "設定: 相手がまだ参加していない"
-  },
   "settingsUnpaired": "ペアは解除済みです",
   "@settingsUnpaired": {
     "description": "設定: ペアを解除したあと"
@@ -2094,27 +2082,6 @@
   "settingsGroupNotifications": "通知とロック",
   "@settingsGroupNotifications": {
     "description": "設定: 通知・アプリロックのまとまりの見出し"
-  },
-  "settingsHeaderPair": "{me} と {partner}",
-  "@settingsHeaderPair": {
-    "description": "設定のいちばん上: ふたりの名前",
-    "placeholders": {
-      "me": {
-        "type": "String"
-      },
-      "partner": {
-        "type": "String"
-      }
-    }
-  },
-  "settingsHeaderWaiting": "{me}(相手の参加を待っています)",
-  "@settingsHeaderWaiting": {
-    "description": "設定のいちばん上: 相手がまだ加わっていないとき",
-    "placeholders": {
-      "me": {
-        "type": "String"
-      }
-    }
   },
   "settingsNotificationsSubtitle": "相手の動き・予定の前日・思い出など",
   "@settingsNotificationsSubtitle": {
