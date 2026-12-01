@@ -266,16 +266,19 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
         date: day,
         fromPlace: place,
       );
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(l.homeSuggestAdded(formatDate(l, day))),
-          action: SnackBarAction(
-            key: const Key('home.suggest.undo'),
-            label: l.commonUndo,
-            onPressed: () => controller.deletePlan(plan.id),
+      // 前の知らせは閉じて、最後の 1 つだけ出す (date_pick_screen.dart と同じ)
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(l.homeSuggestAdded(formatDate(l, day))),
+            action: SnackBarAction(
+              key: const Key('home.suggest.undo'),
+              label: l.commonUndo,
+              onPressed: () => controller.deletePlan(plan.id),
+            ),
           ),
-        ),
-      );
+        );
     }
 
     return Padding(

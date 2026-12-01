@@ -31,16 +31,19 @@ class DatePickScreen extends ConsumerWidget {
     );
     if (!context.mounted) return;
     final l = context.l10n;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(l.datePickScheduled(formatDate(l, date), place.name)),
-        action: SnackBarAction(
-          key: const Key('datePick.undo'),
-          label: l.commonUndo,
-          onPressed: () => controller.deletePlan(plan.id),
+    // 続けて予定に入れたら、前の知らせは閉じて最後の 1 つだけ出す (積み重ねると、古い予定の「元に戻す」が残る)
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(l.datePickScheduled(formatDate(l, date), place.name)),
+          action: SnackBarAction(
+            key: const Key('datePick.undo'),
+            label: l.commonUndo,
+            onPressed: () => controller.deletePlan(plan.id),
+          ),
         ),
-      ),
-    );
+      );
     Navigator.of(context).popUntil((r) => r.isFirst);
   }
 

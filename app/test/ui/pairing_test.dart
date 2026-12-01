@@ -36,6 +36,26 @@ void main() {
     expect(find.byKey(const Key('pairing.startedOn')), findsNothing);
   });
 
+  testWidgets('誕生日は、ホイールを回すまで「完了」を押せない (仮の日のまま入らないように)。選んだあとに開き直すと、すぐ押せる', (
+    t,
+  ) async {
+    await t.pumpWidget(testApp(testOverrides(repo: MemoryAppRepository())));
+    await t.pumpAndSettle();
+    final field = find.byKey(const Key('pairing.birthday'));
+    final done = find.byKey(const Key('date.done'));
+    await t.ensureVisible(field);
+    await t.tap(field);
+    await t.pumpAndSettle();
+    expect(t.widget<ButtonStyleButton>(done).onPressed, isNull);
+
+    await chooseWheelDate(t, DateTime(1998, 5, 10));
+    expect(find.text('1998年5月10日(日)'), findsOneWidget);
+
+    await t.tap(field);
+    await t.pumpAndSettle();
+    expect(t.widget<ButtonStyleButton>(done).onPressed, isNotNull);
+  });
+
   testWidgets('参加は、呼び名と誕生日と招待コードを入れるまで押せない', (t) async {
     await t.pumpWidget(testApp(testOverrides(repo: MemoryAppRepository())));
     await t.pumpAndSettle();
