@@ -119,7 +119,7 @@ crawlRuns/{runId}                        巡回の記録
 | コレクション | 項目 | メモ |
 | --- | --- | --- |
 | `places` | `name`・`tag`(`food`・`trip`・`outing`)・`addedBy`・`createdAt`・`url`・`address`・`memo`(2026-11-30 からアプリでは使わない)・`hearts`(uid の並び、2 つまで。2026-11-30 からアプリでは付けない)・`lat`・`lng` | ハートは自分の分だけ付け外しできる |
-| `plans` | `title`・`date`・`createdBy`・`placeId`・`address`・`memo`。案から作った予定は `stops`・`lat`・`lng`・`suggestionId` も | 案の項目は関数だけが書く(アプリは消すだけできる) |
+| `plans` | `title`・`date`・`startTime`(開始時刻 `HH:mm`。なくてもよい。2026-12-01)・`createdBy`・`placeId`・`address`・`memo`。案から作った予定は `stops`・`lat`・`lng`・`suggestionId` も | 案の項目は関数だけが書く(アプリは消すだけできる) |
 | `memories` | `title`・`date`・`createdBy`・`planId`・`placeIds`(行った場所の並び、30 まで。前の形の `placeId` は、書き直すときに消す)・`photos`(Storage のパスの並び、100 まで)。`note`(ひとこと日記、2,000 文字まで)は 2026-11-30 にアプリで使うのをやめた。前の版のアプリが書くので、ルールでは書けるまま残す | |
 | `specialDays` | `kind`(`birthday`・`other`)・`title`・`date`・`createdBy`・`yearly` | 毎年の日と「◯周年」は表示のときに計算する |
 | `busy/{uid}` | `days`(日付の並び、400 まで)・`updatedAt` | 予定の名前・時刻は送らない |

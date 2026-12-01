@@ -103,6 +103,8 @@ export function planFromSuggestion(doc: SuggestionDoc, uid: string, weekId: stri
   return {
     title: doc.title,
     date: doc.date,
+    // 案の 1 か所目の時刻を、予定の開始時刻にする
+    ...(doc.stops[0]?.startsAt ? { startTime: doc.stops[0].startsAt } : {}),
     createdBy: uid,
     placeId: main?.placeId ?? null,
     address: '',

@@ -1580,4 +1580,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsNotificationsSubtitle => '相手の動き・予定の前日・思い出など';
+
+  @override
+  String get planTimeLabel => '開始時刻';
+
+  @override
+  String get planTimeUnset => 'なくてもよい';
+
+  @override
+  String get planTimeClear => '時刻を外す';
 }

@@ -2690,6 +2690,24 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'相手の動き・予定の前日・思い出など'**
   String get settingsNotificationsSubtitle;
+
+  /// 予定のシート: 開始時刻の欄
+  ///
+  /// In ja, this message translates to:
+  /// **'開始時刻'**
+  String get planTimeLabel;
+
+  /// 予定のシート: 開始時刻を入れていないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'なくてもよい'**
+  String get planTimeUnset;
+
+  /// 予定のシート: 開始時刻を外すボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'時刻を外す'**
+  String get planTimeClear;
 }
 
 class _AppLocalizationsDelegate
