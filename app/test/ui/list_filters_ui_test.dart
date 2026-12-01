@@ -171,6 +171,14 @@ void main() {
     await t.pumpAndSettle();
     expect(listed(t, names), ['海辺のカフェ', '中華街', 'パン屋', '高尾山']);
     expect(store.placeSort, PlaceSort.oldest);
+    // 札は短い名前 (シートでは「古く保存した順」)
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('places.sort')),
+        matching: find.text('古い順'),
+      ),
+      findsOneWidget,
+    );
 
     // 出かける駅 (清澄白河) を決めたペア。開き直しても古い順のまま
     await openPlaces(

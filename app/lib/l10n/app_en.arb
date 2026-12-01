@@ -481,5 +481,8 @@
   "filterSheetClear": "Clear",
   "filterSheetShow": "Show {count}",
   "placesNoMatch": "No places match.",
-  "memoriesNoMatch": "No memories match."
+  "memoriesNoMatch": "No memories match.",
+  "placeSortChipNewest": "Newest",
+  "placeSortChipOldest": "Oldest",
+  "placeSortChipNearStation": "Nearest"
 }

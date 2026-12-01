@@ -1845,4 +1845,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memoriesNoMatch => 'No memories match.';
+
+  @override
+  String get placeSortChipNewest => 'Newest';
+
+  @override
+  String get placeSortChipOldest => 'Oldest';
+
+  @override
+  String get placeSortChipNearStation => 'Nearest';
 }

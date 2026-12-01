@@ -1755,4 +1755,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get memoriesNoMatch => '条件に合う思い出がありません。';
+
+  @override
+  String get placeSortChipNewest => '新しい順';
+
+  @override
+  String get placeSortChipOldest => '古い順';
+
+  @override
+  String get placeSortChipNearStation => '駅から近い順';
 }

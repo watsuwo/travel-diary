@@ -196,12 +196,11 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
       }
     }
 
+    // 札は短く (札の列が長くなり、地域などの札が画面の外に押し出されないように)。長い名前はシートで出す
     final sortLabel = switch (sort) {
-      PlaceSort.newest => l.placeSortNewest,
-      PlaceSort.oldest => l.placeSortOldest,
-      PlaceSort.nearStation => l.placeSortNearStation(
-        weekend?.stationName ?? '',
-      ),
+      PlaceSort.newest => l.placeSortChipNewest,
+      PlaceSort.oldest => l.placeSortChipOldest,
+      PlaceSort.nearStation => l.placeSortChipNearStation,
     };
     return Scaffold(
       body: Column(
@@ -343,6 +342,15 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
                         )
                 // 1 つずつ白いカードにのせて、生成りの地から浮かせる
                 : ListView.builder(
+                    // 条件や並びを変えたら、一覧を先頭から見せる (前の位置のままだと、先頭の場所が上で切れる)
+                    key: ValueKey((
+                      _showVisited,
+                      sort,
+                      _search.text,
+                      _filter.tags,
+                      _filter.areas,
+                      _filter.addedBy,
+                    )),
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 88),
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,

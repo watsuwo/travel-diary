@@ -2972,6 +2972,24 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'条件に合う思い出がありません。'**
   String get memoriesNoMatch;
+
+  /// 行きたい: 並べ替えの札 (短く。シートでは「新しく保存した順」)
+  ///
+  /// In ja, this message translates to:
+  /// **'新しい順'**
+  String get placeSortChipNewest;
+
+  /// 行きたい: 並べ替えの札 (短く。シートでは「古く保存した順」)
+  ///
+  /// In ja, this message translates to:
+  /// **'古い順'**
+  String get placeSortChipOldest;
+
+  /// 行きたい: 並べ替えの札 (短く。シートでは「{駅}駅から近い順」)
+  ///
+  /// In ja, this message translates to:
+  /// **'駅から近い順'**
+  String get placeSortChipNearStation;
 }
 
 class _AppLocalizationsDelegate

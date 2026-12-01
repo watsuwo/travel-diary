@@ -2366,5 +2366,17 @@
   "memoriesNoMatch": "条件に合う思い出がありません。",
   "@memoriesNoMatch": {
     "description": "思い出: 検索で 1 件もないとき"
+  },
+  "placeSortChipNewest": "新しい順",
+  "@placeSortChipNewest": {
+    "description": "行きたい: 並べ替えの札 (短く。シートでは「新しく保存した順」)"
+  },
+  "placeSortChipOldest": "古い順",
+  "@placeSortChipOldest": {
+    "description": "行きたい: 並べ替えの札 (短く。シートでは「古く保存した順」)"
+  },
+  "placeSortChipNearStation": "駅から近い順",
+  "@placeSortChipNearStation": {
+    "description": "行きたい: 並べ替えの札 (短く。シートでは「{駅}駅から近い順」)"
   }
 }
