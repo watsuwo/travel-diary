@@ -1,18 +1,22 @@
 {
   "name": "odekake-techo-firebase",
   "private": true,
+  "type": "module",
   "description": "セキュリティルールのテスト・アプリの結合テストのエミュレーターと、デプロイに使う firebase-tools (版をここで固定する)",
   "scripts": {
-    "test": "firebase emulators:exec --only firestore,storage --project demo-odekake \"node --test --test-concurrency=1 tests/*.test.mjs\"",
+    "test": "firebase emulators:exec --only firestore,storage --project demo-odekake \"node --test --test-concurrency=1 tests/*.test.ts\"",
     "test:app": "npm --prefix functions run build && firebase emulators:exec --only auth,firestore,storage,functions --project demo-odekake \"cd ../app && flutter test integration_test/firebase_emulator_test.dart ${DEVICE:+-d $DEVICE}\"",
     "test:suggestion": "npm --prefix functions run build && firebase emulators:exec --only firestore --project demo-odekake \"node --test --test-concurrency=1 functions/lib/suggestion/*.emulator.js functions/lib/consoles/*.emulator.js\"",
     "test:crawler": "firebase emulators:exec --only firestore --project demo-odekake \"cd ../crawler && node --test --test-concurrency=1 test/*.emulator.ts\"",
-    "emulators":"npm --prefix functions run build && firebase emulators:start --only auth,firestore,storage,functions --project demo-odekake",
-    "firebase": "firebase"
+    "emulators": "npm --prefix functions run build && firebase emulators:start --only auth,firestore,storage,functions --project demo-odekake",
+    "firebase": "firebase",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "6.0.0",
+    "@types/node": "26.6.6",
     "firebase": "13.2.0",
-    "firebase-tools": "15.35.0"
+    "firebase-tools": "15.35.0",
+    "typescript": "7.0.2"
   }
 }
