@@ -726,31 +726,19 @@ abstract class AppLocalizations {
   /// はじめるボタンの下の説明
   ///
   /// In ja, this message translates to:
-  /// **'はじめたあと、招待コードを相手に送ってください。相手が参加する前から、行きたい場所を貯められます。'**
+  /// **'はじめたら、招待コードを相手に送ります。'**
   String get pairingStartHint;
 
   /// 招待コードで参加する説明
   ///
   /// In ja, this message translates to:
-  /// **'相手から招待コードが届いたら、呼び名を入れてから参加してください。'**
+  /// **'相手から届いた招待コードで、相手の手帳に参加します。'**
   String get pairingJoinHint;
-
-  /// 招待コードで参加するボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'招待コードで参加'**
-  String get pairingJoin;
-
-  /// 招待コードを入れるダイアログの見出し
-  ///
-  /// In ja, this message translates to:
-  /// **'招待コードで参加'**
-  String get pairingJoinDialogTitle;
 
   /// 招待コードの入力欄
   ///
   /// In ja, this message translates to:
-  /// **'相手から届いた6文字のコード'**
+  /// **'招待コード'**
   String get pairingCodeLabel;
 
   /// 招待コードで参加するダイアログの確定ボタン
@@ -1344,7 +1332,7 @@ abstract class AppLocalizations {
   /// 通知の設定: 通知の許可を求めるボタン
   ///
   /// In ja, this message translates to:
-  /// **'通知をオンにする'**
+  /// **'オンにする'**
   String get notificationsEnable;
 
   /// 通知の種類: 相手の保存・ふたりとも行きたい・予定・思い出
@@ -1356,7 +1344,7 @@ abstract class AppLocalizations {
   /// 通知の種類「相手の動き」の説明
   ///
   /// In ja, this message translates to:
-  /// **'保存・ふたりとも行きたい・予定・思い出'**
+  /// **'保存・予定・思い出'**
   String get notificationsCategoryPartnerDetail;
 
   /// 通知の種類: 予定の前日
@@ -2193,12 +2181,6 @@ abstract class AppLocalizations {
   /// **'手帳への参加'**
   String get pairingModeJoin;
 
-  /// 01 ペアリング: 手帳の作成を選んでいるときの、参加する人への案内
-  ///
-  /// In ja, this message translates to:
-  /// **'相手から招待コードが届いている人は、「手帳への参加」を選んでください。'**
-  String get pairingCreateModeHint;
-
   /// 03 保存シート: 同じ名前か URL の場所がもうあるときのダイアログの見出し
   ///
   /// In ja, this message translates to:
@@ -2292,7 +2274,7 @@ abstract class AppLocalizations {
   /// 使い方: 行きたい場所の説明
   ///
   /// In ja, this message translates to:
-  /// **'ふたりで行きたい場所を貯めます。相手もハートを付けると「ふたりとも行きたい」になり、一覧の上に出ます。'**
+  /// **'ふたりで行きたい場所を貯めます。相手が保存した場所には、だれが保存したかが出ます。行った場所は「行った」に分けて見られます。'**
   String get howToPlacesBody;
 
   /// 使い方: 予定の見出し
@@ -2702,6 +2684,30 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'追加'**
   String get commonAdd;
+
+  /// 01 ペアリング (ログインのあと) の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'ふたりの手帳をはじめる'**
+  String get pairingTitle;
+
+  /// 01 ペアリングの見出しの下の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'手帳を作るか、相手の手帳に参加するかを選びます。'**
+  String get pairingSubtitle;
+
+  /// 招待コードの欄の入力例
+  ///
+  /// In ja, this message translates to:
+  /// **'例: ABCDE-23456'**
+  String get pairingCodeHint;
+
+  /// 設定: 相手の誕生日がまだないとき (相手が自分で入れる)
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}が設定すると出ます'**
+  String settingsPartnerBirthdayUnset(String name);
 }
 
 class _AppLocalizationsDelegate

@@ -523,23 +523,15 @@
   "@pairingStart": {
     "description": "ペアを作って始めるボタン"
   },
-  "pairingStartHint": "はじめたあと、招待コードを相手に送ってください。相手が参加する前から、行きたい場所を貯められます。",
+  "pairingStartHint": "はじめたら、招待コードを相手に送ります。",
   "@pairingStartHint": {
     "description": "はじめるボタンの下の説明"
   },
-  "pairingJoinHint": "相手から招待コードが届いたら、呼び名を入れてから参加してください。",
+  "pairingJoinHint": "相手から届いた招待コードで、相手の手帳に参加します。",
   "@pairingJoinHint": {
     "description": "招待コードで参加する説明"
   },
-  "pairingJoin": "招待コードで参加",
-  "@pairingJoin": {
-    "description": "招待コードで参加するボタン"
-  },
-  "pairingJoinDialogTitle": "招待コードで参加",
-  "@pairingJoinDialogTitle": {
-    "description": "招待コードを入れるダイアログの見出し"
-  },
-  "pairingCodeLabel": "相手から届いた6文字のコード",
+  "pairingCodeLabel": "招待コード",
   "@pairingCodeLabel": {
     "description": "招待コードの入力欄"
   },
@@ -1006,7 +998,7 @@
   "@notificationsNotDetermined": {
     "description": "通知の設定: まだ許可を聞いていないときの説明"
   },
-  "notificationsEnable": "通知をオンにする",
+  "notificationsEnable": "オンにする",
   "@notificationsEnable": {
     "description": "通知の設定: 通知の許可を求めるボタン"
   },
@@ -1014,7 +1006,7 @@
   "@notificationsCategoryPartner": {
     "description": "通知の種類: 相手の保存・ふたりとも行きたい・予定・思い出"
   },
-  "notificationsCategoryPartnerDetail": "保存・ふたりとも行きたい・予定・思い出",
+  "notificationsCategoryPartnerDetail": "保存・予定・思い出",
   "@notificationsCategoryPartnerDetail": {
     "description": "通知の種類「相手の動き」の説明"
   },
@@ -1697,10 +1689,6 @@
   "@pairingModeJoin": {
     "description": "01 ペアリング: はじめに選ぶ 2 つのうち、相手の招待コードで参加するほう"
   },
-  "pairingCreateModeHint": "相手から招待コードが届いている人は、「手帳への参加」を選んでください。",
-  "@pairingCreateModeHint": {
-    "description": "01 ペアリング: 手帳の作成を選んでいるときの、参加する人への案内"
-  },
   "savePlaceDuplicateTitle": "同じ場所の保存",
   "@savePlaceDuplicateTitle": {
     "description": "03 保存シート: 同じ名前か URL の場所がもうあるときのダイアログの見出し"
@@ -1766,7 +1754,7 @@
   "@howToPlacesTitle": {
     "description": "使い方: 行きたい場所の見出し"
   },
-  "howToPlacesBody": "ふたりで行きたい場所を貯めます。相手もハートを付けると「ふたりとも行きたい」になり、一覧の上に出ます。",
+  "howToPlacesBody": "ふたりで行きたい場所を貯めます。相手が保存した場所には、だれが保存したかが出ます。行った場所は「行った」に分けて見られます。",
   "@howToPlacesBody": {
     "description": "使い方: 行きたい場所の説明"
   },
@@ -2104,5 +2092,26 @@
   "commonAdd": "追加",
   "@commonAdd": {
     "description": "右下の追加ボタン (予定・思い出)"
+  },
+  "pairingTitle": "ふたりの手帳をはじめる",
+  "@pairingTitle": {
+    "description": "01 ペアリング (ログインのあと) の見出し"
+  },
+  "pairingSubtitle": "手帳を作るか、相手の手帳に参加するかを選びます。",
+  "@pairingSubtitle": {
+    "description": "01 ペアリングの見出しの下の説明"
+  },
+  "pairingCodeHint": "例: ABCDE-23456",
+  "@pairingCodeHint": {
+    "description": "招待コードの欄の入力例"
+  },
+  "settingsPartnerBirthdayUnset": "{name}が設定すると出ます",
+  "@settingsPartnerBirthdayUnset": {
+    "description": "設定: 相手の誕生日がまだないとき (相手が自分で入れる)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -412,20 +412,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pairingStartHint =>
-      'After you start, send the invite code to your partner. You can save places even before they join.';
+      'After you start, send the invite code to your partner.';
 
   @override
   String get pairingJoinHint =>
-      'If your partner sent you an invite code, enter your nickname and then join.';
+      'Join your partner\'s notebook with the invite code they sent you.';
 
   @override
-  String get pairingJoin => 'Join with invite code';
-
-  @override
-  String get pairingJoinDialogTitle => 'Join with invite code';
-
-  @override
-  String get pairingCodeLabel => '6-character code from your partner';
+  String get pairingCodeLabel => 'Invite code';
 
   @override
   String get pairingJoinSubmit => 'Join';
@@ -838,14 +832,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsNotDetermined => 'Notifications are not on yet.';
 
   @override
-  String get notificationsEnable => 'Turn on notifications';
+  String get notificationsEnable => 'Turn on';
 
   @override
   String get notificationsCategoryPartner => 'Partner activity';
 
   @override
-  String get notificationsCategoryPartnerDetail =>
-      'Saves, places you both want, plans, memories';
+  String get notificationsCategoryPartnerDetail => 'Saves, plans, memories';
 
   @override
   String get notificationsCategoryPlanReminder => 'Day before a plan';
@@ -1357,10 +1350,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pairingModeJoin => 'Join with code';
 
   @override
-  String get pairingCreateModeHint =>
-      'If your partner sent you an invite code, choose \"Join with code\".';
-
-  @override
   String get savePlaceDuplicateTitle => 'Save again?';
 
   @override
@@ -1411,7 +1400,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get howToPlacesBody =>
-      'Save places you want to go together. When you both heart a place, it moves to the top.';
+      'Save places you want to go together. Places your partner saved show who saved them. Places you have been move to the Visited list.';
 
   @override
   String get howToPlansTitle => 'Make a plan (upcoming)';
@@ -1666,4 +1655,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonAdd => 'Add';
+
+  @override
+  String get pairingTitle => 'Start your shared notebook';
+
+  @override
+  String get pairingSubtitle => 'Create a notebook, or join your partner\'s.';
+
+  @override
+  String get pairingCodeHint => 'e.g. ABCDE-23456';
+
+  @override
+  String settingsPartnerBirthdayUnset(String name) {
+    return 'Shows up once $name adds it';
+  }
 }

@@ -59,7 +59,7 @@ class SettingsScreen extends ConsumerWidget {
         children: [
           // ふたりのこと: 呼び名・付き合った日・ふたりの誕生日・記念日
           SectionHeading(l.settingsGroupPair),
-          _Group([
+          SettingsGroup([
             SettingsRow(
               icon: Icons.person_outline,
               title: l.settingsMyName,
@@ -111,9 +111,12 @@ class SettingsScreen extends ConsumerWidget {
                   key: const Key('settings.birthday.partner'),
                   icon: Icons.cake_outlined,
                   title: l.specialDayBirthdayLabel(pair.names[partner] ?? ''),
+                  // 相手の誕生日は相手が入れる。まだなら、押せない理由が分かるように書く
                   subtitle: switch (birthdayOf(data.specialDays, partner)) {
                     final b? => formatBirthday(l, b.date),
-                    null => l.settingsBirthdayUnset,
+                    null => l.settingsPartnerBirthdayUnset(
+                      pair.names[partner] ?? l.placePartnerFallback,
+                    ),
                   },
                   trailing: const SizedBox.shrink(),
                 ),
@@ -138,7 +141,7 @@ class SettingsScreen extends ConsumerWidget {
           // おでかけの計画: 週末の案・端末のカレンダー
           if (!pair.isUnpaired) ...[
             SectionHeading(l.settingsGroupPlanning),
-            _Group([
+            SettingsGroup([
               // 週末の案はペア向けなので、相手が加わってから (Firebase につないだ版だけ)
               if (showWeekend)
                 SettingsRow(
@@ -164,13 +167,13 @@ class SettingsScreen extends ConsumerWidget {
           ],
           // 通知とロック
           SectionHeading(l.settingsGroupNotifications),
-          _Group([
+          SettingsGroup([
             if (!pair.isUnpaired) const _NotificationsTile(),
             const _AppLockTile(),
           ]),
           // アカウントとヘルプ
           SectionHeading(l.settingsGroupApp),
-          _Group([
+          SettingsGroup([
             if (account != null)
               SettingsRow(
                 key: const Key('settings.account'),
@@ -199,7 +202,7 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: 24),
           // 相手がまだ加わっていないあいだは、解除するものがないので出さない。ほかから離して、赤い字で置く
           if (pair.isUnpaired || pair.isComplete)
-            _Group([
+            SettingsGroup([
               if (pair.unpairedAt case final at?)
                 SettingsRow(
                   icon: Icons.link_off,
@@ -227,8 +230,9 @@ class SettingsScreen extends ConsumerWidget {
 }
 
 /// 設定のまとまり。白いカードにのせ、行を線で区切る。
-class _Group extends StatelessWidget {
-  const _Group(this.children);
+/// 設定のまとまり。白いカードに行を並べ、行のあいだに線を引く (アカウントの画面でも使う)。
+class SettingsGroup extends StatelessWidget {
+  const SettingsGroup(this.children, {super.key});
 
   final List<Widget> children;
 

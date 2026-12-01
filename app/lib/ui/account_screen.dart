@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/account_service.dart';
 import 'delete_account_screen.dart';
 import 'confirm.dart';
+import 'settings_screen.dart';
 import 'l10n.dart';
 
 /// Apple・Google のボタンの文言。
@@ -47,43 +48,53 @@ class AccountScreen extends ConsumerWidget {
     final l = context.l10n;
     return Scaffold(
       appBar: AppBar(title: Text(l.accountTitle)),
+      // 設定と同じ形 (白いカード・左に丸いアイコン) にそろえる
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
-          Text(l.accountSignedInBody),
-          const SizedBox(height: 16),
-          for (final a in service.links)
-            ListTile(
-              key: Key('account.linked.${a.provider.name}'),
-              leading: Icon(accountProviderIcon(a.provider)),
-              title: Text(switch (a.provider) {
-                AccountProvider.apple => 'Apple',
-                AccountProvider.google => 'Google',
-              }),
-              subtitle: a.email == null ? null : Text(a.email!),
-            ),
-          const SizedBox(height: 16),
-          ListTile(
-            key: const Key('account.signOut'),
-            leading: const Icon(Icons.logout),
-            title: Text(l.accountSignOutTile),
-            onTap: () => _signOut(context, service),
-          ),
-          const SizedBox(height: 16),
-          // 解除と同じく、赤い字で、ほかの表示から離して置く
-          ListTile(
-            key: const Key('account.delete'),
-            title: Text(
-              l.accountDeleteTile,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const DeleteAccountScreen(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+            child: Text(
+              l.accountSignedInBody,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           ),
+          SettingsGroup([
+            for (final a in service.links)
+              SettingsRow(
+                key: Key('account.linked.${a.provider.name}'),
+                icon: accountProviderIcon(a.provider),
+                title: switch (a.provider) {
+                  AccountProvider.apple => 'Apple',
+                  AccountProvider.google => 'Google',
+                },
+                subtitle: a.email,
+                trailing: const SizedBox.shrink(),
+              ),
+            SettingsRow(
+              key: const Key('account.signOut'),
+              icon: Icons.logout,
+              title: l.accountSignOutTile,
+              onTap: () => _signOut(context, service),
+            ),
+          ]),
+          const SizedBox(height: 24),
+          // 解除と同じく、赤い字で、ほかの表示から離して置く
+          SettingsGroup([
+            SettingsRow(
+              key: const Key('account.delete'),
+              icon: Icons.person_remove_outlined,
+              title: l.accountDeleteTile,
+              destructive: true,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const DeleteAccountScreen(),
+                ),
+              ),
+            ),
+          ]),
         ],
       ),
     );

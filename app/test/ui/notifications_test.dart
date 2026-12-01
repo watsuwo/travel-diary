@@ -207,6 +207,8 @@ void main() {
       await t.pumpAndSettle();
       expect(service.registered.last['hideContent'], isFalse);
       await openNotificationSettings(t);
+      await t.ensureVisible(find.byKey(const Key('notifications.showContent')));
+      await t.pumpAndSettle();
       await t.tap(find.byKey(const Key('notifications.showContent')));
       await t.pumpAndSettle();
       expect(service.registered.last['hideContent'], isTrue);

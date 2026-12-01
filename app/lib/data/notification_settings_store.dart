@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// 設定でオン・オフできる通知の種類。名前 (name) をサーバーに書く (firebase/functions/src/notify.ts と合わせる)。
 enum NotificationCategory {
-  /// 相手の動き (保存・ふたりとも行きたい・予定・思い出)。
+  /// 相手の動き (保存・予定・思い出)。
   partner,
 
   /// 予定の前日。

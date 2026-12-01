@@ -5,6 +5,7 @@ import '../data/device_calendar_source.dart';
 import '../data/notification_service.dart';
 import '../data/notification_settings_store.dart';
 import '../state/notification_controller.dart';
+import 'settings_screen.dart';
 import 'l10n.dart';
 
 /// 設定の「通知」。種類ごとのオン・オフと、通知に中身を出すか (docs/DESIGN.md の「通知」)。
@@ -48,6 +49,17 @@ class _NotificationSettingsScreenState
         NotificationCategory.onThisDay => l.notificationsCategoryOnThisDay,
       };
 
+  /// 種類のアイコン (ホーム・カレンダーなどで同じものを使っているもの)。
+  static IconData _icon(NotificationCategory c) => switch (c) {
+    NotificationCategory.partner => Icons.person_outline,
+    NotificationCategory.planReminder => Icons.event_outlined,
+    NotificationCategory.makeMemory => Icons.add_a_photo_outlined,
+    NotificationCategory.specialDays => Icons.flag_outlined,
+    NotificationCategory.questions => Icons.chat_bubble_outline,
+    NotificationCategory.weekendIdea => Icons.wb_sunny_outlined,
+    NotificationCategory.onThisDay => Icons.photo_library_outlined,
+  };
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(notificationsProvider);
@@ -73,34 +85,38 @@ class _NotificationSettingsScreenState
               action: l.notificationsEnable,
               onPressed: ctrl.requestPermission,
             ),
-          // 種類ごとのスイッチと、通知の中身の出し方を、白いカードに分けてのせる
-          Card(
-            child: Column(
-              children: [
-                for (final c in NotificationCategory.values)
-                  SwitchListTile(
-                    key: Key('notifications.category.${c.name}'),
-                    title: Text(_label(l, c)),
-                    subtitle: c == NotificationCategory.partner
-                        ? Text(l.notificationsCategoryPartnerDetail)
-                        : null,
-                    value: state.settings.isOn(c),
-                    // 許可がないあいだも選べる (許可したら、選んだとおりに届く)
-                    onChanged: (on) => ctrl.setCategory(c, on: on),
-                  ),
-              ],
-            ),
-          ),
+          // 種類ごとのスイッチと、通知の中身の出し方を、設定と同じ形 (左に丸いアイコン) の行で、白いカードに分けてのせる。
+          // 行のどこを押しても切り替わる。許可がないあいだも選べる (許可したら、選んだとおりに届く)
+          SettingsGroup([
+            for (final c in NotificationCategory.values)
+              SettingsRow(
+                key: Key('notifications.category.${c.name}'),
+                icon: _icon(c),
+                title: _label(l, c),
+                subtitle: c == NotificationCategory.partner
+                    ? l.notificationsCategoryPartnerDetail
+                    : null,
+                onTap: () => ctrl.setCategory(c, on: !state.settings.isOn(c)),
+                trailing: Switch(
+                  value: state.settings.isOn(c),
+                  onChanged: (on) => ctrl.setCategory(c, on: on),
+                ),
+              ),
+          ]),
           const SizedBox(height: 12),
-          Card(
-            child: SwitchListTile(
+          SettingsGroup([
+            SettingsRow(
               key: const Key('notifications.showContent'),
-              title: Text(l.notificationsShowContent),
-              subtitle: Text(l.notificationsShowContentDetail),
-              value: state.settings.showContent,
-              onChanged: (on) => ctrl.setShowContent(on: on),
+              icon: Icons.visibility_outlined,
+              title: l.notificationsShowContent,
+              subtitle: l.notificationsShowContentDetail,
+              onTap: () => ctrl.setShowContent(on: !state.settings.showContent),
+              trailing: Switch(
+                value: state.settings.showContent,
+                onChanged: (on) => ctrl.setShowContent(on: on),
+              ),
             ),
-          ),
+          ]),
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
             child: Text(
@@ -116,6 +132,7 @@ class _NotificationSettingsScreenState
   }
 }
 
+/// 通知がまだ届かないときの案内。設定と同じ形の行 (ベルのアイコン・説明・右に塗りのボタン) を、白いカードにのせる。
 class _Banner extends StatelessWidget {
   const _Banner({
     super.key,
@@ -129,22 +146,31 @@ class _Banner extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => Card(
-    margin: const EdgeInsets.only(top: 8, bottom: 12),
-    color: Theme.of(context).colorScheme.secondaryContainer,
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(text),
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerRight,
-            child: FilledButton(onPressed: onPressed, child: Text(action)),
-          ),
-        ],
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Card(
+      margin: const EdgeInsets.only(top: 8, bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 18,
+              backgroundColor: scheme.secondaryContainer,
+              child: Icon(
+                Icons.notifications_none,
+                size: 20,
+                color: scheme.primary,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),
+            const SizedBox(width: 8),
+            FilledButton(onPressed: onPressed, child: Text(action)),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

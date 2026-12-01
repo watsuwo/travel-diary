@@ -27,14 +27,17 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(const Key('pairing.start')), findsOneWidget);
     expect(find.byKey(const Key('pairing.join')), findsNothing);
-    expect(find.text('相手から招待コードが届いている人は、「手帳への参加」を選んでください。'), findsOneWidget);
+    expect(find.byKey(const Key('pairing.code')), findsNothing);
     await chooseJoin(t);
     expect(find.byKey(const Key('pairing.start')), findsNothing);
     expect(find.byKey(const Key('pairing.join')), findsOneWidget);
+    // 参加では、招待コードも同じ画面の欄で入れる
+    expect(find.byKey(const Key('pairing.code')), findsOneWidget);
+    expect(find.text('相手から届いた招待コードで、相手の手帳に参加します。'), findsOneWidget);
     expect(find.byKey(const Key('pairing.startedOn')), findsNothing);
   });
 
-  testWidgets('招待コードで参加は、呼び名と誕生日を入れるまで押せない', (t) async {
+  testWidgets('参加は、呼び名と誕生日と招待コードを入れるまで押せない', (t) async {
     await t.pumpWidget(testApp(testOverrides(repo: MemoryAppRepository())));
     await t.pumpAndSettle();
     await chooseJoin(t);
@@ -45,6 +48,9 @@ void main() {
     await t.pump();
     expect(t.widget<ButtonStyleButton>(join).onPressed, isNull);
     await enterName(t);
+    expect(t.widget<ButtonStyleButton>(join).onPressed, isNull);
+    await t.enterText(find.byKey(const Key('pairing.code')), 'ABCDE-23456');
+    await t.pump();
     expect(t.widget<ButtonStyleButton>(join).onPressed, isNotNull);
   });
 
@@ -52,10 +58,12 @@ void main() {
     await t.pumpWidget(testApp(testOverrides(repo: MemoryAppRepository())));
     await t.pumpAndSettle();
     await enterName(t);
+    await t.enterText(find.byKey(const Key('pairing.code')), 'ABCDE-23456');
+    await t.pump();
+    await t.ensureVisible(find.byKey(const Key('pairing.join')));
     await t.tap(find.byKey(const Key('pairing.join')));
     await t.pumpAndSettle();
     expect(find.text('この版では、招待コードで参加できません。'), findsOneWidget);
-    expect(find.byKey(const Key('pairing.code')), findsNothing);
   });
 
   testWidgets('コードを入れて参加すると、コードと呼び名を送る。失敗したら理由を出す', (t) async {
@@ -67,10 +75,10 @@ void main() {
     await t.pumpWidget(testApp(testOverrides(repo: repo)));
     await t.pumpAndSettle();
     await enterName(t);
-    await t.tap(find.byKey(const Key('pairing.join')));
-    await t.pumpAndSettle();
     await t.enterText(find.byKey(const Key('pairing.code')), 'abcde-23456');
-    await t.tap(find.byKey(const Key('pairing.code.submit')));
+    await t.pump();
+    await t.ensureVisible(find.byKey(const Key('pairing.join')));
+    await t.tap(find.byKey(const Key('pairing.join')));
     await t.pumpAndSettle();
 
     expect(calls, [('abcde-23456', 'けんた')]);
