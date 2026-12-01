@@ -228,8 +228,13 @@ void main() {
   });
 
   group('行きたい場所の状態', () {
-    Plan plan(String id, String? placeId, DateTime date) =>
-        Plan(id: id, title: id, date: date, createdBy: 'a', placeId: placeId);
+    Plan plan(String id, String? placeId, DateTime date) => Plan(
+      id: id,
+      title: id,
+      date: date,
+      createdBy: 'a',
+      placeIds: [?placeId],
+    );
     final today = DateTime(2024, 5, 1, 10);
 
     test('upcomingPlanAt は、その場所の今日以降でいちばん近い予定', () {
@@ -253,8 +258,13 @@ void main() {
             placeIds: [placeId],
             planId: planId,
           );
-      Plan p(String id, String placeId, DateTime date) =>
-          Plan(id: id, title: id, date: date, createdBy: 'a', placeId: placeId);
+      Plan p(String id, String placeId, DateTime date) => Plan(
+        id: id,
+        title: id,
+        date: date,
+        createdBy: 'a',
+        placeIds: [placeId],
+      );
       final today = DateTime(2024, 5, 1, 10);
       final memories = [
         m('1', 'x', DateTime(2023, 1, 1)),

@@ -437,6 +437,7 @@ class FirestoreAppRepository implements AppRepository {
       'title': plan.title,
       'date': ymd(plan.date),
       'placeId': plan.placeId,
+      'placeIds': plan.placeIds,
       'address': plan.address,
       'memo': plan.memo,
       // 時刻を外したら消す

@@ -455,3 +455,22 @@ Future<void> chooseWheelDate(WidgetTester t, [DateTime? date]) async {
   await t.tap(find.byKey(const Key('date.done')));
   await t.pumpAndSettle();
 }
+
+/// 行きたい場所を選ぶ欄 ([keyPrefix].place) を開き、[ids] の行を押して (チェックを付け外しして) 決める。
+Future<void> pickPlaces(
+  WidgetTester t,
+  String keyPrefix,
+  List<String> ids,
+) async {
+  final field = find.byKey(Key('$keyPrefix.place'));
+  await t.ensureVisible(field);
+  await t.pumpAndSettle();
+  await t.tap(field);
+  await t.pumpAndSettle();
+  for (final id in ids) {
+    await t.tap(find.byKey(Key('place.pick.$id')));
+    await t.pump();
+  }
+  await t.tap(find.byKey(const Key('place.pick.done')));
+  await t.pumpAndSettle();
+}

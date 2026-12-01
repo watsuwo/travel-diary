@@ -350,7 +350,6 @@
   "planEditTitle": "Edit plan",
   "planDateLabel": "Date",
   "planPlaceLabel": "Place",
-  "planPlaceNone": "None",
   "planEditTooltip": "Edit plan",
   "memoryEditTitle": "Edit memory",
   "memoryPlaceAdd": "Add a place",
@@ -439,12 +438,16 @@
   "mapPickSearchTooltip": "Search",
   "mapPickSearchEmpty": "Nothing found. Try an address or station name, or tap the map.",
   "commonOptional": "Optional",
-  "planPlacePick": "Pick a place",
   "makeMemoryAddMore": "Add",
   "commonAdd": "Add",
   "pairingTitle": "Start your shared notebook",
   "pairingSubtitle": "Create a notebook, or join your partner's.",
   "pairingCodeHint": "e.g. ABCDE-23456",
   "settingsPartnerBirthdayUnset": "Shows up once {name} adds it",
-  "dateWheelDone": "Use this date"
+  "dateWheelDone": "Use this date",
+  "placePickTitle": "Choose from places",
+  "placePickSearchHint": "Filter by name",
+  "placePickEmpty": "No places yet.",
+  "placePickNoMatch": "No places match that name.",
+  "placePickDone": "{count, plural, =0{Choose none} =1{Choose 1 place} other{Choose {count} places}}"
 }

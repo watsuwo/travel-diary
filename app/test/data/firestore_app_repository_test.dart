@@ -101,7 +101,7 @@ void main() {
         title: '美術館めぐり',
         date: DateTime(2024, 5, 5),
         createdBy: 'alice',
-        placeId: 'p9',
+        placeIds: ['p9'],
       ),
     );
     final memory = now().memories.single;
@@ -196,7 +196,7 @@ void main() {
         title: '鎌倉',
         date: DateTime(2024, 5, 4),
         createdBy: 'alice',
-        placeId: 'p1',
+        placeIds: ['p1'],
         address: '鎌倉',
         memo: '朝から',
       );

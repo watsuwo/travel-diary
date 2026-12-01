@@ -119,6 +119,9 @@ export async function generateSuggestion(
   for (const d of plansSnap.docs) {
     const placeId = d.get('placeId');
     if (typeof placeId === 'string') excluded.add(`place:${placeId}`);
+    // アプリの予定は、行く場所を placeIds に複数持つ
+    const placeIds: unknown = d.get('placeIds');
+    if (Array.isArray(placeIds)) for (const id of placeIds) if (typeof id === 'string') excluded.add(`place:${id}`);
   }
   for (const d of recentSuggestions.docs) {
     if (d.id < since || d.id === saturday) continue;
