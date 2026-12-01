@@ -486,7 +486,7 @@ void main() {
         title: 'カフェ',
         date: DateTime(2024, 5, 4),
         createdBy: kenta.uid,
-        placeId: 'p1',
+        placeIds: ['p1'],
       ),
     );
     await kenta.repo.addMemory(

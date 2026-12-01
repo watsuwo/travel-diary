@@ -2175,12 +2175,6 @@ abstract class AppLocalizations {
   /// **'行きたい場所'**
   String get planPlaceLabel;
 
-  /// 予定・思い出のシートの、場所を選ばないときの選択肢
-  ///
-  /// In ja, this message translates to:
-  /// **'選ばない'**
-  String get planPlaceNone;
-
   /// 07 カレンダー: 予定の行を押したときの読み上げ
   ///
   /// In ja, this message translates to:
@@ -2709,12 +2703,6 @@ abstract class AppLocalizations {
   /// **'任意'**
   String get commonOptional;
 
-  /// 行きたい場所の欄で、まだ選んでいないときに出す文字
-  ///
-  /// In ja, this message translates to:
-  /// **'場所を選ぶ'**
-  String get planPlacePick;
-
   /// 思い出にする画面で、写真を選んだあとにさらに足すボタン
   ///
   /// In ja, this message translates to:
@@ -2756,6 +2744,36 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'この日にする'**
   String get dateWheelDone;
+
+  /// 行きたい場所を選ぶシート
+  ///
+  /// In ja, this message translates to:
+  /// **'行きたい場所から選ぶ'**
+  String get placePickTitle;
+
+  /// 行きたい場所を選ぶシート
+  ///
+  /// In ja, this message translates to:
+  /// **'名前で絞り込む'**
+  String get placePickSearchHint;
+
+  /// 行きたい場所を選ぶシート
+  ///
+  /// In ja, this message translates to:
+  /// **'行きたい場所はまだありません。'**
+  String get placePickEmpty;
+
+  /// 行きたい場所を選ぶシート
+  ///
+  /// In ja, this message translates to:
+  /// **'その名前の場所はありません。'**
+  String get placePickNoMatch;
+
+  /// 行きたい場所を選ぶシート
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, =0{選ばない} other{{count}か所を選ぶ}}'**
+  String placePickDone(int count);
 
   /// 設定の通知
   ///

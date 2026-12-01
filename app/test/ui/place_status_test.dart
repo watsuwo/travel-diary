@@ -27,7 +27,7 @@ AppData data() {
         title: '鎌倉',
         date: DateTime(2024, 5, 11),
         createdBy: 'me',
-        placeId: 'kamakura',
+        placeIds: ['kamakura'],
       ),
       // 過ぎた予定は「行く予定」に数えない
       Plan(
@@ -35,7 +35,7 @@ AppData data() {
         title: '水族館',
         date: DateTime(2024, 4, 20),
         createdBy: 'me',
-        placeId: 'aquarium',
+        placeIds: ['aquarium'],
       ),
     ],
     memories: [
@@ -91,7 +91,7 @@ void main() {
                   title: '動物園',
                   date: DateTime(2024, 4, 27),
                   createdBy: 'you',
-                  placeId: 'zoo',
+                  placeIds: ['zoo'],
                 ),
               ],
             ),

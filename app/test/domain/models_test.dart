@@ -30,7 +30,7 @@ void main() {
           title: 'カフェ',
           date: DateTime(2024, 5, 4),
           createdBy: 'a',
-          placeId: 'pl',
+          placeIds: ['pl'],
         ),
       ],
       memories: [
@@ -122,6 +122,26 @@ void main() {
       Memory.fromJson({'id': 'm', 'title': 't', 'date': '2024-04-20'}).placeIds,
       isEmpty,
     );
+  });
+
+  test('予定の場所は placeIds で読み書きし、古い版のために placeId に最初の場所も書く', () {
+    final plan = Plan(
+      id: 'p',
+      title: '鎌倉',
+      date: DateTime(2024, 5, 4),
+      createdBy: 'a',
+      placeIds: ['x', 'y'],
+    );
+    final j = plan.toJson();
+    expect(j['placeIds'], ['x', 'y']);
+    expect(j['placeId'], 'x');
+    expect(Plan.fromJson(j).placeIds, ['x', 'y']);
+    // 前の形 (placeId だけ)
+    expect(planPlaceIdsFromJson(null, 'x'), ['x']);
+    expect(planPlaceIdsFromJson(null, null), isEmpty);
+    // 古い版のアプリが placeId だけを書き直した・外した
+    expect(planPlaceIdsFromJson(['x', 'y'], 'z'), ['z']);
+    expect(planPlaceIdsFromJson(['x', 'y'], null), isEmpty);
   });
 
   test('付き合った日がないペアは、startedOn を書かず、読むと null になる', () {

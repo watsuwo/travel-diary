@@ -136,14 +136,14 @@ AppData tourData() {
         title: '鎌倉の大仏',
         date: DateTime(2026, 12, 6),
         createdBy: 'me',
-        placeId: 'kamakura',
+        placeIds: ['kamakura'],
       ),
       Plan(
         id: 'p2',
         title: '箱根の温泉宿',
         date: DateTime(2026, 12, 19),
         createdBy: 'you',
-        placeId: 'hakone',
+        placeIds: ['hakone'],
       ),
     ],
     memories: [

@@ -1692,10 +1692,6 @@
   "@planPlaceLabel": {
     "description": "予定のシートの、行きたい場所を選ぶ欄の名前"
   },
-  "planPlaceNone": "選ばない",
-  "@planPlaceNone": {
-    "description": "予定・思い出のシートの、場所を選ばないときの選択肢"
-  },
   "planEditTooltip": "予定を編集",
   "@planEditTooltip": {
     "description": "07 カレンダー: 予定の行を押したときの読み上げ"
@@ -2124,10 +2120,6 @@
   "@commonOptional": {
     "description": "入力欄のラベルの横に小さく付ける、入れなくてもよいしるし"
   },
-  "planPlacePick": "場所を選ぶ",
-  "@planPlacePick": {
-    "description": "行きたい場所の欄で、まだ選んでいないときに出す文字"
-  },
   "makeMemoryAddMore": "追加",
   "@makeMemoryAddMore": {
     "description": "思い出にする画面で、写真を選んだあとにさらに足すボタン"
@@ -2160,6 +2152,31 @@
   "dateWheelDone": "この日にする",
   "@dateWheelDone": {
     "description": "日付を回して選ぶシートの決定のボタン"
+  },
+  "placePickTitle": "行きたい場所から選ぶ",
+  "@placePickTitle": {
+    "description": "行きたい場所を選ぶシート"
+  },
+  "placePickSearchHint": "名前で絞り込む",
+  "@placePickSearchHint": {
+    "description": "行きたい場所を選ぶシート"
+  },
+  "placePickEmpty": "行きたい場所はまだありません。",
+  "@placePickEmpty": {
+    "description": "行きたい場所を選ぶシート"
+  },
+  "placePickNoMatch": "その名前の場所はありません。",
+  "@placePickNoMatch": {
+    "description": "行きたい場所を選ぶシート"
+  },
+  "placePickDone": "{count, plural, =0{選ばない} other{{count}か所を選ぶ}}",
+  "@placePickDone": {
+    "description": "行きたい場所を選ぶシート",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "notificationsCategoryPlanReminderDetail": "予定の前の日の20時に、明日の予定を知らせます。",
   "@notificationsCategoryPlanReminderDetail": {

@@ -30,7 +30,7 @@ int comparePlans(Plan a, Plan b) {
 
 /// 行きたい場所のこれからの予定 (today を含む、いちばん近いもの)。なければ null。
 Plan? upcomingPlanAt(Iterable<Plan> plans, String placeId, DateTime today) =>
-    nextPlan(plans.where((p) => p.placeId == placeId), today);
+    nextPlan(plans.where((p) => p.placeIds.contains(placeId)), today);
 
 /// 行きたい場所に行った日 (新しい順、同じ日は 1 つ)。
 /// その場所を付けた思い出の日と、過ぎた予定の日 (思い出を作らなくても、予定の日が過ぎたら行ったとみなす)。
@@ -47,7 +47,9 @@ List<DateTime> visitDates(
     for (final m in memories)
       if (m.placeIds.contains(placeId)) dateOnly(m.date),
     for (final p in plans)
-      if (p.placeId == placeId && p.date.isBefore(t) && !skipped.contains(p.id))
+      if (p.placeIds.contains(placeId) &&
+          p.date.isBefore(t) &&
+          !skipped.contains(p.id))
         dateOnly(p.date),
   };
   return days.toList()..sort((a, b) => b.compareTo(a));
@@ -79,7 +81,7 @@ Plan? pastPlanAwaitingMemory(
   };
   Plan? best;
   for (final p in plans) {
-    if (p.placeId != placeId || !p.date.isBefore(t)) continue;
+    if (!p.placeIds.contains(placeId) || !p.date.isBefore(t)) continue;
     if (done.contains(p.id) || skipped.contains(p.id)) continue;
     if (memoryDays.contains(dateOnly(p.date))) continue;
     if (best == null || p.date.isAfter(best.date)) best = p;

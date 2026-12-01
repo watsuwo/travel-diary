@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/models.dart';
@@ -41,7 +42,7 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
   late final _title = TextEditingController(text: widget.editing?.title);
   late DateTime _date = _initialDate;
   late String? _startTime = widget.editing?.startTime;
-  late String? _placeId = widget.editing?.placeId;
+  late List<String> _placeIds = [...?widget.editing?.placeIds];
   var _saving = false;
 
   bool get _dirty =>
@@ -49,7 +50,7 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
       (_title.text.trim() != (widget.editing?.title ?? '').trim() ||
           _date != _initialDate ||
           _startTime != widget.editing?.startTime ||
-          _placeId != widget.editing?.placeId);
+          !listEquals(_placeIds, widget.editing?.placeIds ?? const []));
 
   @override
   void dispose() {
@@ -76,21 +77,22 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
   Future<void> _save() async {
     setState(() => _saving = true);
     final controller = ref.read(appControllerProvider.notifier);
-    final place = ref.read(appControllerProvider).value?.placeById(_placeId);
+    final data = ref.read(appControllerProvider).value;
+    final places = [for (final id in _placeIds) ?data?.placeById(id)];
     final title = _title.text.trim();
     if (widget.editing case final plan?) {
       await controller.updatePlan(
         plan,
         title: title,
         date: _date,
-        place: place,
+        places: places,
         startTime: _startTime,
       );
     } else {
       await controller.addPlan(
         title: title,
         date: _date,
-        fromPlace: place,
+        places: places,
         startTime: _startTime,
       );
     }
@@ -199,14 +201,19 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  PlaceField(
-                    key: const Key('plan.place'),
+                  PlacesField(
+                    keyPrefix: 'plan',
                     label: l.planPlaceLabel,
-                    value: _placeId,
-                    onChanged: (p) => setState(() {
-                      _placeId = p?.id;
-                      if (p != null && _title.text.trim().isEmpty) {
-                        _title.text = p.name;
+                    value: _placeIds,
+                    onChanged: (ids) => setState(() {
+                      _placeIds = ids;
+                      // 名前がまだなければ、最初の場所の名前を入れる
+                      final first = ref
+                          .read(appControllerProvider)
+                          .value
+                          ?.placeById(ids.firstOrNull);
+                      if (first != null && _title.text.trim().isEmpty) {
+                        _title.text = first.name;
                       }
                     }),
                   ),
