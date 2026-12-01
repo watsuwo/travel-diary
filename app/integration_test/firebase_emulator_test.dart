@@ -301,14 +301,16 @@ void main() {
 
   setUp(clearEmulators);
   tearDown(() async {
-    // どの端末の書き込みも、ルールで拒まれていない (アプリが書く形がルールに合っている)
-    for (final d in devices) {
-      expect(d.writeErrors, isEmpty, reason: 'ルールで拒まれた書き込み (${d.app.name})');
-    }
-    for (final d in devices) {
+    // 端末は先に閉じて外す (確かめが落ちても、次のテストに前の端末が残って、同じ失敗が続かないように)
+    final used = [...devices];
+    devices.clear();
+    for (final d in used) {
       await d.close();
     }
-    devices.clear();
+    // どの端末の書き込みも、ルールで拒まれていない (アプリが書く形がルールに合っている)
+    for (final d in used) {
+      expect(d.writeErrors, isEmpty, reason: 'ルールで拒まれた書き込み (${d.app.name})');
+    }
   });
 
   testWidgets('週末の案 (本物の関数): 駅を探して設定すると案ができ、相手にも届く。この案で行くと、3 か所を持つ予定がふたりに届く', (
@@ -797,6 +799,9 @@ void main() {
   testWidgets('解除すると、時刻はサーバーの時刻で書かれて相手に届き、そのあとペアには書けない', (t) async {
     final (saki, kenta, pair) = await paired();
     await saki.repo.addPlace(place(saki, 'p1'));
+    // 書き込みは完了を待たないので、解除より先にサーバーに届いたことを、相手に届くことで確かめる
+    // (Android では、続けて書いた解除が先に効き、場所の保存がルールで拒まれることがあった)
+    await kenta.until((d) => d.places.length == 1, reason: '解除の前に場所が届く');
 
     // 端末の時刻を 2000 年にしても、ルールはサーバーの時刻 (request.time) しか受け付けない
     await saki.repo.unpair(at: DateTime(2000));
