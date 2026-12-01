@@ -30,16 +30,63 @@ int comparePlans(Plan a, Plan b) {
 
 /// 行きたい場所のこれからの予定 (today を含む、いちばん近いもの)。なければ null。
 Plan? upcomingPlanAt(Iterable<Plan> plans, String placeId, DateTime today) =>
-    nextPlan(plans.where((p) => p.placeId == placeId), today);
+    nextPlan(plans.where((p) => p.placeIds.contains(placeId)), today);
 
-/// 行きたい場所で残した思い出のうち、いちばん新しい日。なければ null。
-DateTime? lastVisitAt(Iterable<Memory> memories, String placeId) {
-  DateTime? last;
-  for (final m in memories) {
-    if (!m.placeIds.contains(placeId)) continue;
-    if (last == null || m.date.isAfter(last)) last = m.date;
+/// 行きたい場所に行った日 (新しい順、同じ日は 1 つ)。
+/// その場所を付けた思い出の日と、過ぎた予定の日 (思い出を作らなくても、予定の日が過ぎたら行ったとみなす)。
+/// [skipped] は「行かなかった」を押した予定で、行った日に数えない。
+List<DateTime> visitDates(
+  Iterable<Plan> plans,
+  Iterable<Memory> memories,
+  String placeId,
+  DateTime today, {
+  Set<String> skipped = const {},
+}) {
+  final t = dateOnly(today);
+  final days = <DateTime>{
+    for (final m in memories)
+      if (m.placeIds.contains(placeId)) dateOnly(m.date),
+    for (final p in plans)
+      if (p.placeIds.contains(placeId) &&
+          p.date.isBefore(t) &&
+          !skipped.contains(p.id))
+        dateOnly(p.date),
+  };
+  return days.toList()..sort((a, b) => b.compareTo(a));
+}
+
+/// 行きたい場所に最後に行った日 ([visitDates] のいちばん新しい日)。なければ null。
+DateTime? lastVisitAt(
+  Iterable<Plan> plans,
+  Iterable<Memory> memories,
+  String placeId,
+  DateTime today, {
+  Set<String> skipped = const {},
+}) => visitDates(plans, memories, placeId, today, skipped: skipped).firstOrNull;
+
+/// 行きたい場所の、過ぎた予定のうち、まだ思い出にしていない (「行かなかった」も押していない) いちばん新しいもの。
+Plan? pastPlanAwaitingMemory(
+  Iterable<Plan> plans,
+  Iterable<Memory> memories,
+  String placeId,
+  DateTime today, {
+  Set<String> skipped = const {},
+}) {
+  final t = dateOnly(today);
+  // 予定から作った思い出と、同じ日にこの場所を付けた思い出があれば、思い出にしたとみなす
+  final done = {for (final m in memories) m.planId};
+  final memoryDays = {
+    for (final m in memories)
+      if (m.placeIds.contains(placeId)) dateOnly(m.date),
+  };
+  Plan? best;
+  for (final p in plans) {
+    if (!p.placeIds.contains(placeId) || !p.date.isBefore(t)) continue;
+    if (done.contains(p.id) || skipped.contains(p.id)) continue;
+    if (memoryDays.contains(dateOnly(p.date))) continue;
+    if (best == null || p.date.isAfter(best.date)) best = p;
   }
-  return last;
+  return best;
 }
 
 /// 同じ場所がもう保存されているか (名前は前後の空白と大文字・小文字を無視、URL は空でなければ一致)。

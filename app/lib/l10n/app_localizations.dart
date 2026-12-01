@@ -705,12 +705,6 @@ abstract class AppLocalizations {
   /// **'誕生日を選ぶ'**
   String get pairingPickBirthday;
 
-  /// 付き合った日を選ぶ日付選択の見出し
-  ///
-  /// In ja, this message translates to:
-  /// **'付き合った日'**
-  String get pairingStartedOnHelp;
-
   /// 付き合った日を選ぶボタン (選択済み)
   ///
   /// In ja, this message translates to:
@@ -936,26 +930,50 @@ abstract class AppLocalizations {
   /// 解除すると起きること: 共有が止まる
   ///
   /// In ja, this message translates to:
-  /// **'相手との共有が止まります。「1年前の今日」や「思い出にする？」も出なくなります。'**
+  /// **'共有が止まります'**
   String get unpairConsequenceSharing;
+
+  /// 下の説明 (上の題 unpairConsequenceSharing を補う)
+  ///
+  /// In ja, this message translates to:
+  /// **'「1年前の今日」や「思い出にする？」も出なくなります。'**
+  String get unpairConsequenceSharingDetail;
 
   /// 解除すると起きること: 相手の承認は要らない
   ///
   /// In ja, this message translates to:
-  /// **'相手の承認はいりません。解除すると元に戻せません。'**
+  /// **'元に戻せません'**
   String get unpairConsequenceNoApproval;
+
+  /// 下の説明 (上の題 unpairConsequenceNoApproval を補う)
+  ///
+  /// In ja, this message translates to:
+  /// **'相手の承認はいりません。'**
+  String get unpairConsequenceNoApprovalDetail;
 
   /// 解除すると起きること: 何日後にすべて削除する
   ///
   /// In ja, this message translates to:
-  /// **'{days, plural, other{{days}日後に、ふたりの行きたい場所・予定・思い出・写真をすべて削除します。}}'**
+  /// **'{days, plural, other{{days}日後にすべて削除します}}'**
   String unpairConsequenceDeletion(int days);
+
+  /// 下の説明 (上の題 unpairConsequenceDeletion を補う)
+  ///
+  /// In ja, this message translates to:
+  /// **'ふたりの行きたい場所・予定・思い出・写真を削除します。'**
+  String get unpairConsequenceDeletionDetail;
 
   /// 解除すると起きること: 自分の投稿を書き出せる
   ///
   /// In ja, this message translates to:
-  /// **'それまでは、自分が作った行きたい場所・予定・思い出と写真を書き出せます。相手が作ったものは書き出せません。'**
+  /// **'それまでは書き出せます'**
   String get unpairConsequenceExport;
+
+  /// 下の説明 (上の題 unpairConsequenceExport を補う)
+  ///
+  /// In ja, this message translates to:
+  /// **'自分が作った行きたい場所・予定・思い出と写真です。相手が作ったものは書き出せません。'**
+  String get unpairConsequenceExportDetail;
 
   /// ペアの解除の確認ダイアログの見出し
   ///
@@ -1338,14 +1356,14 @@ abstract class AppLocalizations {
   /// 通知の種類: 相手の保存・ふたりとも行きたい・予定・思い出
   ///
   /// In ja, this message translates to:
-  /// **'相手の動き'**
-  String get notificationsCategoryPartner;
+  /// **'{name}の動き'**
+  String notificationsCategoryPartner(String name);
 
   /// 通知の種類「相手の動き」の説明
   ///
   /// In ja, this message translates to:
-  /// **'保存・予定・思い出'**
-  String get notificationsCategoryPartnerDetail;
+  /// **'{name}が行きたい場所を保存した・予定を入れた・思い出を残したとき。夜（22時〜8時）の分は8時にまとめます。'**
+  String notificationsCategoryPartnerDetail(String name);
 
   /// 通知の種類: 予定の前日
   ///
@@ -1388,12 +1406,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'オフにすると、場所・予定・思い出の名前を出さずに通知します。アプリロックがオンのときも、名前は出しません。'**
   String get notificationsShowContentDetail;
-
-  /// 通知の設定: 夜は鳴らさないことの説明
-  ///
-  /// In ja, this message translates to:
-  /// **'22時から8時のあいだの相手の動きは、8時にまとめて通知します。'**
-  String get notificationsQuietNote;
 
   /// ホームの、通知の許可を求めるカードの見出し。name は相手の呼び名
   ///
@@ -1596,32 +1608,62 @@ abstract class AppLocalizations {
   /// アカウントの削除: 相手がいて、まだ解除していないとき
   ///
   /// In ja, this message translates to:
-  /// **'ペアを解除し、相手との共有が止まります。相手の承認はいりません。'**
+  /// **'ペアを解除します'**
   String get deleteAccountConsequenceUnpair;
+
+  /// 下の説明 (上の題 deleteAccountConsequenceUnpair を補う)
+  ///
+  /// In ja, this message translates to:
+  /// **'相手との共有が止まります。相手の承認はいりません。'**
+  String get deleteAccountConsequenceUnpairDetail;
 
   /// アカウントの削除: 自分の投稿を消す (ペアがあるとき)
   ///
   /// In ja, this message translates to:
-  /// **'自分が作った行きたい場所・予定・思い出と写真・記念日・今日の質問の答えを、すぐに削除します。相手の画面からも消えます。'**
+  /// **'自分の投稿をすぐに削除します'**
   String get deleteAccountConsequenceMine;
+
+  /// 下の説明 (上の題 deleteAccountConsequenceMine を補う)
+  ///
+  /// In ja, this message translates to:
+  /// **'自分が作った行きたい場所・予定・思い出と写真・記念日・今日の質問の答えです。相手の画面からも消えます。'**
+  String get deleteAccountConsequenceMineDetail;
 
   /// アカウントの削除: 相手の投稿は解除から days 日残す (相手がいるとき)
   ///
   /// In ja, this message translates to:
-  /// **'{days, plural, other{相手が作ったものは、相手が書き出せるように残し、ペアの解除から{days}日後に削除します。}}'**
+  /// **'{days, plural, other{相手の投稿は{days}日後に削除します}}'**
   String deleteAccountConsequencePartner(int days);
+
+  /// 下の説明 (上の題 deleteAccountConsequencePartner を補う)
+  ///
+  /// In ja, this message translates to:
+  /// **'{days, plural, other{相手が書き出せるように、ペアの解除から{days}日のあいだ残します。}}'**
+  String deleteAccountConsequencePartnerDetail(int days);
 
   /// アカウントの削除: 元に戻せない
   ///
   /// In ja, this message translates to:
-  /// **'削除すると元に戻せません。Apple・Google のアカウントでログインし直しても、データには戻れません。'**
+  /// **'元に戻せません'**
   String get deleteAccountConsequenceIrreversible;
+
+  /// 下の説明 (上の題 deleteAccountConsequenceIrreversible を補う)
+  ///
+  /// In ja, this message translates to:
+  /// **'Apple・Google のアカウントでログインし直しても、データには戻れません。'**
+  String get deleteAccountConsequenceIrreversibleDetail;
 
   /// アカウントの削除: Apple でログインしているとき (iOS)。Apple のトークンを取り消すためにログインし直す
   ///
   /// In ja, this message translates to:
-  /// **'削除の前に、本人の確かめのため、Apple でもう一度ログインします。'**
+  /// **'Apple でもう一度ログインします'**
   String get deleteAccountConsequenceApple;
+
+  /// 下の説明 (上の題 deleteAccountConsequenceApple を補う)
+  ///
+  /// In ja, this message translates to:
+  /// **'削除の前に、本人の確かめのために出ます。'**
+  String get deleteAccountConsequenceAppleDetail;
 
   /// アカウントの削除: 書き出しのボタンの前の説明
   ///
@@ -2132,12 +2174,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'行きたい場所'**
   String get planPlaceLabel;
-
-  /// 予定・思い出のシートの、場所を選ばないときの選択肢
-  ///
-  /// In ja, this message translates to:
-  /// **'選ばない'**
-  String get planPlaceNone;
 
   /// 07 カレンダー: 予定の行を押したときの読み上げ
   ///
@@ -2667,12 +2703,6 @@ abstract class AppLocalizations {
   /// **'任意'**
   String get commonOptional;
 
-  /// 行きたい場所の欄で、まだ選んでいないときに出す文字
-  ///
-  /// In ja, this message translates to:
-  /// **'場所を選ぶ'**
-  String get planPlacePick;
-
   /// 思い出にする画面で、写真を選んだあとにさらに足すボタン
   ///
   /// In ja, this message translates to:
@@ -2708,6 +2738,96 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{name}が設定すると出ます'**
   String settingsPartnerBirthdayUnset(String name);
+
+  /// 日付を回して選ぶシートの決定のボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'この日にする'**
+  String get dateWheelDone;
+
+  /// 行きたい場所を選ぶシート
+  ///
+  /// In ja, this message translates to:
+  /// **'行きたい場所から選ぶ'**
+  String get placePickTitle;
+
+  /// 行きたい場所を選ぶシート
+  ///
+  /// In ja, this message translates to:
+  /// **'名前で絞り込む'**
+  String get placePickSearchHint;
+
+  /// 行きたい場所を選ぶシート
+  ///
+  /// In ja, this message translates to:
+  /// **'行きたい場所はまだありません。'**
+  String get placePickEmpty;
+
+  /// 行きたい場所を選ぶシート
+  ///
+  /// In ja, this message translates to:
+  /// **'その名前の場所はありません。'**
+  String get placePickNoMatch;
+
+  /// 行きたい場所を選ぶシート
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, =0{選ばない} other{{count}か所を選ぶ}}'**
+  String placePickDone(int count);
+
+  /// 設定の通知
+  ///
+  /// In ja, this message translates to:
+  /// **'予定の前の日の20時に、明日の予定を知らせます。'**
+  String get notificationsCategoryPlanReminderDetail;
+
+  /// 設定の通知
+  ///
+  /// In ja, this message translates to:
+  /// **'予定の次の日の9時に、思い出を残すよう声をかけます。'**
+  String get notificationsCategoryMakeMemoryDetail;
+
+  /// 設定の通知
+  ///
+  /// In ja, this message translates to:
+  /// **'記念日の当日と、{name}の誕生日の7日前・前日の9時に知らせます。'**
+  String notificationsCategorySpecialDaysDetail(String name);
+
+  /// 設定の通知
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}が今日の質問に答えたときと、答え合わせができたときに知らせます。'**
+  String notificationsCategoryQuestionsDetail(String name);
+
+  /// 設定の通知
+  ///
+  /// In ja, this message translates to:
+  /// **'木曜の20時に、今週末の案を知らせます。'**
+  String get notificationsCategoryWeekendIdeaDetail;
+
+  /// 設定の通知
+  ///
+  /// In ja, this message translates to:
+  /// **'1年前の同じ日の思い出があれば、9時に知らせます。'**
+  String get notificationsCategoryOnThisDayDetail;
+
+  /// 設定の通知
+  ///
+  /// In ja, this message translates to:
+  /// **'知らせること'**
+  String get notificationsKindsHeading;
+
+  /// 設定の通知
+  ///
+  /// In ja, this message translates to:
+  /// **'通知の出し方'**
+  String get notificationsStyleHeading;
+
+  /// 設定の通知
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}の参加・ペアの解除・データの削除の予告は、オフにできません。'**
+  String notificationsAlwaysNote(String name);
 }
 
 class _AppLocalizationsDelegate

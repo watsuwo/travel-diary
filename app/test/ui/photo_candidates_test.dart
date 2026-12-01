@@ -22,7 +22,7 @@ final plan = Plan(
   title: '海辺のカフェ',
   date: DateTime(2024, 5, 4),
   createdBy: 'me',
-  placeId: 'p1',
+  placeIds: ['p1'],
 );
 
 final place = Place(

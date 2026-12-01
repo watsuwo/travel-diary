@@ -387,9 +387,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pairingPickBirthday => '誕生日を選ぶ';
 
   @override
-  String get pairingStartedOnHelp => '付き合った日';
-
-  @override
   String pairingStartedOn(String date) {
     return '付き合った日: $date';
   }
@@ -506,25 +503,36 @@ class AppLocalizationsJa extends AppLocalizations {
   String get unpairIntro => '解除すると、次のようになります。';
 
   @override
-  String get unpairConsequenceSharing =>
-      '相手との共有が止まります。「1年前の今日」や「思い出にする？」も出なくなります。';
+  String get unpairConsequenceSharing => '共有が止まります';
 
   @override
-  String get unpairConsequenceNoApproval => '相手の承認はいりません。解除すると元に戻せません。';
+  String get unpairConsequenceSharingDetail => '「1年前の今日」や「思い出にする？」も出なくなります。';
+
+  @override
+  String get unpairConsequenceNoApproval => '元に戻せません';
+
+  @override
+  String get unpairConsequenceNoApprovalDetail => '相手の承認はいりません。';
 
   @override
   String unpairConsequenceDeletion(int days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '$days日後に、ふたりの行きたい場所・予定・思い出・写真をすべて削除します。',
+      other: '$days日後にすべて削除します',
     );
     return '$_temp0';
   }
 
   @override
-  String get unpairConsequenceExport =>
-      'それまでは、自分が作った行きたい場所・予定・思い出と写真を書き出せます。相手が作ったものは書き出せません。';
+  String get unpairConsequenceDeletionDetail => 'ふたりの行きたい場所・予定・思い出・写真を削除します。';
+
+  @override
+  String get unpairConsequenceExport => 'それまでは書き出せます';
+
+  @override
+  String get unpairConsequenceExportDetail =>
+      '自分が作った行きたい場所・予定・思い出と写真です。相手が作ったものは書き出せません。';
 
   @override
   String get unpairConfirmTitle => 'ペアを解除しますか？';
@@ -790,10 +798,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get notificationsEnable => 'オンにする';
 
   @override
-  String get notificationsCategoryPartner => '相手の動き';
+  String notificationsCategoryPartner(String name) {
+    return '$nameの動き';
+  }
 
   @override
-  String get notificationsCategoryPartnerDetail => '保存・予定・思い出';
+  String notificationsCategoryPartnerDetail(String name) {
+    return '$nameが行きたい場所を保存した・予定を入れた・思い出を残したとき。夜（22時〜8時）の分は8時にまとめます。';
+  }
 
   @override
   String get notificationsCategoryPlanReminder => '予定の前日';
@@ -816,9 +828,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get notificationsShowContentDetail =>
       'オフにすると、場所・予定・思い出の名前を出さずに通知します。アプリロックがオンのときも、名前は出しません。';
-
-  @override
-  String get notificationsQuietNote => '22時から8時のあいだの相手の動きは、8時にまとめて通知します。';
 
   @override
   String notificationPromptTitle(String name) {
@@ -948,30 +957,51 @@ class AppLocalizationsJa extends AppLocalizations {
   String get deleteAccountIntro => '削除すると、次のようになります。';
 
   @override
-  String get deleteAccountConsequenceUnpair =>
-      'ペアを解除し、相手との共有が止まります。相手の承認はいりません。';
+  String get deleteAccountConsequenceUnpair => 'ペアを解除します';
 
   @override
-  String get deleteAccountConsequenceMine =>
-      '自分が作った行きたい場所・予定・思い出と写真・記念日・今日の質問の答えを、すぐに削除します。相手の画面からも消えます。';
+  String get deleteAccountConsequenceUnpairDetail =>
+      '相手との共有が止まります。相手の承認はいりません。';
+
+  @override
+  String get deleteAccountConsequenceMine => '自分の投稿をすぐに削除します';
+
+  @override
+  String get deleteAccountConsequenceMineDetail =>
+      '自分が作った行きたい場所・予定・思い出と写真・記念日・今日の質問の答えです。相手の画面からも消えます。';
 
   @override
   String deleteAccountConsequencePartner(int days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '相手が作ったものは、相手が書き出せるように残し、ペアの解除から$days日後に削除します。',
+      other: '相手の投稿は$days日後に削除します',
     );
     return '$_temp0';
   }
 
   @override
-  String get deleteAccountConsequenceIrreversible =>
-      '削除すると元に戻せません。Apple・Google のアカウントでログインし直しても、データには戻れません。';
+  String deleteAccountConsequencePartnerDetail(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '相手が書き出せるように、ペアの解除から$days日のあいだ残します。',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get deleteAccountConsequenceApple =>
-      '削除の前に、本人の確かめのため、Apple でもう一度ログインします。';
+  String get deleteAccountConsequenceIrreversible => '元に戻せません';
+
+  @override
+  String get deleteAccountConsequenceIrreversibleDetail =>
+      'Apple・Google のアカウントでログインし直しても、データには戻れません。';
+
+  @override
+  String get deleteAccountConsequenceApple => 'Apple でもう一度ログインします';
+
+  @override
+  String get deleteAccountConsequenceAppleDetail => '削除の前に、本人の確かめのために出ます。';
 
   @override
   String get deleteAccountExportHint => '残しておきたい投稿は、削除の前に書き出してください。';
@@ -1252,9 +1282,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get planPlaceLabel => '行きたい場所';
-
-  @override
-  String get planPlaceNone => '選ばない';
 
   @override
   String get planEditTooltip => '予定を編集';
@@ -1564,9 +1591,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get commonOptional => '任意';
 
   @override
-  String get planPlacePick => '場所を選ぶ';
-
-  @override
   String get makeMemoryAddMore => '追加';
 
   @override
@@ -1584,5 +1608,67 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String settingsPartnerBirthdayUnset(String name) {
     return '$nameが設定すると出ます';
+  }
+
+  @override
+  String get dateWheelDone => 'この日にする';
+
+  @override
+  String get placePickTitle => '行きたい場所から選ぶ';
+
+  @override
+  String get placePickSearchHint => '名前で絞り込む';
+
+  @override
+  String get placePickEmpty => '行きたい場所はまだありません。';
+
+  @override
+  String get placePickNoMatch => 'その名前の場所はありません。';
+
+  @override
+  String placePickDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countか所を選ぶ',
+      zero: '選ばない',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationsCategoryPlanReminderDetail =>
+      '予定の前の日の20時に、明日の予定を知らせます。';
+
+  @override
+  String get notificationsCategoryMakeMemoryDetail =>
+      '予定の次の日の9時に、思い出を残すよう声をかけます。';
+
+  @override
+  String notificationsCategorySpecialDaysDetail(String name) {
+    return '記念日の当日と、$nameの誕生日の7日前・前日の9時に知らせます。';
+  }
+
+  @override
+  String notificationsCategoryQuestionsDetail(String name) {
+    return '$nameが今日の質問に答えたときと、答え合わせができたときに知らせます。';
+  }
+
+  @override
+  String get notificationsCategoryWeekendIdeaDetail => '木曜の20時に、今週末の案を知らせます。';
+
+  @override
+  String get notificationsCategoryOnThisDayDetail =>
+      '1年前の同じ日の思い出があれば、9時に知らせます。';
+
+  @override
+  String get notificationsKindsHeading => '知らせること';
+
+  @override
+  String get notificationsStyleHeading => '通知の出し方';
+
+  @override
+  String notificationsAlwaysNote(String name) {
+    return '$nameの参加・ペアの解除・データの削除の予告は、オフにできません。';
   }
 }

@@ -5,6 +5,8 @@ import '../data/device_calendar_source.dart';
 import '../data/notification_service.dart';
 import '../data/notification_settings_store.dart';
 import '../state/notification_controller.dart';
+import '../state/app_controller.dart';
+import 'section_heading.dart';
 import 'settings_screen.dart';
 import 'l10n.dart';
 
@@ -37,17 +39,41 @@ class _NotificationSettingsScreenState
     super.dispose();
   }
 
-  static String _label(AppLocalizations l, NotificationCategory c) =>
-      switch (c) {
-        NotificationCategory.partner => l.notificationsCategoryPartner,
-        NotificationCategory.planReminder =>
-          l.notificationsCategoryPlanReminder,
-        NotificationCategory.makeMemory => l.notificationsCategoryMakeMemory,
-        NotificationCategory.specialDays => l.notificationsCategorySpecialDays,
-        NotificationCategory.questions => l.notificationsCategoryQuestions,
-        NotificationCategory.weekendIdea => l.notificationsCategoryWeekendIdea,
-        NotificationCategory.onThisDay => l.notificationsCategoryOnThisDay,
-      };
+  static String _label(
+    AppLocalizations l,
+    NotificationCategory c,
+    String partner,
+  ) => switch (c) {
+    NotificationCategory.partner => l.notificationsCategoryPartner(partner),
+    NotificationCategory.planReminder => l.notificationsCategoryPlanReminder,
+    NotificationCategory.makeMemory => l.notificationsCategoryMakeMemory,
+    NotificationCategory.specialDays => l.notificationsCategorySpecialDays,
+    NotificationCategory.questions => l.notificationsCategoryQuestions,
+    NotificationCategory.weekendIdea => l.notificationsCategoryWeekendIdea,
+    NotificationCategory.onThisDay => l.notificationsCategoryOnThisDay,
+  };
+
+  /// 何を・いつ知らせるか (題だけでは分からないので、どの種類にも書く)。
+  static String _detail(
+    AppLocalizations l,
+    NotificationCategory c,
+    String partner,
+  ) => switch (c) {
+    NotificationCategory.partner => l.notificationsCategoryPartnerDetail(
+      partner,
+    ),
+    NotificationCategory.planReminder =>
+      l.notificationsCategoryPlanReminderDetail,
+    NotificationCategory.makeMemory => l.notificationsCategoryMakeMemoryDetail,
+    NotificationCategory.specialDays =>
+      l.notificationsCategorySpecialDaysDetail(partner),
+    NotificationCategory.questions => l.notificationsCategoryQuestionsDetail(
+      partner,
+    ),
+    NotificationCategory.weekendIdea =>
+      l.notificationsCategoryWeekendIdeaDetail,
+    NotificationCategory.onThisDay => l.notificationsCategoryOnThisDayDetail,
+  };
 
   /// 種類のアイコン (ホーム・カレンダーなどで同じものを使っているもの)。
   static IconData _icon(NotificationCategory c) => switch (c) {
@@ -65,6 +91,11 @@ class _NotificationSettingsScreenState
     final state = ref.watch(notificationsProvider);
     final ctrl = ref.read(notificationsProvider.notifier);
     final l = context.l10n;
+    // 相手の呼び名 (まだ加わっていなければ「相手」)
+    final data = ref.watch(appControllerProvider).value;
+    final pair = data?.pair;
+    final partner =
+        pair?.names[pair.partnerOf(data!.uid)] ?? l.placePartnerFallback;
     return Scaffold(
       appBar: AppBar(title: Text(l.notificationsTitle)),
       body: ListView(
@@ -87,15 +118,17 @@ class _NotificationSettingsScreenState
             ),
           // 種類ごとのスイッチと、通知の中身の出し方を、設定と同じ形 (左に丸いアイコン) の行で、白いカードに分けてのせる。
           // 行のどこを押しても切り替わる。許可がないあいだも選べる (許可したら、選んだとおりに届く)
+          SectionHeading(
+            l.notificationsKindsHeading,
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 10),
+          ),
           SettingsGroup([
             for (final c in NotificationCategory.values)
               SettingsRow(
                 key: Key('notifications.category.${c.name}'),
                 icon: _icon(c),
-                title: _label(l, c),
-                subtitle: c == NotificationCategory.partner
-                    ? l.notificationsCategoryPartnerDetail
-                    : null,
+                title: _label(l, c, partner),
+                subtitle: _detail(l, c, partner),
                 onTap: () => ctrl.setCategory(c, on: !state.settings.isOn(c)),
                 trailing: Switch(
                   value: state.settings.isOn(c),
@@ -103,7 +136,16 @@ class _NotificationSettingsScreenState
                 ),
               ),
           ]),
-          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+            child: Text(
+              l.notificationsAlwaysNote(partner),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          SectionHeading(l.notificationsStyleHeading),
           SettingsGroup([
             SettingsRow(
               key: const Key('notifications.showContent'),
@@ -117,15 +159,6 @@ class _NotificationSettingsScreenState
               ),
             ),
           ]),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
-            child: Text(
-              l.notificationsQuietNote,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
         ],
       ),
     );

@@ -350,6 +350,12 @@ const birthdayPromptHint = 'birthdayPrompt';
 /// 「行かなかった」を押した予定 (もう「思い出にする？」を出さない)。
 String skipMemoryHint(String planId) => 'skipMemory.$planId';
 
+/// この端末で「行かなかった」を押した予定 (閉じた案内の一覧から取り出す)。
+Set<String> skippedPlanIds(Set<String> dismissed) => {
+  for (final h in dismissed)
+    if (h.startsWith('skipMemory.')) h.substring('skipMemory.'.length),
+};
+
 /// 「あなたの写真も足す？」を閉じた・足した思い出。
 String addPhotosHint(String memoryId) => 'addPhotos.$memoryId';
 

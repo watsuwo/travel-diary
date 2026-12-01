@@ -50,7 +50,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
       widget.fromPlan?.date ??
       dateOnly(ref.read(clockProvider)());
   late final _initialPlaceIds =
-      widget.editing?.placeIds ?? [?widget.fromPlan?.placeId];
+      widget.editing?.placeIds ?? [...?widget.fromPlan?.placeIds];
   late final _title = TextEditingController(text: _initialTitle);
   late DateTime _date = _initialDate;
   late List<String> _placeIds = [..._initialPlaceIds];
@@ -198,6 +198,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
             const SizedBox(height: 12),
             // 行きたい場所から選ぶと、思い出の地図に出る
             PlacesField(
+              fromMap: true,
               label: l.memoryPlaceLabel,
               value: _placeIds,
               onChanged: (ids) => setState(() => _placeIds = ids),

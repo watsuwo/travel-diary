@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/ui/calendar_tab.dart';
+import 'package:odekake_techo/ui/make_memory_screen.dart';
 
 import '../support/fakes.dart';
 import 'flow_test.dart' show openTab;
@@ -26,7 +27,7 @@ AppData data() {
         title: '鎌倉',
         date: DateTime(2024, 5, 11),
         createdBy: 'me',
-        placeId: 'kamakura',
+        placeIds: ['kamakura'],
       ),
       // 過ぎた予定は「行く予定」に数えない
       Plan(
@@ -34,7 +35,7 @@ AppData data() {
         title: '水族館',
         date: DateTime(2024, 4, 20),
         createdBy: 'me',
-        placeId: 'aquarium',
+        placeIds: ['aquarium'],
       ),
     ],
     memories: [
@@ -73,6 +74,57 @@ void main() {
     await t.tap(find.byKey(const Key('places.filter.todo')));
     await t.pumpAndSettle();
     expect(find.text('鎌倉'), findsOneWidget);
+  });
+
+  testWidgets('思い出がなくても、予定の日が過ぎたら「行った」に入り、詳細から思い出にできる', (t) async {
+    final d = data();
+    await t.pumpWidget(
+      testApp(
+        testOverrides(
+          repo: MemoryAppRepository(
+            d.copyWith(
+              places: [...d.places, place('zoo', '動物園')],
+              plans: [
+                ...d.plans,
+                Plan(
+                  id: 'p2',
+                  title: '動物園',
+                  date: DateTime(2024, 4, 27),
+                  createdBy: 'you',
+                  placeIds: ['zoo'],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await openTab(t, '行きたい');
+    expect(find.text('動物園'), findsNothing);
+    expect(find.text('行った(2)'), findsOneWidget);
+    await openVisited(t);
+    expect(find.text('おでかけ・4月27日(土)に行った'), findsOneWidget);
+
+    await t.tap(find.text('動物園'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('place.visited')), findsOneWidget);
+    await t.tap(find.byKey(const Key('place.makeMemory')));
+    await t.pumpAndSettle();
+    expect(find.byType(MakeMemoryScreen), findsOneWidget);
+  });
+
+  testWidgets('思い出にした予定の場所には、「思い出にする」を出さない', (t) async {
+    await t.pumpWidget(
+      testApp(testOverrides(repo: MemoryAppRepository(data()))),
+    );
+    await t.pumpAndSettle();
+    await openTab(t, '行きたい');
+    await openVisited(t);
+    await t.tap(find.text('水族館'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('place.visited')), findsOneWidget);
+    expect(find.byKey(const Key('place.makeMemory')), findsNothing);
   });
 
   testWidgets('行った場所だけが残っているときは、そのことを出す', (t) async {

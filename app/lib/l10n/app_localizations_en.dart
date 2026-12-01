@@ -400,9 +400,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pairingPickBirthday => 'Pick your birthday';
 
   @override
-  String get pairingStartedOnHelp => 'Day you started dating';
-
-  @override
   String pairingStartedOn(String date) {
     return 'Started dating: $date';
   }
@@ -528,28 +525,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unpairIntro => 'If you dissolve the pair:';
 
   @override
-  String get unpairConsequenceSharing =>
-      'Sharing with your partner stops. \"1 year ago today\" and \"Turn into a memory?\" will no longer appear.';
+  String get unpairConsequenceSharing => 'Sharing stops';
 
   @override
-  String get unpairConsequenceNoApproval =>
-      'Your partner\'s approval isn\'t needed. This can\'t be undone.';
+  String get unpairConsequenceSharingDetail =>
+      '\"1 year ago today\" and \"Turn into a memory?\" will no longer appear.';
+
+  @override
+  String get unpairConsequenceNoApproval => 'This can\'t be undone';
+
+  @override
+  String get unpairConsequenceNoApprovalDetail =>
+      'Your partner\'s approval isn\'t needed.';
 
   @override
   String unpairConsequenceDeletion(int days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other:
-          'After $days days, all of your shared places, plans, memories, and photos will be deleted.',
-      one: 'After 1 day, all of your shared places, plans, memories, and photos will be deleted.',
+      other: 'Everything is deleted after $days days',
+      one: 'Everything is deleted after 1 day',
     );
     return '$_temp0';
   }
 
   @override
-  String get unpairConsequenceExport =>
-      'Until then, you can export the places, plans, memories, and photos you created. You can\'t export your partner\'s.';
+  String get unpairConsequenceDeletionDetail =>
+      'All of your shared places, plans, memories, and photos.';
+
+  @override
+  String get unpairConsequenceExport => 'You can export until then';
+
+  @override
+  String get unpairConsequenceExportDetail =>
+      'The places, plans, memories, and photos you created. You can\'t export your partner\'s.';
 
   @override
   String get unpairConfirmTitle => 'Dissolve the pair?';
@@ -835,10 +844,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsEnable => 'Turn on';
 
   @override
-  String get notificationsCategoryPartner => 'Partner activity';
+  String notificationsCategoryPartner(String name) {
+    return '$name\'s activity';
+  }
 
   @override
-  String get notificationsCategoryPartnerDetail => 'Saves, plans, memories';
+  String notificationsCategoryPartnerDetail(String name) {
+    return 'When $name saves a place, adds a plan, or leaves a memory. Anything between 10 p.m. and 8 a.m. is sent together at 8 a.m.';
+  }
 
   @override
   String get notificationsCategoryPlanReminder => 'Day before a plan';
@@ -861,10 +874,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notificationsShowContentDetail =>
       'When off, notifications don\'t include place or plan names. They\'re never shown while app lock is on.';
-
-  @override
-  String get notificationsQuietNote =>
-      'Partner activity between 10 p.m. and 8 a.m. is sent together at 8 a.m.';
 
   @override
   String notificationPromptTitle(String name) {
@@ -996,32 +1005,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteAccountIntro => 'If you delete your account:';
 
   @override
-  String get deleteAccountConsequenceUnpair =>
-      'Your pair is dissolved and sharing with your partner stops. Your partner\'s approval isn\'t needed.';
+  String get deleteAccountConsequenceUnpair => 'Your pair is dissolved';
+
+  @override
+  String get deleteAccountConsequenceUnpairDetail =>
+      'Sharing with your partner stops. Your partner\'s approval isn\'t needed.';
 
   @override
   String get deleteAccountConsequenceMine =>
-      'The places, plans, memories and photos, special days, and answers you created are deleted right away. They also disappear from your partner\'s app.';
+      'Your posts are deleted right away';
+
+  @override
+  String get deleteAccountConsequenceMineDetail =>
+      'The places, plans, memories and photos, special days, and answers you created. They also disappear from your partner\'s app.';
 
   @override
   String deleteAccountConsequencePartner(int days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other:
-          'What your partner created is kept so they can export it, and deleted $days days after the pair is dissolved.',
-      one: 'What your partner created is kept so they can export it, and deleted 1 day after the pair is dissolved.',
+      other: 'Your partner\'s posts are deleted after $days days',
+      one: 'Your partner\'s posts are deleted after 1 day',
     );
     return '$_temp0';
   }
 
   @override
-  String get deleteAccountConsequenceIrreversible =>
-      'This can\'t be undone. Signing in again with Apple or Google won\'t bring your data back.';
+  String deleteAccountConsequencePartnerDetail(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other:
+          'They\'re kept for $days days after the pair is dissolved so your partner can export them.',
+      one: 'They\'re kept for 1 day after the pair is dissolved so your partner can export them.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteAccountConsequenceIrreversible => 'This can\'t be undone';
+
+  @override
+  String get deleteAccountConsequenceIrreversibleDetail =>
+      'Signing in again with Apple or Google won\'t bring your data back.';
 
   @override
   String get deleteAccountConsequenceApple =>
-      'To confirm it\'s you, you\'ll sign in with Apple once more before deleting.';
+      'You\'ll sign in with Apple again';
+
+  @override
+  String get deleteAccountConsequenceAppleDetail =>
+      'This confirms it\'s you before deleting.';
 
   @override
   String get deleteAccountExportHint =>
@@ -1322,9 +1356,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planPlaceLabel => 'Place';
-
-  @override
-  String get planPlaceNone => 'None';
 
   @override
   String get planEditTooltip => 'Edit plan';
@@ -1648,9 +1679,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonOptional => 'Optional';
 
   @override
-  String get planPlacePick => 'Pick a place';
-
-  @override
   String get makeMemoryAddMore => 'Add';
 
   @override
@@ -1668,5 +1696,69 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String settingsPartnerBirthdayUnset(String name) {
     return 'Shows up once $name adds it';
+  }
+
+  @override
+  String get dateWheelDone => 'Use this date';
+
+  @override
+  String get placePickTitle => 'Choose from places';
+
+  @override
+  String get placePickSearchHint => 'Filter by name';
+
+  @override
+  String get placePickEmpty => 'No places yet.';
+
+  @override
+  String get placePickNoMatch => 'No places match that name.';
+
+  @override
+  String placePickDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Choose $count places',
+      one: 'Choose 1 place',
+      zero: 'Choose none',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationsCategoryPlanReminderDetail =>
+      'At 8 p.m. the day before, about tomorrow\'s plan.';
+
+  @override
+  String get notificationsCategoryMakeMemoryDetail =>
+      'At 9 a.m. the day after a plan, a nudge to leave a memory.';
+
+  @override
+  String notificationsCategorySpecialDaysDetail(String name) {
+    return 'At 9 a.m. on special days, and 7 days and 1 day before $name\'s birthday.';
+  }
+
+  @override
+  String notificationsCategoryQuestionsDetail(String name) {
+    return 'When $name answers today\'s question, and when you can compare answers.';
+  }
+
+  @override
+  String get notificationsCategoryWeekendIdeaDetail =>
+      'At 8 p.m. on Thursday, with this weekend\'s idea.';
+
+  @override
+  String get notificationsCategoryOnThisDayDetail =>
+      'At 9 a.m. when you have a memory from a year ago today.';
+
+  @override
+  String get notificationsKindsHeading => 'What to notify';
+
+  @override
+  String get notificationsStyleHeading => 'How notifications look';
+
+  @override
+  String notificationsAlwaysNote(String name) {
+    return 'Notifications about $name joining, the pair being dissolved, and data deletion can\'t be turned off.';
   }
 }

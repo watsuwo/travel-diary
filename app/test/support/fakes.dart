@@ -3,7 +3,9 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/data/place_search.dart';
@@ -441,4 +443,34 @@ class FakeWeekendService implements WeekendService {
     _maybeFail();
     accepted.add(weekId);
   }
+}
+
+/// 日付を回して選ぶシート (pickDateWheel) で、[date] にして「この日にする」を押す。省略したらはじめの日のまま。
+Future<void> chooseWheelDate(WidgetTester t, [DateTime? date]) async {
+  if (date != null) {
+    t
+        .widget<CupertinoDatePicker>(find.byKey(const Key('date.wheel')))
+        .onDateTimeChanged(date);
+  }
+  await t.tap(find.byKey(const Key('date.done')));
+  await t.pumpAndSettle();
+}
+
+/// 行きたい場所を選ぶ欄 ([keyPrefix].place) を開き、[ids] の行を押して (チェックを付け外しして) 決める。
+Future<void> pickPlaces(
+  WidgetTester t,
+  String keyPrefix,
+  List<String> ids,
+) async {
+  final field = find.byKey(Key('$keyPrefix.place'));
+  await t.ensureVisible(field);
+  await t.pumpAndSettle();
+  await t.tap(field);
+  await t.pumpAndSettle();
+  for (final id in ids) {
+    await t.tap(find.byKey(Key('place.pick.$id')));
+    await t.pump();
+  }
+  await t.tap(find.byKey(const Key('place.pick.done')));
+  await t.pumpAndSettle();
 }

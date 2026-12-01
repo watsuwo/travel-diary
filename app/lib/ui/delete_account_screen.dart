@@ -6,6 +6,8 @@ import '../domain/retention.dart';
 import '../state/app_controller.dart';
 import 'confirm.dart';
 import 'l10n.dart';
+import 'section_heading.dart';
+import 'settings_screen.dart';
 import 'unpair_screen.dart';
 
 /// 設定 → アカウント → アカウントの削除 (docs/DESIGN.md「アカウントの削除」)。
@@ -31,7 +33,6 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
       cancelLabel: l.commonCancel,
       confirmLabel: l.commonConfirmDelete,
       destructive: true,
-
       confirmKey: const Key('deleteAccount.confirm'),
     );
     if (ok != true || !mounted) return;
@@ -56,7 +57,6 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l = context.l10n;
     final account = ref.watch(accountServiceProvider)!;
     final data = ref.watch(appControllerProvider).value;
@@ -64,63 +64,76 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
     final appleReauth =
         account.available.contains(AccountProvider.apple) &&
         account.links.any((a) => a.provider == AccountProvider.apple);
-    final consequences = <(IconData, String)>[
+    final consequences = <Consequence>[
       if (pair != null && pair.isComplete && !pair.isUnpaired)
-        (Icons.link_off, l.deleteAccountConsequenceUnpair),
-      if (pair != null) (Icons.delete_outline, l.deleteAccountConsequenceMine),
+        (
+          Icons.link_off,
+          l.deleteAccountConsequenceUnpair,
+          l.deleteAccountConsequenceUnpairDetail,
+          warn: false,
+        ),
+      if (pair != null)
+        (
+          Icons.delete_outline,
+          l.deleteAccountConsequenceMine,
+          l.deleteAccountConsequenceMineDetail,
+          warn: false,
+        ),
       if (pair != null && pair.isComplete)
-        (Icons.schedule, l.deleteAccountConsequencePartner(retentionDays)),
-      (Icons.no_accounts_outlined, l.deleteAccountConsequenceIrreversible),
-      if (appleReauth) (Icons.apple, l.deleteAccountConsequenceApple),
+        (
+          Icons.schedule,
+          l.deleteAccountConsequencePartner(retentionDays),
+          l.deleteAccountConsequencePartnerDetail(retentionDays),
+          warn: false,
+        ),
+      if (appleReauth)
+        (
+          Icons.apple,
+          l.deleteAccountConsequenceApple,
+          l.deleteAccountConsequenceAppleDetail,
+          warn: false,
+        ),
+      (
+        Icons.no_accounts_outlined,
+        l.deleteAccountConsequenceIrreversible,
+        l.deleteAccountConsequenceIrreversibleDetail,
+        warn: true,
+      ),
     ];
     return Scaffold(
       appBar: AppBar(title: Text(l.deleteAccountTitle)),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [
-          Text(l.deleteAccountIntro, style: theme.textTheme.titleMedium),
-          const SizedBox(height: 8),
-          for (final (icon, text) in consequences)
-            ListTile(leading: Icon(icon), title: Text(text)),
+          SectionHeading(
+            l.deleteAccountIntro,
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 10),
+          ),
+          ConsequenceCard(consequences),
+          // 残したい投稿は、削除の前にここで書き出せる
           if (pair != null) ...[
             const SizedBox(height: 16),
-            Text(l.deleteAccountExportHint),
-            const SizedBox(height: 8),
-            const ExportMyPostsButton(outlined: true),
-          ],
-          const SizedBox(height: 24),
-          if (_busy)
-            Semantics(
-              liveRegion: true,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const SizedBox.square(
-                    dimension: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                  const SizedBox(width: 12),
-                  Flexible(child: Text(l.deleteAccountDeleting)),
-                ],
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: Builder(
+                builder: (context) => SettingsRow(
+                  key: const Key('deleteAccount.export'),
+                  icon: Icons.ios_share,
+                  title: l.unpairedExport,
+                  subtitle: l.deleteAccountExportHint,
+                  onTap: () => exportMyPosts(context, ref),
+                ),
               ),
-            )
-          else ...[
-            FilledButton(
-              key: const Key('deleteAccount.submit'),
-              style: FilledButton.styleFrom(
-                backgroundColor: theme.colorScheme.error,
-                foregroundColor: theme.colorScheme.onError,
-              ),
-              onPressed: () => _delete(account),
-              child: Text(l.deleteAccountSubmit),
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(l.commonCancel),
             ),
           ],
         ],
+      ),
+      bottomNavigationBar: DestructiveActions(
+        submitKey: const Key('deleteAccount.submit'),
+        submitLabel: l.deleteAccountSubmit,
+        onSubmit: () => _delete(account),
+        busy: _busy,
+        busyLabel: l.deleteAccountDeleting,
       ),
     );
   }

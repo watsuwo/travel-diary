@@ -124,8 +124,7 @@ void main() {
     await t.ensureVisible(find.byKey(const Key('pairing.birthday')));
     await t.tap(find.byKey(const Key('pairing.birthday')));
     await t.pumpAndSettle();
-    await t.tap(find.text('OK'));
-    await t.pumpAndSettle();
+    await chooseWheelDate(t);
     await t.tap(start);
     await t.pumpAndSettle();
 
@@ -161,8 +160,7 @@ void main() {
     expect(find.text('未設定'), findsNWidgets(2));
     await t.tap(find.text('付き合った日'));
     await t.pumpAndSettle();
-    await t.tap(find.text('OK'));
-    await t.pumpAndSettle();
+    await chooseWheelDate(t);
 
     expect(repo.data!.pair!.startedOn, DateTime(2024, 5, 1));
   });

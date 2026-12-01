@@ -545,6 +545,12 @@ describe('firestore.rules', () => {
       await assertFails(ref(ALICE, 'plans', 'b').update({ createdBy: ALICE }));
       await assertFails(ref(ALICE, 'plans', 'b').update({ suggestionId: '2024-05-11' }));
       await assertFails(ref(ALICE, 'plans', 'b').update({ title: '' }));
+      // 予定の行く場所も何か所でも (placeIds)。古い版のために placeId も書ける
+      await assertSucceeds(ref(ALICE, 'plans', 'b').update({ placeIds: ['p1', 'p2'], placeId: 'p1' }));
+      await assertSucceeds(ref(ALICE, 'plans', 'b').update({ placeIds: [] }));
+      await assertFails(ref(ALICE, 'plans', 'b').update({ placeIds: 'p1' }));
+      await assertFails(ref(ALICE, 'plans', 'b').update({ placeIds: [1] }));
+      await assertFails(ref(ALICE, 'plans', 'b').update({ placeIds: Array.from({ length: 31 }, (_, i) => `p${i}`) }));
       await assertFails(ref(ALICE, 'memories', 'b').update({ date: '5月11日' }));
       // 行った場所は何か所でも (placeIds)。前の形の placeId は消せる
       await assertSucceeds(ref(ALICE, 'memories', 'b').update({ placeIds: ['p1', 'p2'] }));
