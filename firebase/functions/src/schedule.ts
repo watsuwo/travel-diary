@@ -138,7 +138,7 @@ export interface PairSnapshot {
   /** yyyy-MM-dd。入れていなければ null (付き合った日からの記念日は送らない)。 */
   startedOn: string | null;
   unpairedAt: Date | null;
-  plans: { id: string; title: string; date: string }[];
+  plans: { id: string; title: string; date: string; startTime?: string | null }[];
   memories: { id: string; title: string; date: string; planId?: string | null }[];
   specialDays: SpecialDayDoc[];
 }
@@ -173,9 +173,12 @@ export function scheduledFor(
 
   if (hour === EVENING_HOUR) {
     const tomorrow = addDays(today, 1);
-    const plan = pair.plans.filter((p) => p.date === tomorrow).sort((a, b) => (a.title < b.title ? -1 : 1))[0];
+    // 明日の予定のうち、いちばん早いもの (時刻のない予定は最後。同じなら名前の順)
+    const plan = pair.plans
+      .filter((p) => p.date === tomorrow)
+      .sort((a, b) => (a.startTime ?? '99:99').localeCompare(b.startTime ?? '99:99') || (a.title < b.title ? -1 : 1))[0];
     return plan
-      ? [{ kind: 'planTomorrow', vars: { partner: partnerName, plan: plan.title, date: plan.date }, route: routeFor('planTomorrow', { date: plan.date }) }]
+      ? [{ kind: 'planTomorrow', vars: { partner: partnerName, plan: plan.title, date: plan.date, ...(plan.startTime ? { time: plan.startTime } : {}) }, route: routeFor('planTomorrow', { date: plan.date }) }]
       : [];
   }
   if (hour !== MORNING_HOUR) return [];

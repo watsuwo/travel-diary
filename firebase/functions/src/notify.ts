@@ -143,6 +143,8 @@ export interface MessageVars {
   label?: string;
   /** 誕生日までの日数 (specialDaySoon)。 */
   days?: number;
+  /** 予定の開始時刻 "HH:mm" (planTomorrow。なければ日付だけ)。 */
+  time?: string;
 }
 
 export interface Message {
@@ -206,14 +208,17 @@ export function buildMessage(kind: NotificationKind, v: MessageVars, opts: { lan
       return ja
         ? { title: 'ペアが解除されました', body: '30日間は、自分の投稿を書き出せます。' }
         : { title: 'Your pair was dissolved', body: 'You can export your own posts for 30 days.' };
-    case 'planTomorrow':
+    case 'planTomorrow': {
+      // 開始時刻があれば、日付のあとに添える (中身を出さない人にも出してよい。何の予定かは分からないので)
+      const when = v.time ? `${day} ${v.time}` : day;
       return ja
         ? hide
-          ? { title: '明日は予定があります', body: day }
-          : { title: `明日は「${v.plan}」の日です`, body: day }
+          ? { title: '明日は予定があります', body: when }
+          : { title: `明日は「${v.plan}」の日です`, body: when }
         : hide
-          ? { title: 'You have a plan tomorrow', body: day }
-          : { title: `Tomorrow: ${v.plan}`, body: day };
+          ? { title: 'You have a plan tomorrow', body: when }
+          : { title: `Tomorrow: ${v.plan}`, body: when };
+    }
     case 'makeMemory':
       return ja
         ? { title: hide ? '昨日の予定の思い出を残しませんか？' : `「${v.plan}」の思い出を残しませんか？`, body: '昨日の写真から選べます。' }

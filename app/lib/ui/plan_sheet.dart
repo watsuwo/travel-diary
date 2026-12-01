@@ -38,6 +38,7 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
   );
   late final _title = TextEditingController(text: widget.editing?.title);
   late DateTime _date = _initialDate;
+  late String? _startTime = widget.editing?.startTime;
   late String? _placeId = widget.editing?.placeId;
   var _saving = false;
 
@@ -45,6 +46,7 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
       !_saving &&
       (_title.text.trim() != (widget.editing?.title ?? '').trim() ||
           _date != _initialDate ||
+          _startTime != widget.editing?.startTime ||
           _placeId != widget.editing?.placeId);
 
   @override
@@ -64,6 +66,25 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
     if (picked != null) setState(() => _date = dateOnly(picked));
   }
 
+  Future<void> _pickTime() async {
+    final current = _startTime;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: current == null
+          ? const TimeOfDay(hour: 12, minute: 0)
+          : TimeOfDay(
+              hour: int.parse(current.substring(0, 2)),
+              minute: int.parse(current.substring(3)),
+            ),
+    );
+    if (picked != null) {
+      setState(
+        () => _startTime =
+            '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}',
+      );
+    }
+  }
+
   Future<void> _save() async {
     setState(() => _saving = true);
     final controller = ref.read(appControllerProvider.notifier);
@@ -75,9 +96,15 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
         title: title,
         date: _date,
         place: place,
+        startTime: _startTime,
       );
     } else {
-      await controller.addPlan(title: title, date: _date, fromPlace: place);
+      await controller.addPlan(
+        title: title,
+        date: _date,
+        fromPlace: place,
+        startTime: _startTime,
+      );
     }
     if (mounted) Navigator.of(context).pop();
   }
@@ -150,6 +177,36 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
                       child: Text(
                         formatDate(l, _date),
                         style: theme.textTheme.bodyLarge,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  // 開始時刻はなくてもよい。入れたら、右の × で外せる
+                  InkWell(
+                    key: const Key('plan.time'),
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: _pickTime,
+                    child: InputDecorator(
+                      decoration: InputDecoration(
+                        labelText: l.planTimeLabel,
+                        prefixIcon: const Icon(Icons.schedule),
+                        suffixIcon: _startTime == null
+                            ? const Icon(Icons.expand_more)
+                            : IconButton(
+                                key: const Key('plan.time.clear'),
+                                tooltip: l.planTimeClear,
+                                icon: const Icon(Icons.close),
+                                onPressed: () =>
+                                    setState(() => _startTime = null),
+                              ),
+                      ),
+                      child: Text(
+                        _startTime ?? l.planTimeUnset,
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          color: _startTime == null
+                              ? theme.colorScheme.onSurfaceVariant
+                              : null,
+                        ),
                       ),
                     ),
                   ),

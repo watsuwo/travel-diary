@@ -267,11 +267,13 @@ class AppController extends AsyncNotifier<AppData> {
     required DateTime date,
     Place? fromPlace,
     String memo = '',
+    String? startTime,
   }) async {
     final plan = Plan(
       id: newId(),
       title: title,
       date: dateOnly(date),
+      startTime: startTime,
       createdBy: _data.uid,
       placeId: fromPlace?.id,
       address: fromPlace?.address ?? '',
@@ -291,12 +293,14 @@ class AppController extends AsyncNotifier<AppData> {
     required String title,
     required DateTime date,
     Place? place,
+    String? startTime,
   }) {
     final placeChanged = place?.id != plan.placeId;
     final next = Plan(
       id: plan.id,
       title: title,
       date: dateOnly(date),
+      startTime: startTime,
       createdBy: plan.createdBy,
       placeId: place?.id,
       address: placeChanged ? (place?.address ?? '') : plan.address,

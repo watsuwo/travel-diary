@@ -1675,4 +1675,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memoryPlaceNameTitle => 'Place name';
+
+  @override
+  String get planTimeLabel => 'Start time';
+
+  @override
+  String get planTimeUnset => 'Optional';
+
+  @override
+  String get planTimeClear => 'Remove time';
 }

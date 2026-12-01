@@ -187,12 +187,15 @@ service cloud.firestore {
         allow delete: if writable();
       }
 
-      // 予定 { title, date, createdBy, placeId, address, memo }
+      // 予定 { title, date, startTime, createdBy, placeId, address, memo }
       // stops・lat・lng・suggestionId は、週末の案から作った予定に Cloud Functions (acceptSuggestion) だけが書く。
       // アプリは足せず変えられないが、消すのは許す (その項目を知らない古い版のアプリが、文書ごと書き直して予定を直せるように)
       match /plans/{planId} {
         allow create, update: if writable() && author('createdBy') &&
-          changedKeys().hasOnly(['title', 'date', 'createdBy', 'placeId', 'address', 'memo', 'stops', 'lat', 'lng', 'suggestionId']) &&
+          changedKeys().hasOnly(['title', 'date', 'createdBy', 'placeId', 'address', 'memo', 'startTime', 'stops', 'lat', 'lng', 'suggestionId']) &&
+          // 開始時刻は "HH:mm" (なくてもよい)
+          (!request.resource.data.keys().hasAny(['startTime']) || request.resource.data.startTime == null ||
+            (request.resource.data.startTime is string && request.resource.data.startTime.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$'))) &&
           serverOnly('stops') && serverOnly('lat') && serverOnly('lng') && serverOnly('suggestionId') &&
           str(request.resource.data.get('title', ''), 1, 200) &&
           day(request.resource.data.get('date', '')) &&

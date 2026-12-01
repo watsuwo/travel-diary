@@ -1589,4 +1589,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get memoryPlaceNameTitle => '場所の名前';
+
+  @override
+  String get planTimeLabel => '開始時刻';
+
+  @override
+  String get planTimeUnset => 'なくてもよい';
+
+  @override
+  String get planTimeClear => '時刻を外す';
 }

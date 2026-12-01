@@ -11,9 +11,21 @@ Plan? nextPlan(Iterable<Plan> plans, DateTime today) {
   Plan? best;
   for (final p in plans) {
     if (p.date.isBefore(t)) continue;
-    if (best == null || p.date.isBefore(best.date)) best = p;
+    if (best == null || comparePlans(p, best) < 0) best = p;
   }
   return best;
+}
+
+/// 予定の並び: 日付の順、同じ日は開始時刻の順 (時刻のない予定はその日の最後)。
+int comparePlans(Plan a, Plan b) {
+  final d = a.date.compareTo(b.date);
+  if (d != 0) return d;
+  return switch ((a.startTime, b.startTime)) {
+    (final x?, final y?) => x.compareTo(y),
+    (_?, null) => -1,
+    (null, _?) => 1,
+    _ => 0,
+  };
 }
 
 /// 行きたい場所のこれからの予定 (today を含む、いちばん近いもの)。なければ null。

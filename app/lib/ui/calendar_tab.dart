@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/anniversary.dart';
 import '../domain/models.dart';
+import '../domain/planning.dart';
 import '../domain/special_days.dart';
 import '../state/app_controller.dart';
 import 'confirm.dart';
@@ -78,6 +79,10 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
     final plansByDay = <DateTime, List<Plan>>{};
     for (final p in data.plans) {
       (plansByDay[p.date] ??= []).add(p);
+    }
+    // 同じ日は、開始時刻の順 (時刻のない予定は最後)
+    for (final list in plansByDay.values) {
+      list.sort(comparePlans);
     }
     final startedOn = pair.startedOn;
     // 表示している月と、その次の月の記念日 (日付 → 表示名)。月の表と、下の一覧の両方に使う
@@ -239,7 +244,10 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
       child: ListTile(
         key: Key('calendar.plan.${p.id}'),
         leading: Icon(Icons.event, color: theme.colorScheme.primary),
-        title: Text(p.title),
+        // 開始時刻があれば、名前の前に出す
+        title: Text(
+          p.startTime == null ? p.title : '${p.startTime}  ${p.title}',
+        ),
         // 週末の案から作った予定は、3 か所のタイムラインを開ける。ほかの予定は編集のシートを開く
         onTap: p.stops.isEmpty
             ? () => showPlanSheet(context, editing: p)

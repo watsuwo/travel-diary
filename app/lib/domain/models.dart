@@ -291,6 +291,10 @@ class const PlanStop({
 }
 
 /// ふたりの予定。
+/// "HH:mm" (00:00〜23:59) の形か。
+bool isTimeOfDay(String s) =>
+    RegExp(r'^([01][0-9]|2[0-3]):[0-5][0-9]$').hasMatch(s);
+
 class const Plan({
   required final String id,
   required final String title,
@@ -298,6 +302,8 @@ class const Plan({
   required final String createdBy,
 
   /// 行きたい場所から予定にしたときの元の場所。
+  /// 開始時刻 ("HH:mm")。なくてもよい (その日のいつか)。
+  final String? startTime,
   final String? placeId,
   final String address = '',
   final String memo = '',
@@ -324,6 +330,7 @@ class const Plan({
     'placeId': placeId,
     'address': address,
     'memo': memo,
+    'startTime': ?startTime,
     if (stops.isNotEmpty) 'stops': [for (final s in stops) s.toJson()],
     if (location case final at?) ...{'lat': at.lat, 'lng': at.lng},
     'suggestionId': ?suggestionId,
@@ -337,6 +344,10 @@ class const Plan({
     placeId: j['placeId'] as String?,
     address: j['address'] as String? ?? '',
     memo: j['memo'] as String? ?? '',
+    startTime: switch (j['startTime']) {
+      final String t when isTimeOfDay(t) => t,
+      _ => null,
+    },
     // 週末の案の項目は後から足した。古いデータ・アプリで作った予定にはない
     stops: PlanStop.listFromJson(j['stops']),
     location: PlaceLocation.tryParse(j['lat'], j['lng']),

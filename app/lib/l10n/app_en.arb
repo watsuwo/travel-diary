@@ -437,5 +437,8 @@
   "settingsNotificationsSubtitle": "Partner activity, plan reminders, memories",
   "memoryPlaceFromMap": "Pick on the map",
   "memoryPlaceFromMapHint": "Drop a pin for a place that isn't in your list.",
-  "memoryPlaceNameTitle": "Place name"
+  "memoryPlaceNameTitle": "Place name",
+  "planTimeLabel": "Start time",
+  "planTimeUnset": "Optional",
+  "planTimeClear": "Remove time"
 }

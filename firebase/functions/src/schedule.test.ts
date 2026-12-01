@@ -93,6 +93,20 @@ test('予定の前日の 20 時に、明日の予定を知らせる', () => {
   assert.deepEqual(scheduledFor('a', p, at(20, '2024-05-04')), []);
 });
 
+test('明日の予定に開始時刻があれば、いちばん早い予定を時刻付きで知らせる', () => {
+  const p = pair({
+    plans: [
+      { id: 'late', title: '夕ごはん', date: '2024-05-04', startTime: '18:00' },
+      { id: 'none', title: 'あとで決める', date: '2024-05-04' },
+      { id: 'early', title: '水族館', date: '2024-05-04', startTime: '10:30' },
+    ],
+  });
+  const [item] = scheduledFor('a', p, at(20, '2024-05-03'));
+  assert.equal(item.vars.plan, '水族館');
+  assert.equal(item.vars.time, '10:30');
+  assert.deepEqual(buildMessage('planTomorrow', item.vars, { lang: 'ja', hideContent: false }).body, '5月4日(土) 10:30');
+});
+
 test('予定の翌朝 9 時に、まだ思い出にしていなければ「思い出にする？」', () => {
   const plans = [{ id: 'p1', title: '水族館', date: '2024-05-04' }];
   assert.equal(scheduledFor('a', pair({ plans }), at(9, '2024-05-05'))[0]?.kind, 'makeMemory');

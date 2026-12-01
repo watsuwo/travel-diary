@@ -118,6 +118,35 @@ void main() {
     expect(r.map((p) => p.id), ['yes', 'edge']);
   });
 
+  test('予定の並び: 日付の順、同じ日は開始時刻の順で、時刻のない予定は最後', () {
+    Plan plan(String id, int day, [String? time]) => Plan(
+      id: id,
+      title: id,
+      date: DateTime(2024, 5, day),
+      createdBy: 'a',
+      startTime: time,
+    );
+    final sorted = [
+      plan('none', 4),
+      plan('late', 4, '18:00'),
+      plan('next', 5, '09:00'),
+      plan('early', 4, '10:30'),
+    ]..sort(comparePlans);
+    expect(sorted.map((p) => p.id), ['early', 'late', 'none', 'next']);
+    expect(nextPlan(sorted, DateTime(2024, 5, 4))!.id, 'early');
+    // 時刻は "HH:mm" だけ読む
+    expect(
+      Plan.fromJson({
+        'id': 'p',
+        'title': 't',
+        'date': '2024-05-04',
+        'startTime': '9:30',
+      }).startTime,
+      isNull,
+    );
+    expect(Plan.fromJson(plan('x', 4, '09:30').toJson()).startTime, '09:30');
+  });
+
   group('懐かしむ', () {
     Memory m(String id, DateTime d, {String by = 'a'}) =>
         Memory(id: id, title: id, date: d, createdBy: by);
