@@ -507,15 +507,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsStartedOn => '付き合った日';
 
   @override
-  String get settingsPartner => '相手';
-
-  @override
-  String get settingsPartnerJoined => '参加済み';
-
-  @override
-  String get settingsPartnerNotJoined => 'まだ参加していません';
-
-  @override
   String get settingsUnpaired => 'ペアは解除済みです';
 
   @override
@@ -1567,16 +1558,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsGroupNotifications => '通知とロック';
-
-  @override
-  String settingsHeaderPair(String me, String partner) {
-    return '$me と $partner';
-  }
-
-  @override
-  String settingsHeaderWaiting(String me) {
-    return '$me(相手の参加を待っています)';
-  }
 
   @override
   String get settingsNotificationsSubtitle => '相手の動き・予定の前日・思い出など';

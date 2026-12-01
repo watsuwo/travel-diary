@@ -529,15 +529,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsStartedOn => 'Day you started dating';
 
   @override
-  String get settingsPartner => 'Partner';
-
-  @override
-  String get settingsPartnerJoined => 'Joined';
-
-  @override
-  String get settingsPartnerNotJoined => 'Not joined yet';
-
-  @override
   String get settingsUnpaired => 'This pair has been dissolved';
 
   @override
@@ -1651,16 +1642,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsGroupNotifications => 'Notifications & lock';
-
-  @override
-  String settingsHeaderPair(String me, String partner) {
-    return '$me & $partner';
-  }
-
-  @override
-  String settingsHeaderWaiting(String me) {
-    return '$me (waiting for your partner)';
-  }
 
   @override
   String get settingsNotificationsSubtitle =>
