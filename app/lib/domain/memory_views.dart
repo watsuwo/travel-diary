@@ -1,9 +1,12 @@
 // 思い出のタブのアルバムと地図に並べるもの (docs/DESIGN.md の「09 思い出: タイムライン・アルバム・思い出マップ」)。
 import 'models.dart';
 
-/// 新しい思い出から並べる (同じ日なら、あとで残したものを先に)。
+/// 新しい思い出から並べる (同じ日なら、あとで作ったものを先に)。
 List<Memory> newestFirst(Iterable<Memory> memories) =>
-    [...memories]..sort((a, b) => b.date.compareTo(a.date));
+    [...memories]..sort((a, b) {
+      final byDate = b.date.compareTo(a.date);
+      return byDate != 0 ? byDate : b.createdAt.compareTo(a.createdAt);
+    });
 
 /// アルバムの写真。新しい思い出から、1 つの思い出の写真は残した順。写真のない思い出は出さない。
 List<({Memory memory, String path})> albumPhotos(Iterable<Memory> memories) => [

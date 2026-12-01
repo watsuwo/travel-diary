@@ -10,15 +10,38 @@ import 'flow_test.dart' show openTab;
 void main() {
   AppData data() => seededData(withPartner: true).copyWith(
     plans: [
-      Plan(id: 'a', title: '水族館', date: DateTime(2024, 5, 11), createdBy: 'me'),
-      Plan(id: 'b', title: '花火', date: DateTime(2024, 6, 8), createdBy: 'you'),
       Plan(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
+        id: 'a',
+        title: '水族館',
+        date: DateTime(2024, 5, 11),
+        createdBy: 'me',
+      ),
+      Plan(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
+        id: 'b',
+        title: '花火',
+        date: DateTime(2024, 6, 8),
+        createdBy: 'you',
+      ),
+      Plan(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
         id: 'c',
         title: '7月の予定',
         date: DateTime(2024, 7, 6),
         createdBy: 'me',
       ),
-      Plan(id: 'd', title: '先週', date: DateTime(2024, 4, 27), createdBy: 'me'),
+      Plan(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
+        id: 'd',
+        title: '先週',
+        date: DateTime(2024, 4, 27),
+        createdBy: 'me',
+      ),
     ],
   );
 
@@ -95,6 +118,8 @@ void main() {
             data().copyWith(
               specialDays: [
                 SpecialDay(
+                  createdAt: DateTime(2024),
+                  updatedAt: DateTime(2024),
                   id: 'bd',
                   kind: SpecialDayKind.birthday,
                   title: 'けんた',

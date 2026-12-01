@@ -10,9 +10,10 @@ import '../support/fakes.dart';
 import 'flow_test.dart' show openTab;
 
 Place place(String id, String name) => Place(
+  updatedAt: DateTime(2024, 4, 1),
   id: id,
   name: name,
-  tag: PlaceTag.outing,
+  tag: PlaceTag.other,
   addedBy: 'me',
   createdAt: DateTime(2024, 4, 1),
 );
@@ -23,6 +24,8 @@ AppData data() {
     places: [place('kamakura', '鎌倉'), place('aquarium', '水族館')],
     plans: [
       Plan(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
         id: 'p1',
         title: '鎌倉',
         date: DateTime(2024, 5, 11),
@@ -31,6 +34,8 @@ AppData data() {
       ),
       // 過ぎた予定は「行く予定」に数えない
       Plan(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
         id: 'p0',
         title: '水族館',
         date: DateTime(2024, 4, 20),
@@ -40,6 +45,8 @@ AppData data() {
     ],
     memories: [
       Memory(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
         id: 'm1',
         title: '水族館',
         date: DateTime(2024, 4, 20),
@@ -63,13 +70,13 @@ void main() {
     );
     await t.pumpAndSettle();
     await openTab(t, '行きたい');
-    expect(find.text('おでかけ・5月11日(土)に行く予定'), findsOneWidget);
+    expect(find.text('その他・5月11日(土)に行く予定'), findsOneWidget);
     // はじめは、まだ行っていない場所だけが並ぶ。「行った」に切り替えると、行った場所だけになる
-    expect(find.text('おでかけ・4月20日(土)に行った'), findsNothing);
+    expect(find.text('その他・4月20日(土)に行った'), findsNothing);
     expect(find.text('行っていない(1)'), findsOneWidget);
     expect(find.text('行った(1)'), findsOneWidget);
     await openVisited(t);
-    expect(find.text('おでかけ・4月20日(土)に行った'), findsOneWidget);
+    expect(find.text('その他・4月20日(土)に行った'), findsOneWidget);
     expect(find.text('鎌倉'), findsNothing);
     await t.tap(find.byKey(const Key('places.filter.todo')));
     await t.pumpAndSettle();
@@ -87,6 +94,8 @@ void main() {
               plans: [
                 ...d.plans,
                 Plan(
+                  createdAt: DateTime(2024),
+                  updatedAt: DateTime(2024),
                   id: 'p2',
                   title: '動物園',
                   date: DateTime(2024, 4, 27),
@@ -104,7 +113,7 @@ void main() {
     expect(find.text('動物園'), findsNothing);
     expect(find.text('行った(2)'), findsOneWidget);
     await openVisited(t);
-    expect(find.text('おでかけ・4月27日(土)に行った'), findsOneWidget);
+    expect(find.text('その他・4月27日(土)に行った'), findsOneWidget);
 
     await t.tap(find.text('動物園'));
     await t.pumpAndSettle();
@@ -220,6 +229,7 @@ void main() {
             d.copyWith(
               places: [
                 Place(
+                  updatedAt: DateTime(2024, 4, 2),
                   id: 'y',
                   name: '相手のカフェ',
                   tag: PlaceTag.food,

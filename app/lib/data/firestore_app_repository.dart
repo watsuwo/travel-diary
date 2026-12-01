@@ -13,7 +13,9 @@
 //   pairs/{pairId}/specialDays/{id} SpecialDay.toJson() から id を除いたもの (誕生日などの記念日)
 //   invites/{code}                  { pairId, createdBy }          作るだけ。読めない (参加は Cloud Functions の joinPair)。
 //                                                                  再発行のときに古いものを消す。作ってから 7 日で使えなくなる
-// 項目名は端末の中に保存する JSON と同じにする。消したり名前を変えたりすると、出ている版のアプリが読めなくなる (pr-review 2.5)。
+// 項目名は端末の中に保存する JSON と同じにする。
+// places・plans・memories・specialDays の createdAt・updatedAt はサーバーの時刻 (Timestamp)。
+// 作るときは両方、直すときは updatedAt だけを FieldValue.serverTimestamp() で書く (ルールも request.time との一致を求める)。
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -75,9 +77,30 @@ class FirestoreAppRepository implements AppRepository {
   static Map<String, Object?> _withoutId(Map<String, Object?> json) =>
       {...json}..remove('id');
 
+  /// 文書の中身に id を足す。作った時刻・直した時刻 (Timestamp) は DateTime にする。
+  /// 書いた直後でサーバーの時刻がまだ決まっていない (null) あいだは、端末の時刻 (いま) で読む
+  /// (cloud_firestore の snapshots() には ServerTimestampBehavior.estimate を渡す口がない)。
   static Map<String, Object?> _withId(
     DocumentSnapshot<Map<String, dynamic>> d,
-  ) => {...?d.data(), 'id': d.id};
+  ) {
+    final json = {...?d.data(), 'id': d.id};
+    for (final key in const ['createdAt', 'updatedAt']) {
+      if (!json.containsKey(key)) continue;
+      json[key] = switch (json[key]) {
+        final Timestamp t => t.toDate(),
+        null => DateTime.now(),
+        final other => other,
+      };
+    }
+    return json;
+  }
+
+  /// 作るときの書き込み。作った時刻と直した時刻はサーバーの時刻。
+  static Map<String, Object?> _forCreate(Map<String, Object?> json) => {
+    ..._withoutId(json),
+    'createdAt': FieldValue.serverTimestamp(),
+    'updatedAt': FieldValue.serverTimestamp(),
+  };
 
   /// pairs/{pairId} の文書を Pair にする。unpairedAt は Timestamp で書くので DateTime に置き換える。
   /// 自分が解除した直後で、サーバーの時刻がまだ決まっていない (null) あいだは、端末の時刻で解除済みとして出す
@@ -408,16 +431,16 @@ class FirestoreAppRepository implements AppRepository {
 
   @override
   Future<void> addPlace(Place place) => _fire(
-    _pair.collection('places').doc(place.id).set(_withoutId(place.toJson())),
+    _pair.collection('places').doc(place.id).set(_forCreate(place.toJson())),
   );
 
   @override
   Future<void> updatePlace(Place place) {
-    // ハート・保存した人・保存した日時は書かない (相手が同時に付けたハートを消さない)
+    // 保存した人・保存した日時は書かない。直した時刻はサーバーの時刻
     final json = _withoutId(place.toJson())
-      ..remove('hearts')
       ..remove('addedBy')
-      ..remove('createdAt');
+      ..remove('createdAt')
+      ..['updatedAt'] = FieldValue.serverTimestamp();
     return _fire(_pair.collection('places').doc(place.id).update(json));
   }
 
@@ -427,7 +450,7 @@ class FirestoreAppRepository implements AppRepository {
 
   @override
   Future<void> addPlan(Plan plan) => _fire(
-    _pair.collection('plans').doc(plan.id).set(_withoutId(plan.toJson())),
+    _pair.collection('plans').doc(plan.id).set(_forCreate(plan.toJson())),
   );
 
   /// アプリが書ける項目だけを書く (週末の案の項目はサーバーだけが書く。firestore.rules の plans)。
@@ -436,10 +459,9 @@ class FirestoreAppRepository implements AppRepository {
     _pair.collection('plans').doc(plan.id).update({
       'title': plan.title,
       'date': ymd(plan.date),
-      'placeId': plan.placeId,
       'placeIds': plan.placeIds,
       'address': plan.address,
-      'memo': plan.memo,
+      'updatedAt': FieldValue.serverTimestamp(),
       // 時刻を外したら消す
       'startTime': plan.startTime ?? FieldValue.delete(),
     }),
@@ -450,8 +472,20 @@ class FirestoreAppRepository implements AppRepository {
       _fire(_pair.collection('plans').doc(planId).delete());
 
   @override
-  Future<void> saveSpecialDay(SpecialDay day) => _fire(
-    _pair.collection('specialDays').doc(day.id).set(_withoutId(day.toJson())),
+  Future<void> addSpecialDay(SpecialDay day) => _fire(
+    _pair.collection('specialDays').doc(day.id).set(_forCreate(day.toJson())),
+  );
+
+  /// 作った人・作った時刻は書かない。
+  @override
+  Future<void> updateSpecialDay(SpecialDay day) => _fire(
+    _pair.collection('specialDays').doc(day.id).update({
+      'kind': day.kind.name,
+      'title': day.title,
+      'date': ymd(day.date),
+      'yearly': day.yearly,
+      'updatedAt': FieldValue.serverTimestamp(),
+    }),
   );
 
   @override
@@ -463,7 +497,7 @@ class FirestoreAppRepository implements AppRepository {
     _pair
         .collection('memories')
         .doc(memory.id)
-        .set(_withoutId(memory.toJson())),
+        .set(_forCreate(memory.toJson())),
   );
 
   /// 作った人・予定とのつながりは書かない。写真は、思い出の編集で足す・外すので書く
@@ -474,9 +508,8 @@ class FirestoreAppRepository implements AppRepository {
       'title': memory.title,
       'date': ymd(memory.date),
       'placeIds': memory.placeIds,
-      // 前は 1 か所の placeId だった。書き直したら消す
-      'placeId': FieldValue.delete(),
       'photos': memory.photos,
+      'updatedAt': FieldValue.serverTimestamp(),
     }),
   );
 

@@ -69,7 +69,7 @@ class PlacesField extends ConsumerWidget {
     if (name == null || name.trim().isEmpty) return null;
     final place = await ref
         .read(appControllerProvider.notifier)
-        .addPlace(name: name.trim(), tag: PlaceTag.outing, location: location);
+        .addPlace(name: name.trim(), tag: PlaceTag.other, location: location);
     return place.id;
   }
 

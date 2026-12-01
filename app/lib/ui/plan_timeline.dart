@@ -244,7 +244,7 @@ class _StopSheet extends ConsumerWidget {
                           .read(appControllerProvider.notifier)
                           .addPlace(
                             name: stop.name,
-                            tag: PlaceTag.outing,
+                            tag: PlaceTag.other,
                             location: at,
                           );
                       messenger.showSnackBar(

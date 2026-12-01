@@ -112,10 +112,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeTagFood => 'Food';
 
   @override
-  String get placeTagTrip => 'Trip';
+  String get placeTagShop => 'Shops';
 
   @override
-  String get placeTagOuting => 'Outing';
+  String get placeTagSightseeing => 'Sightseeing';
+
+  @override
+  String get placeTagNature => 'Nature';
+
+  @override
+  String get placeTagTrip => 'Trips';
+
+  @override
+  String get placeTagOther => 'Other';
 
   @override
   String get placeTagAll => 'All';

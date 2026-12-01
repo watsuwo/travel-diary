@@ -142,9 +142,10 @@ void main() {
       'title': '清澄白河の午後',
       'date': '2024-05-04',
       'createdBy': 'you',
-      'placeId': null,
+      'createdAt': '2024-05-01T10:00:00.000',
+      'updatedAt': '2024-05-01T10:00:00.000',
+      'placeIds': <String>[],
       'address': '',
-      'memo': '',
       'stops': suggestionJson()['stops'],
       'lat': 35.68,
       'lng': 139.8,
@@ -164,6 +165,8 @@ void main() {
 
     // アプリで作った予定は、週末の案の項目を書かない (ルールがアプリから足すのを拒む)
     final mine = Plan(
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
       id: 'p2',
       title: '海辺のカフェ',
       date: DateTime(2024, 5, 4),
@@ -172,7 +175,7 @@ void main() {
     expect(mine.keys, isNot(contains('stops')));
     expect(mine.keys, isNot(contains('lat')));
     expect(mine.keys, isNot(contains('suggestionId')));
-    // 古い予定 (項目なし) も読める
+    // 書き戻しても、週末の案の項目は空
     expect(Plan.fromJson(mine).stops, isEmpty);
   });
 
@@ -260,6 +263,8 @@ void main() {
       final planned = pairData(
         plans: [
           Plan(
+            createdAt: DateTime(2024),
+            updatedAt: DateTime(2024),
             id: 'p',
             title: '海辺のカフェ',
             date: DateTime(2024, 5, 5),
@@ -290,6 +295,8 @@ void main() {
       'id': 'plan1',
       'title': '清澄白河の午後',
       'date': '2024-05-04',
+      'createdAt': '2024-05-01T10:00:00.000',
+      'updatedAt': '2024-05-01T10:00:00.000',
       'stops': suggestionJson()['stops'],
       'lat': 35.68,
       'lng': 139.8,
@@ -299,6 +306,8 @@ void main() {
       String? planId,
       List<String> placeIds = const [],
     }) => Memory(
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
       id: id,
       title: id,
       date: DateTime(2024, 5, 4),
@@ -307,6 +316,7 @@ void main() {
       placeIds: placeIds,
     );
     final cafe = Place(
+      updatedAt: DateTime(2024),
       id: 'cafe',
       name: '海辺のカフェ',
       tag: PlaceTag.food,
@@ -339,14 +349,17 @@ void main() {
 
   test('1 回で何か所も回った思い出は、行った場所ごとのピンに入る', () {
     Place at(String id, String name, double lat) => Place(
+      updatedAt: DateTime(2024),
       id: id,
       name: name,
-      tag: PlaceTag.outing,
+      tag: PlaceTag.other,
       addedBy: 'me',
       createdAt: DateTime(2024),
       location: PlaceLocation(lat, 139.5),
     );
     final m = Memory(
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
       id: 'm',
       title: '江の島',
       date: DateTime(2024, 5, 4),

@@ -30,8 +30,6 @@ void main() {
     await t.pumpAndSettle();
 
     expect(find.text('海辺のカフェ'), findsOneWidget);
-    // ハートは付けない (マッチはやめた)
-    expect(repo.data!.places.single.hearts, isEmpty);
 
     await t.tap(find.text('海辺のカフェ'));
     await t.pumpAndSettle();
@@ -44,7 +42,7 @@ void main() {
 
     final plan = repo.data!.plans.single;
     expect(plan.date, DateTime(2024, 5, 4));
-    expect(plan.placeId, repo.data!.places.single.id);
+    expect(plan.firstPlaceId, repo.data!.places.single.id);
     // 入れたことの知らせには「元に戻す」がある。出ている間も、保存のボタンは知らせに隠れず押せる
     expect(find.byType(SnackBar), findsOneWidget);
     expect(find.byKey(const Key('datePick.undo')), findsOneWidget);

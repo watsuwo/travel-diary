@@ -18,6 +18,8 @@ const nearCafe = PlaceLocation(35.3110, 139.5530);
 const farAway = PlaceLocation(35.3500, 139.5500);
 
 final plan = Plan(
+  createdAt: DateTime(2024),
+  updatedAt: DateTime(2024),
   id: 'plan1',
   title: '海辺のカフェ',
   date: DateTime(2024, 5, 4),
@@ -26,6 +28,7 @@ final plan = Plan(
 );
 
 final place = Place(
+  updatedAt: DateTime(2024, 4, 1),
   id: 'p1',
   name: '海辺のカフェ',
   tag: PlaceTag.food,

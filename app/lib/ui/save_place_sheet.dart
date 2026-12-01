@@ -281,23 +281,27 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
                     ),
                     const SizedBox(height: 20),
                     _Label(l.savePlaceTagLabel),
-                    // 3 つのタグを、アイコン付きの同じ大きさの札で並べる。選んだものはテラコッタの地
-                    Row(
-                      children: [
-                        for (final (i, t) in PlaceTag.values.indexed) ...[
-                          if (i > 0) const SizedBox(width: 8),
-                          Expanded(
-                            child: _TagTile(
-                              key: Key('save.tag.${t.name}'),
-                              icon: placeTagIcon(t),
-                              label: placeTagLabel(l, t),
-                              selected: _tag == t,
-                              onTap: () => setState(() => _tag = t),
+                    // 6 つのタグを、アイコン付きの同じ大きさの札で、3 つずつ 2 段に並べる。選んだものはテラコッタの地
+                    for (final row in [0, 3]) ...[
+                      if (row > 0) const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          for (final t
+                              in PlaceTag.values.skip(row).take(3)) ...[
+                            if (t.index != row) const SizedBox(width: 8),
+                            Expanded(
+                              child: _TagTile(
+                                key: Key('save.tag.${t.name}'),
+                                icon: placeTagIcon(t),
+                                label: placeTagLabel(l, t),
+                                selected: _tag == t,
+                                onTap: () => setState(() => _tag = t),
+                              ),
                             ),
-                          ),
+                          ],
                         ],
-                      ],
-                    ),
+                      ),
+                    ],
                     // タグがないと保存できないことは、名前を入れてから (保存が押せない理由が要るときだけ) 書く
                     if (_tag == null && _name.text.trim().isNotEmpty)
                       Padding(

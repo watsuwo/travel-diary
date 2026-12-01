@@ -17,6 +17,8 @@ SpecialDay birthday(
   DateTime date, {
   String by = 'me',
 }) => SpecialDay(
+  createdAt: DateTime(2024),
+  updatedAt: DateTime(2024),
   id: id,
   kind: SpecialDayKind.birthday,
   title: name,

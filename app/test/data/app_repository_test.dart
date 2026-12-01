@@ -33,20 +33,20 @@ void main() {
       await pumpEventQueue();
     });
 
-    Place place(Set<String> hearts) => Place(
+    Place place() => Place(
+      updatedAt: DateTime(2024, 5, 1),
       id: 'p1',
       name: 'カフェ',
       tag: PlaceTag.food,
       addedBy: 'x',
       createdAt: DateTime(2024, 5, 1),
-      hearts: hearts,
     );
 
     test('初めての起動で uid を作って保存し、書くたびに流れる', () async {
       final uid = seen.single.uid;
       expect(uid, hasLength(20));
       expect((await repo.load())!.uid, uid);
-      await repo.addPlace(place({'x'}));
+      await repo.addPlace(place());
       expect(seen.last.places.single.name, 'カフェ');
       expect((await repo.load())!.places.single.name, 'カフェ');
     });
@@ -71,14 +71,16 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     final repo = LocalAppRepository(prefs);
     SpecialDay day(String title) => SpecialDay(
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
       id: 'sd',
       kind: SpecialDayKind.other,
       title: title,
       date: DateTime(2023, 12, 24),
       createdBy: 'me',
     );
-    await repo.saveSpecialDay(day('初めて会った日'));
-    await repo.saveSpecialDay(day('はじめての旅行'));
+    await repo.addSpecialDay(day('初めて会った日'));
+    await repo.updateSpecialDay(day('はじめての旅行'));
     final reopened = await LocalAppRepository(prefs).watch().first;
     expect(reopened.specialDays.single.title, 'はじめての旅行');
     await repo.deleteSpecialDay('sd');
@@ -95,7 +97,14 @@ void main() {
     await expectLater(repo.watch().first, throwsA(anything));
     await expectLater(
       repo.addPlan(
-        Plan(id: 'x', title: 't', date: DateTime(2024), createdBy: 'me'),
+        Plan(
+          createdAt: DateTime(2024),
+          updatedAt: DateTime(2024),
+          id: 'x',
+          title: 't',
+          date: DateTime(2024),
+          createdBy: 'me',
+        ),
       ),
       throwsA(anything),
     );

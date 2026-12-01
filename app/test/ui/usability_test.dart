@@ -19,11 +19,23 @@ class FlakyAppRepository extends MemoryAppRepository {
   }
 }
 
-Plan plan(String title, DateTime date) =>
-    Plan(id: title, title: title, date: date, createdBy: 'me');
+Plan plan(String title, DateTime date) => Plan(
+  createdAt: DateTime(2024),
+  updatedAt: DateTime(2024),
+  id: title,
+  title: title,
+  date: date,
+  createdBy: 'me',
+);
 
-Place place(String name, PlaceTag tag) =>
-    Place(id: name, name: name, tag: tag, addedBy: 'me', createdAt: fixedToday);
+Place place(String name, PlaceTag tag) => Place(
+  updatedAt: fixedToday,
+  id: name,
+  name: name,
+  tag: tag,
+  addedBy: 'me',
+  createdAt: fixedToday,
+);
 
 /// スマートフォンの縦の画面 (iPhone 13 くらい)。テストの既定 (800x600) だと、カレンダーの表が縦に長くなり、
 /// 凡例と選んだ日の予定が画面の外に出る。

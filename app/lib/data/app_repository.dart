@@ -44,19 +44,22 @@ abstract interface class AppRepository {
 
   Future<void> addPlan(Plan plan);
 
-  /// 予定の名前・日・行きたい場所・住所・メモを書き換える。週末の案の項目 (stops など) は変えない。
+  /// 予定の名前・日・行きたい場所・住所を書き換える。週末の案の項目 (stops など) は変えない。
   Future<void> updatePlan(Plan plan);
 
   Future<void> deletePlan(String planId);
 
-  /// 付き合った日のほかの記念日 (誕生日など) を足す・同じ id のものを書き換える。
-  Future<void> saveSpecialDay(SpecialDay day);
+  /// 付き合った日のほかの記念日 (誕生日など) を足す。
+  Future<void> addSpecialDay(SpecialDay day);
+
+  /// 記念日の種類・名前・日付・毎年かどうかを書き換える。作った人と作った時刻は変えない。
+  Future<void> updateSpecialDay(SpecialDay day);
 
   Future<void> deleteSpecialDay(String dayId);
 
   Future<void> addMemory(Memory memory);
 
-  /// 思い出の名前・日・行った場所・ひとこと日記を書き換える。写真と作った人は変えない。
+  /// 思い出の名前・日・行った場所・写真を書き換える。写真と作った人は変えない。
   Future<void> updateMemory(Memory memory);
 
   Future<void> deleteMemory(String memoryId);
@@ -196,10 +199,7 @@ abstract class WholeAppRepository implements AppRepository {
   @override
   Future<void> updatePlace(Place place) => _mutate(
     (d) => d.copyWith(
-      places: [
-        for (final p in d.places)
-          p.id == place.id ? place.copyWith(hearts: p.hearts) : p,
-      ],
+      places: [for (final p in d.places) p.id == place.id ? place : p],
     ),
   );
 
@@ -225,13 +225,13 @@ abstract class WholeAppRepository implements AppRepository {
   );
 
   @override
-  Future<void> saveSpecialDay(SpecialDay day) => _mutate(
+  Future<void> addSpecialDay(SpecialDay day) =>
+      _mutate((d) => d.copyWith(specialDays: [...d.specialDays, day]));
+
+  @override
+  Future<void> updateSpecialDay(SpecialDay day) => _mutate(
     (d) => d.copyWith(
-      specialDays: [
-        for (final s in d.specialDays)
-          if (s.id != day.id) s,
-        day,
-      ],
+      specialDays: [for (final s in d.specialDays) s.id == day.id ? day : s],
     ),
   );
 
