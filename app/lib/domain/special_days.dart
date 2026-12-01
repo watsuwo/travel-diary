@@ -57,3 +57,11 @@ Map<DateTime, List<SpecialDay>> specialDaysInMonth(
   }
   return best;
 }
+
+/// [uid] の人の誕生日 (その人が登録したもの)。なければ null。
+SpecialDay? birthdayOf(List<SpecialDay> days, String uid) {
+  for (final d in days) {
+    if (d.kind == SpecialDayKind.birthday && d.createdBy == uid) return d;
+  }
+  return null;
+}

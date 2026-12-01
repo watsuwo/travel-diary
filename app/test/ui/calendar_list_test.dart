@@ -22,16 +22,20 @@ void main() {
     ],
   );
 
-  Future<void> scrollTo(WidgetTester t, Finder f) => t.scrollUntilVisible(
-    f,
-    200,
-    scrollable: find
-        .descendant(
-          of: find.byType(CalendarTab),
-          matching: find.byType(Scrollable),
-        )
-        .first,
-  );
+  // 送りすぎて端で伸びた分が戻るまで待つ (戻る前だと、次に探す行が上に隠れる)
+  Future<void> scrollTo(WidgetTester t, Finder f) async {
+    await t.scrollUntilVisible(
+      f,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(CalendarTab),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await t.pumpAndSettle();
+  }
 
   testWidgets('今月と来月の予定と記念日を、月ごとに日付順で出す。ほかの月の予定は出さない', (t) async {
     await t.pumpWidget(
@@ -52,7 +56,7 @@ void main() {
     expect(find.byKey(const Key('calendar.plan.d')), findsNothing);
   });
 
-  testWidgets('予定も記念日もない日を押すと、そう出して、その日に追加できる', (t) async {
+  testWidgets('予定も記念日もない日を押すと、そう出す。右下の追加ボタンでその日に足せる', (t) async {
     await t.pumpWidget(
       testApp(testOverrides(repo: MemoryAppRepository(data()))),
     );
@@ -64,11 +68,67 @@ void main() {
     await t.pumpAndSettle();
     await scrollTo(t, find.byKey(const Key('calendar.dayEmpty')));
     expect(find.byKey(const Key('calendar.dayEmpty')), findsOneWidget);
-    await t.ensureVisible(find.byKey(const Key('calendar.dayAdd')));
-    await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('calendar.dayAdd')));
+    // 一覧の中には追加のボタンを出さない (右下の追加ボタンと重なるので)
+    expect(find.byKey(const Key('calendar.dayAdd')), findsNothing);
+    await t.tap(find.byKey(const Key('calendar.add')));
     await t.pumpAndSettle();
     expect(find.text('予定の追加'), findsOneWidget);
     expect(find.text('5月15日(水)'), findsOneWidget);
+  });
+
+  testWidgets('記念日の日も、月の表で塗る。一覧では予定と同じカードの形で出す', (t) async {
+    await t.pumpWidget(
+      testApp(
+        testOverrides(
+          repo: MemoryAppRepository(
+            data().copyWith(
+              specialDays: [
+                SpecialDay(
+                  id: 'bd',
+                  kind: SpecialDayKind.birthday,
+                  title: 'けんた',
+                  date: DateTime(1998, 5, 20),
+                  createdBy: 'you',
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await openTab(t, 'カレンダー');
+
+    Color? fill(String day) {
+      final box = t.widget<Container>(
+        find
+            .descendant(
+              of: find.byKey(Key('calendar.day.$day')),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      return (box.decoration as BoxDecoration?)?.color;
+    }
+
+    final scheme = Theme.of(t.element(find.byType(CalendarTab))).colorScheme;
+    // 5/20 は誕生日、5/11 は予定、5/12 は何もない (5/1 は今日で、選んでいるので塗りつぶし)
+    expect(fill('5-20'), scheme.tertiary.withValues(alpha: 0.28));
+    expect(fill('5-11'), scheme.primary.withValues(alpha: 0.16));
+    expect(fill('5-12'), isNull);
+
+    const special = Key('calendar.special.2024-05-20');
+    await scrollTo(t, find.byKey(special));
+    expect(
+      find.descendant(of: find.byKey(special), matching: find.byType(Card)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(special),
+        matching: find.byIcon(Icons.cake_outlined),
+      ),
+      findsOneWidget,
+    );
   });
 }

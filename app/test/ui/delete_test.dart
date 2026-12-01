@@ -5,7 +5,6 @@ import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/ui/calendar_tab.dart';
 import 'package:odekake_techo/ui/memory_detail_screen.dart';
 import 'package:odekake_techo/ui/place_detail_screen.dart';
-import 'package:odekake_techo/ui/special_days_screen.dart';
 
 import '../support/fakes.dart';
 import 'flow_test.dart' show openTab;
@@ -94,16 +93,6 @@ void main() {
     await deleteVia(t, confirm: true);
     expect(repo.data!.memories, isEmpty);
     expect(find.byType(MemoryDetailScreen), findsNothing);
-  });
-
-  testWidgets('記念日: やめるなら残り、削除すると消える', (t) async {
-    final repo = await open(t, const SpecialDaysScreen());
-    await deleteVia(t, confirm: false);
-    expect(repo.data!.specialDays, hasLength(1));
-
-    await deleteVia(t, confirm: true);
-    expect(repo.data!.specialDays, isEmpty);
-    expect(find.text('初めて会った日'), findsNothing);
   });
 
   testWidgets('予定: カレンダーから、やめるなら残り、削除すると消える', (t) async {

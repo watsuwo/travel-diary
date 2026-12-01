@@ -7,6 +7,7 @@ import '../state/app_controller.dart';
 import '../state/app_lock_controller.dart';
 import '../state/calendar_sync_controller.dart';
 import 'account_screen.dart';
+import 'birthday_pick.dart';
 import 'calendar_pick_screen.dart';
 import 'format.dart';
 import '../data/notification_service.dart';
@@ -15,10 +16,10 @@ import 'how_to_screen.dart';
 import 'l10n.dart';
 import 'section_heading.dart';
 import 'notification_settings_screen.dart';
-import 'special_days_screen.dart';
 import 'text_input_dialog.dart';
 import 'unpair_screen.dart';
 import '../data/weekend_service.dart';
+import '../domain/special_days.dart';
 import '../domain/weekend.dart';
 import '../state/weekend_controller.dart';
 import 'weekend_settings_screen.dart';
@@ -44,7 +45,7 @@ class SettingsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
         children: [
-          // ふたりのこと: 呼び名・付き合った日・記念日
+          // ふたりのこと: 呼び名・付き合った日・ふたりの誕生日
           SectionHeading(l.settingsGroupPair),
           _Group([
             SettingsRow(
@@ -81,18 +82,30 @@ class SettingsScreen extends ConsumerWidget {
                 }
               },
             ),
-            if (!pair.isUnpaired)
+            // ふたりの誕生日。直せるのは自分の分だけ (相手の分は相手が直す)
+            if (!pair.isUnpaired) ...[
               SettingsRow(
-                key: const Key('settings.specialDays'),
+                key: const Key('settings.birthday.me'),
                 icon: Icons.cake_outlined,
-                title: l.specialDaysTitle,
-                subtitle: l.specialDaysTileSubtitle,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const SpecialDaysScreen(),
-                  ),
-                ),
+                title: l.settingsMyBirthday,
+                subtitle: switch (birthdayOf(data.specialDays, data.uid)) {
+                  final b? => formatBirthday(l, b.date),
+                  null => l.settingsBirthdayUnset,
+                },
+                onTap: () => pickMyBirthday(context, ref),
               ),
+              if (pair.partnerOf(data.uid) case final partner?)
+                SettingsRow(
+                  key: const Key('settings.birthday.partner'),
+                  icon: Icons.cake_outlined,
+                  title: l.specialDayBirthdayLabel(pair.names[partner] ?? ''),
+                  subtitle: switch (birthdayOf(data.specialDays, partner)) {
+                    final b? => formatBirthday(l, b.date),
+                    null => l.settingsBirthdayUnset,
+                  },
+                  trailing: const SizedBox.shrink(),
+                ),
+            ],
           ]),
           // おでかけの計画: 週末の案・端末のカレンダー
           if (!pair.isUnpaired) ...[

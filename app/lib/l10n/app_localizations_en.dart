@@ -523,6 +523,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsMyName => 'Your nickname';
 
   @override
+  String get settingsMyBirthday => 'Your birthday';
+
+  @override
+  String get settingsBirthdayUnset => 'Not set';
+
+  @override
   String get settingsStartedOnUnset => 'Not set';
 
   @override
@@ -763,56 +769,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t sign in. Check your connection and try again.';
 
   @override
-  String get specialDaysTitle => 'Special days';
-
-  @override
-  String get specialDaysTileSubtitle =>
-      'Show birthdays and your important days on the calendar';
-
-  @override
-  String get specialDaysEmpty =>
-      'Nothing yet. Add a birthday or the day you first met.';
-
-  @override
-  String get specialDaysShared =>
-      'The dates you add are shared only with your partner';
-
-  @override
-  String get specialDaysAdd => 'Add a special day';
-
-  @override
-  String get specialDaysEditTitle => 'Edit special day';
-
-  @override
-  String get specialDayKindBirthday => 'Birthday';
-
-  @override
-  String get specialDayKindOther => 'Other';
-
-  @override
-  String get specialDayNameBirthday => 'Whose birthday';
-
-  @override
-  String get specialDayNameOther => 'Name of the day';
-
-  @override
-  String get specialDayPresetMet => 'The day we met';
-
-  @override
-  String get specialDayPresetWedding => 'Wedding anniversary';
-
-  @override
-  String get specialDayPickDate => 'Pick a date';
-
-  @override
-  String specialDayDate(String date) {
-    return '$date';
-  }
-
-  @override
-  String get specialDayYearly => 'Repeat every year';
-
-  @override
   String specialDayBirthdayLabel(String name) {
     return '$name\'s birthday';
   }
@@ -831,11 +787,6 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 year',
     );
     return '$title ($_temp0)';
-  }
-
-  @override
-  String specialDayDeleteConfirm(String title) {
-    return 'Delete \"$title\"? It will also disappear from your partner\'s calendar.';
   }
 
   @override
