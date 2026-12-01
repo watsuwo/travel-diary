@@ -936,26 +936,50 @@ abstract class AppLocalizations {
   /// 解除すると起きること: 共有が止まる
   ///
   /// In ja, this message translates to:
-  /// **'相手との共有が止まります。「1年前の今日」や「思い出にする？」も出なくなります。'**
+  /// **'共有が止まります'**
   String get unpairConsequenceSharing;
+
+  /// 下の説明 (上の題 unpairConsequenceSharing を補う)
+  ///
+  /// In ja, this message translates to:
+  /// **'「1年前の今日」や「思い出にする？」も出なくなります。'**
+  String get unpairConsequenceSharingDetail;
 
   /// 解除すると起きること: 相手の承認は要らない
   ///
   /// In ja, this message translates to:
-  /// **'相手の承認はいりません。解除すると元に戻せません。'**
+  /// **'元に戻せません'**
   String get unpairConsequenceNoApproval;
+
+  /// 下の説明 (上の題 unpairConsequenceNoApproval を補う)
+  ///
+  /// In ja, this message translates to:
+  /// **'相手の承認はいりません。'**
+  String get unpairConsequenceNoApprovalDetail;
 
   /// 解除すると起きること: 何日後にすべて削除する
   ///
   /// In ja, this message translates to:
-  /// **'{days, plural, other{{days}日後に、ふたりの行きたい場所・予定・思い出・写真をすべて削除します。}}'**
+  /// **'{days, plural, other{{days}日後にすべて削除します}}'**
   String unpairConsequenceDeletion(int days);
+
+  /// 下の説明 (上の題 unpairConsequenceDeletion を補う)
+  ///
+  /// In ja, this message translates to:
+  /// **'ふたりの行きたい場所・予定・思い出・写真を削除します。'**
+  String get unpairConsequenceDeletionDetail;
 
   /// 解除すると起きること: 自分の投稿を書き出せる
   ///
   /// In ja, this message translates to:
-  /// **'それまでは、自分が作った行きたい場所・予定・思い出と写真を書き出せます。相手が作ったものは書き出せません。'**
+  /// **'それまでは書き出せます'**
   String get unpairConsequenceExport;
+
+  /// 下の説明 (上の題 unpairConsequenceExport を補う)
+  ///
+  /// In ja, this message translates to:
+  /// **'自分が作った行きたい場所・予定・思い出と写真です。相手が作ったものは書き出せません。'**
+  String get unpairConsequenceExportDetail;
 
   /// ペアの解除の確認ダイアログの見出し
   ///
@@ -1596,32 +1620,62 @@ abstract class AppLocalizations {
   /// アカウントの削除: 相手がいて、まだ解除していないとき
   ///
   /// In ja, this message translates to:
-  /// **'ペアを解除し、相手との共有が止まります。相手の承認はいりません。'**
+  /// **'ペアを解除します'**
   String get deleteAccountConsequenceUnpair;
+
+  /// 下の説明 (上の題 deleteAccountConsequenceUnpair を補う)
+  ///
+  /// In ja, this message translates to:
+  /// **'相手との共有が止まります。相手の承認はいりません。'**
+  String get deleteAccountConsequenceUnpairDetail;
 
   /// アカウントの削除: 自分の投稿を消す (ペアがあるとき)
   ///
   /// In ja, this message translates to:
-  /// **'自分が作った行きたい場所・予定・思い出と写真・記念日・今日の質問の答えを、すぐに削除します。相手の画面からも消えます。'**
+  /// **'自分の投稿をすぐに削除します'**
   String get deleteAccountConsequenceMine;
+
+  /// 下の説明 (上の題 deleteAccountConsequenceMine を補う)
+  ///
+  /// In ja, this message translates to:
+  /// **'自分が作った行きたい場所・予定・思い出と写真・記念日・今日の質問の答えです。相手の画面からも消えます。'**
+  String get deleteAccountConsequenceMineDetail;
 
   /// アカウントの削除: 相手の投稿は解除から days 日残す (相手がいるとき)
   ///
   /// In ja, this message translates to:
-  /// **'{days, plural, other{相手が作ったものは、相手が書き出せるように残し、ペアの解除から{days}日後に削除します。}}'**
+  /// **'{days, plural, other{相手の投稿は{days}日後に削除します}}'**
   String deleteAccountConsequencePartner(int days);
+
+  /// 下の説明 (上の題 deleteAccountConsequencePartner を補う)
+  ///
+  /// In ja, this message translates to:
+  /// **'{days, plural, other{相手が書き出せるように、ペアの解除から{days}日のあいだ残します。}}'**
+  String deleteAccountConsequencePartnerDetail(int days);
 
   /// アカウントの削除: 元に戻せない
   ///
   /// In ja, this message translates to:
-  /// **'削除すると元に戻せません。Apple・Google のアカウントでログインし直しても、データには戻れません。'**
+  /// **'元に戻せません'**
   String get deleteAccountConsequenceIrreversible;
+
+  /// 下の説明 (上の題 deleteAccountConsequenceIrreversible を補う)
+  ///
+  /// In ja, this message translates to:
+  /// **'Apple・Google のアカウントでログインし直しても、データには戻れません。'**
+  String get deleteAccountConsequenceIrreversibleDetail;
 
   /// アカウントの削除: Apple でログインしているとき (iOS)。Apple のトークンを取り消すためにログインし直す
   ///
   /// In ja, this message translates to:
-  /// **'削除の前に、本人の確かめのため、Apple でもう一度ログインします。'**
+  /// **'Apple でもう一度ログインします'**
   String get deleteAccountConsequenceApple;
+
+  /// 下の説明 (上の題 deleteAccountConsequenceApple を補う)
+  ///
+  /// In ja, this message translates to:
+  /// **'削除の前に、本人の確かめのために出ます。'**
+  String get deleteAccountConsequenceAppleDetail;
 
   /// アカウントの削除: 書き出しのボタンの前の説明
   ///

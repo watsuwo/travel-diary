@@ -668,15 +668,23 @@
   "@unpairIntro": {
     "description": "ペアを解除する画面の説明の見出し"
   },
-  "unpairConsequenceSharing": "相手との共有が止まります。「1年前の今日」や「思い出にする？」も出なくなります。",
+  "unpairConsequenceSharing": "共有が止まります",
   "@unpairConsequenceSharing": {
     "description": "解除すると起きること: 共有が止まる"
   },
-  "unpairConsequenceNoApproval": "相手の承認はいりません。解除すると元に戻せません。",
+  "unpairConsequenceSharingDetail": "「1年前の今日」や「思い出にする？」も出なくなります。",
+  "@unpairConsequenceSharingDetail": {
+    "description": "下の説明 (上の題 unpairConsequenceSharing を補う)"
+  },
+  "unpairConsequenceNoApproval": "元に戻せません",
   "@unpairConsequenceNoApproval": {
     "description": "解除すると起きること: 相手の承認は要らない"
   },
-  "unpairConsequenceDeletion": "{days, plural, other{{days}日後に、ふたりの行きたい場所・予定・思い出・写真をすべて削除します。}}",
+  "unpairConsequenceNoApprovalDetail": "相手の承認はいりません。",
+  "@unpairConsequenceNoApprovalDetail": {
+    "description": "下の説明 (上の題 unpairConsequenceNoApproval を補う)"
+  },
+  "unpairConsequenceDeletion": "{days, plural, other{{days}日後にすべて削除します}}",
   "@unpairConsequenceDeletion": {
     "description": "解除すると起きること: 何日後にすべて削除する",
     "placeholders": {
@@ -685,9 +693,17 @@
       }
     }
   },
-  "unpairConsequenceExport": "それまでは、自分が作った行きたい場所・予定・思い出と写真を書き出せます。相手が作ったものは書き出せません。",
+  "unpairConsequenceDeletionDetail": "ふたりの行きたい場所・予定・思い出・写真を削除します。",
+  "@unpairConsequenceDeletionDetail": {
+    "description": "下の説明 (上の題 unpairConsequenceDeletion を補う)"
+  },
+  "unpairConsequenceExport": "それまでは書き出せます",
   "@unpairConsequenceExport": {
     "description": "解除すると起きること: 自分の投稿を書き出せる"
+  },
+  "unpairConsequenceExportDetail": "自分が作った行きたい場所・予定・思い出と写真です。相手が作ったものは書き出せません。",
+  "@unpairConsequenceExportDetail": {
+    "description": "下の説明 (上の題 unpairConsequenceExport を補う)"
   },
   "unpairConfirmTitle": "ペアを解除しますか？",
   "@unpairConfirmTitle": {
@@ -1230,15 +1246,23 @@
   "@deleteAccountIntro": {
     "description": "アカウントを削除する画面の説明の見出し"
   },
-  "deleteAccountConsequenceUnpair": "ペアを解除し、相手との共有が止まります。相手の承認はいりません。",
+  "deleteAccountConsequenceUnpair": "ペアを解除します",
   "@deleteAccountConsequenceUnpair": {
     "description": "アカウントの削除: 相手がいて、まだ解除していないとき"
   },
-  "deleteAccountConsequenceMine": "自分が作った行きたい場所・予定・思い出と写真・記念日・今日の質問の答えを、すぐに削除します。相手の画面からも消えます。",
+  "deleteAccountConsequenceUnpairDetail": "相手との共有が止まります。相手の承認はいりません。",
+  "@deleteAccountConsequenceUnpairDetail": {
+    "description": "下の説明 (上の題 deleteAccountConsequenceUnpair を補う)"
+  },
+  "deleteAccountConsequenceMine": "自分の投稿をすぐに削除します",
   "@deleteAccountConsequenceMine": {
     "description": "アカウントの削除: 自分の投稿を消す (ペアがあるとき)"
   },
-  "deleteAccountConsequencePartner": "{days, plural, other{相手が作ったものは、相手が書き出せるように残し、ペアの解除から{days}日後に削除します。}}",
+  "deleteAccountConsequenceMineDetail": "自分が作った行きたい場所・予定・思い出と写真・記念日・今日の質問の答えです。相手の画面からも消えます。",
+  "@deleteAccountConsequenceMineDetail": {
+    "description": "下の説明 (上の題 deleteAccountConsequenceMine を補う)"
+  },
+  "deleteAccountConsequencePartner": "{days, plural, other{相手の投稿は{days}日後に削除します}}",
   "@deleteAccountConsequencePartner": {
     "description": "アカウントの削除: 相手の投稿は解除から days 日残す (相手がいるとき)",
     "placeholders": {
@@ -1247,13 +1271,30 @@
       }
     }
   },
-  "deleteAccountConsequenceIrreversible": "削除すると元に戻せません。Apple・Google のアカウントでログインし直しても、データには戻れません。",
+  "deleteAccountConsequencePartnerDetail": "{days, plural, other{相手が書き出せるように、ペアの解除から{days}日のあいだ残します。}}",
+  "@deleteAccountConsequencePartnerDetail": {
+    "description": "下の説明 (上の題 deleteAccountConsequencePartner を補う)",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteAccountConsequenceIrreversible": "元に戻せません",
   "@deleteAccountConsequenceIrreversible": {
     "description": "アカウントの削除: 元に戻せない"
   },
-  "deleteAccountConsequenceApple": "削除の前に、本人の確かめのため、Apple でもう一度ログインします。",
+  "deleteAccountConsequenceIrreversibleDetail": "Apple・Google のアカウントでログインし直しても、データには戻れません。",
+  "@deleteAccountConsequenceIrreversibleDetail": {
+    "description": "下の説明 (上の題 deleteAccountConsequenceIrreversible を補う)"
+  },
+  "deleteAccountConsequenceApple": "Apple でもう一度ログインします",
   "@deleteAccountConsequenceApple": {
     "description": "アカウントの削除: Apple でログインしているとき (iOS)。Apple のトークンを取り消すためにログインし直す"
+  },
+  "deleteAccountConsequenceAppleDetail": "削除の前に、本人の確かめのために出ます。",
+  "@deleteAccountConsequenceAppleDetail": {
+    "description": "下の説明 (上の題 deleteAccountConsequenceApple を補う)"
   },
   "deleteAccountExportHint": "残しておきたい投稿は、削除の前に書き出してください。",
   "@deleteAccountExportHint": {
