@@ -1014,13 +1014,23 @@
   "@notificationsEnable": {
     "description": "通知の設定: 通知の許可を求めるボタン"
   },
-  "notificationsCategoryPartner": "相手の動き",
+  "notificationsCategoryPartner": "{name}の動き",
   "@notificationsCategoryPartner": {
-    "description": "通知の種類: 相手の保存・ふたりとも行きたい・予定・思い出"
+    "description": "通知の種類: 相手の保存・ふたりとも行きたい・予定・思い出",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
-  "notificationsCategoryPartnerDetail": "保存・予定・思い出",
+  "notificationsCategoryPartnerDetail": "{name}が行きたい場所を保存した・予定を入れた・思い出を残したとき。夜（22時〜8時）の分は8時にまとめます。",
   "@notificationsCategoryPartnerDetail": {
-    "description": "通知の種類「相手の動き」の説明"
+    "description": "通知の種類「相手の動き」の説明",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "notificationsCategoryPlanReminder": "予定の前日",
   "@notificationsCategoryPlanReminder": {
@@ -1049,10 +1059,6 @@
   "notificationsShowContentDetail": "オフにすると、場所・予定・思い出の名前を出さずに通知します。アプリロックがオンのときも、名前は出しません。",
   "@notificationsShowContentDetail": {
     "description": "通知の設定: 中身を出すスイッチの説明"
-  },
-  "notificationsQuietNote": "22時から8時のあいだの相手の動きは、8時にまとめて通知します。",
-  "@notificationsQuietNote": {
-    "description": "通知の設定: 夜は鳴らさないことの説明"
   },
   "notificationPromptTitle": "{name}が保存したら通知する？",
   "@notificationPromptTitle": {
@@ -2154,5 +2160,56 @@
   "dateWheelDone": "この日にする",
   "@dateWheelDone": {
     "description": "日付を回して選ぶシートの決定のボタン"
+  },
+  "notificationsCategoryPlanReminderDetail": "予定の前の日の20時に、明日の予定を知らせます。",
+  "@notificationsCategoryPlanReminderDetail": {
+    "description": "設定の通知"
+  },
+  "notificationsCategoryMakeMemoryDetail": "予定の次の日の9時に、思い出を残すよう声をかけます。",
+  "@notificationsCategoryMakeMemoryDetail": {
+    "description": "設定の通知"
+  },
+  "notificationsCategorySpecialDaysDetail": "記念日の当日と、{name}の誕生日の7日前・前日の9時に知らせます。",
+  "@notificationsCategorySpecialDaysDetail": {
+    "description": "設定の通知",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsCategoryQuestionsDetail": "{name}が今日の質問に答えたときと、答え合わせができたときに知らせます。",
+  "@notificationsCategoryQuestionsDetail": {
+    "description": "設定の通知",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsCategoryWeekendIdeaDetail": "木曜の20時に、今週末の案を知らせます。",
+  "@notificationsCategoryWeekendIdeaDetail": {
+    "description": "設定の通知"
+  },
+  "notificationsCategoryOnThisDayDetail": "1年前の同じ日の思い出があれば、9時に知らせます。",
+  "@notificationsCategoryOnThisDayDetail": {
+    "description": "設定の通知"
+  },
+  "notificationsKindsHeading": "知らせること",
+  "@notificationsKindsHeading": {
+    "description": "設定の通知"
+  },
+  "notificationsStyleHeading": "通知の出し方",
+  "@notificationsStyleHeading": {
+    "description": "設定の通知"
+  },
+  "notificationsAlwaysNote": "{name}の参加・ペアの解除・データの削除の予告は、オフにできません。",
+  "@notificationsAlwaysNote": {
+    "description": "設定の通知",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

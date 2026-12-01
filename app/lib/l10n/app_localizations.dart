@@ -1356,14 +1356,14 @@ abstract class AppLocalizations {
   /// 通知の種類: 相手の保存・ふたりとも行きたい・予定・思い出
   ///
   /// In ja, this message translates to:
-  /// **'相手の動き'**
-  String get notificationsCategoryPartner;
+  /// **'{name}の動き'**
+  String notificationsCategoryPartner(String name);
 
   /// 通知の種類「相手の動き」の説明
   ///
   /// In ja, this message translates to:
-  /// **'保存・予定・思い出'**
-  String get notificationsCategoryPartnerDetail;
+  /// **'{name}が行きたい場所を保存した・予定を入れた・思い出を残したとき。夜（22時〜8時）の分は8時にまとめます。'**
+  String notificationsCategoryPartnerDetail(String name);
 
   /// 通知の種類: 予定の前日
   ///
@@ -1406,12 +1406,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'オフにすると、場所・予定・思い出の名前を出さずに通知します。アプリロックがオンのときも、名前は出しません。'**
   String get notificationsShowContentDetail;
-
-  /// 通知の設定: 夜は鳴らさないことの説明
-  ///
-  /// In ja, this message translates to:
-  /// **'22時から8時のあいだの相手の動きは、8時にまとめて通知します。'**
-  String get notificationsQuietNote;
 
   /// ホームの、通知の許可を求めるカードの見出し。name は相手の呼び名
   ///
@@ -2762,6 +2756,60 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'この日にする'**
   String get dateWheelDone;
+
+  /// 設定の通知
+  ///
+  /// In ja, this message translates to:
+  /// **'予定の前の日の20時に、明日の予定を知らせます。'**
+  String get notificationsCategoryPlanReminderDetail;
+
+  /// 設定の通知
+  ///
+  /// In ja, this message translates to:
+  /// **'予定の次の日の9時に、思い出を残すよう声をかけます。'**
+  String get notificationsCategoryMakeMemoryDetail;
+
+  /// 設定の通知
+  ///
+  /// In ja, this message translates to:
+  /// **'記念日の当日と、{name}の誕生日の7日前・前日の9時に知らせます。'**
+  String notificationsCategorySpecialDaysDetail(String name);
+
+  /// 設定の通知
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}が今日の質問に答えたときと、答え合わせができたときに知らせます。'**
+  String notificationsCategoryQuestionsDetail(String name);
+
+  /// 設定の通知
+  ///
+  /// In ja, this message translates to:
+  /// **'木曜の20時に、今週末の案を知らせます。'**
+  String get notificationsCategoryWeekendIdeaDetail;
+
+  /// 設定の通知
+  ///
+  /// In ja, this message translates to:
+  /// **'1年前の同じ日の思い出があれば、9時に知らせます。'**
+  String get notificationsCategoryOnThisDayDetail;
+
+  /// 設定の通知
+  ///
+  /// In ja, this message translates to:
+  /// **'知らせること'**
+  String get notificationsKindsHeading;
+
+  /// 設定の通知
+  ///
+  /// In ja, this message translates to:
+  /// **'通知の出し方'**
+  String get notificationsStyleHeading;
+
+  /// 設定の通知
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}の参加・ペアの解除・データの削除の予告は、オフにできません。'**
+  String notificationsAlwaysNote(String name);
 }
 
 class _AppLocalizationsDelegate

@@ -844,10 +844,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsEnable => 'Turn on';
 
   @override
-  String get notificationsCategoryPartner => 'Partner activity';
+  String notificationsCategoryPartner(String name) {
+    return '$name\'s activity';
+  }
 
   @override
-  String get notificationsCategoryPartnerDetail => 'Saves, plans, memories';
+  String notificationsCategoryPartnerDetail(String name) {
+    return 'When $name saves a place, adds a plan, or leaves a memory. Anything between 10 p.m. and 8 a.m. is sent together at 8 a.m.';
+  }
 
   @override
   String get notificationsCategoryPlanReminder => 'Day before a plan';
@@ -870,10 +874,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notificationsShowContentDetail =>
       'When off, notifications don\'t include place or plan names. They\'re never shown while app lock is on.';
-
-  @override
-  String get notificationsQuietNote =>
-      'Partner activity between 10 p.m. and 8 a.m. is sent together at 8 a.m.';
 
   @override
   String notificationPromptTitle(String name) {
@@ -1706,4 +1706,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dateWheelDone => 'Use this date';
+
+  @override
+  String get notificationsCategoryPlanReminderDetail =>
+      'At 8 p.m. the day before, about tomorrow\'s plan.';
+
+  @override
+  String get notificationsCategoryMakeMemoryDetail =>
+      'At 9 a.m. the day after a plan, a nudge to leave a memory.';
+
+  @override
+  String notificationsCategorySpecialDaysDetail(String name) {
+    return 'At 9 a.m. on special days, and 7 days and 1 day before $name\'s birthday.';
+  }
+
+  @override
+  String notificationsCategoryQuestionsDetail(String name) {
+    return 'When $name answers today\'s question, and when you can compare answers.';
+  }
+
+  @override
+  String get notificationsCategoryWeekendIdeaDetail =>
+      'At 8 p.m. on Thursday, with this weekend\'s idea.';
+
+  @override
+  String get notificationsCategoryOnThisDayDetail =>
+      'At 9 a.m. when you have a memory from a year ago today.';
+
+  @override
+  String get notificationsKindsHeading => 'What to notify';
+
+  @override
+  String get notificationsStyleHeading => 'How notifications look';
+
+  @override
+  String notificationsAlwaysNote(String name) {
+    return 'Notifications about $name joining, the pair being dissolved, and data deletion can\'t be turned off.';
+  }
 }
