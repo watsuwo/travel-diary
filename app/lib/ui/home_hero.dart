@@ -25,12 +25,12 @@ Plan? justWentPlan(List<Plan> awaiting, DateTime today) {
   return dateOnly(today).difference(p.date).inDays <= justWentDays ? p : null;
 }
 
-/// 予定がないときの候補にする行きたい場所。予定も思い出もない場所を、新しく保存した順に。
+/// 予定がないときの候補にする行きたい場所。これからの予定がなく、まだ行っていない場所を、新しく保存した順に。
 List<Place> suggestionPlaces(AppData data, DateTime today) => rankPlaces(
   data.places.where(
     (p) =>
         upcomingPlanAt(data.plans, p.id, today) == null &&
-        lastVisitAt(data.memories, p.id) == null,
+        lastVisitAt(data.plans, data.memories, p.id, today) == null,
   ),
 );
 

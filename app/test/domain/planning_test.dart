@@ -243,21 +243,49 @@ void main() {
       expect(upcomingPlanAt(plans, 'z', today), isNull);
     });
 
-    test('lastVisitAt は、その場所の思い出のいちばん新しい日', () {
-      Memory m(String id, String placeId, DateTime date) => Memory(
-        id: id,
-        title: id,
-        date: date,
-        createdBy: 'a',
-        placeIds: [placeId],
-      );
+    test('行った日は、思い出の日と過ぎた予定の日。「行かなかった」の予定と、今日からの予定は数えない', () {
+      Memory m(String id, String placeId, DateTime date, {String? planId}) =>
+          Memory(
+            id: id,
+            title: id,
+            date: date,
+            createdBy: 'a',
+            placeIds: [placeId],
+            planId: planId,
+          );
+      Plan p(String id, String placeId, DateTime date) =>
+          Plan(id: id, title: id, date: date, createdBy: 'a', placeId: placeId);
+      final today = DateTime(2024, 5, 1, 10);
       final memories = [
         m('1', 'x', DateTime(2023, 1, 1)),
-        m('2', 'x', DateTime(2024, 2, 1)),
+        m('2', 'x', DateTime(2024, 2, 1), planId: 'feb'),
         m('3', 'y', DateTime(2024, 3, 1)),
       ];
-      expect(lastVisitAt(memories, 'x'), DateTime(2024, 2, 1));
-      expect(lastVisitAt(memories, 'z'), isNull);
+      final plans = [
+        p('feb', 'x', DateTime(2024, 2, 1)), // 思い出にした予定 (同じ日は 1 回)
+        p('apr', 'x', DateTime(2024, 4, 20)), // 思い出にしていない過ぎた予定
+        p('skip', 'x', DateTime(2024, 4, 25)), // 行かなかった
+        p('today', 'x', DateTime(2024, 5, 1)), // 今日はまだ行った日にしない
+        p('z', 'z', DateTime(2024, 4, 1)), // 予定だけで行った場所
+      ];
+      expect(visitDates(plans, memories, 'x', today, skipped: {'skip'}), [
+        DateTime(2024, 4, 20),
+        DateTime(2024, 2, 1),
+        DateTime(2023, 1, 1),
+      ]);
+      expect(lastVisitAt(plans, memories, 'z', today), DateTime(2024, 4, 1));
+      expect(lastVisitAt(plans, memories, 'w', today), isNull);
+      expect(
+        pastPlanAwaitingMemory(
+          plans,
+          memories,
+          'x',
+          today,
+          skipped: {'skip'},
+        )?.id,
+        'apr',
+      );
+      expect(pastPlanAwaitingMemory(plans, memories, 'y', today), isNull);
     });
 
     test('findSamePlace は、名前 (空白と大文字・小文字を無視) か URL が同じ場所を返す', () {
