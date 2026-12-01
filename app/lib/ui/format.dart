@@ -15,6 +15,10 @@ String formatDate(AppLocalizations l, DateTime d) =>
 String formatDateWithYear(AppLocalizations l, DateTime d) =>
     DateFormat.yMMMEd(l.localeName).format(d);
 
+/// 曜日を付けない、年のある日付 (誕生日)。1998年5月20日。
+String formatBirthday(AppLocalizations l, DateTime d) =>
+    DateFormat.yMMMd(l.localeName).format(d);
+
 /// 今年なら 5月4日(土)、ほかの年なら 2024年5月4日(土)。
 String formatDateNear(AppLocalizations l, DateTime d, DateTime today) =>
     d.year == today.year ? formatDate(l, d) : formatDateWithYear(l, d);

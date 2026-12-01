@@ -14,6 +14,7 @@ import '../data/photo_store.dart';
 import '../domain/export.dart';
 import '../domain/ids.dart';
 import '../domain/models.dart';
+import '../domain/special_days.dart';
 import '../domain/retention.dart';
 
 /// 保存先。main で上書きする (テストでは差し替える)。
@@ -175,7 +176,15 @@ class AppController extends AsyncNotifier<AppData> {
   }
 
   Future<void> _addMyBirthday(String name, DateTime birthday) =>
-      addSpecialDay(kind: SpecialDayKind.birthday, title: name, date: birthday);
+      _saveSpecialDay(
+        SpecialDay(
+          id: newId(),
+          kind: SpecialDayKind.birthday,
+          title: name,
+          date: dateOnly(birthday),
+          createdBy: _data.uid,
+        ),
+      );
 
   /// 招待コードで加わるときに入れた誕生日。加わったペアが届いたら、記念日に登録する。
   DateTime? _pendingBirthday;
@@ -209,9 +218,9 @@ class AppController extends AsyncNotifier<AppData> {
     }
   }
 
-  Future<void> updatePair({String? myName, DateTime? startedOn}) {
+  Future<void> updatePair({String? myName, DateTime? startedOn}) async {
     final day = startedOn == null ? null : dateOnly(startedOn);
-    return _update((d) {
+    await _update((d) {
       final pair = d.pair!;
       return d.copyWith(
         pair: pair.copyWith(
@@ -220,6 +229,29 @@ class AppController extends AsyncNotifier<AppData> {
         ),
       );
     }, (repo) => repo.updatePair(myName: myName, startedOn: day));
+    // 誕生日に出す名前も、新しい呼び名にそろえる
+    final mine = myName == null
+        ? null
+        : birthdayOf(_data.specialDays, _data.uid);
+    if (mine != null && mine.title != myName) {
+      await _saveSpecialDay(mine.copyWith(title: myName));
+    }
+  }
+
+  /// 自分の誕生日を登録する (登録してあれば日付を直す)。名前はいまの呼び名にする。
+  Future<void> setMyBirthday(DateTime date) async {
+    final mine = birthdayOf(_data.specialDays, _data.uid);
+    final name = _data.pair?.names[_data.uid] ?? '';
+    if (mine == null) {
+      await _addMyBirthday(name, date);
+      return;
+    }
+    await _saveSpecialDay(
+      mine.copyWith(
+        title: name.isEmpty ? mine.title : name,
+        date: dateOnly(date),
+      ),
+    );
   }
 
   /// 03 保存シート: 行きたい場所を足す。保存した人のハートを付けておく。
@@ -322,28 +354,6 @@ class AppController extends AsyncNotifier<AppData> {
     (repo) => repo.deletePlan(planId),
   );
 
-  /// 記念日 (誕生日など) を足す。誕生日はいつも毎年くり返す。
-  Future<SpecialDay> addSpecialDay({
-    required SpecialDayKind kind,
-    required String title,
-    required DateTime date,
-    bool yearly = true,
-  }) async {
-    final day = SpecialDay(
-      id: newId(),
-      kind: kind,
-      title: title,
-      date: dateOnly(date),
-      createdBy: _data.uid,
-      yearly: kind == SpecialDayKind.birthday || yearly,
-    );
-    await _saveSpecialDay(day);
-    return day;
-  }
-
-  /// 記念日の中身を書き換える。
-  Future<void> updateSpecialDay(SpecialDay day) => _saveSpecialDay(day);
-
   Future<void> _saveSpecialDay(SpecialDay day) => _update(
     (d) => d.copyWith(
       specialDays: [
@@ -353,12 +363,6 @@ class AppController extends AsyncNotifier<AppData> {
       ],
     ),
     (repo) => repo.saveSpecialDay(day),
-  );
-
-  Future<void> deleteSpecialDay(String dayId) => _update(
-    (d) =>
-        d.copyWith(specialDays: [...d.specialDays.where((s) => s.id != dayId)]),
-    (repo) => repo.deleteSpecialDay(dayId),
   );
 
   /// 08 思い出にする: 写真はアプリのフォルダに写してから保存する (つないだ版は Storage にも上げる)。
