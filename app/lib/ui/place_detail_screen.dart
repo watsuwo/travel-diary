@@ -84,10 +84,19 @@ class PlaceDetailScreen extends ConsumerWidget {
             tooltip: l.commonDeleteTooltip,
             icon: const Icon(Icons.delete_outline),
             onPressed: () async {
-              if (!await confirmDelete(
-                context,
-                l.placeDeleteConfirm(place.name),
-              )) {
+              // 予定に入れていれば、予定は残ることも書く (場所と一緒に消えるのか分からないので)
+              final plans = [
+                for (final p in data.plans)
+                  if (p.placeIds.contains(place.id)) p,
+              ];
+              if (!await confirmDelete(context, switch (plans) {
+                [] => l.placeDeleteConfirm(place.name),
+                [final only] => l.placeDeleteConfirmPlan(
+                  place.name,
+                  formatDate(l, only.date),
+                ),
+                _ => l.placeDeleteConfirmPlans(place.name, plans.length),
+              })) {
                 return;
               }
               await ref

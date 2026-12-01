@@ -305,6 +305,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String placeDeleteConfirmPlan(String name, String date) {
+    return 'Delete \"$name\" from your places? It will also disappear from your partner\'s list. Your plan on $date stays.';
+  }
+
+  @override
+  String placeDeleteConfirmPlans(String name, int count) {
+    return 'Delete \"$name\" from your places? It will also disappear from your partner\'s list. The $count plans with this place stay.';
+  }
+
+  @override
   String get placeAddressHeading => 'Location';
 
   @override

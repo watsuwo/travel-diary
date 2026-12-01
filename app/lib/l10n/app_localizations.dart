@@ -561,6 +561,18 @@ abstract class AppLocalizations {
   /// **'「{name}」を行きたい場所から削除しますか？相手の一覧からも消えます。'**
   String placeDeleteConfirm(String name);
 
+  /// 予定に入れている場所を削除する確認 (予定が 1 つ)。date は予定の日
+  ///
+  /// In ja, this message translates to:
+  /// **'「{name}」を行きたい場所から削除しますか？相手の一覧からも消えます。{date}の予定は残ります。'**
+  String placeDeleteConfirmPlan(String name, String date);
+
+  /// 予定に入れている場所を削除する確認 (予定が 2 つ以上)
+  ///
+  /// In ja, this message translates to:
+  /// **'「{name}」を行きたい場所から削除しますか？相手の一覧からも消えます。この場所を入れた予定{count}件は残ります。'**
+  String placeDeleteConfirmPlans(String name, int count);
+
   /// 場所の詳細の住所の見出し
   ///
   /// In ja, this message translates to:

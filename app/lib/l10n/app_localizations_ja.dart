@@ -296,6 +296,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String placeDeleteConfirmPlan(String name, String date) {
+    return '「$name」を行きたい場所から削除しますか？相手の一覧からも消えます。$dateの予定は残ります。';
+  }
+
+  @override
+  String placeDeleteConfirmPlans(String name, int count) {
+    return '「$name」を行きたい場所から削除しますか？相手の一覧からも消えます。この場所を入れた予定$count件は残ります。';
+  }
+
+  @override
   String get placeAddressHeading => '場所';
 
   @override

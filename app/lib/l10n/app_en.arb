@@ -77,6 +77,8 @@
   "placeDeleted": "This place was deleted",
   "placePartnerFallback": "Partner",
   "placeDeleteConfirm": "Delete \"{name}\" from your places? It will also disappear from your partner's list.",
+  "placeDeleteConfirmPlan": "Delete \"{name}\" from your places? It will also disappear from your partner's list. Your plan on {date} stays.",
+  "placeDeleteConfirmPlans": "Delete \"{name}\" from your places? It will also disappear from your partner's list. The {count} plans with this place stay.",
   "placeAddressHeading": "Location",
   "placeOpenMap": "Open in Maps",
   "placeOpenSource": "Open source link",

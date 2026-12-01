@@ -366,6 +366,30 @@
       }
     }
   },
+  "placeDeleteConfirmPlan": "「{name}」を行きたい場所から削除しますか？相手の一覧からも消えます。{date}の予定は残ります。",
+  "@placeDeleteConfirmPlan": {
+    "description": "予定に入れている場所を削除する確認 (予定が 1 つ)。date は予定の日",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "placeDeleteConfirmPlans": "「{name}」を行きたい場所から削除しますか？相手の一覧からも消えます。この場所を入れた予定{count}件は残ります。",
+  "@placeDeleteConfirmPlans": {
+    "description": "予定に入れている場所を削除する確認 (予定が 2 つ以上)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "placeAddressHeading": "場所",
   "@placeAddressHeading": {
     "description": "場所の詳細の住所の見出し"
