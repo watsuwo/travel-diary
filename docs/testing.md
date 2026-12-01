@@ -62,7 +62,7 @@ flowchart TB
 
 | 層 | テスト | 確かめること |
 | --- | --- | --- |
-| Firebase のユニット | `firebase/tests/firestore.rules.test.mjs` の「他の人のデータは見えない」、`storage.rules.test.mjs` | ペアの下のどの置き場所も、1 件ずつ読む・一覧・ペアをまたぐ検索 (collectionGroup)・書く・消すが拒まれる。ペアの一覧・ほかの人の users も読めない。users の pairId を書き換えても入り込めない。写真の読む・一覧・消す・上書きも拒まれる |
+| Firebase のユニット | `firebase/tests/firestore.rules.test.ts` の「他の人のデータは見えない」、`storage.rules.test.ts` | ペアの下のどの置き場所も、1 件ずつ読む・一覧・ペアをまたぐ検索 (collectionGroup)・書く・消すが拒まれる。ペアの一覧・ほかの人の users も読めない。users の pairId を書き換えても入り込めない。写真の読む・一覧・消す・上書きも拒まれる |
 | 結合 | `app/integration_test/firebase_emulator_test.dart` の「別のペアの人のアプリには…」 | 本物のアプリの組み立てで、別のペアの人の画面にこちらのデータが流れない。その人が本物の SDK で直接読もうとしても、サーバーが拒む |
 
 - ペアの下に新しい置き場所 (コレクション) を足したら、両方のテストの一覧 (`COLLECTIONS`・`for (final c in [...])`) に足す
