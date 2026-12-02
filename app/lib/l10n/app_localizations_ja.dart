@@ -1831,4 +1831,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get browseMemoryViewMode => '表示形式';
+
+  @override
+  String get homeMakeMemoryDo => '思い出にする';
+
+  @override
+  String get homeAddPhotosDo => '写真を足す';
+
+  @override
+  String get homeBirthdayPromptAdd => '登録';
 }

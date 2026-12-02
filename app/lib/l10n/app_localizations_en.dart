@@ -1943,4 +1943,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get browseMemoryViewMode => 'View';
+
+  @override
+  String get homeMakeMemoryDo => 'Make memory';
+
+  @override
+  String get homeAddPhotosDo => 'Add photos';
+
+  @override
+  String get homeBirthdayPromptAdd => 'Add';
 }

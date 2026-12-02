@@ -3122,6 +3122,24 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'表示形式'**
   String get browseMemoryViewMode;
+
+  /// ホーム: 終わった予定を思い出にする行の、主な操作の札
+  ///
+  /// In ja, this message translates to:
+  /// **'思い出にする'**
+  String get homeMakeMemoryDo;
+
+  /// ホーム: 相手の思い出に自分の写真を足す行の、主な操作の札
+  ///
+  /// In ja, this message translates to:
+  /// **'写真を足す'**
+  String get homeAddPhotosDo;
+
+  /// ホーム: 誕生日の登録をすすめる行の、主な操作の札
+  ///
+  /// In ja, this message translates to:
+  /// **'登録'**
+  String get homeBirthdayPromptAdd;
 }
 
 class _AppLocalizationsDelegate

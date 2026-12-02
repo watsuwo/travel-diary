@@ -2478,5 +2478,17 @@
   "browseMemoryViewMode": "表示形式",
   "@browseMemoryViewMode": {
     "description": "大きな文字で表示する場合の思い出の表示切り替え"
+  },
+  "homeMakeMemoryDo": "思い出にする",
+  "@homeMakeMemoryDo": {
+    "description": "ホーム: 終わった予定を思い出にする行の、主な操作の札"
+  },
+  "homeAddPhotosDo": "写真を足す",
+  "@homeAddPhotosDo": {
+    "description": "ホーム: 相手の思い出に自分の写真を足す行の、主な操作の札"
+  },
+  "homeBirthdayPromptAdd": "登録",
+  "@homeBirthdayPromptAdd": {
+    "description": "ホーム: 誕生日の登録をすすめる行の、主な操作の札"
   }
 }

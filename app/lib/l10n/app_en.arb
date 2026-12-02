@@ -506,5 +506,8 @@
   "browseMemoryAlbumFilteredEmpty": "The matching memories have no photos.",
   "browseMemoryMapEmpty": "These memories have no places to show on the map.",
   "browseMemoryViewEntry": "Open memory",
-  "browseMemoryViewMode": "View"
+  "browseMemoryViewMode": "View",
+  "homeMakeMemoryDo": "Make memory",
+  "homeAddPhotosDo": "Add photos",
+  "homeBirthdayPromptAdd": "Add"
 }
