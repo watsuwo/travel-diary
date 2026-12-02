@@ -237,7 +237,7 @@
   "@inviteReissued": {
     "description": "招待コードを新しくしたときの知らせ"
   },
-  "inviteMessage": "「おでかけ」でいっしょに行きたい場所を貯めよう。招待コード: {code}",
+  "inviteMessage": "「おでかけ」でいっしょに行きたい場所を貯めよう。招待コード (写真の鍵つき): {code}",
   "@inviteMessage": {
     "description": "LINE などで相手に送る招待のメッセージ",
     "placeholders": {
@@ -582,7 +582,7 @@
   "@pairingStartHint": {
     "description": "はじめるボタンの下の説明"
   },
-  "pairingJoinHint": "相手から届いた招待コードで、相手の手帳に参加します。",
+  "pairingJoinHint": "相手から届いた招待コードを、写真の鍵つきのまま貼り付けて、相手の手帳に参加します。",
   "@pairingJoinHint": {
     "description": "招待コードで参加する説明"
   },
@@ -2396,15 +2396,6 @@
   "@areaNone": {
     "description": "行きたい: 地域のシートで、位置がない・地域が分からない場所"
   },
-  "areaWholePrefecture": "{prefecture}全域",
-  "@areaWholePrefecture": {
-    "description": "行きたい: 地域のシートで、都道府県ごと選ぶ行",
-    "placeholders": {
-      "prefecture": {
-        "type": "String"
-      }
-    }
-  },
   "addedByMe": "自分",
   "@addedByMe": {
     "description": "行きたい: 保存した人のシートで、自分"
@@ -2506,5 +2497,146 @@
   "homeBirthdayPromptAdd": "登録",
   "@homeBirthdayPromptAdd": {
     "description": "ホーム: 誕生日の登録をすすめる行の、主な操作の札"
+  },
+  "invitePhotoKeyNote": "送るメッセージには、写真を暗号化する鍵も入っています。ふたり以外には見せないでください。",
+  "@invitePhotoKeyNote": {
+    "description": "招待カードの注意: 招待のメッセージに写真の鍵が入っていること"
+  },
+  "photoKeyTitle": "写真の鍵",
+  "@photoKeyTitle": {
+    "description": "設定と画面の見出し: 写真を暗号化する鍵"
+  },
+  "settingsPhotoKeyHave": "この端末にあります",
+  "@settingsPhotoKeyHave": {
+    "description": "設定: 写真の鍵がこの端末にあるとき"
+  },
+  "settingsPhotoKeyMissing": "この端末にありません",
+  "@settingsPhotoKeyMissing": {
+    "description": "設定: 写真の鍵がこの端末にないとき"
+  },
+  "photoKeyBody": "写真は、この鍵で暗号化してから保存します。鍵はふたりの端末にだけあり、運営も写真を見られません。",
+  "@photoKeyBody": {
+    "description": "写真の鍵の画面の説明"
+  },
+  "photoKeyLoseNote": "機種変更のときは、この鍵か、相手の端末の鍵が要ります。ふたりとも失うと、写真は開けません。",
+  "@photoKeyLoseNote": {
+    "description": "写真の鍵の画面: なくしたときの注意"
+  },
+  "photoKeyCopy": "鍵をコピー",
+  "@photoKeyCopy": {
+    "description": "写真の鍵をコピーするボタン"
+  },
+  "photoKeyCopied": "写真の鍵をコピーしました",
+  "@photoKeyCopied": {
+    "description": "写真の鍵をコピーしたときの知らせ"
+  },
+  "photoKeyMissingBody": "この端末には、写真の鍵がありません。相手の端末の「写真の鍵」を見せてもらい、入力してください。入力するまで、相手の写真は開けず、自分の写真も相手に届きません。",
+  "@photoKeyMissingBody": {
+    "description": "写真の鍵の画面: この端末に鍵がないとき"
+  },
+  "photoKeyInputLabel": "写真の鍵",
+  "@photoKeyInputLabel": {
+    "description": "写真の鍵の入力欄"
+  },
+  "photoKeySave": "保存",
+  "@photoKeySave": {
+    "description": "写真の鍵を保存するボタン"
+  },
+  "photoKeySaved": "写真の鍵を保存しました",
+  "@photoKeySaved": {
+    "description": "写真の鍵を保存したときの知らせ"
+  },
+  "photoKeyInvalid": "鍵の形が違います。25 文字の鍵を入力してください。",
+  "@photoKeyInvalid": {
+    "description": "写真の鍵の形が違うときの入力欄のエラー"
+  },
+  "photoLockedLabel": "写真の鍵がないため、開けません",
+  "@photoLockedLabel": {
+    "description": "写真が開けないときの読み上げ (鍵がこの端末にない)"
+  },
+  "holidayNewYear": "元日",
+  "@holidayNewYear": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidayComingOfAge": "成人の日",
+  "@holidayComingOfAge": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidayFoundation": "建国記念の日",
+  "@holidayFoundation": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidayEmperorBirthday": "天皇誕生日",
+  "@holidayEmperorBirthday": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidayVernalEquinox": "春分の日",
+  "@holidayVernalEquinox": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidayShowa": "昭和の日",
+  "@holidayShowa": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidayConstitution": "憲法記念日",
+  "@holidayConstitution": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidayGreenery": "みどりの日",
+  "@holidayGreenery": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidayChildren": "こどもの日",
+  "@holidayChildren": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidayMarine": "海の日",
+  "@holidayMarine": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidayMountain": "山の日",
+  "@holidayMountain": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidayRespectAged": "敬老の日",
+  "@holidayRespectAged": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidayAutumnalEquinox": "秋分の日",
+  "@holidayAutumnalEquinox": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidaySports": "スポーツの日",
+  "@holidaySports": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidayCulture": "文化の日",
+  "@holidayCulture": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidayLaborThanksgiving": "勤労感謝の日",
+  "@holidayLaborThanksgiving": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidaySubstitute": "振替休日",
+  "@holidaySubstitute": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidayCitizens": "国民の休日",
+  "@holidayCitizens": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "calendarLegendHoliday": "祝日",
+  "@calendarLegendHoliday": {
+    "description": "カレンダーの凡例: 祝日の印 (◆)"
+  },
+  "calendarHolidayLine": "祝日: {name}",
+  "@calendarHolidayLine": {
+    "description": "カレンダー: 選んだ日が祝日のときの 1 行。日付の読み上げにも使う",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

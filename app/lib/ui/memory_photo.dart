@@ -3,7 +3,9 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/photo_store.dart';
 import '../state/app_controller.dart';
+import 'l10n.dart';
 
 /// 思い出の写真 (保存したパス) を表示する。手元になければ取ってくる (Firebase につないだ版)。
 /// 開けなければ代わりの絵を出す。
@@ -41,6 +43,14 @@ class _MemoryPhotoState extends ConsumerState<MemoryPhoto> {
           data,
           fit: widget.fit,
           errorBuilder: (context, _, _) => placeholder,
+        ),
+        // 鍵がこの端末にないときは、壊れた絵ではなく鍵の絵を出す (設定の「写真の鍵」で入れる)
+        AsyncSnapshot(error: PhotoKeyMissingException()) => Semantics(
+          label: context.l10n.photoLockedLabel,
+          child: ColoredBox(
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            child: const Center(child: Icon(Icons.lock_outline)),
+          ),
         ),
         AsyncSnapshot(hasError: true) => placeholder,
         _ => ColoredBox(

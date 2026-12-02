@@ -214,7 +214,8 @@ class _PlacePickSheetState extends ConsumerState<_PlacePickSheet> {
                       color: accent ? scheme.primary : null,
                     ),
                   ),
-                  if (subtitle != null)
+                  // 空の文字は出さない (空の行が残ると、名前が上に寄って、アイコンの高さの真ん中に来ない)
+                  if (subtitle != null && subtitle.isNotEmpty)
                     Text(
                       subtitle,
                       maxLines: 2,

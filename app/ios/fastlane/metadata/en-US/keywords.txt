@@ -1,1 +1,1 @@
-couple,date,wishlist,shared calendar,anniversary,memories,album,map,plans,together
+shared calendar,bucket list,anniversary,photo album,map,places,memories,travel journal

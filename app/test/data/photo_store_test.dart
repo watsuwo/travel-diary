@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:odekake_techo/data/photo_key_store.dart';
 import 'package:odekake_techo/data/photo_store.dart';
 import 'package:path/path.dart' as p;
 
@@ -34,12 +35,12 @@ void main() {
     );
   });
 
-  test('上げるときは画像の Content-Type にする (storage.rules は画像しか受け付けない)', () {
-    expect(photoContentType('a/1.jpg'), 'image/jpeg');
-    expect(photoContentType('a/1.png'), 'image/png');
-    expect(photoContentType('a/1.heic'), 'image/heic');
-    expect(photoContentType('a/1.unknown'), 'image/jpeg');
-  });
+  test(
+    'Storage に上げるのは暗号化したものだけなので、Content-Type は画像ではない (storage.rules も同じ)',
+    () {
+      expect(encryptedPhotoContentType, 'application/octet-stream');
+    },
+  );
 
   test('写真のパスは storagePhotoPath の形だけを受け付ける (相手が書いた値でアプリのフォルダの外を指させない)', () {
     expect(isStoragePhotoPath('pairs/pair1/memories/m1/1.jpg'), isTrue);
@@ -69,7 +70,11 @@ void main() {
     test('形の違うパスは開かない (Storage にも端末のファイルにも触らない)', () async {
       final outside = File(p.join(root.path, 'secret.txt'))
         ..writeAsStringSync('x');
-      final store = FirebasePhotoStore(root, _UnusedStorage());
+      final store = FirebasePhotoStore(
+        root,
+        _UnusedStorage(),
+        MemoryPhotoKeyStore(),
+      );
       await expectLater(
         store.open('pairs/pair1/memories/m1/../../../secret.txt'),
         throwsA(isA<InvalidPhotoPathException>()),
@@ -82,7 +87,11 @@ void main() {
 
     test('思い出を消すとき、ほかの思い出・形の違うパスの写真は Storage から消さない', () async {
       // _UnusedStorage は呼ばれると投げるので、消そうとしないことを確かめられる
-      await FirebasePhotoStore(root, _UnusedStorage()).deleteMemory(
+      await FirebasePhotoStore(
+        root,
+        _UnusedStorage(),
+        MemoryPhotoKeyStore(),
+      ).deleteMemory(
         pairId: 'pair1',
         memoryId: 'm1',
         photos: [
@@ -117,6 +126,7 @@ void main() {
       await FirebasePhotoStore(
         root,
         _UnusedStorage(),
+        MemoryPhotoKeyStore(),
       ).deleteLocalCopies(pairId: 'pair1');
       expect(mine.existsSync(), isFalse);
       expect(other.existsSync(), isTrue);

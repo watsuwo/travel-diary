@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/holidays.dart';
 import '../domain/models.dart';
 import 'date_wheel_sheet.dart';
 import 'format.dart';
@@ -253,6 +254,9 @@ class DiaryMonthGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l = context.l10n;
+    final holidays = holidaysInMonth(month);
+    final selectedHoliday = holidays[selected];
     // 日曜はじまり
     final first = DateTime(month.year, month.month);
     final leading = first.weekday % 7;
@@ -293,15 +297,42 @@ class DiaryMonthGrid extends StatelessWidget {
                     context,
                     scheme,
                     DateTime(month.year, month.month, i - leading + 1),
+                    holidays,
                   ),
             ],
           ),
+          // 選んだ日が祝日なら、名前を 1 行で出す。祝日のある月は、日を選んでも表が跳ねないよう高さを取っておく
+          if (holidays.isNotEmpty)
+            SizedBox(
+              height: 28,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: selectedHoliday == null
+                    ? null
+                    : Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: Text(
+                          l.calendarHolidayLine(
+                            holidayName(l, selectedHoliday),
+                          ),
+                          key: const Key('calendar.holiday.line'),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: scheme.onSurfaceVariant),
+                        ),
+                      ),
+              ),
+            ),
         ],
       ),
     );
   }
 
-  Widget _cell(BuildContext context, ColorScheme scheme, DateTime d) {
+  Widget _cell(
+    BuildContext context,
+    ColorScheme scheme,
+    DateTime d,
+    Map<DateTime, Holiday> holidays,
+  ) {
     final l = context.l10n;
     final enabled =
         (first == null || !d.isBefore(first!)) &&
@@ -312,10 +343,12 @@ class DiaryMonthGrid extends StatelessWidget {
     final hasPlan = planDays.contains(d);
     final hasAnniversary = anniversaryDays.contains(d);
     final isBusy = busyDays.contains(d);
+    final holiday = holidays[d];
     // 読み上げでは、点の意味を言葉で読む (「5月4日(土)、今日、ふたりの予定」)
     final label = [
       formatDate(l, d),
       if (isToday) l.calendarToday,
+      if (holiday != null) l.calendarHolidayLine(holidayName(l, holiday)),
       if (hasPlan) l.calendarLegendPlan,
       if (hasAnniversary) l.calendarLegendSpecial,
       if (isBusy) l.calendarLegendBusy,
@@ -384,10 +417,16 @@ class DiaryMonthGrid extends StatelessWidget {
                         isSelected ? scheme.onPrimary : scheme.outline,
                         key: Key('calendar.busy.${ymd(d)}'),
                       ),
+                    // 祝日は菱形。塗りの丸 (予定・記念日)・輪 (予定あり) と形で見分ける
+                    if (holiday != null)
+                      CalendarDot.holiday(
+                        isSelected ? scheme.onPrimary : scheme.onSurfaceVariant,
+                        key: Key('calendar.holiday.${ymd(d)}'),
+                      ),
                   ],
                 ),
                 // 点がない日も高さをそろえる (日付の位置がずれないように)
-                if (!hasPlan && !hasAnniversary && !isBusy)
+                if (!hasPlan && !hasAnniversary && !isBusy && holiday == null)
                   const SizedBox(height: CalendarDot.size),
               ],
             ),
@@ -398,26 +437,54 @@ class DiaryMonthGrid extends StatelessWidget {
   }
 }
 
-/// カレンダーの点。ふたりの予定・記念日は塗った丸、個人の「予定あり」は輪にする
+/// カレンダーの点。ふたりの予定・記念日は塗った丸、個人の「予定あり」は輪、祝日は菱形にする
 /// (選んだ日は点がどれも白くなるので、形で見分ける)。
 class CalendarDot extends StatelessWidget {
-  const CalendarDot.plan(this.color, {super.key}) : hollow = false;
-  const CalendarDot.busy(this.color, {super.key}) : hollow = true;
+  const CalendarDot.plan(this.color, {super.key})
+    : hollow = false,
+      diamond = false;
+  const CalendarDot.busy(this.color, {super.key})
+    : hollow = true,
+      diamond = false;
+  const CalendarDot.holiday(this.color, {super.key})
+    : hollow = false,
+      diamond = true;
 
   static const size = 5.0;
 
   final Color color;
   final bool hollow;
+  final bool diamond;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    margin: const EdgeInsets.symmetric(horizontal: 1),
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: hollow ? null : color,
-      border: hollow ? Border.all(color: color, width: 1.2) : null,
-    ),
-  );
+  Widget build(BuildContext context) {
+    if (diamond) {
+      // 正方形を 45 度回して菱形にする (回すと対角が伸びるので、辺は短くして、ほかの点と同じ高さに収める)
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 1),
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: Transform.rotate(
+            angle: 0.7853981633974483,
+            child: FractionallySizedBox(
+              widthFactor: 0.72,
+              heightFactor: 0.72,
+              child: ColoredBox(color: color),
+            ),
+          ),
+        ),
+      );
+    }
+    return Container(
+      width: size,
+      height: size,
+      margin: const EdgeInsets.symmetric(horizontal: 1),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: hollow ? null : color,
+        border: hollow ? Border.all(color: color, width: 1.2) : null,
+      ),
+    );
+  }
 }

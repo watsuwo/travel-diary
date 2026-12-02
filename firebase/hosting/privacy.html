@@ -23,7 +23,7 @@
     <tr><th>共有された URL</th><td>行きたい場所を保存するときに共有した URL。場所の名前や位置を読み取るために、本アプリのサーバーがそのページを読みます。</td></tr>
     <tr><th>不正な利用の防止</th><td>本アプリ以外からの呼び出しを見分けるための端末の証明(Firebase App Check)と、操作の回数。不正な利用を防ぐために使います。</td></tr>
   </table>
-  <p>本アプリは、位置情報を自動で取得しません。地図の位置は、保存元の URL から読み取ったものか、利用者が地図で決めたものだけです。最寄り駅も、利用者が選んだものだけです。写真は、利用者が選んだものだけを保存します。広告のための情報は集めません。</p>
+  <p>本アプリは、位置情報を自動で取得しません。地図の位置は、保存元の URL から読み取ったものか、利用者が地図で決めたものだけです。最寄り駅も、利用者が選んだものだけです。写真は、利用者が選んだものだけを保存します。写真は端末で暗号化してから保存します。暗号化の鍵は、運営のサーバーには保存せず、ふたりの端末にだけ置きます(相手に送る招待のメッセージに入っているほか、iPhone では iCloud キーチェーンで同じ Apple アカウントの端末にも同期されます)。運営は写真の中身を見られません。広告のための情報は集めません。</p>
   <p>運営は、週末の案をよくするために、週ごとに、案を届けたペア・「この案で行く」を選んだペア・案から作った予定を思い出にしたペアの数と、「別の案を見る」の回数を数えます。数えるのは件数だけで、どのペアかは見ません。そのために新しく集める情報はありません。</p>
 
   <h2>2. 共有する相手</h2>
@@ -40,7 +40,7 @@
 
   <h2>3. 保存する場所と期間</h2>
   <ul>
-    <li>投稿と写真は、Google Cloud の東京リージョン(asia-northeast1)に保存します。</li>
+    <li>投稿と写真は、Google Cloud の東京リージョン(asia-northeast1)に保存します。写真は暗号化したものを保存します。</li>
     <li>ペアを解除すると、それぞれが自分の投稿を書き出せるように 30 日のあいだ保存し、そのあとふたりの投稿をすべて削除します。</li>
     <li>アカウントを削除すると、自分の投稿とアカウントの情報をすぐに削除します。相手の投稿は、相手が書き出せるように 30 日のあいだ保存し、そのあと削除します。</li>
   </ul>
@@ -60,7 +60,7 @@
     <p>Odekake is an app for two people in a pair to share places they want to go, plans, and memories.</p>
     <ul>
       <li><strong>What we handle:</strong> an account ID created by the app, and the ID and email of the Apple or Google account you sign in with; the posts you share with your partner (places, plans, memories and the photos you choose, special days and birthdays, answers, nicknames); with your permission, only the dates that have events in your device calendar (never their titles, times or places); notification settings, time zone, language and device identifiers for notifications; URLs you share, which our server reads to get the place name and location; if you use weekend ideas, your nearest station, the favorite ways to spend time that each of you picks (up to 3), the ideas you receive and whether you chose "Let's go with this" or "See another idea" (with the reason), used to make half-day weekend ideas that fit your free days and saved places (your partner can see the station and favorites); and App Check attestation and request counts to prevent abuse.</li>
-      <li>We don't collect your location automatically (the nearest station is only one you pick), don't upload photos you didn't choose, and don't collect data for ads.</li>
+      <li>We don't collect your location automatically (the nearest station is only one you pick), don't upload photos you didn't choose, and don't collect data for ads. Photos are encrypted on your device before they are stored, and the key is never stored on our servers and stays on the two devices of the pair (it is also contained in the invite message you send, and on iPhone it syncs to your other devices through iCloud Keychain), so we cannot see the contents of your photos.</li>
       <li>To improve weekend ideas, we count each week how many pairs received an idea, chose "Let's go with this", and turned the plan into a memory, and how many times "See another idea" was used. We only look at the counts, never at which pair, and collect no extra data for this.</li>
       <li><strong>Who sees it:</strong> only your partner sees your shared posts. Data is stored and processed by Google (Firebase, Google Maps) and, if you sign in with Apple, Apple (Sign in with Apple). We don't give it to anyone else unless the law requires it.</li>
       <li><strong>Where and how long:</strong> stored in Google Cloud's Tokyo region. After a pair is dissolved, posts are kept for 30 days so each of you can export your own, then deleted. When you delete your account, your posts and account data are deleted right away; your partner's posts are kept for 30 days for them to export, then deleted.</li>

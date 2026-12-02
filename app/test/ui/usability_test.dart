@@ -127,15 +127,16 @@ void main() {
     expect(
       t.getSemantics(find.byKey(const Key('calendar.day.5-4'))),
       matchesSemantics(
-        label: '5月4日(土)・予定あり',
+        label: '5月4日(土)・祝日: みどりの日・予定あり',
         isButton: true,
         hasSelectedState: true,
         hasTapAction: true,
       ),
     );
-    // 予定ありの人がいるので、凡例に 3 つとも出る
+    // 予定ありの人がいるので、凡例に予定ありも出る
     final legend = find.byKey(const Key('calendar.legend'));
-    for (final text in ['ふたりの予定', '記念日', '予定あり']) {
+    // 5 月はゴールデンウィークがあるので、祝日の印も出る
+    for (final text in ['ふたりの予定', '記念日', '予定あり', '祝日']) {
       expect(
         find.descendant(of: legend, matching: find.text(text)),
         findsOneWidget,

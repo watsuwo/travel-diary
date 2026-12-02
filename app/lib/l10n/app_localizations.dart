@@ -378,7 +378,7 @@ abstract class AppLocalizations {
   /// LINE などで相手に送る招待のメッセージ
   ///
   /// In ja, this message translates to:
-  /// **'「おでかけ」でいっしょに行きたい場所を貯めよう。招待コード: {code}'**
+  /// **'「おでかけ」でいっしょに行きたい場所を貯めよう。招待コード (写真の鍵つき): {code}'**
   String inviteMessage(String code);
 
   /// 前の月へ戻るボタンのツールチップ
@@ -792,7 +792,7 @@ abstract class AppLocalizations {
   /// 招待コードで参加する説明
   ///
   /// In ja, this message translates to:
-  /// **'相手から届いた招待コードで、相手の手帳に参加します。'**
+  /// **'相手から届いた招待コードを、写真の鍵つきのまま貼り付けて、相手の手帳に参加します。'**
   String get pairingJoinHint;
 
   /// 招待コードの入力欄
@@ -3033,12 +3033,6 @@ abstract class AppLocalizations {
   /// **'地域が未設定の場所'**
   String get areaNone;
 
-  /// 行きたい: 地域のシートで、都道府県ごと選ぶ行
-  ///
-  /// In ja, this message translates to:
-  /// **'{prefecture}全域'**
-  String areaWholePrefecture(String prefecture);
-
   /// 行きたい: 保存した人のシートで、自分
   ///
   /// In ja, this message translates to:
@@ -3164,6 +3158,210 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'登録'**
   String get homeBirthdayPromptAdd;
+
+  /// 招待カードの注意: 招待のメッセージに写真の鍵が入っていること
+  ///
+  /// In ja, this message translates to:
+  /// **'送るメッセージには、写真を暗号化する鍵も入っています。ふたり以外には見せないでください。'**
+  String get invitePhotoKeyNote;
+
+  /// 設定と画面の見出し: 写真を暗号化する鍵
+  ///
+  /// In ja, this message translates to:
+  /// **'写真の鍵'**
+  String get photoKeyTitle;
+
+  /// 設定: 写真の鍵がこの端末にあるとき
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末にあります'**
+  String get settingsPhotoKeyHave;
+
+  /// 設定: 写真の鍵がこの端末にないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末にありません'**
+  String get settingsPhotoKeyMissing;
+
+  /// 写真の鍵の画面の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'写真は、この鍵で暗号化してから保存します。鍵はふたりの端末にだけあり、運営も写真を見られません。'**
+  String get photoKeyBody;
+
+  /// 写真の鍵の画面: なくしたときの注意
+  ///
+  /// In ja, this message translates to:
+  /// **'機種変更のときは、この鍵か、相手の端末の鍵が要ります。ふたりとも失うと、写真は開けません。'**
+  String get photoKeyLoseNote;
+
+  /// 写真の鍵をコピーするボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'鍵をコピー'**
+  String get photoKeyCopy;
+
+  /// 写真の鍵をコピーしたときの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'写真の鍵をコピーしました'**
+  String get photoKeyCopied;
+
+  /// 写真の鍵の画面: この端末に鍵がないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末には、写真の鍵がありません。相手の端末の「写真の鍵」を見せてもらい、入力してください。入力するまで、相手の写真は開けず、自分の写真も相手に届きません。'**
+  String get photoKeyMissingBody;
+
+  /// 写真の鍵の入力欄
+  ///
+  /// In ja, this message translates to:
+  /// **'写真の鍵'**
+  String get photoKeyInputLabel;
+
+  /// 写真の鍵を保存するボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'保存'**
+  String get photoKeySave;
+
+  /// 写真の鍵を保存したときの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'写真の鍵を保存しました'**
+  String get photoKeySaved;
+
+  /// 写真の鍵の形が違うときの入力欄のエラー
+  ///
+  /// In ja, this message translates to:
+  /// **'鍵の形が違います。25 文字の鍵を入力してください。'**
+  String get photoKeyInvalid;
+
+  /// 写真が開けないときの読み上げ (鍵がこの端末にない)
+  ///
+  /// In ja, this message translates to:
+  /// **'写真の鍵がないため、開けません'**
+  String get photoLockedLabel;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'元日'**
+  String get holidayNewYear;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'成人の日'**
+  String get holidayComingOfAge;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'建国記念の日'**
+  String get holidayFoundation;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'天皇誕生日'**
+  String get holidayEmperorBirthday;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'春分の日'**
+  String get holidayVernalEquinox;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'昭和の日'**
+  String get holidayShowa;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'憲法記念日'**
+  String get holidayConstitution;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'みどりの日'**
+  String get holidayGreenery;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'こどもの日'**
+  String get holidayChildren;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'海の日'**
+  String get holidayMarine;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'山の日'**
+  String get holidayMountain;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'敬老の日'**
+  String get holidayRespectAged;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'秋分の日'**
+  String get holidayAutumnalEquinox;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'スポーツの日'**
+  String get holidaySports;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'文化の日'**
+  String get holidayCulture;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'勤労感謝の日'**
+  String get holidayLaborThanksgiving;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'振替休日'**
+  String get holidaySubstitute;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'国民の休日'**
+  String get holidayCitizens;
+
+  /// カレンダーの凡例: 祝日の印 (◆)
+  ///
+  /// In ja, this message translates to:
+  /// **'祝日'**
+  String get calendarLegendHoliday;
+
+  /// カレンダー: 選んだ日が祝日のときの 1 行。日付の読み上げにも使う
+  ///
+  /// In ja, this message translates to:
+  /// **'祝日: {name}'**
+  String calendarHolidayLine(String name);
 }
 
 class _AppLocalizationsDelegate

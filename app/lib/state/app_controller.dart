@@ -11,11 +11,13 @@ import 'package:path_provider/path_provider.dart';
 
 import '../data/account_service.dart';
 import '../data/app_repository.dart';
+import '../data/photo_key_store.dart';
 import '../data/photo_store.dart';
 import '../data/place_search.dart';
 import '../domain/export.dart';
 import '../domain/ids.dart';
 import '../domain/models.dart';
+import '../domain/photo_key.dart';
 import '../domain/special_days.dart';
 import '../domain/retention.dart';
 
@@ -27,6 +29,16 @@ final appRepositoryProvider = Provider<AppRepository>(
 /// 写真の置き場所。main で上書きする。
 final photoStoreProvider = Provider<PhotoStore>(
   (ref) => throw UnimplementedError('main で photoStoreProvider を上書きする'),
+);
+
+/// 写真の鍵の置き場所。Firebase につないだ版は main で端末の安全な置き場所に替える。
+final photoKeyStoreProvider = Provider<PhotoKeyStore>(
+  (ref) => MemoryPhotoKeyStore(),
+);
+
+/// このペアの写真の鍵 (この端末になければ null)。鍵を入れたら読み直す。
+final photoKeyProvider = FutureProvider.autoDispose.family<String?, String>(
+  (ref, pairId) => ref.read(photoKeyStoreProvider).read(pairId),
 );
 
 /// いまの時刻。テストで日付を固定するために差し替える。
@@ -101,6 +113,19 @@ class AppController extends AsyncNotifier<AppData> {
           _pendingBirthday = null;
           unawaited(_addMyBirthday(pair.names[shown.uid] ?? '', birthday));
         }
+        // 招待の合言葉に写真の鍵があれば、加わったペアの鍵としてこの端末に置く
+        final photoKey = _pendingPhotoKey;
+        if (photoKey != null &&
+            pair != null &&
+            pair.members.contains(shown.uid)) {
+          _pendingPhotoKey = null;
+          unawaited(
+            ref
+                .read(photoKeyStoreProvider)
+                .write(pair.id, photoKey)
+                .then((_) => ref.invalidate(photoKeyProvider(pair.id))),
+          );
+        }
         // 位置があって地域がない場所 (前に住所検索に失敗した・相手が保存した) の地域を出し直す
         unawaited(first.future.then((_) => _fillMissingAreas(shown.places)));
       },
@@ -129,6 +154,7 @@ class AppController extends AsyncNotifier<AppData> {
   /// この端末にあるペアの写真を消して、ペアから抜ける。
   Future<void> _leave(Pair pair) async {
     await ref.read(photoStoreProvider).deleteLocalCopies(pairId: pair.id);
+    await ref.read(photoKeyStoreProvider).delete(pair.id);
     await _repo.leavePair();
   }
 
@@ -172,6 +198,8 @@ class AppController extends AsyncNotifier<AppData> {
       inviteCode: newInviteCode(),
       inviteIssuedAt: DateTime.now(),
     );
+    // 写真の鍵は、ペアを作る人の端末で作る。相手には招待のメッセージで渡す (サーバーには渡さない)
+    await ref.read(photoKeyStoreProvider).write(pair.id, newPhotoKey());
     await _update(
       (d) => d.copyWith(pair: pair),
       (repo) => repo.createPair(pair),
@@ -194,6 +222,9 @@ class AppController extends AsyncNotifier<AppData> {
   /// 招待コードで加わるときに入れた誕生日。加わったペアが届いたら、記念日に登録する。
   DateTime? _pendingBirthday;
 
+  /// 招待の合言葉に入っていた写真の鍵。加わったペアが届いたら、この端末に置く。
+  String? _pendingPhotoKey;
+
   /// 招待コードを発行し直す (期限が切れた・人に見られたとき)。相手が加わる前だけ。
   Future<void> reissueInviteCode() {
     final oldCode = _data.pair!.inviteCode;
@@ -207,20 +238,39 @@ class AppController extends AsyncNotifier<AppData> {
     );
   }
 
-  /// 01 ペアリング: 相手から届いた招待コードで、相手のペアに加わる。
+  /// 01 ペアリング: 相手から届いた招待の合言葉 (招待コード + 写真の鍵) で、相手のペアに加わる。
+  /// 招待コードだけでも加われる (そのときは写真の鍵を、あとで設定から入れる)。
   /// 失敗したら PairJoinException (理由は画面に出す)。加わったペアは watch() から届く。
   Future<void> joinPair({
     required String code,
     required String myName,
     required DateTime birthday,
   }) async {
+    final token = parseInviteToken(code);
+    if (token == null) {
+      throw const PairJoinException(PairJoinError.notFound);
+    }
     _pendingBirthday = birthday;
+    _pendingPhotoKey = token.key;
     try {
-      await _repo.joinPair(code: code, myName: myName);
+      // サーバーに送るのは招待コードだけ。写真の鍵は送らない
+      await _repo.joinPair(code: token.code, myName: myName);
     } on Object {
       _pendingBirthday = null;
+      _pendingPhotoKey = null;
       rethrow;
     }
+  }
+
+  /// 設定から写真の鍵を入れる (機種変更のあと・招待コードだけで加わったとき)。
+  /// 形が違えば false。入れたら、写真を開き直せる。
+  Future<bool> setPhotoKey(String input) async {
+    final pair = _data.pair;
+    final key = normalizePhotoKey(input);
+    if (pair == null || !isPhotoKey(key)) return false;
+    await ref.read(photoKeyStoreProvider).write(pair.id, key);
+    ref.invalidate(photoKeyProvider(pair.id));
+    return true;
   }
 
   Future<void> updatePair({String? myName, DateTime? startedOn}) async {

@@ -186,11 +186,11 @@ void main() {
     expect(listed(t, names), ['高尾山']);
   });
 
-  testWidgets('地域は都道府県全域・市区町村・地域が未設定の場所で絞れる', (t) async {
+  testWidgets('地域は都道府県ごと・市区町村・地域が未設定の場所で絞れる', (t) async {
     await openPlaces(t);
     await openFilters(t);
     await tapVisible(t, find.widgetWithText(ExpansionTile, '神奈川県'));
-    final whole = find.widgetWithText(CheckboxListTile, '神奈川県全域');
+    final whole = find.widgetWithText(CheckboxListTile, '神奈川県');
     await tapVisible(t, whole);
     final yokohamaRow = t.widget<CheckboxListTile>(
       find.widgetWithText(CheckboxListTile, '横浜市'),

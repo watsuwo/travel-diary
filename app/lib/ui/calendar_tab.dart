@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/anniversary.dart';
+import '../domain/holidays.dart';
 import '../domain/models.dart';
 import '../domain/planning.dart';
 import '../domain/special_days.dart';
@@ -147,7 +148,10 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
                     busyDays: data.busyDays,
                     onSelect: _select,
                   ),
-                  _Legend(showBusy: data.busy.isNotEmpty),
+                  _Legend(
+                    showBusy: data.busy.isNotEmpty,
+                    showHoliday: holidaysInMonth(_month).isNotEmpty,
+                  ),
                 ],
               ),
             ),
@@ -170,6 +174,7 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
               day: d,
               past: d.isBefore(today),
               specials: anniversaryDays[d] ?? const [],
+              holiday: holidayOn(d),
               children: [
                 for (final p in plansByDay[d] ?? const <Plan>[])
                   _planTile(context, p, today, doneMemoryPlans),
@@ -331,9 +336,13 @@ class _DayEntries extends StatelessWidget {
     required this.past,
     required this.specials,
     required this.children,
+    this.holiday,
   });
 
   final DateTime day;
+
+  /// この日が祝日なら、その種類 (見出しに名前を添える)。
+  final Holiday? holiday;
   final bool past;
   final List<_Special> specials;
   final List<Widget> children;
@@ -355,7 +364,9 @@ class _DayEntries extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
             child: Text(
-              formatDate(l, day),
+              holiday == null
+                  ? formatDate(l, day)
+                  : '${formatDate(l, day)}${l.listSeparator}${holidayName(l, holiday!)}',
               style: theme.textTheme.titleSmall?.copyWith(
                 color: past
                     ? scheme.onSurfaceVariant.withValues(alpha: 0.6)
@@ -390,9 +401,10 @@ class _DayEntries extends StatelessWidget {
 /// 点の凡例。予定ありは、端末カレンダーの読み取りをオンにした人がいるときだけ出す。
 /// 点そのものは読み上げない (日付ごとに意味を読むので)。
 class _Legend extends StatelessWidget {
-  const _Legend({required this.showBusy});
+  const _Legend({required this.showBusy, required this.showHoliday});
 
   final bool showBusy;
+  final bool showHoliday;
 
   @override
   Widget build(BuildContext context) {
@@ -432,6 +444,11 @@ class _Legend extends StatelessWidget {
             ),
             if (showBusy)
               item(CalendarDot.busy(scheme.outline), l.calendarLegendBusy),
+            if (showHoliday)
+              item(
+                CalendarDot.holiday(scheme.onSurfaceVariant),
+                l.calendarLegendHoliday,
+              ),
           ],
         ),
       ),

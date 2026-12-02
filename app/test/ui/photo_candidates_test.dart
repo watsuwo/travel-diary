@@ -175,10 +175,10 @@ void main() {
     await t.pump();
     expect(find.byKey(const Key('memory.candidate.morning')), findsOneWidget);
     expect(find.byKey(const Key('memory.chosen.morning')), findsNothing);
-    // 写真のファイルを写すのは本物のファイルの操作なので、本物の時間で待つ
+    // 写真のファイルを写すのは本物のファイルの操作なので、本物の時間で待つ (混んでいても落ちないよう、最大 10 秒)
     await t.runAsync(() async {
       await t.tap(find.byKey(const Key('memory.save')));
-      for (var i = 0; i < 50 && repo.data!.memories.isEmpty; i++) {
+      for (var i = 0; i < 500 && repo.data!.memories.isEmpty; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 20));
       }
     });
@@ -215,7 +215,7 @@ void main() {
     await t.pump();
     await t.runAsync(() async {
       await t.tap(find.byKey(const Key('memory.save')));
-      for (var i = 0; i < 50 && repo.data!.memories.isEmpty; i++) {
+      for (var i = 0; i < 500 && repo.data!.memories.isEmpty; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 20));
       }
     });

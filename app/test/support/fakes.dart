@@ -17,6 +17,7 @@ import 'package:odekake_techo/data/device_calendar_source.dart';
 import 'package:odekake_techo/data/hint_store.dart';
 import 'package:odekake_techo/data/list_settings_store.dart';
 import 'package:odekake_techo/data/notification_service.dart';
+import 'package:odekake_techo/data/photo_key_store.dart';
 import 'package:odekake_techo/data/photo_library.dart';
 import 'package:odekake_techo/domain/photo_candidates.dart';
 import 'package:odekake_techo/data/notification_settings_store.dart';
@@ -126,12 +127,14 @@ List<Override> testOverrides({
   MemoryNotificationSettingsStore? notificationSettings,
   FakeNotificationService? notifications,
   FakePhotoLibrary? photoLibrary,
+  MemoryPhotoKeyStore? photoKeys,
   MapViewBuilder? mapView,
   FakeWeekendService? weekend,
   PlaceSearch? placeSearch,
   PlaceAreaLookup? placeAreaLookup,
 }) => [
   appRepositoryProvider.overrideWithValue(repo),
+  photoKeyStoreProvider.overrideWithValue(photoKeys ?? MemoryPhotoKeyStore()),
   photoStoreProvider.overrideWithValue(
     LocalPhotoStore(photoRoot ?? Directory.systemTemp.createTempSync('photos')),
   ),
