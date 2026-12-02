@@ -1145,6 +1145,10 @@
     "description": "思い出にする画面: 予定の日の写真の候補を出すボタン (押すと、はじめてのときだけ写真の許可を聞く)"
   },
   "makeMemoryCandidatesEmpty": "その日の写真はありません。",
+  "makeMemoryCandidatesAllChosen": "その日の写真は、すべて選びました。",
+  "@makeMemoryCandidatesAllChosen": {
+    "description": "思い出にする画面: 予定の日の写真を、候補から全部選んだとき"
+  },
   "@makeMemoryCandidatesEmpty": {
     "description": "思い出にする画面: 予定の日に撮った写真がないとき"
   },
