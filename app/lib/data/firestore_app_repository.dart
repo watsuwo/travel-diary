@@ -516,18 +516,34 @@ class FirestoreAppRepository implements AppRepository {
         .set(_forCreate(memory.toJson())),
   );
 
-  /// 作った人・予定とのつながりは書かない。写真は、思い出の編集で足す・外すので書く
-  /// (パスは、足した写真を Storage に上げた置き場所 storagePhotoPath と同じもの)。
+  /// 作った人・予定とのつながりは書かない。写真は、足したもの・外したものだけを書く
+  /// (並び全体を書くと、相手が同時に足した写真を消してしまう。パスは storagePhotoPath と同じもの)。
+  /// 1 回の書き込みで同じ項目に足す・外すを両方はできないので、外すのは別に書く (書いた順に届く)。
+  /// 外した写真の Storage のファイルは、この変更がサーバーに届いたあとで Cloud Functions が消す。
   @override
-  Future<void> updateMemory(Memory memory) => _fire(
-    _pair.collection('memories').doc(memory.id).update({
-      'title': memory.title,
-      'date': ymd(memory.date),
-      'placeIds': memory.placeIds,
-      'photos': memory.photos,
-      'updatedAt': FieldValue.serverTimestamp(),
-    }),
-  );
+  Future<void> updateMemory(
+    Memory memory, {
+    List<String> addedPhotos = const [],
+    List<String> removedPhotos = const [],
+  }) {
+    final doc = _pair.collection('memories').doc(memory.id);
+    final batch = _db.batch()
+      ..update(doc, {
+        'title': memory.title,
+        'date': ymd(memory.date),
+        'placeIds': memory.placeIds,
+        if (addedPhotos.isNotEmpty)
+          'photos': FieldValue.arrayUnion(addedPhotos),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    if (removedPhotos.isNotEmpty) {
+      batch.update(doc, {
+        'photos': FieldValue.arrayRemove(removedPhotos),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    }
+    return _fire(batch.commit());
+  }
 
   @override
   Future<void> deleteMemory(String memoryId) =>

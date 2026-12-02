@@ -86,6 +86,8 @@ class HomeShellState extends ConsumerState<HomeShell> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(calendarSyncProvider.notifier).sync();
+      // 前に上げられなかった写真 (圏外・アプリを閉じた・鍵がなかった) を上げ直す
+      unawaited(ref.read(photoStoreProvider).retryUploads());
       // 通知の許可を読み、この端末と設定をサーバーに登録する (通知の文は端末の言語で作る)
       ref
           .read(notificationsProvider.notifier)
@@ -99,6 +101,7 @@ class HomeShellState extends ConsumerState<HomeShell> {
     _lifecycle = AppLifecycleListener(
       onResume: () {
         ref.read(calendarSyncProvider.notifier).sync();
+        unawaited(ref.read(photoStoreProvider).retryUploads());
         // 週が変わっているかもしれないので、今週末の案を読み直す
         ref.invalidate(weekendProvider);
       },

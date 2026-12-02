@@ -270,6 +270,8 @@ class AppController extends AsyncNotifier<AppData> {
     if (pair == null || !isPhotoKey(key)) return false;
     await ref.read(photoKeyStoreProvider).write(pair.id, key);
     ref.invalidate(photoKeyProvider(pair.id));
+    // 鍵がなくて上げられなかった自分の写真を、いま上げる
+    unawaited(ref.read(photoStoreProvider).retryUploads());
     return true;
   }
 
@@ -551,8 +553,7 @@ class AppController extends AsyncNotifier<AppData> {
 
   /// 思い出の編集: 名前・日・行った場所を変える。
   /// 写真は、残すもの [keepPhotos] (null なら今のまま全部) と、足すもの [addPhotoSources] で決める。
-  /// 外した写真は、手元と Storage から消す。足した写真の名前は、すでにある番号の続きにする
-  /// (相手の端末に残っている写真と名前が重ならないように)。
+  /// 外した写真は手元から消す (Storage のものは、変更がサーバーに届いたあとで Cloud Functions が消す)。
   /// 思い出に写真を足す (一覧からのワンタップ)。ほかの項目は変えない。
   Future<void> addMemoryPhotos(Memory memory, List<String> sources) =>
       updateMemory(
@@ -584,7 +585,6 @@ class AppController extends AsyncNotifier<AppData> {
                 pairId: _data.pair!.id,
                 memoryId: memory.id,
                 sources: addPhotoSources,
-                startIndex: _lastPhotoNumber(memory.photos),
               );
     final next = Memory(
       id: memory.id,
@@ -601,7 +601,8 @@ class AppController extends AsyncNotifier<AppData> {
       (d) => d.copyWith(
         memories: [for (final m in d.memories) m.id == memory.id ? next : m],
       ),
-      (repo) => repo.updateMemory(next),
+      (repo) =>
+          repo.updateMemory(next, addedPhotos: added, removedPhotos: removed),
     );
     if (removed.isNotEmpty) {
       await ref
@@ -612,16 +613,6 @@ class AppController extends AsyncNotifier<AppData> {
             photos: removed,
           );
     }
-  }
-
-  /// 写真のファイル名 (1.jpg・2.png …) の番号の最大。なければ 0。
-  static int _lastPhotoNumber(List<String> photos) {
-    var last = 0;
-    for (final path in photos) {
-      final n = int.tryParse(path.split('/').last.split('.').first);
-      if (n != null && n > last) last = n;
-    }
-    return last;
   }
 
   Future<void> deleteMemory(String memoryId) async {

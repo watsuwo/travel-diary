@@ -14,25 +14,21 @@ class _UnusedStorage implements FirebaseStorage {
 }
 
 void main() {
-  test('Storage のパスはペアの下に、1 から数えた番号と小文字の拡張子で置く', () {
-    expect(
-      storagePhotoPath(
-        pairId: 'pair1',
-        memoryId: 'm1',
-        index: 0,
-        source: '/tmp/picked.JPG',
-      ),
-      'pairs/pair1/memories/m1/1.jpg',
+  test('Storage のパスはペアの下に、写真ごとの ID と小文字の拡張子で置く (ふたりが同時に足しても重ならない)', () {
+    final a = storagePhotoPath(
+      pairId: 'pair1',
+      memoryId: 'm1',
+      source: '/tmp/picked.JPG',
     );
-    expect(
-      storagePhotoPath(
-        pairId: 'pair1',
-        memoryId: 'm1',
-        index: 2,
-        source: '/tmp/noext',
-      ),
-      'pairs/pair1/memories/m1/3.jpg',
+    expect(a, matches(RegExp(r'^pairs/pair1/memories/m1/[a-z0-9]{20}\.jpg$')));
+    expect(isStoragePhotoPath(a), isTrue);
+    final b = storagePhotoPath(
+      pairId: 'pair1',
+      memoryId: 'm1',
+      source: '/tmp/noext',
     );
+    expect(b, matches(RegExp(r'^pairs/pair1/memories/m1/[a-z0-9]{20}\.jpg$')));
+    expect(b, isNot(a));
   });
 
   test(
@@ -85,7 +81,7 @@ void main() {
       );
     });
 
-    test('思い出を消すとき、ほかの思い出・形の違うパスの写真は Storage から消さない', () async {
+    test('思い出を消すとき、Storage には触らない (消すのは Cloud Functions)', () async {
       // _UnusedStorage は呼ばれると投げるので、消そうとしないことを確かめられる
       await FirebasePhotoStore(
         root,

@@ -1115,52 +1115,123 @@ void main() {
     expect(kenta.now.pair!.names[kenta.uid], 'けんた');
   });
 
-  testWidgets('思い出の写真は Storage に上がり、相手も取れ、手元になければ取ってこられる。ペアでない人は取れない', (
-    t,
-  ) async {
-    final (saki, kenta, pair) = await paired();
-    final tmp = Directory.systemTemp.createTempSync('photos');
-    addTearDown(() => tmp.delete(recursive: true));
-    final source = File('${tmp.path}/beach.jpg')
-      ..writeAsBytesSync(List<int>.generate(1024, (i) => i % 256));
+  testWidgets(
+    '思い出の写真は Storage に上がり、相手も取れ、手元になければ取ってこられる。ペアでない人は取れない。思い出から外すと Cloud Functions が消す',
+    (t) async {
+      final (saki, kenta, pair) = await paired();
+      final tmp = Directory.systemTemp.createTempSync('photos');
+      addTearDown(() => tmp.delete(recursive: true));
+      final source = File('${tmp.path}/beach.jpg')
+        ..writeAsBytesSync(List<int>.generate(1024, (i) => i % 256));
 
-    // 写真は端末で暗号化して上げる。ふたりは同じ写真の鍵を持つ (本番は招待のメッセージで渡す)
-    final photoKeys = MemoryPhotoKeyStore({pair.id: newPhotoKey()});
-    final uploadErrors = <Object>[];
-    final sakiPhotos = FirebasePhotoStore(
-      Directory('${tmp.path}/saki')..createSync(),
-      saki.storage,
-      photoKeys,
-      onError: (e, _) => uploadErrors.add(e),
-    );
-    final paths = await sakiPhotos.import(
-      pairId: pair.id,
-      memoryId: 'm1',
-      sources: [source.path],
-    );
-    expect(paths, ['pairs/${pair.id}/memories/m1/1.jpg']);
+      // 写真は端末で暗号化して上げる。ふたりは同じ写真の鍵を持つ (本番は招待のメッセージで渡す)
+      final photoKeys = MemoryPhotoKeyStore({pair.id: newPhotoKey()});
+      final uploadErrors = <Object>[];
+      final sakiPhotos = FirebasePhotoStore(
+        Directory('${tmp.path}/saki')..createSync(),
+        saki.storage,
+        photoKeys,
+        onError: (e, _) => uploadErrors.add(e),
+      );
+      final paths = await sakiPhotos.import(
+        pairId: pair.id,
+        memoryId: 'm1',
+        sources: [source.path],
+      );
+      // 名前は写真ごとの ID (ふたりが同時に足しても重ならない)
+      expect(paths.single, startsWith('pairs/${pair.id}/memories/m1/'));
+      expect(isStoragePhotoPath(paths.single), isTrue);
 
-    // 上げ終わるのを待たない作りなので、相手が取れるようになるまで待つ
-    final deadline = DateTime.now().add(const Duration(seconds: 15));
-    while (await kenta.fetchPhoto(paths.single, owner: saki) != 200) {
-      if (DateTime.now().isAfter(deadline)) {
-        fail('相手が写真を取れない。上げたときのエラー: $uploadErrors');
+      // 上げ終わるのを待たない作りなので、相手が取れるようになるまで待つ
+      final deadline = DateTime.now().add(const Duration(seconds: 15));
+      while (await kenta.fetchPhoto(paths.single, owner: saki) != 200) {
+        if (DateTime.now().isAfter(deadline)) {
+          fail('相手が写真を取れない。上げたときのエラー: $uploadErrors');
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 200));
       }
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-    }
 
-    // 手元にない写真は Storage から取ってくる (機種変更したあとなど)。中身が上げたものと同じ
-    final otherPhone = FirebasePhotoStore(
-      Directory('${tmp.path}/saki2')..createSync(),
-      saki.storage,
-      photoKeys,
-    );
-    final got = await otherPhone.open(paths.single);
-    expect(got.readAsBytesSync(), source.readAsBytesSync());
+      // 手元にない写真は Storage から取ってくる (機種変更したあとなど)。中身が上げたものと同じ
+      final otherPhone = FirebasePhotoStore(
+        Directory('${tmp.path}/saki2')..createSync(),
+        saki.storage,
+        photoKeys,
+      );
+      final got = await otherPhone.open(paths.single);
+      expect(got.readAsBytesSync(), source.readAsBytesSync());
 
-    // ペアでない人には、storage.rules が Firestore の members を見て断る
-    final eve = await device('eve');
-    expect(await eve.fetchPhoto(paths.single, owner: saki), 403);
-    expect(uploadErrors, isEmpty);
-  });
+      // ペアでない人には、storage.rules が Firestore の members を見て断る
+      final eve = await device('eve');
+      expect(await eve.fetchPhoto(paths.single, owner: saki), 403);
+      expect(uploadErrors, isEmpty);
+
+      // アプリからは Storage の写真を消せない (storage.rules)
+      await expectLater(
+        saki.storage.ref(paths.single).delete(),
+        throwsA(isA<FirebaseException>()),
+      );
+
+      // 思い出から外すと、その変更がサーバーに届いたあとで Cloud Functions (cleanUpMemoryPhotos) が消す。
+      // 関数は既定のバケットを見る (本番はアプリも同じバケット)。このテストはアプリごとにバケットを
+      // 分けているので、ここだけ既定のバケットに上げる (使うのはこのアプリだけなので、エミュレーターにつながる)
+      final shared = FirebaseStorage.instanceFor(
+        app: saki.app,
+        bucket: '$emulatorProjectId.appspot.com',
+      );
+      await shared.useStorageEmulator(emulatorHost, EmulatorPorts.storage);
+      final sharedPhotos = FirebasePhotoStore(
+        Directory('${tmp.path}/saki3')..createSync(),
+        shared,
+        photoKeys,
+        onError: (e, _) => uploadErrors.add(e),
+      );
+      final removed = (await sharedPhotos.import(
+        pairId: pair.id,
+        memoryId: 'm1',
+        sources: [source.path],
+      )).single;
+      await sharedPhotos.retryUploads();
+      expect(uploadErrors, isEmpty);
+      await shared.ref(removed).getMetadata(); // 上がっている
+      final memory = Memory(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
+        id: 'm1',
+        title: '海',
+        date: DateTime(2024, 4, 20),
+        createdBy: saki.uid,
+        photos: [removed],
+      );
+      await saki.repo.addMemory(memory);
+      await kenta.until((d) => d.memories.any((m) => m.photos.isNotEmpty));
+      await saki.repo.updateMemory(
+        Memory(
+          createdAt: memory.createdAt,
+          updatedAt: memory.updatedAt,
+          id: 'm1',
+          title: '海',
+          date: memory.date,
+          createdBy: saki.uid,
+        ),
+        removedPhotos: [removed],
+      );
+      Future<bool> exists() async {
+        try {
+          await shared.ref(removed).getMetadata();
+          return true;
+        } on FirebaseException catch (e) {
+          if (e.code == 'object-not-found') return false;
+          rethrow;
+        }
+      }
+
+      final gone = DateTime.now().add(const Duration(seconds: 20));
+      while (await exists()) {
+        if (DateTime.now().isAfter(gone)) {
+          fail('外した写真が Storage から消えない');
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      }
+    },
+  );
 }

@@ -173,7 +173,7 @@ void main() {
     );
     final rel = repo.data!.memories.single.photos.single;
     expect(p.isRelative(rel), isTrue);
-    expect(rel, 'photos/${m.id}/1.jpg');
+    expect(rel, matches(RegExp('^photos/${m.id}/[a-z0-9]{20}\\.jpg\$')));
     expect(File(p.join(root.path, rel)).readAsBytesSync(), [1, 2, 3]);
 
     await ctrl.deleteMemory(m.id);

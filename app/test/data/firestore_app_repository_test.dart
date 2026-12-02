@@ -98,81 +98,84 @@ void main() {
     expect(now().memories.map((m) => m.id), ['ok']);
   });
 
-  test('予定・思い出の編集は、アプリが書ける項目だけを書く (週末の案の項目・作った人はそのまま。写真は渡した並びで書く)', () async {
-    await db.doc('users/alice').set({'pairId': 'pair'});
-    await db.doc('pairs/pair').set({
-      'members': ['alice', 'bob'],
-      'startedOn': '2023-01-01',
-    });
-    final stops = [
-      {'startsAt': '13:00', 'name': '美術館'},
-    ];
-    final created = Timestamp.fromDate(DateTime(2024, 4, 1));
-    await db.doc('pairs/pair/plans/p1').set({
-      'title': '週末の案',
-      'date': '2024-05-04',
-      'createdBy': 'bob',
-      'createdAt': created,
-      'updatedAt': created,
-      'stops': stops,
-      'suggestionId': '2024-05-04',
-    });
-    await db.doc('pairs/pair/memories/m1').set({
-      'title': '花火',
-      'date': '2024-04-20',
-      'createdBy': 'bob',
-      'createdAt': created,
-      'updatedAt': created,
-      'photos': ['pairs/pair/memories/m1/1.jpg'],
-    });
-    final r = repo('alice', join: noJoin);
-    final now = await follow(r);
-    final plan = now().plans.single;
-    await r.updatePlan(
-      Plan(
-        createdAt: DateTime(2024),
-        updatedAt: DateTime(2024),
-        id: plan.id,
-        title: '美術館めぐり',
-        date: DateTime(2024, 5, 5),
-        createdBy: 'alice',
-        placeIds: ['p9'],
-      ),
-    );
-    final memory = now().memories.single;
-    await r.updateMemory(
-      Memory(
-        createdAt: DateTime(2024),
-        updatedAt: DateTime(2024),
-        id: memory.id,
-        title: '花火大会',
-        date: DateTime(2024, 4, 21),
-        createdBy: 'alice',
-        placeIds: ['p9'],
-        photos: memory.photos,
-      ),
-    );
+  test(
+    '予定・思い出の編集は、アプリが書ける項目だけを書く (週末の案の項目・作った人はそのまま。写真は足し外ししなければ触らない)',
+    () async {
+      await db.doc('users/alice').set({'pairId': 'pair'});
+      await db.doc('pairs/pair').set({
+        'members': ['alice', 'bob'],
+        'startedOn': '2023-01-01',
+      });
+      final stops = [
+        {'startsAt': '13:00', 'name': '美術館'},
+      ];
+      final created = Timestamp.fromDate(DateTime(2024, 4, 1));
+      await db.doc('pairs/pair/plans/p1').set({
+        'title': '週末の案',
+        'date': '2024-05-04',
+        'createdBy': 'bob',
+        'createdAt': created,
+        'updatedAt': created,
+        'stops': stops,
+        'suggestionId': '2024-05-04',
+      });
+      await db.doc('pairs/pair/memories/m1').set({
+        'title': '花火',
+        'date': '2024-04-20',
+        'createdBy': 'bob',
+        'createdAt': created,
+        'updatedAt': created,
+        'photos': ['pairs/pair/memories/m1/1.jpg'],
+      });
+      final r = repo('alice', join: noJoin);
+      final now = await follow(r);
+      final plan = now().plans.single;
+      await r.updatePlan(
+        Plan(
+          createdAt: DateTime(2024),
+          updatedAt: DateTime(2024),
+          id: plan.id,
+          title: '美術館めぐり',
+          date: DateTime(2024, 5, 5),
+          createdBy: 'alice',
+          placeIds: ['p9'],
+        ),
+      );
+      final memory = now().memories.single;
+      await r.updateMemory(
+        Memory(
+          createdAt: DateTime(2024),
+          updatedAt: DateTime(2024),
+          id: memory.id,
+          title: '花火大会',
+          date: DateTime(2024, 4, 21),
+          createdBy: 'alice',
+          placeIds: ['p9'],
+          photos: memory.photos,
+        ),
+      );
 
-    final p = (await db.doc('pairs/pair/plans/p1').get()).data()!;
-    expect(p['title'], '美術館めぐり');
-    expect(p['date'], '2024-05-05');
-    expect(p['placeIds'], ['p9']);
-    expect(p.containsKey('placeId'), isFalse);
-    expect(p['createdBy'], 'bob');
-    // 作った時刻はそのまま、直した時刻だけサーバーの時刻に変わる
-    expect(p['createdAt'], created);
-    expect(p['updatedAt'], isNot(created));
-    expect(p['stops'], stops);
-    expect(p['suggestionId'], '2024-05-04');
-    final m = (await db.doc('pairs/pair/memories/m1').get()).data()!;
-    expect(m['title'], '花火大会');
-    expect(m['date'], '2024-04-21');
-    expect(m['placeIds'], ['p9']);
-    expect(m['createdBy'], 'bob');
-    expect(m['createdAt'], created);
-    expect(m['updatedAt'], isNot(created));
-    expect(m['photos'], ['pairs/pair/memories/m1/1.jpg']);
-  });
+      final p = (await db.doc('pairs/pair/plans/p1').get()).data()!;
+      expect(p['title'], '美術館めぐり');
+      expect(p['date'], '2024-05-05');
+      expect(p['placeIds'], ['p9']);
+      expect(p.containsKey('placeId'), isFalse);
+      expect(p['createdBy'], 'bob');
+      // 作った時刻はそのまま、直した時刻だけサーバーの時刻に変わる
+      expect(p['createdAt'], created);
+      expect(p['updatedAt'], isNot(created));
+      expect(p['stops'], stops);
+      expect(p['suggestionId'], '2024-05-04');
+      final m = (await db.doc('pairs/pair/memories/m1').get()).data()!;
+      expect(m['title'], '花火大会');
+      expect(m['date'], '2024-04-21');
+      expect(m['placeIds'], ['p9']);
+      expect(m['createdBy'], 'bob');
+      expect(m['createdAt'], created);
+      expect(m['updatedAt'], isNot(created));
+      expect(m['photos'], ['pairs/pair/memories/m1/1.jpg']);
+    },
+  );
 
   // 行きたい場所・予定・思い出・記念日・予定ありの日の、作る・読む・直す・消す。
   // 偽物の Firestore なので、ルールに通るか・相手に届くかは結合テストと firebase/tests で見る。
@@ -324,13 +327,15 @@ void main() {
           // 1 枚外して、1 枚足した
           photos: const ['pairs/pair/memories/m1/2.jpg'],
         ),
+        addedPhotos: const ['pairs/pair/memories/m1/2.jpg'],
+        removedPhotos: const ['pairs/pair/memories/m1/1.jpg'],
       );
       await pumpEventQueue();
       final m = now().memories.single;
       expect(m.title, '花火大会');
       expect(m.date, DateTime(2024, 4, 21));
       expect(m.placeIds, isEmpty);
-      // 写真は渡した並びになる。予定とのつながり・作った人は、編集では変わらない
+      // 予定とのつながり・作った人は、編集では変わらない
       expect(m.photos, ['pairs/pair/memories/m1/2.jpg']);
       expect(m.planId, 'pl1');
       expect(m.createdBy, 'alice');
@@ -338,6 +343,46 @@ void main() {
       await r.deleteMemory('m1');
       await pumpEventQueue();
       expect(now().memories, isEmpty);
+    });
+
+    test('思い出の写真は足した・外したものだけを書くので、相手が同時に足した写真を消さない', () async {
+      const mine = 'pairs/pair/memories/m1/mine.jpg';
+      const theirs = 'pairs/pair/memories/m1/theirs.jpg';
+      const old = 'pairs/pair/memories/m1/old.jpg';
+      final memory = Memory(
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
+        id: 'm1',
+        title: '花火',
+        date: DateTime(2024, 4, 20),
+        createdBy: 'alice',
+        photos: const [old],
+      );
+      await r.addMemory(memory);
+      await pumpEventQueue();
+      // 相手が、こちらが知らないうちに 1 枚足した
+      await db.doc('pairs/pair/memories/m1').update({
+        'photos': [old, theirs],
+      });
+      // こちらは古い一覧 ([old]) を見て、old を外して mine を足す
+      await r.updateMemory(
+        Memory(
+          createdAt: memory.createdAt,
+          updatedAt: memory.updatedAt,
+          id: 'm1',
+          title: '花火',
+          date: memory.date,
+          createdBy: 'alice',
+          photos: const [mine],
+        ),
+        addedPhotos: const [mine],
+        removedPhotos: const [old],
+      );
+      await pumpEventQueue();
+      final photos = (await db.doc('pairs/pair/memories/m1').get()).get(
+        'photos',
+      );
+      expect(photos, [theirs, mine]);
     });
 
     test('記念日: 作って、同じ id で直し、消せる', () async {
