@@ -2853,6 +2853,12 @@ abstract class AppLocalizations {
   /// **'この日にする'**
   String get dateWheelDone;
 
+  /// 日付を回して選ぶシート: まだ回していないとき (仮の日が出ている)、「この日にする」を押せない理由
+  ///
+  /// In ja, this message translates to:
+  /// **'年・月・日を回して、選んでください。'**
+  String get dateWheelTurnHint;
+
   /// 行きたい場所を選ぶシート
   ///
   /// In ja, this message translates to:

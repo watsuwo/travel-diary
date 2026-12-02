@@ -1668,6 +1668,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dateWheelDone => 'この日にする';
 
   @override
+  String get dateWheelTurnHint => '年・月・日を回して、選んでください。';
+
+  @override
   String get placePickTitle => '行きたい場所から選ぶ';
 
   @override

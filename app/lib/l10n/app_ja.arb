@@ -2243,6 +2243,10 @@
   "@dateWheelDone": {
     "description": "日付を回して選ぶシートの決定のボタン"
   },
+  "dateWheelTurnHint": "年・月・日を回して、選んでください。",
+  "@dateWheelTurnHint": {
+    "description": "日付を回して選ぶシート: まだ回していないとき (仮の日が出ている)、「この日にする」を押せない理由"
+  },
   "placePickTitle": "行きたい場所から選ぶ",
   "@placePickTitle": {
     "description": "行きたい場所を選ぶシート"

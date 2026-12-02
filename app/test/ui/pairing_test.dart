@@ -47,6 +47,8 @@ void main() {
     await t.tap(field);
     await t.pumpAndSettle();
     expect(t.widget<ButtonStyleButton>(done).onPressed, isNull);
+    // 押せない理由を書く (仮の日が出ているだけで、まだ選んでいないため)
+    expect(find.text('年・月・日を回して、選んでください。'), findsOneWidget);
 
     await chooseWheelDate(t, DateTime(1998, 5, 10));
     expect(find.text('1998年5月10日(日)'), findsOneWidget);
@@ -54,6 +56,8 @@ void main() {
     await t.tap(field);
     await t.pumpAndSettle();
     expect(t.widget<ButtonStyleButton>(done).onPressed, isNotNull);
+    // 選んだあとは、理由を出さない
+    expect(find.byKey(const Key('date.turnHint')), findsNothing);
   });
 
   testWidgets('参加は、呼び名と誕生日と招待コードを入れるまで押せない', (t) async {
