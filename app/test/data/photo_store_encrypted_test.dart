@@ -15,6 +15,9 @@ class _FakeStorage implements FirebaseStorage {
   final objects = <String, Uint8List>{};
   final types = <String, String?>{};
 
+  /// この回数だけ、上げるのに失敗する (圏外など)。
+  var failures = 0;
+
   @override
   Reference ref([String? path]) => _FakeRef(this, path!);
 
@@ -30,6 +33,10 @@ class _FakeRef implements Reference {
 
   @override
   UploadTask putData(Uint8List data, [SettableMetadata? metadata]) {
+    if (_storage.failures > 0) {
+      _storage.failures--;
+      throw FirebaseException(plugin: 'storage', code: 'retry-limit-exceeded');
+    }
     _storage.objects[_path] = data;
     _storage.types[_path] = metadata?.contentType;
     return _FakeUpload();
@@ -94,10 +101,8 @@ void main() {
       memoryId: 'm1',
       sources: [source.path],
     );
-    // 上げ終わるのを待たない作りなので、終わるのを少し待つ
-    for (var i = 0; i < 50 && storage.objects.isEmpty && errors.isEmpty; i++) {
-      await Future<void>.delayed(const Duration(milliseconds: 10));
-    }
+    // import は上げ終わるのを待たないので、上げ直しの処理で、途中のものが終わるまで待つ
+    await s.retryUploads();
     return paths.single;
   }
 
@@ -119,7 +124,8 @@ void main() {
     final path = await importOne(s, plain);
     expect(File(p.join(root.path, path)).existsSync(), isTrue);
     expect(storage.objects, isEmpty);
-    expect(errors.single, isA<PhotoKeyMissingException>());
+    expect(errors, isNotEmpty);
+    expect(errors, everyElement(isA<PhotoKeyMissingException>()));
   });
 
   test('相手の端末では、同じ鍵で開ける (取ってきて開き、手元に置く)', () async {
@@ -149,5 +155,71 @@ void main() {
       throwsA(isA<PhotoDecryptException>()),
     );
     expect(Directory(p.join(other.path, 'pairs')).existsSync(), isFalse);
+  });
+
+  group('上げられなかった写真は、記録しておいて上げ直す', () {
+    Future<String> importWithoutWaiting(FirebasePhotoStore s) async {
+      final source = File(p.join(root.path, 'picked.jpg'))
+        ..writeAsBytesSync(plain);
+      final path = (await s.import(
+        pairId: 'p1',
+        memoryId: 'm1',
+        sources: [source.path],
+      )).single;
+      await s.retryUploads(); // import が始めた分が終わるのを待つ
+      return path;
+    }
+
+    test('圏外などで失敗しても、次に上げ直すと上がる', () async {
+      final s = store(root, MemoryPhotoKeyStore({'p1': key}));
+      storage.failures = 1;
+      final path = await importWithoutWaiting(s);
+      expect(storage.objects, isEmpty);
+      expect(errors, isNotEmpty);
+      await s.retryUploads();
+      expect(storage.objects.keys, [path]);
+      // 上がったものは記録から外れ、もう上げない
+      storage.objects.clear();
+      await s.retryUploads();
+      expect(storage.objects, isEmpty);
+    });
+
+    test('アプリを起動し直しても、記録が残っていて上げ直せる', () async {
+      storage.failures = 1;
+      final path = await importWithoutWaiting(
+        store(root, MemoryPhotoKeyStore({'p1': key})),
+      );
+      expect(storage.objects, isEmpty);
+      await store(root, MemoryPhotoKeyStore({'p1': key})).retryUploads();
+      expect(storage.objects.keys, [path]);
+    });
+
+    test('鍵がなくて上げられなかった写真は、鍵を入れたあとに上がる', () async {
+      final keys = MemoryPhotoKeyStore();
+      final s = store(root, keys);
+      final path = await importWithoutWaiting(s);
+      expect(storage.objects, isEmpty);
+      await keys.write('p1', key);
+      await s.retryUploads();
+      expect(
+        await PhotoCipher(key).decrypt(storage.objects[path]!, path: path),
+        plain,
+      );
+    });
+
+    test('上がる前に思い出から外した写真・消した思い出の写真は、上げない', () async {
+      final s = store(root, MemoryPhotoKeyStore({'p1': key}));
+      storage.failures = 1;
+      final path = await importWithoutWaiting(s);
+      await s.deletePhotos(pairId: 'p1', memoryId: 'm1', photos: [path]);
+      await s.retryUploads();
+      expect(storage.objects, isEmpty);
+
+      storage.failures = 1;
+      await importWithoutWaiting(s);
+      await s.deleteMemory(pairId: 'p1', memoryId: 'm1', photos: const []);
+      await s.retryUploads();
+      expect(storage.objects, isEmpty);
+    });
   });
 }

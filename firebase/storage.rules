@@ -12,15 +12,16 @@ service firebase.storage {
       return request.auth != null && request.auth.uid in pair(pairId).members;
     }
 
-    // 解除したペアか。解除したあとは、上げることも消すこともできない (Firestore と同じく、共有が止まる。
-    // 30 日のあいだ、それぞれが自分の投稿を書き出せるように、相手が写真を消せないようにする)
+    // 解除したペアか。解除したあとは、上げることができない (Firestore と同じく、共有が止まる)
     function isUnpaired(pairId) {
       return pair(pairId).get('unpairedAt', null) != null;
     }
 
+    // 消すのは Cloud Functions だけ (思い出から外した・思い出ごと消したあとの cleanUpMemoryPhotos、
+    // 解除から 30 日後の purgeUnpairedPairs、アカウントの削除)。アプリからは消せない
+    // (思い出の変更が断られたのに写真だけ消える、ということが起きないように。functions/src/memoryPhotos.ts)
     match /pairs/{pairId}/{allPaths=**} {
       allow read: if isMember(pairId);
-      allow delete: if isMember(pairId) && !isUnpaired(pairId);
     }
 
     // 上げられるのは、アプリが使う置き場所 (storagePhotoPath。app/lib/data/photo_store.dart) だけ。

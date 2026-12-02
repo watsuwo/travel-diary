@@ -5,6 +5,7 @@
 //   - 通知の送信 (相手の動き。notifications.ts。決まりは notify.ts・docs/DESIGN.md の「通知」)
 //   - 時刻で送る通知 (予定の前日・翌朝の「思い出にする？」・記念日・1年前の今日・削除の予告。scheduledNotifications.ts・schedule.ts)
 //   - アカウントの削除 (deleteAccount。片づけ方は accountDeletion.ts)
+//   - 思い出から外した写真・消した思い出の写真を Storage から消す (cleanUpMemoryPhotos。memoryPhotos.ts)
 //   - 週末の案 (設定の保存・止める・別の案・この案で行く・木曜の夜の定期実行。suggestion/functions.ts)
 //   - 運営の管理画面 (adminConsole。consoles/admin.ts・docs/consoles.md)
 import { initializeApp } from 'firebase-admin/app';
@@ -80,6 +81,7 @@ export const joinPair = onCall({ region, maxInstances: 10, enforceAppCheck }, as
 });
 
 export { purgeUnpairedPairs } from './purgeUnpairedPairs.js';
+export { cleanUpMemoryPhotos } from './memoryPhotos.js';
 export { deleteAccount } from './deleteAccount.js';
 export { fetchPlacePreview } from './fetchPlacePreview.js';
 export {

@@ -63,7 +63,8 @@ NICT のサイバー攻撃分析チーム (LETTICE) が 2026-10-13 に注意を�
 - 写真は `pairs/{pairId}/` の下に置き、そのペアの 2 人だけが読み書きできる (Firestore の members を見る)
 - 上げられるのは、アプリが使う置き場所 `pairs/{pairId}/memories/{memoryId}/{file}` だけ
 - 上げられるのは `application/octet-stream` (端末で暗号化した写真) で 10MB 未満だけ。もとの画像 (`image/*`)・SVG・HTML などは断る。運営に見える形の写真を、アプリが誤って上げても通らない (2026-12-03)
-- 解除したペアには上げられず、消すこともできない (30 日のあいだに書き出す前に、相手に写真を消されないように。消すのは `purgeUnpairedPairs` だけ)
+- 解除したペアには上げられない
+- アプリからは消せない (2026-12-03)。消すのは Cloud Functions だけ: 思い出から外した・消したあとの `cleanUpMemoryPhotos` (思い出の変更がルールを通ってサーバーに届いたあとなので、解除したあとは思い出を変えられず、写真も消えない。30 日のあいだに書き出す前に、相手に写真を消されない)、解除から 30 日後の `purgeUnpairedPairs`、`deleteAccount`。前はアプリが Storage を直接消していて、思い出の変更が断られても写真だけ消えることがあった
 - テストは `firebase/tests/storage.rules.test.ts`
 
 ### Cloud Functions (公開している関数の一覧)
@@ -78,6 +79,7 @@ NICT のサイバー攻撃分析チーム (LETTICE) が 2026-10-13 に注意を�
 | `saveWeekendSettings`・`stopWeekendSuggestions`・`skipSuggestion`・`acceptSuggestion` | 呼び出し (onCall) | ログインが要る。ペアは `users/{uid}.pairId` (本人が書き換えられる) ではなく members で探し、相手のいる解除していないペアだけ (ほかのペアの案や設定は、ID を渡しても触れない。ペアの ID は入力に取らない)。入力の形を確かめる (駅の ID は英数字と `_`・`-` の 64 文字まで、好きな過ごし方は決まった値を 3 つまで、週は今週の土曜だけ、別の案の理由は決まった値だけ)。好きな過ごし方は呼んだ本人の分だけ書く。別の案は 1 週に 5 回まで。この案で行くは、予定の ID をペアと週から決め、案と予定を 1 つのトランザクションで書く (二重に押しても 1 つ)。**設定の保存は 1 人 1 時間 20 回まで** (保存のたびに案を作ると、地域の店とイベントを全部読むので)。同時に動く数は 10 まで。テストは `suggestion/requests.test.ts` と `suggestion/*.emulator.ts` (`cd firebase && npm run test:suggestion`) |
 | `adminConsole` | 呼び出し (onCall) | 運営の管理画面 (`admin/`) だけが呼ぶ。**Authentication のカスタムクレーム `admin: true` と、確かめ済みのメールアドレスの両方がないと `permission-denied`** (クレームは本人には付けられない。運営が手元の `consoles/setAdmin.ts` で付ける)。中身は `{ action }` で決まった 11 種類だけで、入力の形を確かめる (ID は英数字と `_`・`-` の 64 文字まで、イベントの直しで書ける項目は決まったものだけで、状態・確認の時刻・取り出しの結果は書けない、URL は http・https だけ)。返すのはイベント・巡回先・巡回の記録と、週ごとのペアの件数だけで、ペアの中身は返さない。巡回は規約を確かめた日がないと始められない。App Check は求めない (Web の管理画面は登録していない)。**1 人 1 時間 600 回まで**。同時に動く数は 5 まで。決まりは [consoles.md](consoles.md)、テストは `consoles/admin.test.ts` と `consoles/admin.emulator.ts` |
 | `notifyPlaceSaved`・`notifyPlanAdded`・`notifyMemoryAdded`・`notifyPairChanged`・`notifyQuestionAnswered` | Firestore の変化で動く | 外から直接は呼べない。送り先はいつもそのペアの members から決める (ほかのペアの人には送れない) |
+| `cleanUpMemoryPhotos` | Firestore の変化で動く (`memories`) | 外から直接は呼べない。消すのは、変わった思い出の置き場所 `pairs/{pairId}/memories/{memoryId}/` の下だけ。`photos` は相手も書ける値なので、ほかの思い出・ほかのペアのパスや `..` を含む名前は消さない (`memoryPhotos.test.ts`) |
 | `flushNotificationQueue`・`sendScheduledNotifications`・`purgeUnpairedPairs`・`sendWeekendSuggestions` | 時刻で動く (onSchedule) | Cloud Scheduler だけが呼ぶ。ペアは members から読む (`users/{uid}.pairId` は使わない) |
 
 時刻で動く関数は、だれかが作ったデータで全員の分が止まらないようにする (2026-11-28 のスキャンの指摘 F1〜F4・F12):

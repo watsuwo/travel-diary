@@ -23,6 +23,7 @@ flowchart LR
     notifyMemoryAdded
     notifyPairChanged
     notifyQuestionAnswered
+    cleanUpMemoryPhotos
   end
   subgraph Schedule["時刻で動く (Cloud Scheduler)"]
     flushNotificationQueue
@@ -32,6 +33,7 @@ flowchart LR
   end
   App --> FS[("Firestore")]
   Trigger --> FCM["Cloud Messaging"]
+  Trigger --> ST[("Storage")]
   Schedule --> FS
   Schedule --> FCM
 ```
@@ -90,15 +92,16 @@ App Check は求めない(Web の管理画面は登録していない)。運営�
 
 ### Firestore の変化で動く関数
 
-外から直接は呼べない。送り先はいつもそのペアの `members` から決める。決まりは `src/notify.ts` と [DESIGN.md](DESIGN.md) の「通知」。
+外から直接は呼べない。通知の送り先はいつもそのペアの `members` から決める。決まりは `src/notify.ts` と [DESIGN.md](DESIGN.md) の「通知」。
 
-| 関数 | きっかけ | 送る通知 |
+| 関数 | きっかけ | すること |
 | --- | --- | --- |
 | `notifyPlaceSaved` | `places` ができた | 相手が行きたい場所を保存した(続けて保存したらまとめる) |
 | `notifyPlanAdded` | `plans` ができた | 相手が予定を入れた |
 | `notifyMemoryAdded` | `memories` ができた | 相手が思い出を残した |
 | `notifyPairChanged` | `pairs/{pairId}` が変わった | 相手が加わった・ペアが解除された |
 | `notifyQuestionAnswered` | `questions` が書かれた | 相手が答えた・ふたりの答えがそろった |
+| `cleanUpMemoryPhotos` | `memories` が変わった・消えた | 思い出から外した写真・消した思い出の写真を Storage から消す(`src/memoryPhotos.ts`)。アプリは手元の写真だけを消す。思い出の変更がサーバーに届いてから消すので、変更が断られたときに、思い出が指したままの写真を消さない。消すのはその思い出の置き場所の下だけ。失敗したらやり直し(`retry`)、もう消えたものは飛ばす |
 
 夜(各自の時間帯の 22 時〜8 時)の通知は `users/{uid}/notifyQueue` にためて、朝に送る。
 

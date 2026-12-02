@@ -390,7 +390,7 @@ void main() {
       expect(repo.data!.memories.single.placeIds, [added.id]);
     });
 
-    testWidgets('詳細の編集で、写真を外して足せる。足した写真の名前は今の番号の続きになる', (t) async {
+    testWidgets('詳細の編集で、写真を外して足せる。足した写真の名前は、外した写真と重ならない', (t) async {
       final dir = Directory.systemTemp.createTempSync('picked');
       addTearDown(() => dir.deleteSync(recursive: true));
       final picked = File('${dir.path}/new.png')..writeAsBytesSync(_png);
@@ -432,7 +432,8 @@ void main() {
       // 写真のコピーは実際のファイル操作なので、待つ・描き直すをくり返して終わらせる
       // (負荷が高いと遅れるので、決まった回数ではなく、写真が入れ替わるまで待つ)
       for (var i = 0; i < 100; i++) {
-        if (repo.data!.memories.single.photos.contains('photos/m1/2.png')) {
+        final photos = repo.data!.memories.single.photos;
+        if (photos.length == 1 && photos.single != 'photos/m1/1.png') {
           break;
         }
         await t.runAsync(
@@ -442,9 +443,10 @@ void main() {
       }
       await t.pumpAndSettle();
 
-      // 1 番は外したが、名前は重ねない (相手の端末に残っている写真と取り違えないため)
-      expect(repo.data!.memories.single.photos, ['photos/m1/2.png']);
-      expect(File('${root.path}/photos/m1/2.png').existsSync(), isTrue);
+      // 名前は写真ごとの ID なので、外した写真とも、相手が足した写真とも重ならない
+      final added = repo.data!.memories.single.photos.single;
+      expect(added, matches(RegExp(r'^photos/m1/[a-z0-9]{20}\.png$')));
+      expect(File('${root.path}/$added').existsSync(), isTrue);
     });
 
     testWidgets('思い出にする画面で書きかけのまま戻ると聞き、「破棄」で閉じる', (t) async {

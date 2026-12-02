@@ -574,6 +574,22 @@ describe('firestore.rules', () => {
       await assertFails(ref(ALICE, 'memories', 'b').update({ placeIds: 'p1', ...touch() }));
       await assertFails(ref(ALICE, 'memories', 'b').update({ placeIds: [1], ...touch() }));
       await assertFails(ref(ALICE, 'memories', 'b').update({ placeIds: Array.from({ length: 31 }, (_, i) => `p${i}`), ...touch() }));
+      // 写真は、足したもの・外したものだけを書く (arrayUnion・arrayRemove)。1 回の書き込みで同じ項目を両方は書けないので、
+      // アプリは 1 つの batch に 2 つの update を入れる (FirestoreAppRepository.updateMemory)。それがルールを通ること
+      const FV = firebase.firestore.FieldValue;
+      const photo = (n: string) => `pairs/${PAIR}/memories/b/${n}.jpg`;
+      await assertSucceeds(ref(ALICE, 'memories', 'b').update({ photos: [photo('a'), photo('b')], ...touch() }));
+      const fs = db(ALICE);
+      const doc = fs.doc(`pairs/${PAIR}/memories/b`);
+      const batch = fs.batch();
+      batch.update(doc, { title: '鎌倉', date: '2024-05-11', placeIds: [], photos: FV.arrayUnion(photo('c')), ...touch() });
+      batch.update(doc, { photos: FV.arrayRemove(photo('a')), ...touch() });
+      await assertSucceeds(batch.commit());
+      let after: unknown;
+      await env.withSecurityRulesDisabled(async (ctx) => {
+        after = (await ctx.firestore().doc(`pairs/${PAIR}/memories/b`).get()).get('photos');
+      });
+      assert.deepEqual(after, [photo('b'), photo('c')]);
     });
 
     it('相手の呼び名は書き換えられない (自分の分だけ)', async () => {
