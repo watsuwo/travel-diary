@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/data/place_search.dart';
+import 'package:odekake_techo/data/photo_picker.dart';
+import 'package:odekake_techo/data/share_files.dart';
 import 'package:odekake_techo/data/app_lock_store.dart';
 import 'package:odekake_techo/data/app_repository.dart';
 import 'package:odekake_techo/data/authenticator.dart';
@@ -29,9 +31,7 @@ import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/state/app_controller.dart';
 import 'package:odekake_techo/state/app_lock_controller.dart';
 import 'package:odekake_techo/ui/app.dart';
-import 'package:odekake_techo/ui/make_memory_screen.dart';
 import 'package:odekake_techo/ui/map_view.dart';
-import 'package:odekake_techo/ui/unpair_screen.dart';
 
 class MemoryAppRepository extends WholeAppRepository {
   MemoryAppRepository([this.data, this.joinPairCall]);

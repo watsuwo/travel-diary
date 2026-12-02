@@ -7,11 +7,11 @@ import '../domain/models.dart';
 import '../domain/place_preview.dart';
 import '../domain/planning.dart';
 import '../state/app_controller.dart';
+import '../state/home_navigation.dart';
 import '../state/skipped_plans.dart';
 import 'confirm.dart';
 import 'date_pick_screen.dart';
 import 'format.dart';
-import 'home_shell.dart';
 import 'l10n.dart';
 import 'make_memory_screen.dart';
 import 'map_pick_screen.dart';
@@ -259,8 +259,8 @@ class PlaceDetailScreen extends ConsumerWidget {
                   onPressed: () {
                     Navigator.of(context).popUntil((r) => r.isFirst);
                     ref
-                        .read(calendarDayRequestProvider.notifier)
-                        .show(planned.date);
+                        .read(homeRequestProvider.notifier)
+                        .showDay(planned.date);
                   },
                 ),
         ),

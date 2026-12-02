@@ -1,9 +1,11 @@
 import 'dart:io';
+
+import '../data/photo_picker.dart';
+
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/photo_library.dart';
@@ -18,17 +20,6 @@ import 'save_action.dart';
 import 'memory_photo.dart';
 import 'place_field.dart';
 import 'section_heading.dart';
-
-/// 写真を選ぶ処理。テストで差し替える。
-final photoPickerProvider = Provider<Future<List<String>> Function()>(
-  (ref) => () async {
-    final files = await ImagePicker().pickMultiImage(
-      maxWidth: 2048,
-      imageQuality: 85,
-    );
-    return [for (final f in files) f.path];
-  },
-);
 
 /// 08 思い出にする。写真は自動で上げず、本人が選んだものだけを残す。
 /// 予定から思い出にするときは、その日の写真を候補に並べる (iOS だけ。docs/DESIGN.md の「08 思い出にする: その日の写真の候補」)。

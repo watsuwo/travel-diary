@@ -7,9 +7,9 @@ import '../domain/models.dart';
 import '../domain/planning.dart';
 import '../domain/questions.dart';
 import '../state/app_controller.dart';
+import '../state/home_navigation.dart';
 import '../state/skipped_plans.dart';
 import 'format.dart';
-import 'home_shell.dart';
 import 'l10n.dart';
 import 'make_memory_screen.dart';
 import 'question_screen.dart';
@@ -183,9 +183,7 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
     final today = ref.watch(clockProvider)();
     return InkWell(
       key: const Key('home.nextPlan'),
-      onTap: () => context
-          .findAncestorStateOfType<HomeShellState>()
-          ?.showOnCalendar(p.date),
+      onTap: () => ref.read(homeRequestProvider.notifier).showDay(p.date),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
         child: Row(
@@ -265,7 +263,6 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
       skipped: ref.watch(skippedPlanIdsProvider),
     );
     final place = places.isEmpty ? null : places[_candidate % places.length];
-    final shell = context.findAncestorStateOfType<HomeShellState>();
 
     Future<void> schedule(Place place, DateTime day) async {
       final messenger = ScaffoldMessenger.of(context);
@@ -319,7 +316,9 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
               key: const Key('home.suggest.openPlaces'),
               icon: Icons.favorite_border,
               label: l.homeSuggestOpenPlaces,
-              onPressed: () => shell?.select(2),
+              onPressed: () => ref
+                  .read(homeRequestProvider.notifier)
+                  .selectTab(HomeTabs.places),
             ),
           ] else ...[
             // 候補の場所。押すと場所の詳細 (行きたいのタブ)
@@ -512,9 +511,8 @@ class UpcomingCard extends ConsumerWidget {
                   title: Text(it.title),
                   subtitle: Text(formatDateWithRelative(l, it.date, today)),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context
-                      .findAncestorStateOfType<HomeShellState>()
-                      ?.showOnCalendar(it.date),
+                  onTap: () =>
+                      ref.read(homeRequestProvider.notifier).showDay(it.date),
                 ),
               ],
             ],
