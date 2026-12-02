@@ -15,7 +15,7 @@ test('in の問い合わせに渡すため、30 個ずつに分ける', () => {
   assert.deepEqual(chunks([]), []);
 });
 
-test('時間帯の一覧には正規の名前だけを入れる (表記の揺れで一覧を増やせない)', () => {
+test('時間帯の一覧には IANA の名前だけを入れる (表記の揺れ・時差の表記で一覧を増やせない)', () => {
   for (const tz of ['Asia/Tokyo', 'America/New_York', 'UTC', 'Asia/Calcutta']) assert.equal(isCanonicalTimeZone(tz), true, tz);
-  for (const tz of ['asia/tokyo', 'ASIA/TOKYO', 'Not/AZone', '', 'Asia/Tokyo ', 'x'.repeat(65)]) assert.equal(isCanonicalTimeZone(tz), false, tz);
+  for (const tz of ['asia/tokyo', 'ASIA/TOKYO', 'Not/AZone', '', 'Asia/Tokyo ', 'x'.repeat(65), '+05:30', '-11:59', '+0100']) assert.equal(isCanonicalTimeZone(tz), false, tz);
 });

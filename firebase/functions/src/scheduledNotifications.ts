@@ -23,20 +23,18 @@ type Send = typeof sendNow;
 /** 通知の設定を書いた人の時間帯の一覧 (サーバーだけが読み書きする。ルールにないのでアプリからは読めない)。 */
 export const ZONES_DOC = 'meta/notificationZones';
 
-/** 一覧に入れる時間帯の数の上限。IANA の名前は別名を入れても 600 ほどなので、正規の名前だけならここまで届かない。 */
+/** 一覧に入れる時間帯の数の上限。IANA の名前は 600 ほどなので、[isCanonicalTimeZone] を通るものだけならここまで届かない。 */
 export const MAX_ZONES = 1000;
 
+/** Intl が知っている IANA の時間帯の名前 (地域/都市の形。別名の Asia/Calcutta なども入る) と UTC。 */
+const KNOWN_ZONES = new Set([...Intl.supportedValuesOf('timeZone'), 'UTC']);
+
 /**
- * 正規の時間帯の名前か (Intl が読めて、読んだ名前が書いた名前と同じ)。`asia/tokyo` のような表記の揺れは断る。
- * 別名 (Asia/Calcutta など) は、端末が返すことがあるので受け付ける (それでも IANA の名前の数を超えない)。
+ * 一覧に入れてよい時間帯の名前か。IANA の名前の一覧にあるものだけ (600 ほど) を受け付ける。
+ * `asia/tokyo` のような表記の揺れ、`+05:30` のような時差の表記 (Intl は読めるが、数千とおり作れる) は断る。
  */
 export function isCanonicalTimeZone(tz: string): boolean {
-  if (tz.length > 64) return false;
-  try {
-    return new Intl.DateTimeFormat('en', { timeZone: tz }).resolvedOptions().timeZone === tz;
-  } catch {
-    return false;
-  }
+  return KNOWN_ZONES.has(tz);
 }
 
 /** [zones] のうち、[now] にその土地で 9 時・20 時のもの。時間帯として読めないものは除く。 */
@@ -163,7 +161,7 @@ async function sendForPair(p: QueryDocumentSnapshot, due: Due[], now: Date, send
  */
 export const trackNotificationZone = onDocumentWritten({ document: 'users/{uid}', region: 'asia-northeast1' }, async (event) => {
   const after = event.data?.after.get('notifications.timeZone');
-  // 時間帯の名前は本人が書ける値。表記の揺れ (大文字・小文字など) で一覧を増やせないよう、正規の名前だけを足す
+  // 時間帯の名前は本人が書ける値。表記の揺れや時差の表記で一覧を増やせないよう、IANA の名前だけを足す
   if (typeof after !== 'string' || !isCanonicalTimeZone(after)) return;
   if (getApps().length === 0) initializeApp();
   const ref = getFirestore().doc(ZONES_DOC);
