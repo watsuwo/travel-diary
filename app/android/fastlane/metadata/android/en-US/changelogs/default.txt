@@ -1,6 +1,6 @@
-・Search saved places by name or area, filter them by tag, area or who saved them, and sort them.
-・Search memories by title or place name, and sort them newest or oldest first.
-・Place tags are now six: Food, Shops, Sightseeing, Nature, Trips and Other.
-・Deleting a place that's in a plan now tells you the plan stays.
-・Fixed "Undo" messages piling up and showing on a different tab.
-・The birthday sheet's button now stays off until you turn the wheel.
+・The Places tab now switches between Want to go, Visited and All, and searching looks through everything.
+・Place tags are optional, shown as one small row in the save sheet. "Other" is gone.
+・Home's "To do" has buttons like "Make memory", and your partner's news shows photos.
+・Pick a month and year inside the date sheet. Chosen photos no longer appear twice.
+・Places and Memories now have a clear first step when empty.
+・New app icon: the character お with a pin.
