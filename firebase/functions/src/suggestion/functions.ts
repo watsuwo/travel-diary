@@ -14,7 +14,7 @@ import { parseSettings, routeFor, wants, type MessageVars } from '../notify.js';
 import { WEEKEND_SAVES_PER_USER } from '../rateLimit.js';
 import { localYmd } from '../schedule.js';
 import { weekendSaturday } from './compose.js';
-import { generateSuggestion, type SuggestionDoc } from './generate.js';
+import { generateSuggestion, sharedMaterials, type SuggestionDoc } from './generate.js';
 import { parseAcceptRequest, parseSettingsRequest, parseSkipRequest, planFromSuggestion, RequestError, suggestionPlanId } from './requests.js';
 
 const region = 'asia-northeast1';
@@ -170,9 +170,11 @@ type Send = (uid: string, kind: 'weekendIdea', vars: MessageVars, route: string,
 export async function runWeekly(fs: Firestore, today: string, send: Send): Promise<Record<string, number>> {
   const pairs = await fs.collection('pairs').where(new FieldPath('weekend', 'active'), '==', true).get();
   const tally: Record<string, number> = {};
+  // 同じ地域のペアは、イベント・スポットを 1 回だけ読む
+  const materials = sharedMaterials(fs);
   for (const p of pairs.docs) {
     try {
-      const result = await generateSuggestion(fs, { pairId: p.id, today });
+      const result = await generateSuggestion(fs, { pairId: p.id, today, materials });
       tally[result.kind] = (tally[result.kind] ?? 0) + 1;
       if (result.kind !== 'created') continue;
       const members = (p.get('members') as unknown[]).filter((m): m is string => typeof m === 'string').slice(0, 2);

@@ -153,6 +153,7 @@ crawlRuns/{runId}                        巡回の記録
 | `weather/{regionId}_{日付}` | `summary`・`precipitationProbability`・`source`(`気象庁`)・`fetchedAt` | crawler(木曜) |
 | `eventSources` | `regionId`・`name`・`url`・`spotId`・`detailLinkSelector`・`autoPublish`・`isActive`・`termsCheckedOn`・`consecutiveFailures`・`lastEventCount`・`lastCrawledAt`・`lastSuccessAt` | crawler。有効にするのは運営 |
 | `sourcePages` | `sourceId`・`url`・`contentHash`・`httpStatus`・`lastListedAt`・`lastFetchedAt`・`lastChangedAt` | crawler |
+| `meta/notificationZones` | `zones`(通知の設定を書いた人の時間帯の一覧) | `trackNotificationZone`。毎時の通知が、いま 9 時・20 時の時間帯を選ぶのに使う。アプリは読み書きできない |
 | `crawlRuns` | `kind`(`daily`・`verify`)・`startedAt`・`finishedAt`・`pagesFetched`・`pagesChanged`・`eventsExtracted`・`failures`・`errors` | crawler |
 
 イベントの項目は、odekake の列名(snake_case)を `crawler/src/db.ts` の `toDoc` で camelCase に置き換えたもの。くわしくは [event-collection.md](event-collection.md)。
@@ -161,9 +162,13 @@ crawlRuns/{runId}                        巡回の記録
 
 1 つの項目だけで絞る問い合わせは、Firestore が自動で作る索引で足りる。2 つ以上の項目で絞るものだけを書く。
 
+検索に使わない大きな項目は、自動の索引から外す(`fieldOverrides`。書き込みと保存の量を減らす): `events.extracted`(取り出しの結果と根拠の原文)・`crawlRuns.errors`。
+
 | コレクション | 範囲 | 項目 | 使うところ |
 | --- | --- | --- | --- |
 | `events` | コレクション | `status` ↑・`startsOn` ↑ | 木曜の取り直しで、次の週末に開く公開済みのイベントを探す(`publishedEventsBetween`) |
+| `events` | コレクション | `regionId` ↑・`status` ↑・`endsOn` ↑ | 週末の案の材料。地域の公開済みで、その週末より前に終わっていないもの(`loadMaterials`。終わったイベントは残るので、読まないように) |
+| `events` | コレクション | `status` ↑・`endsOn` ↑ | 管理画面のイベントの一覧。状態で絞り、終わりが近い順に 100 件ずつ読む(`eventsPage`) |
 | `suggestions` | コレクショングループ | `status` ↑・`date` ↑ | 土日の取り直しで、その日のこの案で行くにした案を探す(`eventsInConfirmedPlans`) |
 
 ## Storage

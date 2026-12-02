@@ -1,44 +1,97 @@
 // 時刻で送る通知 (毎時)。各自の時間帯で 9 時・20 時になった人に、その日の通知を送る。何を送るかは schedule.ts で決める。
-// 9 時・20 時の人がいないペアは、中身 (予定・思い出・記念日) を読まない。
+// 9 時・20 時の人がいないペアは読まない。
 import { getApps, initializeApp } from 'firebase-admin/app';
-import { type Firestore, getFirestore, type QueryDocumentSnapshot, Timestamp } from 'firebase-admin/firestore';
+import { FieldValue, type Firestore, getFirestore, type QueryDocumentSnapshot, Timestamp } from 'firebase-admin/firestore';
 import { logger } from 'firebase-functions';
+import { onDocumentWritten } from 'firebase-functions/v2/firestore';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
-import { localHour, parseSettings, wants } from './notify.js';
+import { isTimeZone, localHour, parseSettings, wants } from './notify.js';
 import { sendNow } from './notifications.js';
 import { EVENING_HOUR, localYmd, MORNING_HOUR, scheduledFor, type PairSnapshot, type SpecialDayDoc } from './schedule.js';
 
+// 全部のペア・全員の設定は読まない (2026-12-03)。いま 9 時・20 時の時間帯 (dueTimeZones) の人だけを users から探し、
+// その人が入っているペアだけを読む。時間帯の一覧は、通知の設定を書いたときに trackNotificationZone が足す。
 // 時間の上限は既定 (60 秒) より長くする。ペアごとに try で囲み、1 つのペアで失敗してもほかのペアは続ける
 export const sendScheduledNotifications = onSchedule({ schedule: 'every 1 hours', region: 'asia-northeast1', timeoutSeconds: 540 }, async () => {
   if (getApps().length === 0) initializeApp();
-  const fs = getFirestore();
-  const now = new Date();
-  const pairs = await fs.collection('pairs').get();
-  let sent = 0;
-  for (const p of pairs.docs) {
+  const sent = await runScheduled(getFirestore(), new Date(), sendNow);
+  logger.info('時刻の通知を送った', { sent });
+});
+
+type Send = typeof sendNow;
+
+/** 通知の設定を書いた人の時間帯の一覧 (サーバーだけが読み書きする。ルールにないのでアプリからは読めない)。 */
+export const ZONES_DOC = 'meta/notificationZones';
+
+/** [zones] のうち、[now] にその土地で 9 時・20 時のもの。時間帯として読めないものは除く。 */
+export function dueTimeZones(zones: readonly string[], now: Date): string[] {
+  return zones.filter((tz) => {
     try {
-      sent += await sendForPair(fs, p, now);
+      const h = localHour(now, tz);
+      return h === MORNING_HOUR || h === EVENING_HOUR;
+    } catch {
+      return false;
+    }
+  });
+}
+
+/** Firestore の in は 30 個までなので分ける。 */
+export function chunks<T>(xs: readonly T[], size = 30): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < xs.length; i += size) out.push(xs.slice(i, i + size));
+  return out;
+}
+
+interface Due {
+  uid: string;
+  raw: unknown;
+  settings: ReturnType<typeof parseSettings>;
+  hour: number;
+}
+
+function memberIds(v: unknown): string[] {
+  return Array.isArray(v) ? v.filter((m): m is string => typeof m === 'string').slice(0, 2) : [];
+}
+
+/** いま 9 時・20 時の人に、その人のペアの時刻の通知を送る。送った数を返す。 */
+export async function runScheduled(fs: Firestore, now: Date, send: Send): Promise<number> {
+  const zones = (await fs.doc(ZONES_DOC).get()).get('zones');
+  const due = dueTimeZones(Array.isArray(zones) ? zones.filter((z): z is string => typeof z === 'string') : [], now);
+  // いま 9 時・20 時の人 (uid → 設定)
+  const people = new Map<string, Due>();
+  for (const part of chunks(due)) {
+    const snap = await fs.collection('users').where('notifications.timeZone', 'in', part).get();
+    for (const u of snap.docs) {
+      const raw = u.get('notifications');
+      const settings = parseSettings(raw);
+      const hour = localHour(now, settings.timeZone);
+      if (hour === MORNING_HOUR || hour === EVENING_HOUR) people.set(u.id, { uid: u.id, raw, settings, hour });
+    }
+  }
+  // その人が入っているペア。解除したペアも (削除の予告を送るため)。users の pairId は抜けると消えるので、members で探す
+  const pairs = new Map<string, QueryDocumentSnapshot>();
+  for (const uid of people.keys()) {
+    const snap = await fs.collection('pairs').where('members', 'array-contains', uid).get();
+    for (const p of snap.docs) pairs.set(p.id, p);
+  }
+  let sent = 0;
+  for (const p of pairs.values()) {
+    try {
+      const forPair = memberIds(p.get('members')).flatMap((m) => people.get(m) ?? []);
+      sent += await sendForPair(p, forPair, now, send);
     } catch (e) {
       logger.error('ペアの時刻の通知を送れなかった', { error: String(e) });
     }
   }
-  logger.info('時刻の通知を送った', { sent });
-});
+  return sent;
+}
 
-/** 1 つのペアの、いま 9 時・20 時の人に送る。送った数を返す。 */
-async function sendForPair(fs: Firestore, p: QueryDocumentSnapshot, now: Date): Promise<number> {
+/** 1 つのペアの、いま 9 時・20 時の人 ([due]) に送る。送った数を返す。 */
+async function sendForPair(p: QueryDocumentSnapshot, due: Due[], now: Date, send: Send): Promise<number> {
+  if (due.length === 0) return 0;
   let sent = 0;
   const d = p.data();
-  const members = Array.isArray(d.members) ? d.members.filter((m): m is string => typeof m === 'string') : [];
-  // 各自の設定を読み、いまが 9 時・20 時の人だけを残す
-  const due = [];
-  for (const uid of members.slice(0, 2)) {
-    const raw = (await fs.doc(`users/${uid}`).get()).get('notifications');
-    const settings = parseSettings(raw);
-    const hour = localHour(now, settings.timeZone);
-    if (hour === MORNING_HOUR || hour === EVENING_HOUR) due.push({ uid, raw, settings, hour });
-  }
-  if (due.length === 0) return 0;
+  const members = memberIds(d.members);
 
   const [plans, memories, specialDays] = await Promise.all(
     ['plans', 'memories', 'specialDays'].map((c) => p.ref.collection(c).get()),
@@ -80,9 +133,22 @@ async function sendForPair(fs: Firestore, p: QueryDocumentSnapshot, now: Date): 
     });
     for (const it of items) {
       if (!wants(it.kind, settings)) continue;
-      await sendNow(uid, it.kind, it.vars, it.route, raw);
+      await send(uid, it.kind, it.vars, it.route, raw);
       sent++;
     }
   }
   return sent;
 }
+
+/**
+ * 通知の設定 (users/{uid}.notifications) を書いたら、その時間帯を一覧 (ZONES_DOC) に足す。
+ * 毎時の通知は、この一覧から「いま 9 時・20 時の時間帯」を選び、その人だけを読む。一覧から消すことはしない
+ * (だれも使わなくなった時間帯が残っても、その時間帯の人を探す問い合わせが 1 日に 2 回増えるだけ)。
+ */
+export const trackNotificationZone = onDocumentWritten({ document: 'users/{uid}', region: 'asia-northeast1' }, async (event) => {
+  const before = event.data?.before.get('notifications.timeZone');
+  const after = event.data?.after.get('notifications.timeZone');
+  if (typeof after !== 'string' || after === before || !isTimeZone(after)) return;
+  if (getApps().length === 0) initializeApp();
+  await getFirestore().doc(ZONES_DOC).set({ zones: FieldValue.arrayUnion(after) }, { merge: true });
+});

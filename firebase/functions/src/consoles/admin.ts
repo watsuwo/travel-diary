@@ -1,7 +1,7 @@
 // 運営の管理画面 (admin/) が呼ぶ関数 adminConsole。画面は Firestore を直接読み書きせず、ここだけを呼ぶ。
 // 決まりは docs/consoles.md、守りは docs/security.md。中身 (runAdminAction) は onCall の外に置き、エミュレーターで確かめる (admin.emulator.ts)。
 import { getApps, initializeApp } from 'firebase-admin/app';
-import { FieldValue, type DocumentData, type Firestore, getFirestore } from 'firebase-admin/firestore';
+import { FieldPath, FieldValue, type DocumentData, type Firestore, getFirestore } from 'firebase-admin/firestore';
 import { HttpsError, onCall, type CallableRequest } from 'firebase-functions/v2/https';
 import { assertNotLimited, byUser, count } from '../limits.js';
 import { ADMIN_CALLS_PER_USER } from '../rateLimit.js';
@@ -166,6 +166,53 @@ async function sourceNames(fs: Firestore): Promise<Map<string, string>> {
   return new Map(snap.docs.map((d) => [d.id, String(d.get('name') ?? '')]));
 }
 
+/** イベントの一覧の 1 回に出す数。 */
+export const EVENTS_PAGE = 100;
+/** 言葉で探すとき、1 回に読む数の上限 (言葉は DB で絞れないので、読んでから絞る)。 */
+const EVENTS_SCAN = 1000;
+
+/** 続きを読むための印 (終わりの日と ID)。 */
+interface Cursor {
+  endsOn: string;
+  id: string;
+}
+
+function parseCursor(v: unknown): Cursor {
+  const c = obj(v);
+  if (typeof c.endsOn !== 'string' || c.endsOn.length > 10) throw bad('cursor の値が違う');
+  return { endsOn: c.endsOn, id: id(c.id) };
+}
+
+/**
+ * 終わっていないイベントを、終わりが近い順に [EVENTS_PAGE] 件まで。状態は DB で絞り、言葉 (タイトルか会場名の部分一致) は
+ * 読んでから絞る。続きがあれば next に印を返す (次はその続きから読む)。全部は読まない。
+ */
+async function eventsPage(fs: Firestore, today: string, status: Status | null, query: string | null, after: Cursor | null) {
+  let q = fs.collection('events').where('endsOn', '>=', today);
+  if (status !== null) q = q.where('status', '==', status);
+  q = q.orderBy('endsOn').orderBy(FieldPath.documentId());
+  const docs: FirebaseFirestore.QueryDocumentSnapshot[] = [];
+  let cursor = after;
+  let scanned = 0;
+  const batch = query === null ? EVENTS_PAGE : 200;
+  while (docs.length < EVENTS_PAGE && scanned < EVENTS_SCAN) {
+    const snap = await (cursor ? q.startAfter(cursor.endsOn, cursor.id) : q).limit(batch).get();
+    scanned += snap.size;
+    for (const d of snap.docs) {
+      cursor = { endsOn: String(d.get('endsOn') ?? ''), id: d.id };
+      if (query === null || matches(d.data(), query)) docs.push(d);
+      if (docs.length === EVENTS_PAGE) return { docs, next: cursor };
+    }
+    if (snap.size < batch) return { docs, next: null };
+  }
+  // 言葉で探していて、読む上限に来た。ここまでの分と、続きの印を返す
+  return { docs, next: cursor };
+}
+
+function matches(e: Record<string, unknown>, query: string): boolean {
+  return String(e.title ?? '').toLowerCase().includes(query) || String(e.venueName ?? '').toLowerCase().includes(query);
+}
+
 /** 終わっていないイベント (終わりの日が今日より前のものは出さない)。 */
 async function upcomingEvents(fs: Firestore, today: string) {
   return (await fs.collection('events').where('endsOn', '>=', today).get()).docs;
@@ -204,13 +251,9 @@ export async function runAdminAction(fs: Firestore, data: unknown, ctx: Context)
       const status = input.status === undefined || input.status === null || input.status === '' ? null : input.status;
       if (status !== null && !(STATUSES as readonly unknown[]).includes(status)) throw bad('status の値が違う');
       const query = text(input.query, 'query', 100, false)?.toLowerCase() ?? null;
-      const [docs, names] = await Promise.all([upcomingEvents(fs, ctx.today), sourceNames(fs)]);
-      return docs
-        .map((d) => eventRow(d.id, d.data(), names))
-        .filter((e) => status === null || e.status === status)
-        .filter((e) => query === null || e.title.toLowerCase().includes(query) || e.venueName.toLowerCase().includes(query))
-        .sort((a, b) => a.startsOn.localeCompare(b.startsOn) || a.id.localeCompare(b.id))
-        .slice(0, 100);
+      const after = input.cursor === undefined || input.cursor === null ? null : parseCursor(input.cursor);
+      const [page, names] = await Promise.all([eventsPage(fs, ctx.today, status as Status | null, query, after), sourceNames(fs)]);
+      return { events: page.docs.map((d) => eventRow(d.id, d.data(), names)), next: page.next };
     }
 
     case 'event': {
