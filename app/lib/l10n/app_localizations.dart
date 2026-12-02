@@ -3158,6 +3158,126 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'登録'**
   String get homeBirthdayPromptAdd;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'元日'**
+  String get holidayNewYear;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'成人の日'**
+  String get holidayComingOfAge;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'建国記念の日'**
+  String get holidayFoundation;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'天皇誕生日'**
+  String get holidayEmperorBirthday;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'春分の日'**
+  String get holidayVernalEquinox;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'昭和の日'**
+  String get holidayShowa;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'憲法記念日'**
+  String get holidayConstitution;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'みどりの日'**
+  String get holidayGreenery;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'こどもの日'**
+  String get holidayChildren;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'海の日'**
+  String get holidayMarine;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'山の日'**
+  String get holidayMountain;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'敬老の日'**
+  String get holidayRespectAged;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'秋分の日'**
+  String get holidayAutumnalEquinox;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'スポーツの日'**
+  String get holidaySports;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'文化の日'**
+  String get holidayCulture;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'勤労感謝の日'**
+  String get holidayLaborThanksgiving;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'振替休日'**
+  String get holidaySubstitute;
+
+  /// 祝日の名前 (日本の国民の祝日)
+  ///
+  /// In ja, this message translates to:
+  /// **'国民の休日'**
+  String get holidayCitizens;
+
+  /// カレンダーの凡例: 祝日の印 (◆)
+  ///
+  /// In ja, this message translates to:
+  /// **'祝日'**
+  String get calendarLegendHoliday;
+
+  /// カレンダー: 選んだ日が祝日のときの 1 行。日付の読み上げにも使う
+  ///
+  /// In ja, this message translates to:
+  /// **'祝日: {name}'**
+  String calendarHolidayLine(String name);
 }
 
 class _AppLocalizationsDelegate
