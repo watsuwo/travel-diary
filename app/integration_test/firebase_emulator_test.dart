@@ -28,8 +28,10 @@ import 'package:odekake_techo/data/app_repository.dart';
 import 'package:odekake_techo/data/firebase_setup.dart';
 import 'package:odekake_techo/data/firebase_weekend_service.dart';
 import 'package:odekake_techo/data/firestore_app_repository.dart';
+import 'package:odekake_techo/data/photo_key_store.dart';
 import 'package:odekake_techo/data/photo_store.dart';
 import 'package:odekake_techo/domain/ids.dart';
+import 'package:odekake_techo/domain/photo_key.dart';
 import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/domain/weekend.dart';
 import 'package:odekake_techo/state/app_controller.dart';
@@ -1122,10 +1124,13 @@ void main() {
     final source = File('${tmp.path}/beach.jpg')
       ..writeAsBytesSync(List<int>.generate(1024, (i) => i % 256));
 
+    // 写真は端末で暗号化して上げる。ふたりは同じ写真の鍵を持つ (本番は招待のメッセージで渡す)
+    final photoKeys = MemoryPhotoKeyStore({pair.id: newPhotoKey()});
     final uploadErrors = <Object>[];
     final sakiPhotos = FirebasePhotoStore(
       Directory('${tmp.path}/saki')..createSync(),
       saki.storage,
+      photoKeys,
       onError: (e, _) => uploadErrors.add(e),
     );
     final paths = await sakiPhotos.import(
@@ -1148,6 +1153,7 @@ void main() {
     final otherPhone = FirebasePhotoStore(
       Directory('${tmp.path}/saki2')..createSync(),
       saki.storage,
+      photoKeys,
     );
     final got = await otherPhone.open(paths.single);
     expect(got.readAsBytesSync(), source.readAsBytesSync());
