@@ -6,16 +6,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../domain/anniversary.dart';
 import '../domain/ids.dart';
 import '../domain/models.dart';
 import '../domain/partner_news.dart';
 import '../domain/photo_key.dart';
 import '../domain/planning.dart';
-import '../domain/questions.dart';
-import '../domain/special_days.dart';
 import '../data/hint_store.dart';
+import '../domain/home_view.dart';
 import '../state/app_controller.dart';
+import '../state/home.dart';
 import '../state/notification_controller.dart';
 import '../state/place_visits.dart';
 import 'birthday_pick.dart';
@@ -51,105 +50,50 @@ class HomeTab extends ConsumerWidget {
         ),
       );
     }
-    final next = nextPlan(data.plans, today);
-    final startedOn = pair.startedOn;
-    final anniversary = startedOn == null
-        ? null
-        : nextAnniversary(startedOn, today);
-    final special = nextSpecialDay(data.specialDays, today);
-    ref.watch(dismissedHintsProvider); // 閉じたらすぐ消す
-    final showBirthdayPrompt =
-        !ref
-            .read(dismissedHintsProvider.notifier)
-            .isDismissed(birthdayPromptHint) &&
-        !data.specialDays.any(
-          (d) => d.kind == SpecialDayKind.birthday && d.createdBy == data.uid,
-        );
+    final view = watchHomeView(ref);
     final hints = ref.read(dismissedHintsProvider.notifier);
-    final awaiting = plansAwaitingMemory(
-      data.plans,
-      data.memories,
-      today,
-      skipped: ref.watch(skippedPlanIdsProvider),
-    );
-    // おでかけの直後 (3 日以内) は、面に「思い出にする」を出す。ほかはやることの行に
-    final nextIsToday = next != null && daysUntil(next.date, today) == 0;
-    final justWent = nextIsToday ? null : justWentPlan(awaiting, today);
-    // これから: 面に出した予定のほかの予定 (近い順に 3 つまで) と、1 か月以内の記念日・誕生日
-    final heroPlanId = justWent == null ? next?.id : null;
-    final laterPlans =
-        data.plans
-            .where(
-              (p) => !p.date.isBefore(dateOnly(today)) && p.id != heroPlanId,
-            )
-            .toList()
-          ..sort(comparePlans);
-    final upcoming = <UpcomingItem>[
-      for (final p in [
-        ...laterPlans.where((p) => daysUntil(p.date, today) == 0),
-        ...laterPlans.where((p) => daysUntil(p.date, today) > 0).take(3),
-      ])
-        (
-          key: Key('home.upcoming.${p.id}'),
-          icon: Icons.event,
-          special: false,
-          title: [?p.startTime, p.title].join('  '),
-          date: p.date,
-        ),
-    ];
-    if (anniversary != null && daysUntil(anniversary.date, today) <= 30) {
-      upcoming.add((
+    final next = view.next;
+    final justWent = view.justWent;
+    final nextIsToday = view.nextIsToday;
+    UpcomingItem item(HomeUpcoming u) => switch (u) {
+      UpcomingPlan(:final plan) => (
+        key: Key('home.upcoming.${plan.id}'),
+        icon: Icons.event,
+        special: false,
+        title: [?plan.startTime, plan.title].join('  '),
+        date: plan.date,
+      ),
+      UpcomingAnniversary(:final anniversary) => (
         key: const Key('home.nextAnniversary'),
         icon: Icons.flag_outlined,
         special: true,
         title: anniversaryLabel(l, anniversary),
         date: anniversary.date,
-      ));
-    }
-    if (special != null && daysUntil(special.date, today) <= 30) {
-      upcoming.add((
+      ),
+      UpcomingSpecialDay(:final day, :final date) => (
         key: const Key('home.nextSpecialDay'),
-        icon: special.day.kind == SpecialDayKind.birthday
+        icon: day.kind == SpecialDayKind.birthday
             ? Icons.cake_outlined
             : Icons.flag_outlined,
         special: true,
-        title: specialDayLabel(l, special.day, special.date),
-        date: special.date,
-      ));
-    }
-    upcoming.sort((a, b) => a.date.compareTo(b.date));
-    final todayItems = upcoming
-        .where((item) => daysUntil(item.date, today) == 0)
-        .toList();
-    final futureItems = upcoming
-        .where((item) => daysUntil(item.date, today) > 0)
-        .toList();
+        title: specialDayLabel(l, day, date),
+        date: date,
+      ),
+    };
+    final todayItems = [for (final u in view.today) item(u)];
+    final futureItems = [for (final u in view.later) item(u)];
     final todayCard = UpcomingCard(
       key: const Key('home.today'),
       title: l.calendarToday,
       items: todayItems,
     );
-    // 相手が残した思い出に、自分の写真も足してもらう (1 つだけ出す)
-    final forPhotos = partnerMemoriesForPhotos(
-      data.memories,
-      data.uid,
-      today,
-      dismissed: {
-        for (final m in data.memories)
-          if (hints.isDismissed(addPhotosHint(m.id))) m.id,
-      },
-    ).take(1);
-    final lookBack = lookBackMemories(data.memories, today);
-    // 懐かしむ思い出がない日は、前の思い出から 1 つ
-    final ofTheDay = lookBack.isEmpty
-        ? memoryOfTheDay(data.memories, today)
-        : null;
-    final news = partnerNews(data, today);
-    final question = todayQuestion(data, today);
-    // 自分がまだ答えていない (答える番がある) か
-    final askMe =
-        question?.stage == QuestionStage.open ||
-        question?.stage == QuestionStage.partnerAnswered;
+    final forPhotos = [?view.addPhotos];
+    final lookBack = view.lookBack;
+    final ofTheDay = view.ofTheDay;
+    final news = view.news;
+    final question = view.question;
+    final askMe = view.askMe;
+    final showBirthdayPrompt = view.showBirthdayPrompt;
     ref.watch(notificationsProvider); // 許可・閉じたことが変わったら出し直す
     final showNotificationPrompt = ref
         .read(notificationsProvider.notifier)
@@ -185,7 +129,7 @@ class HomeTab extends ConsumerWidget {
           _TodoGroup(
             title: l.homeTodoTitle,
             rows: [
-              for (final plan in awaiting.where((p) => p != justWent).take(3))
+              for (final plan in view.makeMemory)
                 _TodoRow(
                   key: Key('home.makeMemory.${plan.id}'),
                   icon: Icons.add_a_photo_outlined,
@@ -269,7 +213,7 @@ class HomeTab extends ConsumerWidget {
             ],
           ),
           // 今日の質問に答える前でも、これまでの質問は見られるようにする
-          if (question != null && askMe && answeredQuestions(data).isNotEmpty)
+          if (question != null && askMe && view.hasAnswered)
             const Align(
               alignment: Alignment.centerRight,
               child: QuestionHistoryButton(),
@@ -301,9 +245,7 @@ class HomeTab extends ConsumerWidget {
             QuestionCard(today: question),
           ],
           // 用意した質問を全部答え終えたら、カードの代わりに「これまでの質問」だけを置く
-          if (question == null &&
-              pair.isComplete &&
-              answeredQuestions(data).isNotEmpty)
+          if (question == null && pair.isComplete && view.hasAnswered)
             const Align(
               alignment: Alignment.centerRight,
               child: QuestionHistoryButton(),
@@ -369,12 +311,6 @@ class _PartnerNewsCard extends StatelessWidget {
     );
   }
 }
-
-/// 閉じた案内の名前 (端末に記録する)。変えると、閉じた案内がまた出る。
-const birthdayPromptHint = 'birthdayPrompt';
-
-/// 「あなたの写真も足す？」を閉じた・足した思い出。
-String addPhotosHint(String memoryId) => 'addPhotos.$memoryId';
 
 /// やることのまとまり。見出しと、同じ形の行を 1 枚のカードに並べる。行がなければ何も出さない。
 class _TodoGroup extends StatelessWidget {

@@ -15,16 +15,6 @@ import 'make_memory_screen.dart';
 import 'question_screen.dart';
 import 'section_heading.dart';
 
-/// 「思い出にする？」を面に出すのは、過ぎてからこの日数まで (それより前のものは、やることの行に出す)。
-const justWentDays = 3;
-
-/// 面に出す、おでかけが終わった予定。3 日以内に過ぎて、まだ思い出にしていないもの。なければ null。
-Plan? justWentPlan(List<Plan> awaiting, DateTime today) {
-  final p = awaiting.firstOrNull;
-  if (p == null) return null;
-  return dateOnly(today).difference(p.date).inDays <= justWentDays ? p : null;
-}
-
 /// 予定がないときの候補にする行きたい場所。これからの予定がなく、まだ行っていない場所を、新しく保存した順に。
 List<Place> suggestionPlaces(AppData data, Map<String, PlaceVisit> visits) =>
     rankPlaces(
