@@ -626,6 +626,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get saveFailed => '保存できませんでした。もう一度試してください。';
+
+  @override
   String get exportFailed => '書き出せませんでした。もう一度試してください。';
 
   @override

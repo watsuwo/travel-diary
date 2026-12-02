@@ -9,6 +9,7 @@ import 'diary_calendar.dart';
 import 'format.dart';
 import 'field_label.dart';
 import 'l10n.dart';
+import 'save_action.dart';
 import 'place_field.dart';
 import 'time_pick_sheet.dart';
 
@@ -86,23 +87,30 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
     final data = ref.read(appControllerProvider).value;
     final places = [for (final id in _placeIds) ?data?.placeById(id)];
     final title = _title.text.trim();
-    if (widget.editing case final plan?) {
-      await controller.updatePlan(
-        plan,
-        title: title,
-        date: _date,
-        places: places,
-        startTime: _startTime,
-      );
+    final saved = await trySave(context, () async {
+      if (widget.editing case final plan?) {
+        await controller.updatePlan(
+          plan,
+          title: title,
+          date: _date,
+          places: places,
+          startTime: _startTime,
+        );
+      } else {
+        await controller.addPlan(
+          title: title,
+          date: _date,
+          places: places,
+          startTime: _startTime,
+        );
+      }
+    });
+    if (!mounted) return;
+    if (saved) {
+      Navigator.of(context).pop();
     } else {
-      await controller.addPlan(
-        title: title,
-        date: _date,
-        places: places,
-        startTime: _startTime,
-      );
+      setState(() => _saving = false);
     }
-    if (mounted) Navigator.of(context).pop();
   }
 
   @override

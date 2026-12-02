@@ -121,6 +121,18 @@ class FirestoreAppRepository implements AppRepository {
     return Pair.fromJson(json);
   }
 
+  static T? _tryParse<T>(
+    QueryDocumentSnapshot<Map<String, dynamic>> d,
+    T Function(Map<String, Object?>) fromJson,
+  ) {
+    try {
+      return fromJson(_withId(d));
+    } on Object catch (e) {
+      debugPrint('読めない文書を飛ばした: ${d.reference.path} ($e)');
+      return null;
+    }
+  }
+
   /// 書き込みの完了 (サーバーの受け取り) を待たない。
   /// 書いたものはすぐ端末のキャッシュに入って [watch] に流れ、圏外なら通信が戻ったときに送られる。
   /// 待つと圏外で画面が止まる (pr-review 2.6)。ルールで拒まれたものはキャッシュから戻り、[watch] にも反映される。
@@ -283,7 +295,11 @@ class FirestoreAppRepository implements AppRepository {
     List<T> docs<T>(
       QuerySnapshot<Map<String, dynamic>> q,
       T Function(Map<String, Object?>) fromJson,
-    ) => [for (final d in q.docs) fromJson(_withId(d))];
+    ) => [
+      for (final d in q.docs)
+        // 読めない文書 (アプリを通さずに書かれた形のもの) は飛ばす。1 つのために一覧ごと止めない
+        if (_tryParse(d, fromJson) case final T v) v,
+    ];
 
     subs
       ..add(

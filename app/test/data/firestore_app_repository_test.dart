@@ -75,6 +75,29 @@ void main() {
     expect(place.updatedAt.isBefore(before), isFalse);
   });
 
+  test('読めない文書 (アプリを通さずに書かれた形) は飛ばし、ほかの文書は読む', () async {
+    await db.doc('users/alice').set({'pairId': 'pair'});
+    await db.doc('pairs/pair').set({
+      'members': ['alice'],
+      'inviteCode': 'ABC234',
+    });
+    final stamp = Timestamp.fromDate(DateTime(2024));
+    await db.doc('pairs/pair/memories/ok').set({
+      'title': '海',
+      'date': '2024-05-04',
+      'createdAt': stamp,
+      'updatedAt': stamp,
+    });
+    await db.doc('pairs/pair/memories/bad').set({
+      'title': 42,
+      'date': '2024-05-04',
+      'createdAt': stamp,
+      'updatedAt': stamp,
+    });
+    final now = await follow(repo('alice', join: noJoin));
+    expect(now().memories.map((m) => m.id), ['ok']);
+  });
+
   test('予定・思い出の編集は、アプリが書ける項目だけを書く (週末の案の項目・作った人はそのまま。写真は渡した並びで書く)', () async {
     await db.doc('users/alice').set({'pairId': 'pair'});
     await db.doc('pairs/pair').set({

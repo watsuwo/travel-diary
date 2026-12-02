@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/models.dart';
 import '../domain/planning.dart';
 import '../state/app_controller.dart';
+import '../state/skipped_plans.dart';
 import 'field_label.dart';
 import 'format.dart';
 import 'l10n.dart';
@@ -152,6 +153,7 @@ class _PlacePickSheetState extends ConsumerState<_PlacePickSheet> {
   Widget build(BuildContext context) {
     final data = ref.watch(appControllerProvider).requireValue;
     final today = ref.watch(clockProvider)();
+    final skipped = ref.watch(skippedPlanIdsProvider);
     final l = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
@@ -169,7 +171,13 @@ class _PlacePickSheetState extends ConsumerState<_PlacePickSheet> {
     String status(Place p) {
       final planned = upcomingPlanAt(data.plans, p.id, today);
       final visited = planned == null
-          ? lastVisitAt(data.plans, data.memories, p.id, today)
+          ? lastVisitAt(
+              data.plans,
+              data.memories,
+              p.id,
+              today,
+              skipped: skipped,
+            )
           : null;
       return [
         if (p.tag != null) placeTagLabel(l, p.tag!),
