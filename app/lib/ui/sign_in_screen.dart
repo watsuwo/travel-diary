@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/account_service.dart';
 import 'account_screen.dart';
+import 'google_logo.dart';
 import 'l10n.dart';
 import 'pairing_screen.dart';
 
@@ -41,6 +42,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     final service = ref.watch(accountServiceProvider)!;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final google = GoogleButtonColors.of(context);
     final l = context.l10n;
     final textStyle = theme.textTheme.titleMedium?.copyWith(
       fontWeight: FontWeight.w700,
@@ -75,17 +77,21 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                             foregroundColor: scheme.surface,
                             textStyle: textStyle,
                           ),
-                          icon: accountProviderMark(p, size: 20),
+                          icon: accountProviderMark(p),
                           label: Text(accountProviderLabel(l, p)),
                           onPressed: _busy ? null : () => _signIn(service, p),
                         ),
+                        // Google の公式の配色 (白地・黒地) と標準の色の G。Apple と同じ大きさ・同じ重さで並べる
                         AccountProvider.google => OutlinedButton.icon(
                           key: const Key('signIn.google'),
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size.fromHeight(52),
                             textStyle: textStyle,
+                            backgroundColor: google.fill,
+                            foregroundColor: google.text,
+                            side: BorderSide(color: google.stroke),
                           ),
-                          icon: accountProviderMark(p, size: 20),
+                          icon: accountProviderMark(p),
                           label: Text(accountProviderLabel(l, p)),
                           onPressed: _busy ? null : () => _signIn(service, p),
                         ),

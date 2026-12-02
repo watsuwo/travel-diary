@@ -15,12 +15,11 @@ String accountProviderLabel(AppLocalizations l, AccountProvider p) =>
       AccountProvider.google => l.accountContinueWithGoogle,
     };
 
-/// Apple・Google の印。Apple は Material のアイコン、Google は 4 色の G。
-Widget accountProviderMark(AccountProvider p, {double size = 24}) =>
-    switch (p) {
-      AccountProvider.apple => Icon(Icons.apple, size: size),
-      AccountProvider.google => GoogleLogo(size: size),
-    };
+/// ログインのボタンの印。Apple は Material のアイコン、Google は公式の G。
+Widget accountProviderMark(AccountProvider p) => switch (p) {
+  AccountProvider.apple => const Icon(Icons.apple, size: 20),
+  AccountProvider.google => const GoogleLogo(),
+};
 
 /// 設定の「アカウント」。ログインしているアカウント (Apple・Google) と、アカウントの削除の入口。
 class AccountScreen extends ConsumerWidget {
@@ -67,7 +66,11 @@ class AccountScreen extends ConsumerWidget {
             for (final a in service.links)
               SettingsRow(
                 key: Key('account.linked.${a.provider.name}'),
-                mark: accountProviderMark(a.provider, size: 20),
+                icon: a.provider == AccountProvider.apple ? Icons.apple : null,
+                // Google の G は、公式の地 (白か黒) の上に置く
+                leading: a.provider == AccountProvider.google
+                    ? const GoogleLogo(boxed: true)
+                    : null,
                 title: switch (a.provider) {
                   AccountProvider.apple => 'Apple',
                   AccountProvider.google => 'Google',

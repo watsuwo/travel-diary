@@ -257,18 +257,18 @@ class SettingsRow extends StatelessWidget {
   const SettingsRow({
     super.key,
     this.icon,
-    this.mark,
+    this.leading,
     required this.title,
     this.subtitle,
     this.onTap,
     this.trailing,
     this.destructive = false,
-  }) : assert(icon != null || mark != null);
+  }) : assert(icon != null || leading != null);
 
   final IconData? icon;
 
-  /// アイコンの代わりに出す印 (Google のロゴなど、色のあるもの)。
-  final Widget? mark;
+  /// アイコンの丸の代わりに、左に出すもの (Google のロゴなど、地の色まで決まっているもの)。大きさは丸と同じ 36。
+  final Widget? leading;
   final String title;
   final String? subtitle;
   final VoidCallback? onTap;
@@ -286,13 +286,14 @@ class SettingsRow extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
         child: Row(
           children: [
-            CircleAvatar(
-              radius: 18,
-              backgroundColor: destructive
-                  ? scheme.errorContainer
-                  : scheme.secondaryContainer,
-              child: mark ?? Icon(icon, size: 20, color: color),
-            ),
+            leading ??
+                CircleAvatar(
+                  radius: 18,
+                  backgroundColor: destructive
+                      ? scheme.errorContainer
+                      : scheme.secondaryContainer,
+                  child: Icon(icon, size: 20, color: color),
+                ),
             const SizedBox(width: 16),
             Expanded(
               child: Column(
