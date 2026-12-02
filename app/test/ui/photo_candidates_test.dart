@@ -138,6 +138,22 @@ void main() {
     expect(shown, ['cafe', 'morning', 'night']);
   });
 
+  testWidgets('候補を全部選んだら、そう書く', (t) async {
+    final library = FakePhotoLibrary(photos: photos(), files: files());
+    await open(t, library, fromPlan: plan);
+    await t.tap(find.byKey(const Key('memory.candidates.show')));
+    await t.pumpAndSettle();
+    for (final id in ['cafe', 'morning', 'night']) {
+      await t.tap(find.byKey(Key('memory.candidate.$id')));
+      await t.pump();
+    }
+    expect(
+      find.byKey(const Key('memory.candidates.allChosen')),
+      findsOneWidget,
+    );
+    expect(find.text('その日の写真は、すべて選びました。'), findsOneWidget);
+  });
+
   testWidgets('選んだ写真だけを思い出に残す', (t) async {
     final library = FakePhotoLibrary(photos: photos(), files: files());
     final repo = await open(t, library, fromPlan: plan);
@@ -145,10 +161,20 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('memory.candidate.cafe')));
     await t.tap(find.byKey(const Key('memory.candidate.night')));
-    // 押し直すと外れる
-    await t.tap(find.byKey(const Key('memory.candidate.morning')));
+    // 押した写真は「残す写真」に移る (候補には残らない)。そこの「×」で外すと、候補に戻る
     await t.tap(find.byKey(const Key('memory.candidate.morning')));
     await t.pump();
+    expect(find.byKey(const Key('memory.candidate.morning')), findsNothing);
+    expect(find.byKey(const Key('memory.chosen.morning')), findsOneWidget);
+    await t.tap(
+      find.descendant(
+        of: find.byKey(const Key('memory.chosen.morning')),
+        matching: find.byIcon(Icons.close),
+      ),
+    );
+    await t.pump();
+    expect(find.byKey(const Key('memory.candidate.morning')), findsOneWidget);
+    expect(find.byKey(const Key('memory.chosen.morning')), findsNothing);
     // 写真のファイルを写すのは本物のファイルの操作なので、本物の時間で待つ
     await t.runAsync(() async {
       await t.tap(find.byKey(const Key('memory.save')));
@@ -210,17 +236,15 @@ void main() {
     expect(find.byKey(const Key('memory.candidate.cafe')), findsNothing);
   });
 
-  testWidgets('選んだ候補は、選んだことを読み上げる', (t) async {
+  testWidgets('候補の写真は、何枚目かを読み上げる', (t) async {
     final handle = t.ensureSemantics();
     final library = FakePhotoLibrary(photos: photos(), files: files());
     await open(t, library, fromPlan: plan);
     await t.tap(find.byKey(const Key('memory.candidates.show')));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('memory.candidate.cafe')));
-    await t.pump();
     expect(
       t.getSemantics(find.byKey(const Key('memory.candidate.cafe'))),
-      isSemantics(label: '1枚目の写真', isSelected: true, isButton: true),
+      isSemantics(label: '1枚目の写真', isButton: true, hasTapAction: true),
     );
     handle.dispose();
   });

@@ -238,6 +238,7 @@
   "makeMemoryCandidatesTitle": "Photos from that day",
   "makeMemoryCandidatesShow": "Show photos from that day",
   "makeMemoryCandidatesEmpty": "No photos from that day.",
+  "makeMemoryCandidatesAllChosen": "You've chosen all the photos from that day.",
   "makeMemoryCandidatesDenied": "Photo access isn't allowed.",
   "makeMemoryCandidatesOpenSettings": "Open settings",
   "makeMemoryCandidateLabel": "Photo {index}",

@@ -950,6 +950,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get makeMemoryCandidatesEmpty => 'No photos from that day.';
 
   @override
+  String get makeMemoryCandidatesAllChosen =>
+      'You\'ve chosen all the photos from that day.';
+
+  @override
   String get makeMemoryCandidatesDenied => 'Photo access isn\'t allowed.';
 
   @override

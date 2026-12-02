@@ -1509,6 +1509,12 @@ abstract class AppLocalizations {
   /// **'その日の写真はありません。'**
   String get makeMemoryCandidatesEmpty;
 
+  /// 思い出にする画面: 予定の日の写真を、候補から全部選んだとき
+  ///
+  /// In ja, this message translates to:
+  /// **'その日の写真は、すべて選びました。'**
+  String get makeMemoryCandidatesAllChosen;
+
   /// 思い出にする画面: 写真の許可を断られているとき
   ///
   /// In ja, this message translates to:

@@ -413,19 +413,28 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
         key: const Key('memory.candidates.empty'),
       );
     }
+    // 押した写真は、下の「残す写真」に移る (候補には残さない。同じ写真を 2 か所に出さない)
     final scheme = Theme.of(context).colorScheme;
+    final shelf = [
+      for (final c in candidates)
+        if (!_chosen.contains(c.id)) c,
+    ];
+    if (shelf.isEmpty) {
+      return Text(
+        l.makeMemoryCandidatesAllChosen,
+        key: const Key('memory.candidates.allChosen'),
+      );
+    }
     return SizedBox(
       height: 96,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        itemCount: candidates.length,
+        itemCount: shelf.length,
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, i) {
-          final c = candidates[i];
-          final chosen = _chosen.contains(c.id);
+          final c = shelf[i];
           return Semantics(
             label: l.makeMemoryCandidateLabel(i + 1),
-            selected: chosen,
             button: true,
             excludeSemantics: true,
             onTap: () => _toggle(c.id),
@@ -436,25 +445,20 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
               child: Stack(
                 children: [
                   _thumbnail(c.id),
-                  // 選んだものは、枠と印で分かるようにする (色だけに頼らない)
-                  if (chosen)
-                    Positioned.fill(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: scheme.primary, width: 3),
-                        ),
-                      ),
-                    ),
+                  // 押すと残す写真に入ると分かる「+」
                   Positioned(
                     right: 4,
                     top: 4,
-                    child: Icon(
-                      chosen
-                          ? Icons.check_circle
-                          : Icons.radio_button_unchecked,
-                      color: chosen ? scheme.primary : scheme.surface,
-                      size: 22,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: scheme.surface,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.add_circle,
+                        color: scheme.primary,
+                        size: 24,
+                      ),
                     ),
                   ),
                 ],
