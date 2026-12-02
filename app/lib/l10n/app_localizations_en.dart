@@ -2007,4 +2007,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoLockedLabel => 'Cannot open without the photo key';
+
+  @override
+  String get holidayNewYear => 'New Year\'s Day';
+
+  @override
+  String get holidayComingOfAge => 'Coming of Age Day';
+
+  @override
+  String get holidayFoundation => 'National Foundation Day';
+
+  @override
+  String get holidayEmperorBirthday => 'Emperor\'s Birthday';
+
+  @override
+  String get holidayVernalEquinox => 'Vernal Equinox Day';
+
+  @override
+  String get holidayShowa => 'Showa Day';
+
+  @override
+  String get holidayConstitution => 'Constitution Memorial Day';
+
+  @override
+  String get holidayGreenery => 'Greenery Day';
+
+  @override
+  String get holidayChildren => 'Children\'s Day';
+
+  @override
+  String get holidayMarine => 'Marine Day';
+
+  @override
+  String get holidayMountain => 'Mountain Day';
+
+  @override
+  String get holidayRespectAged => 'Respect for the Aged Day';
+
+  @override
+  String get holidayAutumnalEquinox => 'Autumnal Equinox Day';
+
+  @override
+  String get holidaySports => 'Sports Day';
+
+  @override
+  String get holidayCulture => 'Culture Day';
+
+  @override
+  String get holidayLaborThanksgiving => 'Labor Thanksgiving Day';
+
+  @override
+  String get holidaySubstitute => 'Substitute Holiday';
+
+  @override
+  String get holidayCitizens => 'Citizens\' Holiday';
+
+  @override
+  String get calendarLegendHoliday => 'Holiday';
+
+  @override
+  String calendarHolidayLine(String name) {
+    return 'Holiday: $name';
+  }
 }

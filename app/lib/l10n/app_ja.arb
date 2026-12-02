@@ -2553,5 +2553,90 @@
   "photoLockedLabel": "写真の鍵がないため、開けません",
   "@photoLockedLabel": {
     "description": "写真が開けないときの読み上げ (鍵がこの端末にない)"
+  },
+  "holidayNewYear": "元日",
+  "@holidayNewYear": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidayComingOfAge": "成人の日",
+  "@holidayComingOfAge": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidayFoundation": "建国記念の日",
+  "@holidayFoundation": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidayEmperorBirthday": "天皇誕生日",
+  "@holidayEmperorBirthday": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidayVernalEquinox": "春分の日",
+  "@holidayVernalEquinox": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidayShowa": "昭和の日",
+  "@holidayShowa": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidayConstitution": "憲法記念日",
+  "@holidayConstitution": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidayGreenery": "みどりの日",
+  "@holidayGreenery": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidayChildren": "こどもの日",
+  "@holidayChildren": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidayMarine": "海の日",
+  "@holidayMarine": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidayMountain": "山の日",
+  "@holidayMountain": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidayRespectAged": "敬老の日",
+  "@holidayRespectAged": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidayAutumnalEquinox": "秋分の日",
+  "@holidayAutumnalEquinox": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidaySports": "スポーツの日",
+  "@holidaySports": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidayCulture": "文化の日",
+  "@holidayCulture": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidayLaborThanksgiving": "勤労感謝の日",
+  "@holidayLaborThanksgiving": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidaySubstitute": "振替休日",
+  "@holidaySubstitute": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "holidayCitizens": "国民の休日",
+  "@holidayCitizens": {
+    "description": "祝日の名前 (日本の国民の祝日)"
+  },
+  "calendarLegendHoliday": "祝日",
+  "@calendarLegendHoliday": {
+    "description": "カレンダーの凡例: 祝日の印 (◆)"
+  },
+  "calendarHolidayLine": "祝日: {name}",
+  "@calendarHolidayLine": {
+    "description": "カレンダー: 選んだ日が祝日のときの 1 行。日付の読み上げにも使う",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

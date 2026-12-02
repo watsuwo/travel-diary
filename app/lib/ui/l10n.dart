@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/app_repository.dart';
 import '../domain/anniversary.dart';
+import '../domain/holidays.dart';
 import '../domain/models.dart';
 import '../domain/special_days.dart';
 import '../domain/weekend.dart';
@@ -15,6 +16,28 @@ extension L10nContext on BuildContext {
   /// いまの言語の文言。
   AppLocalizations get l10n => AppLocalizations.of(this);
 }
+
+/// 祝日の名前 (海の日・振替休日など)。
+String holidayName(AppLocalizations l, Holiday h) => switch (h) {
+  Holiday.newYear => l.holidayNewYear,
+  Holiday.comingOfAge => l.holidayComingOfAge,
+  Holiday.foundation => l.holidayFoundation,
+  Holiday.emperorBirthday => l.holidayEmperorBirthday,
+  Holiday.vernalEquinox => l.holidayVernalEquinox,
+  Holiday.showa => l.holidayShowa,
+  Holiday.constitution => l.holidayConstitution,
+  Holiday.greenery => l.holidayGreenery,
+  Holiday.children => l.holidayChildren,
+  Holiday.marine => l.holidayMarine,
+  Holiday.mountain => l.holidayMountain,
+  Holiday.respectAged => l.holidayRespectAged,
+  Holiday.autumnalEquinox => l.holidayAutumnalEquinox,
+  Holiday.sports => l.holidaySports,
+  Holiday.culture => l.holidayCulture,
+  Holiday.laborThanksgiving => l.holidayLaborThanksgiving,
+  Holiday.substitute => l.holidaySubstitute,
+  Holiday.citizens => l.holidayCitizens,
+};
 
 /// 記念日の表示名 (3か月記念日・1周年・100日目)。
 String anniversaryLabel(AppLocalizations l, Anniversary a) => switch (a.kind) {
