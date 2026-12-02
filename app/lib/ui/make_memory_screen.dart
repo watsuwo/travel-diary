@@ -14,6 +14,7 @@ import 'confirm.dart';
 import 'diary_calendar.dart';
 import 'format.dart';
 import 'l10n.dart';
+import 'save_action.dart';
 import 'memory_photo.dart';
 import 'place_field.dart';
 import 'section_heading.dart';
@@ -144,30 +145,37 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
   Future<void> _save() async {
     setState(() => _saving = true);
     final controller = ref.read(appControllerProvider.notifier);
-    if (widget.editing case final memory?) {
-      await controller.updateMemory(
-        memory,
+    // 写真をアプリのフォルダに写すところで失敗し得る (空きがない・もとの写真が消えたなど)
+    final saved = await trySave(context, () async {
+      if (widget.editing case final memory?) {
+        await controller.updateMemory(
+          memory,
+          title: _title.text.trim(),
+          date: _date,
+          placeIds: _placeIds,
+          keepPhotos: _kept,
+          addPhotoSources: _photos,
+        );
+        return;
+      }
+      // 選んだ候補だけをファイルにして残す (選ばなかった写真は読まない・送らない)
+      final chosen = <String>[
+        for (final id in _chosen.toList()) ?await _library.filePath(id),
+      ];
+      await controller.addMemory(
         title: _title.text.trim(),
         date: _date,
+        fromPlan: widget.fromPlan,
         placeIds: _placeIds,
-        keepPhotos: _kept,
-        addPhotoSources: _photos,
+        photoSources: [...chosen, ..._photos],
       );
-      if (mounted) Navigator.of(context).pop();
-      return;
+    });
+    if (!mounted) return;
+    if (saved) {
+      Navigator.of(context).pop();
+    } else {
+      setState(() => _saving = false);
     }
-    // 選んだ候補だけをファイルにして残す (選ばなかった写真は読まない・送らない)
-    final chosen = <String>[
-      for (final id in _chosen.toList()) ?await _library.filePath(id),
-    ];
-    await controller.addMemory(
-      title: _title.text.trim(),
-      date: _date,
-      fromPlan: widget.fromPlan,
-      placeIds: _placeIds,
-      photoSources: [...chosen, ..._photos],
-    );
-    if (mounted) Navigator.of(context).pop();
   }
 
   @override

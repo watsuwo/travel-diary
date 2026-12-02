@@ -1,16 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../data/hint_store.dart';
 import '../data/list_settings_store.dart';
 import '../domain/list_filters.dart';
 import '../domain/models.dart';
 import '../domain/planning.dart';
 import '../state/app_controller.dart';
+import '../state/skipped_plans.dart';
 import '../state/weekend_controller.dart';
 import 'empty_guide.dart';
 import 'format.dart';
-import 'home_tab.dart' show skippedPlanIds;
 import 'how_to_screen.dart';
 import 'l10n.dart';
 import 'list_filter_widgets.dart';
@@ -71,7 +70,7 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
         : _sort;
     final filter = _filter.copyWith(query: _search.text);
     // 行った場所 (思い出か過ぎた予定があり、これからの予定がない) は、まだ行っていない場所と分ける
-    final skipped = skippedPlanIds(ref.watch(dismissedHintsProvider));
+    final skipped = ref.watch(skippedPlanIdsProvider);
     bool visited(Place p) =>
         upcomingPlanAt(data.plans, p.id, today) == null &&
         lastVisitAt(data.plans, data.memories, p.id, today, skipped: skipped) !=
@@ -365,7 +364,7 @@ class PlaceTile extends ConsumerWidget {
             data.memories,
             place.id,
             today,
-            skipped: skippedPlanIds(ref.watch(dismissedHintsProvider)),
+            skipped: ref.watch(skippedPlanIdsProvider),
           )
         : null;
     final theme = Theme.of(context);

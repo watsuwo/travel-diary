@@ -335,4 +335,30 @@ void main() {
     expect(old.inviteIssuedAt, isNull);
     expect(old.inviteExpired(DateTime(2026, 11, 1)), isTrue);
   });
+
+  test('場所の ID・写真のパスに文字列でない値が入っていても、それだけを捨てて読む', () {
+    final j = {
+      'id': 'm1',
+      'title': '海',
+      'date': '2024-05-04',
+      'createdAt': '2024-05-04T00:00:00.000',
+      'updatedAt': '2024-05-04T00:00:00.000',
+      'placeIds': ['a', 42, null],
+      'photos': [
+        {'bad': 'map'},
+        'pairs/p/memories/m1/1.jpg',
+      ],
+    };
+    final m = Memory.fromJson(j);
+    expect(m.placeIds, ['a']);
+    expect(m.photos, ['pairs/p/memories/m1/1.jpg']);
+    expect(Memory.fromJson({...j, 'photos': 'not a list'}).photos, isEmpty);
+    expect(
+      Plan.fromJson({
+        ...j,
+        'placeIds': [1, 'b'],
+      }).placeIds,
+      ['b'],
+    );
+  });
 }

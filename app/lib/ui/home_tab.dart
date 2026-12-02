@@ -14,6 +14,7 @@ import '../domain/special_days.dart';
 import '../data/hint_store.dart';
 import '../state/app_controller.dart';
 import '../state/notification_controller.dart';
+import '../state/skipped_plans.dart';
 import 'birthday_pick.dart';
 import 'format.dart';
 import 'home_hero.dart';
@@ -66,10 +67,7 @@ class HomeTab extends ConsumerWidget {
       data.plans,
       data.memories,
       today,
-      skipped: {
-        for (final p in data.plans)
-          if (hints.isDismissed(skipMemoryHint(p.id))) p.id,
-      },
+      skipped: ref.watch(skippedPlanIdsProvider),
     );
     // おでかけの直後 (3 日以内) は、面に「思い出にする」を出す。ほかはやることの行に
     final nextIsToday = next != null && daysUntil(next.date, today) == 0;
@@ -371,15 +369,6 @@ class _PartnerNewsCard extends StatelessWidget {
 
 /// 閉じた案内の名前 (端末に記録する)。変えると、閉じた案内がまた出る。
 const birthdayPromptHint = 'birthdayPrompt';
-
-/// 「行かなかった」を押した予定 (もう「思い出にする？」を出さない)。
-String skipMemoryHint(String planId) => 'skipMemory.$planId';
-
-/// この端末で「行かなかった」を押した予定 (閉じた案内の一覧から取り出す)。
-Set<String> skippedPlanIds(Set<String> dismissed) => {
-  for (final h in dismissed)
-    if (h.startsWith('skipMemory.')) h.substring('skipMemory.'.length),
-};
 
 /// 「あなたの写真も足す？」を閉じた・足した思い出。
 String addPhotosHint(String memoryId) => 'addPhotos.$memoryId';

@@ -42,7 +42,7 @@ List<DateTime> visitDates(
   Iterable<Memory> memories,
   String placeId,
   DateTime today, {
-  Set<String> skipped = const {},
+  required Set<String> skipped,
 }) {
   final t = dateOnly(today);
   final days = <DateTime>{
@@ -63,7 +63,7 @@ DateTime? lastVisitAt(
   Iterable<Memory> memories,
   String placeId,
   DateTime today, {
-  Set<String> skipped = const {},
+  required Set<String> skipped,
 }) => visitDates(plans, memories, placeId, today, skipped: skipped).firstOrNull;
 
 /// 行きたい場所の、過ぎた予定のうち、まだ思い出にしていない (「行かなかった」も押していない) いちばん新しいもの。
@@ -72,7 +72,7 @@ Plan? pastPlanAwaitingMemory(
   Iterable<Memory> memories,
   String placeId,
   DateTime today, {
-  Set<String> skipped = const {},
+  required Set<String> skipped,
 }) {
   final t = dateOnly(today);
   // 予定から作った思い出と、同じ日にこの場所を付けた思い出があれば、思い出にしたとみなす
@@ -147,7 +147,7 @@ List<Plan> plansAwaitingMemory(
   Iterable<Plan> plans,
   Iterable<Memory> memories,
   DateTime today, {
-  Set<String> skipped = const {},
+  required Set<String> skipped,
 }) {
   final t = dateOnly(today);
   final since = DateTime(t.year, t.month, t.day - makeMemoryPromptDays);

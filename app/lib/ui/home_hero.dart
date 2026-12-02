@@ -7,9 +7,9 @@ import '../domain/models.dart';
 import '../domain/planning.dart';
 import '../domain/questions.dart';
 import '../state/app_controller.dart';
+import '../state/skipped_plans.dart';
 import 'format.dart';
 import 'home_shell.dart';
-import 'home_tab.dart' show skipMemoryHint;
 import 'l10n.dart';
 import 'make_memory_screen.dart';
 import 'question_screen.dart';
@@ -26,11 +26,16 @@ Plan? justWentPlan(List<Plan> awaiting, DateTime today) {
 }
 
 /// 予定がないときの候補にする行きたい場所。これからの予定がなく、まだ行っていない場所を、新しく保存した順に。
-List<Place> suggestionPlaces(AppData data, DateTime today) => rankPlaces(
+List<Place> suggestionPlaces(
+  AppData data,
+  DateTime today, {
+  required Set<String> skipped,
+}) => rankPlaces(
   data.places.where(
     (p) =>
         upcomingPlanAt(data.plans, p.id, today) == null &&
-        lastVisitAt(data.plans, data.memories, p.id, today) == null,
+        lastVisitAt(data.plans, data.memories, p.id, today, skipped: skipped) ==
+            null,
   ),
 );
 
@@ -254,7 +259,11 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
     final today = ref.watch(clockProvider)();
     final busy = {for (final p in data.plans) p.date, ...data.busyDays};
     final day = suggestDates(today, busy, count: 1).firstOrNull;
-    final places = suggestionPlaces(data, today);
+    final places = suggestionPlaces(
+      data,
+      today,
+      skipped: ref.watch(skippedPlanIdsProvider),
+    );
     final place = places.isEmpty ? null : places[_candidate % places.length];
     final shell = context.findAncestorStateOfType<HomeShellState>();
 

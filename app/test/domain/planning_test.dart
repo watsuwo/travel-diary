@@ -132,7 +132,12 @@ void main() {
         planId: '1',
       ),
     ];
-    final r = plansAwaitingMemory(plans, memories, DateTime(2024, 5, 4));
+    final r = plansAwaitingMemory(
+      plans,
+      memories,
+      DateTime(2024, 5, 4),
+      skipped: const {},
+    );
     expect(r.map((p) => p.id), ['3', '2']);
   });
 
@@ -373,8 +378,14 @@ void main() {
         DateTime(2024, 2, 1),
         DateTime(2023, 1, 1),
       ]);
-      expect(lastVisitAt(plans, memories, 'z', today), DateTime(2024, 4, 1));
-      expect(lastVisitAt(plans, memories, 'w', today), isNull);
+      expect(
+        lastVisitAt(plans, memories, 'z', today, skipped: const {}),
+        DateTime(2024, 4, 1),
+      );
+      expect(
+        lastVisitAt(plans, memories, 'w', today, skipped: const {}),
+        isNull,
+      );
       expect(
         pastPlanAwaitingMemory(
           plans,
@@ -385,7 +396,10 @@ void main() {
         )?.id,
         'apr',
       );
-      expect(pastPlanAwaitingMemory(plans, memories, 'y', today), isNull);
+      expect(
+        pastPlanAwaitingMemory(plans, memories, 'y', today, skipped: const {}),
+        isNull,
+      );
     });
 
     test('findSamePlace は、名前 (空白と大文字・小文字を無視) か URL が同じ場所を返す', () {

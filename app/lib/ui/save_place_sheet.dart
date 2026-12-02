@@ -11,6 +11,7 @@ import '../state/app_controller.dart';
 import 'confirm.dart';
 import 'field_label.dart';
 import 'l10n.dart';
+import 'save_action.dart';
 import 'map_pick_screen.dart';
 
 /// 03 保存シート。共有元の URL・名前・タグ・ひとことメモで行きたい場所を保存する。
@@ -188,27 +189,35 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
       final places = ref.read(appControllerProvider).value?.places ?? const [];
       final same = findSamePlace(places, name: _name.text, url: _url.text);
       if (same != null && !await _confirmDuplicate(same)) return;
-      setState(() => _saving = true);
-      await controller.addPlace(
-        name: _name.text.trim(),
-        tag: tag,
-        url: _url.text.trim(),
-        location: _location,
-      );
-    } else {
-      setState(() => _saving = true);
-      await controller.updatePlace(
-        editing.copyWith(
-          name: _name.text.trim(),
-          tag: tag,
-          clearTag: tag == null,
-          url: _url.text.trim(),
-          location: _location,
-          clearLocation: _location == null,
-        ),
-      );
+      if (!mounted) return;
     }
-    if (mounted) Navigator.of(context).pop();
+    setState(() => _saving = true);
+    final saved = await trySave(
+      context,
+      () => editing == null
+          ? controller.addPlace(
+              name: _name.text.trim(),
+              tag: tag,
+              url: _url.text.trim(),
+              location: _location,
+            )
+          : controller.updatePlace(
+              editing.copyWith(
+                name: _name.text.trim(),
+                tag: tag,
+                clearTag: tag == null,
+                url: _url.text.trim(),
+                location: _location,
+                clearLocation: _location == null,
+              ),
+            ),
+    );
+    if (!mounted) return;
+    if (saved) {
+      Navigator.of(context).pop();
+    } else {
+      setState(() => _saving = false);
+    }
   }
 
   /// 同じ場所がもうあるとき、それでも保存するか聞く。保存するなら true。
