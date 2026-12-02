@@ -39,6 +39,28 @@ String holidayName(AppLocalizations l, Holiday h) => switch (h) {
   Holiday.citizens => l.holidayCitizens,
 };
 
+/// 祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す)。
+String holidayShortName(AppLocalizations l, Holiday h) => switch (h) {
+  Holiday.newYear => l.holidayShortNewYear,
+  Holiday.comingOfAge => l.holidayShortComingOfAge,
+  Holiday.foundation => l.holidayShortFoundation,
+  Holiday.emperorBirthday => l.holidayShortEmperorBirthday,
+  Holiday.vernalEquinox => l.holidayShortVernalEquinox,
+  Holiday.showa => l.holidayShortShowa,
+  Holiday.constitution => l.holidayShortConstitution,
+  Holiday.greenery => l.holidayShortGreenery,
+  Holiday.children => l.holidayShortChildren,
+  Holiday.marine => l.holidayShortMarine,
+  Holiday.mountain => l.holidayShortMountain,
+  Holiday.respectAged => l.holidayShortRespectAged,
+  Holiday.autumnalEquinox => l.holidayShortAutumnalEquinox,
+  Holiday.sports => l.holidayShortSports,
+  Holiday.culture => l.holidayShortCulture,
+  Holiday.laborThanksgiving => l.holidayShortLaborThanksgiving,
+  Holiday.substitute => l.holidayShortSubstitute,
+  Holiday.citizens => l.holidayShortCitizens,
+};
+
 /// 記念日の表示名 (3か月記念日・1周年・100日目)。
 String anniversaryLabel(AppLocalizations l, Anniversary a) => switch (a.kind) {
   AnniversaryKind.monthly => l.anniversaryMonthly(a.count),

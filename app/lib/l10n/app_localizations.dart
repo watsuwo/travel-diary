@@ -3351,17 +3351,119 @@ abstract class AppLocalizations {
   /// **'国民の休日'**
   String get holidayCitizens;
 
-  /// カレンダーの凡例: 祝日の印 (◆)
-  ///
-  /// In ja, this message translates to:
-  /// **'祝日'**
-  String get calendarLegendHoliday;
-
   /// カレンダー: 選んだ日が祝日のときの 1 行。日付の読み上げにも使う
   ///
   /// In ja, this message translates to:
   /// **'祝日: {name}'**
   String calendarHolidayLine(String name);
+
+  /// 祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)
+  ///
+  /// In ja, this message translates to:
+  /// **'元日'**
+  String get holidayShortNewYear;
+
+  /// 祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)
+  ///
+  /// In ja, this message translates to:
+  /// **'成人の日'**
+  String get holidayShortComingOfAge;
+
+  /// 祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)
+  ///
+  /// In ja, this message translates to:
+  /// **'建国記念'**
+  String get holidayShortFoundation;
+
+  /// 祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)
+  ///
+  /// In ja, this message translates to:
+  /// **'天皇誕生'**
+  String get holidayShortEmperorBirthday;
+
+  /// 祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)
+  ///
+  /// In ja, this message translates to:
+  /// **'春分の日'**
+  String get holidayShortVernalEquinox;
+
+  /// 祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)
+  ///
+  /// In ja, this message translates to:
+  /// **'昭和の日'**
+  String get holidayShortShowa;
+
+  /// 祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)
+  ///
+  /// In ja, this message translates to:
+  /// **'憲法記念'**
+  String get holidayShortConstitution;
+
+  /// 祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)
+  ///
+  /// In ja, this message translates to:
+  /// **'みどり'**
+  String get holidayShortGreenery;
+
+  /// 祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)
+  ///
+  /// In ja, this message translates to:
+  /// **'こども'**
+  String get holidayShortChildren;
+
+  /// 祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)
+  ///
+  /// In ja, this message translates to:
+  /// **'海の日'**
+  String get holidayShortMarine;
+
+  /// 祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)
+  ///
+  /// In ja, this message translates to:
+  /// **'山の日'**
+  String get holidayShortMountain;
+
+  /// 祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)
+  ///
+  /// In ja, this message translates to:
+  /// **'敬老の日'**
+  String get holidayShortRespectAged;
+
+  /// 祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)
+  ///
+  /// In ja, this message translates to:
+  /// **'秋分の日'**
+  String get holidayShortAutumnalEquinox;
+
+  /// 祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)
+  ///
+  /// In ja, this message translates to:
+  /// **'スポーツ'**
+  String get holidayShortSports;
+
+  /// 祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)
+  ///
+  /// In ja, this message translates to:
+  /// **'文化の日'**
+  String get holidayShortCulture;
+
+  /// 祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)
+  ///
+  /// In ja, this message translates to:
+  /// **'勤労感謝'**
+  String get holidayShortLaborThanksgiving;
+
+  /// 祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)
+  ///
+  /// In ja, this message translates to:
+  /// **'振替休日'**
+  String get holidayShortSubstitute;
+
+  /// 祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)
+  ///
+  /// In ja, this message translates to:
+  /// **'国民休日'**
+  String get holidayShortCitizens;
 }
 
 class _AppLocalizationsDelegate

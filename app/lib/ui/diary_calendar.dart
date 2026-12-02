@@ -404,6 +404,29 @@ class DiaryMonthGrid extends StatelessWidget {
                         : null,
                   ),
                 ),
+                // 祝日は、数字の下に短い名前を小さく出す (4 文字ほど。丸の幅に収める)
+                if (holiday != null)
+                  SizedBox(
+                    width: 40,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        holidayShortName(l, holiday),
+                        key: Key('calendar.holiday.${ymd(d)}'),
+                        maxLines: 1,
+                        softWrap: false,
+                        style: TextStyle(
+                          fontSize: 9,
+                          height: 1.1,
+                          color: !enabled
+                              ? Theme.of(context).disabledColor
+                              : isSelected
+                              ? scheme.onPrimary
+                              : scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -417,16 +440,10 @@ class DiaryMonthGrid extends StatelessWidget {
                         isSelected ? scheme.onPrimary : scheme.outline,
                         key: Key('calendar.busy.${ymd(d)}'),
                       ),
-                    // 祝日は菱形。塗りの丸 (予定・記念日)・輪 (予定あり) と形で見分ける
-                    if (holiday != null)
-                      CalendarDot.holiday(
-                        isSelected ? scheme.onPrimary : scheme.onSurfaceVariant,
-                        key: Key('calendar.holiday.${ymd(d)}'),
-                      ),
                   ],
                 ),
                 // 点がない日も高さをそろえる (日付の位置がずれないように)
-                if (!hasPlan && !hasAnniversary && !isBusy && holiday == null)
+                if (!hasPlan && !hasAnniversary && !isBusy)
                   const SizedBox(height: CalendarDot.size),
               ],
             ),
@@ -437,54 +454,26 @@ class DiaryMonthGrid extends StatelessWidget {
   }
 }
 
-/// カレンダーの点。ふたりの予定・記念日は塗った丸、個人の「予定あり」は輪、祝日は菱形にする
+/// カレンダーの点。ふたりの予定・記念日は塗った丸、個人の「予定あり」は輪にする
 /// (選んだ日は点がどれも白くなるので、形で見分ける)。
 class CalendarDot extends StatelessWidget {
-  const CalendarDot.plan(this.color, {super.key})
-    : hollow = false,
-      diamond = false;
-  const CalendarDot.busy(this.color, {super.key})
-    : hollow = true,
-      diamond = false;
-  const CalendarDot.holiday(this.color, {super.key})
-    : hollow = false,
-      diamond = true;
+  const CalendarDot.plan(this.color, {super.key}) : hollow = false;
+  const CalendarDot.busy(this.color, {super.key}) : hollow = true;
 
   static const size = 5.0;
 
   final Color color;
   final bool hollow;
-  final bool diamond;
 
   @override
-  Widget build(BuildContext context) {
-    if (diamond) {
-      // 正方形を 45 度回して菱形にする (回すと対角が伸びるので、辺は短くして、ほかの点と同じ高さに収める)
-      return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 1),
-        child: SizedBox(
-          width: size,
-          height: size,
-          child: Transform.rotate(
-            angle: 0.7853981633974483,
-            child: FractionallySizedBox(
-              widthFactor: 0.72,
-              heightFactor: 0.72,
-              child: ColoredBox(color: color),
-            ),
-          ),
-        ),
-      );
-    }
-    return Container(
-      width: size,
-      height: size,
-      margin: const EdgeInsets.symmetric(horizontal: 1),
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: hollow ? null : color,
-        border: hollow ? Border.all(color: color, width: 1.2) : null,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    margin: const EdgeInsets.symmetric(horizontal: 1),
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: hollow ? null : color,
+      border: hollow ? Border.all(color: color, width: 1.2) : null,
+    ),
+  );
 }

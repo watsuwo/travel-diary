@@ -37,24 +37,26 @@ void main() {
     await openTab(t, locale?.languageCode == 'en' ? 'Calendar' : 'カレンダー');
   }
 
-  testWidgets('祝日のある月は、祝日の日に菱形を出し、凡例にも出す。ない月は出さない', (t) async {
+  testWidgets('祝日の日は、数字の下に短い名前を小さく出す。祝日でない日・ない月は出さない', (t) async {
     await openCalendar(t); // 2024 年 5 月
-    for (final d in ['2024-05-03', '2024-05-04', '2024-05-05', '2024-05-06']) {
-      expect(find.byKey(Key('calendar.holiday.$d')), findsOneWidget);
-    }
-    expect(find.byKey(const Key('calendar.holiday.2024-05-07')), findsNothing);
-    final legend = find.byKey(const Key('calendar.legend'));
-    expect(
-      find.descendant(of: legend, matching: find.text('祝日')),
-      findsOneWidget,
-    );
-
+    Finder name(String ymd) => find.byKey(Key('calendar.holiday.$ymd'));
+    expect(t.widget<Text>(name('2024-05-03')).data, '憲法記念');
+    expect(find.text('みどり'), findsOneWidget);
+    expect(find.text('こども'), findsOneWidget);
+    expect(find.text('振替休日'), findsOneWidget);
+    expect(name('2024-05-07'), findsNothing);
     // 祝日のない月 (2024 年 6 月)
     await t.tap(find.byTooltip('次の月'));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('calendar.holiday.line')), findsNothing);
     expect(
-      find.descendant(of: legend, matching: find.text('祝日')),
+      find.byWidgetPredicate(
+        (w) =>
+            w.key is ValueKey<String> &&
+            (w.key! as ValueKey<String>).value.startsWith(
+              'calendar.holiday.2024-06',
+            ),
+      ),
       findsNothing,
     );
   });
