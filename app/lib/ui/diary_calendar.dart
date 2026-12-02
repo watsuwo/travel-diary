@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/models.dart';
@@ -6,6 +7,7 @@ import 'format.dart';
 import 'l10n.dart';
 
 /// 予定を見るときも、思い出や予定の日を選ぶときも、同じ月の表を使う。
+/// 年月は、別のシートを重ねず、このシートの中で月の表を年月のホイールに切り替えて選ぶ (docs/DESIGN.md「日付の選び方」)。
 Future<DateTime?> pickDiaryDate(
   BuildContext context, {
   required DateTime initial,
@@ -19,6 +21,8 @@ Future<DateTime?> pickDiaryDate(
   if (selected.isBefore(lower)) selected = lower;
   if (selected.isAfter(upper)) selected = upper;
   var month = DateTime(selected.year, selected.month);
+  var choosingMonth = false;
+  var wheelMonth = month;
   return showModalBottomSheet<DateTime>(
     context: context,
     isScrollControlled: true,
@@ -49,39 +53,75 @@ Future<DateTime?> pickDiaryDate(
                     ),
                   ],
                 ),
-                DiaryMonthHeader(
-                  month: month,
-                  first: lower,
-                  last: upper,
-                  onMonth: (m) => setState(() => month = m),
-                  onToday: canChooseToday
-                      ? () => setState(() {
-                          selected = dateOnly(today);
-                          month = DateTime(today.year, today.month);
-                        })
-                      : null,
-                ),
-                DiaryMonthGrid(
-                  month: month,
-                  today: dateOnly(today),
-                  selected: selected,
-                  first: lower,
-                  last: upper,
-                  onSelect: (d) => setState(() => selected = d),
-                ),
-                const SizedBox(height: 12),
-                FilledButton(
-                  key: const Key('diary.date.done'),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(48),
+                if (choosingMonth) ...[
+                  // 月の表を、年月のホイールに切り替える (別のシートは重ねない)
+                  Text(
+                    l.diaryDateMonthSelect,
+                    style: Theme.of(context).textTheme.titleMedium,
                   ),
-                  onPressed:
-                      selected.year == month.year &&
-                          selected.month == month.month
-                      ? () => Navigator.pop(context, selected)
-                      : null,
-                  child: Text(l.dateWheelDone),
-                ),
+                  SizedBox(
+                    height: 216,
+                    child: CupertinoDatePicker(
+                      key: const Key('date.wheel'),
+                      mode: CupertinoDatePickerMode.monthYear,
+                      initialDateTime: month,
+                      minimumDate: DateTime(lower.year, lower.month),
+                      maximumDate: DateTime(upper.year, upper.month),
+                      onDateTimeChanged: (d) =>
+                          wheelMonth = DateTime(d.year, d.month),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton(
+                    key: const Key('date.done'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                    onPressed: () => setState(() {
+                      month = wheelMonth;
+                      choosingMonth = false;
+                    }),
+                    child: Text(l.diaryDateMonthDone),
+                  ),
+                ] else ...[
+                  DiaryMonthHeader(
+                    month: month,
+                    first: lower,
+                    last: upper,
+                    onMonth: (m) => setState(() => month = m),
+                    onChooseMonth: () => setState(() {
+                      wheelMonth = month;
+                      choosingMonth = true;
+                    }),
+                    onToday: canChooseToday
+                        ? () => setState(() {
+                            selected = dateOnly(today);
+                            month = DateTime(today.year, today.month);
+                          })
+                        : null,
+                  ),
+                  DiaryMonthGrid(
+                    month: month,
+                    today: dateOnly(today),
+                    selected: selected,
+                    first: lower,
+                    last: upper,
+                    onSelect: (d) => setState(() => selected = d),
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton(
+                    key: const Key('diary.date.done'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                    onPressed:
+                        selected.year == month.year &&
+                            selected.month == month.month
+                        ? () => Navigator.pop(context, selected)
+                        : null,
+                    child: Text(l.dateWheelDone),
+                  ),
+                ],
               ],
             ),
           ),
@@ -97,12 +137,16 @@ class DiaryMonthHeader extends StatelessWidget {
     required this.month,
     required this.onMonth,
     this.onToday,
+    this.onChooseMonth,
     this.first,
     this.last,
   });
 
   final DateTime month;
   final ValueChanged<DateTime> onMonth;
+
+  /// 年月の選び方。なければ年月のホイールのシートを開く。日付を選ぶシートの中では、別のシートを重ねないよう、中で切り替える。
+  final VoidCallback? onChooseMonth;
   final VoidCallback? onToday;
   final DateTime? first;
   final DateTime? last;
@@ -121,22 +165,25 @@ class DiaryMonthHeader extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: TextButton(
               key: const Key('diary.month.choose'),
-              onPressed: () async {
-                final picked = await pickDateWheel(
-                  context,
-                  title: l.diaryDateMonthSelect,
-                  initial: month,
-                  first:
-                      lower ?? DateTime(month.year < 1900 ? month.year : 1900),
-                  last:
-                      upper ??
-                      DateTime(month.year > 2100 ? month.year : 2100, 12),
-                  monthOnly: true,
-                );
-                if (picked != null && context.mounted) {
-                  onMonth(DateTime(picked.year, picked.month));
-                }
-              },
+              onPressed:
+                  onChooseMonth ??
+                  () async {
+                    final picked = await pickDateWheel(
+                      context,
+                      title: l.diaryDateMonthSelect,
+                      initial: month,
+                      first:
+                          lower ??
+                          DateTime(month.year < 1900 ? month.year : 1900),
+                      last:
+                          upper ??
+                          DateTime(month.year > 2100 ? month.year : 2100, 12),
+                      monthOnly: true,
+                    );
+                    if (picked != null && context.mounted) {
+                      onMonth(DateTime(picked.year, picked.month));
+                    }
+                  },
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
