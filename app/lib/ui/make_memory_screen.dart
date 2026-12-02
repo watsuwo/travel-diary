@@ -16,6 +16,7 @@ import 'confirm.dart';
 import 'diary_calendar.dart';
 import 'format.dart';
 import 'l10n.dart';
+import 'pick_field.dart';
 import 'save_action.dart';
 import 'memory_photo.dart';
 import 'place_field.dart';
@@ -194,9 +195,12 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
             ),
             const SizedBox(height: 12),
             // 日付は、入力欄と同じ形の欄を押して選ぶ
-            InkWell(
-              borderRadius: BorderRadius.circular(14),
+            PickField(
               key: const Key('memory.date'),
+              labelText: l.planDateLabel,
+              icon: Icons.event,
+              value: formatDateWithYear(l, _date),
+              placeholder: '',
               onTap: () async {
                 final today = ref.read(clockProvider)();
                 final picked = await pickDiaryDate(
@@ -208,17 +212,6 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
                 );
                 if (picked != null && mounted) _changeDate(picked);
               },
-              child: InputDecorator(
-                decoration: InputDecoration(
-                  labelText: l.planDateLabel,
-                  prefixIcon: const Icon(Icons.event),
-                  suffixIcon: const Icon(Icons.expand_more),
-                ),
-                child: Text(
-                  formatDateWithYear(l, _date),
-                  style: Theme.of(context).textTheme.bodyLarge,
-                ),
-              ),
             ),
             const SizedBox(height: 12),
             // 行きたい場所から選ぶと、思い出の地図に出る
@@ -361,13 +354,10 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
         bottomNavigationBar: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(16),
-            child: FilledButton(
+            child: FormSaveButton(
               key: const Key('memory.save'),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(52),
-              ),
+              label: editing ? l.commonSave : l.makeMemorySave,
               onPressed: _title.text.trim().isEmpty || _saving ? null : _save,
-              child: Text(editing ? l.commonSave : l.makeMemorySave),
             ),
           ),
         ),

@@ -162,7 +162,7 @@ sequenceDiagram
 
 | 場所 | 中身 |
 | --- | --- |
-| `app/` | Flutter のアプリ。`lib/domain`(計算と形)・`lib/data`(保存先と Firebase)・`lib/state`(Riverpod)・`lib/ui`(画面)・`lib/l10n`(文言)。テストは `test/`(ユニット)と `integration_test/`(結合・スモーク・画面ツアー) |
+| `app/` | Flutter のアプリ。`lib/domain`(計算と形)・`lib/data`(保存先と Firebase)・`lib/state`(Riverpod)・`lib/ui`(画面)・`lib/l10n`(文言)。テストは `test/`(ユニット)と `integration_test/`(結合・スモーク・画面ツアー)。置き場所の決まりは下の「アプリの中の置き場所」 |
 | `app/ios`・`app/android` | 各 OS の設定と、共有シートの受け口。ストアの掲載文は `fastlane/metadata/` |
 | `firebase/` | `firebase.json`・ルール(`firestore.rules`・`storage.rules`)・索引・Hosting のページ(`hosting/`)。ルールのテストは `tests/` |
 | `firebase/functions/` | Cloud Functions(TypeScript)。入口は `src/index.ts`、週末の案は `src/suggestion/`、管理画面の関数は `src/consoles/` |
@@ -185,3 +185,16 @@ sequenceDiagram
 | `sync-dev.yml` | main への push | main に入った変更を dev に戻す |
 | `crawl-events.yml` | 毎日・木曜・土日(cron) | イベントの収集([event-collection.md](event-collection.md)) |
 | `claude.yml`・`implement.yml` | PR・Issue のコメントの `@claude` | PR で Claude に頼む・Issue を実装して PR を作る |
+
+## アプリの中の置き場所
+
+画面のファイルに、ほかの画面も使う部品や処理を置かない(使う側が、その画面のファイルを import することになり、画面どうしが循環する)。2026-12-03 に整理した。
+
+| 置くもの | 置き場所 | 例 |
+| --- | --- | --- |
+| 何を出すかの判断(表示の条件・並べ方)。言語を知らない | `lib/domain` | ホームに出すもの(`home_view.dart`)、場所の次の予定と行った日(`placeVisits`) |
+| それをアプリのデータと端末の記録から作るプロバイダー | `lib/state` | `homeViewProvider`・`placeVisitsProvider`(一覧・詳細・選ぶ一覧・ホームが同じ結果を使う) |
+| 端末の機能の入口(写真を選ぶ・共有シートなど)。テストで差し替える | `lib/data` | `photoPickerProvider`・`shareFilesProvider` |
+| いくつかの画面で使う見た目の部品。状態や画面遷移は持たず、引数とコールバックで受け取る | `lib/ui` の独立したファイル | `PlaceRow`・`PickField`・`FormSaveButton`・`SettingsRow`・`ConsequenceCard` |
+| 下部タブへの頼み(タブの切り替え・カレンダーでその日を開く) | `lib/state/home_navigation.dart` | タブの中の画面は `HomeShell` を直接たどらない |
+
