@@ -18,6 +18,7 @@ import 'date_wheel_sheet.dart';
 import 'l10n.dart';
 import 'section_heading.dart';
 import 'notification_settings_screen.dart';
+import 'photo_key_screen.dart';
 import 'text_input_dialog.dart';
 import 'unpair_screen.dart';
 import '../data/weekend_service.dart';
@@ -171,6 +172,9 @@ class SettingsScreen extends ConsumerWidget {
           SettingsGroup([
             if (!pair.isUnpaired) const _NotificationsTile(),
             const _AppLockTile(),
+            // 写真の暗号化の鍵。サーバーにつないだ版だけ (端末の中だけの版は写真を上げない)
+            if (controller.canJoinByCode && !pair.isUnpaired)
+              _PhotoKeyTile(pairId: pair.id),
           ]),
           // アカウントとヘルプ
           SectionHeading(l.settingsGroupApp),
@@ -408,6 +412,28 @@ class _CalendarSyncTile extends ConsumerWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// 写真の鍵の画面を開く。鍵がこの端末にあるかを添える。
+class _PhotoKeyTile extends ConsumerWidget {
+  const _PhotoKeyTile({required this.pairId});
+
+  final String pairId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final has = ref.watch(photoKeyProvider(pairId)).value != null;
+    return SettingsRow(
+      key: const Key('settings.photoKey'),
+      icon: Icons.key_outlined,
+      title: l.photoKeyTitle,
+      subtitle: has ? l.settingsPhotoKeyHave : l.settingsPhotoKeyMissing,
+      onTap: () => Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => const PhotoKeyScreen())),
     );
   }
 }
