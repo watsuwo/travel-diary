@@ -226,6 +226,15 @@ void main() {
       expect(find.text('企画展が今週末で終わる'), findsOneWidget);
       expect(find.text('入場料 1人1,200円'), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('行きたい場所')), findsOneWidget);
+      // どの場所の行も、押すとシートが開くと分かる「›」を右端に付ける。ハートは名前のそば (押せない印)
+      final rows = find.byWidgetPredicate(
+        (w) => w.key.toString().startsWith("[<'timeline.stop."),
+      );
+      expect(rows, findsWidgets);
+      expect(
+        find.descendant(of: rows, matching: find.byIcon(Icons.chevron_right)),
+        findsNWidgets(rows.evaluate().length),
+      );
     });
 
     testWidgets('別の案を見る: 理由を選んで送る。作れなければ今の案を残して知らせる', (t) async {
