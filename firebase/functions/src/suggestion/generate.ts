@@ -9,8 +9,8 @@
 //   weather/{regionId}_{yyyy-MM-dd} { summary, precipitationProbability }               同上
 //   pairs/{pairId}.weekend         { active, stationId, stationName, stationLat, stationLng, genres: { uid: Genre[] } }  週末の案の設定。書くのはサーバーだけ
 //   pairs/{pairId}/suggestions/{その週末の土曜}  下の SuggestionDoc。書くのはサーバーだけ。ペアの 2 人が読める
-import type { Firestore } from 'firebase-admin/firestore';
-import { FieldValue, Timestamp } from 'firebase-admin/firestore';
+import type { Firestore, QueryDocumentSnapshot } from 'firebase-admin/firestore';
+import { FieldPath, FieldValue, Timestamp } from 'firebase-admin/firestore';
 import {
   addDays,
   composeSuggestion,
@@ -73,13 +73,53 @@ export function usableEvent(e: Record<string, unknown>, lastSuccess: Map<string,
   return typeof e['lastSeenAt'] === 'string' && e['lastSeenAt'] >= success;
 }
 
+/** 地域ごとの、どのペアにも同じ材料 (その週末に開くイベント・スポット・収集元)。 */
+export interface RegionMaterials {
+  events: QueryDocumentSnapshot[];
+  spots: QueryDocumentSnapshot[];
+  lastSuccess: Map<string, unknown>;
+}
+
+/** 地域と週末の土曜から材料を返す。木曜の定期実行は、同じ地域のペアで 1 回だけ読む ([sharedMaterials])。 */
+export type MaterialsLoader = (regionId: string, saturday: string) => Promise<RegionMaterials>;
+
+/** 地域の材料を読む。イベントは、その週末より前に終わったものを読まない (終わったイベントは消さずに残るため)。 */
+export async function loadMaterials(db: Firestore, regionId: string, saturday: string): Promise<RegionMaterials> {
+  const [eventsSnap, spotsSnap, sourcesSnap] = await Promise.all([
+    db.collection('events').where('regionId', '==', regionId).where('status', '==', 'published').where('endsOn', '>=', saturday).get(),
+    db.collection('spots').where('regionId', '==', regionId).get(),
+    db.collection('eventSources').where('regionId', '==', regionId).select('lastSuccessAt').get(),
+  ]);
+  return {
+    events: eventsSnap.docs,
+    spots: spotsSnap.docs,
+    lastSuccess: new Map(sourcesSnap.docs.map((d) => [d.id, d.get('lastSuccessAt') as unknown])),
+  };
+}
+
+/** 1 回の実行のあいだ、地域と週末ごとに材料を覚えておく読み方。 */
+export function sharedMaterials(db: Firestore): MaterialsLoader {
+  const cache = new Map<string, Promise<RegionMaterials>>();
+  return (regionId, saturday) => {
+    const key = `${regionId}/${saturday}`;
+    let p = cache.get(key);
+    if (!p) {
+      p = loadMaterials(db, regionId, saturday);
+      // 失敗したものは覚えない (次のペアで読み直す)
+      p.catch(() => cache.delete(key));
+      cache.set(key, p);
+    }
+    return p;
+  };
+}
+
 /**
  * [skip] がなければ、その週の案がもうあればそれを返す (二重に呼ばれても増やさない)。
  * [skip] があれば、次の案を作れたときだけ今の案を置き換える。作れなければ今の案を残して noCandidates。
  */
 export async function generateSuggestion(
   db: Firestore,
-  input: { pairId: string; today: string; writer?: CopyWriter | null; skip?: Skip; now?: Date },
+  input: { pairId: string; today: string; writer?: CopyWriter | null; skip?: Skip; now?: Date; materials?: MaterialsLoader },
 ): Promise<GenerateResult> {
   const { pairId, today, skip } = input;
   const pairRef = db.doc(`pairs/${pairId}`);
@@ -100,7 +140,8 @@ export async function generateSuggestion(
   const [busySnap, plansSnap, recentSuggestions, stationSnap, placesSnap] = await Promise.all([
     pairRef.collection('busy').get(),
     pairRef.collection('plans').where('date', '>=', since).get(),
-    pairRef.collection('suggestions').where('status', '==', 'accepted').get(),
+    // 案の文書の ID はその週末の土曜。最近のものだけを読む
+    pairRef.collection('suggestions').where('status', '==', 'accepted').where(FieldPath.documentId(), '>=', since).get(),
     db.doc(`stations/${weekend.stationId}`).get(),
     pairRef.collection('places').get(),
   ]);
@@ -122,21 +163,19 @@ export async function generateSuggestion(
     if (Array.isArray(placeIds)) for (const id of placeIds) if (typeof id === 'string') excluded.add(`place:${id}`);
   }
   for (const d of recentSuggestions.docs) {
-    if (d.id < since || d.id === saturday) continue;
+    if (d.id === saturday) continue;
     for (const id of (d.get('shownIds') as string[] | undefined) ?? []) excluded.add(id);
   }
 
-  const [eventsSnap, spotsSnap, weatherSnaps, sourcesSnap] = await Promise.all([
-    db.collection('events').where('regionId', '==', station.regionId).where('status', '==', 'published').get(),
-    db.collection('spots').where('regionId', '==', station.regionId).get(),
+  const load = input.materials ?? ((regionId: string, sat: string) => loadMaterials(db, regionId, sat));
+  const [{ events: eventDocs, spots: spotDocs, lastSuccess }, weatherSnaps] = await Promise.all([
+    load(station.regionId, saturday),
     db.getAll(...freeDays.map((day) => db.doc(`weather/${station.regionId}_${day}`))),
-    db.collection('eventSources').where('regionId', '==', station.regionId).get(),
   ]);
-  const lastSuccess = new Map(sourcesSnap.docs.map((d) => [d.id, d.get('lastSuccessAt') as unknown]));
-  const fresh = (d: FirebaseFirestore.QueryDocumentSnapshot) => usableEvent(d.data(), lastSuccess, input.now ?? new Date());
+  const fresh = (d: QueryDocumentSnapshot) => usableEvent(d.data(), lastSuccess, input.now ?? new Date());
 
   const near = <T extends { lat: number; lng: number }>(x: T) => ({ ...x, distanceM: distanceMeters(home, x) });
-  const events: EventCandidate[] = eventsSnap.docs
+  const events: EventCandidate[] = eventDocs
     .filter(fresh)
     .map((d) => near({
       id: d.id,
@@ -155,7 +194,7 @@ export async function generateSuggestion(
       distanceM: 0,
     }))
     .filter((e) => e.endsOn >= saturday && e.startsOn <= sunday && e.distanceM <= MAX_DISTANCE_M && !excluded.has(`event:${e.id}`));
-  const spots: SpotCandidate[] = spotsSnap.docs
+  const spots: SpotCandidate[] = spotDocs
     .flatMap((d) => {
       const g = genre(d.get('genre'));
       return g ? [near({ id: d.id, name: String(d.get('name')), genre: g, isTrending: d.get('isTrending') === true, lat: Number(d.get('lat')), lng: Number(d.get('lng')), area: d.get('area') ?? null, distanceM: 0 })] : [];

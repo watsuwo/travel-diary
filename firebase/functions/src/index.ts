@@ -92,7 +92,7 @@ export {
   notifyQuestionAnswered,
   flushNotificationQueue,
 } from './notifications.js';
-export { sendScheduledNotifications } from './scheduledNotifications.js';
+export { sendScheduledNotifications, trackNotificationZone } from './scheduledNotifications.js';
 export {
   saveWeekendSettings,
   stopWeekendSuggestions,

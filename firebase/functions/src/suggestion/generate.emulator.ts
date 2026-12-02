@@ -4,7 +4,7 @@ import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore, Timestamp, type Firestore } from 'firebase-admin/firestore';
-import { generateSuggestion } from './generate.js';
+import { generateSuggestion, loadMaterials, sharedMaterials } from './generate.js';
 
 // 2026-12-03 (木)。その週末は 12月5日(土)・6日(日)。
 const TODAY = '2026-12-03';
@@ -107,4 +107,19 @@ test('週末にふたりの予定がある・設定していないペアには�
   assert.equal((await generateSuggestion(db, { pairId: 'pair2', today: TODAY })).kind, 'noFreeDay');
   await seedPair('pair3', { weekend: false });
   assert.equal((await generateSuggestion(db, { pairId: 'pair3', today: TODAY })).kind, 'notSetUp');
+});
+
+test('地域の材料は、その週末より前に終わったイベントを読まない。木曜の定期実行では、同じ地域を 1 回だけ読む', async () => {
+  await db.doc('events/e-ended').set({
+    regionId: 'tokyo', status: 'published', title: '終わった展示', genre: 'art', spotId: null, venueName: '',
+    startsOn: '2026-09-01', endsOn: '2026-11-30', closedDates: [], priceYen: null, ...MUSEUM,
+  });
+  const m = await loadMaterials(db, 'tokyo', SAT);
+  const ids = m.events.map((d) => d.id);
+  assert.ok(ids.includes('e1'));
+  assert.ok(!ids.includes('e-ended'));
+  assert.ok(!ids.includes('e-draft'));
+  const load = sharedMaterials(db);
+  assert.equal(load('tokyo', SAT), load('tokyo', SAT));
+  assert.notEqual(load('tokyo', SAT), load('osaka', SAT));
 });
