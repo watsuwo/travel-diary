@@ -1,6 +1,5 @@
-・The Places tab now switches between Want to go, Visited and All, and searching looks through everything.
-・Place tags are optional, shown as one small row in the save sheet. "Other" is gone.
-・Home's "To do" has buttons like "Make memory", and your partner's news shows photos.
-・Pick a month and year inside the date sheet. Chosen photos no longer appear twice.
-・Places and Memories now have a clear first step when empty.
-・New app icon: the character お with a pin.
+・Public holidays now show in the calendar. Look for the ◆ under the date, and select a day to see its name.
+・Photos in memories are now encrypted on your device before they are stored. Only your two devices have the key, so even we cannot see them. The key is included in your invite message.
+・Added "Photo key" to Settings, where you can check the key and enter it again after changing phones.
+・Fixed the list so a place saved with just a name lines up with its icon.
+・In the area filter, removed "All of" from each prefecture row.

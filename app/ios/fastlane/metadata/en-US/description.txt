@@ -8,4 +8,4 @@ If you connect your calendar, only busy dates are shared. Event titles, times an
 - Get to know each other: answer one question a day and compare answers once you've both replied.
 - Anniversaries: counts your days together and birthdays automatically, and lets you add your own special days.
 
-Privacy: your current location is never collected or shared, only the photos you choose are shared, either of you can dissolve the pair on your own (you can export your posts for 30 days), and you can lock the app with Face ID.
+Privacy: your current location is never collected or shared, only the photos you choose are shared, photos are encrypted on your device and we cannot see them, either of you can dissolve the pair on your own (you can export your posts for 30 days), and you can lock the app with Face ID.
