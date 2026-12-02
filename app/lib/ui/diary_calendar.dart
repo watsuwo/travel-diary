@@ -404,10 +404,11 @@ class DiaryMonthGrid extends StatelessWidget {
                         : null,
                   ),
                 ),
-                // 祝日は、数字の下に短い名前を小さく出す (4 文字ほど。丸の幅に収める)
+                // 祝日は、数字の下に短い名前を小さく出す (4 文字ほど。長ければ縮めて、丸の幅に収める)
                 if (holiday != null)
                   SizedBox(
-                    width: 40,
+                    // 丸の下のほうは幅がせまいので、丸からはみ出さない幅にする (選んだ日の白い字が地に溶けないように)
+                    width: 33,
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(

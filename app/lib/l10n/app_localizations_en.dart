@@ -2086,13 +2086,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get holidayShortShowa => 'Showa';
 
   @override
-  String get holidayShortConstitution => 'Constitut.';
+  String get holidayShortConstitution => 'Const.';
 
   @override
   String get holidayShortGreenery => 'Greenery';
 
   @override
-  String get holidayShortChildren => 'Children';
+  String get holidayShortChildren => 'Kids';
 
   @override
   String get holidayShortMarine => 'Marine';
