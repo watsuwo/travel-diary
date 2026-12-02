@@ -32,7 +32,10 @@ void main() {
     expect(find.byKey(const Key('pairing.join')), findsOneWidget);
     // 参加では、招待コードも同じ画面の欄で入れる
     expect(find.byKey(const Key('pairing.code')), findsOneWidget);
-    expect(find.text('相手から届いた招待コードで、相手の手帳に参加します。'), findsOneWidget);
+    expect(
+      find.text('相手から届いた招待コードを、写真の鍵つきのまま貼り付けて、相手の手帳に参加します。'),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('pairing.startedOn')), findsNothing);
   });
 
@@ -104,7 +107,7 @@ void main() {
     await t.tap(find.byKey(const Key('pairing.join')));
     await t.pumpAndSettle();
 
-    expect(calls, [('abcde-23456', 'けんた')]);
+    expect(calls, [('ABCDE23456', 'けんた')]);
     expect(find.text('このペアには、すでに2人が参加しています。'), findsOneWidget);
     // 失敗してもペアリングの画面のまま、もう一度押せる
     expect(

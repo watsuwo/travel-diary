@@ -237,7 +237,7 @@
   "@inviteReissued": {
     "description": "招待コードを新しくしたときの知らせ"
   },
-  "inviteMessage": "「おでかけ」でいっしょに行きたい場所を貯めよう。招待コード: {code}",
+  "inviteMessage": "「おでかけ」でいっしょに行きたい場所を貯めよう。招待コード (写真の鍵つき): {code}",
   "@inviteMessage": {
     "description": "LINE などで相手に送る招待のメッセージ",
     "placeholders": {
@@ -582,7 +582,7 @@
   "@pairingStartHint": {
     "description": "はじめるボタンの下の説明"
   },
-  "pairingJoinHint": "相手から届いた招待コードで、相手の手帳に参加します。",
+  "pairingJoinHint": "相手から届いた招待コードを、写真の鍵つきのまま貼り付けて、相手の手帳に参加します。",
   "@pairingJoinHint": {
     "description": "招待コードで参加する説明"
   },
@@ -2497,6 +2497,62 @@
   "homeBirthdayPromptAdd": "登録",
   "@homeBirthdayPromptAdd": {
     "description": "ホーム: 誕生日の登録をすすめる行の、主な操作の札"
+  },
+  "invitePhotoKeyNote": "送るメッセージには、写真を暗号化する鍵も入っています。ふたり以外には見せないでください。",
+  "@invitePhotoKeyNote": {
+    "description": "招待カードの注意: 招待のメッセージに写真の鍵が入っていること"
+  },
+  "photoKeyTitle": "写真の鍵",
+  "@photoKeyTitle": {
+    "description": "設定と画面の見出し: 写真を暗号化する鍵"
+  },
+  "settingsPhotoKeyHave": "この端末にあります",
+  "@settingsPhotoKeyHave": {
+    "description": "設定: 写真の鍵がこの端末にあるとき"
+  },
+  "settingsPhotoKeyMissing": "この端末にありません",
+  "@settingsPhotoKeyMissing": {
+    "description": "設定: 写真の鍵がこの端末にないとき"
+  },
+  "photoKeyBody": "写真は、この鍵で暗号化してから保存します。鍵はふたりの端末にだけあり、運営も写真を見られません。",
+  "@photoKeyBody": {
+    "description": "写真の鍵の画面の説明"
+  },
+  "photoKeyLoseNote": "機種変更のときは、この鍵か、相手の端末の鍵が要ります。ふたりとも失うと、写真は開けません。",
+  "@photoKeyLoseNote": {
+    "description": "写真の鍵の画面: なくしたときの注意"
+  },
+  "photoKeyCopy": "鍵をコピー",
+  "@photoKeyCopy": {
+    "description": "写真の鍵をコピーするボタン"
+  },
+  "photoKeyCopied": "写真の鍵をコピーしました",
+  "@photoKeyCopied": {
+    "description": "写真の鍵をコピーしたときの知らせ"
+  },
+  "photoKeyMissingBody": "この端末には、写真の鍵がありません。相手の端末の「写真の鍵」を見せてもらい、入力してください。入力するまで、相手の写真は開けず、自分の写真も相手に届きません。",
+  "@photoKeyMissingBody": {
+    "description": "写真の鍵の画面: この端末に鍵がないとき"
+  },
+  "photoKeyInputLabel": "写真の鍵",
+  "@photoKeyInputLabel": {
+    "description": "写真の鍵の入力欄"
+  },
+  "photoKeySave": "保存",
+  "@photoKeySave": {
+    "description": "写真の鍵を保存するボタン"
+  },
+  "photoKeySaved": "写真の鍵を保存しました",
+  "@photoKeySaved": {
+    "description": "写真の鍵を保存したときの知らせ"
+  },
+  "photoKeyInvalid": "鍵の形が違います。25 文字の鍵を入力してください。",
+  "@photoKeyInvalid": {
+    "description": "写真の鍵の形が違うときの入力欄のエラー"
+  },
+  "photoLockedLabel": "写真の鍵がないため、開けません",
+  "@photoLockedLabel": {
+    "description": "写真が開けないときの読み上げ (鍵がこの端末にない)"
   },
   "holidayNewYear": "元日",
   "@holidayNewYear": {

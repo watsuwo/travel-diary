@@ -24,13 +24,14 @@ service firebase.storage {
     }
 
     // 上げられるのは、アプリが使う置き場所 (storagePhotoPath。app/lib/data/photo_store.dart) だけ。
-    // 写真だけ (アプリの photoContentType と同じ種類。SVG などスクリプトを含められるものは断る)、
+    // 写真は端末で暗号化してから上げる (鍵はふたりの端末にだけある。運営にも見えない)。だから種類は
+    // application/octet-stream だけで、もとの画像 (image/*)・SVG・HTML などは断る。
     // 端末で縮小してから上げる前提で 10MB まで
     match /pairs/{pairId}/memories/{memoryId}/{file} {
       allow create, update: if isMember(pairId) &&
         !isUnpaired(pairId) &&
         request.resource.size < 10 * 1024 * 1024 &&
-        request.resource.contentType.matches('image/(jpeg|png|heic|heif|webp|gif)');
+        request.resource.contentType == 'application/octet-stream';
     }
   }
 }

@@ -22,6 +22,7 @@ import 'firebase_account_service.dart';
 import 'firebase_weekend_service.dart';
 import 'firestore_app_repository.dart';
 import 'notification_service.dart';
+import 'photo_key_store.dart';
 import 'photo_store.dart';
 import 'place_previewer.dart';
 import 'weekend_service.dart';
@@ -136,10 +137,13 @@ Future<List<Override>> firebaseOverrides(
     await activateAppCheck(app);
   }
   final functions = FirebaseFunctions.instanceFor(region: functionsRegion);
+  // 写真の鍵は、この端末のキーチェーン・Keystore にだけ置く (サーバーには置かない)
+  final photoKeys = SecurePhotoKeyStore();
   return [
     appRepositoryProvider.overrideWithValue(firestoreAppRepository(app)),
+    photoKeyStoreProvider.overrideWithValue(photoKeys),
     photoStoreProvider.overrideWithValue(
-      FirebasePhotoStore(docs, FirebaseStorage.instance),
+      FirebasePhotoStore(docs, FirebaseStorage.instance, photoKeys),
     ),
     notificationServiceProvider.overrideWithValue(
       FirebaseNotificationService(

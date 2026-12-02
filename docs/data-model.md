@@ -172,9 +172,9 @@ crawlRuns/{runId}                        巡回の記録
 pairs/{pairId}/memories/{memoryId}/{ファイル}   思い出の写真
 ```
 
-- 読むのは、そのペアの 2 人だけ。上げられるのは写真の種類(JPEG・PNG・HEIC/HEIF・WebP・GIF)で 10MB 未満
+- 読むのは、そのペアの 2 人だけ。上げられるのは、端末で暗号化した写真(`application/octet-stream`)で 10MB 未満。鍵は端末にだけ置き、Firestore・Storage には置かない([security.md](security.md) の「写真の暗号化」)
 - 解除したペアには、上げることも消すこともできない
-- アプリは端末で縮小してから上げる。パスの形は `app/lib/data/photo_store.dart` の `storagePhotoPath`
+- アプリは端末で縮小し、暗号化してから上げる。端末のフォルダには、もとの写真を置く。パスの形は `app/lib/data/photo_store.dart` の `storagePhotoPath`
 
 ## データの寿命
 

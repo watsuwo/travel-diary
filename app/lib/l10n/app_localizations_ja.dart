@@ -201,7 +201,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String inviteMessage(String code) {
-    return '「おでかけ」でいっしょに行きたい場所を貯めよう。招待コード: $code';
+    return '「おでかけ」でいっしょに行きたい場所を貯めよう。招待コード (写真の鍵つき): $code';
   }
 
   @override
@@ -436,7 +436,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pairingStartHint => 'はじめたら、招待コードを相手に送ります。';
 
   @override
-  String get pairingJoinHint => '相手から届いた招待コードで、相手の手帳に参加します。';
+  String get pairingJoinHint => '相手から届いた招待コードを、写真の鍵つきのまま貼り付けて、相手の手帳に参加します。';
 
   @override
   String get pairingCodeLabel => '招待コード';
@@ -1846,6 +1846,51 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get homeBirthdayPromptAdd => '登録';
+
+  @override
+  String get invitePhotoKeyNote =>
+      '送るメッセージには、写真を暗号化する鍵も入っています。ふたり以外には見せないでください。';
+
+  @override
+  String get photoKeyTitle => '写真の鍵';
+
+  @override
+  String get settingsPhotoKeyHave => 'この端末にあります';
+
+  @override
+  String get settingsPhotoKeyMissing => 'この端末にありません';
+
+  @override
+  String get photoKeyBody => '写真は、この鍵で暗号化してから保存します。鍵はふたりの端末にだけあり、運営も写真を見られません。';
+
+  @override
+  String get photoKeyLoseNote =>
+      '機種変更のときは、この鍵か、相手の端末の鍵が要ります。ふたりとも失うと、写真は開けません。';
+
+  @override
+  String get photoKeyCopy => '鍵をコピー';
+
+  @override
+  String get photoKeyCopied => '写真の鍵をコピーしました';
+
+  @override
+  String get photoKeyMissingBody =>
+      'この端末には、写真の鍵がありません。相手の端末の「写真の鍵」を見せてもらい、入力してください。入力するまで、相手の写真は開けず、自分の写真も相手に届きません。';
+
+  @override
+  String get photoKeyInputLabel => '写真の鍵';
+
+  @override
+  String get photoKeySave => '保存';
+
+  @override
+  String get photoKeySaved => '写真の鍵を保存しました';
+
+  @override
+  String get photoKeyInvalid => '鍵の形が違います。25 文字の鍵を入力してください。';
+
+  @override
+  String get photoLockedLabel => '写真の鍵がないため、開けません';
 
   @override
   String get holidayNewYear => '元日';

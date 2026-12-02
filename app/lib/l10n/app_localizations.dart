@@ -378,7 +378,7 @@ abstract class AppLocalizations {
   /// LINE などで相手に送る招待のメッセージ
   ///
   /// In ja, this message translates to:
-  /// **'「おでかけ」でいっしょに行きたい場所を貯めよう。招待コード: {code}'**
+  /// **'「おでかけ」でいっしょに行きたい場所を貯めよう。招待コード (写真の鍵つき): {code}'**
   String inviteMessage(String code);
 
   /// 前の月へ戻るボタンのツールチップ
@@ -792,7 +792,7 @@ abstract class AppLocalizations {
   /// 招待コードで参加する説明
   ///
   /// In ja, this message translates to:
-  /// **'相手から届いた招待コードで、相手の手帳に参加します。'**
+  /// **'相手から届いた招待コードを、写真の鍵つきのまま貼り付けて、相手の手帳に参加します。'**
   String get pairingJoinHint;
 
   /// 招待コードの入力欄
@@ -3158,6 +3158,90 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'登録'**
   String get homeBirthdayPromptAdd;
+
+  /// 招待カードの注意: 招待のメッセージに写真の鍵が入っていること
+  ///
+  /// In ja, this message translates to:
+  /// **'送るメッセージには、写真を暗号化する鍵も入っています。ふたり以外には見せないでください。'**
+  String get invitePhotoKeyNote;
+
+  /// 設定と画面の見出し: 写真を暗号化する鍵
+  ///
+  /// In ja, this message translates to:
+  /// **'写真の鍵'**
+  String get photoKeyTitle;
+
+  /// 設定: 写真の鍵がこの端末にあるとき
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末にあります'**
+  String get settingsPhotoKeyHave;
+
+  /// 設定: 写真の鍵がこの端末にないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末にありません'**
+  String get settingsPhotoKeyMissing;
+
+  /// 写真の鍵の画面の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'写真は、この鍵で暗号化してから保存します。鍵はふたりの端末にだけあり、運営も写真を見られません。'**
+  String get photoKeyBody;
+
+  /// 写真の鍵の画面: なくしたときの注意
+  ///
+  /// In ja, this message translates to:
+  /// **'機種変更のときは、この鍵か、相手の端末の鍵が要ります。ふたりとも失うと、写真は開けません。'**
+  String get photoKeyLoseNote;
+
+  /// 写真の鍵をコピーするボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'鍵をコピー'**
+  String get photoKeyCopy;
+
+  /// 写真の鍵をコピーしたときの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'写真の鍵をコピーしました'**
+  String get photoKeyCopied;
+
+  /// 写真の鍵の画面: この端末に鍵がないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末には、写真の鍵がありません。相手の端末の「写真の鍵」を見せてもらい、入力してください。入力するまで、相手の写真は開けず、自分の写真も相手に届きません。'**
+  String get photoKeyMissingBody;
+
+  /// 写真の鍵の入力欄
+  ///
+  /// In ja, this message translates to:
+  /// **'写真の鍵'**
+  String get photoKeyInputLabel;
+
+  /// 写真の鍵を保存するボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'保存'**
+  String get photoKeySave;
+
+  /// 写真の鍵を保存したときの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'写真の鍵を保存しました'**
+  String get photoKeySaved;
+
+  /// 写真の鍵の形が違うときの入力欄のエラー
+  ///
+  /// In ja, this message translates to:
+  /// **'鍵の形が違います。25 文字の鍵を入力してください。'**
+  String get photoKeyInvalid;
+
+  /// 写真が開けないときの読み上げ (鍵がこの端末にない)
+  ///
+  /// In ja, this message translates to:
+  /// **'写真の鍵がないため、開けません'**
+  String get photoLockedLabel;
 
   /// 祝日の名前 (日本の国民の祝日)
   ///
