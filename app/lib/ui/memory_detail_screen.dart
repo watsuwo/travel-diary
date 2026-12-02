@@ -34,6 +34,19 @@ class MemoryDetailScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final places = [for (final id in memory.placeIds) ?data.placeById(id)];
+    Future<void> addPhoto() async {
+      final picked = await ref.read(photoPickerProvider)();
+      if (picked.isEmpty || !context.mounted) return;
+      final current = ref
+          .read(appControllerProvider)
+          .value
+          ?.memoryById(memoryId);
+      if (current == null) return;
+      await ref
+          .read(appControllerProvider.notifier)
+          .addMemoryPhotos(current, picked);
+    }
+
     return Scaffold(
       appBar: AppBar(
         actions: [
@@ -115,6 +128,10 @@ class MemoryDetailScreen extends ConsumerWidget {
                 if (memory.photos.isNotEmpty) ...[
                   const SizedBox(height: 20),
                   _Photos(memory.photos),
+                ] else ...[
+                  // 写真がなくても、写真が入る場所が分かるよう、押せる枠を置く
+                  const SizedBox(height: 20),
+                  _AddPhotoFrame(onTap: addPhoto),
                 ],
                 if (places.isNotEmpty) ...[
                   SectionHeading(l.memoryPlaceHeading),
@@ -145,29 +162,63 @@ class MemoryDetailScreen extends ConsumerWidget {
                     ),
                   ),
                 ],
-                const SizedBox(height: 16),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton.icon(
-                    key: const Key('memory.addPhoto'),
-                    icon: const Icon(Icons.add_a_photo_outlined),
-                    label: Text(l.memoriesAddPhotoTooltip),
-                    onPressed: () async {
-                      final picked = await ref.read(photoPickerProvider)();
-                      if (picked.isEmpty || !context.mounted) return;
-                      final current = ref
-                          .read(appControllerProvider)
-                          .value
-                          ?.memoryById(memoryId);
-                      if (current == null) return;
-                      await ref
-                          .read(appControllerProvider.notifier)
-                          .addMemoryPhotos(current, picked);
-                    },
+                // 写真があるときは、いちばん下に足すボタン (ないときは、上の枠が同じ役目)
+                if (memory.photos.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton.icon(
+                      key: const Key('memory.addPhoto'),
+                      icon: const Icon(Icons.add_a_photo_outlined),
+                      label: Text(l.memoriesAddPhotoTooltip),
+                      onPressed: addPhoto,
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 写真がない思い出の、「写真を足す」の枠 (写真が入る場所と、押すと足せることを一度に見せる)。
+class _AddPhotoFrame extends StatelessWidget {
+  const _AddPhotoFrame({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Material(
+      color: scheme.surfaceContainerLowest,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: const Key('memory.addPhoto'),
+        onTap: onTap,
+        child: SizedBox(
+          height: 120,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.add_a_photo_outlined, color: scheme.primary, size: 28),
+              const SizedBox(height: 8),
+              Text(
+                context.l10n.memoriesAddPhotoTooltip,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: scheme.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
           ),
         ),
       ),

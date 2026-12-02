@@ -282,8 +282,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get makeMemorySave => 'Save memory';
 
   @override
-  String get placesEmpty =>
-      'No places yet.\nSave spots you find on Instagram or Google Maps with \"Save\".';
+  String get placesEmptyTitle => 'No places yet.';
+
+  @override
+  String get placesEmptyBody =>
+      'Share places you find on Instagram or Google Maps to save them here.';
+
+  @override
+  String get placesEmptySave => 'Save a place';
 
   @override
   String get savePlaceNewTitle => 'Save a place';
@@ -374,7 +380,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get memoriesFirstHint => 'Tap Add to save your first memory.';
+  String get memoriesFirstHint => 'Keep your outings, with photos.';
 
   @override
   String get memoriesEmpty => 'No memories yet.';

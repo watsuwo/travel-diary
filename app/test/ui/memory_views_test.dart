@@ -393,6 +393,15 @@ void main() {
     await t.tap(find.text('ペンギン'));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('memory.photos')), findsNothing);
+    // 写真がなくても、写真が入る場所に押せる枠を置く (下のボタンとは重ねない)
+    expect(find.byKey(const Key('memory.addPhoto')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('memory.addPhoto')),
+        matching: find.text('写真を足す'),
+      ),
+      findsOneWidget,
+    );
     await t.tap(find.byKey(const Key('memory.addPhoto')));
     for (var i = 0; i < 100; i++) {
       if (repo.data!.memories.any((m) => m.id == 'm3' && m.photos.isNotEmpty)) {

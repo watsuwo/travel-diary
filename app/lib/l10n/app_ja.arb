@@ -323,9 +323,17 @@
   "@makeMemorySave": {
     "description": "思い出を保存するボタン"
   },
-  "placesEmpty": "行きたい場所はまだありません。\nInstagram や Google マップで見つけた場所を「保存」から貯めましょう。",
-  "@placesEmpty": {
-    "description": "行きたい場所がまだないとき"
+  "placesEmptyTitle": "行きたい場所はまだありません。",
+  "@placesEmptyTitle": {
+    "description": "行きたい: 場所が 1 つもないときの見出し"
+  },
+  "placesEmptyBody": "Instagram や Google マップで見つけた場所を共有して、貯めましょう。",
+  "@placesEmptyBody": {
+    "description": "行きたい: 場所が 1 つもないときの説明 (保存のしかたの案内)"
+  },
+  "placesEmptySave": "場所を保存",
+  "@placesEmptySave": {
+    "description": "行きたい: 場所が 1 つもないときの、保存シートを開くボタン"
   },
   "savePlaceNewTitle": "行きたい場所の保存",
   "@savePlaceNewTitle": {
@@ -454,9 +462,9 @@
       }
     }
   },
-  "memoriesFirstHint": "右下の「追加」から最初の思い出を残せます。",
+  "memoriesFirstHint": "おでかけを、写真といっしょに残せます。",
   "@memoriesFirstHint": {
-    "description": "思い出がまだないとき、追加できる人に表示する案内"
+    "description": "思い出がまだないとき、追加できる人に表示する説明 (下の「思い出を追加」ボタンの前置き)"
   },
   "memoriesEmpty": "まだ思い出はありません。",
   "@memoriesEmpty": {

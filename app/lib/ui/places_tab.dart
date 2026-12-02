@@ -8,6 +8,7 @@ import '../domain/models.dart';
 import '../domain/planning.dart';
 import '../state/app_controller.dart';
 import '../state/weekend_controller.dart';
+import 'empty_guide.dart';
 import 'format.dart';
 import 'home_tab.dart' show skippedPlanIds;
 import 'how_to_screen.dart';
@@ -16,6 +17,7 @@ import 'list_filter_widgets.dart';
 import 'map_view.dart';
 import 'place_detail_screen.dart';
 import 'place_filter_sheet.dart';
+import 'save_place_sheet.dart';
 
 /// 04 行きたい。行きたい・行った・すべてを切り替え、名前・地域で探し、タグ・地域・保存した人で絞り込み、並べ替える
 /// (docs/DESIGN.md「04 行きたい: 探す・絞り込む・並べ替える」)。
@@ -280,7 +282,7 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
           ],
           Expanded(
             child: data.places.isEmpty
-                ? const _Empty()
+                ? _Empty(canAdd: data.pair?.isUnpaired == false)
                 : selected.isEmpty
                 ? filter.isActive
                       ? NoMatch(
@@ -476,30 +478,34 @@ class _PlacesMap extends ConsumerWidget {
   }
 }
 
-/// 行きたい場所が 1 つもないとき (はじめて)。保存のしかたへ案内する。
+/// 行きたい場所が 1 つもないとき (はじめて)。説明の直下に「場所を保存」を置き、保存のしかたへも案内する。
+/// ペアを解除したあとは新しく足せないので、「場所を保存」は出さない。
 class _Empty extends StatelessWidget {
-  const _Empty();
+  const _Empty({required this.canAdd});
+
+  final bool canAdd;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(l.placesEmpty, textAlign: TextAlign.center),
-            const SizedBox(height: 8),
-            TextButton(
-              key: const Key('places.howToShare'),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const HowToScreen()),
-              ),
-              child: Text(l.placesHowToShare),
-            ),
-          ],
-        ),
+    return EmptyGuide(
+      key: const Key('places.empty'),
+      icon: Icons.bookmark_add_outlined,
+      title: l.placesEmptyTitle,
+      body: l.placesEmptyBody,
+      action: canAdd
+          ? FilledButton.icon(
+              key: const Key('places.empty.save'),
+              icon: const Icon(Icons.add),
+              label: Text(l.placesEmptySave),
+              onPressed: () => showSavePlaceSheet(context),
+            )
+          : null,
+      secondary: TextButton(
+        key: const Key('places.howToShare'),
+        onPressed: () => Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => const HowToScreen())),
+        child: Text(l.placesHowToShare),
       ),
     );
   }
