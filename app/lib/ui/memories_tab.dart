@@ -6,11 +6,12 @@ import '../domain/list_filters.dart';
 import '../domain/memory_views.dart';
 import '../domain/models.dart';
 import '../state/app_controller.dart';
+import 'empty_guide.dart';
 import 'format.dart';
 import 'l10n.dart';
 import 'list_filter_widgets.dart';
 import 'section_heading.dart';
-import 'make_memory_screen.dart' show photoPickerProvider;
+import 'make_memory_screen.dart' show MakeMemoryScreen, photoPickerProvider;
 import 'map_view.dart';
 import 'memory_detail_screen.dart';
 import 'memory_photo.dart';
@@ -106,24 +107,24 @@ class _MemoriesTabState extends ConsumerState<MemoriesTab> {
         : l.memorySortOldest;
     return Scaffold(
       body: data.memories.isEmpty
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      l.memoriesEmpty,
-                      style: Theme.of(context).textTheme.titleMedium,
-                      textAlign: TextAlign.center,
-                    ),
-                    if (data.pair?.isUnpaired == false) ...[
-                      const SizedBox(height: 8),
-                      Text(l.memoriesFirstHint, textAlign: TextAlign.center),
-                    ],
-                  ],
-                ),
-              ),
+          ? EmptyGuide(
+              key: const Key('memories.empty'),
+              icon: Icons.photo_library_outlined,
+              title: l.memoriesEmpty,
+              // ペアを解除したあとは新しく足せないので、説明も「思い出を追加」も出さない
+              body: data.pair?.isUnpaired == false ? l.memoriesFirstHint : null,
+              action: data.pair?.isUnpaired == false
+                  ? FilledButton.icon(
+                      key: const Key('memories.empty.add'),
+                      icon: const Icon(Icons.add),
+                      label: Text(l.addMemoryTooltip),
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const MakeMemoryScreen(),
+                        ),
+                      ),
+                    )
+                  : null,
             )
           : Column(
               children: [

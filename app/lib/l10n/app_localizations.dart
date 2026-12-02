@@ -489,11 +489,23 @@ abstract class AppLocalizations {
   /// **'思い出に残す'**
   String get makeMemorySave;
 
-  /// 行きたい場所がまだないとき
+  /// 行きたい: 場所が 1 つもないときの見出し
   ///
   /// In ja, this message translates to:
-  /// **'行きたい場所はまだありません。\nInstagram や Google マップで見つけた場所を「保存」から貯めましょう。'**
-  String get placesEmpty;
+  /// **'行きたい場所はまだありません。'**
+  String get placesEmptyTitle;
+
+  /// 行きたい: 場所が 1 つもないときの説明 (保存のしかたの案内)
+  ///
+  /// In ja, this message translates to:
+  /// **'Instagram や Google マップで見つけた場所を共有して、貯めましょう。'**
+  String get placesEmptyBody;
+
+  /// 行きたい: 場所が 1 つもないときの、保存シートを開くボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'場所を保存'**
+  String get placesEmptySave;
 
   /// 場所を保存するシートの見出し (新しく保存)
   ///
@@ -651,10 +663,10 @@ abstract class AppLocalizations {
   /// **'{date}に「{name}」を予定に入れました'**
   String datePickScheduled(String date, String name);
 
-  /// 思い出がまだないとき、追加できる人に表示する案内
+  /// 思い出がまだないとき、追加できる人に表示する説明 (下の「思い出を追加」ボタンの前置き)
   ///
   /// In ja, this message translates to:
-  /// **'右下の「追加」から最初の思い出を残せます。'**
+  /// **'おでかけを、写真といっしょに残せます。'**
   String get memoriesFirstHint;
 
   /// 思い出がまだないとき

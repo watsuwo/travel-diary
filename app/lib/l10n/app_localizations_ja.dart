@@ -261,8 +261,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get makeMemorySave => '思い出に残す';
 
   @override
-  String get placesEmpty =>
-      '行きたい場所はまだありません。\nInstagram や Google マップで見つけた場所を「保存」から貯めましょう。';
+  String get placesEmptyTitle => '行きたい場所はまだありません。';
+
+  @override
+  String get placesEmptyBody => 'Instagram や Google マップで見つけた場所を共有して、貯めましょう。';
+
+  @override
+  String get placesEmptySave => '場所を保存';
 
   @override
   String get savePlaceNewTitle => '行きたい場所の保存';
@@ -351,7 +356,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get memoriesFirstHint => '右下の「追加」から最初の思い出を残せます。';
+  String get memoriesFirstHint => 'おでかけを、写真といっしょに残せます。';
 
   @override
   String get memoriesEmpty => 'まだ思い出はありません。';
