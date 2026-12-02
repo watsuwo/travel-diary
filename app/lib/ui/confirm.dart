@@ -50,10 +50,14 @@ Future<bool> showConfirmDialog(
 }
 
 /// 消すなどの取り消せない操作の確認。消してよければ true。
-/// [message] は「◯◯を削除しますか？相手の一覧からも消えます。」の形。最初の「？」までを見出し、残りを説明にする。
-Future<bool> confirmDelete(BuildContext context, String message) {
+/// [title] は問い (「◯◯を削除しますか？」)、[body] は説明 (「相手の一覧からも消えます。」)。
+/// 題や名前に「？」が入っていても見出しが割れないよう、文は分けて渡す。
+Future<bool> confirmDelete(
+  BuildContext context, {
+  String? title,
+  String? body,
+}) {
   final l = context.l10n;
-  final (title, body) = splitQuestion(message);
   return showConfirmDialog(
     context,
     title: title,
@@ -62,14 +66,6 @@ Future<bool> confirmDelete(BuildContext context, String message) {
     confirmLabel: l.commonConfirmDelete,
     destructive: true,
   );
-}
-
-/// 「◯◯しますか？説明。」を、問い (見出し) と説明に分ける。問いがなければ、全部を説明にする。
-(String?, String?) splitQuestion(String message) {
-  final m = RegExp(r'^(.+?[？?])\s*(.*)$', dotAll: true).firstMatch(message);
-  if (m == null) return (null, message);
-  final rest = m.group(2)!.trim();
-  return (m.group(1)!.trim(), rest.isEmpty ? null : rest);
 }
 
 /// 書きかけのまま閉じてよいかの確認。閉じてよければ true。

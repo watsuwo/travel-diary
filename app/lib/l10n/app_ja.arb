@@ -290,14 +290,18 @@
   "@calendarMakeMemoryTooltip": {
     "description": "終わった予定を思い出にするボタンのツールチップ"
   },
-  "calendarDeletePlanConfirm": "「{title}」の予定を削除しますか？相手のカレンダーからも消えます。",
-  "@calendarDeletePlanConfirm": {
-    "description": "予定を削除する確認",
+  "calendarDeletePlanTitle": "「{title}」の予定を削除しますか？",
+  "@calendarDeletePlanTitle": {
+    "description": "予定を削除する確認の見出し (問い)",
     "placeholders": {
       "title": {
         "type": "String"
       }
     }
+  },
+  "calendarDeletePlanConfirm": "相手のカレンダーからも消えます。",
+  "@calendarDeletePlanConfirm": {
+    "description": "予定を削除する確認の説明"
   },
   "makeMemoryTitle": "思い出にする",
   "@makeMemoryTitle": {
@@ -383,34 +387,32 @@
   "@placePartnerFallback": {
     "description": "名前が分からない相手の呼び方"
   },
-  "placeDeleteConfirm": "「{name}」を行きたい場所から削除しますか？相手の一覧からも消えます。",
-  "@placeDeleteConfirm": {
-    "description": "場所を削除する確認",
+  "placeDeleteTitle": "「{name}」を行きたい場所から削除しますか？",
+  "@placeDeleteTitle": {
+    "description": "場所を削除する確認の見出し (問い)",
     "placeholders": {
       "name": {
         "type": "String"
       }
     }
   },
-  "placeDeleteConfirmPlan": "「{name}」を行きたい場所から削除しますか？相手の一覧からも消えます。{date}の予定は残ります。",
+  "placeDeleteConfirm": "相手の一覧からも消えます。",
+  "@placeDeleteConfirm": {
+    "description": "場所を削除する確認の説明"
+  },
+  "placeDeleteConfirmPlan": "相手の一覧からも消えます。{date}の予定は残ります。",
   "@placeDeleteConfirmPlan": {
-    "description": "予定に入れている場所を削除する確認 (予定が 1 つ)。date は予定の日",
+    "description": "予定に入れている場所を削除する確認の説明 (予定が 1 つ)。date は予定の日",
     "placeholders": {
-      "name": {
-        "type": "String"
-      },
       "date": {
         "type": "String"
       }
     }
   },
-  "placeDeleteConfirmPlans": "「{name}」を行きたい場所から削除しますか？相手の一覧からも消えます。この場所を入れた予定{count}件は残ります。",
+  "placeDeleteConfirmPlans": "相手の一覧からも消えます。この場所を入れた予定{count}件は残ります。",
   "@placeDeleteConfirmPlans": {
-    "description": "予定に入れている場所を削除する確認 (予定が 2 つ以上)",
+    "description": "予定に入れている場所を削除する確認の説明 (予定が 2 つ以上)",
     "placeholders": {
-      "name": {
-        "type": "String"
-      },
       "count": {
         "type": "int"
       }
@@ -481,14 +483,18 @@
   "@memoryDeleted": {
     "description": "開いている思い出が削除されたとき"
   },
-  "memoryDeleteConfirm": "「{title}」の思い出と写真を削除しますか？相手の思い出からも消え、元に戻せません。",
-  "@memoryDeleteConfirm": {
-    "description": "思い出を削除する確認",
+  "memoryDeleteTitle": "「{title}」の思い出と写真を削除しますか？",
+  "@memoryDeleteTitle": {
+    "description": "思い出を削除する確認の見出し (問い)",
     "placeholders": {
       "title": {
         "type": "String"
       }
     }
+  },
+  "memoryDeleteConfirm": "相手の思い出からも消え、元に戻せません。",
+  "@memoryDeleteConfirm": {
+    "description": "思い出を削除する確認の説明"
   },
   "memoryAuthor": "{name}が残した思い出",
   "@memoryAuthor": {
@@ -1183,6 +1189,10 @@
   "memoriesViewTimeline": "タイムライン",
   "@memoriesViewTimeline": {
     "description": "思い出のタブの見方の切り替え: タイムライン"
+  },
+  "memoriesShowTimeline": "タイムラインで見る",
+  "@memoriesShowTimeline": {
+    "description": "思い出のアルバム・地図に出すものがないとき、タイムラインに切り替えるボタン"
   },
   "memoriesViewAlbum": "アルバム",
   "@memoriesViewAlbum": {
@@ -2062,14 +2072,18 @@
   "@anniversaryNote": {
     "description": "記念日のダイアログの注意書き"
   },
-  "anniversaryDeleteConfirm": "「{title}」を削除しますか？相手のカレンダーからも消えます。",
-  "@anniversaryDeleteConfirm": {
-    "description": "記念日を削除する確認",
+  "anniversaryDeleteTitle": "「{title}」を削除しますか？",
+  "@anniversaryDeleteTitle": {
+    "description": "記念日を削除する確認の見出し (問い)",
     "placeholders": {
       "title": {
         "type": "String"
       }
     }
+  },
+  "anniversaryDeleteConfirm": "相手のカレンダーからも消えます。",
+  "@anniversaryDeleteConfirm": {
+    "description": "記念日を削除する確認の説明"
   },
   "planTimeDone": "この時刻にする",
   "@planTimeDone": {

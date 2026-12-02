@@ -51,7 +51,8 @@ class MemoryDetailScreen extends ConsumerWidget {
               }
               final confirmed = await confirmDelete(
                 context,
-                l.memoryDeleteConfirm(memory.title),
+                title: l.memoryDeleteTitle(memory.title),
+                body: l.memoryDeleteConfirm,
               );
               if (!confirmed || !context.mounted) return;
               await ref

@@ -86,6 +86,8 @@ flutter:
   # フォントのライセンス (SIL OFL 1.1)。フォントを配るときに一緒に入れる決まり。main.dart でライセンスの一覧にも載せる
   assets:
     - assets/fonts/OFL.txt
+    # Google のロゴ (G)。Google の「Sign in with Google」の公式素材から、G だけを切り出した。変えない (docs/DESIGN.md「00 ログイン」)
+    - assets/google/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

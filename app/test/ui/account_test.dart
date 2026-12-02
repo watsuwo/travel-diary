@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/data/account_service.dart';
 import 'package:odekake_techo/domain/models.dart';
+import 'package:odekake_techo/ui/google_logo.dart';
 
 import 'package:odekake_techo/ui/pairing_screen.dart';
 
@@ -99,6 +100,14 @@ void main() {
     expect(find.textContaining('アカウントに保存します'), findsOneWidget);
     expect(find.byKey(const Key('signIn.apple')), findsOneWidget);
     expect(find.byKey(const Key('signIn.google')), findsOneWidget);
+    // Google のボタンには、4 色の G を出す (Material のアイコンに G はない)
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('signIn.google')),
+        matching: find.byType(GoogleLogo),
+      ),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('pairing.start')), findsNothing);
     expect(repo.watches, 0);
   });
