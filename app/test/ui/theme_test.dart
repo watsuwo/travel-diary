@@ -41,6 +41,12 @@ void main() {
         );
       });
 
+      test('祝日の色が、背景とカードの上で文字として読める', () {
+        for (final bg in [scheme.surface, scheme.surfaceContainerLow]) {
+          expect(contrast(scheme.holiday, bg), greaterThanOrEqualTo(4.5));
+        }
+      });
+
       test('強調の面の上の文字が読める', () {
         expect(
           contrast(scheme.onSecondaryContainer, scheme.secondaryContainer),

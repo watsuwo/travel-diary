@@ -15,6 +15,7 @@ import 'make_memory_screen.dart';
 import 'plan_detail_screen.dart';
 import 'plan_sheet.dart';
 import 'section_heading.dart';
+import 'theme.dart';
 
 /// 07 カレンダー。ふたりの予定と記念日を月の表に出し、その月の予定と記念日を下に並べる。
 /// 個人の予定 (端末カレンダーの「予定あり」) は灰色の輪で出す (設定で読み取りをオンにした人の分)。
@@ -363,10 +364,22 @@ class _DayEntries extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
-            child: Text(
-              holiday == null
-                  ? formatDate(l, day)
-                  : '${formatDate(l, day)}${l.listSeparator}${holidayName(l, holiday!)}',
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: formatDate(l, day)),
+                  // 祝日の名前は青で添える
+                  if (holiday != null)
+                    TextSpan(
+                      text: '${l.listSeparator}${holidayName(l, holiday!)}',
+                      style: TextStyle(
+                        color: past
+                            ? scheme.holiday.withValues(alpha: 0.6)
+                            : scheme.holiday,
+                      ),
+                    ),
+                ],
+              ),
               style: theme.textTheme.titleSmall?.copyWith(
                 color: past
                     ? scheme.onSurfaceVariant.withValues(alpha: 0.6)
@@ -446,7 +459,7 @@ class _Legend extends StatelessWidget {
               item(CalendarDot.busy(scheme.outline), l.calendarLegendBusy),
             if (showHoliday)
               item(
-                CalendarDot.holiday(scheme.onSurfaceVariant),
+                CalendarDot.holiday(scheme.holiday),
                 l.calendarLegendHoliday,
               ),
           ],

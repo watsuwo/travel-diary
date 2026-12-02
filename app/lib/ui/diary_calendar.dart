@@ -6,6 +6,7 @@ import '../domain/models.dart';
 import 'date_wheel_sheet.dart';
 import 'format.dart';
 import 'l10n.dart';
+import 'theme.dart';
 
 /// 予定を見るときも、思い出や予定の日を選ぶときも、同じ月の表を使う。
 /// 年月は、別のシートを重ねず、このシートの中で月の表を年月のホイールに切り替えて選ぶ (docs/DESIGN.md「日付の選び方」)。
@@ -317,7 +318,10 @@ class DiaryMonthGrid extends StatelessWidget {
                           ),
                           key: const Key('calendar.holiday.line'),
                           style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: scheme.onSurfaceVariant),
+                              ?.copyWith(
+                                color: scheme.holiday,
+                                fontWeight: FontWeight.w600,
+                              ),
                         ),
                       ),
               ),
@@ -398,9 +402,14 @@ class DiaryMonthGrid extends StatelessWidget {
                         ? scheme.onPrimary
                         : hasPlan
                         ? scheme.primary
+                        // 祝日は青い字。予定のある日は予定の色を優先する (予定の塗りと取り違えないよう)
+                        : holiday != null
+                        ? scheme.holiday
                         : null,
                     fontWeight: hasPlan || hasAnniversary || isSelected
                         ? FontWeight.w700
+                        : holiday != null
+                        ? FontWeight.w600
                         : null,
                   ),
                 ),
@@ -420,7 +429,7 @@ class DiaryMonthGrid extends StatelessWidget {
                     // 祝日は菱形。塗りの丸 (予定・記念日)・輪 (予定あり) と形で見分ける
                     if (holiday != null)
                       CalendarDot.holiday(
-                        isSelected ? scheme.onPrimary : scheme.onSurfaceVariant,
+                        isSelected ? scheme.onPrimary : scheme.holiday,
                         key: Key('calendar.holiday.${ymd(d)}'),
                       ),
                   ],

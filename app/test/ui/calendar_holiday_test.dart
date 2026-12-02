@@ -3,6 +3,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/domain/models.dart';
+import 'package:odekake_techo/ui/theme.dart';
 
 import '../support/fakes.dart';
 import 'flow_test.dart' show openTab;
@@ -77,6 +78,31 @@ void main() {
     await openCalendar(t, plans: [_plan('箱根', DateTime(2024, 5, 3))]);
     expect(find.text('5月3日(金)・憲法記念日'), findsOneWidget);
     expect(find.byKey(const Key('calendar.entry.2024-05-04')), findsNothing);
+  });
+
+  testWidgets('祝日の日付は青い字、祝日でない日は変えない。予定のある祝日は予定の色', (t) async {
+    await openCalendar(t, plans: [_plan('箱根', DateTime(2024, 5, 3))]);
+    Color? colorOf(String day) => t
+        .widget<Text>(
+          find.descendant(
+            of: find.byKey(Key('calendar.day.5-$day')),
+            matching: find.text(day),
+          ),
+        )
+        .style
+        ?.color;
+    expect(colorOf('6'), AppTheme.holidayLight);
+    expect(colorOf('7'), isNull);
+    // 5/3 は祝日で予定もある。字は予定のテラコッタ (青にすると、予定の塗りと取り違える)
+    expect(colorOf('3'), AppTheme.lightScheme.primary);
+    // 菱形は、予定のある祝日でも青
+    final diamond = t.widget<ColoredBox>(
+      find.descendant(
+        of: find.byKey(const Key('calendar.holiday.2024-05-03')),
+        matching: find.byType(ColoredBox),
+      ),
+    );
+    expect(diamond.color, AppTheme.holidayLight);
   });
 
   testWidgets('日付は、祝日を読み上げる', (t) async {

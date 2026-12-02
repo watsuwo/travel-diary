@@ -13,6 +13,10 @@ abstract final class AppTheme {
   /// メインの色 (テラコッタ)。
   static const terracotta = Color(0xFFB5553E);
 
+  /// 祝日の色 (くすんだ青)。予定のテラコッタと取り違えないよう、赤にはしない。文字にも使えるコントラストにする。
+  static const holidayLight = Color(0xFF3C6E9F);
+  static const holidayDark = Color(0xFF8CB6E0);
+
   static final ColorScheme lightScheme =
       ColorScheme.fromSeed(seedColor: terracotta).copyWith(
         primary: terracotta,
@@ -189,4 +193,11 @@ abstract final class AppTheme {
       ),
     );
   }
+}
+
+/// 祝日の色。ライト・ダークに合わせる (docs/DESIGN.md の「色」)。
+extension HolidayColor on ColorScheme {
+  Color get holiday => brightness == Brightness.dark
+      ? AppTheme.holidayDark
+      : AppTheme.holidayLight;
 }
