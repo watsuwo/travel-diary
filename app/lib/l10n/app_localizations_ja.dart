@@ -134,9 +134,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get placeTagTrip => '旅行';
 
   @override
-  String get placeTagOther => 'その他';
-
-  @override
   String get tabHome => 'ホーム';
 
   @override
@@ -1755,6 +1752,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get filterTag => 'タグ';
+
+  @override
+  String get filterTagNone => 'タグなし';
 
   @override
   String get filterArea => '地域';

@@ -15,7 +15,6 @@ AppData data() => seededData(withPartner: true).copyWith(
       updatedAt: DateTime(2024, 4, 1),
       id: 'kamakura',
       name: '鎌倉の大仏',
-      tag: PlaceTag.other,
       addedBy: 'you',
       createdAt: DateTime(2024, 4, 1),
     ),

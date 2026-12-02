@@ -262,7 +262,7 @@ class AppController extends AsyncNotifier<AppData> {
   /// 03 保存シート: 行きたい場所を足す。保存した人のハートを付けておく。
   Future<Place> addPlace({
     required String name,
-    required PlaceTag tag,
+    PlaceTag? tag,
     String url = '',
     String address = '',
     PlaceLocation? location,

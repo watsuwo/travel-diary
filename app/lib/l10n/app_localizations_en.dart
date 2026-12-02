@@ -152,9 +152,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeTagTrip => 'Trips';
 
   @override
-  String get placeTagOther => 'Other';
-
-  @override
   String get tabHome => 'Home';
 
   @override
@@ -1866,6 +1863,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filterTag => 'Tags';
+
+  @override
+  String get filterTagNone => 'No tag';
 
   @override
   String get filterArea => 'Area';

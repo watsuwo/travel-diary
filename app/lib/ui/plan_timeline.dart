@@ -258,11 +258,7 @@ class _StopSheet extends ConsumerWidget {
                       Navigator.of(context).pop();
                       await ref
                           .read(appControllerProvider.notifier)
-                          .addPlace(
-                            name: stop.name,
-                            tag: PlaceTag.other,
-                            location: at,
-                          );
+                          .addPlace(name: stop.name, location: at);
                       messenger.showSnackBar(
                         SnackBar(content: Text(l.weekendStopSaved)),
                       );

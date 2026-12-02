@@ -147,6 +147,14 @@ class _PlaceFilterSheetState extends State<_PlaceFilterSheet> {
                           ),
                         ),
                       ),
+                    // タグを付けていない場所 (あとで分類したいものを探せる)
+                    FilterChip(
+                      key: const Key('sheet.tag.none'),
+                      label: Text(l.filterTagNone),
+                      selected: draft.untagged,
+                      onSelected: (on) =>
+                          setState(() => draft = draft.copyWith(untagged: on)),
+                    ),
                   ],
                 ),
                 if (widget.people.length > 1) ...[
@@ -212,6 +220,7 @@ class _PlaceFilterSheetState extends State<_PlaceFilterSheet> {
                         key: const Key('sheet.clear'),
                         onPressed:
                             draft.tags.isEmpty &&
+                                !draft.untagged &&
                                 draft.areas.isEmpty &&
                                 draft.addedBy.isEmpty
                             ? null

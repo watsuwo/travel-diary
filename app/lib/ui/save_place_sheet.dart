@@ -64,7 +64,7 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
     text: widget.editing?.name ?? widget.initialName,
   );
   late final _url = TextEditingController(text: widget.editing?.url);
-  late PlaceTag _tag = widget.editing?.tag ?? PlaceTag.other;
+  late PlaceTag? _tag = widget.editing?.tag;
   var _saving = false;
 
   /// 入れたものがあるか (あれば、閉じる前に聞く)。
@@ -73,7 +73,7 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
     final e = widget.editing;
     String t(TextEditingController c) => c.text.trim();
     if (e == null) {
-      return _tag != PlaceTag.other ||
+      return _tag != null ||
           _location != null ||
           [_name, _url].any((c) => t(c).isNotEmpty);
     }
@@ -201,6 +201,7 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
         editing.copyWith(
           name: _name.text.trim(),
           tag: tag,
+          clearTag: tag == null,
           url: _url.text.trim(),
           location: _location,
           clearLocation: _location == null,
@@ -284,28 +285,35 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
                       onChanged: (_) => setState(() {}),
                     ),
                     const SizedBox(height: 20),
-                    _Label(l.savePlaceTagLabel),
-                    // 6 つのタグを、アイコン付きの同じ大きさの札で、3 つずつ 2 段に並べる。選んだものはテラコッタの地
-                    for (final row in [0, 3]) ...[
-                      if (row > 0) const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          for (final t
-                              in PlaceTag.values.skip(row).take(3)) ...[
-                            if (t.index != row) const SizedBox(width: 8),
-                            Expanded(
-                              child: _TagTile(
-                                key: Key('save.tag.${t.name}'),
-                                icon: placeTagIcon(t),
-                                label: placeTagLabel(l, t),
-                                selected: _tag == t,
-                                onTap: () => setState(() => _tag = t),
-                              ),
+                    // タグは任意。どれも選ばなくてよく、選んだ札をもう一度押すと外れる
+                    Padding(
+                      padding: const EdgeInsets.only(left: 2, bottom: 8),
+                      child: optionalLabel(context, l.savePlaceTagLabel),
+                    ),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final t in PlaceTag.values)
+                          FilterChip(
+                            key: Key('save.tag.${t.name}'),
+                            label: Text(placeTagLabel(l, t)),
+                            showCheckmark: false,
+                            selected: _tag == t,
+                            selectedColor: scheme.primary,
+                            labelStyle: theme.textTheme.labelLarge?.copyWith(
+                              color: _tag == t
+                                  ? scheme.onPrimary
+                                  : scheme.onSurface,
+                              fontWeight: _tag == t
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
                             ),
-                          ],
-                        ],
-                      ),
-                    ],
+                            onSelected: (on) =>
+                                setState(() => _tag = on ? t : null),
+                          ),
+                      ],
+                    ),
                     const SizedBox(height: 20),
                     TextField(
                       key: const Key('save.url'),
@@ -416,80 +424,4 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
   );
 }
 
-/// 小さな見出し。
-class _Label extends StatelessWidget {
-  const _Label(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(left: 2, bottom: 8),
-      child: Text(
-        text,
-        style: theme.textTheme.titleSmall?.copyWith(
-          fontWeight: FontWeight.w700,
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
-      ),
-    );
-  }
-}
-
 /// タグの札。アイコンと名前を縦に並べ、選んでいるかも読み上げる。
-class _TagTile extends StatelessWidget {
-  const _TagTile({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final fg = selected ? scheme.onPrimary : scheme.onSurface;
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: Material(
-        color: selected ? scheme.primary : scheme.surfaceContainerLowest,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(
-            color: selected ? scheme.primary : scheme.outlineVariant,
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Column(
-              children: [
-                Icon(icon, color: selected ? fg : scheme.primary),
-                const SizedBox(height: 4),
-                Text(
-                  label,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: fg,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}

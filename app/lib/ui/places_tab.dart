@@ -149,6 +149,11 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
           remove: () =>
               _filter = _filter.copyWith(tags: {..._filter.tags}..remove(t)),
         ),
+      if (_filter.untagged)
+        (
+          label: l.filterTagNone,
+          remove: () => _filter = _filter.copyWith(untagged: false),
+        ),
       for (final a in _filter.areas)
         (
           label: a.city ?? a.prefecture ?? l.areaNone,
@@ -318,6 +323,7 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
                       sort,
                       _search.text,
                       _filter.tags,
+                      _filter.untagged,
                       _filter.areas,
                       _filter.addedBy,
                     )),
@@ -375,7 +381,7 @@ class PlaceTile extends ConsumerWidget {
           Text(
             [
               if (place.area case final area?) area.label,
-              placeTagLabel(l, place.tag),
+              if (place.tag != null) placeTagLabel(l, place.tag!),
             ].join(l.listSeparator),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

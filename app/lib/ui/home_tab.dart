@@ -553,9 +553,7 @@ class _NewsRow extends StatelessWidget {
                     : ColoredBox(
                         color: scheme.secondaryContainer,
                         child: Icon(switch (item.kind) {
-                          NewsKind.place => placeTagIcon(
-                            item.tag ?? PlaceTag.other,
-                          ),
+                          NewsKind.place => placeTagIcon(item.tag),
                           NewsKind.memory => Icons.photo_outlined,
                         }, color: scheme.primary),
                       ),

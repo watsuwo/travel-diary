@@ -78,7 +78,6 @@ void main() {
       '観光',
       '自然',
       '旅行',
-      'その他',
     ]);
 
     l = await load(t, const Locale('en'));
@@ -100,7 +99,6 @@ void main() {
       'Sightseeing',
       'Nature',
       'Trips',
-      'Other',
     ]);
   });
 }
