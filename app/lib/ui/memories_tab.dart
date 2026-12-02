@@ -381,7 +381,7 @@ class _Album extends StatelessWidget {
         message: filtered
             ? l.browseMemoryAlbumFilteredEmpty
             : l.memoriesAlbumEmpty,
-        actionLabel: l.browseCommonList,
+        actionLabel: l.memoriesShowTimeline,
         onClear: onShowList,
       );
     }
@@ -449,7 +449,7 @@ class _MemoryMap extends ConsumerWidget {
     if (pins.isEmpty) {
       return NoMatch(
         message: l.browseMemoryMapEmpty,
-        actionLabel: l.browseCommonList,
+        actionLabel: l.memoriesShowTimeline,
         onClear: onShowList,
       );
     }

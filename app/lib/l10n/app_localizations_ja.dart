@@ -238,9 +238,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get calendarMakeMemoryTooltip => '思い出にする';
 
   @override
-  String calendarDeletePlanConfirm(String title) {
-    return '「$title」の予定を削除しますか？相手のカレンダーからも消えます。';
+  String calendarDeletePlanTitle(String title) {
+    return '「$title」の予定を削除しますか？';
   }
+
+  @override
+  String get calendarDeletePlanConfirm => '相手のカレンダーからも消えます。';
 
   @override
   String get makeMemoryTitle => '思い出にする';
@@ -307,18 +310,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get placePartnerFallback => '相手';
 
   @override
-  String placeDeleteConfirm(String name) {
-    return '「$name」を行きたい場所から削除しますか？相手の一覧からも消えます。';
+  String placeDeleteTitle(String name) {
+    return '「$name」を行きたい場所から削除しますか？';
   }
 
   @override
-  String placeDeleteConfirmPlan(String name, String date) {
-    return '「$name」を行きたい場所から削除しますか？相手の一覧からも消えます。$dateの予定は残ります。';
+  String get placeDeleteConfirm => '相手の一覧からも消えます。';
+
+  @override
+  String placeDeleteConfirmPlan(String date) {
+    return '相手の一覧からも消えます。$dateの予定は残ります。';
   }
 
   @override
-  String placeDeleteConfirmPlans(String name, int count) {
-    return '「$name」を行きたい場所から削除しますか？相手の一覧からも消えます。この場所を入れた予定$count件は残ります。';
+  String placeDeleteConfirmPlans(int count) {
+    return '相手の一覧からも消えます。この場所を入れた予定$count件は残ります。';
   }
 
   @override
@@ -370,9 +376,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoryDeleted => 'この思い出は削除されました';
 
   @override
-  String memoryDeleteConfirm(String title) {
-    return '「$title」の思い出と写真を削除しますか？相手の思い出からも消え、元に戻せません。';
+  String memoryDeleteTitle(String title) {
+    return '「$title」の思い出と写真を削除しますか？';
   }
+
+  @override
+  String get memoryDeleteConfirm => '相手の思い出からも消え、元に戻せません。';
 
   @override
   String memoryAuthor(String name) {
@@ -907,6 +916,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get memoriesViewTimeline => 'タイムライン';
+
+  @override
+  String get memoriesShowTimeline => 'タイムラインで見る';
 
   @override
   String get memoriesViewAlbum => 'アルバム';
@@ -1540,9 +1552,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get anniversaryNote => '毎年この日にカレンダーに出ます。相手にも共有されます。';
 
   @override
-  String anniversaryDeleteConfirm(String title) {
-    return '「$title」を削除しますか？相手のカレンダーからも消えます。';
+  String anniversaryDeleteTitle(String title) {
+    return '「$title」を削除しますか？';
   }
+
+  @override
+  String get anniversaryDeleteConfirm => '相手のカレンダーからも消えます。';
 
   @override
   String get planTimeDone => 'この時刻にする';

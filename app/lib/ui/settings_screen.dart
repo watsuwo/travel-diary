@@ -256,15 +256,19 @@ class SettingsGroup extends StatelessWidget {
 class SettingsRow extends StatelessWidget {
   const SettingsRow({
     super.key,
-    required this.icon,
+    this.icon,
+    this.mark,
     required this.title,
     this.subtitle,
     this.onTap,
     this.trailing,
     this.destructive = false,
-  });
+  }) : assert(icon != null || mark != null);
 
-  final IconData icon;
+  final IconData? icon;
+
+  /// アイコンの代わりに出す印 (Google のロゴなど、色のあるもの)。
+  final Widget? mark;
   final String title;
   final String? subtitle;
   final VoidCallback? onTap;
@@ -287,7 +291,7 @@ class SettingsRow extends StatelessWidget {
               backgroundColor: destructive
                   ? scheme.errorContainer
                   : scheme.secondaryContainer,
-              child: Icon(icon, size: 20, color: color),
+              child: mark ?? Icon(icon, size: 20, color: color),
             ),
             const SizedBox(width: 16),
             Expanded(

@@ -76,9 +76,11 @@ class _AnniversaryDialogState extends ConsumerState<_AnniversaryDialog> {
   Future<void> _delete(SpecialDay day) async {
     final navigator = Navigator.of(context);
     final controller = ref.read(appControllerProvider.notifier);
+    final l = context.l10n;
     if (await confirmDelete(
       context,
-      context.l10n.anniversaryDeleteConfirm(day.title),
+      title: l.anniversaryDeleteTitle(day.title),
+      body: l.anniversaryDeleteConfirm,
     )) {
       await controller.deleteSpecialDay(day.id);
       navigator.pop();

@@ -139,7 +139,7 @@ class _ListTab extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
+          constraints: const BoxConstraints(minHeight: 48),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             // 下線を、文字の幅にそろえる

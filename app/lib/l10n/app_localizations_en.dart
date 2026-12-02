@@ -258,9 +258,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarMakeMemoryTooltip => 'Make a memory';
 
   @override
-  String calendarDeletePlanConfirm(String title) {
-    return 'Delete the plan \"$title\"? It will also disappear from your partner\'s calendar.';
+  String calendarDeletePlanTitle(String title) {
+    return 'Delete the plan \"$title\"?';
   }
+
+  @override
+  String get calendarDeletePlanConfirm =>
+      'It will also disappear from your partner\'s calendar.';
 
   @override
   String get makeMemoryTitle => 'Make a memory';
@@ -328,18 +332,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placePartnerFallback => 'Partner';
 
   @override
-  String placeDeleteConfirm(String name) {
-    return 'Delete \"$name\" from your places? It will also disappear from your partner\'s list.';
+  String placeDeleteTitle(String name) {
+    return 'Delete \"$name\" from your places?';
   }
 
   @override
-  String placeDeleteConfirmPlan(String name, String date) {
-    return 'Delete \"$name\" from your places? It will also disappear from your partner\'s list. Your plan on $date stays.';
+  String get placeDeleteConfirm =>
+      'It will also disappear from your partner\'s list.';
+
+  @override
+  String placeDeleteConfirmPlan(String date) {
+    return 'It will also disappear from your partner\'s list. Your plan on $date stays.';
   }
 
   @override
-  String placeDeleteConfirmPlans(String name, int count) {
-    return 'Delete \"$name\" from your places? It will also disappear from your partner\'s list. The $count plans with this place stay.';
+  String placeDeleteConfirmPlans(int count) {
+    return 'It will also disappear from your partner\'s list. The $count plans with this place stay.';
   }
 
   @override
@@ -392,9 +400,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memoryDeleted => 'This memory was deleted';
 
   @override
-  String memoryDeleteConfirm(String title) {
-    return 'Delete the memory \"$title\" and its photos? It will also disappear for your partner. This can\'t be undone.';
+  String memoryDeleteTitle(String title) {
+    return 'Delete the memory \"$title\" and its photos?';
   }
+
+  @override
+  String get memoryDeleteConfirm =>
+      'It will also disappear for your partner. This can\'t be undone.';
 
   @override
   String memoryAuthor(String name) {
@@ -964,6 +976,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memoriesViewTimeline => 'Timeline';
+
+  @override
+  String get memoriesShowTimeline => 'View timeline';
 
   @override
   String get memoriesViewAlbum => 'Album';
@@ -1640,9 +1655,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Shown on the calendar every year. Shared with your partner.';
 
   @override
-  String anniversaryDeleteConfirm(String title) {
-    return 'Delete “$title”? It will also be removed from your partner\'s calendar.';
+  String anniversaryDeleteTitle(String title) {
+    return 'Delete “$title”?';
   }
+
+  @override
+  String get anniversaryDeleteConfirm =>
+      'It will also be removed from your partner\'s calendar.';
 
   @override
   String get planTimeDone => 'Use this time';

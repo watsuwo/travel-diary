@@ -241,7 +241,8 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
             onSelected: (_) async {
               if (await confirmDelete(
                 context,
-                l.calendarDeletePlanConfirm(p.title),
+                title: l.calendarDeletePlanTitle(p.title),
+                body: l.calendarDeletePlanConfirm,
               )) {
                 if (mounted) {
                   await ref

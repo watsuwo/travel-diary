@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/account_service.dart';
 import 'delete_account_screen.dart';
+import 'google_logo.dart';
 import 'confirm.dart';
 import 'settings_screen.dart';
 import 'l10n.dart';
@@ -14,11 +15,12 @@ String accountProviderLabel(AppLocalizations l, AccountProvider p) =>
       AccountProvider.google => l.accountContinueWithGoogle,
     };
 
-/// Apple・Google のアイコン。
-IconData accountProviderIcon(AccountProvider p) => switch (p) {
-  AccountProvider.apple => Icons.apple,
-  AccountProvider.google => Icons.g_mobiledata,
-};
+/// Apple・Google の印。Apple は Material のアイコン、Google は 4 色の G。
+Widget accountProviderMark(AccountProvider p, {double size = 24}) =>
+    switch (p) {
+      AccountProvider.apple => Icon(Icons.apple, size: size),
+      AccountProvider.google => GoogleLogo(size: size),
+    };
 
 /// 設定の「アカウント」。ログインしているアカウント (Apple・Google) と、アカウントの削除の入口。
 class AccountScreen extends ConsumerWidget {
@@ -65,7 +67,7 @@ class AccountScreen extends ConsumerWidget {
             for (final a in service.links)
               SettingsRow(
                 key: Key('account.linked.${a.provider.name}'),
-                icon: accountProviderIcon(a.provider),
+                mark: accountProviderMark(a.provider, size: 20),
                 title: switch (a.provider) {
                   AccountProvider.apple => 'Apple',
                   AccountProvider.google => 'Google',

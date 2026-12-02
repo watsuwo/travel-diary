@@ -173,7 +173,7 @@ void main() {
     expect(find.text('条件に合う思い出に写真がありません。'), findsOneWidget);
     await show(t, '地図');
     expect(find.text('地図に表示できる場所がありません。'), findsOneWidget);
-    await t.tap(find.text('一覧で見る'));
+    await t.tap(find.text('タイムラインで見る'));
     await t.pumpAndSettle();
     expect(find.text('海辺の散歩'), findsOneWidget);
     expect(find.text('遠足'), findsNothing);

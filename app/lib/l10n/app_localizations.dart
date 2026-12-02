@@ -447,11 +447,17 @@ abstract class AppLocalizations {
   /// **'思い出にする'**
   String get calendarMakeMemoryTooltip;
 
-  /// 予定を削除する確認
+  /// 予定を削除する確認の見出し (問い)
   ///
   /// In ja, this message translates to:
-  /// **'「{title}」の予定を削除しますか？相手のカレンダーからも消えます。'**
-  String calendarDeletePlanConfirm(String title);
+  /// **'「{title}」の予定を削除しますか？'**
+  String calendarDeletePlanTitle(String title);
+
+  /// 予定を削除する確認の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'相手のカレンダーからも消えます。'**
+  String get calendarDeletePlanConfirm;
 
   /// 思い出を作る画面の見出し
   ///
@@ -579,23 +585,29 @@ abstract class AppLocalizations {
   /// **'相手'**
   String get placePartnerFallback;
 
-  /// 場所を削除する確認
+  /// 場所を削除する確認の見出し (問い)
   ///
   /// In ja, this message translates to:
-  /// **'「{name}」を行きたい場所から削除しますか？相手の一覧からも消えます。'**
-  String placeDeleteConfirm(String name);
+  /// **'「{name}」を行きたい場所から削除しますか？'**
+  String placeDeleteTitle(String name);
 
-  /// 予定に入れている場所を削除する確認 (予定が 1 つ)。date は予定の日
+  /// 場所を削除する確認の説明
   ///
   /// In ja, this message translates to:
-  /// **'「{name}」を行きたい場所から削除しますか？相手の一覧からも消えます。{date}の予定は残ります。'**
-  String placeDeleteConfirmPlan(String name, String date);
+  /// **'相手の一覧からも消えます。'**
+  String get placeDeleteConfirm;
 
-  /// 予定に入れている場所を削除する確認 (予定が 2 つ以上)
+  /// 予定に入れている場所を削除する確認の説明 (予定が 1 つ)。date は予定の日
   ///
   /// In ja, this message translates to:
-  /// **'「{name}」を行きたい場所から削除しますか？相手の一覧からも消えます。この場所を入れた予定{count}件は残ります。'**
-  String placeDeleteConfirmPlans(String name, int count);
+  /// **'相手の一覧からも消えます。{date}の予定は残ります。'**
+  String placeDeleteConfirmPlan(String date);
+
+  /// 予定に入れている場所を削除する確認の説明 (予定が 2 つ以上)
+  ///
+  /// In ja, this message translates to:
+  /// **'相手の一覧からも消えます。この場所を入れた予定{count}件は残ります。'**
+  String placeDeleteConfirmPlans(int count);
 
   /// 場所の詳細の住所の見出し
   ///
@@ -675,11 +687,17 @@ abstract class AppLocalizations {
   /// **'この思い出は削除されました'**
   String get memoryDeleted;
 
-  /// 思い出を削除する確認
+  /// 思い出を削除する確認の見出し (問い)
   ///
   /// In ja, this message translates to:
-  /// **'「{title}」の思い出と写真を削除しますか？相手の思い出からも消え、元に戻せません。'**
-  String memoryDeleteConfirm(String title);
+  /// **'「{title}」の思い出と写真を削除しますか？'**
+  String memoryDeleteTitle(String title);
+
+  /// 思い出を削除する確認の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'相手の思い出からも消え、元に戻せません。'**
+  String get memoryDeleteConfirm;
 
   /// 思い出を残した人
   ///
@@ -1538,6 +1556,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'タイムライン'**
   String get memoriesViewTimeline;
+
+  /// 思い出のアルバム・地図に出すものがないとき、タイムラインに切り替えるボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'タイムラインで見る'**
+  String get memoriesShowTimeline;
 
   /// 思い出のタブの見方の切り替え: 写真だけを並べるアルバム
   ///
@@ -2637,11 +2661,17 @@ abstract class AppLocalizations {
   /// **'毎年この日にカレンダーに出ます。相手にも共有されます。'**
   String get anniversaryNote;
 
-  /// 記念日を削除する確認
+  /// 記念日を削除する確認の見出し (問い)
   ///
   /// In ja, this message translates to:
-  /// **'「{title}」を削除しますか？相手のカレンダーからも消えます。'**
-  String anniversaryDeleteConfirm(String title);
+  /// **'「{title}」を削除しますか？'**
+  String anniversaryDeleteTitle(String title);
+
+  /// 記念日を削除する確認の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'相手のカレンダーからも消えます。'**
+  String get anniversaryDeleteConfirm;
 
   /// 開始時刻のシートで、回して選んだ時刻に決めるボタン
   ///
