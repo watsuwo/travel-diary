@@ -26,12 +26,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get browsePlaceAllStatus => 'All places';
-
-  @override
-  String get browsePlaceUnvisited => 'Not visited';
-
-  @override
   String browsePlaceMapMissing(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1346,13 +1340,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String placesFilterTodo(int count) {
-    return 'Not yet ($count)';
-  }
+  String get placesStatusTodo => 'Not yet';
 
   @override
-  String placesFilterVisited(int count) {
-    return 'Visited ($count)';
+  String get placesStatusVisited => 'Visited';
+
+  @override
+  String get placesStatusAll => 'All';
+
+  @override
+  String listTabLabel(String label, int count) {
+    return '$label, $count';
   }
 
   @override
@@ -1818,7 +1816,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchClearTooltip => 'Clear text';
 
   @override
-  String get placesSearchHint => 'Search by place or area';
+  String get placesSearchHint => 'Place or area';
 
   @override
   String get memoriesSearchHint => 'Search by title or place';

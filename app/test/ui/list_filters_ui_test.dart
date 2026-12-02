@@ -71,6 +71,12 @@ void main() {
     return store;
   }
 
+  /// 切り替えの札 [key] に、数 [count] が添えてあること。
+  void expectTab(WidgetTester t, String key, int count) => expect(
+    find.descendant(of: find.byKey(Key(key)), matching: find.text('$count')),
+    findsOneWidget,
+  );
+
   Future<void> openFilters(WidgetTester t) async {
     await t.tap(find.byKey(const Key('places.filters')));
     await t.pumpAndSettle();
@@ -110,15 +116,32 @@ void main() {
     await t.enterText(search, '神奈川');
     await t.pump();
     expect(listed(t, names), ['中華街', '海辺のカフェ']);
-    expect(
-      t.widget<Text>(find.byKey(const Key('list.filterSummary'))).data,
-      contains('2件'),
-    );
+    // 文字を入れると「すべて」から探す。数は検索に合うものだけ
+    expectTab(t, 'places.filter.all', 2);
+    // そこから「行った」に絞れる (海辺のカフェは行った場所)
+    await t.tap(find.byKey(const Key('places.filter.visited')));
+    await t.pumpAndSettle();
+    expect(listed(t, names), ['海辺のカフェ']);
+    await t.tap(find.byKey(const Key('places.filter.todo')));
+    await t.pumpAndSettle();
+    expect(listed(t, names), ['中華街']);
+    // 文字を消すと、はじめの「これから」に戻る
     await t.tap(find.byKey(const Key('list.search.clear')));
     await t.pumpAndSettle();
     expect(listed(t, names), ['高尾山', 'パン屋', '中華街']);
     await openFilters(t);
     expect(find.text('3件を見る'), findsOneWidget);
+  });
+
+  testWidgets('タグの名前でも探せる。名前や地域の言葉と組み合わせられる', (t) async {
+    await openPlaces(t);
+    final search = find.byKey(const Key('list.search'));
+    await t.enterText(search, '観光');
+    await t.pump();
+    expect(listed(t, names), ['中華街']);
+    await t.enterText(search, '神奈川 ご飯');
+    await t.pump();
+    expect(listed(t, names), ['海辺のカフェ']);
   });
 
   testWidgets('タグ・保存した人を一緒に選び、検索語と絞り込みを別々に解除できる', (t) async {
@@ -245,8 +268,24 @@ void main() {
     expect(listed(t, names), ['海辺のカフェ', '中華街', 'パン屋', '高尾山']);
     expect(store.placeSort, PlaceSort.oldest);
     expect(
-      t.widget<IconButton>(find.byKey(const Key('places.sort'))).tooltip,
+      t
+          .widget<ActionChip>(
+            find.descendant(
+              of: find.byKey(const Key('places.sort')),
+              matching: find.byType(ActionChip),
+            ),
+          )
+          .tooltip,
       contains('古い順'),
+    );
+
+    // 今の並びが札の文字に出る
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('places.sort')),
+        matching: find.text('古い順'),
+      ),
+      findsOneWidget,
     );
 
     // 出かける駅 (清澄白河) を決めたペア。開き直しても古い順のまま

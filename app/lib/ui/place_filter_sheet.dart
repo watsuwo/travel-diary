@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/list_filters.dart';
 import '../domain/models.dart';
 import 'l10n.dart';
+import 'list_filter_widgets.dart';
 
 Future<PlaceFilter?> showPlaceFilterSheet(
   BuildContext context, {
@@ -45,10 +46,10 @@ class _PlaceFilterSheetState extends State<_PlaceFilterSheet> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final theme = Theme.of(context);
-    final matches = widget.places.where(draft.matches).length;
+    final matches = widget.places.where(draft.matcher(context)).length;
     // 地域を選ぶ前の候補: 検索語・タグ・保存した人を件数にも反映する。
     final base = draft.copyWith(areas: const {});
-    final areas = areaGroups(widget.places.where(base.matches));
+    final areas = areaGroups(widget.places.where(base.matcher(context)));
     // 選択中の地域は、別の条件で0件になってもここで外せるようにする。
     final counts = <AreaChoice, int>{
       for (final g in areas.groups) ...{

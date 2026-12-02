@@ -111,18 +111,6 @@ abstract class AppLocalizations {
   /// **'{count}件'**
   String browseCommonResultCount(int count);
 
-  /// 名前や地域を入力している間、訪問状態をまたいで探すことを示す
-  ///
-  /// In ja, this message translates to:
-  /// **'すべての場所'**
-  String get browsePlaceAllStatus;
-
-  /// 検索結果でまだ訪れていない場所に出す状態
-  ///
-  /// In ja, this message translates to:
-  /// **'行っていない'**
-  String get browsePlaceUnvisited;
-
   /// 条件に合うものがすべて位置未設定のとき
   ///
   /// In ja, this message translates to:
@@ -2133,17 +2121,29 @@ abstract class AppLocalizations {
   /// **'{date}に行く予定'**
   String placeStatusPlanned(String date);
 
-  /// 行きたい: まだ行っていない場所に切り替えるボタン (タグで絞った中の数)
+  /// 行きたい: これから行く場所 (まだ行っていない場所) に切り替える見出し。数を添える
   ///
   /// In ja, this message translates to:
-  /// **'行っていない({count})'**
-  String placesFilterTodo(int count);
+  /// **'これから'**
+  String get placesStatusTodo;
 
-  /// 行きたい: 行った場所に切り替えるボタン (タグで絞った中の数)
+  /// 行きたい: 行った場所に切り替える見出し。数を添える
   ///
   /// In ja, this message translates to:
-  /// **'行った({count})'**
-  String placesFilterVisited(int count);
+  /// **'行った'**
+  String get placesStatusVisited;
+
+  /// 行きたい: これからも行ったもまとめて見る見出し。文字を入れて探すあいだは、はじめにこれになる
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて'**
+  String get placesStatusAll;
+
+  /// 一覧の上の切り替えの読み上げ (名前と数)
+  ///
+  /// In ja, this message translates to:
+  /// **'{label}、{count}件'**
+  String listTabLabel(String label, int count);
 
   /// 行きたい: 行った場所の方に、場所が 1 つもないとき
   ///
@@ -2154,7 +2154,7 @@ abstract class AppLocalizations {
   /// 行きたい: 場所はあるが、すべて行ったことがあるとき
   ///
   /// In ja, this message translates to:
-  /// **'行っていない場所はありません。'**
+  /// **'これから行く場所はありません。'**
   String get placesOnlyVisited;
 
   /// 行きたい場所の一覧・詳しい画面: 思い出がある場所に出す (いちばん新しい日)
@@ -2904,7 +2904,7 @@ abstract class AppLocalizations {
   /// 行きたい: 検索欄に、入力前に薄く出す文字
   ///
   /// In ja, this message translates to:
-  /// **'場所名・地域で検索'**
+  /// **'場所名・地域'**
   String get placesSearchHint;
 
   /// 思い出: 検索欄に、入力前に薄く出す文字

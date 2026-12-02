@@ -13,14 +13,6 @@
       }
     }
   },
-  "browsePlaceAllStatus": "すべての場所",
-  "@browsePlaceAllStatus": {
-    "description": "名前や地域を入力している間、訪問状態をまたいで探すことを示す"
-  },
-  "browsePlaceUnvisited": "行っていない",
-  "@browsePlaceUnvisited": {
-    "description": "検索結果でまだ訪れていない場所に出す状態"
-  },
   "browsePlaceMapMissing": "地図上の位置が未設定の場所が{count}件あります。",
   "@browsePlaceMapMissing": {
     "description": "条件に合うものがすべて位置未設定のとき",
@@ -1665,19 +1657,25 @@
       }
     }
   },
-  "placesFilterTodo": "行っていない({count})",
-  "@placesFilterTodo": {
-    "description": "行きたい: まだ行っていない場所に切り替えるボタン (タグで絞った中の数)",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
+  "placesStatusTodo": "これから",
+  "@placesStatusTodo": {
+    "description": "行きたい: これから行く場所 (まだ行っていない場所) に切り替える見出し。数を添える"
   },
-  "placesFilterVisited": "行った({count})",
-  "@placesFilterVisited": {
-    "description": "行きたい: 行った場所に切り替えるボタン (タグで絞った中の数)",
+  "placesStatusVisited": "行った",
+  "@placesStatusVisited": {
+    "description": "行きたい: 行った場所に切り替える見出し。数を添える"
+  },
+  "placesStatusAll": "すべて",
+  "@placesStatusAll": {
+    "description": "行きたい: これからも行ったもまとめて見る見出し。文字を入れて探すあいだは、はじめにこれになる"
+  },
+  "listTabLabel": "{label}、{count}件",
+  "@listTabLabel": {
+    "description": "一覧の上の切り替えの読み上げ (名前と数)",
     "placeholders": {
+      "label": {
+        "type": "String"
+      },
       "count": {
         "type": "int"
       }
@@ -1687,7 +1685,7 @@
   "@placesNoVisited": {
     "description": "行きたい: 行った場所の方に、場所が 1 つもないとき"
   },
-  "placesOnlyVisited": "行っていない場所はありません。",
+  "placesOnlyVisited": "これから行く場所はありません。",
   "@placesOnlyVisited": {
     "description": "行きたい: 場所はあるが、すべて行ったことがあるとき"
   },
@@ -2303,7 +2301,7 @@
   "@searchClearTooltip": {
     "description": "検索欄: 入れた文字を消すボタン (アイコン) のツールチップ"
   },
-  "placesSearchHint": "場所名・地域で検索",
+  "placesSearchHint": "場所名・地域",
   "@placesSearchHint": {
     "description": "行きたい: 検索欄に、入力前に薄く出す文字"
   },

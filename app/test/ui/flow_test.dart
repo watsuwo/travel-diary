@@ -48,7 +48,7 @@ void main() {
     expect(find.byKey(const Key('datePick.undo')), findsOneWidget);
     expect(find.byKey(const Key('places.add')).hitTestable(), findsOneWidget);
     // 一覧には、予定の日が出る
-    expect(find.text('ご飯・5月4日(土)に行く予定'), findsOneWidget);
+    expect(find.text('5月4日(土)に行く予定'), findsOneWidget);
 
     // タブを替えたら、知らせは閉じる (別のタブの話に見えないように)
     await openTab(t, 'ホーム');

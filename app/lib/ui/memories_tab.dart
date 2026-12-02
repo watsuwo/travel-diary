@@ -145,7 +145,7 @@ class _MemoriesTabState extends ConsumerState<MemoriesTab> {
                       : null,
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 8, 4),
+                  padding: const EdgeInsets.fromLTRB(4, 0, 16, 4),
                   child: Row(
                     children: [
                       Expanded(
@@ -154,18 +154,16 @@ class _MemoriesTabState extends ConsumerState<MemoriesTab> {
                           onChanged: (view) => setState(() => _view = view),
                         ),
                       ),
-                      if (_view != _View.map)
-                        IconButton(
+                      if (_view != _View.map) ...[
+                        const SizedBox(width: 8),
+                        SortChip(
                           key: const Key('memories.sort'),
+                          label: sortLabel,
                           tooltip:
                               '${l.listSortTitle}${l.listSeparator}$sortLabel',
-                          icon: Icon(
-                            _sort == MemorySort.newest
-                                ? Icons.sort
-                                : Icons.vertical_align_top,
-                          ),
                           onPressed: _chooseSort,
                         ),
+                      ],
                     ],
                   ),
                 ),
@@ -223,7 +221,7 @@ class _ViewPicker extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final largeText = MediaQuery.textScalerOf(context).scale(14) > 18;
-        if (largeText || constraints.maxWidth < 250) {
+        if (largeText || constraints.maxWidth < 190) {
           return Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(
@@ -245,15 +243,14 @@ class _ViewPicker extends StatelessWidget {
             ),
           );
         }
-        return SegmentedButton<_View>(
+        return ListTabs<_View>(
           key: const Key('memories.view'),
-          showSelectedIcon: false,
-          segments: [
+          selected: view,
+          onChanged: onChanged,
+          items: [
             for (final e in labels.entries)
-              ButtonSegment(value: e.key, label: Text(e.value)),
+              (value: e.key, label: e.value, count: null, key: null),
           ],
-          selected: {view},
-          onSelectionChanged: (v) => onChanged(v.single),
         );
       },
     );

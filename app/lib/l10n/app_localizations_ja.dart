@@ -20,12 +20,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get browsePlaceAllStatus => 'すべての場所';
-
-  @override
-  String get browsePlaceUnvisited => '行っていない';
-
-  @override
   String browsePlaceMapMissing(int count) {
     return '地図上の位置が未設定の場所が$count件あります。';
   }
@@ -1256,20 +1250,24 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String placesFilterTodo(int count) {
-    return '行っていない($count)';
-  }
+  String get placesStatusTodo => 'これから';
 
   @override
-  String placesFilterVisited(int count) {
-    return '行った($count)';
+  String get placesStatusVisited => '行った';
+
+  @override
+  String get placesStatusAll => 'すべて';
+
+  @override
+  String listTabLabel(String label, int count) {
+    return '$label、$count件';
   }
 
   @override
   String get placesNoVisited => '行った場所はまだありません。';
 
   @override
-  String get placesOnlyVisited => '行っていない場所はありません。';
+  String get placesOnlyVisited => 'これから行く場所はありません。';
 
   @override
   String placeStatusVisited(String date) {
@@ -1712,7 +1710,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get searchClearTooltip => '文字を消す';
 
   @override
-  String get placesSearchHint => '場所名・地域で検索';
+  String get placesSearchHint => '場所名・地域';
 
   @override
   String get memoriesSearchHint => 'タイトル・場所名で検索';

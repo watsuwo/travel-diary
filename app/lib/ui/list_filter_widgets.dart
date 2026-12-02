@@ -2,7 +2,17 @@
 // (docs/DESIGN.md「04 行きたい: 探す・絞り込む・並べ替える」)。
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/list_filters.dart';
+import '../domain/models.dart';
 import 'l10n.dart';
+
+/// 画面の言葉 (タグの名前) まで含めて、場所が条件に合うかを見る。
+extension PlaceFilterOnScreen on PlaceFilter {
+  bool Function(Place) matcher(BuildContext context) {
+    final l = context.l10n;
+    return (p) => matches(p, tagLabel: placeTagLabel(l, p.tag));
+  }
+}
 
 /// 一覧の上の検索欄。入れるたびに [onChanged] を呼ぶ (決定のボタンは置かない)。
 class ListSearchField extends StatelessWidget {
@@ -61,6 +71,148 @@ class ListSearchField extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 一覧の上の切り替えの 1 つ分。[count] があれば、名前のあとに小さく添える。
+typedef ListTabItem<T> = ({T value, String label, int? count, Key? key});
+
+/// 一覧の上の切り替え (行きたい: これから・行った・すべて / 思い出: タイムライン・アルバム・地図)。
+/// 枠で囲まず、選んでいるものを太く色づけして下線を引く。幅が足りないときは横に流せる。
+class ListTabs<T> extends StatelessWidget {
+  const ListTabs({
+    super.key,
+    required this.items,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final List<ListTabItem<T>> items;
+  final T selected;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    child: Row(
+      children: [
+        for (final item in items)
+          _ListTab(
+            key: item.key,
+            label: item.label,
+            count: item.count,
+            selected: item.value == selected,
+            onTap: () => onChanged(item.value),
+          ),
+      ],
+    ),
+  );
+}
+
+class _ListTab extends StatelessWidget {
+  const _ListTab({
+    super.key,
+    required this.label,
+    required this.count,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final int? count;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final color = selected
+        ? theme.colorScheme.primary
+        : theme.colorScheme.onSurfaceVariant;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: count == null ? label : l.listTabLabel(label, count!),
+      excludeSemantics: true,
+      onTap: onTap,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            // 下線を、文字の幅にそろえる
+            child: IntrinsicWidth(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.ideographic,
+                    children: [
+                      Text(
+                        label,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: color,
+                          fontWeight: selected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                        ),
+                      ),
+                      if (count != null) ...[
+                        const SizedBox(width: 4),
+                        Text(
+                          '$count',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: color,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Container(
+                    height: 3,
+                    decoration: BoxDecoration(
+                      color: selected ? color : Colors.transparent,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 並べ替えの札。今の並びを文字で見せ、押すと選ぶシートを開く。
+class SortChip extends StatelessWidget {
+  const SortChip({
+    super.key,
+    required this.label,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  final String label;
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => ActionChip(
+    avatar: const Icon(Icons.swap_vert, size: 18),
+    label: Text(label),
+    tooltip: tooltip,
+    onPressed: onPressed,
+    visualDensity: VisualDensity.compact,
+  );
 }
 
 /// 条件に合うものがないとき。条件を外すボタンを添える (行き止まりにしない)。
