@@ -1891,11 +1891,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get areaNone => 'Places without an area';
 
   @override
-  String areaWholePrefecture(String prefecture) {
-    return 'All of $prefecture';
-  }
-
-  @override
   String get addedByMe => 'Me';
 
   @override

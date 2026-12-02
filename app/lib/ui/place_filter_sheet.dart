@@ -73,9 +73,7 @@ class _PlaceFilterSheetState extends State<_PlaceFilterSheet> {
       final selected = draft.areas.contains(area);
       final label =
           area.city ??
-          (area.prefecture == null
-              ? l.areaNone
-              : l.areaWholePrefecture(area.prefecture!));
+          (area.prefecture == null ? l.areaNone : area.prefecture!);
       return CheckboxListTile(
         contentPadding: EdgeInsets.only(
           left: area.city != null ? 24 : 0,
