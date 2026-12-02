@@ -151,10 +151,6 @@
   "@placeTagTrip": {
     "description": "行きたい場所のタグ: 旅行"
   },
-  "placeTagOther": "その他",
-  "@placeTagOther": {
-    "description": "行きたい場所のタグ: その他"
-  },
   "tabHome": "ホーム",
   "@tabHome": {
     "description": "下部タブ: ホーム"
@@ -2359,6 +2355,10 @@
   "filterTag": "タグ",
   "@filterTag": {
     "description": "行きたい: 絞り込みの札とシートの見出し"
+  },
+  "filterTagNone": "タグなし",
+  "@filterTagNone": {
+    "description": "絞り込み: タグを付けていない場所の札"
   },
   "filterArea": "地域",
   "@filterArea": {

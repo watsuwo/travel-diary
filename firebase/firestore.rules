@@ -180,12 +180,13 @@ service cloud.firestore {
             : !changedKeys().hasAny(['createdAt']));
       }
 
-      // 行きたい場所 { name, tag, addedBy, createdAt, updatedAt, url, address, lat, lng, area }。area は位置の都道府県・市区町村 (なくてもよい)。ふたりとも中身を直せる
+      // 行きたい場所 { name, tag, addedBy, createdAt, updatedAt, url, address, lat, lng, area }。tag は任意 (なし・null か 5 つのどれか)。area は位置の都道府県・市区町村 (なくてもよい)。ふたりとも中身を直せる
       match /places/{placeId} {
         allow create, update: if writable() && author('addedBy') && stamped() &&
           changedKeys().hasOnly(['name', 'tag', 'addedBy', 'createdAt', 'updatedAt', 'url', 'address', 'lat', 'lng', 'area']) &&
           str(request.resource.data.get('name', ''), 1, 200) &&
-          request.resource.data.get('tag', '') in ['food', 'shop', 'sightseeing', 'nature', 'trip', 'other'] &&
+          (request.resource.data.get('tag', null) == null ||
+            request.resource.data.get('tag', null) in ['food', 'shop', 'sightseeing', 'nature', 'trip']) &&
           optStr(request.resource.data, 'url', 2048) &&
           optStr(request.resource.data, 'address', 300) &&
           optNum(request.resource.data, 'lat') && optNum(request.resource.data, 'lng') &&

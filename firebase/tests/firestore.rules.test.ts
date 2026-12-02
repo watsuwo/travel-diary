@@ -623,16 +623,22 @@ describe('firestore.rules', () => {
       await assertFails(ref(ALICE, 'specialDays', 'x').set(specialDay(ALICE, { kind: 'admin' })));
     });
 
-    it('タグは 6 つだけ。outing など前のタグは書けない', async () => {
-      for (const tag of ['food', 'shop', 'sightseeing', 'nature', 'trip', 'other']) {
+    it('タグは任意。なし・null か、5 つのどれか。other・outing など前のタグは書けない', async () => {
+      for (const tag of ['food', 'shop', 'sightseeing', 'nature', 'trip']) {
         await assertSucceeds(ref(ALICE, 'places', `t-${tag}`).set(place(ALICE, { tag })));
       }
+      // タグなし (null か、項目がない)
+      await assertSucceeds(ref(ALICE, 'places', 't-null').set(place(ALICE, { tag: null })));
+      const { tag: _, ...withoutTag } = place(ALICE);
+      await assertSucceeds(ref(ALICE, 'places', 't-absent').set(withoutTag));
+      await assertFails(ref(ALICE, 'places', 'x').set(place(ALICE, { tag: 'other' })));
       await assertFails(ref(ALICE, 'places', 'x').set(place(ALICE, { tag: 'outing' })));
       await assertFails(ref(ALICE, 'places', 'x').set(place(ALICE, { tag: 'secret' })));
       await assertFails(ref(ALICE, 'places', 'x').set(place(ALICE, { tag: '' })));
-      // 直すときも同じ
+      // 直すときも同じ。タグは外せる
       await assertFails(ref(ALICE, 'places', 't-food').update({ tag: 'outing', updatedAt: now() }));
       await assertSucceeds(ref(ALICE, 'places', 't-food').update({ tag: 'nature', updatedAt: now() }));
+      await assertSucceeds(ref(ALICE, 'places', 't-food').update({ tag: null, updatedAt: now() }));
     });
 
     it('地域 (area) は、なし・null か、都道府県 (1〜20 文字) と市区町村 (0〜40 文字) だけの map', async () => {

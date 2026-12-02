@@ -137,7 +137,7 @@ class PlaceDetailScreen extends ConsumerWidget {
                     const SizedBox(height: 4),
                     Text(
                       [
-                        placeTagLabel(l, place.tag),
+                        if (place.tag != null) placeTagLabel(l, place.tag!),
                         l.placeSavedByOn(
                           savedBy,
                           formatDateNear(l, place.createdAt, today),

@@ -10,7 +10,8 @@ import 'l10n.dart';
 extension PlaceFilterOnScreen on PlaceFilter {
   bool Function(Place) matcher(BuildContext context) {
     final l = context.l10n;
-    return (p) => matches(p, tagLabel: placeTagLabel(l, p.tag));
+    return (p) =>
+        matches(p, tagLabel: p.tag == null ? null : placeTagLabel(l, p.tag!));
   }
 }
 

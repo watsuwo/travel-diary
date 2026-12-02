@@ -13,7 +13,6 @@ Place place(String id, String name) => Place(
   updatedAt: DateTime(2024, 4, 1),
   id: id,
   name: name,
-  tag: PlaceTag.other,
   addedBy: 'me',
   createdAt: DateTime(2024, 4, 1),
 );

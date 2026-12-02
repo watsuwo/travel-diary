@@ -261,12 +261,6 @@ abstract class AppLocalizations {
   /// **'旅行'**
   String get placeTagTrip;
 
-  /// 行きたい場所のタグ: その他
-  ///
-  /// In ja, this message translates to:
-  /// **'その他'**
-  String get placeTagOther;
-
   /// 下部タブ: ホーム
   ///
   /// In ja, this message translates to:
@@ -2990,6 +2984,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'タグ'**
   String get filterTag;
+
+  /// 絞り込み: タグを付けていない場所の札
+  ///
+  /// In ja, this message translates to:
+  /// **'タグなし'**
+  String get filterTagNone;
 
   /// 行きたい: 絞り込みの札とシートの見出し
   ///

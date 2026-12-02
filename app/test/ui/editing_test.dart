@@ -19,7 +19,6 @@ AppData data() => seededData(withPartner: true).copyWith(
       updatedAt: DateTime(2024, 4, 1),
       id: 'kamakura',
       name: '鎌倉の大仏',
-      tag: PlaceTag.other,
       addedBy: 'you',
       createdAt: DateTime(2024, 4, 1),
       address: '鎌倉市',
@@ -28,7 +27,6 @@ AppData data() => seededData(withPartner: true).copyWith(
       updatedAt: DateTime(2024, 4, 2),
       id: 'enoshima',
       name: '江の島',
-      tag: PlaceTag.other,
       addedBy: 'you',
       createdAt: DateTime(2024, 4, 2),
     ),
@@ -383,7 +381,7 @@ void main() {
 
       final added = repo.data!.places.firstWhere((p) => p.name == '江の島の灯台');
       expect(added.location, fakeMapTapLocation);
-      expect(added.tag, PlaceTag.other);
+      expect(added.tag, isNull);
       expect(find.byKey(Key('memory.placeChip.${added.id}')), findsOneWidget);
 
       await t.ensureVisible(find.byKey(const Key('memory.save')));

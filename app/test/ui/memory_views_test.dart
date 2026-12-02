@@ -17,7 +17,6 @@ Place place(String id, String name, {PlaceLocation? location}) => Place(
   updatedAt: DateTime(2024, 1, 1),
   id: id,
   name: name,
-  tag: PlaceTag.other,
   addedBy: 'me',
   createdAt: DateTime(2024, 1, 1),
   location: location,

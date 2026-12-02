@@ -370,7 +370,6 @@ void main() {
       updatedAt: DateTime(2024),
       id: id,
       name: name,
-      tag: PlaceTag.other,
       addedBy: 'me',
       createdAt: DateTime(2024),
       location: PlaceLocation(lat, 139.5),

@@ -204,7 +204,6 @@ void main() {
               updatedAt: DateTime(2024, 4, 20),
               id: 'museum',
               name: '紙と光',
-              tag: PlaceTag.other,
               addedBy: 'you',
               createdAt: DateTime(2024, 4, 20),
             ),

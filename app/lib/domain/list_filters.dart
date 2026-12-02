@@ -46,6 +46,9 @@ class const AreaChoice({final String? prefecture, final String? city}) {
 class const PlaceFilter({
   final String query = '',
   final Set<PlaceTag> tags = const {},
+
+  /// 「タグなし」の場所も出す (タグの条件の 1 つ。タグの札と「または」)。
+  final bool untagged = false,
   final Set<AreaChoice> areas = const {},
 
   /// 保存した人の uid。
@@ -57,12 +60,18 @@ class const PlaceFilter({
   bool get isActive =>
       query.trim().isNotEmpty ||
       tags.isNotEmpty ||
+      untagged ||
       areas.isNotEmpty ||
       addedBy.isNotEmpty;
 
+  /// タグの条件に合うか。何も選んでいなければ全部。選んだタグのどれか、または「タグなし」。
+  bool matchesTag(PlaceTag? tag) =>
+      (tags.isEmpty && !untagged) ||
+      (tag == null ? untagged : tags.contains(tag));
+
   /// [tagLabel] (画面に出ているタグの名前) があれば、それも探す文字の対象にする (「ご飯」で探せるように)。
   bool matches(Place p, {String? tagLabel}) =>
-      (tags.isEmpty || tags.contains(p.tag)) &&
+      matchesTag(p.tag) &&
       (areas.isEmpty || areas.any((a) => a.matches(p.area))) &&
       (addedBy.isEmpty || addedBy.contains(p.addedBy)) &&
       matchesSearch(query, [
@@ -75,11 +84,13 @@ class const PlaceFilter({
   PlaceFilter copyWith({
     String? query,
     Set<PlaceTag>? tags,
+    bool? untagged,
     Set<AreaChoice>? areas,
     Set<String>? addedBy,
   }) => PlaceFilter(
     query: query ?? this.query,
     tags: tags ?? this.tags,
+    untagged: untagged ?? this.untagged,
     areas: areas ?? this.areas,
     addedBy: addedBy ?? this.addedBy,
   );
