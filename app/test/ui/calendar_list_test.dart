@@ -121,6 +121,43 @@ void main() {
     expect(find.text('2024年5月'), findsOneWidget);
   });
 
+  testWidgets('日付を選ぶシートの年月は、別のシートを重ねず、中でホイールに切り替えて選ぶ', (t) async {
+    await t.pumpWidget(
+      testApp(testOverrides(repo: MemoryAppRepository(data()))),
+    );
+    await t.pumpAndSettle();
+    await openTab(t, 'カレンダー');
+    await t.tap(find.byKey(const Key('calendar.add')));
+    await t.pumpAndSettle();
+    // 予定の追加のシートの上に、日付のシートが開く
+    final sheets = find.byType(BottomSheet).evaluate().length;
+    await t.tap(find.byKey(const Key('plan.date')));
+    await t.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsNWidgets(sheets + 1));
+    await t.tap(find.byKey(const Key('diary.month.choose')).last);
+    await t.pumpAndSettle();
+    // 年月のホイールは、日付のシートの中に出る (シートは増えない)
+    expect(find.byKey(const Key('date.wheel')), findsOneWidget);
+    expect(find.byType(BottomSheet), findsNWidgets(sheets + 1));
+    await chooseWheelDate(t, DateTime(2023, 8));
+    expect(find.byType(BottomSheet), findsNWidgets(sheets + 1));
+    expect(find.byKey(const Key('date.wheel')), findsNothing);
+    // 月の表に戻り、その月の日を選んで決められる
+    expect(find.text('2023年8月'), findsOneWidget);
+    await t.tap(find.byKey(const Key('calendar.day.8-15')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('diary.date.done')));
+    await t.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsNWidgets(sheets));
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('plan.date')),
+        matching: find.text('8月15日(火)'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('予定も記念日もない日を押しても、その日の欄は出さない。右下の追加ボタンでその日に足せる', (t) async {
     await t.pumpWidget(
       testApp(testOverrides(repo: MemoryAppRepository(data()))),
