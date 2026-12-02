@@ -5,7 +5,7 @@ import 'package:odekake_techo/domain/models.dart';
 Place place(
   String id, {
   String name = '場所',
-  PlaceTag tag = PlaceTag.food,
+  PlaceTag? tag = PlaceTag.food,
   String by = 'me',
   int day = 1,
   PlaceArea? area,
@@ -24,6 +24,7 @@ Place place(
 const kamakura = PlaceArea(prefecture: '神奈川県', city: '鎌倉市');
 const yokohama = PlaceArea(prefecture: '神奈川県', city: '横浜市');
 const shibuya = PlaceArea(prefecture: '東京都', city: '渋谷区');
+const nagoya = PlaceArea(prefecture: '愛知県', city: '名古屋市');
 
 void main() {
   group('行きたい場所の絞り込み', () {
@@ -32,6 +33,7 @@ void main() {
       place('b', name: '中華街', tag: PlaceTag.sightseeing, area: yokohama),
       place('c', name: 'パン屋', tag: PlaceTag.shop, by: 'you', area: shibuya),
       place('d', name: '高尾山', tag: PlaceTag.nature),
+      place('e', name: '名前だけの場所', tag: null, area: nagoya),
     ];
     List<String> ids(PlaceFilter f) => [
       for (final p in places)
@@ -39,10 +41,21 @@ void main() {
     ];
 
     test('条件がなければ全部。条件をかけると isActive', () {
-      expect(ids(PlaceFilter.empty), ['a', 'b', 'c', 'd']);
+      expect(ids(PlaceFilter.empty), ['a', 'b', 'c', 'd', 'e']);
       expect(PlaceFilter.empty.isActive, isFalse);
       expect(PlaceFilter(query: '  ').isActive, isFalse);
       expect(PlaceFilter(tags: {PlaceTag.food}).isActive, isTrue);
+    });
+
+    test('「タグなし」は、タグの札と「または」。タグを付けていない場所だけを出せる', () {
+      expect(PlaceFilter(untagged: true).isActive, isTrue);
+      expect(ids(PlaceFilter(untagged: true)), ['e']);
+      expect(ids(PlaceFilter(untagged: true, tags: {PlaceTag.nature})), [
+        'd',
+        'e',
+      ]);
+      // タグの札だけなら、タグなしは出ない
+      expect(ids(PlaceFilter(tags: {PlaceTag.food})), ['a']);
     });
 
     test('名前と地域で探す', () {

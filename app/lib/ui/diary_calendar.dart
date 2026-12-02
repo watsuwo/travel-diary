@@ -1,0 +1,423 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../domain/models.dart';
+import 'date_wheel_sheet.dart';
+import 'format.dart';
+import 'l10n.dart';
+
+/// 予定を見るときも、思い出や予定の日を選ぶときも、同じ月の表を使う。
+/// 年月は、別のシートを重ねず、このシートの中で月の表を年月のホイールに切り替えて選ぶ (docs/DESIGN.md「日付の選び方」)。
+Future<DateTime?> pickDiaryDate(
+  BuildContext context, {
+  required DateTime initial,
+  required DateTime today,
+  required DateTime first,
+  required DateTime last,
+}) {
+  final lower = dateOnly(first);
+  final upper = dateOnly(last);
+  var selected = dateOnly(initial);
+  if (selected.isBefore(lower)) selected = lower;
+  if (selected.isAfter(upper)) selected = upper;
+  var month = DateTime(selected.year, selected.month);
+  var choosingMonth = false;
+  var wheelMonth = month;
+  return showModalBottomSheet<DateTime>(
+    context: context,
+    isScrollControlled: true,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setState) {
+        final l = context.l10n;
+        final canChooseToday =
+            !today.isBefore(lower) && !dateOnly(today).isAfter(upper);
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l.planDateLabel,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: l.commonCloseTooltip,
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ],
+                ),
+                if (choosingMonth) ...[
+                  // 月の表を、年月のホイールに切り替える (別のシートは重ねない)
+                  Text(
+                    l.diaryDateMonthSelect,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  SizedBox(
+                    height: 216,
+                    child: CupertinoDatePicker(
+                      key: const Key('date.wheel'),
+                      mode: CupertinoDatePickerMode.monthYear,
+                      initialDateTime: month,
+                      minimumDate: DateTime(lower.year, lower.month),
+                      maximumDate: DateTime(upper.year, upper.month),
+                      onDateTimeChanged: (d) =>
+                          wheelMonth = DateTime(d.year, d.month),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton(
+                    key: const Key('date.done'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                    onPressed: () => setState(() {
+                      month = wheelMonth;
+                      choosingMonth = false;
+                    }),
+                    child: Text(l.diaryDateMonthDone),
+                  ),
+                ] else ...[
+                  DiaryMonthHeader(
+                    month: month,
+                    first: lower,
+                    last: upper,
+                    onMonth: (m) => setState(() => month = m),
+                    onChooseMonth: () => setState(() {
+                      wheelMonth = month;
+                      choosingMonth = true;
+                    }),
+                    onToday: canChooseToday
+                        ? () => setState(() {
+                            selected = dateOnly(today);
+                            month = DateTime(today.year, today.month);
+                          })
+                        : null,
+                  ),
+                  DiaryMonthGrid(
+                    month: month,
+                    today: dateOnly(today),
+                    selected: selected,
+                    first: lower,
+                    last: upper,
+                    onSelect: (d) => setState(() => selected = d),
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton(
+                    key: const Key('diary.date.done'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                    onPressed:
+                        selected.year == month.year &&
+                            selected.month == month.month
+                        ? () => Navigator.pop(context, selected)
+                        : null,
+                    child: Text(l.dateWheelDone),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
+    ),
+  );
+}
+
+class DiaryMonthHeader extends StatelessWidget {
+  const DiaryMonthHeader({
+    super.key,
+    required this.month,
+    required this.onMonth,
+    this.onToday,
+    this.onChooseMonth,
+    this.first,
+    this.last,
+  });
+
+  final DateTime month;
+  final ValueChanged<DateTime> onMonth;
+
+  /// 年月の選び方。なければ年月のホイールのシートを開く。日付を選ぶシートの中では、別のシートを重ねないよう、中で切り替える。
+  final VoidCallback? onChooseMonth;
+  final VoidCallback? onToday;
+  final DateTime? first;
+  final DateTime? last;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final prev = DateTime(month.year, month.month - 1);
+    final next = DateTime(month.year, month.month + 1);
+    final lower = first == null ? null : DateTime(first!.year, first!.month);
+    final upper = last == null ? null : DateTime(last!.year, last!.month);
+    return Row(
+      children: [
+        Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              key: const Key('diary.month.choose'),
+              onPressed:
+                  onChooseMonth ??
+                  () async {
+                    final picked = await pickDateWheel(
+                      context,
+                      title: l.diaryDateMonthSelect,
+                      initial: month,
+                      first:
+                          lower ??
+                          DateTime(month.year < 1900 ? month.year : 1900),
+                      last:
+                          upper ??
+                          DateTime(month.year > 2100 ? month.year : 2100, 12),
+                      monthOnly: true,
+                    );
+                    if (picked != null && context.mounted) {
+                      onMonth(DateTime(picked.year, picked.month));
+                    }
+                  },
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      formatMonth(l, month),
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                  const Icon(Icons.expand_more, size: 18),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (onToday != null)
+          TextButton(onPressed: onToday, child: Text(l.calendarToday)),
+        IconButton(
+          tooltip: l.calendarPrevMonth,
+          icon: const Icon(Icons.chevron_left),
+          onPressed: lower == null || !prev.isBefore(lower)
+              ? () => onMonth(prev)
+              : null,
+        ),
+        IconButton(
+          tooltip: l.calendarNextMonth,
+          icon: const Icon(Icons.chevron_right),
+          onPressed: upper == null || !next.isAfter(upper)
+              ? () => onMonth(next)
+              : null,
+        ),
+      ],
+    );
+  }
+}
+
+/// 月の表の日の丸を塗る濃さ。からしは薄いと見えにくいので、テラコッタより濃くする。
+const diaryPlanTint = 0.16;
+const diarySpecialTint = 0.28;
+
+class DiaryMonthGrid extends StatelessWidget {
+  const DiaryMonthGrid({
+    super.key,
+    this.first,
+    this.last,
+    required this.month,
+    required this.today,
+    required this.selected,
+    this.planDays = const {},
+    this.anniversaryDays = const {},
+    this.busyDays = const {},
+    required this.onSelect,
+  });
+
+  final DateTime month;
+  final DateTime today;
+  final DateTime selected;
+  final DateTime? first;
+  final DateTime? last;
+  final Set<DateTime> planDays;
+
+  /// ふたりのどちらかに「予定あり」の日 (端末カレンダー。中身は出さない)。
+  final Set<DateTime> busyDays;
+  final Set<DateTime> anniversaryDays;
+  final ValueChanged<DateTime> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    // 日曜はじまり
+    final first = DateTime(month.year, month.month);
+    final leading = first.weekday % 7;
+    final daysInMonth = DateTime(month.year, month.month + 1, 0).day;
+    final cells = leading + daysInMonth;
+    // 日曜から土曜の 1 文字 (日 月 火… / S M T…)
+    final weekdays = MaterialLocalizations.of(context).narrowWeekdays;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              for (final w in weekdays)
+                Expanded(
+                  child: Center(
+                    child: Text(
+                      w,
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          GridView.count(
+            primary: false,
+            mainAxisExtent: 48,
+            crossAxisCount: 7,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            children: [
+              for (var i = 0; i < cells; i++)
+                if (i < leading)
+                  const SizedBox()
+                else
+                  _cell(
+                    context,
+                    scheme,
+                    DateTime(month.year, month.month, i - leading + 1),
+                  ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _cell(BuildContext context, ColorScheme scheme, DateTime d) {
+    final l = context.l10n;
+    final enabled =
+        (first == null || !d.isBefore(first!)) &&
+        (last == null || !d.isAfter(last!));
+    final select = enabled ? () => onSelect(d) : null;
+    final isSelected = d == selected;
+    final isToday = d == today;
+    final hasPlan = planDays.contains(d);
+    final hasAnniversary = anniversaryDays.contains(d);
+    final isBusy = busyDays.contains(d);
+    // 読み上げでは、点の意味を言葉で読む (「5月4日(土)、今日、ふたりの予定」)
+    final label = [
+      formatDate(l, d),
+      if (isToday) l.calendarToday,
+      if (hasPlan) l.calendarLegendPlan,
+      if (hasAnniversary) l.calendarLegendSpecial,
+      if (isBusy) l.calendarLegendBusy,
+    ].join(l.listSeparator);
+    return Semantics(
+      label: label,
+      button: true,
+      selected: isSelected,
+      enabled: first == null && last == null ? null : enabled,
+      excludeSemantics: true,
+      onTap: select,
+      child: InkWell(
+        key: Key('calendar.day.${d.month}-${d.day}'),
+        customBorder: const CircleBorder(),
+        onTap: select,
+        child: Container(
+          alignment: Alignment.center,
+          margin: const EdgeInsets.all(4),
+          // 予定のある日は丸ごと薄いテラコッタ、記念日は薄いからしで塗り、日付を太くする
+          // (点だけでは見落としやすいため)。両方ある日は予定の色。
+          // 選んだ日はテラコッタで塗りつぶし、今日は線で囲む
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: isSelected
+                ? scheme.primary
+                : hasPlan
+                ? scheme.primary.withValues(alpha: diaryPlanTint)
+                : hasAnniversary
+                ? scheme.tertiary.withValues(alpha: diarySpecialTint)
+                : null,
+            border: isToday && !isSelected
+                ? Border.all(color: scheme.primary, width: 1.5)
+                : null,
+          ),
+          // 文字を大きくしても丸からはみ出さないよう、丸の中で縮める
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '${d.day}',
+                  style: TextStyle(
+                    color: !enabled
+                        ? Theme.of(context).disabledColor
+                        : isSelected
+                        ? scheme.onPrimary
+                        : hasPlan
+                        ? scheme.primary
+                        : null,
+                    fontWeight: hasPlan || hasAnniversary || isSelected
+                        ? FontWeight.w700
+                        : null,
+                  ),
+                ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (hasPlan)
+                      CalendarDot.plan(
+                        isSelected ? scheme.onPrimary : scheme.primary,
+                      ),
+                    if (hasAnniversary) CalendarDot.plan(scheme.tertiary),
+                    if (isBusy)
+                      CalendarDot.busy(
+                        isSelected ? scheme.onPrimary : scheme.outline,
+                        key: Key('calendar.busy.${ymd(d)}'),
+                      ),
+                  ],
+                ),
+                // 点がない日も高さをそろえる (日付の位置がずれないように)
+                if (!hasPlan && !hasAnniversary && !isBusy)
+                  const SizedBox(height: CalendarDot.size),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// カレンダーの点。ふたりの予定・記念日は塗った丸、個人の「予定あり」は輪にする
+/// (選んだ日は点がどれも白くなるので、形で見分ける)。
+class CalendarDot extends StatelessWidget {
+  const CalendarDot.plan(this.color, {super.key}) : hollow = false;
+  const CalendarDot.busy(this.color, {super.key}) : hollow = true;
+
+  static const size = 5.0;
+
+  final Color color;
+  final bool hollow;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    margin: const EdgeInsets.symmetric(horizontal: 1),
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: hollow ? null : color,
+      border: hollow ? Border.all(color: color, width: 1.2) : null,
+    ),
+  );
+}

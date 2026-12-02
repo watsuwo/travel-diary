@@ -4,7 +4,7 @@ description: "おでかけ — ふたりの行きたい場所・予定・思い�
 publish_to: 'none'
 
 # バージョン名+ビルド番号。上げ方は docs/release-flow.md の「バージョン名の上げ方」。+N は CI が上書きする
-version: 1.9.0+13
+version: 1.10.0+14
 
 environment:
   sdk: ^3.14.0
@@ -86,6 +86,8 @@ flutter:
   # フォントのライセンス (SIL OFL 1.1)。フォントを配るときに一緒に入れる決まり。main.dart でライセンスの一覧にも載せる
   assets:
     - assets/fonts/OFL.txt
+    # Google のロゴ (G)。Google の「Sign in with Google」の公式素材から、G だけを切り出した。変えない (docs/DESIGN.md「00 ログイン」)
+    - assets/google/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

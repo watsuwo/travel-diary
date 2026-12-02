@@ -16,6 +16,7 @@ Future<DateTime?> pickDateWheel(
   required DateTime first,
   required DateTime last,
   bool mustTurn = false,
+  bool monthOnly = false,
 }) => showModalBottomSheet<DateTime>(
   context: context,
   isScrollControlled: true,
@@ -25,6 +26,7 @@ Future<DateTime?> pickDateWheel(
     first: _dateOnly(first),
     last: _dateOnly(last),
     mustTurn: mustTurn,
+    monthOnly: monthOnly,
   ),
 );
 
@@ -40,6 +42,7 @@ class _DateWheelSheet extends StatefulWidget {
     required this.first,
     required this.last,
     required this.mustTurn,
+    required this.monthOnly,
   });
 
   final String title;
@@ -47,6 +50,7 @@ class _DateWheelSheet extends StatefulWidget {
   final DateTime first;
   final DateTime last;
   final bool mustTurn;
+  final bool monthOnly;
 
   @override
   State<_DateWheelSheet> createState() => _DateWheelSheetState();
@@ -93,7 +97,9 @@ class _DateWheelSheetState extends State<_DateWheelSheet> {
                 height: 200,
                 child: CupertinoDatePicker(
                   key: const Key('date.wheel'),
-                  mode: CupertinoDatePickerMode.date,
+                  mode: widget.monthOnly
+                      ? CupertinoDatePickerMode.monthYear
+                      : CupertinoDatePickerMode.date,
                   initialDateTime: widget.initial,
                   minimumDate: widget.first,
                   maximumDate: widget.last,
@@ -103,6 +109,18 @@ class _DateWheelSheetState extends State<_DateWheelSheet> {
                   },
                 ),
               ),
+              // まだ回していない (仮の日が出ている) ときは、「この日にする」が押せない理由を書く
+              if (widget.mustTurn && !_turned) ...[
+                const SizedBox(height: 4),
+                Text(
+                  l.dateWheelTurnHint,
+                  key: const Key('date.turnHint'),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
               const SizedBox(height: 8),
               FilledButton(
                 key: const Key('date.done'),
@@ -112,7 +130,9 @@ class _DateWheelSheetState extends State<_DateWheelSheet> {
                 onPressed: widget.mustTurn && !_turned
                     ? null
                     : () => Navigator.of(context).pop(_date),
-                child: Text(l.dateWheelDone),
+                child: Text(
+                  widget.monthOnly ? l.diaryDateMonthDone : l.dateWheelDone,
+                ),
               ),
             ],
           ),

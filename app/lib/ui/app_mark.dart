@@ -1,10 +1,8 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import 'theme.dart';
 
-/// アプリのアイコンと同じ図柄 (テラコッタの地に、傾けた生成りの写真と、テラコッタのピン)。
+/// アプリのアイコンと同じ図柄 (テラコッタの地に、生成りの「お」と、右上の点のからしのピン)。
 /// 元の図柄は assets/icon/icon.svg (100 x 100)。
 class AppMark extends StatelessWidget {
   const AppMark({super.key, this.size = 28, this.framed = false});
@@ -49,41 +47,42 @@ class _AppMarkPainter extends CustomPainter {
           ..color = const Color(0x66FBF8F1),
       );
     }
-    // 写真 (ポラロイド): assets/icon/icon.svg と同じ。6 度傾け、からしの写真面にテラコッタのピン
-    canvas
-      ..save()
-      ..translate(50, 50)
-      ..rotate(-6 * math.pi / 180)
-      ..translate(-50, -50)
-      ..drawRRect(
-        RRect.fromRectAndRadius(
-          const Rect.fromLTWH(10, 7, 80, 86),
-          const Radius.circular(3),
-        ),
-        Paint()..color = const Color(0xFFFBF8F1),
-      )
-      ..drawRect(
-        const Rect.fromLTWH(16, 13, 68, 58),
-        Paint()..color = const Color(0xFFD9A441),
-      );
-    // ピン: 先が (50,62.75)、上は半径 16 の円 (中心 (50,37.25))。穴は写真面の色
+    // 「お」: assets/icon/icon.svg と同じ線 (横画と、縦画から回って右下へ払う線)
+    final oh = Path()
+      ..moveTo(22, 36.5)
+      ..cubicTo(34, 37, 46, 35.5, 55, 32)
+      ..moveTo(39, 22)
+      ..lineTo(39, 67)
+      ..cubicTo(39, 79.5, 21.5, 79, 22, 67.5)
+      ..cubicTo(22.5, 56, 45, 47.5, 59, 49)
+      ..cubicTo(71.5, 50.5, 78.5, 58, 77, 66)
+      ..cubicTo(75.5, 74, 67, 78, 57, 76.5);
+    canvas.drawPath(
+      oh,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 9
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..color = const Color(0xFFF6F0E5),
+    );
+    // 右上の点はからしのピン: 先が (71,43)、上は半径 9.4 の円 (中心 (71,27.6))。穴は地の色
     final pin = Path()
-      ..moveTo(50, 62.75)
-      ..lineTo(37.7, 47.5)
+      ..moveTo(71, 43)
+      ..lineTo(63.6, 33.4)
       ..arcToPoint(
-        const Offset(62.3, 47.5),
-        radius: const Radius.circular(16),
+        const Offset(78.4, 33.4),
+        radius: const Radius.circular(9.4),
         largeArc: true,
       )
       ..close();
     canvas
-      ..drawPath(pin, Paint()..color = AppTheme.terracotta)
+      ..drawPath(pin, Paint()..color = const Color(0xFFD9A441))
       ..drawCircle(
-        const Offset(50, 35.5),
-        6,
-        Paint()..color = const Color(0xFFD9A441),
-      )
-      ..restore();
+        const Offset(71, 27.6),
+        3.2,
+        Paint()..color = AppTheme.terracotta,
+      );
   }
 
   @override

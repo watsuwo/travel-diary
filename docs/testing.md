@@ -24,7 +24,7 @@ flowchart TB
 
 | 層 | 場所 | 確かめること | Firebase | 動かし方 | CI |
 | --- | --- | --- | --- | --- | --- |
-| ユニット | `app/test/` | ロジック (日付・提案・記念日)、保存データの形と古い形の読み方、状態の変わり方、画面の操作と表示 | 偽物 | `flutter test` | PR ごと (`check / check`) |
+| ユニット | `app/test/` | ロジック (日付・提案・記念日)、保存データの形、状態の変わり方、画面の操作と表示 | 偽物 | `flutter test` | PR ごと (`check / check`) |
 | Firebase のユニット | `firebase/tests/`・`firebase/functions/src/**/*.test.ts`・`firebase/functions/src/suggestion/*.emulator.ts`・`firebase/functions/src/consoles/*.emulator.ts` | セキュリティルールの許す・拒む (ペアでない人・ログインしていない人を含む)、Cloud Functions の判定 | ルールはエミュレーター、Functions は判定だけ (週末の案と管理画面の関数は、Firestore を読み書きするのでエミュレーター) | `cd firebase && npm test`、`cd firebase/functions && npm test`、`cd firebase && npm run test:suggestion` | PR ごと (`check / backend`) |
 | 結合 | `app/integration_test/firebase_emulator_test.dart` | アプリの Firebase の部分を本物の SDK でエミュレーターにつないだときに、ルール・joinPair・サーバーの時刻・Storage とかみ合い、相手の変更が届くこと。通知の Functions が、まとめる・夜は朝まで取っておく、をすること(実際の送信はエミュレーターにないので、Functions が書く文書を見る) | 本物 (Local Emulator Suite) | 下の「結合テストの動かし方」 | main 向けの PR と手動 (`e2e`) |
 | 収集のユニット | `crawler/test/*.test.ts`・`crawler/test/*.emulator.ts` | 取り出し・確かめ・天気の読み方・駅の CSV。Firestore への書き込み (確認待ちで足す・会期が変わったら確認待ちに戻す・重なりを足さない) と毎日の巡回 | 取り出しは偽物、書き込みはエミュレーター | `cd crawler && npm test`、`cd firebase && npm run test:crawler` | PR ごと (`check / crawler`) |
@@ -48,7 +48,7 @@ flowchart TB
 
 ## どの層に書くか
 
-- Firebase がなくても決まること (計算・並べ替え・文言・古いデータの読み方・エラーコードの置き換え) → ユニット
+- Firebase がなくても決まること (計算・並べ替え・文言・エラーコードの置き換え) → ユニット
 - 画面で押して、表示が変わること → ユニット (ウィジェットテスト)。保存先は `MemoryAppRepository`
 - ルールで許すか拒むか、1 つずつの条件 → Firebase のユニット (`firebase/tests/`)。わざと悪い書き込みをする人 (EVE) もここ
 - アプリが書く形がルールに通るか、相手に届くか、joinPair・サーバーの時刻・Storage が絡むこと → 結合
@@ -80,7 +80,7 @@ npm ci && npm --prefix functions ci   # はじめてのときだけ
 DEVICE=<デバイス ID> npm run test:app  # デバイス ID は flutter devices で見る
 ```
 
-- エミュレーターは Java 21 が要る。プロジェクトは `demo-odekake` (`demo-` で始まるので、本物のプロジェクトには触れない)
+- エミュレーターは Java 25 が要る (21 以上なら動く。版は [versions.md](versions.md))。プロジェクトは `demo-odekake` (`demo-` で始まるので、本物のプロジェクトには触れない)
 - 端末 2 台の代わりに、名前の違う Firebase アプリを 2 つ (さき・けんた) 立て、それぞれ匿名でログインする (アプリの 00 ログインは Apple・Google だが、エミュレーターでは匿名で代わりにする)。テストごとにエミュレーターのデータを消す
 - 書き込みがルールで拒まれると `writeErrors` に入り、テストの終わりに落ちる。アプリが書く形がルールに合っていることも、ここで確かめている
 - iOS の `firebase_storage` は、エミュレーターにつないだかをバケットごとにしか覚えないので、テストではアプリごとにバケットを変えている (本番は 1 つのアプリなので起きない)

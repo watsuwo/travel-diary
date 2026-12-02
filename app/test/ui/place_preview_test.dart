@@ -111,7 +111,7 @@ void main() {
     expect(find.text('名前を読み取れませんでした。手で入力してください。'), findsNothing);
   });
 
-  testWidgets('URL から位置が読めたら「決めました」と出す。地図で決め直すと、その位置で保存する', (t) async {
+  testWidgets('URL から位置が読めたら場所名を出す。地図で決め直すと、その位置で保存する', (t) async {
     await openSaveSheet(t, overrides(found));
     await t.enterText(
       find.byKey(const Key('save.url')),
@@ -119,7 +119,13 @@ void main() {
     );
     await t.pump(const Duration(milliseconds: 700));
     await t.pumpAndSettle();
-    expect(find.text('決めました'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('save.location')),
+        matching: find.text('喫茶 ふたり'),
+      ),
+      findsOneWidget,
+    );
 
     await t.tap(find.byKey(const Key('save.location')));
     await t.pumpAndSettle();

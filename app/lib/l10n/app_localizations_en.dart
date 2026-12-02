@@ -12,6 +12,34 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get browseCommonFilter => 'Filters';
+
+  @override
+  String browseCommonResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String browsePlaceMapMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'None of these $count places have a map location.',
+      one: 'This place has no map location.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get browseCommonList => 'View list';
+
+  @override
   String get appTitle => 'Odekake';
 
   @override
@@ -124,9 +152,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeTagTrip => 'Trips';
 
   @override
-  String get placeTagOther => 'Other';
-
-  @override
   String get tabHome => 'Home';
 
   @override
@@ -230,9 +255,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarMakeMemoryTooltip => 'Make a memory';
 
   @override
-  String calendarDeletePlanConfirm(String title) {
-    return 'Delete the plan \"$title\"? It will also disappear from your partner\'s calendar.';
+  String calendarDeletePlanTitle(String title) {
+    return 'Delete the plan \"$title\"?';
   }
+
+  @override
+  String get calendarDeletePlanConfirm =>
+      'It will also disappear from your partner\'s calendar.';
 
   @override
   String get makeMemoryTitle => 'Make a memory';
@@ -253,8 +282,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get makeMemorySave => 'Save memory';
 
   @override
-  String get placesEmpty =>
-      'No places yet.\nSave spots you find on Instagram or Google Maps with \"Save\".';
+  String get placesEmptyTitle => 'No places yet.';
+
+  @override
+  String get placesEmptyBody =>
+      'Share places you find on Instagram or Google Maps to save them here.';
+
+  @override
+  String get placesEmptySave => 'Save a place';
 
   @override
   String get savePlaceNewTitle => 'Save a place';
@@ -288,7 +323,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savePlaceLocationUnset => 'Pick on the map';
 
   @override
-  String get savePlaceLocationSet => 'Set';
+  String get savePlaceLocationSet => 'View selected location';
 
   @override
   String get savePlaceLocationThisPlace => 'this place';
@@ -300,18 +335,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placePartnerFallback => 'Partner';
 
   @override
-  String placeDeleteConfirm(String name) {
-    return 'Delete \"$name\" from your places? It will also disappear from your partner\'s list.';
+  String placeDeleteTitle(String name) {
+    return 'Delete \"$name\" from your places?';
   }
 
   @override
-  String placeDeleteConfirmPlan(String name, String date) {
-    return 'Delete \"$name\" from your places? It will also disappear from your partner\'s list. Your plan on $date stays.';
+  String get placeDeleteConfirm =>
+      'It will also disappear from your partner\'s list.';
+
+  @override
+  String placeDeleteConfirmPlan(String date) {
+    return 'It will also disappear from your partner\'s list. Your plan on $date stays.';
   }
 
   @override
-  String placeDeleteConfirmPlans(String name, int count) {
-    return 'Delete \"$name\" from your places? It will also disappear from your partner\'s list. The $count plans with this place stay.';
+  String placeDeleteConfirmPlans(int count) {
+    return 'It will also disappear from your partner\'s list. The $count plans with this place stay.';
   }
 
   @override
@@ -341,8 +380,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get memoriesEmpty =>
-      'No memories yet.\nThe day after an outing, save one from \"Turn into a memory?\".';
+  String get memoriesFirstHint => 'Keep your outings, with photos.';
+
+  @override
+  String get memoriesEmpty => 'No memories yet.';
 
   @override
   String get memoriesAddPhotoTooltip => 'Add photos';
@@ -362,9 +403,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memoryDeleted => 'This memory was deleted';
 
   @override
-  String memoryDeleteConfirm(String title) {
-    return 'Delete the memory \"$title\" and its photos? It will also disappear for your partner. This can\'t be undone.';
+  String memoryDeleteTitle(String title) {
+    return 'Delete the memory \"$title\" and its photos?';
   }
+
+  @override
+  String get memoryDeleteConfirm =>
+      'It will also disappear for your partner. This can\'t be undone.';
 
   @override
   String memoryAuthor(String name) {
@@ -908,6 +953,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get makeMemoryCandidatesEmpty => 'No photos from that day.';
 
   @override
+  String get makeMemoryCandidatesAllChosen =>
+      'You\'ve chosen all the photos from that day.';
+
+  @override
   String get makeMemoryCandidatesDenied => 'Photo access isn\'t allowed.';
 
   @override
@@ -936,6 +985,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memoriesViewTimeline => 'Timeline';
 
   @override
+  String get memoriesShowTimeline => 'View timeline';
+
+  @override
   String get memoriesViewAlbum => 'Album';
 
   @override
@@ -950,8 +1002,8 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count memories have no location. Edit them and choose a place to show them on the map.',
-      one: '1 memory has no location. Edit it and choose a place to show it on the map.',
+          '$count memories have no location to show on the map. Edit them and choose a place to show them.',
+      one: '1 memory has no location to show on the map. Edit it and choose a place to show it.',
     );
     return '$_temp0';
   }
@@ -1310,20 +1362,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String placesFilterTodo(int count) {
-    return 'Not yet ($count)';
-  }
+  String get placesStatusTodo => 'Want to go';
 
   @override
-  String placesFilterVisited(int count) {
-    return 'Visited ($count)';
+  String get placesStatusVisited => 'Visited';
+
+  @override
+  String get placesStatusAll => 'All';
+
+  @override
+  String listTabLabel(String label, int count) {
+    return '$label, $count';
   }
 
   @override
   String get placesNoVisited => 'No visited places yet.';
 
   @override
-  String get placesOnlyVisited => 'No places left to visit.';
+  String get placesOnlyVisited => 'You\'ve been to every place you saved.';
 
   @override
   String placeStatusVisited(String date) {
@@ -1395,9 +1451,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String savePlaceDuplicateBody(String name) {
     return '\"$name\" is already in your places. Saving it again will list it twice.';
   }
-
-  @override
-  String get savePlaceTagRequired => 'Choose a tag.';
 
   @override
   String get questionMe => 'You';
@@ -1609,9 +1662,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Shown on the calendar every year. Shared with your partner.';
 
   @override
-  String anniversaryDeleteConfirm(String title) {
-    return 'Delete “$title”? It will also be removed from your partner\'s calendar.';
+  String anniversaryDeleteTitle(String title) {
+    return 'Delete “$title”?';
   }
+
+  @override
+  String get anniversaryDeleteConfirm =>
+      'It will also be removed from your partner\'s calendar.';
 
   @override
   String get planTimeDone => 'Use this time';
@@ -1707,7 +1764,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get diaryDateMonthSelect => 'Choose month and year';
+
+  @override
+  String get diaryDateMonthDone => 'Show this month';
+
+  @override
+  String diaryDatePhotosOn(String date) {
+    return 'Photos from $date';
+  }
+
+  @override
   String get dateWheelDone => 'Use this date';
+
+  @override
+  String get dateWheelTurnHint => 'Turn the wheels to choose a date.';
 
   @override
   String get placePickTitle => 'Choose from places';
@@ -1774,7 +1845,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchClearTooltip => 'Clear text';
 
   @override
-  String get placesSearchHint => 'Search by name or area';
+  String get placesSearchHint => 'Place or area';
 
   @override
   String get memoriesSearchHint => 'Search by title or place';
@@ -1803,6 +1874,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterTag => 'Tags';
 
   @override
+  String get filterTagNone => 'No tag';
+
+  @override
   String get filterArea => 'Area';
 
   @override
@@ -1814,7 +1888,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get areaNone => 'No area';
+  String get areaNone => 'Places without an area';
 
   @override
   String areaWholePrefecture(String prefecture) {
@@ -1831,6 +1905,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filterClear => 'Clear filters';
+
+  @override
+  String filterChipRemove(String label) {
+    return 'Remove $label';
+  }
 
   @override
   String get filterSheetClear => 'Clear';
@@ -1854,4 +1933,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get placeSortChipNearStation => 'Nearest';
+
+  @override
+  String get browseMemoryYear => 'Year';
+
+  @override
+  String get browseMemoryAllYears => 'All years';
+
+  @override
+  String get browseMemoryShowAllYears => 'Search all years';
+
+  @override
+  String get browseMemoryAlbumFilteredEmpty =>
+      'The matching memories have no photos.';
+
+  @override
+  String get browseMemoryMapEmpty =>
+      'These memories have no places to show on the map.';
+
+  @override
+  String get browseMemoryViewEntry => 'Open memory';
+
+  @override
+  String get browseMemoryViewMode => 'View';
+
+  @override
+  String get homeMakeMemoryDo => 'Make memory';
+
+  @override
+  String get homeAddPhotosDo => 'Add photos';
+
+  @override
+  String get homeBirthdayPromptAdd => 'Add';
 }

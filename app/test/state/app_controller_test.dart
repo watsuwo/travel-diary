@@ -296,7 +296,6 @@ void main() {
             Place(
               id: 'nowhere',
               name: '位置なし',
-              tag: PlaceTag.other,
               addedBy: 'you',
               createdAt: DateTime(2024, 5, 1),
               updatedAt: DateTime(2024, 5, 1),
@@ -333,15 +332,11 @@ void main() {
       expect(repo.data!.places.single.addedBy, 'me');
 
       await ctrl.updatePlace(
-        place.copyWith(
-          name: '海辺のカフェ',
-          tag: PlaceTag.other,
-          clearLocation: true,
-        ),
+        place.copyWith(name: '海辺のカフェ', clearTag: true, clearLocation: true),
       );
       final saved = repo.data!.places.single;
       expect(saved.name, '海辺のカフェ');
-      expect(saved.tag, PlaceTag.other);
+      expect(saved.tag, isNull);
       expect(saved.location, isNull);
       // 画面が見る状態にも反映される
       expect(c.read(appControllerProvider).value!.places.single.name, '海辺のカフェ');
@@ -352,11 +347,7 @@ void main() {
 
     test('予定: 作る・直す (行きたい場所の付け外し)・消す', () async {
       final (_, ctrl, repo) = await make(seededData());
-      final place = await ctrl.addPlace(
-        name: '美術館',
-        tag: PlaceTag.other,
-        address: '上野',
-      );
+      final place = await ctrl.addPlace(name: '美術館', address: '上野');
       final plan = await ctrl.addPlan(
         title: '美術館',
         date: DateTime(2024, 5, 4, 15),

@@ -37,7 +37,7 @@ hotfix/* ─PR (人がマージ)─▶ main
 | タグ | `vX.Y.Z`。テスト配信に成功したときに CI が付ける |
 | ビルド番号 | CI が `release.yml の実行番号 + 100` を付ける。iOS と Android で同じ番号。`pubspec.yaml` の `+` の後ろは手元のビルド用で、ストアには使わない |
 | ストアの公開 | iOS は段階的リリース(7日かけて全員へ。問題があれば止められる)。Android は最初から全員に公開する(止められないので、問題があれば修正版を出す) |
-| Firebase の変更 | `main` に入ると `deploy-backend.yml` がすぐ本番にデプロイする。ストアのアプリは古い版も使われ続けるので、**ルール・データの形・Functions は、出ている版のアプリが壊れないように互換を保って変える**(項目を足すのはよい。消す・名前を変えるのは、古い版が使われなくなってから) |
+| Firebase の変更 | `main` に入ると `deploy-backend.yml` がすぐ本番にデプロイする。ストアのアプリは古い版も使われ続けるので、**ルール・データの形・Functions は、出ている版のアプリが壊れないように互換を保って変える**(項目を足すのはよい。消す・名前を変えるのは、古い版が使われなくなってから)。**ただし、ストアに一般公開する前 (2026-12-02 現在) は、使っている人がテスト配信の人だけなので、互換を保たなくてよい**。データの形を変えるときは、本番のデータを消して、新しい版を配るのと同じタイミングで `main` に入れる (2026-12-02 の #134 がそう) |
 
 ### `dev` へのマージ
 
@@ -222,7 +222,7 @@ CI のマシンには Xcode のアカウントがないので、配布用の証�
 3. `MATCH_GIT_BASIC_AUTHORIZATION` は、保管先のリポジトリを読める fine-grained トークンを使って `echo -n "watsuwo:<トークン>" | base64` で作る。
 4. 手元で Xcode からアーカイブする場合は、これまでどおり自動署名のままでよい(CI だけビルド時に手動署名に切り替える)。
 
-iOS のビルドに使う Xcode(= iOS の SDK)は、`release.yml` の `ios` ジョブの `runs-on` で決まる(fastlane や Xcode のプロジェクトでは指定していない)。App Store Connect は、2027 年 4 月以降、iOS 27 SDK 以降(Xcode 27 以降)でビルドしたものしか受け付けない(ITMS-90725。期限までは警告だけで、アップロードはできる)。`macos-26` のイメージは Xcode 26.x までなので、Xcode 27 が入る `xcode-27` のイメージ(2026-10-15 から GA)を使う。次の Xcode のメジャー版が出たときも、同じように、そのイメージのラベルへ上げる([actions/runner-images](https://github.com/actions/runner-images) の `images/macos/` で確かめる)。
+iOS のビルドに使う Xcode(= iOS の SDK。ほかの版は [versions.md](versions.md))は、`release.yml` の `ios` ジョブの `runs-on` で決まる(fastlane や Xcode のプロジェクトでは指定していない)。App Store Connect は、2027 年 4 月以降、iOS 27 SDK 以降(Xcode 27 以降)でビルドしたものしか受け付けない(ITMS-90725。期限までは警告だけで、アップロードはできる)。`macos-26` のイメージは Xcode 26.x までなので、Xcode 27 が入る `xcode-27` のイメージ(2026-10-15 から GA)を使う。次の Xcode のメジャー版が出たときも、同じように、そのイメージのラベルへ上げる([actions/runner-images](https://github.com/actions/runner-images) の `images/macos/` で確かめる)。
 
 ### 9.3 Android
 
@@ -244,7 +244,7 @@ iOS のビルドに使う Xcode(= iOS の SDK)は、`release.yml` の `ios` ジ�
    - ストアに出すビルドは、`release.yml` の `flutter build appbundle` と `flutter build ios` に `--dart-define=USE_FIREBASE=true` を付けて Firebase につないでいる。**端末の中に保存したデータは Firestore に移さない**(移す処理はない)ので、端末保存の版はストアに出さない。
 4. デプロイ用のサービスアカウントを作る: Google Cloud → IAM と管理 → サービスアカウントで作り、ロール「Firebase 管理者」「Cloud Functions 管理者」「サービス アカウント ユーザー」「Cloud Build サービス アカウント」「Artifact Registry 管理者」を与え、JSON の鍵を作って `FIREBASE_SERVICE_ACCOUNT_JSON` に入れる。
 5. 変数 `FIREBASE_PROJECT_ID` にプロジェクト ID を登録する。次に `main` に `firebase/` の変更が入ったとき(または Actions → `deploy-backend` → Run workflow)にデプロイされる。
-6. 手元で試すときは、`cd firebase && npm ci && npm test`(Java 21 が要る)。Functions だけなら `cd firebase/functions && npm ci && npm test`。
+6. 手元で試すときは、`cd firebase && npm ci && npm test`(Java 25 が要る。版は [versions.md](versions.md))。Functions だけなら `cd firebase/functions && npm ci && npm test`。
 7. 招待コードでの参加は Cloud Functions の `joinPair`(`asia-northeast1`、呼び出し可能な関数)で行う。5. のデプロイで一緒に出る。アプリは関数を呼ぶので、Functions のデプロイが済むまで参加はできない(エラーの文が出る)。
 
 ### 9.5 地図(Google Maps)

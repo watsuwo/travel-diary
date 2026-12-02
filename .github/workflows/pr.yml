@@ -35,7 +35,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # スモークテストと結合テストのアプリは、エミュレーターを起動する前にビルドしておき、
       # flutter drive --use-application-binary でそのまま動かす (エミュレーターを動かしながら Gradle を走らせない)
       - uses: ./.github/actions/android-emulator
@@ -49,19 +49,19 @@ jobs:
           --use-application-binary=build/prebuilt/smoke_test.apk
           --driver=test_driver/integration_test.dart --target=integration_test/smoke_test.dart
       # 結合テスト: アプリを Firebase Local Emulator Suite (Auth・Firestore・Storage・Functions) につなぐ。
-      # 分け方は docs/testing.md。Firebase のエミュレーターは Java 21 で動かす (アプリはもうビルドしてあるので Gradle は動かない)
-      - uses: actions/setup-node@v4
+      # 分け方は docs/testing.md。Firebase のエミュレーターは Java 25 で動かす (アプリはもうビルドしてあるので Gradle は動かない)
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
           cache-dependency-path: |
             firebase/package-lock.json
             firebase/functions/package-lock.json
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 21
-      - uses: actions/cache@v4
+          java-version: 25
+      - uses: actions/cache@v6
         with:
           path: ~/.cache/firebase/emulators
           key: firebase-emulators-${{ hashFiles('firebase/package-lock.json') }}
@@ -98,7 +98,7 @@ jobs:
           cp "$RUNNER_TEMP/emulator.log" app/build/ 2>/dev/null || true
           cp "$RUNNER_TEMP/firebase-emulators.log" app/build/ 2>/dev/null || true
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: smoke
           path: |
@@ -141,7 +141,7 @@ jobs:
       issues: write
       id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # main 向けの PR で、前回のタグからの変更を見るため
           fetch-depth: 0
@@ -186,7 +186,7 @@ jobs:
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
       MAX_FIXES: 2
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.head.ref }}
           fetch-depth: 0
@@ -298,7 +298,7 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # スクリプトは PR の側ではなく、dev にあるものを使う (PR で条件を緩められないように)
           ref: dev

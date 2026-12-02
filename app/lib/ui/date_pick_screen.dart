@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/models.dart';
 import '../domain/planning.dart';
 import '../state/app_controller.dart';
+import 'diary_calendar.dart';
 import 'format.dart';
 import 'l10n.dart';
 
@@ -109,11 +110,12 @@ class DatePickScreen extends ConsumerWidget {
             icon: const Icon(Icons.calendar_month),
             label: Text(l.datePickOther),
             onPressed: () async {
-              final picked = await showDatePicker(
-                context: context,
-                initialDate: today,
-                firstDate: DateTime(today.year - 1),
-                lastDate: DateTime(today.year + 3),
+              final picked = await pickDiaryDate(
+                context,
+                today: today,
+                initial: today,
+                first: DateTime(today.year - 1),
+                last: DateTime(today.year + 3),
               );
               if (picked != null && context.mounted) {
                 await _schedule(context, ref, dateOnly(picked));

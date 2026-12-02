@@ -71,7 +71,8 @@ class HomeTab extends ConsumerWidget {
       },
     );
     // おでかけの直後 (3 日以内) は、面に「思い出にする」を出す。ほかはやることの行に
-    final justWent = justWentPlan(awaiting, today);
+    final nextIsToday = next != null && daysUntil(next.date, today) == 0;
+    final justWent = nextIsToday ? null : justWentPlan(awaiting, today);
     // これから: 面に出した予定のほかの予定 (近い順に 3 つまで) と、1 か月以内の記念日・誕生日
     final heroPlanId = justWent == null ? next?.id : null;
     final laterPlans =
@@ -82,7 +83,10 @@ class HomeTab extends ConsumerWidget {
             .toList()
           ..sort(comparePlans);
     final upcoming = <UpcomingItem>[
-      for (final p in laterPlans.take(3))
+      for (final p in [
+        ...laterPlans.where((p) => daysUntil(p.date, today) == 0),
+        ...laterPlans.where((p) => daysUntil(p.date, today) > 0).take(3),
+      ])
         (
           key: Key('home.upcoming.${p.id}'),
           icon: Icons.event,
@@ -112,6 +116,17 @@ class HomeTab extends ConsumerWidget {
       ));
     }
     upcoming.sort((a, b) => a.date.compareTo(b.date));
+    final todayItems = upcoming
+        .where((item) => daysUntil(item.date, today) == 0)
+        .toList();
+    final futureItems = upcoming
+        .where((item) => daysUntil(item.date, today) > 0)
+        .toList();
+    final todayCard = UpcomingCard(
+      key: const Key('home.today'),
+      title: l.calendarToday,
+      items: todayItems,
+    );
     // 相手が残した思い出に、自分の写真も足してもらう (1 つだけ出す)
     final forPhotos = partnerMemoriesForPhotos(
       data.memories,
@@ -144,7 +159,12 @@ class HomeTab extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
+          if (todayItems.isNotEmpty && !nextIsToday) ...[
+            todayCard,
+            const SizedBox(height: 8),
+          ],
           HomeHero(next: next, justWent: justWent),
+          if (todayItems.isNotEmpty && nextIsToday) todayCard,
           const SizedBox(height: 8),
           // 相手がまだいなければ、招待がいちばん大事なので、すぐ下に置く
           if (!pair.isComplete) _InviteCard(pair: pair),
@@ -153,7 +173,11 @@ class HomeTab extends ConsumerWidget {
           // まだ答えていない今日の質問は、毎日開く理由なので目立たせる
           if (question != null && askMe)
             TodayQuestionCard(today: question, partnerName: partnerName),
-          UpcomingCard(items: upcoming),
+          UpcomingCard(
+            key: const Key('home.upcoming'),
+            title: l.homeUpcomingTitle,
+            items: futureItems,
+          ),
           // やること: 自分が手を動かすものを、同じ形の行で 1 つのカードにまとめる
           // (思い出にする・写真を足す・通知・誕生日)。急ぐものから並べる
           _TodoGroup(
@@ -163,6 +187,7 @@ class HomeTab extends ConsumerWidget {
                 _TodoRow(
                   key: Key('home.makeMemory.${plan.id}'),
                   icon: Icons.add_a_photo_outlined,
+                  doLabel: l.homeMakeMemoryDo,
                   title: l.homeMakeMemoryPrompt(plan.title),
                   subtitle: [
                     formatDate(l, plan.date),
@@ -185,6 +210,7 @@ class HomeTab extends ConsumerWidget {
                   key: Key('home.addPhotos.${m.id}'),
                   tapKey: Key('home.addPhotos.add.${m.id}'),
                   icon: Icons.add_a_photo_outlined,
+                  doLabel: l.homeAddPhotosDo,
                   title: l.homeAddPhotosTitle(m.title),
                   subtitle: l.homeAddPhotosShort(
                     pair.names[m.createdBy] ?? l.placePartnerFallback,
@@ -209,6 +235,7 @@ class HomeTab extends ConsumerWidget {
                   key: const Key('home.notificationPrompt'),
                   tapKey: const Key('home.notificationPrompt.enable'),
                   icon: Icons.notifications_none,
+                  doLabel: l.notificationPromptEnable,
                   title: l.notificationPromptTitle(partnerName),
                   subtitle: l.notificationPromptBody,
                   onTap: ref
@@ -227,6 +254,7 @@ class HomeTab extends ConsumerWidget {
                   key: const Key('home.birthdayPrompt'),
                   tapKey: const Key('home.birthdayPrompt.add'),
                   icon: Icons.cake_outlined,
+                  doLabel: l.homeBirthdayPromptAdd,
                   title: l.homeBirthdayPromptTitle,
                   subtitle: l.homeBirthdayPromptBody,
                   onTap: () => pickMyBirthday(context, ref),
@@ -308,15 +336,11 @@ class _PartnerNewsCard extends StatelessWidget {
           child: Column(
             children: [
               for (final (i, it) in items.indexed) ...[
-                if (i > 0) const Divider(height: 1, indent: 68),
-                // やることの行と同じ形にそろえる
-                _TodoRow(
+                if (i > 0) const Divider(height: 1, indent: 76),
+                // 読むもの: 左に写真 (なければ種類のアイコン)、右は「›」。操作の札は付けない
+                _NewsRow(
                   key: Key('home.partnerNews.${it.id}'),
-                  icon: switch (it.kind) {
-                    NewsKind.place => Icons.place_outlined,
-                    NewsKind.memory => Icons.photo_outlined,
-                  },
-                  title: it.title,
+                  item: it,
                   subtitle: switch (it.kind) {
                     NewsKind.place => l.homePartnerNewsPlace(
                       formatRelative(l, it.at, today),
@@ -391,12 +415,14 @@ class _TodoGroup extends StatelessWidget {
   }
 }
 
-/// やることの 1 行。左に丸いアイコン、題と短い説明。行を押すと主な操作、右の文字ボタンで「あとで」などの操作。
+/// やることの 1 行。左に丸いアイコン、題と短い説明、その下に主な操作の札 (塗り) と、「あとで」などの文字ボタン。
+/// 行のどこを押しても主な操作になる。操作の札があることで、読むだけの新着の行と見分ける。
 class _TodoRow extends StatelessWidget {
   const _TodoRow({
     super.key,
     required this.icon,
     required this.title,
+    required this.doLabel,
     required this.onTap,
     this.subtitle,
     this.action,
@@ -406,12 +432,15 @@ class _TodoRow extends StatelessWidget {
   final IconData icon;
   final String title;
   final String? subtitle;
+
+  /// 主な操作の札の文字 (「思い出にする」「写真を足す」「オンにする」「登録」)。
+  final String doLabel;
   final VoidCallback onTap;
 
-  /// 行を押す操作の key。
+  /// 主な操作の札の key。
   final Key? tapKey;
 
-  /// 右の文字ボタン (「行かなかった」「閉じる」「あとで」)。なければ「›」。
+  /// 文字ボタン (「行かなかった」「閉じる」「あとで」)。
   final ({Key key, String label, VoidCallback onPressed})? action;
 
   @override
@@ -419,11 +448,11 @@ class _TodoRow extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return InkWell(
-      key: tapKey,
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+        padding: const EdgeInsets.fromLTRB(16, 12, 12, 8),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             CircleAvatar(
               radius: 18,
@@ -435,12 +464,15 @@ class _TodoRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   if (subtitle case final s?)
@@ -452,26 +484,106 @@ class _TodoRow extends StatelessWidget {
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
+                  const SizedBox(height: 4),
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 4,
+                    children: [
+                      FilledButton.tonal(
+                        key: tapKey,
+                        onPressed: onTap,
+                        style: FilledButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        child: Text(doLabel),
+                      ),
+                      if (action case final a?)
+                        TextButton(
+                          key: a.key,
+                          onPressed: a.onPressed,
+                          style: TextButton.styleFrom(
+                            foregroundColor: scheme.onSurfaceVariant,
+                            visualDensity: VisualDensity.compact,
+                          ),
+                          child: Text(a.label),
+                        ),
+                    ],
+                  ),
                 ],
               ),
             ),
-            if (action case final a?)
-              TextButton(
-                key: a.key,
-                onPressed: a.onPressed,
-                style: TextButton.styleFrom(
-                  foregroundColor: scheme.onSurfaceVariant,
-                ),
-                child: Text(a.label),
-              )
-            else
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Icon(
-                  Icons.chevron_right,
-                  color: scheme.onSurfaceVariant,
-                ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 相手の新着の 1 行。左に角丸の写真 (思い出に写真があれば。なければ種類のアイコン)、題 (太く) と説明、右に「›」。
+/// やることの行と違い、操作の札は付けない (読むもの。押すと詳細)。
+class _NewsRow extends StatelessWidget {
+  const _NewsRow({
+    super.key,
+    required this.item,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final NewsItem item;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final photo = item.photo;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: SizedBox.square(
+                dimension: 52,
+                child: photo != null
+                    ? MemoryPhoto(photo)
+                    : ColoredBox(
+                        color: scheme.secondaryContainer,
+                        child: Icon(switch (item.kind) {
+                          NewsKind.place => placeTagIcon(item.tag),
+                          NewsKind.memory => Icons.photo_outlined,
+                        }, color: scheme.primary),
+                      ),
               ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
           ],
         ),
       ),

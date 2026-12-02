@@ -15,7 +15,6 @@ AppData data() => seededData(withPartner: true).copyWith(
       updatedAt: DateTime(2024, 4, 1),
       id: 'kamakura',
       name: '鎌倉の大仏',
-      tag: PlaceTag.other,
       addedBy: 'you',
       createdAt: DateTime(2024, 4, 1),
     ),
@@ -66,10 +65,15 @@ void main() {
   }
 
   /// 削除のボタンを押し、確認で [confirm] ならそれを押す。
-  Future<void> deleteVia(WidgetTester t, {required bool confirm}) async {
-    await t.ensureVisible(find.byTooltip('削除'));
+  Future<void> deleteVia(
+    WidgetTester t, {
+    required bool confirm,
+    Finder? deleteAction,
+  }) async {
+    final button = deleteAction ?? find.byTooltip('削除');
+    await t.ensureVisible(button);
     await t.pumpAndSettle();
-    await t.tap(find.byTooltip('削除'));
+    await t.tap(button);
     await t.pumpAndSettle();
     expect(find.byType(AlertDialog), findsOneWidget);
     await t.tap(
@@ -99,10 +103,22 @@ void main() {
 
   testWidgets('思い出: やめるなら残り、削除すると消えて詳細が閉じる', (t) async {
     final repo = await open(t, const MemoryDetailScreen(memoryId: 'm1'));
-    await deleteVia(t, confirm: false);
+    await t.tap(find.byKey(const Key('memory.more')));
+    await t.pumpAndSettle();
+    await deleteVia(
+      t,
+      confirm: false,
+      deleteAction: find.byKey(const Key('memory.delete')),
+    );
     expect(repo.data!.memories, hasLength(1));
 
-    await deleteVia(t, confirm: true);
+    await t.tap(find.byKey(const Key('memory.more')));
+    await t.pumpAndSettle();
+    await deleteVia(
+      t,
+      confirm: true,
+      deleteAction: find.byKey(const Key('memory.delete')),
+    );
     expect(repo.data!.memories, isEmpty);
     expect(find.byType(MemoryDetailScreen), findsNothing);
   });
@@ -122,10 +138,18 @@ void main() {
           )
           .first,
     );
-    await deleteVia(t, confirm: false);
+    await t.ensureVisible(find.byKey(const Key('calendar.more.p1')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('calendar.more.p1')));
+    await t.pumpAndSettle();
+    await deleteVia(t, deleteAction: find.text('削除'), confirm: false);
     expect(repo.data!.plans, hasLength(1));
 
-    await deleteVia(t, confirm: true);
+    await t.ensureVisible(find.byKey(const Key('calendar.more.p1')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('calendar.more.p1')));
+    await t.pumpAndSettle();
+    await deleteVia(t, deleteAction: find.text('削除'), confirm: true);
     expect(repo.data!.plans, isEmpty);
   });
 }

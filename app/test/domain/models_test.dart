@@ -143,10 +143,12 @@ void main() {
       'sightseeing',
       'nature',
       'trip',
-      'other',
     ]);
     expect(PlaceTag.fromName('nature'), PlaceTag.nature);
-    expect(PlaceTag.fromName(null), PlaceTag.other);
+    // ない・前のタグ (other など)・知らない名前は、タグなし
+    expect(PlaceTag.fromName(null), isNull);
+    expect(PlaceTag.fromName('other'), isNull);
+    expect(PlaceTag.fromName('secret'), isNull);
   });
 
   test('ペアの解除は JSON にして戻しても残る', () {

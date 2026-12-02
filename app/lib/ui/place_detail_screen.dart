@@ -89,14 +89,17 @@ class PlaceDetailScreen extends ConsumerWidget {
                 for (final p in data.plans)
                   if (p.placeIds.contains(place.id)) p,
               ];
-              if (!await confirmDelete(context, switch (plans) {
-                [] => l.placeDeleteConfirm(place.name),
-                [final only] => l.placeDeleteConfirmPlan(
-                  place.name,
-                  formatDate(l, only.date),
-                ),
-                _ => l.placeDeleteConfirmPlans(place.name, plans.length),
-              })) {
+              if (!await confirmDelete(
+                context,
+                title: l.placeDeleteTitle(place.name),
+                body: switch (plans) {
+                  [] => l.placeDeleteConfirm,
+                  [final only] => l.placeDeleteConfirmPlan(
+                    formatDate(l, only.date),
+                  ),
+                  _ => l.placeDeleteConfirmPlans(plans.length),
+                },
+              )) {
                 return;
               }
               await ref
@@ -134,7 +137,7 @@ class PlaceDetailScreen extends ConsumerWidget {
                     const SizedBox(height: 4),
                     Text(
                       [
-                        placeTagLabel(l, place.tag),
+                        if (place.tag != null) placeTagLabel(l, place.tag!),
                         l.placeSavedByOn(
                           savedBy,
                           formatDateNear(l, place.createdAt, today),

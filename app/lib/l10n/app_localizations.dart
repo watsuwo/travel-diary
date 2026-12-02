@@ -99,6 +99,30 @@ abstract class AppLocalizations {
     Locale('en'),
   ];
 
+  /// 一覧の絞り込みシートを開くボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'絞り込み'**
+  String get browseCommonFilter;
+
+  /// 絞り込みを適用した結果の件数
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}件'**
+  String browseCommonResultCount(int count);
+
+  /// 条件に合うものがすべて位置未設定のとき
+  ///
+  /// In ja, this message translates to:
+  /// **'地図上の位置が未設定の場所が{count}件あります。'**
+  String browsePlaceMapMissing(int count);
+
+  /// 地図に表示できない場所を一覧で見る
+  ///
+  /// In ja, this message translates to:
+  /// **'一覧で見る'**
+  String get browseCommonList;
+
   /// アプリの名前。ペアリング・ホーム・ロック画面の見出し
   ///
   /// In ja, this message translates to:
@@ -236,12 +260,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'旅行'**
   String get placeTagTrip;
-
-  /// 行きたい場所のタグ: その他
-  ///
-  /// In ja, this message translates to:
-  /// **'その他'**
-  String get placeTagOther;
 
   /// 下部タブ: ホーム
   ///
@@ -423,11 +441,17 @@ abstract class AppLocalizations {
   /// **'思い出にする'**
   String get calendarMakeMemoryTooltip;
 
-  /// 予定を削除する確認
+  /// 予定を削除する確認の見出し (問い)
   ///
   /// In ja, this message translates to:
-  /// **'「{title}」の予定を削除しますか？相手のカレンダーからも消えます。'**
-  String calendarDeletePlanConfirm(String title);
+  /// **'「{title}」の予定を削除しますか？'**
+  String calendarDeletePlanTitle(String title);
+
+  /// 予定を削除する確認の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'相手のカレンダーからも消えます。'**
+  String get calendarDeletePlanConfirm;
 
   /// 思い出を作る画面の見出し
   ///
@@ -465,11 +489,23 @@ abstract class AppLocalizations {
   /// **'思い出に残す'**
   String get makeMemorySave;
 
-  /// 行きたい場所がまだないとき
+  /// 行きたい: 場所が 1 つもないときの見出し
   ///
   /// In ja, this message translates to:
-  /// **'行きたい場所はまだありません。\nInstagram や Google マップで見つけた場所を「保存」から貯めましょう。'**
-  String get placesEmpty;
+  /// **'行きたい場所はまだありません。'**
+  String get placesEmptyTitle;
+
+  /// 行きたい: 場所が 1 つもないときの説明 (保存のしかたの案内)
+  ///
+  /// In ja, this message translates to:
+  /// **'Instagram や Google マップで見つけた場所を共有して、貯めましょう。'**
+  String get placesEmptyBody;
+
+  /// 行きたい: 場所が 1 つもないときの、保存シートを開くボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'場所を保存'**
+  String get placesEmptySave;
 
   /// 場所を保存するシートの見出し (新しく保存)
   ///
@@ -534,7 +570,7 @@ abstract class AppLocalizations {
   /// 保存シート: 地図の位置があるとき (URL から読み取った・地図で決めた)
   ///
   /// In ja, this message translates to:
-  /// **'決めました'**
+  /// **'地図で位置を確認'**
   String get savePlaceLocationSet;
 
   /// 保存シート: 名前を入れる前に地図を開いたときの、案内の場所の名前
@@ -555,23 +591,29 @@ abstract class AppLocalizations {
   /// **'相手'**
   String get placePartnerFallback;
 
-  /// 場所を削除する確認
+  /// 場所を削除する確認の見出し (問い)
   ///
   /// In ja, this message translates to:
-  /// **'「{name}」を行きたい場所から削除しますか？相手の一覧からも消えます。'**
-  String placeDeleteConfirm(String name);
+  /// **'「{name}」を行きたい場所から削除しますか？'**
+  String placeDeleteTitle(String name);
 
-  /// 予定に入れている場所を削除する確認 (予定が 1 つ)。date は予定の日
+  /// 場所を削除する確認の説明
   ///
   /// In ja, this message translates to:
-  /// **'「{name}」を行きたい場所から削除しますか？相手の一覧からも消えます。{date}の予定は残ります。'**
-  String placeDeleteConfirmPlan(String name, String date);
+  /// **'相手の一覧からも消えます。'**
+  String get placeDeleteConfirm;
 
-  /// 予定に入れている場所を削除する確認 (予定が 2 つ以上)
+  /// 予定に入れている場所を削除する確認の説明 (予定が 1 つ)。date は予定の日
   ///
   /// In ja, this message translates to:
-  /// **'「{name}」を行きたい場所から削除しますか？相手の一覧からも消えます。この場所を入れた予定{count}件は残ります。'**
-  String placeDeleteConfirmPlans(String name, int count);
+  /// **'相手の一覧からも消えます。{date}の予定は残ります。'**
+  String placeDeleteConfirmPlan(String date);
+
+  /// 予定に入れている場所を削除する確認の説明 (予定が 2 つ以上)
+  ///
+  /// In ja, this message translates to:
+  /// **'相手の一覧からも消えます。この場所を入れた予定{count}件は残ります。'**
+  String placeDeleteConfirmPlans(int count);
 
   /// 場所の詳細の住所の見出し
   ///
@@ -621,10 +663,16 @@ abstract class AppLocalizations {
   /// **'{date}に「{name}」を予定に入れました'**
   String datePickScheduled(String date, String name);
 
+  /// 思い出がまだないとき、追加できる人に表示する説明 (下の「思い出を追加」ボタンの前置き)
+  ///
+  /// In ja, this message translates to:
+  /// **'おでかけを、写真といっしょに残せます。'**
+  String get memoriesFirstHint;
+
   /// 思い出がまだないとき
   ///
   /// In ja, this message translates to:
-  /// **'思い出はまだありません。\nおでかけした翌日に「思い出にする？」から残せます。'**
+  /// **'まだ思い出はありません。'**
   String get memoriesEmpty;
 
   /// 思い出の一覧: 写真をその場で足すボタン
@@ -645,11 +693,17 @@ abstract class AppLocalizations {
   /// **'この思い出は削除されました'**
   String get memoryDeleted;
 
-  /// 思い出を削除する確認
+  /// 思い出を削除する確認の見出し (問い)
   ///
   /// In ja, this message translates to:
-  /// **'「{title}」の思い出と写真を削除しますか？相手の思い出からも消え、元に戻せません。'**
-  String memoryDeleteConfirm(String title);
+  /// **'「{title}」の思い出と写真を削除しますか？'**
+  String memoryDeleteTitle(String title);
+
+  /// 思い出を削除する確認の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'相手の思い出からも消え、元に戻せません。'**
+  String get memoryDeleteConfirm;
 
   /// 思い出を残した人
   ///
@@ -1461,6 +1515,12 @@ abstract class AppLocalizations {
   /// **'その日の写真はありません。'**
   String get makeMemoryCandidatesEmpty;
 
+  /// 思い出にする画面: 予定の日の写真を、候補から全部選んだとき
+  ///
+  /// In ja, this message translates to:
+  /// **'その日の写真は、すべて選びました。'**
+  String get makeMemoryCandidatesAllChosen;
+
   /// 思い出にする画面: 写真の許可を断られているとき
   ///
   /// In ja, this message translates to:
@@ -1509,6 +1569,12 @@ abstract class AppLocalizations {
   /// **'タイムライン'**
   String get memoriesViewTimeline;
 
+  /// 思い出のアルバム・地図に出すものがないとき、タイムラインに切り替えるボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'タイムラインで見る'**
+  String get memoriesShowTimeline;
+
   /// 思い出のタブの見方の切り替え: 写真だけを並べるアルバム
   ///
   /// In ja, this message translates to:
@@ -1530,7 +1596,7 @@ abstract class AppLocalizations {
   /// 思い出の地図で、地図に置けない思い出 (行きたい場所に位置がない) の数
   ///
   /// In ja, this message translates to:
-  /// **'{count, plural, other{位置のない思い出が{count}件あります。思い出を編集して行った場所を選ぶと、地図に出ます。}}'**
+  /// **'地図に表示できない思い出が{count}件あります。思い出を編集して行った場所を選ぶと、地図に出ます。'**
   String memoriesMapUnplaced(int count);
 
   /// 思い出の地図のピンの名前 (同じ場所の思い出が 2 つ以上のとき)。name は場所の名前
@@ -2091,17 +2157,29 @@ abstract class AppLocalizations {
   /// **'{date}に行く予定'**
   String placeStatusPlanned(String date);
 
-  /// 行きたい: まだ行っていない場所に切り替えるボタン (タグで絞った中の数)
+  /// 行きたい: まだ行っていない場所 (予定がある場所も含む) に切り替える見出し。数を添える
   ///
   /// In ja, this message translates to:
-  /// **'行っていない({count})'**
-  String placesFilterTodo(int count);
+  /// **'行きたい'**
+  String get placesStatusTodo;
 
-  /// 行きたい: 行った場所に切り替えるボタン (タグで絞った中の数)
+  /// 行きたい: 行った場所に切り替える見出し。数を添える
   ///
   /// In ja, this message translates to:
-  /// **'行った({count})'**
-  String placesFilterVisited(int count);
+  /// **'行った'**
+  String get placesStatusVisited;
+
+  /// 行きたい: 行きたいも行ったもまとめて見る見出し。文字を入れて探すあいだは、はじめにこれになる
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて'**
+  String get placesStatusAll;
+
+  /// 一覧の上の切り替えの読み上げ (名前と数)
+  ///
+  /// In ja, this message translates to:
+  /// **'{label}、{count}件'**
+  String listTabLabel(String label, int count);
 
   /// 行きたい: 行った場所の方に、場所が 1 つもないとき
   ///
@@ -2112,7 +2190,7 @@ abstract class AppLocalizations {
   /// 行きたい: 場所はあるが、すべて行ったことがあるとき
   ///
   /// In ja, this message translates to:
-  /// **'行っていない場所はありません。'**
+  /// **'行きたい場所はすべて行きました。'**
   String get placesOnlyVisited;
 
   /// 行きたい場所の一覧・詳しい画面: 思い出がある場所に出す (いちばん新しい日)
@@ -2240,12 +2318,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'「{name}」は、もう行きたい場所にあります。保存すると、一覧に2つ並びます。'**
   String savePlaceDuplicateBody(String name);
-
-  /// 03 保存シート: タグをまだ選んでいないときの、タグの下の説明
-  ///
-  /// In ja, this message translates to:
-  /// **'タグを選んでください。'**
-  String get savePlaceTagRequired;
 
   /// 今日の質問・これまでの質問で、自分の答えに付ける名前
   ///
@@ -2601,11 +2673,17 @@ abstract class AppLocalizations {
   /// **'毎年この日にカレンダーに出ます。相手にも共有されます。'**
   String get anniversaryNote;
 
-  /// 記念日を削除する確認
+  /// 記念日を削除する確認の見出し (問い)
   ///
   /// In ja, this message translates to:
-  /// **'「{title}」を削除しますか？相手のカレンダーからも消えます。'**
-  String anniversaryDeleteConfirm(String title);
+  /// **'「{title}」を削除しますか？'**
+  String anniversaryDeleteTitle(String title);
+
+  /// 記念日を削除する確認の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'相手のカレンダーからも消えます。'**
+  String get anniversaryDeleteConfirm;
 
   /// 開始時刻のシートで、回して選んだ時刻に決めるボタン
   ///
@@ -2751,11 +2829,35 @@ abstract class AppLocalizations {
   /// **'{name}が設定すると出ます'**
   String settingsPartnerBirthdayUnset(String name);
 
+  /// 月見出しを押して年月を選ぶ操作の読み上げ
+  ///
+  /// In ja, this message translates to:
+  /// **'年月を選択'**
+  String get diaryDateMonthSelect;
+
+  /// 年月の選択を確定してカレンダーに戻るボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'この月を表示'**
+  String get diaryDateMonthDone;
+
+  /// 思い出の日付に撮った写真候補の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'{date}の写真'**
+  String diaryDatePhotosOn(String date);
+
   /// 日付を回して選ぶシートの決定のボタン
   ///
   /// In ja, this message translates to:
   /// **'この日にする'**
   String get dateWheelDone;
+
+  /// 日付を回して選ぶシート: まだ回していないとき (仮の日が出ている)、「この日にする」を押せない理由
+  ///
+  /// In ja, this message translates to:
+  /// **'年・月・日を回して、選んでください。'**
+  String get dateWheelTurnHint;
 
   /// 行きたい場所を選ぶシート
   ///
@@ -2850,13 +2952,13 @@ abstract class AppLocalizations {
   /// 行きたい: 検索欄に、入力前に薄く出す文字
   ///
   /// In ja, this message translates to:
-  /// **'名前・地域で探す'**
+  /// **'場所名・地域'**
   String get placesSearchHint;
 
   /// 思い出: 検索欄に、入力前に薄く出す文字
   ///
   /// In ja, this message translates to:
-  /// **'題名・場所で探す'**
+  /// **'タイトル・場所名で検索'**
   String get memoriesSearchHint;
 
   /// 並べ替えのシートの見出し
@@ -2901,6 +3003,12 @@ abstract class AppLocalizations {
   /// **'タグ'**
   String get filterTag;
 
+  /// 絞り込み: タグを付けていない場所の札
+  ///
+  /// In ja, this message translates to:
+  /// **'タグなし'**
+  String get filterTagNone;
+
   /// 行きたい: 絞り込みの札とシートの見出し
   ///
   /// In ja, this message translates to:
@@ -2922,13 +3030,13 @@ abstract class AppLocalizations {
   /// 行きたい: 地域のシートで、位置がない・地域が分からない場所
   ///
   /// In ja, this message translates to:
-  /// **'地域なし'**
+  /// **'地域が未設定の場所'**
   String get areaNone;
 
   /// 行きたい: 地域のシートで、都道府県ごと選ぶ行
   ///
   /// In ja, this message translates to:
-  /// **'{prefecture}すべて'**
+  /// **'{prefecture}全域'**
   String areaWholePrefecture(String prefecture);
 
   /// 行きたい: 保存した人のシートで、自分
@@ -2943,11 +3051,17 @@ abstract class AppLocalizations {
   /// **'{conditions}で{count}件'**
   String filterSummary(String conditions, int count);
 
-  /// 行きたい・思い出: 検索と絞り込みをすべて外すボタン
+  /// 行きたい: 検索語を残してタグ・地域・保存した人の条件を外すボタン
   ///
   /// In ja, this message translates to:
-  /// **'条件を外す'**
+  /// **'絞り込みを解除'**
   String get filterClear;
+
+  /// 行きたい: かけている条件の札の「×」の読み上げ・長押しの説明 (その条件だけを外す)
+  ///
+  /// In ja, this message translates to:
+  /// **'{label}を外す'**
+  String filterChipRemove(String label);
 
   /// 絞り込みのシート: そのシートで選んだものを外すボタン
   ///
@@ -2990,6 +3104,66 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'駅から近い順'**
   String get placeSortChipNearStation;
+
+  /// 思い出を年で絞り込むボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'年'**
+  String get browseMemoryYear;
+
+  /// 思い出の年を指定しない選択肢
+  ///
+  /// In ja, this message translates to:
+  /// **'すべての年'**
+  String get browseMemoryAllYears;
+
+  /// 選んだ年に一致する思い出がないときの操作
+  ///
+  /// In ja, this message translates to:
+  /// **'すべての年で検索'**
+  String get browseMemoryShowAllYears;
+
+  /// 絞り込み後のアルバムに写真がないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'条件に合う思い出に写真がありません。'**
+  String get browseMemoryAlbumFilteredEmpty;
+
+  /// 思い出の地図にピンがないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'地図に表示できる場所がありません。'**
+  String get browseMemoryMapEmpty;
+
+  /// アルバムの写真から思い出の詳細を開くボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'思い出を開く'**
+  String get browseMemoryViewEntry;
+
+  /// 大きな文字で表示する場合の思い出の表示切り替え
+  ///
+  /// In ja, this message translates to:
+  /// **'表示形式'**
+  String get browseMemoryViewMode;
+
+  /// ホーム: 終わった予定を思い出にする行の、主な操作の札
+  ///
+  /// In ja, this message translates to:
+  /// **'思い出にする'**
+  String get homeMakeMemoryDo;
+
+  /// ホーム: 相手の思い出に自分の写真を足す行の、主な操作の札
+  ///
+  /// In ja, this message translates to:
+  /// **'写真を足す'**
+  String get homeAddPhotosDo;
+
+  /// ホーム: 誕生日の登録をすすめる行の、主な操作の札
+  ///
+  /// In ja, this message translates to:
+  /// **'登録'**
+  String get homeBirthdayPromptAdd;
 }
 
 class _AppLocalizationsDelegate

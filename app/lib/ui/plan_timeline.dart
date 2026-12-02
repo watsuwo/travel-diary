@@ -46,7 +46,7 @@ class _StopRow extends StatelessWidget {
 
   final PlanStop stop;
 
-  /// ペアの行きたい場所に入っている (ハートを付ける)。
+  /// ペアの行きたい場所に入っている (名前のそばにハートを付ける)。
   final bool onList;
   final bool last;
 
@@ -93,8 +93,30 @@ class _StopRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    stop.name,
+                  // 名前のそばに行きたい場所の印。印だけで押せない (読み上げは「行きたい場所」)
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: stop.name),
+                        if (onList)
+                          WidgetSpan(
+                            alignment: PlaceholderAlignment.middle,
+                            child: Padding(
+                              padding: const EdgeInsets.only(left: 6),
+                              child: Semantics(
+                                label: l.weekendStopOnList,
+                                child: ExcludeSemantics(
+                                  child: Icon(
+                                    Icons.favorite,
+                                    size: 16,
+                                    color: scheme.primary,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: stop.isMain ? FontWeight.w700 : null,
                     ),
@@ -109,21 +131,15 @@ class _StopRow extends StatelessWidget {
                 ],
               ),
             ),
-            if (onList)
-              Padding(
-                padding: const EdgeInsets.only(left: 8, top: 2),
-                // 印だけ (押せない)。読み上げは「行きたい場所」
-                child: Semantics(
-                  label: l.weekendStopOnList,
-                  child: ExcludeSemantics(
-                    child: Icon(
-                      Icons.favorite,
-                      size: 20,
-                      color: scheme.primary,
-                    ),
-                  ),
-                ),
+            // 押すと場所のシートが開く行だと分かる印 (すべての行に付ける)
+            Padding(
+              padding: const EdgeInsets.only(left: 4, top: 1),
+              child: Icon(
+                Icons.chevron_right,
+                size: 22,
+                color: scheme.onSurfaceVariant,
               ),
+            ),
           ],
         ),
       ),
@@ -242,11 +258,7 @@ class _StopSheet extends ConsumerWidget {
                       Navigator.of(context).pop();
                       await ref
                           .read(appControllerProvider.notifier)
-                          .addPlace(
-                            name: stop.name,
-                            tag: PlaceTag.other,
-                            location: at,
-                          );
+                          .addPlace(name: stop.name, location: at);
                       messenger.showSnackBar(
                         SnackBar(content: Text(l.weekendStopSaved)),
                       );

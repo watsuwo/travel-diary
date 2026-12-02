@@ -17,7 +17,7 @@ import 'map_pick_screen.dart';
 /// 新しく保存するとき、URL を入れると名前を読み取り、名前が空なら入れる (Firebase につないだ版だけ)。
 /// 共有シートで届いた文は [sharedText] に渡す (URL を取り出して入れ、すぐ読み取る)。
 /// [initialName] は名前の欄に入れておく文 (答え合わせの質問の、相手の答えなど)。
-/// タグは、はじめは選ばない (決まったタグのまま保存されないように)。同じ名前か URL の場所がもうあれば、保存する前に聞く。
+/// タグの初期値は「その他」。同じ名前か URL の場所がもうあれば、保存する前に聞く。
 /// 書きかけで閉じようとしたら聞く。引いて閉じると確認を通らないので、閉じるのは右上のボタンと外側から。
 Future<void> showSavePlaceSheet(
   BuildContext context, {
@@ -94,6 +94,8 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
   /// 地図の位置。URL から読み取れたら入れ、地図の画面で決め直せる。編集では今の位置から始める。
   late PlaceLocation? _location = widget.editing?.location;
 
+  late String? _locationLabel = widget.editing?.area?.label;
+
   /// URL から読み取った位置を、そのまま使っているか (URL を変えたら外す。地図で決めたら外さない)。
   var _locationFromUrl = false;
 
@@ -131,6 +133,7 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
     // 読み取った URL から変わったら、その URL の位置は使わない
     if (extractUrl(text) != _previewedUrl && _locationFromUrl) {
       _location = null;
+      _locationLabel = null;
       _locationFromUrl = false;
     }
     _previewTimer = Timer(
@@ -169,6 +172,7 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
       // 地図で決めた位置があれば、上書きしない
       if (!stale && (_location == null || _locationFromUrl)) {
         _location = result?.location;
+        _locationLabel = title;
         _locationFromUrl = _location != null;
       }
       _previewFailed = !stale && title == null;
@@ -179,7 +183,7 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
   Future<void> _save() async {
     final controller = ref.read(appControllerProvider.notifier);
     final editing = widget.editing;
-    final tag = _tag!;
+    final tag = _tag;
     if (editing == null) {
       final places = ref.read(appControllerProvider).value?.places ?? const [];
       final same = findSamePlace(places, name: _name.text, url: _url.text);
@@ -197,6 +201,7 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
         editing.copyWith(
           name: _name.text.trim(),
           tag: tag,
+          clearTag: tag == null,
           url: _url.text.trim(),
           location: _location,
           clearLocation: _location == null,
@@ -280,39 +285,35 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
                       onChanged: (_) => setState(() {}),
                     ),
                     const SizedBox(height: 20),
-                    _Label(l.savePlaceTagLabel),
-                    // 6 つのタグを、アイコン付きの同じ大きさの札で、3 つずつ 2 段に並べる。選んだものはテラコッタの地
-                    for (final row in [0, 3]) ...[
-                      if (row > 0) const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          for (final t
-                              in PlaceTag.values.skip(row).take(3)) ...[
-                            if (t.index != row) const SizedBox(width: 8),
-                            Expanded(
-                              child: _TagTile(
-                                key: Key('save.tag.${t.name}'),
-                                icon: placeTagIcon(t),
-                                label: placeTagLabel(l, t),
-                                selected: _tag == t,
-                                onTap: () => setState(() => _tag = t),
-                              ),
+                    // タグは任意。どれも選ばなくてよく、選んだ札をもう一度押すと外れる
+                    Padding(
+                      padding: const EdgeInsets.only(left: 2, bottom: 8),
+                      child: optionalLabel(context, l.savePlaceTagLabel),
+                    ),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final t in PlaceTag.values)
+                          FilterChip(
+                            key: Key('save.tag.${t.name}'),
+                            label: Text(placeTagLabel(l, t)),
+                            showCheckmark: false,
+                            selected: _tag == t,
+                            selectedColor: scheme.primary,
+                            labelStyle: theme.textTheme.labelLarge?.copyWith(
+                              color: _tag == t
+                                  ? scheme.onPrimary
+                                  : scheme.onSurface,
+                              fontWeight: _tag == t
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
                             ),
-                          ],
-                        ],
-                      ),
-                    ],
-                    // タグがないと保存できないことは、名前を入れてから (保存が押せない理由が要るときだけ) 書く
-                    if (_tag == null && _name.text.trim().isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(2, 8, 2, 0),
-                        child: Text(
-                          l.savePlaceTagRequired,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
+                            onSelected: (on) =>
+                                setState(() => _tag = on ? t : null),
                           ),
-                        ),
-                      ),
+                      ],
+                    ),
                     const SizedBox(height: 20),
                     TextField(
                       key: const Key('save.url'),
@@ -363,6 +364,7 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
                         if (result == null || !mounted) return;
                         setState(() {
                           _location = result.location;
+                          _locationLabel = result.label;
                           _locationFromUrl = false;
                         });
                       },
@@ -376,6 +378,8 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
                         child: Text(
                           _location == null
                               ? l.savePlaceLocationUnset
+                              : (_locationLabel?.isNotEmpty ?? false)
+                              ? _locationLabel!
                               : l.savePlaceLocationSet,
                           style: theme.textTheme.bodyLarge?.copyWith(
                             color: _location == null
@@ -398,9 +402,7 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              onPressed: _name.text.trim().isEmpty || _tag == null || _saving
-                  ? null
-                  : _save,
+              onPressed: _name.text.trim().isEmpty || _saving ? null : _save,
               child: Text(l.commonSave),
             ),
           ],
@@ -422,80 +424,4 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
   );
 }
 
-/// 小さな見出し。
-class _Label extends StatelessWidget {
-  const _Label(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(left: 2, bottom: 8),
-      child: Text(
-        text,
-        style: theme.textTheme.titleSmall?.copyWith(
-          fontWeight: FontWeight.w700,
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
-      ),
-    );
-  }
-}
-
 /// タグの札。アイコンと名前を縦に並べ、選んでいるかも読み上げる。
-class _TagTile extends StatelessWidget {
-  const _TagTile({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final fg = selected ? scheme.onPrimary : scheme.onSurface;
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: Material(
-        color: selected ? scheme.primary : scheme.surfaceContainerLowest,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(
-            color: selected ? scheme.primary : scheme.outlineVariant,
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Column(
-              children: [
-                Icon(icon, color: selected ? fg : scheme.primary),
-                const SizedBox(height: 4),
-                Text(
-                  label,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: fg,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}

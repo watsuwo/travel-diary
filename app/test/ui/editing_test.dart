@@ -19,7 +19,6 @@ AppData data() => seededData(withPartner: true).copyWith(
       updatedAt: DateTime(2024, 4, 1),
       id: 'kamakura',
       name: '鎌倉の大仏',
-      tag: PlaceTag.other,
       addedBy: 'you',
       createdAt: DateTime(2024, 4, 1),
       address: '鎌倉市',
@@ -28,7 +27,6 @@ AppData data() => seededData(withPartner: true).copyWith(
       updatedAt: DateTime(2024, 4, 2),
       id: 'enoshima',
       name: '江の島',
-      tag: PlaceTag.other,
       addedBy: 'you',
       createdAt: DateTime(2024, 4, 2),
     ),
@@ -177,7 +175,13 @@ void main() {
       await t.tap(find.byKey(const Key('calendar.add')));
       await t.pumpAndSettle();
       expect(find.text('予定の追加'), findsOneWidget);
-      expect(find.text('5月1日(水)'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('plan.date')),
+          matching: find.text('5月1日(水)'),
+        ),
+        findsOneWidget,
+      );
       await pickPlaces(t, 'plan', ['kamakura']);
       await t.tap(find.byKey(const Key('plan.save')));
       await t.pumpAndSettle();
@@ -263,6 +267,8 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('memory.more')));
+      await t.pumpAndSettle();
       await t.tap(find.byKey(const Key('memory.edit')));
       await t.pumpAndSettle();
       expect(find.text('思い出の編集'), findsOneWidget);
@@ -294,6 +300,8 @@ void main() {
               builder: (_) => const MemoryDetailScreen(memoryId: 'm1'),
             ),
           );
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('memory.more')));
       await t.pumpAndSettle();
       await t.tap(find.byKey(const Key('memory.edit')));
       await t.pumpAndSettle();
@@ -328,6 +336,16 @@ void main() {
 
       // 選んだ順に残る
       expect(repo.data!.memories.single.placeIds, ['enoshima', 'kamakura']);
+      await t.scrollUntilVisible(
+        find.byKey(const Key('memory.place.enoshima')),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(MemoryDetailScreen),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
       expect(find.byKey(const Key('memory.place.enoshima')), findsOneWidget);
       expect(find.byKey(const Key('memory.place.kamakura')), findsOneWidget);
     });
@@ -343,6 +361,8 @@ void main() {
               builder: (_) => const MemoryDetailScreen(memoryId: 'm1'),
             ),
           );
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('memory.more')));
       await t.pumpAndSettle();
       await t.tap(find.byKey(const Key('memory.edit')));
       await t.pumpAndSettle();
@@ -361,7 +381,7 @@ void main() {
 
       final added = repo.data!.places.firstWhere((p) => p.name == '江の島の灯台');
       expect(added.location, fakeMapTapLocation);
-      expect(added.tag, PlaceTag.other);
+      expect(added.tag, isNull);
       expect(find.byKey(Key('memory.placeChip.${added.id}')), findsOneWidget);
 
       await t.ensureVisible(find.byKey(const Key('memory.save')));
@@ -394,6 +414,8 @@ void main() {
               builder: (_) => const MemoryDetailScreen(memoryId: 'm1'),
             ),
           );
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('memory.more')));
       await t.pumpAndSettle();
       await t.tap(find.byKey(const Key('memory.edit')));
       await t.pumpAndSettle();

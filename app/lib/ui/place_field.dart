@@ -69,7 +69,7 @@ class PlacesField extends ConsumerWidget {
     if (name == null || name.trim().isEmpty) return null;
     final place = await ref
         .read(appControllerProvider.notifier)
-        .addPlace(name: name.trim(), tag: PlaceTag.other, location: location);
+        .addPlace(name: name.trim(), location: location);
     return place.id;
   }
 
@@ -172,7 +172,7 @@ class _PlacePickSheetState extends ConsumerState<_PlacePickSheet> {
           ? lastVisitAt(data.plans, data.memories, p.id, today)
           : null;
       return [
-        placeTagLabel(l, p.tag),
+        if (p.tag != null) placeTagLabel(l, p.tag!),
         if (planned != null)
           l.placeStatusPlanned(formatDate(l, planned.date))
         else if (visited != null)

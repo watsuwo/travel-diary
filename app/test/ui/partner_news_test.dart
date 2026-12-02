@@ -46,6 +46,28 @@ void main() {
     expect(news.first.kind, NewsKind.place);
   });
 
+  test('思い出には写真 (いちばん目) を、場所にはタグを添える', () {
+    final d = data();
+    final withPhoto = d.copyWith(
+      memories: [
+        Memory(
+          createdAt: DateTime(2024),
+          updatedAt: DateTime(2024),
+          id: 'm1',
+          title: '思い出m1',
+          date: DateTime(2024, 4, 29),
+          createdBy: 'you',
+          photos: ['p1.jpg', 'p2.jpg'],
+        ),
+        ...d.memories.skip(1),
+      ],
+    );
+    final news = partnerNews(withPhoto, fixedToday);
+    expect(news.firstWhere((n) => n.id == 'm1').photo, 'p1.jpg');
+    expect(news.firstWhere((n) => n.id == '1').tag, PlaceTag.food);
+    expect(news.firstWhere((n) => n.id == '1').photo, isNull);
+  });
+
   test('相手がまだいない・解除したあとは出さない', () {
     expect(
       partnerNews(seededData().copyWith(places: data().places), fixedToday),

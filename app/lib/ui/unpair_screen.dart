@@ -246,7 +246,7 @@ class UnpairedCard extends ConsumerWidget {
   Future<void> _startOver(BuildContext context, WidgetRef ref) async {
     final ok = await confirmDelete(
       context,
-      context.l10n.unpairedStartOverConfirm,
+      body: context.l10n.unpairedStartOverConfirm,
     );
     if (ok) await ref.read(appControllerProvider.notifier).startOver();
   }

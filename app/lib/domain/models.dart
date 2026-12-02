@@ -22,18 +22,23 @@ DateTime _parseTime(Object? v) => switch (v) {
   _ => throw FormatException('時刻として読めない: $v'),
 };
 
-/// 行きたい場所のタグ (ご飯・お店・観光・自然・旅行・その他)。名前 (name) を保存データに書く。
+/// 行きたい場所のタグ (ご飯・お店・観光・自然・旅行)。名前 (name) を保存データに書く。
 /// 表示名は画面の側で、端末の言語に合わせて作る (ui/l10n.dart)。
+/// タグは任意 (場所の [Place.tag] が null ならタグなし)。「その他」は置かない (docs/DESIGN.md「03 保存シート: 見た目」)。
 enum PlaceTag {
   food,
   shop,
   sightseeing,
   nature,
-  trip,
-  other;
+  trip;
 
-  static PlaceTag fromName(String? name) =>
-      values.firstWhere((t) => t.name == name, orElse: () => other);
+  /// 保存データの名前から読む。ない・知らない名前は null (タグなし)。
+  static PlaceTag? fromName(String? name) {
+    for (final t in values) {
+      if (t.name == name) return t;
+    }
+    return null;
+  }
 }
 
 /// 招待コードが使える期間 (発行してから)。過ぎたら発行し直す。
@@ -154,7 +159,9 @@ class const Pair({
 class const Place({
   required final String id,
   required final String name,
-  required final PlaceTag tag,
+
+  /// タグ (任意)。なければ null。
+  final PlaceTag? tag,
   required final String addedBy,
 
   /// 作った時刻と直した時刻。Firestore ではサーバーの時刻 (Timestamp) で書く。
@@ -175,6 +182,7 @@ class const Place({
   Place copyWith({
     String? name,
     PlaceTag? tag,
+    bool clearTag = false,
     DateTime? updatedAt,
     String? url,
     String? address,
@@ -185,7 +193,7 @@ class const Place({
   }) => Place(
     id: id,
     name: name ?? this.name,
-    tag: tag ?? this.tag,
+    tag: clearTag ? null : tag ?? this.tag,
     addedBy: addedBy,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -198,7 +206,8 @@ class const Place({
   Map<String, Object?> toJson() => {
     'id': id,
     'name': name,
-    'tag': tag.name,
+    // タグがないときも null を書く (書き換えでタグを外せるように)
+    'tag': tag?.name,
     'addedBy': addedBy,
     'createdAt': createdAt.toIso8601String(),
     'updatedAt': updatedAt.toIso8601String(),
