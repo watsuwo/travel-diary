@@ -156,7 +156,7 @@ void main() {
     await t.pumpAndSettle();
     await openTab(t, '行きたい');
     expect(find.byKey(const Key('places.filterEmpty')), findsOneWidget);
-    expect(find.text('これから行く場所はありません。'), findsOneWidget);
+    expect(find.text('行きたい場所はすべて行きました。'), findsOneWidget);
     await openVisited(t);
     expect(find.byKey(const Key('places.filterEmpty')), findsNothing);
     expect(find.text('水族館'), findsOneWidget);

@@ -125,7 +125,7 @@ void main() {
     await t.tap(find.byKey(const Key('places.filter.todo')));
     await t.pumpAndSettle();
     expect(listed(t, names), ['中華街']);
-    // 文字を消すと、はじめの「これから」に戻る
+    // 文字を消すと、はじめの「行きたい」に戻る
     await t.tap(find.byKey(const Key('list.search.clear')));
     await t.pumpAndSettle();
     expect(listed(t, names), ['高尾山', 'パン屋', '中華街']);

@@ -17,7 +17,7 @@ import 'map_view.dart';
 import 'place_detail_screen.dart';
 import 'place_filter_sheet.dart';
 
-/// 04 行きたい。これから・行った・すべてを切り替え、名前・地域で探し、タグ・地域・保存した人で絞り込み、並べ替える
+/// 04 行きたい。行きたい・行った・すべてを切り替え、名前・地域で探し、タグ・地域・保存した人で絞り込み、並べ替える
 /// (docs/DESIGN.md「04 行きたい: 探す・絞り込む・並べ替える」)。
 /// 右上で地図に切り替えられる (位置がわかる場所だけピンを立てる。一覧と同じ条件をかける)。
 class PlacesTab extends ConsumerStatefulWidget {
@@ -27,7 +27,7 @@ class PlacesTab extends ConsumerStatefulWidget {
   ConsumerState<PlacesTab> createState() => _PlacesTabState();
 }
 
-/// 見ている場所の範囲 (はじめは、まだ行っていない「これから」)。
+/// 見ている場所の範囲 (はじめは、まだ行っていない「行きたい」)。
 enum _Status { todo, visited, all }
 
 class _PlacesTabState extends ConsumerState<PlacesTab> {
@@ -68,7 +68,7 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
         ? PlaceSort.newest
         : _sort;
     final filter = _filter.copyWith(query: _search.text);
-    // 行った場所 (思い出か過ぎた予定があり、これからの予定がない) は、これから行く場所と分ける
+    // 行った場所 (思い出か過ぎた予定があり、これからの予定がない) は、まだ行っていない場所と分ける
     final skipped = skippedPlanIds(ref.watch(dismissedHintsProvider));
     bool visited(Place p) =>
         upcomingPlanAt(data.plans, p.id, today) == null &&
@@ -79,7 +79,7 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
         if (visited(p)) p.id,
     };
     final searching = _search.text.trim().isNotEmpty;
-    // 文字を入れたら、まず全体から探す。そこから「これから」「行った」に絞れる
+    // 文字を入れたら、まず全体から探す。そこから「行きたい」「行った」に絞れる
     final status = searching ? (_searchStatus ?? _Status.all) : _status;
     final onScreen = filter.matcher(context);
     final matching = data.places.where(onScreen).toList();

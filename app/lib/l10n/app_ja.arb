@@ -1657,9 +1657,9 @@
       }
     }
   },
-  "placesStatusTodo": "これから",
+  "placesStatusTodo": "行きたい",
   "@placesStatusTodo": {
-    "description": "行きたい: これから行く場所 (まだ行っていない場所) に切り替える見出し。数を添える"
+    "description": "行きたい: まだ行っていない場所 (予定がある場所も含む) に切り替える見出し。数を添える"
   },
   "placesStatusVisited": "行った",
   "@placesStatusVisited": {
@@ -1667,7 +1667,7 @@
   },
   "placesStatusAll": "すべて",
   "@placesStatusAll": {
-    "description": "行きたい: これからも行ったもまとめて見る見出し。文字を入れて探すあいだは、はじめにこれになる"
+    "description": "行きたい: 行きたいも行ったもまとめて見る見出し。文字を入れて探すあいだは、はじめにこれになる"
   },
   "listTabLabel": "{label}、{count}件",
   "@listTabLabel": {
@@ -1685,7 +1685,7 @@
   "@placesNoVisited": {
     "description": "行きたい: 行った場所の方に、場所が 1 つもないとき"
   },
-  "placesOnlyVisited": "これから行く場所はありません。",
+  "placesOnlyVisited": "行きたい場所はすべて行きました。",
   "@placesOnlyVisited": {
     "description": "行きたい: 場所はあるが、すべて行ったことがあるとき"
   },

@@ -1340,7 +1340,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get placesStatusTodo => 'Not yet';
+  String get placesStatusTodo => 'Want to go';
 
   @override
   String get placesStatusVisited => 'Visited';
@@ -1357,7 +1357,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placesNoVisited => 'No visited places yet.';
 
   @override
-  String get placesOnlyVisited => 'No places left to visit.';
+  String get placesOnlyVisited => 'You\'ve been to every place you saved.';
 
   @override
   String placeStatusVisited(String date) {

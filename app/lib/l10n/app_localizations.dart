@@ -2121,10 +2121,10 @@ abstract class AppLocalizations {
   /// **'{date}に行く予定'**
   String placeStatusPlanned(String date);
 
-  /// 行きたい: これから行く場所 (まだ行っていない場所) に切り替える見出し。数を添える
+  /// 行きたい: まだ行っていない場所 (予定がある場所も含む) に切り替える見出し。数を添える
   ///
   /// In ja, this message translates to:
-  /// **'これから'**
+  /// **'行きたい'**
   String get placesStatusTodo;
 
   /// 行きたい: 行った場所に切り替える見出し。数を添える
@@ -2133,7 +2133,7 @@ abstract class AppLocalizations {
   /// **'行った'**
   String get placesStatusVisited;
 
-  /// 行きたい: これからも行ったもまとめて見る見出し。文字を入れて探すあいだは、はじめにこれになる
+  /// 行きたい: 行きたいも行ったもまとめて見る見出し。文字を入れて探すあいだは、はじめにこれになる
   ///
   /// In ja, this message translates to:
   /// **'すべて'**
@@ -2154,7 +2154,7 @@ abstract class AppLocalizations {
   /// 行きたい: 場所はあるが、すべて行ったことがあるとき
   ///
   /// In ja, this message translates to:
-  /// **'これから行く場所はありません。'**
+  /// **'行きたい場所はすべて行きました。'**
   String get placesOnlyVisited;
 
   /// 行きたい場所の一覧・詳しい画面: 思い出がある場所に出す (いちばん新しい日)

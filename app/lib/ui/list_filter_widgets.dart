@@ -76,7 +76,7 @@ class ListSearchField extends StatelessWidget {
 /// 一覧の上の切り替えの 1 つ分。[count] があれば、名前のあとに小さく添える。
 typedef ListTabItem<T> = ({T value, String label, int? count, Key? key});
 
-/// 一覧の上の切り替え (行きたい: これから・行った・すべて / 思い出: タイムライン・アルバム・地図)。
+/// 一覧の上の切り替え (行きたい: 行きたい・行った・すべて / 思い出: タイムライン・アルバム・地図)。
 /// 枠で囲まず、選んでいるものを太く色づけして下線を引く。幅が足りないときは横に流せる。
 class ListTabs<T> extends StatelessWidget {
   const ListTabs({

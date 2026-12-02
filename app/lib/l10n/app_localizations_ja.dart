@@ -1250,7 +1250,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get placesStatusTodo => 'これから';
+  String get placesStatusTodo => '行きたい';
 
   @override
   String get placesStatusVisited => '行った';
@@ -1267,7 +1267,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get placesNoVisited => '行った場所はまだありません。';
 
   @override
-  String get placesOnlyVisited => 'これから行く場所はありません。';
+  String get placesOnlyVisited => '行きたい場所はすべて行きました。';
 
   @override
   String placeStatusVisited(String date) {
