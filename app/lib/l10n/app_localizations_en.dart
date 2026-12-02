@@ -1772,6 +1772,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dateWheelDone => 'Use this date';
 
   @override
+  String get dateWheelTurnHint => 'Turn the wheels to choose a date.';
+
+  @override
   String get placePickTitle => 'Choose from places';
 
   @override

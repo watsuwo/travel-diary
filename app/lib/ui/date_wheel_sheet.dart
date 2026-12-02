@@ -109,6 +109,18 @@ class _DateWheelSheetState extends State<_DateWheelSheet> {
                   },
                 ),
               ),
+              // まだ回していない (仮の日が出ている) ときは、「この日にする」が押せない理由を書く
+              if (widget.mustTurn && !_turned) ...[
+                const SizedBox(height: 4),
+                Text(
+                  l.dateWheelTurnHint,
+                  key: const Key('date.turnHint'),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
               const SizedBox(height: 8),
               FilledButton(
                 key: const Key('date.done'),
