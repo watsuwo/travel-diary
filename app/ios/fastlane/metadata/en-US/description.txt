@@ -1,7 +1,9 @@
-Odekake turns the places you two want to go "someday" into plans, and keeps the outings you've had as memories.
+Turn the places you want to go together into dates to look forward to and memories to keep.
+Save a place, then pick a day you're both free.
+If you connect your calendar, only busy dates are shared. Event titles, times and places stay private.
 
 - Save places: share from Instagram, Google Maps and more, and see which places your partner saved. Search by name or area, filter by tag, area or who saved it, and sort, even when your list grows long.
-- Make plans: see the days you're both free and add a plan in one tap. Only the dates with events are read from your device calendar; the details stay private.
+- Make plans: see the days you're both free and add a plan in one tap. Connecting your device calendar is optional.
 - Keep memories: the morning after an outing, pick photos from that day for your shared album and memory map. "1 year ago today" comes back to you. Search memories by title or place name.
 - Get to know each other: answer one question a day and compare answers once you've both replied.
 - Anniversaries: counts your days together and birthdays automatically, and lets you add your own special days.
