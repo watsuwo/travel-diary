@@ -375,37 +375,40 @@ class PlaceTile extends ConsumerWidget {
         : visited != null
         ? l.placeStatusVisited(formatDateNear(l, visited, today))
         : null;
+    // 地域・タグがなければ、その行は出さない (空の行が残ると、名前が上に寄って、アイコンの高さの真ん中に来ない)
+    final detail = [
+      if (place.area case final area?) area.label,
+      if (place.tag != null) placeTagLabel(l, place.tag!),
+    ].join(l.listSeparator);
+    final lines = [
+      if (detail.isNotEmpty)
+        Text(detail, maxLines: 1, overflow: TextOverflow.ellipsis),
+      if (status != null)
+        Text(
+          status,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.primary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      if (byPartner != null)
+        Text(
+          l.placeSavedBy(byPartner),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+    ];
     return ListTile(
       title: Text(place.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            [
-              if (place.area case final area?) area.label,
-              if (place.tag != null) placeTagLabel(l, place.tag!),
-            ].join(l.listSeparator),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          if (status != null)
-            Text(
-              status,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.primary,
-                fontWeight: FontWeight.w600,
-              ),
+      // 補足が 1 行もなければ、名前だけの 1 行にする (アイコンと上下の真ん中にそろう)
+      subtitle: lines.isEmpty
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: lines,
             ),
-          if (byPartner != null)
-            Text(
-              l.placeSavedBy(byPartner),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-        ],
-      ),
       leading: CircleAvatar(
         backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
         child: Icon(
