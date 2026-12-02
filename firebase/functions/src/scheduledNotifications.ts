@@ -5,7 +5,7 @@ import { FieldValue, type Firestore, getFirestore, type QueryDocumentSnapshot, T
 import { logger } from 'firebase-functions';
 import { onDocumentWritten } from 'firebase-functions/v2/firestore';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
-import { isTimeZone, localHour, parseSettings, wants } from './notify.js';
+import { localHour, parseSettings, wants } from './notify.js';
 import { sendNow } from './notifications.js';
 import { EVENING_HOUR, localYmd, MORNING_HOUR, scheduledFor, type PairSnapshot, type SpecialDayDoc } from './schedule.js';
 
@@ -22,6 +22,22 @@ type Send = typeof sendNow;
 
 /** 通知の設定を書いた人の時間帯の一覧 (サーバーだけが読み書きする。ルールにないのでアプリからは読めない)。 */
 export const ZONES_DOC = 'meta/notificationZones';
+
+/** 一覧に入れる時間帯の数の上限。IANA の名前は別名を入れても 600 ほどなので、正規の名前だけならここまで届かない。 */
+export const MAX_ZONES = 1000;
+
+/**
+ * 正規の時間帯の名前か (Intl が読めて、読んだ名前が書いた名前と同じ)。`asia/tokyo` のような表記の揺れは断る。
+ * 別名 (Asia/Calcutta など) は、端末が返すことがあるので受け付ける (それでも IANA の名前の数を超えない)。
+ */
+export function isCanonicalTimeZone(tz: string): boolean {
+  if (tz.length > 64) return false;
+  try {
+    return new Intl.DateTimeFormat('en', { timeZone: tz }).resolvedOptions().timeZone === tz;
+  } catch {
+    return false;
+  }
+}
 
 /** [zones] のうち、[now] にその土地で 9 時・20 時のもの。時間帯として読めないものは除く。 */
 export function dueTimeZones(zones: readonly string[], now: Date): string[] {
@@ -147,11 +163,12 @@ async function sendForPair(p: QueryDocumentSnapshot, due: Due[], now: Date, send
  */
 export const trackNotificationZone = onDocumentWritten({ document: 'users/{uid}', region: 'asia-northeast1' }, async (event) => {
   const after = event.data?.after.get('notifications.timeZone');
-  if (typeof after !== 'string' || !isTimeZone(after)) return;
+  // 時間帯の名前は本人が書ける値。表記の揺れ (大文字・小文字など) で一覧を増やせないよう、正規の名前だけを足す
+  if (typeof after !== 'string' || !isCanonicalTimeZone(after)) return;
   if (getApps().length === 0) initializeApp();
   const ref = getFirestore().doc(ZONES_DOC);
   // 時間帯が変わったときだけでなく、一覧にまだないときも足す (一覧ができる前に設定を書いた人も、次に書いたときに入る)
   const zones = (await ref.get()).get('zones');
-  if (Array.isArray(zones) && zones.includes(after)) return;
+  if (Array.isArray(zones) && (zones.includes(after) || zones.length >= MAX_ZONES)) return;
   await ref.set({ zones: FieldValue.arrayUnion(after) }, { merge: true });
 });

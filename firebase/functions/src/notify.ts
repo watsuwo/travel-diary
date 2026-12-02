@@ -98,7 +98,7 @@ const CATEGORY_KEYS: Record<NotificationCategory, true> = {
   always: true,
 };
 
-export function isTimeZone(tz: string): boolean {
+function isTimeZone(tz: string): boolean {
   try {
     new Intl.DateTimeFormat('en', { timeZone: tz });
     return true;

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chunks, dueTimeZones } from './scheduledNotifications.js';
+import { chunks, dueTimeZones, isCanonicalTimeZone } from './scheduledNotifications.js';
 
 test('いま 9 時・20 時の時間帯だけを選び、読めない時間帯は除く', () => {
   const now = new Date('2026-12-03T11:00:00Z'); // 東京 20 時・ロンドン 11 時・ニューヨーク 6 時
@@ -13,4 +13,9 @@ test('in の問い合わせに渡すため、30 個ずつに分ける', () => {
   const xs = Array.from({ length: 65 }, (_, i) => i);
   assert.deepEqual(chunks(xs).map((c) => c.length), [30, 30, 5]);
   assert.deepEqual(chunks([]), []);
+});
+
+test('時間帯の一覧には正規の名前だけを入れる (表記の揺れで一覧を増やせない)', () => {
+  for (const tz of ['Asia/Tokyo', 'America/New_York', 'UTC', 'Asia/Calcutta']) assert.equal(isCanonicalTimeZone(tz), true, tz);
+  for (const tz of ['asia/tokyo', 'ASIA/TOKYO', 'Not/AZone', '', 'Asia/Tokyo ', 'x'.repeat(65)]) assert.equal(isCanonicalTimeZone(tz), false, tz);
 });
