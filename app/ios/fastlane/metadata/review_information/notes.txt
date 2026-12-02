@@ -2,8 +2,10 @@ Sign in on the first screen with "Continue with Apple" (Sign in with Apple) or "
 
 Pair features need a second device signed in with a different Apple or Google account:
 1. On device A, the "Invite your partner" card on the Home screen shows the 6-character invite code until the partner joins.
-2. On device B, install the app, sign in, enter a nickname, tap "Join with invite code" and enter the code.
+2. On device B, install the app, sign in, enter a nickname, tap "Join with code" and enter the code.
 After that, places, plans and memories are shared between the two devices, and each device receives notifications about the partner's activity.
+
+Weekend ideas (in Settings) is being rolled out gradually: you can set a nearest station and favorite ways to spend time, but an idea is delivered only for areas where we have event data, so a reviewer may not receive one yet.
 
 Settings > Account shows the signed-in account. Settings > Account > Delete account deletes the account and its posts inside the app (for Sign in with Apple, the app asks you to sign in again and revokes the Apple token).
 
