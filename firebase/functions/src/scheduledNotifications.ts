@@ -141,14 +141,17 @@ async function sendForPair(p: QueryDocumentSnapshot, due: Due[], now: Date, send
 }
 
 /**
- * 通知の設定 (users/{uid}.notifications) を書いたら、その時間帯を一覧 (ZONES_DOC) に足す。
+ * 通知の設定 (users/{uid}.notifications) を書いたら、その時間帯が一覧 (ZONES_DOC) になければ足す。
  * 毎時の通知は、この一覧から「いま 9 時・20 時の時間帯」を選び、その人だけを読む。一覧から消すことはしない
  * (だれも使わなくなった時間帯が残っても、その時間帯の人を探す問い合わせが 1 日に 2 回増えるだけ)。
  */
 export const trackNotificationZone = onDocumentWritten({ document: 'users/{uid}', region: 'asia-northeast1' }, async (event) => {
-  const before = event.data?.before.get('notifications.timeZone');
   const after = event.data?.after.get('notifications.timeZone');
-  if (typeof after !== 'string' || after === before || !isTimeZone(after)) return;
+  if (typeof after !== 'string' || !isTimeZone(after)) return;
   if (getApps().length === 0) initializeApp();
-  await getFirestore().doc(ZONES_DOC).set({ zones: FieldValue.arrayUnion(after) }, { merge: true });
+  const ref = getFirestore().doc(ZONES_DOC);
+  // 時間帯が変わったときだけでなく、一覧にまだないときも足す (一覧ができる前に設定を書いた人も、次に書いたときに入る)
+  const zones = (await ref.get()).get('zones');
+  if (Array.isArray(zones) && zones.includes(after)) return;
+  await ref.set({ zones: FieldValue.arrayUnion(after) }, { merge: true });
 });
