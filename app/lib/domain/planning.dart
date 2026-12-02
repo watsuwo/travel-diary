@@ -34,6 +34,60 @@ int comparePlans(Plan a, Plan b) {
 Plan? upcomingPlanAt(Iterable<Plan> plans, String placeId, DateTime today) =>
     nextPlan(plans.where((p) => p.placeIds.contains(placeId)), today);
 
+/// 行きたい場所の、これからの予定といちばん新しい行った日 ([upcomingPlanAt] と [lastVisitAt] を 1 つにしたもの)。
+class PlaceVisit {
+  const PlaceVisit({this.upcoming, this.lastVisit});
+
+  /// これからの予定 (今日を含む) のうち、いちばん早いもの。
+  final Plan? upcoming;
+
+  /// 行った日 (思い出の日と、過ぎた予定の日。「行かなかった」は除く) のいちばん新しい日。
+  final DateTime? lastVisit;
+
+  /// 行った場所 (これからの予定がなく、行ったことがある)。一覧の「行った」に入る。
+  bool get visited => upcoming == null && lastVisit != null;
+
+  static const none = PlaceVisit();
+}
+
+/// すべての行きたい場所の [PlaceVisit] を、予定と思い出を 1 回ずつ見て求める (場所ごとに全部を見直さない)。
+/// 予定も思い出もない場所は入らない ([PlaceVisit.none] として扱う)。
+Map<String, PlaceVisit> placeVisits(
+  Iterable<Plan> plans,
+  Iterable<Memory> memories,
+  DateTime today, {
+  required Set<String> skipped,
+}) {
+  final t = dateOnly(today);
+  final upcoming = <String, Plan>{};
+  final last = <String, DateTime>{};
+  void visit(String id, DateTime day) {
+    final d = dateOnly(day);
+    final prev = last[id];
+    if (prev == null || d.isAfter(prev)) last[id] = d;
+  }
+
+  for (final p in plans) {
+    for (final id in p.placeIds.toSet()) {
+      if (!p.date.isBefore(t)) {
+        final best = upcoming[id];
+        if (best == null || comparePlans(p, best) < 0) upcoming[id] = p;
+      } else if (!skipped.contains(p.id)) {
+        visit(id, p.date);
+      }
+    }
+  }
+  for (final m in memories) {
+    for (final id in m.placeIds) {
+      visit(id, m.date);
+    }
+  }
+  return {
+    for (final id in {...upcoming.keys, ...last.keys})
+      id: PlaceVisit(upcoming: upcoming[id], lastVisit: last[id]),
+  };
+}
+
 /// 行きたい場所に行った日 (新しい順、同じ日は 1 つ)。
 /// その場所を付けた思い出の日と、過ぎた予定の日 (思い出を作らなくても、予定の日が過ぎたら行ったとみなす)。
 /// [skipped] は「行かなかった」を押した予定で、行った日に数えない。

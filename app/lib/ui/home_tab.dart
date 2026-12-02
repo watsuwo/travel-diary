@@ -17,7 +17,7 @@ import '../domain/special_days.dart';
 import '../data/hint_store.dart';
 import '../state/app_controller.dart';
 import '../state/notification_controller.dart';
-import '../state/skipped_plans.dart';
+import '../state/place_visits.dart';
 import 'birthday_pick.dart';
 import 'format.dart';
 import 'home_hero.dart';

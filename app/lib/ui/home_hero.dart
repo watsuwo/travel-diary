@@ -8,7 +8,7 @@ import '../domain/planning.dart';
 import '../domain/questions.dart';
 import '../state/app_controller.dart';
 import '../state/home_navigation.dart';
-import '../state/skipped_plans.dart';
+import '../state/place_visits.dart';
 import 'format.dart';
 import 'l10n.dart';
 import 'make_memory_screen.dart';
@@ -26,18 +26,13 @@ Plan? justWentPlan(List<Plan> awaiting, DateTime today) {
 }
 
 /// 予定がないときの候補にする行きたい場所。これからの予定がなく、まだ行っていない場所を、新しく保存した順に。
-List<Place> suggestionPlaces(
-  AppData data,
-  DateTime today, {
-  required Set<String> skipped,
-}) => rankPlaces(
-  data.places.where(
-    (p) =>
-        upcomingPlanAt(data.plans, p.id, today) == null &&
-        lastVisitAt(data.plans, data.memories, p.id, today, skipped: skipped) ==
-            null,
-  ),
-);
+List<Place> suggestionPlaces(AppData data, Map<String, PlaceVisit> visits) =>
+    rankPlaces(
+      data.places.where((p) {
+        final v = visits[p.id] ?? PlaceVisit.none;
+        return v.upcoming == null && v.lastVisit == null;
+      }),
+    );
 
 /// ホームのいちばん上の面 (テラコッタ)。おでかけの状態で、主役を 1 つにする:
 /// 終わった直後は「思い出にする」、予定があれば次のおでかけ、なければ空いている週末と行きたい場所 1 つ。
@@ -257,11 +252,7 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
     final today = ref.watch(clockProvider)();
     final busy = {for (final p in data.plans) p.date, ...data.busyDays};
     final day = suggestDates(today, busy, count: 1).firstOrNull;
-    final places = suggestionPlaces(
-      data,
-      today,
-      skipped: ref.watch(skippedPlanIdsProvider),
-    );
+    final places = suggestionPlaces(data, watchPlaceVisits(ref));
     final place = places.isEmpty ? null : places[_candidate % places.length];
 
     Future<void> schedule(Place place, DateTime day) async {

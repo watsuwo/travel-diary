@@ -4,9 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/models.dart';
 import '../domain/planning.dart';
 import '../state/app_controller.dart';
-import '../state/skipped_plans.dart';
+import '../state/place_visits.dart';
 import 'field_label.dart';
-import 'format.dart';
+import 'place_row.dart' show placeStatusText;
 import 'l10n.dart';
 import 'text_input_dialog.dart';
 import 'map_pick_screen.dart';
@@ -153,7 +153,7 @@ class _PlacePickSheetState extends ConsumerState<_PlacePickSheet> {
   Widget build(BuildContext context) {
     final data = ref.watch(appControllerProvider).requireValue;
     final today = ref.watch(clockProvider)();
-    final skipped = ref.watch(skippedPlanIdsProvider);
+    final visits = watchPlaceVisits(ref);
     final l = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
@@ -168,25 +168,10 @@ class _PlacePickSheetState extends ConsumerState<_PlacePickSheet> {
         if (data.placeById(id) != null) id,
     ];
 
-    String status(Place p) {
-      final planned = upcomingPlanAt(data.plans, p.id, today);
-      final visited = planned == null
-          ? lastVisitAt(
-              data.plans,
-              data.memories,
-              p.id,
-              today,
-              skipped: skipped,
-            )
-          : null;
-      return [
-        if (p.tag != null) placeTagLabel(l, p.tag!),
-        if (planned != null)
-          l.placeStatusPlanned(formatDate(l, planned.date))
-        else if (visited != null)
-          l.placeStatusVisited(formatDateNear(l, visited, today)),
-      ].join(l.listSeparator);
-    }
+    String status(Place p) => [
+      if (p.tag != null) placeTagLabel(l, p.tag!),
+      ?placeStatusText(l, visits[p.id] ?? PlaceVisit.none, today),
+    ].join(l.listSeparator);
 
     Widget row({
       required Key key,

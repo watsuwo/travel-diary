@@ -8,7 +8,7 @@ import '../domain/place_preview.dart';
 import '../domain/planning.dart';
 import '../state/app_controller.dart';
 import '../state/home_navigation.dart';
-import '../state/skipped_plans.dart';
+import '../state/place_visits.dart';
 import 'confirm.dart';
 import 'date_pick_screen.dart';
 import 'format.dart';

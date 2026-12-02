@@ -4,18 +4,17 @@ import 'package:material_ui/material_ui.dart';
 import '../data/list_settings_store.dart';
 import '../domain/list_filters.dart';
 import '../domain/models.dart';
-import '../domain/planning.dart';
 import '../state/app_controller.dart';
-import '../state/skipped_plans.dart';
+import '../state/place_visits.dart';
 import '../state/weekend_controller.dart';
 import 'empty_guide.dart';
-import 'format.dart';
 import 'how_to_screen.dart';
 import 'l10n.dart';
 import 'list_filter_widgets.dart';
 import 'map_view.dart';
 import 'place_detail_screen.dart';
 import 'place_filter_sheet.dart';
+import 'place_row.dart';
 import 'save_place_sheet.dart';
 
 /// 04 行きたい。行きたい・行った・すべてを切り替え、名前・地域で探し、タグ・地域・保存した人で絞り込み、並べ替える
@@ -60,7 +59,6 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
   @override
   Widget build(BuildContext context) {
     final data = ref.watch(appControllerProvider).requireValue;
-    final today = ref.watch(clockProvider)();
     final l = context.l10n;
     final weekend = ref.watch(weekendProvider).value?.settings;
     final station = weekend?.stationLocation;
@@ -70,14 +68,10 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
         : _sort;
     final filter = _filter.copyWith(query: _search.text);
     // 行った場所 (思い出か過ぎた予定があり、これからの予定がない) は、まだ行っていない場所と分ける
-    final skipped = ref.watch(skippedPlanIdsProvider);
-    bool visited(Place p) =>
-        upcomingPlanAt(data.plans, p.id, today) == null &&
-        lastVisitAt(data.plans, data.memories, p.id, today, skipped: skipped) !=
-            null;
+    final visits = watchPlaceVisits(ref);
     final visitedIds = {
       for (final p in data.places)
-        if (visited(p)) p.id,
+        if (visits[p.id]?.visited ?? false) p.id,
     };
     final searching = _search.text.trim().isNotEmpty;
     // 文字を入れたら、まず全体から探す。そこから「行きたい」「行った」に絞れる
@@ -342,6 +336,7 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
   }
 }
 
+/// 行きたい場所の一覧の 1 行。状態 (予定・行った日・だれが保存したか) をここで求め、見た目は [PlaceRow] に任せる。
 class PlaceTile extends ConsumerWidget {
   const PlaceTile({super.key, required this.place});
 
@@ -350,73 +345,16 @@ class PlaceTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(appControllerProvider).requireValue;
-    // 相手が保存した場所は、だれが保存したかを出す (相手の行きたい場所が分かるように)
-    final byPartner = place.addedBy != data.uid
-        ? data.pair?.names[place.addedBy]
-        : null;
     final l = context.l10n;
-    // 予定が入っている・行ったことがある場所は、それが分かるようにする (タグのすぐあと。切れないように)
     final today = ref.watch(clockProvider)();
-    final planned = upcomingPlanAt(data.plans, place.id, today);
-    final visited = planned == null
-        ? lastVisitAt(
-            data.plans,
-            data.memories,
-            place.id,
-            today,
-            skipped: ref.watch(skippedPlanIdsProvider),
-          )
-        : null;
-    final theme = Theme.of(context);
-    // 予定か行った日・だれが保存したかは、地域とタグの行から分けて出す (途中で折れて読みにくくならないように)
-    final status = planned != null
-        ? l.placeStatusPlanned(formatDate(l, planned.date))
-        : visited != null
-        ? l.placeStatusVisited(formatDateNear(l, visited, today))
-        : null;
-    // 地域・タグがなければ、その行は出さない (空の行が残ると、名前が上に寄って、アイコンの高さの真ん中に来ない)
-    final detail = [
-      if (place.area case final area?) area.label,
-      if (place.tag != null) placeTagLabel(l, place.tag!),
-    ].join(l.listSeparator);
-    final lines = [
-      if (detail.isNotEmpty)
-        Text(detail, maxLines: 1, overflow: TextOverflow.ellipsis),
-      if (status != null)
-        Text(
-          status,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.primary,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      if (byPartner != null)
-        Text(
-          l.placeSavedBy(byPartner),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-    ];
-    return ListTile(
-      title: Text(place.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-      // 補足が 1 行もなければ、名前だけの 1 行にする (アイコンと上下の真ん中にそろう)
-      subtitle: lines.isEmpty
-          ? null
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: lines,
-            ),
-      leading: CircleAvatar(
-        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-        child: Icon(
-          placeTagIcon(place.tag),
-          // 色を必ず指定する (指定しないと onPrimaryContainer になり、ライトでは白で見えない)
-          color: Theme.of(context).colorScheme.primary,
-        ),
-      ),
-      trailing: const Icon(Icons.chevron_right),
+    final visit = watchPlaceVisit(ref, place.id);
+    return PlaceRow(
+      place: place,
+      status: placeStatusText(l, visit, today),
+      // 相手が保存した場所は、だれが保存したかを出す (相手の行きたい場所が分かるように)
+      savedBy: place.addedBy != data.uid
+          ? data.pair?.names[place.addedBy]
+          : null,
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => PlaceDetailScreen(placeId: place.id),

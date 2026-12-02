@@ -134,12 +134,7 @@ class HomeShellState extends ConsumerState<HomeShell> {
         select(3);
         push(MemoryDetailScreen(memoryId: memoryId));
       case MakeMemoryRoute(:final planId):
-        final plan = ref
-            .read(appControllerProvider)
-            .value
-            ?.plans
-            .where((p) => p.id == planId)
-            .firstOrNull;
+        final plan = ref.read(appControllerProvider).value?.planById(planId);
         select(0);
         if (plan != null) push(MakeMemoryScreen(fromPlan: plan));
       case WeekendRoute():

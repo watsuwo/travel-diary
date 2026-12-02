@@ -341,7 +341,7 @@ class AppController extends AsyncNotifier<AppData> {
   }
 
   Future<void> updatePlace(Place place) async {
-    final before = _data.places.where((p) => p.id == place.id).firstOrNull;
+    final before = _data.placeById(place.id);
     // 位置を消したら地域も消す。位置を変えたら、前の位置の地域は捨てて出し直す
     final moved = place.location == null || place.location != before?.location;
     final next = (moved ? place.copyWith(clearArea: true) : place).copyWith(
@@ -378,7 +378,7 @@ class AppController extends AsyncNotifier<AppData> {
     }
     if (area == null || !state.hasValue) return;
     // 調べているあいだに、場所が消された・位置が変わった・地域が入ったときは何もしない
-    final now = _data.places.where((p) => p.id == place.id).firstOrNull;
+    final now = _data.placeById(place.id);
     if (now == null || now.location != at || now.area != null) return;
     final next = now.copyWith(area: area, updatedAt: _now());
     try {
