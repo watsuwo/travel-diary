@@ -2396,15 +2396,6 @@
   "@areaNone": {
     "description": "行きたい: 地域のシートで、位置がない・地域が分からない場所"
   },
-  "areaWholePrefecture": "{prefecture}全域",
-  "@areaWholePrefecture": {
-    "description": "行きたい: 地域のシートで、都道府県ごと選ぶ行",
-    "placeholders": {
-      "prefecture": {
-        "type": "String"
-      }
-    }
-  },
   "addedByMe": "自分",
   "@addedByMe": {
     "description": "行きたい: 保存した人のシートで、自分"

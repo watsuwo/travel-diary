@@ -3033,12 +3033,6 @@ abstract class AppLocalizations {
   /// **'地域が未設定の場所'**
   String get areaNone;
 
-  /// 行きたい: 地域のシートで、都道府県ごと選ぶ行
-  ///
-  /// In ja, this message translates to:
-  /// **'{prefecture}全域'**
-  String areaWholePrefecture(String prefecture);
-
   /// 行きたい: 保存した人のシートで、自分
   ///
   /// In ja, this message translates to:

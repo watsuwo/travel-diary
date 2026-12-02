@@ -1779,11 +1779,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get areaNone => '地域が未設定の場所';
 
   @override
-  String areaWholePrefecture(String prefecture) {
-    return '$prefecture全域';
-  }
-
-  @override
   String get addedByMe => '自分';
 
   @override

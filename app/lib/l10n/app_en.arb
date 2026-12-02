@@ -492,7 +492,6 @@
   "filterAddedBy": "Saved by",
   "filterChipMore": "{first} +{count}",
   "areaNone": "Places without an area",
-  "areaWholePrefecture": "All of {prefecture}",
   "addedByMe": "Me",
   "filterSummary": "{count} matching {conditions}",
   "filterClear": "Clear filters",
