@@ -12,6 +12,12 @@ class const NewsItem({
 
   /// 保存した時刻 (場所) か、思い出の日付。
   required final DateTime at,
+
+  /// 場所のタグ (場所のとき)。行の左のアイコンに使う。
+  final PlaceTag? tag,
+
+  /// 思い出のいちばん目の写真 (あれば)。行の左に出す。
+  final String? photo,
 });
 
 /// 新着として出す日数 (今日を含む)。
@@ -39,10 +45,17 @@ List<NewsItem> partnerNews(AppData data, DateTime now) {
           id: p.id,
           title: p.name,
           at: p.createdAt,
+          tag: p.tag,
         ),
     for (final m in data.memories)
       if (m.createdBy == partner && recent(m.date))
-        NewsItem(kind: NewsKind.memory, id: m.id, title: m.title, at: m.date),
+        NewsItem(
+          kind: NewsKind.memory,
+          id: m.id,
+          title: m.title,
+          at: m.date,
+          photo: m.photos.firstOrNull,
+        ),
   ]..sort((a, b) => b.at.compareTo(a.at));
   return items.take(partnerNewsLimit).toList();
 }
