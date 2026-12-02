@@ -8,6 +8,9 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
+import 'photo_cipher.dart';
+import 'photo_key_store.dart';
+
 abstract interface class PhotoStore {
   /// [sources] (選んだ写真のパス) を写し、思い出に保存するパスを返す。
   /// 思い出に写真を足すときは、すでにある写真の名前と重ならないように、[startIndex] (すでにある番号の最大) を渡す。
@@ -142,26 +145,34 @@ class InvalidPhotoPathException implements Exception {
   String toString() => 'InvalidPhotoPathException: $path';
 }
 
-/// 上げるときの Content-Type。storage.rules は画像 (image/*) しか受け付けない。
-String photoContentType(String path) => switch (p.extension(path)) {
-  '.png' => 'image/png',
-  '.heic' => 'image/heic',
-  '.heif' => 'image/heif',
-  '.webp' => 'image/webp',
-  '.gif' => 'image/gif',
-  _ => 'image/jpeg',
-};
+/// 上げるときの Content-Type。写真は端末で暗号化してから上げるので、中身は画像として読めない。
+/// storage.rules もこの種類だけを受け付ける。
+const encryptedPhotoContentType = 'application/octet-stream';
+
+/// 写真の鍵がこの端末にない (機種変更のあとなど)。鍵を入れるまで、相手の写真は開けず、自分の写真も相手に届かない。
+class PhotoKeyMissingException implements Exception {
+  const PhotoKeyMissingException(this.pairId);
+  final String pairId;
+  @override
+  String toString() => 'PhotoKeyMissingException: $pairId';
+}
 
 /// Cloud Storage にも上げる。アプリのフォルダには Storage と同じパスで置く (キャッシュではなく、消えない場所)。
+/// Storage に置くのは、写真の鍵 ([PhotoKeyStore]) で暗号化したものだけ。アプリのフォルダには、もとの写真を置く。
+/// 暗号化した写真の大きさの上限 (storage.rules の 10MB と同じ)。
+const _maxEncryptedBytes = 10 * 1024 * 1024;
+
 class FirebasePhotoStore implements PhotoStore {
   FirebasePhotoStore(
     this.root,
-    this._storage, {
+    this._storage,
+    this._keys, {
     void Function(Object error, StackTrace stack)? onError,
   }) : _onError = onError ?? _logError;
 
   final Directory root;
   final FirebaseStorage _storage;
+  final PhotoKeyStore _keys;
   final void Function(Object, StackTrace) _onError;
 
   static void _logError(Object error, StackTrace stack) {
@@ -189,16 +200,24 @@ class FirebasePhotoStore implements PhotoStore {
       await local.parent.create(recursive: true);
       await File(sources[i]).copy(local.path);
       // 上げ終わるのを待たない (圏外で画面を止めない)。手元には写してあるので、自分の端末ではすぐ見える
-      final upload = _storage
-          .ref(path)
-          .putFile(
-            local,
-            SettableMetadata(contentType: photoContentType(path)),
-          );
-      unawaited(upload.then((_) {}, onError: _onError));
+      unawaited(_upload(pairId, path, local).catchError(_onError));
       result.add(path);
     }
     return result;
+  }
+
+  /// 暗号化して上げる。鍵がなければ上げない (もとの写真をそのまま上げることはしない)。
+  Future<void> _upload(String pairId, String path, File local) async {
+    final key = await _keys.read(pairId);
+    if (key == null) throw PhotoKeyMissingException(pairId);
+    final data = await PhotoCipher(key)
+        .encrypt(await local.readAsBytes(), path: path);
+    await _storage
+        .ref(path)
+        .putData(
+          data,
+          SettableMetadata(contentType: encryptedPhotoContentType),
+        );
   }
 
   @override
@@ -206,14 +225,17 @@ class FirebasePhotoStore implements PhotoStore {
     if (!isStoragePhotoPath(path)) throw InvalidPhotoPathException(path);
     final local = _local(path);
     if (await local.exists()) return local;
+    final pairId = path.split('/')[1];
+    final key = await _keys.read(pairId);
+    if (key == null) throw PhotoKeyMissingException(pairId);
+    final data = await _storage.ref(path).getData(_maxEncryptedBytes);
+    if (data == null) throw StateError('写真を取れなかった: $path');
+    final plain = await PhotoCipher(key).decrypt(data, path: path);
     await local.parent.create(recursive: true);
-    try {
-      await _storage.ref(path).writeToFile(local);
-    } on Object {
-      // 途中まで書いたファイルを残さない (次に開いたときに取り直す)
-      if (await local.exists()) await local.delete();
-      rethrow;
-    }
+    // 途中まで書いたファイルを残さないよう、別の名前に書いてから置き換える (次に開いたときに取り直す)
+    final temp = File('${local.path}.part');
+    await temp.writeAsBytes(plain, flush: true);
+    await temp.rename(local.path);
     return local;
   }
 

@@ -7,6 +7,7 @@ import '../domain/anniversary.dart';
 import '../domain/ids.dart';
 import '../domain/models.dart';
 import '../domain/partner_news.dart';
+import '../domain/photo_key.dart';
 import '../domain/planning.dart';
 import '../domain/questions.dart';
 import '../domain/special_days.dart';
@@ -675,7 +676,13 @@ class _InviteCard extends ConsumerWidget {
     final expired = online && pair.inviteExpired(DateTime.now());
     final l = context.l10n;
     final small = Theme.of(context).textTheme.bodySmall;
-    final message = l.inviteMessage(formatInviteCode(pair.inviteCode));
+    // 招待のメッセージには、写真の鍵も入れる (相手の端末だけに渡り、サーバーは通らない)
+    final photoKey = ref.watch(photoKeyProvider(pair.id)).value;
+    final message = l.inviteMessage(
+      photoKey == null
+          ? formatInviteCode(pair.inviteCode)
+          : formatInviteToken(pair.inviteCode, photoKey),
+    );
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -734,6 +741,12 @@ class _InviteCard extends ConsumerWidget {
                     },
                   ),
                 ],
+              ),
+            if (photoKey != null && !expired)
+              Text(
+                l.invitePhotoKeyNote,
+                key: const Key('home.invitePhotoKeyNote'),
+                style: small,
               ),
             if (online)
               Align(

@@ -221,7 +221,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String inviteMessage(String code) {
-    return 'Let\'s save places we want to go together in Odekake. Invite code: $code';
+    return 'Let\'s save places we want to go together in Odekake. Invite code (with photo key): $code';
   }
 
   @override
@@ -466,7 +466,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pairingJoinHint =>
-      'Join your partner\'s notebook with the invite code they sent you.';
+      'Paste the invite code your partner sent you, photo key included, to join their notebook.';
 
   @override
   String get pairingCodeLabel => 'Invite code';
@@ -1960,4 +1960,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeBirthdayPromptAdd => 'Add';
+
+  @override
+  String get invitePhotoKeyNote =>
+      'The message also contains the key that encrypts your photos. Keep it between the two of you.';
+
+  @override
+  String get photoKeyTitle => 'Photo key';
+
+  @override
+  String get settingsPhotoKeyHave => 'On this device';
+
+  @override
+  String get settingsPhotoKeyMissing => 'Not on this device';
+
+  @override
+  String get photoKeyBody =>
+      'Photos are encrypted with this key before they are stored. Only your two devices have the key, so even we cannot see your photos.';
+
+  @override
+  String get photoKeyLoseNote =>
+      'You need this key, or your partner\'s copy, when you change phones. If you both lose it, the photos cannot be opened.';
+
+  @override
+  String get photoKeyCopy => 'Copy key';
+
+  @override
+  String get photoKeyCopied => 'Copied the photo key';
+
+  @override
+  String get photoKeyMissingBody =>
+      'This device does not have the photo key. Ask your partner to show the key in their settings and enter it here. Until then, you cannot open their photos and yours will not reach them.';
+
+  @override
+  String get photoKeyInputLabel => 'Photo key';
+
+  @override
+  String get photoKeySave => 'Save';
+
+  @override
+  String get photoKeySaved => 'Saved the photo key';
+
+  @override
+  String get photoKeyInvalid =>
+      'That is not a photo key. Enter the 25-character key.';
+
+  @override
+  String get photoLockedLabel => 'Cannot open without the photo key';
 }
