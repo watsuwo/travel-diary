@@ -465,7 +465,9 @@ typedef UpcomingItem = ({
 
 /// これから: 面に出した予定のほかの予定と、1 か月以内の記念日・誕生日を、日付の順に 1 枚のカードで並べる。
 class UpcomingCard extends ConsumerWidget {
-  const UpcomingCard({super.key, required this.items});
+  const UpcomingCard({super.key, required this.title, required this.items});
+
+  final String title;
 
   final List<UpcomingItem> items;
 
@@ -478,9 +480,8 @@ class UpcomingCard extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeading(l.homeUpcomingTitle),
+        SectionHeading(title),
         Card(
-          key: const Key('home.upcoming'),
           margin: EdgeInsets.zero,
           child: Column(
             children: [

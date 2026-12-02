@@ -17,7 +17,7 @@ import 'map_pick_screen.dart';
 /// 新しく保存するとき、URL を入れると名前を読み取り、名前が空なら入れる (Firebase につないだ版だけ)。
 /// 共有シートで届いた文は [sharedText] に渡す (URL を取り出して入れ、すぐ読み取る)。
 /// [initialName] は名前の欄に入れておく文 (答え合わせの質問の、相手の答えなど)。
-/// タグは、はじめは選ばない (決まったタグのまま保存されないように)。同じ名前か URL の場所がもうあれば、保存する前に聞く。
+/// タグの初期値は「その他」。同じ名前か URL の場所がもうあれば、保存する前に聞く。
 /// 書きかけで閉じようとしたら聞く。引いて閉じると確認を通らないので、閉じるのは右上のボタンと外側から。
 Future<void> showSavePlaceSheet(
   BuildContext context, {
@@ -64,7 +64,7 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
     text: widget.editing?.name ?? widget.initialName,
   );
   late final _url = TextEditingController(text: widget.editing?.url);
-  late PlaceTag? _tag = widget.editing?.tag;
+  late PlaceTag _tag = widget.editing?.tag ?? PlaceTag.other;
   var _saving = false;
 
   /// 入れたものがあるか (あれば、閉じる前に聞く)。
@@ -73,7 +73,7 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
     final e = widget.editing;
     String t(TextEditingController c) => c.text.trim();
     if (e == null) {
-      return _tag != null ||
+      return _tag != PlaceTag.other ||
           _location != null ||
           [_name, _url].any((c) => t(c).isNotEmpty);
     }
@@ -93,6 +93,8 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
 
   /// 地図の位置。URL から読み取れたら入れ、地図の画面で決め直せる。編集では今の位置から始める。
   late PlaceLocation? _location = widget.editing?.location;
+
+  late String? _locationLabel = widget.editing?.area?.label;
 
   /// URL から読み取った位置を、そのまま使っているか (URL を変えたら外す。地図で決めたら外さない)。
   var _locationFromUrl = false;
@@ -131,6 +133,7 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
     // 読み取った URL から変わったら、その URL の位置は使わない
     if (extractUrl(text) != _previewedUrl && _locationFromUrl) {
       _location = null;
+      _locationLabel = null;
       _locationFromUrl = false;
     }
     _previewTimer = Timer(
@@ -169,6 +172,7 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
       // 地図で決めた位置があれば、上書きしない
       if (!stale && (_location == null || _locationFromUrl)) {
         _location = result?.location;
+        _locationLabel = title;
         _locationFromUrl = _location != null;
       }
       _previewFailed = !stale && title == null;
@@ -179,7 +183,7 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
   Future<void> _save() async {
     final controller = ref.read(appControllerProvider.notifier);
     final editing = widget.editing;
-    final tag = _tag!;
+    final tag = _tag;
     if (editing == null) {
       final places = ref.read(appControllerProvider).value?.places ?? const [];
       final same = findSamePlace(places, name: _name.text, url: _url.text);
@@ -302,17 +306,6 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
                         ],
                       ),
                     ],
-                    // タグがないと保存できないことは、名前を入れてから (保存が押せない理由が要るときだけ) 書く
-                    if (_tag == null && _name.text.trim().isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(2, 8, 2, 0),
-                        child: Text(
-                          l.savePlaceTagRequired,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
                     const SizedBox(height: 20),
                     TextField(
                       key: const Key('save.url'),
@@ -363,6 +356,7 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
                         if (result == null || !mounted) return;
                         setState(() {
                           _location = result.location;
+                          _locationLabel = result.label;
                           _locationFromUrl = false;
                         });
                       },
@@ -376,6 +370,8 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
                         child: Text(
                           _location == null
                               ? l.savePlaceLocationUnset
+                              : (_locationLabel?.isNotEmpty ?? false)
+                              ? _locationLabel!
                               : l.savePlaceLocationSet,
                           style: theme.textTheme.bodyLarge?.copyWith(
                             color: _location == null
@@ -398,9 +394,7 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              onPressed: _name.text.trim().isEmpty || _tag == null || _saving
-                  ? null
-                  : _save,
+              onPressed: _name.text.trim().isEmpty || _saving ? null : _save,
               child: Text(l.commonSave),
             ),
           ],

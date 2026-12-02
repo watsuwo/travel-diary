@@ -11,6 +11,7 @@ import '../domain/models.dart';
 import '../domain/photo_candidates.dart';
 import '../state/app_controller.dart';
 import 'confirm.dart';
+import 'diary_calendar.dart';
 import 'format.dart';
 import 'l10n.dart';
 import 'memory_photo.dart';
@@ -64,6 +65,8 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
   List<PhotoCandidate>? _candidates;
   var _loadingCandidates = false;
   var _denied = false;
+  int _candidateRequest = 0;
+  Future<PhotoAccess>? _requestingAccess;
   final _chosen = <String>{};
   final _thumbs = <String, Future<Uint8List?>>{};
 
@@ -82,29 +85,49 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
           _chosen.isNotEmpty);
 
   Future<void> _loadCandidates() async {
+    final request = ++_candidateRequest;
+    final day = _date;
+    final library = _library;
     setState(() => _loadingCandidates = true);
-    final access = await _library.requestAccess();
-    if (access == PhotoAccess.denied) {
-      setState(() {
-        _denied = true;
-        _loadingCandidates = false;
-      });
-      return;
-    }
-    final photos = await _library.photosOn(widget.fromPlan!.date);
-    // 行きたい場所の位置、なければ予定の位置 (週末の案から作った予定の主役)
-    final near = widget.fromPlan!.locationWith(
-      ref
+    try {
+      final access = await (_requestingAccess ??= library.requestAccess());
+      if (!mounted || request != _candidateRequest) return;
+      _requestingAccess = null;
+      if (access == PhotoAccess.denied) {
+        setState(() => _denied = true);
+        return;
+      }
+      final photos = await library.photosOn(day);
+      if (!mounted || request != _candidateRequest) return;
+      final plan = widget.fromPlan!;
+      final place = ref
           .read(appControllerProvider)
           .value
-          ?.placeById(widget.fromPlan!.firstPlaceId),
-    );
-    if (!mounted) return;
+          ?.placeById(plan.firstPlaceId);
+      setState(
+        () => _candidates = rankCandidates(
+          photos,
+          near: plan.locationWith(place),
+        ),
+      );
+    } finally {
+      if (mounted && request == _candidateRequest) {
+        _requestingAccess = null;
+        setState(() => _loadingCandidates = false);
+      }
+    }
+  }
+
+  void _changeDate(DateTime day) {
+    if (day == _date) return;
+    final reload = _loadingCandidates || _candidates != null;
     setState(() {
-      _denied = false;
-      _candidates = rankCandidates(photos, near: near);
+      _date = day;
+      _candidates = null;
+      _candidateRequest++;
       _loadingCandidates = false;
     });
+    if (reload) _loadCandidates();
   }
 
   @override
@@ -135,8 +158,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
     }
     // 選んだ候補だけをファイルにして残す (選ばなかった写真は読まない・送らない)
     final chosen = <String>[
-      for (final c in _candidates ?? const <PhotoCandidate>[])
-        if (_chosen.contains(c.id)) ?await _library.filePath(c.id),
+      for (final id in _chosen.toList()) ?await _library.filePath(id),
     ];
     await controller.addMemory(
       title: _title.text.trim(),
@@ -175,19 +197,23 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
             // 日付は、入力欄と同じ形の欄を押して選ぶ
             InkWell(
               borderRadius: BorderRadius.circular(14),
+              key: const Key('memory.date'),
               onTap: () async {
-                final picked = await showDatePicker(
-                  context: context,
-                  initialDate: _date,
-                  firstDate: DateTime(1950),
-                  lastDate: ref.read(clockProvider)(),
+                final today = ref.read(clockProvider)();
+                final picked = await pickDiaryDate(
+                  context,
+                  today: today,
+                  initial: _date,
+                  first: DateTime(1950),
+                  last: today,
                 );
-                if (picked != null) setState(() => _date = picked);
+                if (picked != null && mounted) _changeDate(picked);
               },
               child: InputDecorator(
-                decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.event),
-                  suffixIcon: Icon(Icons.expand_more),
+                decoration: InputDecoration(
+                  labelText: l.planDateLabel,
+                  prefixIcon: const Icon(Icons.event),
+                  suffixIcon: const Icon(Icons.expand_more),
                 ),
                 child: Text(
                   formatDateWithYear(l, _date),
@@ -204,7 +230,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
               onChanged: (ids) => setState(() => _placeIds = ids),
             ),
             if (_showCandidates) ...[
-              SectionHeading(l.makeMemoryCandidatesTitle),
+              SectionHeading(l.diaryDatePhotosOn(formatDate(l, _date))),
               _candidateSection(context),
             ],
             ...[
@@ -237,6 +263,22 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
                         ),
                       ],
                     ),
+                  for (final id in _chosen)
+                    Stack(
+                      key: Key('memory.chosen.$id'),
+                      children: [
+                        _thumbnail(id),
+                        Positioned(
+                          right: 0,
+                          top: 0,
+                          child: IconButton.filledTonal(
+                            tooltip: l.makeMemoryRemovePhoto,
+                            icon: const Icon(Icons.close, size: 16),
+                            onPressed: () => _toggle(id),
+                          ),
+                        ),
+                      ],
+                    ),
                   for (final (i, path) in _photos.indexed)
                     Stack(
                       children: [
@@ -264,7 +306,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
                     ),
                   // 写真がまだなければ横いっぱいに「写真を選ぶ」と書き、あれば並びの最後に小さく置く
                   SizedBox(
-                    width: _kept.isEmpty && _photos.isEmpty
+                    width: _kept.isEmpty && _photos.isEmpty && _chosen.isEmpty
                         ? double.infinity
                         : 96,
                     height: 96,
@@ -292,7 +334,9 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
                             const Icon(Icons.add_a_photo_outlined),
                             const SizedBox(height: 6),
                             Text(
-                              _kept.isEmpty && _photos.isEmpty
+                              _kept.isEmpty &&
+                                      _photos.isEmpty &&
+                                      _chosen.isEmpty
                                   ? l.makeMemoryPickPhotos
                                   : l.makeMemoryAddMore,
                               textAlign: TextAlign.center,
@@ -391,22 +435,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
               onTap: () => _toggle(c.id),
               child: Stack(
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: SizedBox.square(
-                      dimension: 96,
-                      child: FutureBuilder(
-                        future: _thumbs[c.id] ??= _library.thumbnail(c.id),
-                        builder: (context, snap) => switch (snap.data) {
-                          final Uint8List bytes => Image.memory(
-                            bytes,
-                            fit: BoxFit.cover,
-                          ),
-                          _ => ColoredBox(color: scheme.surfaceContainerHigh),
-                        },
-                      ),
-                    ),
-                  ),
+                  _thumbnail(c.id),
                   // 選んだものは、枠と印で分かるようにする (色だけに頼らない)
                   if (chosen)
                     Positioned.fill(
@@ -436,6 +465,22 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
       ),
     );
   }
+
+  Widget _thumbnail(String id) => ClipRRect(
+    borderRadius: BorderRadius.circular(8),
+    child: SizedBox.square(
+      dimension: 96,
+      child: FutureBuilder(
+        future: _thumbs[id] ??= _library.thumbnail(id),
+        builder: (context, snap) => switch (snap.data) {
+          final Uint8List bytes => Image.memory(bytes, fit: BoxFit.cover),
+          _ => ColoredBox(
+            color: Theme.of(context).colorScheme.surfaceContainerHigh,
+          ),
+        },
+      ),
+    ),
+  );
 
   void _toggle(String id) => setState(
     () => _chosen.contains(id) ? _chosen.remove(id) : _chosen.add(id),

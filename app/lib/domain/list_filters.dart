@@ -60,7 +60,8 @@ class const PlaceFilter({
       areas.isNotEmpty ||
       addedBy.isNotEmpty;
 
-  bool matches(Place p) =>
+  /// [tagLabel] (画面に出ているタグの名前) があれば、それも探す文字の対象にする (「ご飯」で探せるように)。
+  bool matches(Place p, {String? tagLabel}) =>
       (tags.isEmpty || tags.contains(p.tag)) &&
       (areas.isEmpty || areas.any((a) => a.matches(p.area))) &&
       (addedBy.isEmpty || addedBy.contains(p.addedBy)) &&
@@ -68,6 +69,7 @@ class const PlaceFilter({
         p.name,
         if (p.area case final area?) area.label,
         p.address,
+        ?tagLabel,
       ]);
 
   PlaceFilter copyWith({

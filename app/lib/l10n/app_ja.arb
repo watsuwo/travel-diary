@@ -1,5 +1,31 @@
 {
   "@@locale": "ja",
+  "browseCommonFilter": "絞り込み",
+  "@browseCommonFilter": {
+    "description": "一覧の絞り込みシートを開くボタン"
+  },
+  "browseCommonResultCount": "{count}件",
+  "@browseCommonResultCount": {
+    "description": "絞り込みを適用した結果の件数",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "browsePlaceMapMissing": "地図上の位置が未設定の場所が{count}件あります。",
+  "@browsePlaceMapMissing": {
+    "description": "条件に合うものがすべて位置未設定のとき",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "browseCommonList": "一覧で見る",
+  "@browseCommonList": {
+    "description": "地図に表示できない場所を一覧で見る"
+  },
   "appTitle": "おでかけ",
   "@appTitle": {
     "description": "アプリの名前。ペアリング・ホーム・ロック画面の見出し"
@@ -341,7 +367,7 @@
   "@savePlaceLocationUnset": {
     "description": "保存シート: 地図の位置がまだないとき"
   },
-  "savePlaceLocationSet": "決めました",
+  "savePlaceLocationSet": "地図で位置を確認",
   "@savePlaceLocationSet": {
     "description": "保存シート: 地図の位置があるとき (URL から読み取った・地図で決めた)"
   },
@@ -430,7 +456,11 @@
       }
     }
   },
-  "memoriesEmpty": "思い出はまだありません。\nおでかけした翌日に「思い出にする？」から残せます。",
+  "memoriesFirstHint": "右下の「追加」から最初の思い出を残せます。",
+  "@memoriesFirstHint": {
+    "description": "思い出がまだないとき、追加できる人に表示する案内"
+  },
+  "memoriesEmpty": "まだ思い出はありません。",
   "@memoriesEmpty": {
     "description": "思い出がまだないとき"
   },
@@ -1166,7 +1196,7 @@
   "@memoriesAlbumEmpty": {
     "description": "アルバムで、写真のある思い出がないとき"
   },
-  "memoriesMapUnplaced": "{count, plural, other{位置のない思い出が{count}件あります。思い出を編集して行った場所を選ぶと、地図に出ます。}}",
+  "memoriesMapUnplaced": "地図に表示できない思い出が{count}件あります。思い出を編集して行った場所を選ぶと、地図に出ます。",
   "@memoriesMapUnplaced": {
     "description": "思い出の地図で、地図に置けない思い出 (行きたい場所に位置がない) の数",
     "placeholders": {
@@ -1627,19 +1657,25 @@
       }
     }
   },
-  "placesFilterTodo": "行っていない({count})",
-  "@placesFilterTodo": {
-    "description": "行きたい: まだ行っていない場所に切り替えるボタン (タグで絞った中の数)",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
+  "placesStatusTodo": "行きたい",
+  "@placesStatusTodo": {
+    "description": "行きたい: まだ行っていない場所 (予定がある場所も含む) に切り替える見出し。数を添える"
   },
-  "placesFilterVisited": "行った({count})",
-  "@placesFilterVisited": {
-    "description": "行きたい: 行った場所に切り替えるボタン (タグで絞った中の数)",
+  "placesStatusVisited": "行った",
+  "@placesStatusVisited": {
+    "description": "行きたい: 行った場所に切り替える見出し。数を添える"
+  },
+  "placesStatusAll": "すべて",
+  "@placesStatusAll": {
+    "description": "行きたい: 行きたいも行ったもまとめて見る見出し。文字を入れて探すあいだは、はじめにこれになる"
+  },
+  "listTabLabel": "{label}、{count}件",
+  "@listTabLabel": {
+    "description": "一覧の上の切り替えの読み上げ (名前と数)",
     "placeholders": {
+      "label": {
+        "type": "String"
+      },
       "count": {
         "type": "int"
       }
@@ -1649,7 +1685,7 @@
   "@placesNoVisited": {
     "description": "行きたい: 行った場所の方に、場所が 1 つもないとき"
   },
-  "placesOnlyVisited": "行っていない場所はありません。",
+  "placesOnlyVisited": "行きたい場所はすべて行きました。",
   "@placesOnlyVisited": {
     "description": "行きたい: 場所はあるが、すべて行ったことがあるとき"
   },
@@ -1759,10 +1795,6 @@
         "type": "String"
       }
     }
-  },
-  "savePlaceTagRequired": "タグを選んでください。",
-  "@savePlaceTagRequired": {
-    "description": "03 保存シート: タグをまだ選んでいないときの、タグの下の説明"
   },
   "questionMe": "自分",
   "@questionMe": {
@@ -2168,6 +2200,23 @@
       }
     }
   },
+  "diaryDateMonthSelect": "年月を選択",
+  "@diaryDateMonthSelect": {
+    "description": "月見出しを押して年月を選ぶ操作の読み上げ"
+  },
+  "diaryDateMonthDone": "この月を表示",
+  "@diaryDateMonthDone": {
+    "description": "年月の選択を確定してカレンダーに戻るボタン"
+  },
+  "diaryDatePhotosOn": "{date}の写真",
+  "@diaryDatePhotosOn": {
+    "description": "思い出の日付に撮った写真候補の見出し",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "dateWheelDone": "この日にする",
   "@dateWheelDone": {
     "description": "日付を回して選ぶシートの決定のボタン"
@@ -2252,11 +2301,11 @@
   "@searchClearTooltip": {
     "description": "検索欄: 入れた文字を消すボタン (アイコン) のツールチップ"
   },
-  "placesSearchHint": "名前・地域で探す",
+  "placesSearchHint": "場所名・地域",
   "@placesSearchHint": {
     "description": "行きたい: 検索欄に、入力前に薄く出す文字"
   },
-  "memoriesSearchHint": "題名・場所で探す",
+  "memoriesSearchHint": "タイトル・場所名で検索",
   "@memoriesSearchHint": {
     "description": "思い出: 検索欄に、入力前に薄く出す文字"
   },
@@ -2313,11 +2362,11 @@
       }
     }
   },
-  "areaNone": "地域なし",
+  "areaNone": "地域が未設定の場所",
   "@areaNone": {
     "description": "行きたい: 地域のシートで、位置がない・地域が分からない場所"
   },
-  "areaWholePrefecture": "{prefecture}すべて",
+  "areaWholePrefecture": "{prefecture}全域",
   "@areaWholePrefecture": {
     "description": "行きたい: 地域のシートで、都道府県ごと選ぶ行",
     "placeholders": {
@@ -2342,9 +2391,18 @@
       }
     }
   },
-  "filterClear": "条件を外す",
+  "filterClear": "絞り込みを解除",
   "@filterClear": {
-    "description": "行きたい・思い出: 検索と絞り込みをすべて外すボタン"
+    "description": "行きたい: 検索語を残してタグ・地域・保存した人の条件を外すボタン"
+  },
+  "filterChipRemove": "{label}を外す",
+  "@filterChipRemove": {
+    "description": "行きたい: かけている条件の札の「×」の読み上げ・長押しの説明 (その条件だけを外す)",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
   },
   "filterSheetClear": "外す",
   "@filterSheetClear": {
@@ -2378,5 +2436,33 @@
   "placeSortChipNearStation": "駅から近い順",
   "@placeSortChipNearStation": {
     "description": "行きたい: 並べ替えの札 (短く。シートでは「{駅}駅から近い順」)"
+  },
+  "browseMemoryYear": "年",
+  "@browseMemoryYear": {
+    "description": "思い出を年で絞り込むボタン"
+  },
+  "browseMemoryAllYears": "すべての年",
+  "@browseMemoryAllYears": {
+    "description": "思い出の年を指定しない選択肢"
+  },
+  "browseMemoryShowAllYears": "すべての年で検索",
+  "@browseMemoryShowAllYears": {
+    "description": "選んだ年に一致する思い出がないときの操作"
+  },
+  "browseMemoryAlbumFilteredEmpty": "条件に合う思い出に写真がありません。",
+  "@browseMemoryAlbumFilteredEmpty": {
+    "description": "絞り込み後のアルバムに写真がないとき"
+  },
+  "browseMemoryMapEmpty": "地図に表示できる場所がありません。",
+  "@browseMemoryMapEmpty": {
+    "description": "思い出の地図にピンがないとき"
+  },
+  "browseMemoryViewEntry": "思い出を開く",
+  "@browseMemoryViewEntry": {
+    "description": "アルバムの写真から思い出の詳細を開くボタン"
+  },
+  "browseMemoryViewMode": "表示形式",
+  "@browseMemoryViewMode": {
+    "description": "大きな文字で表示する場合の思い出の表示切り替え"
   }
 }

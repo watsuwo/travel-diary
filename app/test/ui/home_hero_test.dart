@@ -111,6 +111,19 @@ void main() {
       findsOneWidget,
     );
 
+    final today = find.byKey(const Key('home.today'));
+    expect(
+      find.descendant(
+        of: today,
+        matching: find.byKey(const Key('home.nextAnniversary')),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      t.getTopLeft(today).dy,
+      lessThan(t.getTopLeft(find.byKey(const Key('home.hero'))).dy),
+    );
+
     await t.scrollUntilVisible(
       find.byKey(const Key('home.upcoming.b')),
       200,
@@ -119,7 +132,6 @@ void main() {
     // 面に出した予定は、これからに重ねない。今日 (5/1) は付き合って 1 か月の記念日
     expect(find.byKey(const Key('home.upcoming.a')), findsNothing);
     final y = [
-      'home.nextAnniversary',
       'home.nextSpecialDay',
       'home.upcoming.b',
     ].map((k) => t.getTopLeft(find.byKey(Key(k))).dy).toList();

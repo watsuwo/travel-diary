@@ -173,6 +173,12 @@ void main() {
         ),
       );
       expect(find.byKey(const Key('home.weekend.askGenres')), findsOneWidget);
+      await t.scrollUntilVisible(
+        find.text('選ぶ').hitTestable(),
+        160,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await t.pumpAndSettle();
       await t.tap(find.text('選ぶ'));
       await t.pumpAndSettle();
       expect(find.byType(WeekendSettingsScreen), findsOneWidget);

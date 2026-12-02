@@ -63,6 +63,12 @@ Future<void> openVisited(WidgetTester t) async {
   await t.pumpAndSettle();
 }
 
+/// 切り替えの札 [key] に、数 [count] が添えてあること。
+void expectTabCount(String key, int count) => expect(
+  find.descendant(of: find.byKey(Key(key)), matching: find.text('$count')),
+  findsOneWidget,
+);
+
 void main() {
   testWidgets('一覧に、予定の日と行った日を出す', (t) async {
     await t.pumpWidget(
@@ -70,13 +76,13 @@ void main() {
     );
     await t.pumpAndSettle();
     await openTab(t, '行きたい');
-    expect(find.text('その他・5月11日(土)に行く予定'), findsOneWidget);
+    expect(find.text('5月11日(土)に行く予定'), findsOneWidget);
     // はじめは、まだ行っていない場所だけが並ぶ。「行った」に切り替えると、行った場所だけになる
-    expect(find.text('その他・4月20日(土)に行った'), findsNothing);
-    expect(find.text('行っていない(1)'), findsOneWidget);
-    expect(find.text('行った(1)'), findsOneWidget);
+    expect(find.text('4月20日(土)に行った'), findsNothing);
+    expectTabCount('places.filter.todo', 1);
+    expectTabCount('places.filter.visited', 1);
     await openVisited(t);
-    expect(find.text('その他・4月20日(土)に行った'), findsOneWidget);
+    expect(find.text('4月20日(土)に行った'), findsOneWidget);
     expect(find.text('鎌倉'), findsNothing);
     await t.tap(find.byKey(const Key('places.filter.todo')));
     await t.pumpAndSettle();
@@ -111,9 +117,9 @@ void main() {
     await t.pumpAndSettle();
     await openTab(t, '行きたい');
     expect(find.text('動物園'), findsNothing);
-    expect(find.text('行った(2)'), findsOneWidget);
+    expectTabCount('places.filter.visited', 2);
     await openVisited(t);
-    expect(find.text('その他・4月27日(土)に行った'), findsOneWidget);
+    expect(find.text('4月27日(土)に行った'), findsOneWidget);
 
     await t.tap(find.text('動物園'));
     await t.pumpAndSettle();
@@ -150,7 +156,7 @@ void main() {
     await t.pumpAndSettle();
     await openTab(t, '行きたい');
     expect(find.byKey(const Key('places.filterEmpty')), findsOneWidget);
-    expect(find.text('行っていない場所はありません。'), findsOneWidget);
+    expect(find.text('行きたい場所はすべて行きました。'), findsOneWidget);
     await openVisited(t);
     expect(find.byKey(const Key('places.filterEmpty')), findsNothing);
     expect(find.text('水族館'), findsOneWidget);
@@ -245,7 +251,7 @@ void main() {
     );
     await t.pumpAndSettle();
     await openTab(t, '行きたい');
-    expect(find.text('ご飯・けんたが保存'), findsOneWidget);
+    expect(find.text('けんたが保存'), findsOneWidget);
     expect(find.textContaining('さきが保存'), findsNothing);
     expect(find.byIcon(Icons.favorite_border), findsNothing);
 

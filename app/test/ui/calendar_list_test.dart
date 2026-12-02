@@ -93,6 +93,34 @@ void main() {
     expect(find.byKey(const Key('calendar.plan.a')), findsNothing);
   });
 
+  testWidgets('年月を選んだらその月の予定を追加でき、今日に戻れる', (t) async {
+    await t.pumpWidget(
+      testApp(testOverrides(repo: MemoryAppRepository(data()))),
+    );
+    await t.pumpAndSettle();
+    await openTab(t, 'カレンダー');
+    await t.tap(find.byTooltip('次の月'));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('calendar.add')));
+    await t.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('plan.date')),
+        matching: find.text('6月1日(土)'),
+      ),
+      findsOneWidget,
+    );
+    Navigator.of(t.element(find.text('予定の追加'))).pop();
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('diary.month.choose')));
+    await t.pumpAndSettle();
+    await chooseWheelDate(t, DateTime(2019, 8));
+    expect(find.text('2019年8月'), findsOneWidget);
+    await t.tap(find.text('今日'));
+    await t.pumpAndSettle();
+    expect(find.text('2024年5月'), findsOneWidget);
+  });
+
   testWidgets('予定も記念日もない日を押しても、その日の欄は出さない。右下の追加ボタンでその日に足せる', (t) async {
     await t.pumpWidget(
       testApp(testOverrides(repo: MemoryAppRepository(data()))),

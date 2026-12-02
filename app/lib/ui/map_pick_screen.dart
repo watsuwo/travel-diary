@@ -8,7 +8,7 @@ import 'l10n.dart';
 import 'map_view.dart';
 
 /// 地図の画面で決めた結果。[location] が null なら「位置を削除」を選んだ。
-typedef MapPickResult = ({PlaceLocation? location});
+typedef MapPickResult = ({PlaceLocation? location, String? label});
 
 /// 地図の画面を開いて、行きたい場所の位置を決めてもらう。やめたら null。
 /// [name] は案内に出す場所の名前、[initial] は今の位置。
@@ -38,6 +38,7 @@ class MapPickScreen extends ConsumerStatefulWidget {
 
 class _MapPickScreenState extends ConsumerState<MapPickScreen> {
   late PlaceLocation? _picked = widget.initial;
+  String? _pickedLabel;
   late final _query = TextEditingController(text: widget.name);
 
   /// 地図を動かす先 (検索で選んだ位置)。
@@ -76,6 +77,7 @@ class _MapPickScreenState extends ConsumerState<MapPickScreen> {
 
   void _choose(PlaceSearchResult r) {
     _picked = r.location;
+    _pickedLabel = r.label;
     _focus = r.location;
     _results = null;
   }
@@ -98,7 +100,8 @@ class _MapPickScreenState extends ConsumerState<MapPickScreen> {
             TextButton(
               key: const Key('mapPick.clear'),
               onPressed: () =>
-                  Navigator.of(context).pop<MapPickResult>((location: null)),
+                  Navigator.of(context)
+                      .pop<MapPickResult>((location: null, label: null)),
               child: Text(l.mapPickClear),
             ),
         ],
@@ -176,7 +179,10 @@ class _MapPickScreenState extends ConsumerState<MapPickScreen> {
                 ],
                 fallbackCenter: others.isEmpty ? null : others.last,
                 focus: _focus,
-                onMapTap: (loc) => setState(() => _picked = loc),
+                onMapTap: (loc) => setState(() {
+                  _picked = loc;
+                  _pickedLabel = null;
+                }),
               ),
             ),
           ),
@@ -189,9 +195,9 @@ class _MapPickScreenState extends ConsumerState<MapPickScreen> {
             key: const Key('mapPick.save'),
             onPressed: picked == null || picked == widget.initial
                 ? null
-                : () =>
-                      Navigator.of(context)
-                          .pop<MapPickResult>((location: picked)),
+                : () => Navigator.of(
+                    context,
+                  ).pop<MapPickResult>((location: picked, label: _pickedLabel)),
             child: Text(l.mapPickSave),
           ),
         ),

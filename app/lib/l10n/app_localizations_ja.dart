@@ -12,6 +12,22 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get browseCommonFilter => '絞り込み';
+
+  @override
+  String browseCommonResultCount(int count) {
+    return '$count件';
+  }
+
+  @override
+  String browsePlaceMapMissing(int count) {
+    return '地図上の位置が未設定の場所が$count件あります。';
+  }
+
+  @override
+  String get browseCommonList => '一覧で見る';
+
+  @override
   String get appTitle => 'おでかけ';
 
   @override
@@ -279,7 +295,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get savePlaceLocationUnset => '地図で選ぶ';
 
   @override
-  String get savePlaceLocationSet => '決めました';
+  String get savePlaceLocationSet => '地図で位置を確認';
 
   @override
   String get savePlaceLocationThisPlace => 'この場所';
@@ -332,7 +348,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get memoriesEmpty => '思い出はまだありません。\nおでかけした翌日に「思い出にする？」から残せます。';
+  String get memoriesFirstHint => '右下の「追加」から最初の思い出を残せます。';
+
+  @override
+  String get memoriesEmpty => 'まだ思い出はありません。';
 
   @override
   String get memoriesAddPhotoTooltip => '写真を足す';
@@ -900,12 +919,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String memoriesMapUnplaced(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '位置のない思い出が$count件あります。思い出を編集して行った場所を選ぶと、地図に出ます。',
-    );
-    return '$_temp0';
+    return '地図に表示できない思い出が$count件あります。思い出を編集して行った場所を選ぶと、地図に出ます。';
   }
 
   @override
@@ -1236,20 +1250,24 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String placesFilterTodo(int count) {
-    return '行っていない($count)';
-  }
+  String get placesStatusTodo => '行きたい';
 
   @override
-  String placesFilterVisited(int count) {
-    return '行った($count)';
+  String get placesStatusVisited => '行った';
+
+  @override
+  String get placesStatusAll => 'すべて';
+
+  @override
+  String listTabLabel(String label, int count) {
+    return '$label、$count件';
   }
 
   @override
   String get placesNoVisited => '行った場所はまだありません。';
 
   @override
-  String get placesOnlyVisited => '行っていない場所はありません。';
+  String get placesOnlyVisited => '行きたい場所はすべて行きました。';
 
   @override
   String placeStatusVisited(String date) {
@@ -1321,9 +1339,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String savePlaceDuplicateBody(String name) {
     return '「$name」は、もう行きたい場所にあります。保存すると、一覧に2つ並びます。';
   }
-
-  @override
-  String get savePlaceTagRequired => 'タグを選んでください。';
 
   @override
   String get questionMe => '自分';
@@ -1619,6 +1634,17 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get diaryDateMonthSelect => '年月を選択';
+
+  @override
+  String get diaryDateMonthDone => 'この月を表示';
+
+  @override
+  String diaryDatePhotosOn(String date) {
+    return '$dateの写真';
+  }
+
+  @override
   String get dateWheelDone => 'この日にする';
 
   @override
@@ -1684,10 +1710,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get searchClearTooltip => '文字を消す';
 
   @override
-  String get placesSearchHint => '名前・地域で探す';
+  String get placesSearchHint => '場所名・地域';
 
   @override
-  String get memoriesSearchHint => '題名・場所で探す';
+  String get memoriesSearchHint => 'タイトル・場所名で検索';
 
   @override
   String get listSortTitle => '並べ替え';
@@ -1724,11 +1750,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get areaNone => '地域なし';
+  String get areaNone => '地域が未設定の場所';
 
   @override
   String areaWholePrefecture(String prefecture) {
-    return '$prefectureすべて';
+    return '$prefecture全域';
   }
 
   @override
@@ -1740,7 +1766,12 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get filterClear => '条件を外す';
+  String get filterClear => '絞り込みを解除';
+
+  @override
+  String filterChipRemove(String label) {
+    return '$labelを外す';
+  }
 
   @override
   String get filterSheetClear => '外す';
@@ -1764,4 +1795,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get placeSortChipNearStation => '駅から近い順';
+
+  @override
+  String get browseMemoryYear => '年';
+
+  @override
+  String get browseMemoryAllYears => 'すべての年';
+
+  @override
+  String get browseMemoryShowAllYears => 'すべての年で検索';
+
+  @override
+  String get browseMemoryAlbumFilteredEmpty => '条件に合う思い出に写真がありません。';
+
+  @override
+  String get browseMemoryMapEmpty => '地図に表示できる場所がありません。';
+
+  @override
+  String get browseMemoryViewEntry => '思い出を開く';
+
+  @override
+  String get browseMemoryViewMode => '表示形式';
 }

@@ -12,6 +12,34 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get browseCommonFilter => 'Filters';
+
+  @override
+  String browseCommonResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String browsePlaceMapMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'None of these $count places have a map location.',
+      one: 'This place has no map location.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get browseCommonList => 'View list';
+
+  @override
   String get appTitle => 'Odekake';
 
   @override
@@ -288,7 +316,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savePlaceLocationUnset => 'Pick on the map';
 
   @override
-  String get savePlaceLocationSet => 'Set';
+  String get savePlaceLocationSet => 'View selected location';
 
   @override
   String get savePlaceLocationThisPlace => 'this place';
@@ -341,8 +369,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get memoriesEmpty =>
-      'No memories yet.\nThe day after an outing, save one from \"Turn into a memory?\".';
+  String get memoriesFirstHint => 'Tap Add to save your first memory.';
+
+  @override
+  String get memoriesEmpty => 'No memories yet.';
 
   @override
   String get memoriesAddPhotoTooltip => 'Add photos';
@@ -950,8 +980,8 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count memories have no location. Edit them and choose a place to show them on the map.',
-      one: '1 memory has no location. Edit it and choose a place to show it on the map.',
+          '$count memories have no location to show on the map. Edit them and choose a place to show them.',
+      one: '1 memory has no location to show on the map. Edit it and choose a place to show it.',
     );
     return '$_temp0';
   }
@@ -1310,20 +1340,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String placesFilterTodo(int count) {
-    return 'Not yet ($count)';
-  }
+  String get placesStatusTodo => 'Want to go';
 
   @override
-  String placesFilterVisited(int count) {
-    return 'Visited ($count)';
+  String get placesStatusVisited => 'Visited';
+
+  @override
+  String get placesStatusAll => 'All';
+
+  @override
+  String listTabLabel(String label, int count) {
+    return '$label, $count';
   }
 
   @override
   String get placesNoVisited => 'No visited places yet.';
 
   @override
-  String get placesOnlyVisited => 'No places left to visit.';
+  String get placesOnlyVisited => 'You\'ve been to every place you saved.';
 
   @override
   String placeStatusVisited(String date) {
@@ -1395,9 +1429,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String savePlaceDuplicateBody(String name) {
     return '\"$name\" is already in your places. Saving it again will list it twice.';
   }
-
-  @override
-  String get savePlaceTagRequired => 'Choose a tag.';
 
   @override
   String get questionMe => 'You';
@@ -1707,6 +1738,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get diaryDateMonthSelect => 'Choose month and year';
+
+  @override
+  String get diaryDateMonthDone => 'Show this month';
+
+  @override
+  String diaryDatePhotosOn(String date) {
+    return 'Photos from $date';
+  }
+
+  @override
   String get dateWheelDone => 'Use this date';
 
   @override
@@ -1774,7 +1816,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchClearTooltip => 'Clear text';
 
   @override
-  String get placesSearchHint => 'Search by name or area';
+  String get placesSearchHint => 'Place or area';
 
   @override
   String get memoriesSearchHint => 'Search by title or place';
@@ -1814,7 +1856,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get areaNone => 'No area';
+  String get areaNone => 'Places without an area';
 
   @override
   String areaWholePrefecture(String prefecture) {
@@ -1831,6 +1873,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filterClear => 'Clear filters';
+
+  @override
+  String filterChipRemove(String label) {
+    return 'Remove $label';
+  }
 
   @override
   String get filterSheetClear => 'Clear';
@@ -1854,4 +1901,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get placeSortChipNearStation => 'Nearest';
+
+  @override
+  String get browseMemoryYear => 'Year';
+
+  @override
+  String get browseMemoryAllYears => 'All years';
+
+  @override
+  String get browseMemoryShowAllYears => 'Search all years';
+
+  @override
+  String get browseMemoryAlbumFilteredEmpty =>
+      'The matching memories have no photos.';
+
+  @override
+  String get browseMemoryMapEmpty =>
+      'These memories have no places to show on the map.';
+
+  @override
+  String get browseMemoryViewEntry => 'Open memory';
+
+  @override
+  String get browseMemoryViewMode => 'View';
 }

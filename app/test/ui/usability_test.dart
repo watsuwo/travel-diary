@@ -83,19 +83,17 @@ void main() {
     await t.pumpAndSettle();
     await openTab(t, '行きたい');
 
-    await t.tap(find.byKey(const Key('places.tags')));
+    await t.tap(find.byKey(const Key('places.filters')));
     await t.pumpAndSettle();
-    await t.tap(find.widgetWithText(CheckboxListTile, '旅行'));
+    await t.tap(find.widgetWithText(FilterChip, '旅行'));
     await t.pump();
-    // 選んでいる途中でも、その条件での件数が分かる
-    expect(find.text('0件を見る'), findsOneWidget);
-    await t.tap(find.byKey(const Key('sheet.apply')));
-    await t.pumpAndSettle();
     expect(find.text('条件に合う場所がありません。'), findsOneWidget);
-    // はじめての人向けの案内は出さない (場所はもうある)
-    expect(find.textContaining('Instagram'), findsNothing);
-
-    await t.tap(find.byKey(const Key('list.filterClear')));
+    final apply = find.byKey(const Key('sheet.apply'));
+    expect(t.widget<FilledButton>(apply).onPressed, isNull);
+    await t.tap(find.byKey(const Key('sheet.clear')));
+    await t.pump();
+    expect(find.text('1件を見る'), findsOneWidget);
+    await t.tap(apply);
     await t.pumpAndSettle();
     expect(find.text('海辺のカフェ'), findsOneWidget);
   });

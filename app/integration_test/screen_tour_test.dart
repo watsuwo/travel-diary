@@ -310,7 +310,7 @@ void main() {
     await shot(t, 'save_place');
     await t.enterText(find.byKey(const Key('save.name')), '代々木公園');
     await shot(t, 'save_place_filled');
-    // タグは、はじめは選ばれていない
+    // 「その他」からご飯に変えて保存する
     await t.tap(find.byKey(const Key('save.tag.food')));
     await t.pump();
     await t.tap(find.byKey(const Key('save.submit')));
@@ -390,6 +390,10 @@ void main() {
     await t.tap(find.text('アルバム'));
     await settle(t);
     await t.tap(find.byKey(const Key('memories.album.0')));
+    await settle(t);
+    await t.tap(find.byKey(const Key('photoViewer.memory')));
+    await shot(t, 'dark_memory_photo');
+    await t.tap(find.byKey(const Key('photoViewer.memory')));
     await shot(t, 'dark_memory_detail');
     await back(t);
     await tab(t, 'ホーム');

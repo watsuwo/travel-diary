@@ -71,7 +71,8 @@ class HomeTab extends ConsumerWidget {
       },
     );
     // おでかけの直後 (3 日以内) は、面に「思い出にする」を出す。ほかはやることの行に
-    final justWent = justWentPlan(awaiting, today);
+    final nextIsToday = next != null && daysUntil(next.date, today) == 0;
+    final justWent = nextIsToday ? null : justWentPlan(awaiting, today);
     // これから: 面に出した予定のほかの予定 (近い順に 3 つまで) と、1 か月以内の記念日・誕生日
     final heroPlanId = justWent == null ? next?.id : null;
     final laterPlans =
@@ -82,7 +83,10 @@ class HomeTab extends ConsumerWidget {
             .toList()
           ..sort(comparePlans);
     final upcoming = <UpcomingItem>[
-      for (final p in laterPlans.take(3))
+      for (final p in [
+        ...laterPlans.where((p) => daysUntil(p.date, today) == 0),
+        ...laterPlans.where((p) => daysUntil(p.date, today) > 0).take(3),
+      ])
         (
           key: Key('home.upcoming.${p.id}'),
           icon: Icons.event,
@@ -112,6 +116,17 @@ class HomeTab extends ConsumerWidget {
       ));
     }
     upcoming.sort((a, b) => a.date.compareTo(b.date));
+    final todayItems = upcoming
+        .where((item) => daysUntil(item.date, today) == 0)
+        .toList();
+    final futureItems = upcoming
+        .where((item) => daysUntil(item.date, today) > 0)
+        .toList();
+    final todayCard = UpcomingCard(
+      key: const Key('home.today'),
+      title: l.calendarToday,
+      items: todayItems,
+    );
     // 相手が残した思い出に、自分の写真も足してもらう (1 つだけ出す)
     final forPhotos = partnerMemoriesForPhotos(
       data.memories,
@@ -144,7 +159,12 @@ class HomeTab extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
+          if (todayItems.isNotEmpty && !nextIsToday) ...[
+            todayCard,
+            const SizedBox(height: 8),
+          ],
           HomeHero(next: next, justWent: justWent),
+          if (todayItems.isNotEmpty && nextIsToday) todayCard,
           const SizedBox(height: 8),
           // 相手がまだいなければ、招待がいちばん大事なので、すぐ下に置く
           if (!pair.isComplete) _InviteCard(pair: pair),
@@ -153,7 +173,11 @@ class HomeTab extends ConsumerWidget {
           // まだ答えていない今日の質問は、毎日開く理由なので目立たせる
           if (question != null && askMe)
             TodayQuestionCard(today: question, partnerName: partnerName),
-          UpcomingCard(items: upcoming),
+          UpcomingCard(
+            key: const Key('home.upcoming'),
+            title: l.homeUpcomingTitle,
+            items: futureItems,
+          ),
           // やること: 自分が手を動かすものを、同じ形の行で 1 つのカードにまとめる
           // (思い出にする・写真を足す・通知・誕生日)。急ぐものから並べる
           _TodoGroup(
