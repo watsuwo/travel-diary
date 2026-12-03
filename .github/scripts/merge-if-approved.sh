@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # dev 向けの PR を、次がすべてそろっていれば squash でマージする。どれかが欠けていれば、理由を出して何もしない。
 #   - 人 (OWNER / MEMBER / COLLABORATOR) が、いまの先頭のコミットを Approve している
-#   - pr.yml の check (アプリ・Firebase の両方)・review が、いまの先頭のコミットで成功している (e2e は main 向けの PR でしか動かないので見ない。
-#     review は Claude のトークンが登録されていないとスキップになり、そのときは見ない)
+#   - pr.yml の check・review・e2e が、いまの先頭のコミットで成功している。check の中のジョブは、変わった場所に関わらなければ
+#     スキップになる (check.yml の changes)。そのときは見ないが、どれを流すかを決める changes は成功していること。
+#     e2e は流したときだけ見る。review は Claude のトークンが登録されていないとスキップになり、そのときは見ない
 #   - hold / needs-fix のラベルが付いていない
 # pr.yml (チェックが終わったとき) と merge.yml (人が Approve したとき) から呼ぶ。順番はどちらが先でもよい。
 #
@@ -43,10 +44,15 @@ approvers=$(gh api --paginate "repos/$repo/pulls/$pr/reviews" | jq -rs --arg hea
 
 # pr.yml のジョブの結果 (同じ名前が何度も走っていれば、最後のもの)
 runs=$(gh api --paginate "repos/$repo/commits/$head/check-runs" | jq -s 'map(.check_runs) | add')
-for name in "check / check" "check / backend" review; do
-  conclusion=$(jq -r --arg n "$name" 'map(select(.name == $n)) | max_by(.started_at) | .conclusion // "なし"' <<<"$runs")
-  # review は、Claude のトークンが登録されていないとスキップになる。そのときは人の Approve だけで進める
-  if [ "$name" = review ] && [ "$conclusion" = skipped ]; then
+conclusion_of() {
+  jq -r --arg n "$1" 'map(select(.name == $n)) | max_by(.started_at) | .conclusion // "なし"' <<<"$runs"
+}
+# どれを流すかを決めるジョブは、必ず成功していること (失敗すると、ほかのチェックがスキップになって通ってしまうため)
+[ "$(conclusion_of "check / changes")" = success ] || skip "check / changes が成功していない。終われば自動でマージする"
+for name in "check / check" "check / backend" "check / crawler" "check / admin" e2e review; do
+  conclusion=$(conclusion_of "$name")
+  # 変わった場所に関わらないチェック・流さなかった e2e・トークンのない review はスキップになる。そのときは見ない
+  if [ "$conclusion" = skipped ] || { [ "$name" = e2e ] && [ "$conclusion" = なし ]; }; then
     continue
   fi
   [ "$conclusion" = success ] || skip "$name が成功していない ($conclusion)。終われば自動でマージする"

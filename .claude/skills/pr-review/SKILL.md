@@ -15,7 +15,7 @@ gh pr diff <番号>
 ```
 
 - 差分だけで判断しない。変更した関数の呼び出し元・テストは、チェックアウトしたファイルを読んで確かめる(CI ではチェックアウトが PR の内容になっている)。
-- `flutter analyze` / `flutter test`、Firebase のテスト(`npm test`)は `check.yml` が、スモークテスト(`integration_test/smoke_test.dart`)は `implement.yml` と `main` 向けの PR の `pr.yml` の `e2e` が、Firebase の結合テスト(`integration_test/firebase_emulator_test.dart`)は同じ `e2e` が別に動かすので、ここでは実行しない。テストが **足りないか** だけを見る。
+- `flutter analyze` / `flutter test`、Firebase のテスト(`npm test`)は `check.yml` が、スモークテスト(`integration_test/smoke_test.dart`)は `implement.yml` と、`main` 向けの PR・アプリと Firebase のかみ合わせが変わった `dev` 向けの PR の `pr.yml` の `e2e` が、Firebase の結合テスト(`integration_test/firebase_emulator_test.dart`)は同じ `e2e` が別に動かすので、ここでは実行しない。テストが **足りないか** だけを見る。
 - 生成物(`app/lib/l10n/app_localizations*.dart`、`*.g.dart`、`*.freezed.dart` など)は中身を読まず、元のファイル(`.arb`・モデル)と合っているかだけを見る。
 
 ## 2. 観点
