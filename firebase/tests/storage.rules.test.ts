@@ -46,17 +46,12 @@ describe('storage.rules', () => {
     await assertSucceeds(ref(ALICE, `pairs/${PAIR}/memories/m1/1.jpg`).put(jpeg, { contentType: ENCRYPTED }));
   });
 
-  it('ペアの人は写真を消せるが、解除したあとは消せない (相手が書き出す前に消されないように)', async () => {
+  it('ペアの人も写真を直接は消せない (消すのは、思い出の変更がサーバーに届いたあとの Cloud Functions)', async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       await ctx.storage().ref(`pairs/${PAIR}/memories/m1/1.jpg`).put(jpeg, { contentType: ENCRYPTED });
-      await ctx.storage().ref(`pairs/${PAIR}/memories/m1/2.jpg`).put(jpeg, { contentType: ENCRYPTED });
     });
-    await assertSucceeds(ref(BOB, `pairs/${PAIR}/memories/m1/1.jpg`).delete());
-    await env.withSecurityRulesDisabled(async (ctx) => {
-      await ctx.firestore().doc(`pairs/${PAIR}`).update({ unpairedAt: new Date(), unpairedBy: ALICE });
-    });
-    await assertFails(ref(BOB, `pairs/${PAIR}/memories/m1/2.jpg`).delete());
-    await assertFails(ref(ALICE, `pairs/${PAIR}/memories/m1/2.jpg`).delete());
+    await assertFails(ref(ALICE, `pairs/${PAIR}/memories/m1/1.jpg`).delete());
+    await assertFails(ref(BOB, `pairs/${PAIR}/memories/m1/1.jpg`).delete());
   });
 
   it('解除したペアには上げられない (読むことはできる)', async () => {

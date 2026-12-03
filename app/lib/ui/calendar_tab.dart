@@ -148,10 +148,7 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
                     busyDays: data.busyDays,
                     onSelect: _select,
                   ),
-                  _Legend(
-                    showBusy: data.busy.isNotEmpty,
-                    showHoliday: holidaysInMonth(_month).isNotEmpty,
-                  ),
+                  _Legend(showBusy: data.busy.isNotEmpty),
                 ],
               ),
             ),
@@ -401,10 +398,9 @@ class _DayEntries extends StatelessWidget {
 /// 点の凡例。予定ありは、端末カレンダーの読み取りをオンにした人がいるときだけ出す。
 /// 点そのものは読み上げない (日付ごとに意味を読むので)。
 class _Legend extends StatelessWidget {
-  const _Legend({required this.showBusy, required this.showHoliday});
+  const _Legend({required this.showBusy});
 
   final bool showBusy;
-  final bool showHoliday;
 
   @override
   Widget build(BuildContext context) {
@@ -444,11 +440,6 @@ class _Legend extends StatelessWidget {
             ),
             if (showBusy)
               item(CalendarDot.busy(scheme.outline), l.calendarLegendBusy),
-            if (showHoliday)
-              item(
-                CalendarDot.holiday(scheme.onSurfaceVariant),
-                l.calendarLegendHoliday,
-              ),
           ],
         ),
       ),

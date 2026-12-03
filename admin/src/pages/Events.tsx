@@ -1,17 +1,44 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { call, errorText } from '../api.ts';
 import { statuses } from '../format.ts';
-import type { EventRow, Status } from '../types.ts';
+import type { EventPage, EventRow, Status } from '../types.ts';
 import { EventList, Loading, useCall } from '../ui.tsx';
 
 export function EventsPage() {
   const [status, setStatus] = useState<Status | ''>('');
   const [query, setQuery] = useState('');
   const [submitted, setSubmitted] = useState('');
-  const loaded = useCall<EventRow[]>('events', { status, query: submitted }, [status, submitted]);
+  const loaded = useCall<EventPage>('events', { status, query: submitted }, [status, submitted]);
+  // 「次の 100 件」で読み足した分。条件を変えたら最初から
+  const [more, setMore] = useState<EventRow[]>([]);
+  const [next, setNext] = useState<EventPage['next']>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [moreError, setMoreError] = useState<string | null>(null);
+  useEffect(() => {
+    setMore([]);
+    setNext(loaded.data?.next ?? null);
+    setMoreError(null);
+  }, [loaded.data]);
+
+  async function loadMore() {
+    if (!next) return;
+    setLoadingMore(true);
+    setMoreError(null);
+    try {
+      const page = await call<EventPage>('events', { status, query: submitted, cursor: next });
+      setMore((m) => [...m, ...page.events]);
+      setNext(page.next);
+    } catch (e) {
+      setMoreError(errorText(e));
+    } finally {
+      setLoadingMore(false);
+    }
+  }
+
   return (
     <>
       <h1>イベント</h1>
-      <p className="sub">終わっていないイベントを、新しい会期の順に 100 件まで出します。</p>
+      <p className="sub">終わっていないイベントを、終わりが近い順に 100 件ずつ出します。</p>
       <form
         className="filters"
         onSubmit={(e) => {
@@ -32,8 +59,24 @@ export function EventsPage() {
         </label>
         <button type="submit" className="secondary">検索</button>
       </form>
-      <Loading loaded={loaded} empty="条件に合うイベントはありません。状態や言葉を変えてください。">
-        {(events) => <EventList events={events} />}
+      <Loading loaded={loaded}>
+        {(page) => {
+          const events = [...page.events, ...more];
+          if (events.length === 0 && !next) {
+            return <p className="empty">条件に合うイベントはありません。状態や言葉を変えてください。</p>;
+          }
+          return (
+            <>
+              <EventList events={events} />
+              {moreError && <p role="alert" className="notice error">{moreError}</p>}
+              {next && (
+                <button type="button" className="secondary" disabled={loadingMore} onClick={loadMore}>
+                  {loadingMore ? '読み込んでいます' : '次の 100 件'}
+                </button>
+              )}
+            </>
+          );
+        }}
       </Loading>
     </>
   );

@@ -1,5 +1,5 @@
-・Public holidays now show in the calendar.
-・Photos in memories are now encrypted on your device before they are stored. Only your two devices have the key, so even we cannot see them.
-・Added "Photo key" to Settings.
-・Fixed the list so a place saved with just a name lines up with its icon.
-・In the area filter, removed "All of" from each prefecture row.
+・Public holidays in the calendar now show their names under the date.
+・Fixed places from plans marked "Didn't go" still appearing as suggestions in your list of places to go.
+・Photos that could not upload, such as when you are offline, now upload automatically later. If you both add photos at the same time, neither gets lost.
+・If saving a plan, memory, or place fails, you now see a message and can try saving again.
+・The app no longer stops when some saved data is damaged.

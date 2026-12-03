@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/domain/planning.dart';
@@ -132,7 +134,12 @@ void main() {
         planId: '1',
       ),
     ];
-    final r = plansAwaitingMemory(plans, memories, DateTime(2024, 5, 4));
+    final r = plansAwaitingMemory(
+      plans,
+      memories,
+      DateTime(2024, 5, 4),
+      skipped: const {},
+    );
     expect(r.map((p) => p.id), ['3', '2']);
   });
 
@@ -373,8 +380,14 @@ void main() {
         DateTime(2024, 2, 1),
         DateTime(2023, 1, 1),
       ]);
-      expect(lastVisitAt(plans, memories, 'z', today), DateTime(2024, 4, 1));
-      expect(lastVisitAt(plans, memories, 'w', today), isNull);
+      expect(
+        lastVisitAt(plans, memories, 'z', today, skipped: const {}),
+        DateTime(2024, 4, 1),
+      );
+      expect(
+        lastVisitAt(plans, memories, 'w', today, skipped: const {}),
+        isNull,
+      );
       expect(
         pastPlanAwaitingMemory(
           plans,
@@ -385,7 +398,10 @@ void main() {
         )?.id,
         'apr',
       );
-      expect(pastPlanAwaitingMemory(plans, memories, 'y', today), isNull);
+      expect(
+        pastPlanAwaitingMemory(plans, memories, 'y', today, skipped: const {}),
+        isNull,
+      );
     });
 
     test('findSamePlace は、名前 (空白と大文字・小文字を無視) か URL が同じ場所を返す', () {
@@ -413,5 +429,61 @@ void main() {
       // URL が空どうしは同じとみなさない
       expect(findSamePlace(places, name: '別', url: ''), isNull);
     });
+  });
+
+  test('placeVisits は、場所ごとの upcomingPlanAt・lastVisitAt と同じ結果になる', () {
+    final rnd = Random(7);
+    final today = DateTime(2024, 5, 10);
+    final ids = ['a', 'b', 'c', 'd', 'e'];
+    List<String> some() => [
+      for (final id in ids)
+        if (rnd.nextInt(3) == 0) id,
+    ];
+    DateTime day() => today.add(Duration(days: rnd.nextInt(40) - 20));
+    for (var round = 0; round < 50; round++) {
+      final plans = [
+        for (var i = 0; i < 12; i++)
+          Plan(
+            id: 'p$i',
+            title: 'p$i',
+            date: day(),
+            createdBy: 'a',
+            createdAt: DateTime(2024, 1, 1, 0, i),
+            updatedAt: DateTime(2024),
+            placeIds: some(),
+            startTime: rnd.nextBool() ? '1${rnd.nextInt(10)}:00' : null,
+          ),
+      ];
+      final memories = [
+        for (var i = 0; i < 8; i++)
+          Memory(
+            id: 'm$i',
+            title: 'm$i',
+            date: day(),
+            createdBy: 'a',
+            createdAt: DateTime(2024),
+            updatedAt: DateTime(2024),
+            placeIds: some(),
+          ),
+      ];
+      final skipped = {
+        for (final p in plans)
+          if (rnd.nextInt(4) == 0) p.id,
+      };
+      final visits = placeVisits(plans, memories, today, skipped: skipped);
+      for (final id in [...ids, 'none']) {
+        final v = visits[id] ?? PlaceVisit.none;
+        expect(
+          v.upcoming,
+          upcomingPlanAt(plans, id, today),
+          reason: '$round $id',
+        );
+        expect(
+          v.lastVisit,
+          lastVisitAt(plans, memories, id, today, skipped: skipped),
+          reason: '$round $id',
+        );
+      }
+    }
   });
 }

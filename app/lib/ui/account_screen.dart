@@ -1,25 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'settings_row.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/account_service.dart';
 import 'delete_account_screen.dart';
 import 'google_logo.dart';
 import 'confirm.dart';
-import 'settings_screen.dart';
 import 'l10n.dart';
-
-/// Apple・Google のボタンの文言。
-String accountProviderLabel(AppLocalizations l, AccountProvider p) =>
-    switch (p) {
-      AccountProvider.apple => l.accountContinueWithApple,
-      AccountProvider.google => l.accountContinueWithGoogle,
-    };
-
-/// ログインのボタンの印。Apple は Material のアイコン、Google は公式の G。
-Widget accountProviderMark(AccountProvider p) => switch (p) {
-  AccountProvider.apple => const Icon(Icons.apple, size: 20),
-  AccountProvider.google => const GoogleLogo(),
-};
 
 /// 設定の「アカウント」。ログインしているアカウント (Apple・Google) と、アカウントの削除の入口。
 class AccountScreen extends ConsumerWidget {

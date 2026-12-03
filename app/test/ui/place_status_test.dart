@@ -2,6 +2,7 @@
 // 予定がある場所では「予定を見る」でカレンダーのその日を開く。予定に入れたあとは「元に戻す」で取り消せる。
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:odekake_techo/data/hint_store.dart';
 import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/ui/calendar_tab.dart';
 import 'package:odekake_techo/ui/make_memory_screen.dart';
@@ -258,5 +259,60 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(const Key('place.savedBy')), findsOneWidget);
     expect(find.text('ご飯・けんたが4月2日(火)に保存'), findsOneWidget);
+  });
+
+  // 「行かなかった」は端末に記録してある。起動し直したあとも (この起動で押していなくても)、
+  // 一覧・詳細・場所を選ぶ一覧のどれも「行った」に数えない
+  testWidgets('「行かなかった」を押した予定の場所は、どの画面でも「行った」にしない', (t) async {
+    final d = data();
+    final hints = MemoryHintStore()..dismissed.add('skipMemory.p2');
+    await t.pumpWidget(
+      testApp(
+        testOverrides(
+          hints: hints,
+          repo: MemoryAppRepository(
+            d.copyWith(
+              places: [...d.places, place('zoo', '動物園')],
+              plans: [
+                ...d.plans,
+                Plan(
+                  createdAt: DateTime(2024),
+                  updatedAt: DateTime(2024),
+                  id: 'p2',
+                  title: '動物園',
+                  date: DateTime(2024, 4, 27),
+                  createdBy: 'you',
+                  placeIds: ['zoo'],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await openTab(t, '行きたい');
+    expect(find.text('動物園'), findsOneWidget);
+    expect(find.text('4月27日(土)に行った'), findsNothing);
+    expectTabCount('places.filter.visited', 1);
+
+    await t.tap(find.text('動物園'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('place.visited')), findsNothing);
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+
+    await openTab(t, 'カレンダー');
+    await t.tap(find.byType(FloatingActionButton));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('plan.place')));
+    await t.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('place.pick.zoo')),
+        matching: find.textContaining('行った'),
+      ),
+      findsNothing,
+    );
   });
 }

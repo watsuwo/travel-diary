@@ -153,6 +153,7 @@ crawlRuns/{runId}                        巡回の記録
 | `weather/{regionId}_{日付}` | `summary`・`precipitationProbability`・`source`(`気象庁`)・`fetchedAt` | crawler(木曜) |
 | `eventSources` | `regionId`・`name`・`url`・`spotId`・`detailLinkSelector`・`autoPublish`・`isActive`・`termsCheckedOn`・`consecutiveFailures`・`lastEventCount`・`lastCrawledAt`・`lastSuccessAt` | crawler。有効にするのは運営 |
 | `sourcePages` | `sourceId`・`url`・`contentHash`・`httpStatus`・`lastListedAt`・`lastFetchedAt`・`lastChangedAt` | crawler |
+| `meta/notificationZones` | `zones`(通知の設定を書いた人の時間帯の一覧) | `trackNotificationZone`。毎時の通知が、いま 9 時・20 時の時間帯を選ぶのに使う。アプリは読み書きできない |
 | `crawlRuns` | `kind`(`daily`・`verify`)・`startedAt`・`finishedAt`・`pagesFetched`・`pagesChanged`・`eventsExtracted`・`failures`・`errors` | crawler |
 
 イベントの項目は、odekake の列名(snake_case)を `crawler/src/db.ts` の `toDoc` で camelCase に置き換えたもの。くわしくは [event-collection.md](event-collection.md)。
@@ -161,9 +162,13 @@ crawlRuns/{runId}                        巡回の記録
 
 1 つの項目だけで絞る問い合わせは、Firestore が自動で作る索引で足りる。2 つ以上の項目で絞るものだけを書く。
 
+検索に使わない大きな項目は、自動の索引から外す(`fieldOverrides`。書き込みと保存の量を減らす): `events.extracted`(取り出しの結果と根拠の原文)・`crawlRuns.errors`。
+
 | コレクション | 範囲 | 項目 | 使うところ |
 | --- | --- | --- | --- |
 | `events` | コレクション | `status` ↑・`startsOn` ↑ | 木曜の取り直しで、次の週末に開く公開済みのイベントを探す(`publishedEventsBetween`) |
+| `events` | コレクション | `regionId` ↑・`status` ↑・`endsOn` ↑ | 週末の案の材料。地域の公開済みで、その週末より前に終わっていないもの(`loadMaterials`。終わったイベントは残るので、読まないように) |
+| `events` | コレクション | `status` ↑・`endsOn` ↑ | 管理画面のイベントの一覧。状態で絞り、終わりが近い順に 100 件ずつ読む(`eventsPage`) |
 | `suggestions` | コレクショングループ | `status` ↑・`date` ↑ | 土日の取り直しで、その日のこの案で行くにした案を探す(`eventsInConfirmedPlans`) |
 
 ## Storage
@@ -173,8 +178,12 @@ pairs/{pairId}/memories/{memoryId}/{ファイル}   思い出の写真
 ```
 
 - 読むのは、そのペアの 2 人だけ。上げられるのは、端末で暗号化した写真(`application/octet-stream`)で 10MB 未満。鍵は端末にだけ置き、Firestore・Storage には置かない([security.md](security.md) の「写真の暗号化」)
-- 解除したペアには、上げることも消すこともできない
-- アプリは端末で縮小し、暗号化してから上げる。端末のフォルダには、もとの写真を置く。パスの形は `app/lib/data/photo_store.dart` の `storagePhotoPath`
+- 解除したペアには、上げることができない
+- アプリからは消せない。思い出から外した写真・消した思い出の写真は `cleanUpMemoryPhotos` が消す(思い出の変更がサーバーに届いたあと)。ほかに消すのは `purgeUnpairedPairs`・`deleteAccount`
+- ファイルの名前は写真ごとのランダムな ID(英数字 20 文字 + 小文字の拡張子)。2026-12-03 までは 1 から数えた番号で、ふたりが同時に足すと同じ名前で上書きし合えた。パスの形は `app/lib/data/photo_store.dart` の `storagePhotoPath`
+- アプリは端末で縮小し、暗号化してから上げる。端末のフォルダには、もとの写真を置く
+- 上げる写真は、上げる前に端末に記録する(アプリのフォルダの `photo_uploads.json`)。圏外・アプリを閉じた・鍵がないなどで上げられなかったものは、起動したとき・アプリに戻ったとき・鍵を入れたときに上げ直す。上がったもの、上がる前に思い出から外したものは記録から外す
+- `memories.photos` は、編集で足した・外した写真だけを書く(`arrayUnion`・`arrayRemove`)。並び全体を書き直すと、相手が同時に足した写真を消してしまうため
 
 ## データの寿命
 

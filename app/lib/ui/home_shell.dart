@@ -7,6 +7,7 @@ import '../data/notification_service.dart';
 import '../data/share_receiver.dart';
 import '../domain/notification_route.dart';
 import '../state/app_controller.dart';
+import '../state/home_navigation.dart';
 import '../state/calendar_sync_controller.dart';
 import '../state/notification_controller.dart';
 import '../state/weekend_controller.dart';
@@ -22,20 +23,6 @@ import 'places_tab.dart';
 import 'save_place_sheet.dart';
 import 'settings_screen.dart';
 import 'weekend_screen.dart';
-
-/// ほかの画面から、カレンダーのタブでその日を開くよう頼む (場所の詳しい画面の「予定を見る」)。
-/// 押された画面は下部タブの上に積んだ別の画面なので、HomeShell をたどれない。ここを通して頼む。
-final calendarDayRequestProvider =
-    NotifierProvider<CalendarDayRequest, DateTime?>(CalendarDayRequest.new);
-
-class CalendarDayRequest extends Notifier<DateTime?> {
-  @override
-  DateTime? build() => null;
-
-  void show(DateTime day) => state = day;
-
-  void clear() => state = null;
-}
 
 /// 下部タブ (ホーム・カレンダー・行きたい・思い出・設定)。
 /// 追加ボタンはタブの中ではなくここに置く。通知 (SnackBar) はいちばん外の Scaffold に出るので、
@@ -86,6 +73,8 @@ class HomeShellState extends ConsumerState<HomeShell> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(calendarSyncProvider.notifier).sync();
+      // 前に上げられなかった写真 (圏外・アプリを閉じた・鍵がなかった) を上げ直す
+      unawaited(ref.read(photoStoreProvider).retryUploads());
       // 通知の許可を読み、この端末と設定をサーバーに登録する (通知の文は端末の言語で作る)
       ref
           .read(notificationsProvider.notifier)
@@ -99,6 +88,7 @@ class HomeShellState extends ConsumerState<HomeShell> {
     _lifecycle = AppLifecycleListener(
       onResume: () {
         ref.read(calendarSyncProvider.notifier).sync();
+        unawaited(ref.read(photoStoreProvider).retryUploads());
         // 週が変わっているかもしれないので、今週末の案を読み直す
         ref.invalidate(weekendProvider);
       },
@@ -144,12 +134,7 @@ class HomeShellState extends ConsumerState<HomeShell> {
         select(3);
         push(MemoryDetailScreen(memoryId: memoryId));
       case MakeMemoryRoute(:final planId):
-        final plan = ref
-            .read(appControllerProvider)
-            .value
-            ?.plans
-            .where((p) => p.id == planId)
-            .firstOrNull;
+        final plan = ref.read(appControllerProvider).value?.planById(planId);
         select(0);
         if (plan != null) push(MakeMemoryScreen(fromPlan: plan));
       case WeekendRoute():
@@ -201,10 +186,16 @@ class HomeShellState extends ConsumerState<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(calendarDayRequestProvider, (_, day) {
-      if (day == null) return;
-      ref.read(calendarDayRequestProvider.notifier).clear();
-      showOnCalendar(day);
+    // ほかの画面からの頼みごと (state/home_navigation.dart)
+    ref.listen(homeRequestProvider, (_, request) {
+      if (request == null) return;
+      ref.read(homeRequestProvider.notifier).clear();
+      switch (request) {
+        case SelectTab(:final index):
+          select(index);
+        case ShowDay(:final day):
+          showOnCalendar(day);
+      }
     });
     final unpaired =
         ref.watch(appControllerProvider).value?.pair?.isUnpaired ?? false;

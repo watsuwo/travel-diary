@@ -135,8 +135,7 @@ void main() {
     );
     // 予定ありの人がいるので、凡例に予定ありも出る
     final legend = find.byKey(const Key('calendar.legend'));
-    // 5 月はゴールデンウィークがあるので、祝日の印も出る
-    for (final text in ['ふたりの予定', '記念日', '予定あり', '祝日']) {
+    for (final text in ['ふたりの予定', '記念日', '予定あり']) {
       expect(
         find.descendant(of: legend, matching: find.text(text)),
         findsOneWidget,

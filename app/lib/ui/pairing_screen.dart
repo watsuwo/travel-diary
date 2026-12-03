@@ -9,6 +9,7 @@ import 'format.dart';
 import 'intro_screen.dart';
 import 'date_wheel_sheet.dart';
 import 'l10n.dart';
+import 'pick_field.dart';
 
 /// 01 ペアリング。はじめに「手帳の作成」と「手帳への参加」を選ぶ。
 /// 作成も参加も、はじめに呼び名と自分の誕生日を入れる (どちらも必須)。
@@ -134,27 +135,13 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
       ),
       const SizedBox(height: 16),
       // 日付は押して選ぶ。予定の日付と同じ形 (左にアイコン・右に ⌄)
-      InkWell(
+      PickField(
         key: const Key('pairing.birthday'),
+        labelText: l.pairingBirthdayLabel,
+        icon: Icons.cake_outlined,
+        value: _birthday == null ? null : formatDateWithYear(l, _birthday!),
+        placeholder: l.pairingPickBirthday,
         onTap: _pickBirthday,
-        borderRadius: BorderRadius.circular(14),
-        child: InputDecorator(
-          decoration: InputDecoration(
-            labelText: l.pairingBirthdayLabel,
-            prefixIcon: const Icon(Icons.cake_outlined),
-            suffixIcon: const Icon(Icons.expand_more),
-          ),
-          child: Text(
-            _birthday == null
-                ? l.pairingPickBirthday
-                : formatDateWithYear(l, _birthday!),
-            style: theme.textTheme.bodyLarge?.copyWith(
-              color: _birthday == null
-                  ? scheme.onSurfaceVariant
-                  : scheme.onSurface,
-            ),
-          ),
-        ),
       ),
       if (_joining) ...[
         const SizedBox(height: 16),

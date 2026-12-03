@@ -29,8 +29,12 @@ Future<MemoryAppRepository> openSheet(WidgetTester t) async {
   return repo;
 }
 
-ButtonStyleButton submit(WidgetTester t) =>
-    t.widget<ButtonStyleButton>(find.byKey(const Key('save.submit')));
+ButtonStyleButton submit(WidgetTester t) => t.widget<ButtonStyleButton>(
+  find.descendant(
+    of: find.byKey(const Key('save.submit')),
+    matching: find.byType(FilledButton),
+  ),
+);
 
 void main() {
   testWidgets('名前だけで保存すると、タグはなし (任意)', (t) async {

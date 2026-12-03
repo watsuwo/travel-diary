@@ -9,6 +9,8 @@ import 'diary_calendar.dart';
 import 'format.dart';
 import 'field_label.dart';
 import 'l10n.dart';
+import 'pick_field.dart';
+import 'save_action.dart';
 import 'place_field.dart';
 import 'time_pick_sheet.dart';
 
@@ -86,23 +88,30 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
     final data = ref.read(appControllerProvider).value;
     final places = [for (final id in _placeIds) ?data?.placeById(id)];
     final title = _title.text.trim();
-    if (widget.editing case final plan?) {
-      await controller.updatePlan(
-        plan,
-        title: title,
-        date: _date,
-        places: places,
-        startTime: _startTime,
-      );
+    final saved = await trySave(context, () async {
+      if (widget.editing case final plan?) {
+        await controller.updatePlan(
+          plan,
+          title: title,
+          date: _date,
+          places: places,
+          startTime: _startTime,
+        );
+      } else {
+        await controller.addPlan(
+          title: title,
+          date: _date,
+          places: places,
+          startTime: _startTime,
+        );
+      }
+    });
+    if (!mounted) return;
+    if (saved) {
+      Navigator.of(context).pop();
     } else {
-      await controller.addPlan(
-        title: title,
-        date: _date,
-        places: places,
-        startTime: _startTime,
-      );
+      setState(() => _saving = false);
     }
-    if (mounted) Navigator.of(context).pop();
   }
 
   @override
@@ -160,51 +169,31 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
                   ),
                   const SizedBox(height: 12),
                   // 日付は、入力欄と同じ形の欄を押して選ぶ
-                  InkWell(
+                  PickField(
                     key: const Key('plan.date'),
-                    borderRadius: BorderRadius.circular(14),
+                    labelText: l.planDateLabel,
+                    icon: Icons.calendar_month_outlined,
+                    value: formatDate(l, _date),
+                    placeholder: '',
                     onTap: _pickDate,
-                    child: InputDecorator(
-                      decoration: InputDecoration(
-                        labelText: l.planDateLabel,
-                        prefixIcon: const Icon(Icons.calendar_month_outlined),
-                        suffixIcon: const Icon(Icons.expand_more),
-                      ),
-                      child: Text(
-                        formatDate(l, _date),
-                        style: theme.textTheme.bodyLarge,
-                      ),
-                    ),
                   ),
                   const SizedBox(height: 12),
                   // 開始時刻はなくてもよい。入れたら、右の × で外せる
-                  InkWell(
+                  PickField(
                     key: const Key('plan.time'),
-                    borderRadius: BorderRadius.circular(14),
+                    label: optionalLabel(context, l.planTimeLabel),
+                    icon: Icons.schedule,
+                    value: _startTime,
+                    placeholder: l.planTimeUnset,
                     onTap: _pickTime,
-                    child: InputDecorator(
-                      decoration: InputDecoration(
-                        label: optionalLabel(context, l.planTimeLabel),
-                        prefixIcon: const Icon(Icons.schedule),
-                        suffixIcon: _startTime == null
-                            ? const Icon(Icons.expand_more)
-                            : IconButton(
-                                key: const Key('plan.time.clear'),
-                                tooltip: l.planTimeClear,
-                                icon: const Icon(Icons.close),
-                                onPressed: () =>
-                                    setState(() => _startTime = null),
-                              ),
-                      ),
-                      child: Text(
-                        _startTime ?? l.planTimeUnset,
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          color: _startTime == null
-                              ? theme.colorScheme.onSurfaceVariant
-                              : null,
-                        ),
-                      ),
-                    ),
+                    trailing: _startTime == null
+                        ? null
+                        : IconButton(
+                            key: const Key('plan.time.clear'),
+                            tooltip: l.planTimeClear,
+                            icon: const Icon(Icons.close),
+                            onPressed: () => setState(() => _startTime = null),
+                          ),
                   ),
                   const SizedBox(height: 12),
                   PlacesField(
@@ -224,17 +213,12 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
                     }),
                   ),
                   const SizedBox(height: 20),
-                  FilledButton(
+                  FormSaveButton(
                     key: const Key('plan.save'),
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(52),
-                    ),
+                    label: editing ? l.commonSave : l.calendarAddPlanSubmit,
                     onPressed: _title.text.trim().isEmpty || _saving
                         ? null
                         : _save,
-                    child: Text(
-                      editing ? l.commonSave : l.calendarAddPlanSubmit,
-                    ),
                   ),
                 ],
               ),
