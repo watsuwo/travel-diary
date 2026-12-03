@@ -1,4 +1,4 @@
-// カレンダーの祝日: 日付の下に菱形、選ぶと名前を 1 行、一覧の見出しに名前、凡例、読み上げ。
+// カレンダーの祝日: 日付の数字の下に短い名前、選ぶと名前を 1 行、一覧の見出しに名前、読み上げ。
 // 祝日の計算は test/domain/holidays_test.dart。
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
