@@ -185,7 +185,9 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
                       label: Text('$activeCount'),
                       backgroundColor: Theme.of(context).colorScheme.primary,
                       textColor: Theme.of(context).colorScheme.onPrimary,
-                      offset: const Offset(8, -6),
+                      // アイコンの左上に置く (右上だと「絞り込み」の文字にかぶる)
+                      alignment: AlignmentDirectional.topStart,
+                      offset: const Offset(-10, -6),
                       child: const Icon(Icons.tune, size: 20),
                     ),
                     label: Text(l.browseCommonFilter),
