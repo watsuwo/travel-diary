@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'account_provider_label.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/account_service.dart';
-import 'account_screen.dart';
 import 'google_logo.dart';
 import 'l10n.dart';
 import 'pairing_screen.dart';

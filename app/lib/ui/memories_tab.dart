@@ -1,4 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../data/photo_picker.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/list_settings_store.dart';
@@ -11,7 +14,7 @@ import 'format.dart';
 import 'l10n.dart';
 import 'list_filter_widgets.dart';
 import 'section_heading.dart';
-import 'make_memory_screen.dart' show MakeMemoryScreen, photoPickerProvider;
+import 'make_memory_screen.dart' show MakeMemoryScreen;
 import 'map_view.dart';
 import 'memory_detail_screen.dart';
 import 'memory_photo.dart';

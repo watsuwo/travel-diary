@@ -2,36 +2,42 @@
 // (写真ライブラリや一時フォルダを指したままだと、あとで消えることがある)。
 // Firebase につないだ版は Cloud Storage にも上げ、相手の端末では Storage から取ってきてアプリのフォルダに置く。
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
+import '../domain/ids.dart';
 import 'photo_cipher.dart';
 import 'photo_key_store.dart';
 
 abstract interface class PhotoStore {
   /// [sources] (選んだ写真のパス) を写し、思い出に保存するパスを返す。
-  /// 思い出に写真を足すときは、すでにある写真の名前と重ならないように、[startIndex] (すでにある番号の最大) を渡す。
+  /// 名前は写真ごとのランダムな ID にする (ふたりが同時に足しても、同じ名前で上書きし合わないように)。
   Future<List<String>> import({
     required String pairId,
     required String memoryId,
     required List<String> sources,
-    int startIndex = 0,
   });
+
+  /// まだサーバーに上げられていない写真を、もう一度上げる (起動したとき・アプリに戻ったとき・鍵を入れたとき)。
+  Future<void> retryUploads();
 
   /// 保存したパスの写真を表示するためのファイル。手元になければ取ってくる。
   Future<File> open(String path);
 
-  /// 思い出から外した写真だけを消す (ほかの写真は残す)。
+  /// 思い出から外した写真だけを、この端末から消す (ほかの写真は残す)。
+  /// サーバー (Storage) の写真は、思い出の変更がサーバーに届いたあとで Cloud Functions が消す
+  /// (変更が断られたときに、思い出が指したままの写真を消してしまわないように)。
   Future<void> deletePhotos({
     required String pairId,
     required String memoryId,
     required List<String> photos,
   });
 
-  /// 思い出の写真をすべて消す。
+  /// 思い出の写真を、この端末からすべて消す。サーバーの写真は Cloud Functions が消す。
   Future<void> deleteMemory({
     required String pairId,
     required String memoryId,
@@ -43,7 +49,7 @@ abstract interface class PhotoStore {
   Future<void> deleteLocalCopies({required String pairId});
 }
 
-/// 端末の中だけに置く。パスは `photos/<memoryId>/<n>.<拡張子>`。
+/// 端末の中だけに置く。パスは `photos/<memoryId>/<ID>.<拡張子>`。
 class LocalPhotoStore(
   /// アプリのフォルダ (getApplicationDocumentsDirectory)。
   final Directory root,
@@ -53,22 +59,20 @@ class LocalPhotoStore(
     required String pairId,
     required String memoryId,
     required List<String> sources,
-    int startIndex = 0,
   }) async {
     final dir = Directory(p.join(root.path, 'photos', memoryId));
     await dir.create(recursive: true);
     final result = <String>[];
-    for (var i = 0; i < sources.length; i++) {
-      final rel = p.join(
-        'photos',
-        memoryId,
-        '${startIndex + i + 1}${_extension(sources[i])}',
-      );
-      await File(sources[i]).copy(p.join(root.path, rel));
+    for (final source in sources) {
+      final rel = p.join('photos', memoryId, '${newId()}${_extension(source)}');
+      await File(source).copy(p.join(root.path, rel));
       result.add(rel);
     }
     return result;
   }
+
+  @override
+  Future<void> retryUploads() async {}
 
   File resolve(String relativePath) => File(p.join(root.path, relativePath));
 
@@ -117,12 +121,12 @@ String _extension(String source) {
 
 /// 思い出の写真の Storage のパス。firebase/storage.rules の `pairs/{pairId}/` の下に置く。
 /// アプリのフォルダにも同じ相対パスで置く。
+/// 名前は写真ごとのランダムな ID (ふたりが同時に足しても重ならない)。
 String storagePhotoPath({
   required String pairId,
   required String memoryId,
-  required int index,
   required String source,
-}) => 'pairs/$pairId/memories/$memoryId/${index + 1}${_extension(source)}';
+}) => 'pairs/$pairId/memories/$memoryId/${newId()}${_extension(source)}';
 
 /// [path] が [storagePhotoPath] の形 (`pairs/<id>/memories/<id>/<名前>`) か。
 /// 思い出の photos は相手も書き換えられる値なので、`..` や絶対パスで
@@ -181,29 +185,101 @@ class FirebasePhotoStore implements PhotoStore {
 
   File _local(String path) => File(p.join(root.path, path));
 
+  /// まだ上げていない写真のパスの記録 (アプリのフォルダに置く。アプリを閉じても残る)。
+  File get _queueFile => File(p.join(root.path, 'photo_uploads.json'));
+
+  Future<Set<String>> _readQueue() async {
+    try {
+      final raw = jsonDecode(await _queueFile.readAsString());
+      return {if (raw is List) ...raw.whereType<String>()};
+    } on Object {
+      return {}; // まだない・壊れている
+    }
+  }
+
+  Future<void> _writeQueue(Set<String> paths) async {
+    // 途中まで書いたファイルを残さないよう、別の名前に書いてから置き換える
+    final temp = File('${_queueFile.path}.part');
+    await temp.writeAsString(jsonEncode([...paths]), flush: true);
+    await temp.rename(_queueFile.path);
+  }
+
+  /// 記録を読み書きする処理を 1 つずつ走らせる (同時に書き換えて、記録をなくさないように)。
+  Future<void> _queueLock = Future.value();
+  Future<T> _locked<T>(Future<T> Function() f) {
+    final run = _queueLock.then((_) => f());
+    _queueLock = run.then((_) {}, onError: (_) {});
+    return run;
+  }
+
+  Future<void> _enqueue(Iterable<String> paths) =>
+      _locked(() async => _writeQueue({...await _readQueue(), ...paths}));
+
+  Future<void> _dequeue(bool Function(String path) test) => _locked(() async {
+    final q = await _readQueue();
+    final next = {...q.where((path) => !test(path))};
+    if (next.length != q.length) await _writeQueue(next);
+  });
+
+  /// 上げている途中のもの (同じ写真を同時に 2 回上げない。上げ直すときは、途中のものも終わるまで待つ)。
+  final _uploading = <String, Future<void>>{};
+
   @override
   Future<List<String>> import({
     required String pairId,
     required String memoryId,
     required List<String> sources,
-    int startIndex = 0,
   }) async {
     final result = <String>[];
-    for (var i = 0; i < sources.length; i++) {
+    for (final source in sources) {
       final path = storagePhotoPath(
         pairId: pairId,
         memoryId: memoryId,
-        index: startIndex + i,
-        source: sources[i],
+        source: source,
       );
       final local = _local(path);
       await local.parent.create(recursive: true);
-      await File(sources[i]).copy(local.path);
-      // 上げ終わるのを待たない (圏外で画面を止めない)。手元には写してあるので、自分の端末ではすぐ見える
-      unawaited(_upload(pairId, path, local).catchError(_onError));
+      await File(source).copy(local.path);
       result.add(path);
     }
+    // 上げる前に記録する。上げ終わる前に圏外になったり、アプリを閉じたりしても、あとで上げ直す
+    await _enqueue(result);
+    // 上げ終わるのを待たない (圏外で画面を止めない)。手元には写してあるので、自分の端末ではすぐ見える
+    unawaited(retryUploads());
     return result;
+  }
+
+  @override
+  Future<void> retryUploads() async {
+    final paths = await _locked(_readQueue);
+    await Future.wait([
+      for (final path in paths) _uploading[path] ??= _uploadOnce(path),
+    ]);
+  }
+
+  Future<void> _uploadOnce(String path) async {
+    try {
+      await _uploadQueued(path);
+    } finally {
+      // (whenComplete で消すと、消した値 (この Future 自身) を待ってしまい、終わらない)
+      _uploading.remove(path);
+    }
+  }
+
+  Future<void> _uploadQueued(String path) async {
+    // 形の違うパス・手元にない写真 (思い出ごと消したなど) は、上げられないので記録から外す
+    final local = _local(path);
+    if (!isStoragePhotoPath(path) || !await local.exists()) {
+      await _dequeue((q) => q == path);
+      return;
+    }
+    try {
+      await _upload(path.split('/')[1], path, local);
+      await _dequeue((q) => q == path);
+    } on Object catch (e, s) {
+      // 記録に残し、次の機会 (起動・アプリに戻る・鍵を入れる) に上げ直す
+      _onError(e, s);
+    }
   }
 
   /// 暗号化して上げる。鍵がなければ上げない (もとの写真をそのまま上げることはしない)。
@@ -246,9 +322,12 @@ class FirebasePhotoStore implements PhotoStore {
     required List<String> photos,
   }) async {
     final prefix = 'pairs/$pairId/memories/$memoryId/';
-    for (final path in photos) {
-      if (!isStoragePhotoPath(path) || !path.startsWith(prefix)) continue;
-      unawaited(_storage.ref(path).delete().catchError(_onError));
+    final targets = {
+      for (final path in photos)
+        if (isStoragePhotoPath(path) && path.startsWith(prefix)) path,
+    };
+    await _dequeue(targets.contains);
+    for (final path in targets) {
       final local = _local(path);
       if (await local.exists()) await local.delete();
     }
@@ -262,10 +341,7 @@ class FirebasePhotoStore implements PhotoStore {
   }) async {
     // ほかの思い出の写真を消さないよう、この思い出の置き場所のものだけを消す
     final prefix = 'pairs/$pairId/memories/$memoryId/';
-    for (final path in photos) {
-      if (!isStoragePhotoPath(path) || !path.startsWith(prefix)) continue;
-      unawaited(_storage.ref(path).delete().catchError(_onError));
-    }
+    await _dequeue((path) => path.startsWith(prefix));
     final dir = Directory(
       p.join(root.path, 'pairs', pairId, 'memories', memoryId),
     );
@@ -273,6 +349,8 @@ class FirebasePhotoStore implements PhotoStore {
   }
 
   @override
-  Future<void> deleteLocalCopies({required String pairId}) =>
-      _deleteDir(Directory(p.join(root.path, 'pairs', pairId)));
+  Future<void> deleteLocalCopies({required String pairId}) async {
+    await _dequeue((path) => path.startsWith('pairs/$pairId/'));
+    await _deleteDir(Directory(p.join(root.path, 'pairs', pairId)));
+  }
 }

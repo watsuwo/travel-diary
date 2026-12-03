@@ -38,8 +38,9 @@ test('確認待ちは、終わっていないものだけ、次の週末に開�
 });
 
 test('探す・詳細を見る', async () => {
-  const found = (await run({ action: 'events', status: 'published', query: 'ADM-PUB' })) as { id: string }[];
-  assert.deepEqual(found.map((e) => e.id), ['adm-published']);
+  const found = (await run({ action: 'events', status: 'published', query: 'ADM-PUB' })) as { events: { id: string }[]; next: unknown };
+  assert.deepEqual(found.events.map((e) => e.id), ['adm-published']);
+  assert.equal(found.next, null);
   const detail = (await run({ action: 'event', id: 'adm-weekend' })) as Record<string, unknown>;
   assert.deepEqual(detail.source, { id: 'adm-src', name: '汐見区立美術館', url: 'https://museum.example/' });
   assert.ok(detail.extracted, '取り出しの結果 (根拠の原文) も返す');
@@ -99,4 +100,28 @@ test('巡回の記録と、知らない action', async () => {
   assert.deepEqual(runs[0]!.errors, [{ where: 'https://a.example/', message: 'timeout' }]);
   await assert.rejects(run({ action: 'deleteEverything' }), AdminError);
   await assert.rejects(run(null), AdminError);
+});
+
+test('イベントの一覧は、終わりが近い順に 100 件ずつ。続きは印 (next) から読み、全部は読まない', async () => {
+  const batch = db.batch();
+  for (let i = 0; i < 150; i++) {
+    const n = String(i).padStart(3, '0');
+    batch.set(db.doc(`events/page-${n}`), { regionId: 'tokyo', title: `page-${n}`, venueName: '', status: 'published', startsOn: '2026-12-01', endsOn: `2027-03-${String(1 + (i % 28)).padStart(2, '0')}`, closedDates: [] });
+  }
+  await batch.commit();
+  type Page = { events: { id: string; endsOn: string }[]; next: { endsOn: string; id: string } | null };
+  const first = (await run({ action: 'events', status: 'published' })) as Page;
+  assert.equal(first.events.length, 100);
+  assert.ok(first.next);
+  const ends = first.events.map((e) => e.endsOn);
+  assert.deepEqual(ends, [...ends].sort());
+  const second = (await run({ action: 'events', status: 'published', cursor: first.next })) as Page;
+  const all = [...first.events, ...second.events].map((e) => e.id);
+  assert.equal(new Set(all).size, all.length, '重ならない');
+  assert.equal(all.filter((x) => x.startsWith('page-')).length, 150);
+  assert.equal(second.next, null);
+  // 言葉で探すときも、続きの印で全部をたどれる
+  const hit = (await run({ action: 'events', query: 'page-14' })) as Page;
+  assert.deepEqual(hit.events.map((e) => e.id).sort(), ['page-140', 'page-141', 'page-142', 'page-143', 'page-144', 'page-145', 'page-146', 'page-147', 'page-148', 'page-149']);
+  await assert.rejects(run({ action: 'events', cursor: { endsOn: 1, id: 'x' } }), (e: AdminError) => e.code === 'invalid-argument');
 });

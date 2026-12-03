@@ -1,4 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'consequence_card.dart';
+import 'settings_row.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/account_service.dart';
@@ -7,7 +11,6 @@ import '../state/app_controller.dart';
 import 'confirm.dart';
 import 'l10n.dart';
 import 'section_heading.dart';
-import 'settings_screen.dart';
 import 'unpair_screen.dart';
 
 /// 設定 → アカウント → アカウントの削除 (docs/DESIGN.md「アカウントの削除」)。

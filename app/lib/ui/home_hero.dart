@@ -7,32 +7,22 @@ import '../domain/models.dart';
 import '../domain/planning.dart';
 import '../domain/questions.dart';
 import '../state/app_controller.dart';
+import '../state/home_navigation.dart';
+import '../state/place_visits.dart';
 import 'format.dart';
-import 'home_shell.dart';
-import 'home_tab.dart' show skipMemoryHint;
 import 'l10n.dart';
 import 'make_memory_screen.dart';
 import 'question_screen.dart';
 import 'section_heading.dart';
 
-/// 「思い出にする？」を面に出すのは、過ぎてからこの日数まで (それより前のものは、やることの行に出す)。
-const justWentDays = 3;
-
-/// 面に出す、おでかけが終わった予定。3 日以内に過ぎて、まだ思い出にしていないもの。なければ null。
-Plan? justWentPlan(List<Plan> awaiting, DateTime today) {
-  final p = awaiting.firstOrNull;
-  if (p == null) return null;
-  return dateOnly(today).difference(p.date).inDays <= justWentDays ? p : null;
-}
-
 /// 予定がないときの候補にする行きたい場所。これからの予定がなく、まだ行っていない場所を、新しく保存した順に。
-List<Place> suggestionPlaces(AppData data, DateTime today) => rankPlaces(
-  data.places.where(
-    (p) =>
-        upcomingPlanAt(data.plans, p.id, today) == null &&
-        lastVisitAt(data.plans, data.memories, p.id, today) == null,
-  ),
-);
+List<Place> suggestionPlaces(AppData data, Map<String, PlaceVisit> visits) =>
+    rankPlaces(
+      data.places.where((p) {
+        final v = visits[p.id] ?? PlaceVisit.none;
+        return v.upcoming == null && v.lastVisit == null;
+      }),
+    );
 
 /// ホームのいちばん上の面 (テラコッタ)。おでかけの状態で、主役を 1 つにする:
 /// 終わった直後は「思い出にする」、予定があれば次のおでかけ、なければ空いている週末と行きたい場所 1 つ。
@@ -178,9 +168,7 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
     final today = ref.watch(clockProvider)();
     return InkWell(
       key: const Key('home.nextPlan'),
-      onTap: () => context
-          .findAncestorStateOfType<HomeShellState>()
-          ?.showOnCalendar(p.date),
+      onTap: () => ref.read(homeRequestProvider.notifier).showDay(p.date),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
         child: Row(
@@ -254,9 +242,8 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
     final today = ref.watch(clockProvider)();
     final busy = {for (final p in data.plans) p.date, ...data.busyDays};
     final day = suggestDates(today, busy, count: 1).firstOrNull;
-    final places = suggestionPlaces(data, today);
+    final places = suggestionPlaces(data, watchPlaceVisits(ref));
     final place = places.isEmpty ? null : places[_candidate % places.length];
-    final shell = context.findAncestorStateOfType<HomeShellState>();
 
     Future<void> schedule(Place place, DateTime day) async {
       final messenger = ScaffoldMessenger.of(context);
@@ -310,7 +297,9 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
               key: const Key('home.suggest.openPlaces'),
               icon: Icons.favorite_border,
               label: l.homeSuggestOpenPlaces,
-              onPressed: () => shell?.select(2),
+              onPressed: () => ref
+                  .read(homeRequestProvider.notifier)
+                  .selectTab(HomeTabs.places),
             ),
           ] else ...[
             // 候補の場所。押すと場所の詳細 (行きたいのタブ)
@@ -503,9 +492,8 @@ class UpcomingCard extends ConsumerWidget {
                   title: Text(it.title),
                   subtitle: Text(formatDateWithRelative(l, it.date, today)),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context
-                      .findAncestorStateOfType<HomeShellState>()
-                      ?.showOnCalendar(it.date),
+                  onTap: () =>
+                      ref.read(homeRequestProvider.notifier).showDay(it.date),
                 ),
               ],
             ],

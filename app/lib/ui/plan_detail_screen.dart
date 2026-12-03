@@ -18,12 +18,7 @@ class PlanDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final theme = Theme.of(context);
-    final plan = ref
-        .watch(appControllerProvider)
-        .requireValue
-        .plans
-        .where((p) => p.id == planId)
-        .firstOrNull;
+    final plan = ref.watch(appControllerProvider).requireValue.planById(planId);
     return Scaffold(
       appBar: AppBar(title: Text(l.planDetailTitle)),
       body: plan == null

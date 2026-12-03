@@ -121,6 +121,19 @@ class FirestoreAppRepository implements AppRepository {
     return Pair.fromJson(json);
   }
 
+  /// 文書をモデルにする。読めなければ (アプリを通さずに書かれた形のもの) ログに残して null。
+  static T? tryParse<T>(
+    DocumentSnapshot<Map<String, dynamic>> d,
+    T Function(Map<String, Object?>) fromJson,
+  ) {
+    try {
+      return fromJson(_withId(d));
+    } on Object catch (e) {
+      debugPrint('読めない文書を飛ばした: ${d.reference.path} ($e)');
+      return null;
+    }
+  }
+
   /// 書き込みの完了 (サーバーの受け取り) を待たない。
   /// 書いたものはすぐ端末のキャッシュに入って [watch] に流れ、圏外なら通信が戻ったときに送られる。
   /// 待つと圏外で画面が止まる (pr-review 2.6)。ルールで拒まれたものはキャッシュから戻り、[watch] にも反映される。
@@ -280,10 +293,11 @@ class FirestoreAppRepository implements AppRepository {
       }
     }
 
-    List<T> docs<T>(
-      QuerySnapshot<Map<String, dynamic>> q,
-      T Function(Map<String, Object?>) fromJson,
-    ) => [for (final d in q.docs) fromJson(_withId(d))];
+    // 届いた一覧のうち、変わった文書だけを読み直す (変わるたびに全部をモデルにしない。docChanges)
+    final placeDocs = _ParsedDocs(Place.fromJson);
+    final planDocs = _ParsedDocs(Plan.fromJson);
+    final memoryDocs = _ParsedDocs(Memory.fromJson);
+    final specialDayDocs = _ParsedDocs(SpecialDay.fromJson);
 
     subs
       ..add(
@@ -298,19 +312,19 @@ class FirestoreAppRepository implements AppRepository {
         pairRef.collection('places').orderBy('createdAt').snapshots().listen((
           q,
         ) {
-          places = docs(q, Place.fromJson);
+          places = placeDocs.update(q);
           emit();
         }, onError: out.addError),
       )
       ..add(
         pairRef.collection('plans').orderBy('date').snapshots().listen((q) {
-          plans = docs(q, Plan.fromJson);
+          plans = planDocs.update(q);
           emit();
         }, onError: out.addError),
       )
       ..add(
         pairRef.collection('memories').orderBy('date').snapshots().listen((q) {
-          memories = docs(q, Memory.fromJson);
+          memories = memoryDocs.update(q);
           emit();
         }, onError: out.addError),
       )
@@ -318,7 +332,7 @@ class FirestoreAppRepository implements AppRepository {
         pairRef.collection('specialDays').orderBy('date').snapshots().listen((
           q,
         ) {
-          specialDays = docs(q, SpecialDay.fromJson);
+          specialDays = specialDayDocs.update(q);
           emit();
         }, onError: out.addError),
       )
@@ -500,18 +514,34 @@ class FirestoreAppRepository implements AppRepository {
         .set(_forCreate(memory.toJson())),
   );
 
-  /// 作った人・予定とのつながりは書かない。写真は、思い出の編集で足す・外すので書く
-  /// (パスは、足した写真を Storage に上げた置き場所 storagePhotoPath と同じもの)。
+  /// 作った人・予定とのつながりは書かない。写真は、足したもの・外したものだけを書く
+  /// (並び全体を書くと、相手が同時に足した写真を消してしまう。パスは storagePhotoPath と同じもの)。
+  /// 1 回の書き込みで同じ項目に足す・外すを両方はできないので、外すのは別に書く (書いた順に届く)。
+  /// 外した写真の Storage のファイルは、この変更がサーバーに届いたあとで Cloud Functions が消す。
   @override
-  Future<void> updateMemory(Memory memory) => _fire(
-    _pair.collection('memories').doc(memory.id).update({
-      'title': memory.title,
-      'date': ymd(memory.date),
-      'placeIds': memory.placeIds,
-      'photos': memory.photos,
-      'updatedAt': FieldValue.serverTimestamp(),
-    }),
-  );
+  Future<void> updateMemory(
+    Memory memory, {
+    List<String> addedPhotos = const [],
+    List<String> removedPhotos = const [],
+  }) {
+    final doc = _pair.collection('memories').doc(memory.id);
+    final batch = _db.batch()
+      ..update(doc, {
+        'title': memory.title,
+        'date': ymd(memory.date),
+        'placeIds': memory.placeIds,
+        if (addedPhotos.isNotEmpty)
+          'photos': FieldValue.arrayUnion(addedPhotos),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    if (removedPhotos.isNotEmpty) {
+      batch.update(doc, {
+        'photos': FieldValue.arrayRemove(removedPhotos),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    }
+    return _fire(batch.commit());
+  }
 
   @override
   Future<void> deleteMemory(String memoryId) =>
@@ -565,5 +595,28 @@ class FirestoreAppRepository implements AppRepository {
     final uid = _me;
     _pairId = null;
     return _fire(_db.doc('users/$uid').update({'pairId': FieldValue.delete()}));
+  }
+}
+
+/// コレクションの購読で届いた文書を、ID ごとにモデルにして覚えておく。届くたびに、変わった文書 (docChanges) だけを読み直し、
+/// 並びは届いた一覧 (問い合わせの順) に合わせる。読めない文書は飛ばす ([FirestoreAppRepository.tryParse])。
+class _ParsedDocs<T> {
+  _ParsedDocs(this.fromJson);
+
+  final T Function(Map<String, Object?>) fromJson;
+  final _byId = <String, T?>{};
+
+  List<T> update(QuerySnapshot<Map<String, dynamic>> q) {
+    for (final c in q.docChanges) {
+      if (c.type == DocumentChangeType.removed) {
+        _byId.remove(c.doc.id);
+      } else {
+        _byId[c.doc.id] = FirestoreAppRepository.tryParse(c.doc, fromJson);
+      }
+    }
+    return [
+      for (final d in q.docs)
+        if (_byId[d.id] case final T v) v,
+    ];
   }
 }

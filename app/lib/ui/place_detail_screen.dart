@@ -2,17 +2,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../data/hint_store.dart';
 import '../domain/memory_views.dart';
 import '../domain/models.dart';
 import '../domain/place_preview.dart';
 import '../domain/planning.dart';
 import '../state/app_controller.dart';
+import '../state/home_navigation.dart';
+import '../state/place_visits.dart';
 import 'confirm.dart';
 import 'date_pick_screen.dart';
 import 'format.dart';
-import 'home_shell.dart';
-import 'home_tab.dart' show skippedPlanIds;
 import 'l10n.dart';
 import 'make_memory_screen.dart';
 import 'map_pick_screen.dart';
@@ -48,7 +47,7 @@ class PlaceDetailScreen extends ConsumerWidget {
     final today = ref.watch(clockProvider)();
     final planned = upcomingPlanAt(data.plans, place.id, today);
     // 行った日は、思い出の日と過ぎた予定の日 (「行かなかった」を押した予定は除く)
-    final skipped = skippedPlanIds(ref.watch(dismissedHintsProvider));
+    final skipped = ref.watch(skippedPlanIdsProvider);
     final visits = visitDates(
       data.plans,
       data.memories,
@@ -260,8 +259,8 @@ class PlaceDetailScreen extends ConsumerWidget {
                   onPressed: () {
                     Navigator.of(context).popUntil((r) => r.isFirst);
                     ref
-                        .read(calendarDayRequestProvider.notifier)
-                        .show(planned.date);
+                        .read(homeRequestProvider.notifier)
+                        .showDay(planned.date);
                   },
                 ),
         ),

@@ -69,7 +69,7 @@ flowchart LR
 | --- | --- | --- |
 | `whoami` | | `{ email }` |
 | `reviewQueue` | | 確認待ちのイベント(`isThisWeekend` 付き)。次の週末に開くものが先 |
-| `events` | `status?`・`query?` | 終わっていないイベント。状態と、タイトルか会場名の部分一致で絞る(100 件まで) |
+| `events` | `status?`・`query?`・`cursor?` | 終わっていないイベントを、終わりが近い順に 100 件ずつ。返すのは `{ events, next }`。続きは `next` を `cursor` に渡して読む。状態は DB で絞り、タイトルか会場名の部分一致は読んでから絞る(1 回に読むのは 1000 件まで。全部は読まない) |
 | `event` | `id` | 1 件の詳細。取り出しの結果 `extracted` と、巡回先の名前と URL |
 | `reviewEvent` | `id`・`status`(`published`・`rejected`・`pending`)・`changes?` | 直して状態を決める。`changes` に書けるのは `title`・`genre`・`venueName`・`startsOn`・`endsOn`・`closedDates`・`hoursText`・`priceText`・`priceYen`・`requiresReservation`・`ticketUrl`・`sourceUrl`。`reviewedAt` を付ける(次の巡回で確認待ちに戻さないため) |
 | `sources` | | 巡回先と、終わっていない公開済み・確認待ちの件数 |

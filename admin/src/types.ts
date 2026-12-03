@@ -14,6 +14,12 @@ export interface EventRow {
   sourceUrl: string | null;
 }
 
+/** イベントの一覧の 1 回分。続きがあれば next を次の呼び出しの cursor に渡す。 */
+export interface EventPage {
+  events: EventRow[];
+  next: { endsOn: string; id: string } | null;
+}
+
 export interface QueueEvent extends EventRow {
   isThisWeekend: boolean;
 }

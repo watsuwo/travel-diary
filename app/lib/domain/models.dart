@@ -9,10 +9,27 @@ DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 String ymd(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
+/// 一覧から作った ID の表 (一覧は作ったあと変えないので、一覧ごとに覚えておける)。
+final _placeIndex = Expando<Map<String, Place>>();
+final _memoryIndex = Expando<Map<String, Memory>>();
+final _planIndex = Expando<Map<String, Plan>>();
+
+Map<String, T> _index<T>(List<T> items, String Function(T) id) => {
+  for (final x in items) id(x): x,
+};
+
 DateTime _parseYmd(String s) {
   final [y, m, d] = s.split('-').map(int.parse).toList();
   return DateTime(y, m, d);
 }
+
+/// 文字列の配列を読む。文字列でないものは捨てる。
+/// 場所の ID・写真のパスは相手も書ける値で、ルールでは配列の中身の型までは確かめられない
+/// (アプリを通さずに書かれた 1 つの値で、画面が落ちないように。docs/security.md)。
+List<String> _strings(Object? v) => switch (v) {
+  final List<Object?> l => l.whereType<String>().toList(),
+  _ => const [],
+};
 
 /// 作った時刻・直した時刻を読む。端末の中の JSON は ISO 8601 の文字列、Firestore からは DateTime
 /// (Timestamp を置き換えたもの。data/firestore_app_repository.dart) で届く。
@@ -404,7 +421,7 @@ class const Plan({
     createdBy: j['createdBy'] as String? ?? '',
     createdAt: _parseTime(j['createdAt']),
     updatedAt: _parseTime(j['updatedAt']),
-    placeIds: (j['placeIds'] as List<Object?>? ?? const []).cast<String>(),
+    placeIds: _strings(j['placeIds']),
     address: j['address'] as String? ?? '',
     startTime: switch (j['startTime']) {
       final String t when isTimeOfDay(t) => t,
@@ -455,8 +472,8 @@ class const Memory({
     createdAt: _parseTime(j['createdAt']),
     updatedAt: _parseTime(j['updatedAt']),
     planId: j['planId'] as String?,
-    placeIds: (j['placeIds'] as List<Object?>? ?? const []).cast<String>(),
-    photos: (j['photos'] as List<Object?>? ?? const []).cast<String>(),
+    placeIds: _strings(j['placeIds']),
+    photos: _strings(j['photos']),
   );
 }
 
@@ -587,11 +604,20 @@ class const AppData({
   Set<DateTime> get busyDays => {for (final days in busy.values) ...days};
 
   /// その ID の行きたい場所。消えていれば (相手が消したときなど) null。
-  Place? placeById(String? id) => places.where((p) => p.id == id).firstOrNull;
+  /// ID の表は、一覧ごとに 1 回だけ作って覚えておく (1 件探すたびに一覧を頭から見ない)。
+  Place? placeById(String? id) => id == null
+      ? null
+      : (_placeIndex[places] ??= _index(places, (p) => p.id))[id];
 
   /// その ID の思い出。消えていれば null。
-  Memory? memoryById(String? id) =>
-      memories.where((m) => m.id == id).firstOrNull;
+  Memory? memoryById(String? id) => id == null
+      ? null
+      : (_memoryIndex[memories] ??= _index(memories, (m) => m.id))[id];
+
+  /// その ID の予定。消えていれば null。
+  Plan? planById(String? id) => id == null
+      ? null
+      : (_planIndex[plans] ??= _index(plans, (p) => p.id))[id];
 
   static const version = 1;
 

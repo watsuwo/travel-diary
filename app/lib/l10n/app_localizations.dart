@@ -1113,6 +1113,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, other{写真{count}枚を読み込めませんでした。通信できる場所で、もう一度書き出してください。}}'**
   String exportMissingPhotos(int count);
 
+  /// 予定・思い出・行きたい場所の保存に失敗したときの知らせ (画面の下に一瞬出るもの)。画面は閉じず、もう一度押せる
+  ///
+  /// In ja, this message translates to:
+  /// **'保存できませんでした。もう一度試してください。'**
+  String get saveFailed;
+
   /// 書き出しに失敗したときの知らせ (画面の下に一瞬出るもの)
   ///
   /// In ja, this message translates to:

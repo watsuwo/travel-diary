@@ -670,6 +670,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get saveFailed => 'Couldn\'t save. Please try again';
+
+  @override
   String get exportFailed => 'Couldn\'t export. Please try again';
 
   @override

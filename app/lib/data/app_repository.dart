@@ -59,8 +59,13 @@ abstract interface class AppRepository {
 
   Future<void> addMemory(Memory memory);
 
-  /// 思い出の名前・日・行った場所・写真を書き換える。写真と作った人は変えない。
-  Future<void> updateMemory(Memory memory);
+  /// 思い出の名前・日・行った場所を書き換え、写真を [addedPhotos] だけ足して [removedPhotos] だけ外す。
+  /// 写真は並び全体を書き直さない (ふたりが同時に足し外ししても、相手の分を消さないように)。作った人は変えない。
+  Future<void> updateMemory(
+    Memory memory, {
+    List<String> addedPhotos = const [],
+    List<String> removedPhotos = const [],
+  });
 
   Future<void> deleteMemory(String memoryId);
 
@@ -245,8 +250,13 @@ abstract class WholeAppRepository implements AppRepository {
   Future<void> addMemory(Memory memory) =>
       _mutate((d) => d.copyWith(memories: [...d.memories, memory]));
 
+  /// 端末だけの版は、ひとりで書くので、写真も [memory] の並びをそのまま書く。
   @override
-  Future<void> updateMemory(Memory memory) => _mutate(
+  Future<void> updateMemory(
+    Memory memory, {
+    List<String> addedPhotos = const [],
+    List<String> removedPhotos = const [],
+  }) => _mutate(
     (d) => d.copyWith(
       memories: [for (final m in d.memories) m.id == memory.id ? memory : m],
     ),

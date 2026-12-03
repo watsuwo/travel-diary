@@ -169,6 +169,7 @@
   "unpairedStartOver": "Start over",
   "unpairedStartOverConfirm": "All places, plans, memories, and photos on this device will be deleted and you'll start over. Posts you haven't exported can't be recovered.",
   "exportMissingPhotos": "{count, plural, =1{Couldn't download 1 photo. Please export again with a network connection} other{Couldn't download {count} photos. Please export again with a network connection}}",
+  "saveFailed": "Couldn't save. Please try again",
   "exportFailed": "Couldn't export. Please try again",
   "placesShowMap": "Show map",
   "placesShowList": "Show list",

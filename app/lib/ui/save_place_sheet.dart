@@ -11,6 +11,8 @@ import '../state/app_controller.dart';
 import 'confirm.dart';
 import 'field_label.dart';
 import 'l10n.dart';
+import 'pick_field.dart';
+import 'save_action.dart';
 import 'map_pick_screen.dart';
 
 /// 03 保存シート。共有元の URL・名前・タグ・ひとことメモで行きたい場所を保存する。
@@ -188,27 +190,35 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
       final places = ref.read(appControllerProvider).value?.places ?? const [];
       final same = findSamePlace(places, name: _name.text, url: _url.text);
       if (same != null && !await _confirmDuplicate(same)) return;
-      setState(() => _saving = true);
-      await controller.addPlace(
-        name: _name.text.trim(),
-        tag: tag,
-        url: _url.text.trim(),
-        location: _location,
-      );
-    } else {
-      setState(() => _saving = true);
-      await controller.updatePlace(
-        editing.copyWith(
-          name: _name.text.trim(),
-          tag: tag,
-          clearTag: tag == null,
-          url: _url.text.trim(),
-          location: _location,
-          clearLocation: _location == null,
-        ),
-      );
+      if (!mounted) return;
     }
-    if (mounted) Navigator.of(context).pop();
+    setState(() => _saving = true);
+    final saved = await trySave(
+      context,
+      () => editing == null
+          ? controller.addPlace(
+              name: _name.text.trim(),
+              tag: tag,
+              url: _url.text.trim(),
+              location: _location,
+            )
+          : controller.updatePlace(
+              editing.copyWith(
+                name: _name.text.trim(),
+                tag: tag,
+                clearTag: tag == null,
+                url: _url.text.trim(),
+                location: _location,
+                clearLocation: _location == null,
+              ),
+            ),
+    );
+    if (!mounted) return;
+    if (saved) {
+      Navigator.of(context).pop();
+    } else {
+      setState(() => _saving = false);
+    }
   }
 
   /// 同じ場所がもうあるとき、それでも保存するか聞く。保存するなら true。
@@ -349,9 +359,22 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
                     ),
                     const SizedBox(height: 10),
                     // 住所は手で入れず、地図で位置を決める (URL から読み取れたら入っている)
-                    InkWell(
+                    PickField(
                       key: const Key('save.location'),
-                      borderRadius: BorderRadius.circular(14),
+                      icon: Icons.push_pin_outlined,
+                      decoration: _decoration(
+                        scheme,
+                        label: l.savePlaceLocationLabel,
+                        icon: Icons.push_pin_outlined,
+                        optionalIn: context,
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      value: _location == null
+                          ? null
+                          : (_locationLabel?.isNotEmpty ?? false)
+                          ? _locationLabel!
+                          : l.savePlaceLocationSet,
+                      placeholder: l.savePlaceLocationUnset,
                       onTap: () async {
                         final name = _name.text.trim();
                         final result = await pickLocationOnMap(
@@ -368,42 +391,16 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
                           _locationFromUrl = false;
                         });
                       },
-                      child: InputDecorator(
-                        decoration: _decoration(
-                          scheme,
-                          label: l.savePlaceLocationLabel,
-                          icon: Icons.push_pin_outlined,
-                          optionalIn: context,
-                        ).copyWith(suffixIcon: const Icon(Icons.chevron_right)),
-                        child: Text(
-                          _location == null
-                              ? l.savePlaceLocationUnset
-                              : (_locationLabel?.isNotEmpty ?? false)
-                              ? _locationLabel!
-                              : l.savePlaceLocationSet,
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            color: _location == null
-                                ? scheme.onSurfaceVariant
-                                : scheme.onSurface,
-                          ),
-                        ),
-                      ),
                     ),
                   ],
                 ),
               ),
             ),
             const SizedBox(height: 16),
-            FilledButton(
+            FormSaveButton(
               key: const Key('save.submit'),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(52),
-                textStyle: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+              label: l.commonSave,
               onPressed: _name.text.trim().isEmpty || _saving ? null : _save,
-              child: Text(l.commonSave),
             ),
           ],
         ),

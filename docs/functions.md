@@ -23,6 +23,8 @@ flowchart LR
     notifyMemoryAdded
     notifyPairChanged
     notifyQuestionAnswered
+    cleanUpMemoryPhotos
+    trackNotificationZone
   end
   subgraph Schedule["時刻で動く (Cloud Scheduler)"]
     flushNotificationQueue
@@ -32,6 +34,7 @@ flowchart LR
   end
   App --> FS[("Firestore")]
   Trigger --> FCM["Cloud Messaging"]
+  Trigger --> ST[("Storage")]
   Schedule --> FS
   Schedule --> FCM
 ```
@@ -90,15 +93,17 @@ App Check は求めない(Web の管理画面は登録していない)。運営�
 
 ### Firestore の変化で動く関数
 
-外から直接は呼べない。送り先はいつもそのペアの `members` から決める。決まりは `src/notify.ts` と [DESIGN.md](DESIGN.md) の「通知」。
+外から直接は呼べない。通知の送り先はいつもそのペアの `members` から決める。決まりは `src/notify.ts` と [DESIGN.md](DESIGN.md) の「通知」。
 
-| 関数 | きっかけ | 送る通知 |
+| 関数 | きっかけ | すること |
 | --- | --- | --- |
 | `notifyPlaceSaved` | `places` ができた | 相手が行きたい場所を保存した(続けて保存したらまとめる) |
 | `notifyPlanAdded` | `plans` ができた | 相手が予定を入れた |
 | `notifyMemoryAdded` | `memories` ができた | 相手が思い出を残した |
 | `notifyPairChanged` | `pairs/{pairId}` が変わった | 相手が加わった・ペアが解除された |
 | `notifyQuestionAnswered` | `questions` が書かれた | 相手が答えた・ふたりの答えがそろった |
+| `trackNotificationZone` | `users/{uid}` の通知の時間帯が変わった | その時間帯を `meta/notificationZones` に足す(毎時の通知が、その時刻の人だけを読むため) |
+| `cleanUpMemoryPhotos` | `memories` が変わった・消えた | 思い出から外した写真・消した思い出の写真を Storage から消す(`src/memoryPhotos.ts`)。アプリは手元の写真だけを消す。思い出の変更がサーバーに届いてから消すので、変更が断られたときに、思い出が指したままの写真を消さない。消すのはその思い出の置き場所の下だけ。失敗したらやり直し(`retry`)、もう消えたものは飛ばす |
 
 夜(各自の時間帯の 22 時〜8 時)の通知は `users/{uid}/notifyQueue` にためて、朝に送る。
 
@@ -107,9 +112,9 @@ App Check は求めない(Web の管理画面は登録していない)。運営�
 | 関数 | いつ | すること |
 | --- | --- | --- |
 | `flushNotificationQueue` | 毎時 | 朝になった人に、夜のあいだにためた通知を送る |
-| `sendScheduledNotifications` | 毎時 | 各自の時間帯で 9 時・20 時になった人に、予定の前日・翌朝の「思い出にする？」・記念日・1 年前の今日・削除の予告を送る |
+| `sendScheduledNotifications` | 毎時 | 各自の時間帯で 9 時・20 時になった人に、予定の前日・翌朝の「思い出にする？」・記念日・1 年前の今日・削除の予告を送る。全部のペアは読まない: `meta/notificationZones` から、いま 9 時・20 時の時間帯を選び、その時間帯の人(`users` の `notifications.timeZone`)と、その人が入っているペアだけを読む |
 | `purgeUnpairedPairs` | 毎日 4 時(東京) | 解除から 30 日たったペアの、ペアの下と写真を消す(1 回に 100 ペアまで) |
-| `sendWeekendSuggestions` | 木曜 20 時(東京) | 週末の案を使っているペアの今週末の案を作り、作れたらふたりに知らせる |
+| `sendWeekendSuggestions` | 木曜 20 時(東京) | 週末の案を使っているペアの今週末の案を作り、作れたらふたりに知らせる。地域のイベント・スポット・収集元は、1 回の実行で地域ごとに 1 回だけ読む(`sharedMaterials`) |
 
 時刻で動く関数は、時間の上限を 540 秒にし、ペア・人ごとに try で囲む(1 つの失敗で全員の分が止まらないように)。
 
