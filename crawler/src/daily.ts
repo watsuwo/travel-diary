@@ -28,7 +28,7 @@ export function emptyStats(): RunStats {
   return { pages_fetched: 0, pages_changed: 0, events_extracted: 0, failures: 0, errors: [] };
 }
 
-// 毎日の巡回。docs/features/event-collection.md の「1回の巡回でやること」。
+// 毎日の巡回。docs/event-collection.md の「1 回の巡回でやること」。
 export async function runDaily(deps: Deps, runStartedAt: string): Promise<RunResult> {
   const { store, fetcher } = deps;
   const stats = emptyStats();
