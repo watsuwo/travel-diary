@@ -408,7 +408,7 @@ abstract class AppLocalizations {
   /// 選んだ日に予定がないとき
   ///
   /// In ja, this message translates to:
-  /// **'予定はありません'**
+  /// **'予定はありません。'**
   String get calendarNoPlans;
 
   /// カレンダーの点の凡例と読み上げ: ふたりの予定がある日
@@ -732,7 +732,7 @@ abstract class AppLocalizations {
   /// 写真の保存に失敗したときの知らせ
   ///
   /// In ja, this message translates to:
-  /// **'写真を保存できませんでした。もう一度お試しください。'**
+  /// **'写真を保存できませんでした。もう一度試してください。'**
   String get memoryPhotoSaveFailed;
 
   /// 写真の何枚目か (思い出の詳細の写真の右上)
@@ -1176,7 +1176,7 @@ abstract class AppLocalizations {
   /// 場所の位置を消すボタン
   ///
   /// In ja, this message translates to:
-  /// **'位置を削除'**
+  /// **'位置を外す'**
   String get mapPickClear;
 
   /// 設定: 端末カレンダーの読み取りのスイッチ
@@ -1296,7 +1296,7 @@ abstract class AppLocalizations {
   /// ホームの案内カード
   ///
   /// In ja, this message translates to:
-  /// **'誕生日を登録しませんか'**
+  /// **'誕生日を登録する？'**
   String get homeBirthdayPromptTitle;
 
   /// ホームの案内カードの説明
@@ -1368,7 +1368,7 @@ abstract class AppLocalizations {
   /// これまでの質問が空のとき
   ///
   /// In ja, this message translates to:
-  /// **'答え合わせした質問は、まだありません'**
+  /// **'答え合わせした質問は、まだありません。'**
   String get questionHistoryEmpty;
 
   /// 相手の答えを行きたい場所として保存するボタン
@@ -1434,7 +1434,7 @@ abstract class AppLocalizations {
   /// 通知の種類「相手の動き」の説明
   ///
   /// In ja, this message translates to:
-  /// **'{name}が行きたい場所を保存した・予定を入れた・思い出を残したとき。夜（22時〜8時）の分は8時にまとめます。'**
+  /// **'{name}が行きたい場所を保存した・予定を入れた・思い出を残したとき。夜(22時〜8時)の分は8時にまとめます。'**
   String notificationsCategoryPartnerDetail(String name);
 
   /// 通知の種類: 予定の前日
@@ -1746,7 +1746,7 @@ abstract class AppLocalizations {
   /// 下の説明 (上の題 deleteAccountConsequenceApple を補う)
   ///
   /// In ja, this message translates to:
-  /// **'削除の前に、本人の確かめのために出ます。'**
+  /// **'削除の前に、本人確認のために出ます。'**
   String get deleteAccountConsequenceAppleDetail;
 
   /// アカウントの削除: 書き出しのボタンの前の説明
@@ -2724,7 +2724,7 @@ abstract class AppLocalizations {
   /// 場所詳細: 位置がないときの案内
   ///
   /// In ja, this message translates to:
-  /// **'まだ位置がありません。地図で位置を決めると、行きたいの地図にピンが立ちます。'**
+  /// **'まだ位置がありません。地図で位置を決めると、「行きたい」の地図にピンが立ちます。'**
   String get placeNoLocation;
 
   /// ホーム: 予定がないときの面の見出し
@@ -2964,7 +2964,7 @@ abstract class AppLocalizations {
   /// 思い出: 検索欄に、入力前に薄く出す文字
   ///
   /// In ja, this message translates to:
-  /// **'タイトル・場所名で検索'**
+  /// **'タイトル・場所名'**
   String get memoriesSearchHint;
 
   /// 並べ替えのシートの見出し
@@ -3240,7 +3240,7 @@ abstract class AppLocalizations {
   /// 写真の鍵の形が違うときの入力欄のエラー
   ///
   /// In ja, this message translates to:
-  /// **'鍵の形が違います。25 文字の鍵を入力してください。'**
+  /// **'鍵の形が違います。25文字の鍵を入力してください。'**
   String get photoKeyInvalid;
 
   /// 写真が開けないときの読み上げ (鍵がこの端末にない)

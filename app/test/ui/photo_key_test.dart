@@ -136,7 +136,7 @@ void main() {
     await t.pump();
     await t.tap(find.byKey(const Key('photoKey.save')));
     await t.pumpAndSettle();
-    expect(find.text('鍵の形が違います。25 文字の鍵を入力してください。'), findsOneWidget);
+    expect(find.text('鍵の形が違います。25文字の鍵を入力してください。'), findsOneWidget);
     expect(await keys.read('pair'), isNull);
 
     await t.enterText(

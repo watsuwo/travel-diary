@@ -217,7 +217,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get calendarAddPlanSubmit => '追加';
 
   @override
-  String get calendarNoPlans => '予定はありません';
+  String get calendarNoPlans => '予定はありません。';
 
   @override
   String get calendarLegendPlan => 'ふたりの予定';
@@ -400,7 +400,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoryPhotoSaveDenied => '写真を保存できませんでした。端末の設定で、写真への追加を許可してください。';
 
   @override
-  String get memoryPhotoSaveFailed => '写真を保存できませんでした。もう一度お試しください。';
+  String get memoryPhotoSaveFailed => '写真を保存できませんでした。もう一度試してください。';
 
   @override
   String memoryPhotoCounter(int index, int count) {
@@ -665,7 +665,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mapPickSave => 'この位置にする';
 
   @override
-  String get mapPickClear => '位置を削除';
+  String get mapPickClear => '位置を外す';
 
   @override
   String get calendarSyncTitle => '端末のカレンダーを使う';
@@ -733,7 +733,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get homeBirthdayPromptTitle => '誕生日を登録しませんか';
+  String get homeBirthdayPromptTitle => '誕生日を登録する？';
 
   @override
   String get homeBirthdayPromptBody =>
@@ -809,7 +809,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get questionHistory => 'これまでの質問';
 
   @override
-  String get questionHistoryEmpty => '答え合わせした質問は、まだありません';
+  String get questionHistoryEmpty => '答え合わせした質問は、まだありません。';
 
   @override
   String get questionAddToPlaces => '行きたい場所に保存';
@@ -845,7 +845,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String notificationsCategoryPartnerDetail(String name) {
-    return '$nameが行きたい場所を保存した・予定を入れた・思い出を残したとき。夜（22時〜8時）の分は8時にまとめます。';
+    return '$nameが行きたい場所を保存した・予定を入れた・思い出を残したとき。夜(22時〜8時)の分は8時にまとめます。';
   }
 
   @override
@@ -1043,7 +1043,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get deleteAccountConsequenceApple => 'Apple でもう一度ログインします';
 
   @override
-  String get deleteAccountConsequenceAppleDetail => '削除の前に、本人の確かめのために出ます。';
+  String get deleteAccountConsequenceAppleDetail => '削除の前に、本人確認のために出ます。';
 
   @override
   String get deleteAccountExportHint => '残しておきたい投稿は、削除の前に書き出してください。';
@@ -1592,7 +1592,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get placeMemoriesHeading => 'ここでの思い出';
 
   @override
-  String get placeNoLocation => 'まだ位置がありません。地図で位置を決めると、行きたいの地図にピンが立ちます。';
+  String get placeNoLocation => 'まだ位置がありません。地図で位置を決めると、「行きたい」の地図にピンが立ちます。';
 
   @override
   String get homeSuggestHeading => '次はどこ行く？';
@@ -1739,7 +1739,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get placesSearchHint => '場所名・地域';
 
   @override
-  String get memoriesSearchHint => 'タイトル・場所名で検索';
+  String get memoriesSearchHint => 'タイトル・場所名';
 
   @override
   String get listSortTitle => '並べ替え';
@@ -1890,7 +1890,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get photoKeySaved => '写真の鍵を保存しました';
 
   @override
-  String get photoKeyInvalid => '鍵の形が違います。25 文字の鍵を入力してください。';
+  String get photoKeyInvalid => '鍵の形が違います。25文字の鍵を入力してください。';
 
   @override
   String get photoLockedLabel => '写真の鍵がないため、開けません';
