@@ -121,8 +121,9 @@ class FirestoreAppRepository implements AppRepository {
     return Pair.fromJson(json);
   }
 
-  static T? _tryParse<T>(
-    QueryDocumentSnapshot<Map<String, dynamic>> d,
+  /// 文書をモデルにする。読めなければ (アプリを通さずに書かれた形のもの) ログに残して null。
+  static T? tryParse<T>(
+    DocumentSnapshot<Map<String, dynamic>> d,
     T Function(Map<String, Object?>) fromJson,
   ) {
     try {
@@ -292,14 +293,11 @@ class FirestoreAppRepository implements AppRepository {
       }
     }
 
-    List<T> docs<T>(
-      QuerySnapshot<Map<String, dynamic>> q,
-      T Function(Map<String, Object?>) fromJson,
-    ) => [
-      for (final d in q.docs)
-        // 読めない文書 (アプリを通さずに書かれた形のもの) は飛ばす。1 つのために一覧ごと止めない
-        if (_tryParse(d, fromJson) case final T v) v,
-    ];
+    // 届いた一覧のうち、変わった文書だけを読み直す (変わるたびに全部をモデルにしない。docChanges)
+    final placeDocs = _ParsedDocs(Place.fromJson);
+    final planDocs = _ParsedDocs(Plan.fromJson);
+    final memoryDocs = _ParsedDocs(Memory.fromJson);
+    final specialDayDocs = _ParsedDocs(SpecialDay.fromJson);
 
     subs
       ..add(
@@ -314,19 +312,19 @@ class FirestoreAppRepository implements AppRepository {
         pairRef.collection('places').orderBy('createdAt').snapshots().listen((
           q,
         ) {
-          places = docs(q, Place.fromJson);
+          places = placeDocs.update(q);
           emit();
         }, onError: out.addError),
       )
       ..add(
         pairRef.collection('plans').orderBy('date').snapshots().listen((q) {
-          plans = docs(q, Plan.fromJson);
+          plans = planDocs.update(q);
           emit();
         }, onError: out.addError),
       )
       ..add(
         pairRef.collection('memories').orderBy('date').snapshots().listen((q) {
-          memories = docs(q, Memory.fromJson);
+          memories = memoryDocs.update(q);
           emit();
         }, onError: out.addError),
       )
@@ -334,7 +332,7 @@ class FirestoreAppRepository implements AppRepository {
         pairRef.collection('specialDays').orderBy('date').snapshots().listen((
           q,
         ) {
-          specialDays = docs(q, SpecialDay.fromJson);
+          specialDays = specialDayDocs.update(q);
           emit();
         }, onError: out.addError),
       )
@@ -597,5 +595,28 @@ class FirestoreAppRepository implements AppRepository {
     final uid = _me;
     _pairId = null;
     return _fire(_db.doc('users/$uid').update({'pairId': FieldValue.delete()}));
+  }
+}
+
+/// コレクションの購読で届いた文書を、ID ごとにモデルにして覚えておく。届くたびに、変わった文書 (docChanges) だけを読み直し、
+/// 並びは届いた一覧 (問い合わせの順) に合わせる。読めない文書は飛ばす ([FirestoreAppRepository.tryParse])。
+class _ParsedDocs<T> {
+  _ParsedDocs(this.fromJson);
+
+  final T Function(Map<String, Object?>) fromJson;
+  final _byId = <String, T?>{};
+
+  List<T> update(QuerySnapshot<Map<String, dynamic>> q) {
+    for (final c in q.docChanges) {
+      if (c.type == DocumentChangeType.removed) {
+        _byId.remove(c.doc.id);
+      } else {
+        _byId[c.doc.id] = FirestoreAppRepository.tryParse(c.doc, fromJson);
+      }
+    }
+    return [
+      for (final d in q.docs)
+        if (_byId[d.id] case final T v) v,
+    ];
   }
 }

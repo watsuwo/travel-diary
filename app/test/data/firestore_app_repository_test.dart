@@ -75,6 +75,36 @@ void main() {
     expect(place.updatedAt.isBefore(before), isFalse);
   });
 
+  test('一覧が変わったときは、変わった文書だけを読み直す (ほかの文書のモデルは前のものを使い回す)', () async {
+    await db.doc('users/alice').set({'pairId': 'pair'});
+    await db.doc('pairs/pair').set({
+      'members': ['alice'],
+      'inviteCode': 'ABC234',
+    });
+    final stamp = Timestamp.fromDate(DateTime(2024));
+    Map<String, Object?> memory(String title, String date) => {
+      'title': title,
+      'date': date,
+      'createdAt': stamp,
+      'updatedAt': stamp,
+    };
+    await db.doc('pairs/pair/memories/a').set(memory('海', '2024-05-01'));
+    await db.doc('pairs/pair/memories/b').set(memory('山', '2024-05-02'));
+    final now = await follow(repo('alice', join: noJoin));
+    final before = now().memories;
+    expect(before.map((m) => m.id), ['a', 'b']);
+
+    await db.doc('pairs/pair/memories/b').update({'title': '高い山'});
+    await pumpEventQueue();
+    final after = now().memories;
+    expect(after.map((m) => m.title), ['海', '高い山']);
+    expect(identical(after[0], before[0]), isTrue);
+
+    await db.doc('pairs/pair/memories/a').delete();
+    await pumpEventQueue();
+    expect(now().memories.map((m) => m.id), ['b']);
+  });
+
   test('読めない文書 (アプリを通さずに書かれた形) は飛ばし、ほかの文書は読む', () async {
     await db.doc('users/alice').set({'pairId': 'pair'});
     await db.doc('pairs/pair').set({

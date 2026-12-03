@@ -1,4 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'settings_row.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/device_calendar_source.dart';
@@ -7,7 +10,6 @@ import '../data/notification_settings_store.dart';
 import '../state/notification_controller.dart';
 import '../state/app_controller.dart';
 import 'section_heading.dart';
-import 'settings_screen.dart';
 import 'l10n.dart';
 
 /// 設定の「通知」。種類ごとのオン・オフと、通知に中身を出すか (docs/DESIGN.md の「通知」)。

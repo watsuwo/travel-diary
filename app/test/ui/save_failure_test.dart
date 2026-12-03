@@ -36,7 +36,15 @@ class _FlakyRepository extends MemoryAppRepository {
 }
 
 bool _enabled(WidgetTester t, String key) =>
-    t.widget<ButtonStyleButton>(find.byKey(Key(key))).onPressed != null;
+    t
+        .widget<ButtonStyleButton>(
+          find.descendant(
+            of: find.byKey(Key(key)),
+            matching: find.byType(FilledButton),
+          ),
+        )
+        .onPressed !=
+    null;
 
 void main() {
   testWidgets('予定: 保存に失敗したら知らせ、もう一度押して保存できる', (t) async {

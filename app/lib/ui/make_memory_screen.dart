@@ -1,9 +1,11 @@
 import 'dart:io';
+
+import '../data/photo_picker.dart';
+
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/photo_library.dart';
@@ -14,21 +16,11 @@ import 'confirm.dart';
 import 'diary_calendar.dart';
 import 'format.dart';
 import 'l10n.dart';
+import 'pick_field.dart';
 import 'save_action.dart';
 import 'memory_photo.dart';
 import 'place_field.dart';
 import 'section_heading.dart';
-
-/// 写真を選ぶ処理。テストで差し替える。
-final photoPickerProvider = Provider<Future<List<String>> Function()>(
-  (ref) => () async {
-    final files = await ImagePicker().pickMultiImage(
-      maxWidth: 2048,
-      imageQuality: 85,
-    );
-    return [for (final f in files) f.path];
-  },
-);
 
 /// 08 思い出にする。写真は自動で上げず、本人が選んだものだけを残す。
 /// 予定から思い出にするときは、その日の写真を候補に並べる (iOS だけ。docs/DESIGN.md の「08 思い出にする: その日の写真の候補」)。
@@ -203,9 +195,12 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
             ),
             const SizedBox(height: 12),
             // 日付は、入力欄と同じ形の欄を押して選ぶ
-            InkWell(
-              borderRadius: BorderRadius.circular(14),
+            PickField(
               key: const Key('memory.date'),
+              labelText: l.planDateLabel,
+              icon: Icons.event,
+              value: formatDateWithYear(l, _date),
+              placeholder: '',
               onTap: () async {
                 final today = ref.read(clockProvider)();
                 final picked = await pickDiaryDate(
@@ -217,17 +212,6 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
                 );
                 if (picked != null && mounted) _changeDate(picked);
               },
-              child: InputDecorator(
-                decoration: InputDecoration(
-                  labelText: l.planDateLabel,
-                  prefixIcon: const Icon(Icons.event),
-                  suffixIcon: const Icon(Icons.expand_more),
-                ),
-                child: Text(
-                  formatDateWithYear(l, _date),
-                  style: Theme.of(context).textTheme.bodyLarge,
-                ),
-              ),
             ),
             const SizedBox(height: 12),
             // 行きたい場所から選ぶと、思い出の地図に出る
@@ -370,13 +354,10 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
         bottomNavigationBar: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(16),
-            child: FilledButton(
+            child: FormSaveButton(
               key: const Key('memory.save'),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(52),
-              ),
+              label: editing ? l.commonSave : l.makeMemorySave,
               onPressed: _title.text.trim().isEmpty || _saving ? null : _save,
-              child: Text(editing ? l.commonSave : l.makeMemorySave),
             ),
           ),
         ),
