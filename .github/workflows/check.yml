@@ -3,17 +3,49 @@
 #   backend: Firebase (firebase/) の Cloud Functions のテストと、セキュリティルールのテスト (エミュレーター)
 #   crawler: イベントの収集 (crawler/) の型・ユニットテストと、Firestore への書き込みのテスト (エミュレーター)
 #   admin: 運営の管理画面 (admin/) の型・ユニットテスト・ビルド
+# dev 向けの PR (only-changed) では、変わった場所に関わるジョブだけを流す (changes)。main 向けの PR・リリース・デプロイでは全部流す。
+# どのパスでどのジョブを流すかは docs/testing.md の「CI で流すもの」。
 name: check
 
 on:
   workflow_call:
+    inputs:
+      only-changed:
+        description: dev 向けの PR で、変わった場所に関わるジョブだけを流す
+        type: boolean
+        default: false
+    outputs:
+      integration:
+        description: アプリと Firebase のかみ合わせに関わる場所が変わったか (pr.yml が結合テストを流すかに使う)
+        value: ${{ jobs.changes.outputs.integration }}
 
 # GITHUB_TOKEN は既定で読み取りだけにする。書き込みが要るジョブは、ジョブの permissions で広げる
 permissions:
   contents: read
 
 jobs:
+  # 変わったファイルから、流すジョブを決める。ワークフロー (.github/) が変わったら全部流す
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.paths.outputs.app }}
+      backend: ${{ steps.paths.outputs.backend }}
+      crawler: ${{ steps.paths.outputs.crawler }}
+      admin: ${{ steps.paths.outputs.admin }}
+      integration: ${{ steps.paths.outputs.integration }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: paths
+        env:
+          ONLY_CHANGED: ${{ inputs.only-changed && github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'dev' }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: .github/scripts/changed-areas.sh
+
   check:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -38,6 +70,8 @@ jobs:
       - run: flutter test
 
   backend:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -76,6 +110,8 @@ jobs:
 
   # イベントの収集 (crawler/)。Node 26 で TypeScript をそのまま動かす。Firestore への書き込みはエミュレーターで確かめる
   crawler:
+    needs: changes
+    if: needs.changes.outputs.crawler == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -107,6 +143,8 @@ jobs:
           npm run test:crawler
 
   admin:
+    needs: changes
+    if: needs.changes.outputs.admin == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
