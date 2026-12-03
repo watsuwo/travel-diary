@@ -79,6 +79,41 @@ typedef ListTabItem<T> = ({T value, String label, int? count, Key? key});
 
 /// 一覧の上の切り替え (行きたい: 行きたい・行った・すべて / 思い出: タイムライン・アルバム・地図)。
 /// 枠で囲まず、選んでいるものを太く色づけして下線を引く。幅が足りないときは横に流せる。
+/// 文字を大きくしている (この倍率より大きい) か。並びを 1 行に詰めず、行を分けるかを決める。
+bool largeText(BuildContext context, [double above = 1.15]) =>
+    MediaQuery.textScalerOf(context).scale(1) > above;
+
+/// 一覧の上の、切り替え ([tabs]) と並べ替え ([sort]) の行。ふだんは 1 行に並べ、
+/// 文字を大きくしているときは、切り替えが切れないよう並べ替えを次の行の右に回す。
+class TabsWithSort extends StatelessWidget {
+  const TabsWithSort({super.key, required this.tabs, this.sort});
+
+  final Widget tabs;
+  final Widget? sort;
+
+  @override
+  Widget build(BuildContext context) {
+    final sort = this.sort;
+    if (sort == null) return tabs;
+    if (largeText(context)) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          tabs,
+          Align(alignment: AlignmentDirectional.centerEnd, child: sort),
+        ],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(child: tabs),
+        const SizedBox(width: 8),
+        sort,
+      ],
+    );
+  }
+}
+
 class ListTabs<T> extends StatelessWidget {
   const ListTabs({
     super.key,

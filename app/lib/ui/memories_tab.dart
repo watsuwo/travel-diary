@@ -150,25 +150,20 @@ class _MemoriesTabState extends ConsumerState<MemoriesTab> {
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(4, 0, 16, 4),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: _ViewPicker(
-                          view: _view,
-                          onChanged: (view) => setState(() => _view = view),
-                        ),
-                      ),
-                      if (_view != _View.map) ...[
-                        const SizedBox(width: 8),
-                        SortChip(
-                          key: const Key('memories.sort'),
-                          label: sortLabel,
-                          tooltip:
-                              '${l.listSortTitle}${l.listSeparator}$sortLabel',
-                          onPressed: _chooseSort,
-                        ),
-                      ],
-                    ],
+                  child: TabsWithSort(
+                    tabs: _ViewPicker(
+                      view: _view,
+                      onChanged: (view) => setState(() => _view = view),
+                    ),
+                    sort: _view == _View.map
+                        ? null
+                        : SortChip(
+                            key: const Key('memories.sort'),
+                            label: sortLabel,
+                            tooltip:
+                                '${l.listSortTitle}${l.listSeparator}$sortLabel',
+                            onPressed: _chooseSort,
+                          ),
                   ),
                 ),
                 Expanded(

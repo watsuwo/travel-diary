@@ -5,6 +5,7 @@ import '../domain/models.dart';
 import '../domain/planning.dart';
 import 'format.dart';
 import 'l10n.dart';
+import 'list_filter_widgets.dart' show largeText;
 
 /// 予定か行った日の一言 (「5月11日(土)に行く予定」「4月20日(土)に行った」)。どちらもなければ null。
 String? placeStatusText(AppLocalizations l, PlaceVisit visit, DateTime today) {
@@ -41,19 +42,21 @@ class PlaceRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final theme = Theme.of(context);
+    // 文字を大きくしているときは、補足の行を折り返して全部出す (行く予定の日などが切れないように)
+    final lines = largeText(context) ? 3 : 1;
     // 地域・タグがなければ、その行は出さない (空の行が残ると、名前が上に寄って、アイコンの高さの真ん中に来ない)
     final detail = [
       if (place.area case final area?) area.label,
       if (place.tag != null) placeTagLabel(l, place.tag!),
     ].join(l.listSeparator);
     // 予定か行った日・だれが保存したかは、地域とタグの行から分けて出す (途中で折れて読みにくくならないように)
-    final lines = [
+    final rows = [
       if (detail.isNotEmpty)
-        Text(detail, maxLines: 1, overflow: TextOverflow.ellipsis),
+        Text(detail, maxLines: lines, overflow: TextOverflow.ellipsis),
       if (status case final status?)
         Text(
           status,
-          maxLines: 1,
+          maxLines: lines,
           overflow: TextOverflow.ellipsis,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.primary,
@@ -63,18 +66,18 @@ class PlaceRow extends StatelessWidget {
       if (savedBy case final name?)
         Text(
           l.placeSavedBy(name),
-          maxLines: 1,
+          maxLines: lines,
           overflow: TextOverflow.ellipsis,
         ),
     ];
     return ListTile(
       title: Text(place.name, maxLines: 1, overflow: TextOverflow.ellipsis),
       // 補足が 1 行もなければ、名前だけの 1 行にする (アイコンと上下の真ん中にそろう)
-      subtitle: lines.isEmpty
+      subtitle: rows.isEmpty
           ? null
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: lines,
+              children: rows,
             ),
       leading: CircleAvatar(
         backgroundColor: theme.colorScheme.surfaceContainerHighest,

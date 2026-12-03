@@ -147,7 +147,8 @@ class AnswerRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 72,
+            // 名前の欄の幅は、文字の大きさに合わせて広げる (大きくすると名前が「け…」と切れないように)
+            width: MediaQuery.textScalerOf(context).scale(72),
             child: Text(
               name,
               style: theme.textTheme.bodyMedium?.copyWith(
