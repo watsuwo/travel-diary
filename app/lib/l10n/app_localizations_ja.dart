@@ -550,7 +550,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get unpairConsequenceNoApproval => '元に戻せません';
 
   @override
-  String get unpairConsequenceNoApprovalDetail => '相手の承認はいりません。';
+  String get unpairConsequenceNoApprovalDetail =>
+      'このペアには、あとから戻れません。相手の承認はいりません。';
 
   @override
   String unpairConsequenceDeletion(int days) {

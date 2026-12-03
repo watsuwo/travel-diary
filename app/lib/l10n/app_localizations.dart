@@ -1014,7 +1014,7 @@ abstract class AppLocalizations {
   /// 下の説明 (上の題 unpairConsequenceNoApproval を補う)
   ///
   /// In ja, this message translates to:
-  /// **'相手の承認はいりません。'**
+  /// **'このペアには、あとから戻れません。相手の承認はいりません。'**
   String get unpairConsequenceNoApprovalDetail;
 
   /// 解除すると起きること: 何日後にすべて削除する
