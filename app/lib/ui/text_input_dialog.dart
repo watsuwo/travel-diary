@@ -61,6 +61,8 @@ class _TextInputDialogState extends State<_TextInputDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       title: Text(widget.title),
+      // 文字を大きくしてキーボードが出ても、はみ出さずに保存まで届くように
+      scrollable: true,
       content: TextField(
         key: widget.fieldKey,
         controller: _controller,

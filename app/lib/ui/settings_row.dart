@@ -1,6 +1,8 @@
 // 設定・アカウント・通知などの画面で使う、設定の行とまとまり (docs/DESIGN.md「設定」)。
 import 'package:material_ui/material_ui.dart';
 
+import 'list_filter_widgets.dart' show largeText;
+
 /// 設定のまとまり。白いカードにのせ、行を線で区切る。
 /// 設定のまとまり。白いカードに行を並べ、行のあいだに線を引く (アカウントの画面でも使う)。
 class SettingsGroup extends StatelessWidget {
@@ -80,8 +82,11 @@ class SettingsRow extends StatelessWidget {
                   if (subtitle case final s? when s.isNotEmpty)
                     Text(
                       s,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
+                      // 文字を大きくしているときは切らずに全部出す (説明が途中で切れて読めなくならないように)
+                      maxLines: largeText(context) ? null : 3,
+                      overflow: largeText(context)
+                          ? null
+                          : TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),

@@ -194,16 +194,26 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
                     segments: [
                       ButtonSegment(
                         value: false,
-                        label: Text(
-                          l.pairingModeCreate,
-                          key: const Key('pairing.mode.create'),
+                        // 文字を大きくしても 1 行に収める (「手帳への参 / 加」と折れないように)
+                        label: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            l.pairingModeCreate,
+                            key: const Key('pairing.mode.create'),
+                            maxLines: 1,
+                          ),
                         ),
                       ),
                       ButtonSegment(
                         value: true,
-                        label: Text(
-                          l.pairingModeJoin,
-                          key: const Key('pairing.mode.join'),
+                        // 文字を大きくしても 1 行に収める (「手帳への参 / 加」と折れないように)
+                        label: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            l.pairingModeJoin,
+                            key: const Key('pairing.mode.join'),
+                            maxLines: 1,
+                          ),
                         ),
                       ),
                     ],

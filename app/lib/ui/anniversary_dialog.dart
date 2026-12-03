@@ -97,6 +97,8 @@ class _AnniversaryDialogState extends ConsumerState<_AnniversaryDialog> {
       title: Text(
         editing == null ? l.anniversaryAddTitle : l.anniversaryEditTitle,
       ),
+      // 文字を大きくしてキーボードが出ると、画面に収まらないことがあるのでスクロールできるようにする
+      scrollable: true,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
