@@ -1950,10 +1950,61 @@ class AppLocalizationsJa extends AppLocalizations {
   String get holidayCitizens => '国民の休日';
 
   @override
-  String get calendarLegendHoliday => '祝日';
-
-  @override
   String calendarHolidayLine(String name) {
     return '祝日: $name';
   }
+
+  @override
+  String get holidayShortNewYear => '元日';
+
+  @override
+  String get holidayShortComingOfAge => '成人の日';
+
+  @override
+  String get holidayShortFoundation => '建国記念';
+
+  @override
+  String get holidayShortEmperorBirthday => '天皇誕生';
+
+  @override
+  String get holidayShortVernalEquinox => '春分の日';
+
+  @override
+  String get holidayShortShowa => '昭和の日';
+
+  @override
+  String get holidayShortConstitution => '憲法記念';
+
+  @override
+  String get holidayShortGreenery => 'みどり';
+
+  @override
+  String get holidayShortChildren => 'こども';
+
+  @override
+  String get holidayShortMarine => '海の日';
+
+  @override
+  String get holidayShortMountain => '山の日';
+
+  @override
+  String get holidayShortRespectAged => '敬老の日';
+
+  @override
+  String get holidayShortAutumnalEquinox => '秋分の日';
+
+  @override
+  String get holidayShortSports => 'スポーツ';
+
+  @override
+  String get holidayShortCulture => '文化の日';
+
+  @override
+  String get holidayShortLaborThanksgiving => '勤労感謝';
+
+  @override
+  String get holidayShortSubstitute => '振替休日';
+
+  @override
+  String get holidayShortCitizens => '国民休日';
 }

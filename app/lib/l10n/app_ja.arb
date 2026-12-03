@@ -2630,10 +2630,6 @@
   "@holidayCitizens": {
     "description": "祝日の名前 (日本の国民の祝日)"
   },
-  "calendarLegendHoliday": "祝日",
-  "@calendarLegendHoliday": {
-    "description": "カレンダーの凡例: 祝日の印 (◆)"
-  },
   "calendarHolidayLine": "祝日: {name}",
   "@calendarHolidayLine": {
     "description": "カレンダー: 選んだ日が祝日のときの 1 行。日付の読み上げにも使う",
@@ -2642,5 +2638,77 @@
         "type": "String"
       }
     }
+  },
+  "holidayShortNewYear": "元日",
+  "@holidayShortNewYear": {
+    "description": "祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)"
+  },
+  "holidayShortComingOfAge": "成人の日",
+  "@holidayShortComingOfAge": {
+    "description": "祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)"
+  },
+  "holidayShortFoundation": "建国記念",
+  "@holidayShortFoundation": {
+    "description": "祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)"
+  },
+  "holidayShortEmperorBirthday": "天皇誕生",
+  "@holidayShortEmperorBirthday": {
+    "description": "祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)"
+  },
+  "holidayShortVernalEquinox": "春分の日",
+  "@holidayShortVernalEquinox": {
+    "description": "祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)"
+  },
+  "holidayShortShowa": "昭和の日",
+  "@holidayShortShowa": {
+    "description": "祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)"
+  },
+  "holidayShortConstitution": "憲法記念",
+  "@holidayShortConstitution": {
+    "description": "祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)"
+  },
+  "holidayShortGreenery": "みどり",
+  "@holidayShortGreenery": {
+    "description": "祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)"
+  },
+  "holidayShortChildren": "こども",
+  "@holidayShortChildren": {
+    "description": "祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)"
+  },
+  "holidayShortMarine": "海の日",
+  "@holidayShortMarine": {
+    "description": "祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)"
+  },
+  "holidayShortMountain": "山の日",
+  "@holidayShortMountain": {
+    "description": "祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)"
+  },
+  "holidayShortRespectAged": "敬老の日",
+  "@holidayShortRespectAged": {
+    "description": "祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)"
+  },
+  "holidayShortAutumnalEquinox": "秋分の日",
+  "@holidayShortAutumnalEquinox": {
+    "description": "祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)"
+  },
+  "holidayShortSports": "スポーツ",
+  "@holidayShortSports": {
+    "description": "祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)"
+  },
+  "holidayShortCulture": "文化の日",
+  "@holidayShortCulture": {
+    "description": "祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)"
+  },
+  "holidayShortLaborThanksgiving": "勤労感謝",
+  "@holidayShortLaborThanksgiving": {
+    "description": "祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)"
+  },
+  "holidayShortSubstitute": "振替休日",
+  "@holidayShortSubstitute": {
+    "description": "祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)"
+  },
+  "holidayShortCitizens": "国民休日",
+  "@holidayShortCitizens": {
+    "description": "祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)"
   }
 }

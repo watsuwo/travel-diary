@@ -2066,10 +2066,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String get holidayCitizens => 'Citizens\' Holiday';
 
   @override
-  String get calendarLegendHoliday => 'Holiday';
-
-  @override
   String calendarHolidayLine(String name) {
     return 'Holiday: $name';
   }
+
+  @override
+  String get holidayShortNewYear => 'New Year';
+
+  @override
+  String get holidayShortComingOfAge => 'Adults';
+
+  @override
+  String get holidayShortFoundation => 'Founding';
+
+  @override
+  String get holidayShortEmperorBirthday => 'Emperor';
+
+  @override
+  String get holidayShortVernalEquinox => 'Equinox';
+
+  @override
+  String get holidayShortShowa => 'Showa';
+
+  @override
+  String get holidayShortConstitution => 'Const.';
+
+  @override
+  String get holidayShortGreenery => 'Greenery';
+
+  @override
+  String get holidayShortChildren => 'Kids';
+
+  @override
+  String get holidayShortMarine => 'Marine';
+
+  @override
+  String get holidayShortMountain => 'Mountain';
+
+  @override
+  String get holidayShortRespectAged => 'Elders';
+
+  @override
+  String get holidayShortAutumnalEquinox => 'Equinox';
+
+  @override
+  String get holidayShortSports => 'Sports';
+
+  @override
+  String get holidayShortCulture => 'Culture';
+
+  @override
+  String get holidayShortLaborThanksgiving => 'Labor';
+
+  @override
+  String get holidayShortSubstitute => 'Day off';
+
+  @override
+  String get holidayShortCitizens => 'Day off';
 }
