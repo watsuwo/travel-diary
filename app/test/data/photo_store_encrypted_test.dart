@@ -170,10 +170,19 @@ void main() {
       return path;
     }
 
+    // 圏外のあいだに写真を足す。import が裏で始めた上げと、importWithoutWaiting の上げ直しは、
+    // どちらが先に走るか決まらない。失敗を 1 回だけにすると、2 回目が上がってしまうことがあるので、
+    // 待ち終わるまで失敗させ続け、終わったら通信を戻す。
+    Future<String> importOffline(FirebasePhotoStore s) async {
+      storage.failures = 1 << 30;
+      final path = await importWithoutWaiting(s);
+      storage.failures = 0;
+      return path;
+    }
+
     test('圏外などで失敗しても、次に上げ直すと上がる', () async {
       final s = store(root, MemoryPhotoKeyStore({'p1': key}));
-      storage.failures = 1;
-      final path = await importWithoutWaiting(s);
+      final path = await importOffline(s);
       expect(storage.objects, isEmpty);
       expect(errors, isNotEmpty);
       await s.retryUploads();
@@ -185,8 +194,7 @@ void main() {
     });
 
     test('アプリを起動し直しても、記録が残っていて上げ直せる', () async {
-      storage.failures = 1;
-      final path = await importWithoutWaiting(
+      final path = await importOffline(
         store(root, MemoryPhotoKeyStore({'p1': key})),
       );
       expect(storage.objects, isEmpty);
@@ -209,14 +217,12 @@ void main() {
 
     test('上がる前に思い出から外した写真・消した思い出の写真は、上げない', () async {
       final s = store(root, MemoryPhotoKeyStore({'p1': key}));
-      storage.failures = 1;
-      final path = await importWithoutWaiting(s);
+      final path = await importOffline(s);
       await s.deletePhotos(pairId: 'p1', memoryId: 'm1', photos: [path]);
       await s.retryUploads();
       expect(storage.objects, isEmpty);
 
-      storage.failures = 1;
-      await importWithoutWaiting(s);
+      await importOffline(s);
       await s.deleteMemory(pairId: 'p1', memoryId: 'm1', photos: const []);
       await s.retryUploads();
       expect(storage.objects, isEmpty);
