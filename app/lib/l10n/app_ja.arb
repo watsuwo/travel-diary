@@ -735,7 +735,7 @@
   "@unpairConsequenceNoApproval": {
     "description": "解除すると起きること: 相手の承認は要らない"
   },
-  "unpairConsequenceNoApprovalDetail": "相手の承認はいりません。",
+  "unpairConsequenceNoApprovalDetail": "このペアには、あとから戻れません。相手の承認はいりません。",
   "@unpairConsequenceNoApprovalDetail": {
     "description": "下の説明 (上の題 unpairConsequenceNoApproval を補う)"
   },

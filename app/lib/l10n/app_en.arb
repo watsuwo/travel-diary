@@ -152,7 +152,7 @@
   "unpairConsequenceSharing": "Sharing stops",
   "unpairConsequenceSharingDetail": "\"1 year ago today\" and \"Turn into a memory?\" will no longer appear.",
   "unpairConsequenceNoApproval": "This can't be undone",
-  "unpairConsequenceNoApprovalDetail": "Your partner's approval isn't needed.",
+  "unpairConsequenceNoApprovalDetail": "You can't come back to this pair later. Your partner's approval isn't needed.",
   "unpairConsequenceDeletion": "{days, plural, =1{Everything is deleted after 1 day} other{Everything is deleted after {days} days}}",
   "unpairConsequenceDeletionDetail": "All of your shared places, plans, memories, and photos.",
   "unpairConsequenceExport": "You can export until then",

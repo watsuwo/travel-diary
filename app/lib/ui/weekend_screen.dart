@@ -79,23 +79,6 @@ class _Body extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
         Text(weekendDateLabel(l, s), style: theme.textTheme.titleMedium),
-        // 気象庁の予報を使うときは、出典を書く (crawler/src/weather.ts)
-        if (s.weatherSummary case final w? when w.isNotEmpty)
-          Text(
-            l.weekendWeatherSource,
-            key: const Key('weekend.weatherSource'),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        // 駅のデータは国土数値情報 (crawler/stations/)。利用約款で、出典を書く
-        Text(
-          l.weekendStationSource,
-          key: const Key('weekend.stationSource'),
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
         const SizedBox(height: 4),
         Text(
           s.title,
@@ -125,6 +108,25 @@ class _Body extends StatelessWidget {
             child: Text(b),
           ),
         ],
+        // 出典は、日付と題のあいだに割り込まないよう、いちばん下にまとめる (2026-12-03)
+        const SizedBox(height: 24),
+        // 気象庁の予報を使うときは、出典を書く (crawler/src/weather.ts)
+        if (s.weatherSummary case final w? when w.isNotEmpty)
+          Text(
+            l.weekendWeatherSource,
+            key: const Key('weekend.weatherSource'),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        // 駅のデータは国土数値情報 (crawler/stations/)。利用約款で、出典を書く
+        Text(
+          l.weekendStationSource,
+          key: const Key('weekend.stationSource'),
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
       ],
     );
   }
