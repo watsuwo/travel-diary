@@ -54,7 +54,7 @@ export function App() {
   if (gate.kind === 'signedOut') {
     return (
       <main className="narrow">
-        <h1>おでかけ 運営</h1>
+        <h1>お出かけ 運営</h1>
         <p>運営の Google アカウントでログインしてください。</p>
         {usesEmulator && <p className="sub">エミュレーター(demo-odekake)につないでいます。</p>}
         <div className="actions">
@@ -98,7 +98,7 @@ function Console({ email }: { email: string | null }) {
   return (
     <div className="shell">
       <header className="masthead">
-        <a className="brand" href="#/">おでかけ 運営</a>
+        <a className="brand" href="#/">お出かけ 運営</a>
         <div className="identity">
           <span className="sub">{email}</span>
           <button type="button" className="text" onClick={() => void signOut(auth)}>ログアウト</button>

@@ -126,7 +126,7 @@ abstract class AppLocalizations {
   /// アプリの名前。ペアリング・ホーム・ロック画面の見出し
   ///
   /// In ja, this message translates to:
-  /// **'おでかけ'**
+  /// **'お出かけ'**
   String get appTitle;
 
   /// ペアリング画面の、アプリ名の下のひとこと (読点のあとで改行する)
@@ -378,7 +378,7 @@ abstract class AppLocalizations {
   /// LINE などで相手に送る招待のメッセージ
   ///
   /// In ja, this message translates to:
-  /// **'「おでかけ」でいっしょに行きたい場所を貯めよう。招待コード (写真の鍵つき): {code}'**
+  /// **'「お出かけ」でいっしょに行きたい場所を貯めよう。招待コード (写真の鍵つき): {code}'**
   String inviteMessage(String code);
 
   /// 前の月へ戻るボタンのツールチップ
@@ -954,7 +954,7 @@ abstract class AppLocalizations {
   /// ロックを解除するときに、OS の本人確認の画面に出す理由
   ///
   /// In ja, this message translates to:
-  /// **'「おでかけ」のロックを解除します'**
+  /// **'「お出かけ」のロックを解除します'**
   String get appLockUnlockReason;
 
   /// ロック画面の説明
@@ -2370,7 +2370,7 @@ abstract class AppLocalizations {
   /// 使い方: 共有の手順 2
   ///
   /// In ja, this message translates to:
-  /// **'「共有」を押して、アプリの一覧から「おでかけ」を選びます。'**
+  /// **'「共有」を押して、アプリの一覧から「お出かけ」を選びます。'**
   String get howToShareStep2;
 
   /// 使い方: 共有の手順 3
@@ -2532,7 +2532,7 @@ abstract class AppLocalizations {
   /// はじめての使い方: 手順 1 の説明
   ///
   /// In ja, this message translates to:
-  /// **'Instagram・食べログ・Google マップなどの「共有」から「おでかけ」を選ぶと、行きたい場所に入ります。'**
+  /// **'Instagram・食べログ・Google マップなどの「共有」から「お出かけ」を選ぶと、行きたい場所に入ります。'**
   String get introStep1Body;
 
   /// はじめての使い方: 手順 2 の見出し

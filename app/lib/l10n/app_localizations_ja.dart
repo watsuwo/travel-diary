@@ -28,7 +28,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get browseCommonList => '一覧で見る';
 
   @override
-  String get appTitle => 'おでかけ';
+  String get appTitle => 'お出かけ';
 
   @override
   String get appTagline => 'ふたりの「行きたい」を予定に、\n予定を思い出に。';
@@ -201,7 +201,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String inviteMessage(String code) {
-    return '「おでかけ」でいっしょに行きたい場所を貯めよう。招待コード (写真の鍵つき): $code';
+    return '「お出かけ」でいっしょに行きたい場所を貯めよう。招待コード (写真の鍵つき): $code';
   }
 
   @override
@@ -520,7 +520,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appLockEnableReason => 'アプリロックをオンにするために、本人確認をします';
 
   @override
-  String get appLockUnlockReason => '「おでかけ」のロックを解除します';
+  String get appLockUnlockReason => '「お出かけ」のロックを解除します';
 
   @override
   String get lockScreenLocked => 'ロック中';
@@ -1383,7 +1383,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get howToShareStep1 => 'Instagram・食べログ・Google マップなどで、行きたい場所のページを開きます。';
 
   @override
-  String get howToShareStep2 => '「共有」を押して、アプリの一覧から「おでかけ」を選びます。';
+  String get howToShareStep2 => '「共有」を押して、アプリの一覧から「お出かけ」を選びます。';
 
   @override
   String get howToShareStep3 => '名前を確かめて、タグを選んで保存します。';
@@ -1486,7 +1486,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get introStep1Body =>
-      'Instagram・食べログ・Google マップなどの「共有」から「おでかけ」を選ぶと、行きたい場所に入ります。';
+      'Instagram・食べログ・Google マップなどの「共有」から「お出かけ」を選ぶと、行きたい場所に入ります。';
 
   @override
   String get introStep2Title => '予定にする';
