@@ -30,12 +30,11 @@ gh pr list --base dev --state open    # まだ dev に入っていない PR
 
 ## 3. 「新機能」の文面を書く
 
-次の4つのファイルを **上書き** する(前回の文面は残さない)。
+次の3つのファイルを **上書き** する(前回の文面は残さない)。App Store は日本語だけで載せている(英語の名前が取れなかった。`docs/release-flow.md` 第5章)。
 
 | ファイル | 言語 | 上限 |
 | --- | --- | --- |
 | `app/ios/fastlane/metadata/ja/release_notes.txt` | 日本語 | 4000字 |
-| `app/ios/fastlane/metadata/en-US/release_notes.txt` | 英語 | 4000字 |
 | `app/android/fastlane/metadata/android/ja-JP/changelogs/default.txt` | 日本語 | **500字** |
 | `app/android/fastlane/metadata/android/en-US/changelogs/default.txt` | 英語 | **500字** |
 
@@ -51,7 +50,7 @@ gh pr list --base dev --state open    # まだ dev に入っていない PR
 
 | 変更 | 直すもの / 人の作業 |
 | --- | --- |
-| 目立つ機能を足した | App Store の説明文 `app/ios/fastlane/metadata/{ja,en-US}/description.txt`(`promote` で送られる)。Google Play の説明文は Play Console への入力が人の作業 |
+| 目立つ機能を足した | App Store の説明文 `app/ios/fastlane/metadata/ja/description.txt`(`promote` で送られる)。Google Play の説明文は Play Console への入力が人の作業 |
 | 画面の見た目が変わった | スクリーンショットの撮り直し(人の作業) |
 | 写真・位置情報・トラッキング・保存データ・外部の通信 | App のプライバシー / データ セーフティの申告の見直し(人の作業) |
 | 権限・Info.plist・AndroidManifest | 審査で聞かれそうな点を PR に書く |
