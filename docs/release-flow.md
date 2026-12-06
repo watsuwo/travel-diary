@@ -123,9 +123,10 @@ Claude が `/release` のときに前回のタグからのコミットを読ん�
 | ファイル | 内容 | 上限 |
 | --- | --- | --- |
 | `app/ios/fastlane/metadata/ja/release_notes.txt` | App Store「このバージョンの新機能」(日本語) | 4000字 |
-| `app/ios/fastlane/metadata/en-US/release_notes.txt` | 同(英語) | 4000字 |
 | `app/android/fastlane/metadata/android/ja-JP/changelogs/default.txt` | Google Play「リリースノート」(日本語) | 500字 |
 | `app/android/fastlane/metadata/android/en-US/changelogs/default.txt` | 同(英語) | 500字 |
+
+App Store は日本語(`ja`)だけで載せる。英語の名前「Odekake」は App Store でほかのアプリに使われていて登録できなかったので、2026-12-07 に `app/ios/fastlane/metadata/en-US/` を消した。アプリの中の英語の表示(端末の言語が英語のとき)とホーム画面の名前 Odekake はそのまま。英語で載せ直すときは、ほかと重ならない名前(例: 「Odekake: Date Plans for Two」)にして `en-US/` を足す。Google Play は名前が重なっても登録できるので、英語の掲載を残す。
 
 | `app/ios/fastlane/metadata/<言語>/subtitle.txt` | App Store のサブタイトル | 30字 |
 | `app/ios/fastlane/metadata/<言語>/description.txt` | App Store の説明文 | 4000字 |
