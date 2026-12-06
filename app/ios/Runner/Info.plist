@@ -12,7 +12,7 @@
 		<string>en</string>
 	</array>
 	<key>CFBundleDisplayName</key>
-	<string>おでかけ</string>
+	<string>お出かけ</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -93,13 +93,6 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<key>UISupportedInterfaceOrientations~ipad</key>
-	<array>
-		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationPortraitUpsideDown</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
-	</array>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>思い出の写真を、写真ライブラリに保存するために使います。</string>
 	<key>NSPhotoLibraryUsageDescription</key>
@@ -115,6 +108,6 @@
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>地図の表示に使う部品が位置情報の機能を含むため、この説明を付けています。現在地は取得も保存もしません。</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>アプリロックがオンのとき、「おでかけ」を開くときに本人確認をするために使います。</string>
+	<string>アプリロックがオンのとき、「お出かけ」を開くときに本人確認をするために使います。</string>
 </dict>
 </plist>

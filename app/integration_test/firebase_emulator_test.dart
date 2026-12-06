@@ -376,11 +376,16 @@ void main() {
     expect((await mine.searchStations('キヨスミ')).map((s) => s.id), ['kiyosumi']);
     expect((await mine.searchStations('清澄')).single.name, '清澄白河');
 
-    final weekId = ymd(weekendSaturday(DateTime.now()));
+    // 関数は日本時間で「今週末」を決める (functions.ts の TIME_ZONE)。CI のエミュレーターの端末は UTC なので、
+    // 日本時間の今日から求める。端末の今日を使うと、UTC の日曜 15 時〜24 時 (日本ではもう月曜) に、前の週末を見てしまう
+    final jst = DateTime.now().toUtc().add(const Duration(hours: 9));
+    final weekId = ymd(weekendSaturday(DateTime(jst.year, jst.month, jst.day)));
     final seen = <WeekendState>[];
     final sub = theirs
         .watch(pairId: kenta.now.pair!.id, weekId: weekId)
         .listen(seen.add);
+    // 途中で落ちても購読を残さない (残ると、ペアのデータが消えたあとに読めないエラーが、次のテストに出る)
+    addTearDown(sub.cancel);
     expect(
       await mine.saveSettings(
         stationId: 'kiyosumi',
@@ -422,7 +427,6 @@ void main() {
           .size,
       1,
     );
-    await sub.cancel();
   });
 
   testWidgets('ペアを作ると、ルールを通ってペア・招待コード・自分のペアが書かれる。招待コードはだれも読めない', (t) async {

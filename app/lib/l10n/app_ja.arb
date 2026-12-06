@@ -26,7 +26,7 @@
   "@browseCommonList": {
     "description": "地図に表示できない場所を一覧で見る"
   },
-  "appTitle": "おでかけ",
+  "appTitle": "お出かけ",
   "@appTitle": {
     "description": "アプリの名前。ペアリング・ホーム・ロック画面の見出し"
   },
@@ -237,7 +237,7 @@
   "@inviteReissued": {
     "description": "招待コードを新しくしたときの知らせ"
   },
-  "inviteMessage": "「おでかけ」でいっしょに行きたい場所を貯めよう。招待コード (写真の鍵つき): {code}",
+  "inviteMessage": "「お出かけ」でいっしょに行きたい場所を貯めよう。招待コード (写真の鍵つき): {code}",
   "@inviteMessage": {
     "description": "LINE などで相手に送る招待のメッセージ",
     "placeholders": {
@@ -695,7 +695,7 @@
   "@appLockEnableReason": {
     "description": "アプリロックをオンにするときに、OS の本人確認の画面に出す理由"
   },
-  "appLockUnlockReason": "「おでかけ」のロックを解除します",
+  "appLockUnlockReason": "「お出かけ」のロックを解除します",
   "@appLockUnlockReason": {
     "description": "ロックを解除するときに、OS の本人確認の画面に出す理由"
   },
@@ -1846,7 +1846,7 @@
   "@howToShareStep1": {
     "description": "使い方: 共有の手順 1"
   },
-  "howToShareStep2": "「共有」を押して、アプリの一覧から「おでかけ」を選びます。",
+  "howToShareStep2": "「共有」を押して、アプリの一覧から「お出かけ」を選びます。",
   "@howToShareStep2": {
     "description": "使い方: 共有の手順 2"
   },
@@ -1984,7 +1984,7 @@
   "@introStep1Title": {
     "description": "はじめての使い方: 手順 1 の見出し"
   },
-  "introStep1Body": "Instagram・食べログ・Google マップなどの「共有」から「おでかけ」を選ぶと、行きたい場所に入ります。",
+  "introStep1Body": "Instagram・食べログ・Google マップなどの「共有」から「お出かけ」を選ぶと、行きたい場所に入ります。",
   "@introStep1Body": {
     "description": "はじめての使い方: 手順 1 の説明"
   },
