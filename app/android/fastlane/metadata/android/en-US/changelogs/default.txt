@@ -1,5 +1,1 @@
-・With larger text, the bottom tabs, buttons, place list, settings, and dialogs no longer cut off or overflow.
-・The count badge on "Filters" no longer covers the button text.
-・"Dissolve pair" now explains that you can't come back to the same pair later.
-・Weather and station credits in "Weekend idea" are now at the bottom of the screen.
-・Wording across the app is now more consistent.
+Bug fixes and performance improvements.
