@@ -26,7 +26,7 @@
   "@browseCommonList": {
     "description": "地図に表示できない場所を一覧で見る"
   },
-  "appTitle": "おでかけ",
+  "appTitle": "お出かけ",
   "@appTitle": {
     "description": "アプリの名前。ペアリング・ホーム・ロック画面の見出し"
   },
@@ -237,7 +237,7 @@
   "@inviteReissued": {
     "description": "招待コードを新しくしたときの知らせ"
   },
-  "inviteMessage": "「おでかけ」でいっしょに行きたい場所を貯めよう。招待コード (写真の鍵つき): {code}",
+  "inviteMessage": "「お出かけ」でいっしょに行きたい場所を貯めよう。招待コード (写真の鍵つき): {code}",
   "@inviteMessage": {
     "description": "LINE などで相手に送る招待のメッセージ",
     "placeholders": {
@@ -262,7 +262,7 @@
   "@calendarAddPlanSubmit": {
     "description": "予定を足すダイアログの確定ボタン"
   },
-  "calendarNoPlans": "予定はありません",
+  "calendarNoPlans": "予定はありません。",
   "@calendarNoPlans": {
     "description": "選んだ日に予定がないとき"
   },
@@ -521,7 +521,7 @@
   "@memoryPhotoSaveDenied": {
     "description": "写真の保存が許可されていないときの知らせ"
   },
-  "memoryPhotoSaveFailed": "写真を保存できませんでした。もう一度お試しください。",
+  "memoryPhotoSaveFailed": "写真を保存できませんでした。もう一度試してください。",
   "@memoryPhotoSaveFailed": {
     "description": "写真の保存に失敗したときの知らせ"
   },
@@ -695,7 +695,7 @@
   "@appLockEnableReason": {
     "description": "アプリロックをオンにするときに、OS の本人確認の画面に出す理由"
   },
-  "appLockUnlockReason": "「おでかけ」のロックを解除します",
+  "appLockUnlockReason": "「お出かけ」のロックを解除します",
   "@appLockUnlockReason": {
     "description": "ロックを解除するときに、OS の本人確認の画面に出す理由"
   },
@@ -735,7 +735,7 @@
   "@unpairConsequenceNoApproval": {
     "description": "解除すると起きること: 相手の承認は要らない"
   },
-  "unpairConsequenceNoApprovalDetail": "相手の承認はいりません。",
+  "unpairConsequenceNoApprovalDetail": "このペアには、あとから戻れません。相手の承認はいりません。",
   "@unpairConsequenceNoApprovalDetail": {
     "description": "下の説明 (上の題 unpairConsequenceNoApproval を補う)"
   },
@@ -873,7 +873,7 @@
   "@mapPickSave": {
     "description": "場所の位置を決める画面の保存ボタン"
   },
-  "mapPickClear": "位置を削除",
+  "mapPickClear": "位置を外す",
   "@mapPickClear": {
     "description": "場所の位置を消すボタン"
   },
@@ -974,7 +974,7 @@
       }
     }
   },
-  "homeBirthdayPromptTitle": "誕生日を登録しませんか",
+  "homeBirthdayPromptTitle": "誕生日を登録する？",
   "@homeBirthdayPromptTitle": {
     "description": "ホームの案内カード"
   },
@@ -1037,7 +1037,7 @@
   "@questionHistory": {
     "description": "答え合わせが済んだ質問の一覧へ進むボタンと、その画面の見出し"
   },
-  "questionHistoryEmpty": "答え合わせした質問は、まだありません",
+  "questionHistoryEmpty": "答え合わせした質問は、まだありません。",
   "@questionHistoryEmpty": {
     "description": "これまでの質問が空のとき"
   },
@@ -1086,7 +1086,7 @@
       }
     }
   },
-  "notificationsCategoryPartnerDetail": "{name}が行きたい場所を保存した・予定を入れた・思い出を残したとき。夜（22時〜8時）の分は8時にまとめます。",
+  "notificationsCategoryPartnerDetail": "{name}が行きたい場所を保存した・予定を入れた・思い出を残したとき。夜(22時〜8時)の分は8時にまとめます。",
   "@notificationsCategoryPartnerDetail": {
     "description": "通知の種類「相手の動き」の説明",
     "placeholders": {
@@ -1365,7 +1365,7 @@
   "@deleteAccountConsequenceApple": {
     "description": "アカウントの削除: Apple でログインしているとき (iOS)。Apple のトークンを取り消すためにログインし直す"
   },
-  "deleteAccountConsequenceAppleDetail": "削除の前に、本人の確かめのために出ます。",
+  "deleteAccountConsequenceAppleDetail": "削除の前に、本人確認のために出ます。",
   "@deleteAccountConsequenceAppleDetail": {
     "description": "下の説明 (上の題 deleteAccountConsequenceApple を補う)"
   },
@@ -1846,7 +1846,7 @@
   "@howToShareStep1": {
     "description": "使い方: 共有の手順 1"
   },
-  "howToShareStep2": "「共有」を押して、アプリの一覧から「おでかけ」を選びます。",
+  "howToShareStep2": "「共有」を押して、アプリの一覧から「お出かけ」を選びます。",
   "@howToShareStep2": {
     "description": "使い方: 共有の手順 2"
   },
@@ -1984,7 +1984,7 @@
   "@introStep1Title": {
     "description": "はじめての使い方: 手順 1 の見出し"
   },
-  "introStep1Body": "Instagram・食べログ・Google マップなどの「共有」から「おでかけ」を選ぶと、行きたい場所に入ります。",
+  "introStep1Body": "Instagram・食べログ・Google マップなどの「共有」から「お出かけ」を選ぶと、行きたい場所に入ります。",
   "@introStep1Body": {
     "description": "はじめての使い方: 手順 1 の説明"
   },
@@ -2130,7 +2130,7 @@
   "@placeMemoriesHeading": {
     "description": "場所詳細: この場所の思い出の見出し"
   },
-  "placeNoLocation": "まだ位置がありません。地図で位置を決めると、行きたいの地図にピンが立ちます。",
+  "placeNoLocation": "まだ位置がありません。地図で位置を決めると、「行きたい」の地図にピンが立ちます。",
   "@placeNoLocation": {
     "description": "場所詳細: 位置がないときの案内"
   },
@@ -2335,7 +2335,7 @@
   "@placesSearchHint": {
     "description": "行きたい: 検索欄に、入力前に薄く出す文字"
   },
-  "memoriesSearchHint": "タイトル・場所名で検索",
+  "memoriesSearchHint": "タイトル・場所名",
   "@memoriesSearchHint": {
     "description": "思い出: 検索欄に、入力前に薄く出す文字"
   },
@@ -2550,7 +2550,7 @@
   "@photoKeySaved": {
     "description": "写真の鍵を保存したときの知らせ"
   },
-  "photoKeyInvalid": "鍵の形が違います。25 文字の鍵を入力してください。",
+  "photoKeyInvalid": "鍵の形が違います。25文字の鍵を入力してください。",
   "@photoKeyInvalid": {
     "description": "写真の鍵の形が違うときの入力欄のエラー"
   },

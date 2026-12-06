@@ -589,7 +589,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unpairConsequenceNoApprovalDetail =>
-      'Your partner\'s approval isn\'t needed.';
+      'You can\'t come back to this pair later. Your partner\'s approval isn\'t needed.';
 
   @override
   String unpairConsequenceDeletion(int days) {

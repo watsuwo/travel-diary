@@ -55,4 +55,22 @@ void main() {
     expect(repo.data!.specialDays, isEmpty);
     expect(find.byKey(Key('settings.anniversary.${added.id}')), findsNothing);
   });
+
+  // 文字を大きくして (2 倍)、キーボードで画面の下が隠れても、ダイアログがはみ出さず、保存まで届く
+  testWidgets('文字を大きくしてキーボードが出ても、記念日のダイアログがはみ出さない', (t) async {
+    final repo = MemoryAppRepository(seededData(withPartner: true));
+    await t.pumpWidget(testApp(testOverrides(repo: repo)));
+    await t.pumpAndSettle();
+    await openSettings(t);
+    t.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    t.view.viewInsets = FakeViewPadding(bottom: 300 * t.view.devicePixelRatio);
+    addTearDown(t.view.resetViewInsets);
+    await t.pumpAndSettle();
+    await tapTile(t, 'settings.addAnniversary');
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+    await t.ensureVisible(find.byKey(const Key('anniversary.date')));
+    expect(find.byKey(const Key('anniversary.save')), findsOneWidget);
+  });
 }

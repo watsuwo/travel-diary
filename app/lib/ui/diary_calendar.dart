@@ -8,7 +8,7 @@ import 'format.dart';
 import 'l10n.dart';
 
 /// 予定を見るときも、思い出や予定の日を選ぶときも、同じ月の表を使う。
-/// 年月は、別のシートを重ねず、このシートの中で月の表を年月のホイールに切り替えて選ぶ (docs/DESIGN.md「日付の選び方」)。
+/// 年月は、別のシートを重ねず、このシートの中で月の表を年月のホイールに切り替えて選ぶ (docs/DESIGN.md「06 日付を選ぶ」の「年月の選び方」)。
 Future<DateTime?> pickDiaryDate(
   BuildContext context, {
   required DateTime initial,

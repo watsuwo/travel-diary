@@ -362,4 +362,22 @@ void main() {
     expect(listed(t, titles), ['水族館デート', '散歩', '誕生日']);
     expect(store.memorySort, MemorySort.oldest);
   });
+
+  testWidgets('「絞り込み」の条件の数の印は、ボタンの文字にかぶらない', (t) async {
+    await openPlaces(t);
+    await openFilters(t);
+    for (final label in ['お店', '自然']) {
+      await tapVisible(t, find.widgetWithText(FilterChip, label));
+    }
+    await apply(t);
+    final button = find.byKey(const Key('places.filters'));
+    final count = t.getRect(
+      find.descendant(of: button, matching: find.text('2')),
+    );
+    final label = t.getRect(
+      find.descendant(of: button, matching: find.text('絞り込み')),
+    );
+    // 数の文字のまわりの丸 (左右に 4 の余白) まで含めて比べる
+    expect(count.inflate(4).overlaps(label), isFalse);
+  });
 }

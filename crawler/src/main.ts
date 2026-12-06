@@ -1,4 +1,4 @@
-// イベントの定期収集。docs/features/event-collection.md を参照。
+// イベントの定期収集。docs/event-collection.md を参照。
 //
 //   node src/main.ts daily            毎日の巡回
 //   node src/main.ts verify-thursday  次の週末のイベントを提案の前に取り直す

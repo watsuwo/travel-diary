@@ -10,7 +10,7 @@ flowchart TB
     CR["収集のユニット<br/>crawler/test"]
     AD["管理画面<br/>admin/test・型・ビルド"]
   end
-  subgraph Main["main 向けの PR と手動 (e2e)"]
+  subgraph Main["main 向けの PR・かみ合わせが変わった PR・手動 (e2e)"]
     IT["結合<br/>本物の SDK とエミュレーター"]
     SM["E2E (スモーク)<br/>端末で一周"]
   end
@@ -26,11 +26,35 @@ flowchart TB
 | --- | --- | --- | --- | --- | --- |
 | ユニット | `app/test/` | ロジック (日付・提案・記念日)、保存データの形、状態の変わり方、画面の操作と表示 | 偽物 | `flutter test` | PR ごと (`check / check`) |
 | Firebase のユニット | `firebase/tests/`・`firebase/functions/src/**/*.test.ts`・`firebase/functions/src/suggestion/*.emulator.ts`・`firebase/functions/src/consoles/*.emulator.ts` | セキュリティルールの許す・拒む (ペアでない人・ログインしていない人を含む)、Cloud Functions の判定 | ルールはエミュレーター、Functions は判定だけ (週末の案と管理画面の関数は、Firestore を読み書きするのでエミュレーター) | `cd firebase && npm test`、`cd firebase/functions && npm test`、`cd firebase && npm run test:suggestion` | PR ごと (`check / backend`) |
-| 結合 | `app/integration_test/firebase_emulator_test.dart` | アプリの Firebase の部分を本物の SDK でエミュレーターにつないだときに、ルール・joinPair・サーバーの時刻・Storage とかみ合い、相手の変更が届くこと。通知の Functions が、まとめる・夜は朝まで取っておく、をすること(実際の送信はエミュレーターにないので、Functions が書く文書を見る) | 本物 (Local Emulator Suite) | 下の「結合テストの動かし方」 | main 向けの PR と手動 (`e2e`) |
+| 結合 | `app/integration_test/firebase_emulator_test.dart` | アプリの Firebase の部分を本物の SDK でエミュレーターにつないだときに、ルール・joinPair・サーバーの時刻・Storage とかみ合い、相手の変更が届くこと。通知の Functions が、まとめる・夜は朝まで取っておく、をすること(実際の送信はエミュレーターにないので、Functions が書く文書を見る) | 本物 (Local Emulator Suite) | 下の「結合テストの動かし方」 | main 向けの PR、かみ合わせが変わった dev 向けの PR、手動 (`e2e`) |
 | 収集のユニット | `crawler/test/*.test.ts`・`crawler/test/*.emulator.ts` | 取り出し・確かめ・天気の読み方・駅の CSV。Firestore への書き込み (確認待ちで足す・会期が変わったら確認待ちに戻す・重なりを足さない) と毎日の巡回 | 取り出しは偽物、書き込みはエミュレーター | `cd crawler && npm test`、`cd firebase && npm run test:crawler` | PR ごと (`check / crawler`) |
 | 管理画面 | `admin/test/*.test.ts` | 日付の書き方・休館日の入力・リンクを http・https に絞ること。型 (関数の返す形) とビルド。画面の動きは手元のエミュレーターで確かめる ([consoles.md](consoles.md) の「手元で動かす」) | 使わない | `cd admin && npm run typecheck && npm test && npm run build` | PR ごと (`check / admin`) |
-| E2E (スモーク) | `app/integration_test/smoke_test.dart` | 端末の上で、起動から主な画面を一周して落ちないこと | 偽物 | `flutter drive` (ファイルの先頭のコメント) | main 向けの PR と手動 (`e2e`)。Issue から作る PR は `implement.yml` |
+| E2E (スモーク) | `app/integration_test/smoke_test.dart` | 端末の上で、起動から主な画面を一周して落ちないこと | 偽物 | `flutter drive` (ファイルの先頭のコメント) | 結合と同じ (`e2e`)。Issue から作る PR は `implement.yml` |
 | 画面ツアー | `app/integration_test/screen_tour_test.dart` | 見本のデータで主な画面を開いて撮る (見た目の確認用。地図は本物) | 偽物 | `flutter drive` (ファイルの先頭のコメント) | 手動。CI では動かさない |
+
+## CI で流すもの
+
+dev 向けの PR では、変わった場所に関わるチェックだけを流す (`check.yml` の `changes`、決め方は `.github/scripts/changed-areas.sh`)。main 向けの PR・リリース・デプロイの前では、全部を流す。迷うものは流す側に倒す。
+
+| 変わった場所 | 流すもの |
+| --- | --- |
+| `app/` | アプリ (`check / check`) |
+| `firebase/` | Firebase (`check / backend`) |
+| `crawler/`、`firebase/` のルール・索引・エミュレーターの設定 | 収集 (`check / crawler`) |
+| `admin/`、`firebase/functions/src/consoles/` (管理画面の関数の返す形) | 管理画面 (`check / admin`) |
+| `app/lib/data/`・`app/lib/domain/models.dart`・`app/pubspec.*`・`app/integration_test/firebase_emulator_test.dart`・`firebase/*.rules`・`firebase/functions/` | 上に加えて、結合テストとスモーク (`e2e`、22 分ほど) |
+| `.github/` | 全部 |
+| 文書だけ (`docs/` など) | どれも流さない |
+
+結合テストを dev 向けの PR でも流すのは、偽物では分からない食い違いを、リリースの前でなく、変えた PR で見つけるため (2026-12-03 に、関数が見るバケットと結合テストのバケットの違いを、変えた PR の中で見つけた)。自動マージ (`merge-if-approved.sh`) は、流したチェックがすべて成功し、どれを流すかを決める `check / changes` が成功していることを求める。
+
+## 見直し (2026-12-03)
+
+テストのやり方を、時間と見つかる不具合の両方から見直した。
+
+- 層の分け方はこのままでよい。ユニットは 433 件で、CI では 2 分ほど (いちばん長いのはウィジェットテストで、1 件 0.3〜4 秒)。同じことを 2 つの層で確かめていない
+- 何を出すかの判断 (ホームに出すもの・場所の行った日など) は `lib/domain` にあるので、条件の組み合わせはドメインのユニットテスト (`home_view_test.dart`・`planning_test.dart`) で確かめる。ウィジェットテストは、押すと表示が変わる・画面がつながる、を確かめる側に寄せ、条件の組み合わせを画面で全部たどらない
+- 変えたこと: dev 向けの PR は変わった場所のチェックだけを流す。アプリと Firebase のかみ合わせが変わった PR では、結合テストも流す (上の「CI で流すもの」)
 
 ## 偽物 (テストダブル) とは
 

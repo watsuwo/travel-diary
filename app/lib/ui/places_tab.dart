@@ -185,7 +185,9 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
                       label: Text('$activeCount'),
                       backgroundColor: Theme.of(context).colorScheme.primary,
                       textColor: Theme.of(context).colorScheme.onPrimary,
-                      offset: const Offset(8, -6),
+                      // アイコンの左上に置く (右上だと「絞り込み」の文字にかぶる)
+                      alignment: AlignmentDirectional.topStart,
+                      offset: const Offset(-10, -6),
                       child: const Icon(Icons.tune, size: 20),
                     ),
                     label: Text(l.browseCommonFilter),
@@ -202,51 +204,47 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 0, 16, 0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: ListTabs<_Status>(
-                      key: const Key('places.visitedFilter'),
-                      selected: status,
-                      onChanged: (v) => setState(() {
-                        if (searching) {
-                          _searchStatus = v;
-                        } else {
-                          _status = v;
-                        }
-                      }),
-                      items: [
-                        (
-                          value: _Status.todo,
-                          label: l.placesStatusTodo,
-                          count: matching.length - doneCount,
-                          key: const Key('places.filter.todo'),
-                        ),
-                        (
-                          value: _Status.visited,
-                          label: l.placesStatusVisited,
-                          count: doneCount,
-                          key: const Key('places.filter.visited'),
-                        ),
-                        (
-                          value: _Status.all,
-                          label: l.placesStatusAll,
-                          count: matching.length,
-                          key: const Key('places.filter.all'),
-                        ),
-                      ],
+              child: TabsWithSort(
+                tabs: ListTabs<_Status>(
+                  key: const Key('places.visitedFilter'),
+                  selected: status,
+                  onChanged: (v) => setState(() {
+                    if (searching) {
+                      _searchStatus = v;
+                    } else {
+                      _status = v;
+                    }
+                  }),
+                  items: [
+                    (
+                      value: _Status.todo,
+                      label: l.placesStatusTodo,
+                      count: matching.length - doneCount,
+                      key: const Key('places.filter.todo'),
                     ),
-                  ),
-                  if (!_showMap) ...[
-                    const SizedBox(width: 8),
-                    SortChip(
-                      key: const Key('places.sort'),
-                      label: sortLabel,
-                      tooltip: '${l.listSortTitle}${l.listSeparator}$sortLabel',
-                      onPressed: chooseSort,
+                    (
+                      value: _Status.visited,
+                      label: l.placesStatusVisited,
+                      count: doneCount,
+                      key: const Key('places.filter.visited'),
+                    ),
+                    (
+                      value: _Status.all,
+                      label: l.placesStatusAll,
+                      count: matching.length,
+                      key: const Key('places.filter.all'),
                     ),
                   ],
-                ],
+                ),
+                sort: _showMap
+                    ? null
+                    : SortChip(
+                        key: const Key('places.sort'),
+                        label: sortLabel,
+                        tooltip:
+                            '${l.listSortTitle}${l.listSeparator}$sortLabel',
+                        onPressed: chooseSort,
+                      ),
               ),
             ),
             if (activeChips.isNotEmpty)

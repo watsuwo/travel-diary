@@ -1,5 +1,5 @@
-・Public holidays in the calendar now show their names under the date.
-・Fixed places from plans marked "Didn't go" still appearing as suggestions in your list of places to go.
-・Photos that could not upload, such as when you are offline, now upload automatically later. If you both add photos at the same time, neither gets lost.
-・If saving a plan, memory, or place fails, you now see a message and can try saving again.
-・The app no longer stops when some saved data is damaged.
+・With larger text, the bottom tabs, buttons, place list, settings, and dialogs no longer cut off or overflow.
+・The count badge on "Filters" no longer covers the button text.
+・"Dissolve pair" now explains that you can't come back to the same pair later.
+・Weather and station credits in "Weekend idea" are now at the bottom of the screen.
+・Wording across the app is now more consistent.
