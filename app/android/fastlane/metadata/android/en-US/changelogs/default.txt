@@ -1,1 +1,5 @@
-Bug fixes and performance improvements.
+・Renamed the app to Odekake Techo
+・Plans now appear as tickets and memories get date stamps and ticket numbers
+・Preview photo suggestions at full size before choosing which to keep
+・Simplified the calendar list. Times and places appear below plan names; open a plan to delete it
+・Improved larger text, screen reader controls, selection states and deletion confirmations
