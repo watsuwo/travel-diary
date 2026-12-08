@@ -27,6 +27,13 @@
           }
         ]
       }
+    ],
+    "redirects": [
+      {
+        "source": "/index.html",
+        "destination": "https://ode-kake.com/",
+        "type": 301
+      }
     ]
   },
   "functions": [
