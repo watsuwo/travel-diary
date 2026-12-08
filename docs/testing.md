@@ -119,3 +119,7 @@ cd app && flutter run --dart-define=USE_FIREBASE=true --dart-define=USE_FIREBASE
 ```
 
 シミュレーターを 2 台立ててそれぞれで動かすと、ふたりで使う流れを試せる。
+
+## 公開紹介サイト
+
+`scripts/audit_site_seo.py` はPython標準ライブラリだけで実行できる。ソースの検査は引数なし、公開後のHTTP検査は `--live`。PRと週次検査は `site-seo.yml`、対象・制限・月次のSearch Console確認は [seo.md](seo.md) を参照。アプリやFirebaseの結合テストとは独立して実行する。

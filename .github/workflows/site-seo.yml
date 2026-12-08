@@ -1,0 +1,46 @@
+name: site-seo
+
+on:
+  pull_request:
+    paths:
+      - 'firebase/hosting/**'
+      - 'firebase/firebase.json'
+      - 'scripts/audit_site_seo.py'
+      - '.github/workflows/site-seo.yml'
+  schedule:
+    - cron: '17 0 * * 1' # 月曜09:17 JST。定期実行はdefault branchに入ってから有効。
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-seo-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: ソースのSEO検査
+        run: python3 scripts/audit_site_seo.py --report site-seo-source.md
+      - name: 公開サイトの週次検査
+        if: github.event_name != 'pull_request'
+        run: python3 scripts/audit_site_seo.py --live --report site-seo-live.md
+      - name: 検査結果を表示
+        if: always()
+        run: |
+          for report in site-seo-*.md; do
+            if [ -f "$report" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; fi
+          done
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: site-seo-report
+          path: site-seo-*.md
+          retention-days: 90

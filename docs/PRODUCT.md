@@ -273,3 +273,5 @@ MVPでは「行きたい→予定→思い出」の一周を最小限で通す�
 App Storeへのリンクは実在するID `6840452924` を使う。2026-12-09時点の公開掲載名は「お出かけ」のため、その旨を注記している。ストアで名称変更が公開されたら注記を外す。未確認の配信先は掲載しない。`/privacy.html` と `/support.html` は既存URLを維持する。
 
 公開前に狭い画面・キーボード操作・画像とリンク・FAQを確認し、`firebase/` から `firebase deploy --only hosting --project odekake-techo` で紹介サイトだけを更新する。Functionsやデータベースのデプロイは不要。
+
+検索意図ごとのページ設計、Search Consoleの状態、週次・月次の点検は [seo.md](seo.md) にまとめる。
