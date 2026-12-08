@@ -1,7 +1,7 @@
 import UIKit
 import UniformTypeIdentifiers
 
-/// 共有シートの「おでかけ」。共有された URL・文を com.watsuwo.odekake://share?text=… にしてアプリを開き、すぐ閉じる。
+/// 共有シートの「お出かけ」。共有された URL・文を com.watsuwo.odekake://share?text=… にしてアプリを開き、すぐ閉じる。
 /// 保存の画面はアプリ側 (保存シート) に任せる。データは URL で渡すので、App Group は使わない。
 /// 受け取るのは Runner/ShareReceiverPlugin.swift。
 @objc(ShareViewController)
