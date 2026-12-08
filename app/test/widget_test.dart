@@ -26,12 +26,12 @@ void main() {
     await t.pumpAndSettle();
 
     // ホームの前に、使い方を 1 回だけ見せる
-    expect(find.text('おでかけ手帳の使い方'), findsOneWidget);
+    expect(find.text('お出かけ手帳の使い方'), findsOneWidget);
     expect(find.byKey(const Key('home.hero')), findsNothing);
     await t.tap(find.byKey(const Key('intro.start')));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('home.hero')), findsOneWidget);
-    expect(find.text('おでかけ手帳の使い方'), findsNothing);
+    expect(find.text('お出かけ手帳の使い方'), findsNothing);
     // 付き合った日は、はじめに聞かない (入れるまで記念日も出さない)
     expect(repo.data!.pair!.startedOn, isNull);
     // 誕生日は、はじめに記念日として登録する
@@ -83,7 +83,7 @@ void main() {
       testApp(testOverrides(repo: MemoryAppRepository(seededData()))),
     );
     await t.pumpAndSettle();
-    expect(find.text('おでかけ手帳の使い方'), findsNothing);
+    expect(find.text('お出かけ手帳の使い方'), findsNothing);
     expect(find.byKey(const Key('home.hero')), findsOneWidget);
   });
 

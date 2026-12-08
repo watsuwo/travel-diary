@@ -339,7 +339,10 @@ void main() {
       service.open('calendar:2024-06-08');
       await t.pumpAndSettle();
       expect(find.text('2024年6月'), findsOneWidget);
-      expect(find.text('6月8日(土)'), findsOneWidget);
+      expect(
+        find.byKey(const Key('calendar.entry.2024-06-08')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('一覧は行きたいのタブを、読めない行き先はホームを開く', (t) async {

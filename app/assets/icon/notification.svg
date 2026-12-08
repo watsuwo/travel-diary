@@ -1,4 +1,10 @@
-<!-- Android の通知のアイコン (24dp、白一色、背景は透明)。ピンだけ。色は通知の色 (テラコッタ) で付く。 -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-  <path fill-rule="evenodd" fill="#FFFFFF" d="M12.00 23.08 L5.60 15.15 A8.32 8.32 0 1 1 18.40 15.15 Z M15.38 9.82 A3.38 3.38 0 1 0 8.62 9.82 A3.38 3.38 0 1 0 15.38 9.82 Z"/>
+<!-- Android の通知のアイコン (24dp、白一色、背景は透明)。日付印の丸と「お」。色は通知の色 (朱 #E0574B) で付く。 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <g transform="rotate(-10 50 50)">
+    <circle cx="50" cy="50" r="44" fill="none" stroke="#FFFFFF" stroke-width="9"/>
+    <g transform="translate(50 50) scale(0.66) translate(-50 -50)">
+      <path d="M22 36.5 C34 37 46 35.5 55 32 M39 22 V67 C39 79.5 21.5 79 22 67.5 C22.5 56 45 47.5 59 49 C71.5 50.5 78.5 58 77 66 C75.5 74 67 78 57 76.5" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="72" cy="31" r="8" fill="#FFFFFF"/>
+    </g>
+  </g>
 </svg>

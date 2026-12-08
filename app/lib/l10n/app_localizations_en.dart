@@ -40,11 +40,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get browseCommonList => 'View list';
 
   @override
-  String get appTitle => 'Odekake';
+  String get appTitle => 'Odekake Techo';
 
   @override
-  String get appTagline =>
-      'Turn your \"want to go\" into plans, and plans into memories.';
+  String get appTagline => 'Actually go to the places\nyou saved.';
 
   @override
   String get loadError =>
@@ -221,7 +220,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String inviteMessage(String code) {
-    return 'Let\'s save places we want to go together in Odekake. Invite code (with photo key): $code';
+    return 'Let\'s save places we want to go together in Odekake Techo. Invite code (with photo key): $code';
   }
 
   @override
@@ -261,7 +260,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendarDeletePlanConfirm =>
-      'It will also disappear from your partner\'s calendar.';
+      'It will also disappear from your partner\'s calendar. This can\'t be undone.';
 
   @override
   String get makeMemoryTitle => 'Make a memory';
@@ -286,7 +285,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get placesEmptyBody =>
-      'Share places you find on Instagram or Google Maps to save them here.';
+      'Share places you find on Instagram or Google Maps, and they show up here.';
 
   @override
   String get placesEmptySave => 'Save a place';
@@ -341,16 +340,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get placeDeleteConfirm =>
-      'It will also disappear from your partner\'s list.';
+      'It will also disappear from your partner\'s list. This can\'t be undone.';
 
   @override
   String placeDeleteConfirmPlan(String date) {
-    return 'It will also disappear from your partner\'s list. Your plan on $date stays.';
+    return 'It will also disappear from your partner\'s list. This can\'t be undone. Your plan on $date stays.';
   }
 
   @override
   String placeDeleteConfirmPlans(int count) {
-    return 'It will also disappear from your partner\'s list. The $count plans with this place stay.';
+    return 'It will also disappear from your partner\'s list. This can\'t be undone. The $count plans with this place stay.';
   }
 
   @override
@@ -556,7 +555,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appLockEnableReason => 'Verify it\'s you to turn on app lock';
 
   @override
-  String get appLockUnlockReason => 'Unlock Odekake';
+  String get appLockUnlockReason => 'Unlock Odekake Techo';
 
   @override
   String get lockScreenLocked => 'Locked';
@@ -971,6 +970,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get makeMemoryPreviewTooltip => 'View larger';
+
+  @override
+  String get makeMemoryPreviewAdd => 'Add to photos to keep';
+
+  @override
   String get makeMemoryPickPhotos => 'Choose photos';
 
   @override
@@ -1033,12 +1038,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String homePartnerNewsPlace(String relative) {
-    return 'Saved · $relative';
+    return 'Saved ($relative)';
   }
 
   @override
   String homePartnerNewsMemory(String relative) {
-    return 'Saved a memory · $relative';
+    return 'Saved a memory ($relative)';
   }
 
   @override
@@ -1577,7 +1582,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get introLead =>
-      'Turn \"someday\" places into plans and memories together.';
+      'Put saved places on a day you\'re both free, then stamp the date when you go.';
 
   @override
   String get introStep1Title => 'Save places';
@@ -1598,7 +1603,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get introStep3Body =>
-      'The morning after, we\'ll ask if you want to make it a memory. Pick photos from that day.';
+      'The morning after, we\'ll ask if you want to make it a memory. Pick photos from that day to stamp it.';
 
   @override
   String get introLater => 'You can see this again in Settings > How to use.';
@@ -1630,6 +1635,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planTimeLabel => 'Start time';
 
   @override
+  String ticketStartsAt(String time) {
+    return 'starts at $time';
+  }
+
+  @override
   String get planTimeUnset => 'Pick a time';
 
   @override
@@ -1640,7 +1650,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAddAnniversaryHint =>
-      'Show special days, like the day you first met, on the calendar.';
+      'Show yearly dates, like the day you first met, on the calendar.';
 
   @override
   String get anniversaryAddTitle => 'New anniversary';
@@ -1707,7 +1717,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String homeSuggestFreeDay(String date) {
-    return '$date is free';
+    return 'Nothing planned on $date';
   }
 
   @override
@@ -2123,4 +2133,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get holidayShortCitizens => 'Day off';
+
+  @override
+  String get ticketStampTogether => 'Together';
+
+  @override
+  String get daysLeftBefore => 'In';
+
+  @override
+  String get daysLeftAfter => 'days';
+
+  @override
+  String get memoryTicketLabel => 'Past outing';
+
+  @override
+  String ticketNumber(int number) {
+    return 'No.$number';
+  }
+
+  @override
+  String ticketNumberSemantics(int number) {
+    return 'Ticket number $number';
+  }
 }

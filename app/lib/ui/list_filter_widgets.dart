@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/list_filters.dart';
 import '../domain/models.dart';
 import 'l10n.dart';
+import 'theme.dart';
 
 /// 画面の言葉 (タグの名前) まで含めて、場所が条件に合うかを見る。
 extension PlaceFilterOnScreen on PlaceFilter {
@@ -77,8 +78,6 @@ class ListSearchField extends StatelessWidget {
 /// 一覧の上の切り替えの 1 つ分。[count] があれば、名前のあとに小さく添える。
 typedef ListTabItem<T> = ({T value, String label, int? count, Key? key});
 
-/// 一覧の上の切り替え (行きたい: 行きたい・行った・すべて / 思い出: タイムライン・アルバム・地図)。
-/// 枠で囲まず、選んでいるものを太く色づけして下線を引く。幅が足りないときは横に流せる。
 /// 文字を大きくしている (この倍率より大きい) か。並びを 1 行に詰めず、行を分けるかを決める。
 bool largeText(BuildContext context, [double above = 1.15]) =>
     MediaQuery.textScalerOf(context).scale(1) > above;
@@ -94,7 +93,11 @@ class TabsWithSort extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sort = this.sort;
-    if (sort == null) return tabs;
+    // 並べ替えのない画面 (地図) でも、切り替えは左に寄せる。真ん中に置くと、
+    // 一覧と地図を行き来するたびに切り替えの位置が動き、押す所がずれる
+    if (sort == null) {
+      return Align(alignment: AlignmentDirectional.centerStart, child: tabs);
+    }
     if (largeText(context)) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -114,6 +117,9 @@ class TabsWithSort extends StatelessWidget {
   }
 }
 
+/// 一覧の上の切り替え (行きたい: 行きたい・行った・すべて / 思い出: タイムライン・アルバム・地図)。
+/// 枠で囲まず、選んでいるものを太く藍にして、下に藍の線を引く (改札の表示のように)。数は数字の書体で添える。
+/// 幅が足りないときは横に流せる。
 class ListTabs<T> extends StatelessWidget {
   const ListTabs({
     super.key,
@@ -172,7 +178,7 @@ class _ListTab extends StatelessWidget {
       excludeSemantics: true,
       onTap: onTap,
       child: InkWell(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppTheme.radius),
         onTap: onTap,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
@@ -187,7 +193,7 @@ class _ListTab extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.ideographic,
+                    textBaseline: TextBaseline.alphabetic,
                     children: [
                       Text(
                         label,
@@ -202,21 +208,22 @@ class _ListTab extends StatelessWidget {
                         const SizedBox(width: 4),
                         Text(
                           '$count',
-                          style: theme.textTheme.labelMedium?.copyWith(
+                          style: AppTheme.numerals(
+                            17,
                             color: color,
-                            fontWeight: FontWeight.w500,
+                            weight: selected
+                                ? FontWeight.w600
+                                : FontWeight.w500,
                           ),
                         ),
                       ],
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Container(
-                    height: 3,
-                    decoration: BoxDecoration(
-                      color: selected ? color : Colors.transparent,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
+                  // 選んでいるものだけ、下に藍の線
+                  ColoredBox(
+                    color: selected ? color : Colors.transparent,
+                    child: const SizedBox(height: 3),
                   ),
                 ],
               ),

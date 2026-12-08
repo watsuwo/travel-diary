@@ -45,13 +45,13 @@ void main() {
 
   testWidgets('予定に入れていない場所は、これまでどおりの確認', (t) async {
     await openDelete(t, []);
-    expect(find.text('相手の一覧からも消えます。'), findsOneWidget);
+    expect(find.text('相手の一覧からも消え、元に戻せません。'), findsOneWidget);
   });
 
   testWidgets('予定が 1 つなら、その日の予定は残ると書く。消しても予定は残る', (t) async {
     final repo = await openDelete(t, [plan('p1', DateTime(2024, 5, 4))]);
-    expect(find.text('相手の一覧からも消えます。5月4日(土)の予定は残ります。'), findsOneWidget);
-    await t.tap(find.widgetWithText(FilledButton, '削除'));
+    expect(find.text('相手の一覧からも消え、元に戻せません。5月4日(土)の予定は残ります。'), findsOneWidget);
+    await t.tap(find.widgetWithText(OutlinedButton, '削除'));
     await t.pumpAndSettle();
     expect(repo.data!.places, isEmpty);
     expect(repo.data!.plans, hasLength(1));
@@ -62,6 +62,6 @@ void main() {
       plan('p1', DateTime(2024, 5, 4)),
       plan('p2', DateTime(2024, 3, 2)),
     ]);
-    expect(find.text('相手の一覧からも消えます。この場所を入れた予定2件は残ります。'), findsOneWidget);
+    expect(find.text('相手の一覧からも消え、元に戻せません。この場所を入れた予定2件は残ります。'), findsOneWidget);
   });
 }

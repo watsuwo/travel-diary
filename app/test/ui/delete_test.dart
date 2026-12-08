@@ -123,7 +123,7 @@ void main() {
     expect(find.byType(MemoryDetailScreen), findsNothing);
   });
 
-  testWidgets('予定: カレンダーから、やめるなら残り、削除すると消える', (t) async {
+  testWidgets('予定: カレンダーから開いたシートで、やめるなら残り、削除すると消える', (t) async {
     final repo = MemoryAppRepository(data());
     await t.pumpWidget(testApp(testOverrides(repo: repo)));
     await t.pumpAndSettle();
@@ -138,18 +138,28 @@ void main() {
           )
           .first,
     );
-    await t.ensureVisible(find.byKey(const Key('calendar.more.p1')));
-    await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('calendar.more.p1')));
-    await t.pumpAndSettle();
-    await deleteVia(t, deleteAction: find.text('削除'), confirm: false);
-    expect(repo.data!.plans, hasLength(1));
+    // 予定を開き、編集のシートのごみ箱から消す (カレンダーの行に「…」は置かない)
+    Future<void> openSheet() async {
+      await t.ensureVisible(find.byKey(const Key('calendar.plan.p1')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('calendar.plan.p1')));
+      await t.pumpAndSettle();
+    }
 
-    await t.ensureVisible(find.byKey(const Key('calendar.more.p1')));
+    await openSheet();
+    await t.tap(find.byKey(const Key('plan.delete')));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('calendar.more.p1')));
+    await t.tap(find.text('やめる'));
     await t.pumpAndSettle();
-    await deleteVia(t, deleteAction: find.text('削除'), confirm: true);
+    expect(repo.data!.plans, hasLength(1));
+    // やめたら、シートは開いたまま
+    expect(find.byKey(const Key('plan.delete')), findsOneWidget);
+
+    await t.tap(find.byKey(const Key('plan.delete')));
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(OutlinedButton, '削除'));
+    await t.pumpAndSettle();
     expect(repo.data!.plans, isEmpty);
+    expect(find.byKey(const Key('plan.delete')), findsNothing);
   });
 }

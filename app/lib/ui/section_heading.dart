@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// 節の見出し。左にテラコッタの四角い点 (アイコンの道と同じ形) を置き、文字は太く濃く。
-/// ほぼ日のサイトの見出しのように、本文との差を太さと大きさでつける。
+/// 節の見出し。飾りの点は付けず、文字を太く濃くして、本文との差を太さと大きさでつける。
 class SectionHeading extends StatelessWidget {
   const SectionHeading(
     this.text, {
@@ -19,20 +18,12 @@ class SectionHeading extends StatelessWidget {
       padding: padding,
       child: Semantics(
         header: true,
-        child: Row(
-          children: [
-            Container(width: 7, height: 7, color: theme.colorScheme.primary),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                text,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: theme.colorScheme.onSurface,
-                ),
-              ),
-            ),
-          ],
+        child: Text(
+          text,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: theme.colorScheme.onSurface,
+          ),
         ),
       ),
     );

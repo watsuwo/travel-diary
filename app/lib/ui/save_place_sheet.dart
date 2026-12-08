@@ -308,17 +308,9 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
                           FilterChip(
                             key: Key('save.tag.${t.name}'),
                             label: Text(placeTagLabel(l, t)),
+                            // 1 つだけ選ぶ札なので、チェックは付けない (色と太さはテーマの札の決まり)
                             showCheckmark: false,
                             selected: _tag == t,
-                            selectedColor: scheme.primary,
-                            labelStyle: theme.textTheme.labelLarge?.copyWith(
-                              color: _tag == t
-                                  ? scheme.onPrimary
-                                  : scheme.onSurface,
-                              fontWeight: _tag == t
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                            ),
                             onSelected: (on) =>
                                 setState(() => _tag = on ? t : null),
                           ),
@@ -420,5 +412,3 @@ class _SavePlaceSheetState extends ConsumerState<SavePlaceSheet> {
     prefixIcon: Icon(icon, color: scheme.onSurfaceVariant),
   );
 }
-
-/// タグの札。アイコンと名前を縦に並べ、選んでいるかも読み上げる。

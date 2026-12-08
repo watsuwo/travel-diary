@@ -26,11 +26,11 @@
   "@browseCommonList": {
     "description": "地図に表示できない場所を一覧で見る"
   },
-  "appTitle": "お出かけ",
+  "appTitle": "お出かけ手帳",
   "@appTitle": {
     "description": "アプリの名前。ペアリング・ホーム・ロック画面の見出し"
   },
-  "appTagline": "ふたりの「行きたい」を予定に、\n予定を思い出に。",
+  "appTagline": "保存したままのお店に、\nちゃんと行く。",
   "@appTagline": {
     "description": "ペアリング画面の、アプリ名の下のひとこと (読点のあとで改行する)"
   },
@@ -237,7 +237,7 @@
   "@inviteReissued": {
     "description": "招待コードを新しくしたときの知らせ"
   },
-  "inviteMessage": "「お出かけ」でいっしょに行きたい場所を貯めよう。招待コード (写真の鍵つき): {code}",
+  "inviteMessage": "「お出かけ手帳」で、行きたい場所をいっしょに貯めて。招待コード (写真の鍵つき): {code}",
   "@inviteMessage": {
     "description": "LINE などで相手に送る招待のメッセージ",
     "placeholders": {
@@ -295,7 +295,7 @@
       }
     }
   },
-  "calendarDeletePlanConfirm": "相手のカレンダーからも消えます。",
+  "calendarDeletePlanConfirm": "相手のカレンダーからも消え、元に戻せません。",
   "@calendarDeletePlanConfirm": {
     "description": "予定を削除する確認の説明"
   },
@@ -327,7 +327,7 @@
   "@placesEmptyTitle": {
     "description": "行きたい: 場所が 1 つもないときの見出し"
   },
-  "placesEmptyBody": "Instagram や Google マップで見つけた場所を共有して、貯めましょう。",
+  "placesEmptyBody": "Instagram や Google マップで見つけた場所を共有すると、ここに入ります。",
   "@placesEmptyBody": {
     "description": "行きたい: 場所が 1 つもないときの説明 (保存のしかたの案内)"
   },
@@ -400,11 +400,11 @@
       }
     }
   },
-  "placeDeleteConfirm": "相手の一覧からも消えます。",
+  "placeDeleteConfirm": "相手の一覧からも消え、元に戻せません。",
   "@placeDeleteConfirm": {
     "description": "場所を削除する確認の説明"
   },
-  "placeDeleteConfirmPlan": "相手の一覧からも消えます。{date}の予定は残ります。",
+  "placeDeleteConfirmPlan": "相手の一覧からも消え、元に戻せません。{date}の予定は残ります。",
   "@placeDeleteConfirmPlan": {
     "description": "予定に入れている場所を削除する確認の説明 (予定が 1 つ)。date は予定の日",
     "placeholders": {
@@ -413,7 +413,7 @@
       }
     }
   },
-  "placeDeleteConfirmPlans": "相手の一覧からも消えます。この場所を入れた予定{count}件は残ります。",
+  "placeDeleteConfirmPlans": "相手の一覧からも消え、元に戻せません。この場所を入れた予定{count}件は残ります。",
   "@placeDeleteConfirmPlans": {
     "description": "予定に入れている場所を削除する確認の説明 (予定が 2 つ以上)",
     "placeholders": {
@@ -695,7 +695,7 @@
   "@appLockEnableReason": {
     "description": "アプリロックをオンにするときに、OS の本人確認の画面に出す理由"
   },
-  "appLockUnlockReason": "「お出かけ」のロックを解除します",
+  "appLockUnlockReason": "「お出かけ手帳」のロックを解除します",
   "@appLockUnlockReason": {
     "description": "ロックを解除するときに、OS の本人確認の画面に出す理由"
   },
@@ -1177,6 +1177,14 @@
       }
     }
   },
+  "makeMemoryPreviewTooltip": "大きく見る",
+  "@makeMemoryPreviewTooltip": {
+    "description": "思い出にする: 候補の写真を、選ぶ前に大きく開くボタン"
+  },
+  "makeMemoryPreviewAdd": "残す写真に追加",
+  "@makeMemoryPreviewAdd": {
+    "description": "思い出にする: 大きく開いた候補の写真を、残す写真に入れるボタン"
+  },
   "makeMemoryPickPhotos": "写真を選ぶ",
   "@makeMemoryPickPhotos": {
     "description": "思い出にする画面: 写真選びの画面を開くボタンの読み上げ (候補がないとき)"
@@ -1269,7 +1277,7 @@
       }
     }
   },
-  "homePartnerNewsPlace": "保存しました・{relative}",
+  "homePartnerNewsPlace": "保存しました({relative})",
   "@homePartnerNewsPlace": {
     "description": "相手の新着: 行きたい場所を保存した。relative は今日・2日前など",
     "placeholders": {
@@ -1278,7 +1286,7 @@
       }
     }
   },
-  "homePartnerNewsMemory": "思い出を残しました・{relative}",
+  "homePartnerNewsMemory": "思い出を残しました({relative})",
   "@homePartnerNewsMemory": {
     "description": "相手の新着: 思い出を残した。relative は今日・2日前など",
     "placeholders": {
@@ -1846,7 +1854,7 @@
   "@howToShareStep1": {
     "description": "使い方: 共有の手順 1"
   },
-  "howToShareStep2": "「共有」を押して、アプリの一覧から「お出かけ」を選びます。",
+  "howToShareStep2": "「共有」を押して、アプリの一覧から「お出かけ手帳」を選びます。",
   "@howToShareStep2": {
     "description": "使い方: 共有の手順 2"
   },
@@ -1972,11 +1980,11 @@
       }
     }
   },
-  "introTitle": "おでかけ手帳の使い方",
+  "introTitle": "お出かけ手帳の使い方",
   "@introTitle": {
     "description": "はじめての使い方: 見出し"
   },
-  "introLead": "「いつか行きたい」を、ふたりの予定と思い出につなげます。",
+  "introLead": "保存した場所をふたりの空いている日の予定にして、行った日に日付印を押します。",
   "@introLead": {
     "description": "はじめての使い方: 見出しの下のひとこと"
   },
@@ -1984,7 +1992,7 @@
   "@introStep1Title": {
     "description": "はじめての使い方: 手順 1 の見出し"
   },
-  "introStep1Body": "Instagram・食べログ・Google マップなどの「共有」から「お出かけ」を選ぶと、行きたい場所に入ります。",
+  "introStep1Body": "Instagram・食べログ・Google マップなどの「共有」から「お出かけ手帳」を選ぶと、行きたい場所に入ります。",
   "@introStep1Body": {
     "description": "はじめての使い方: 手順 1 の説明"
   },
@@ -2000,7 +2008,7 @@
   "@introStep3Title": {
     "description": "はじめての使い方: 手順 3 の見出し"
   },
-  "introStep3Body": "行った翌朝に「思い出にする？」が届きます。その日の写真を選んで残しましょう。",
+  "introStep3Body": "行った翌朝に「思い出にする？」が届きます。その日の写真を選ぶと、日付印を押した思い出になります。",
   "@introStep3Body": {
     "description": "はじめての使い方: 手順 3 の説明"
   },
@@ -2040,6 +2048,15 @@
   "@planTimeLabel": {
     "description": "予定のシート: 開始時刻の欄"
   },
+  "ticketStartsAt": "{time}開始",
+  "@ticketStartsAt": {
+    "description": "切符の読み上げ: 予定の開始時刻",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "planTimeUnset": "時刻を選ぶ",
   "@planTimeUnset": {
     "description": "予定のシート: 開始時刻を入れていないとき"
@@ -2052,7 +2069,7 @@
   "@settingsAddAnniversary": {
     "description": "設定: 好きな名前の記念日を足す行"
   },
-  "settingsAddAnniversaryHint": "初めて会った日など、ふたりの大切な日をカレンダーに出します。",
+  "settingsAddAnniversaryHint": "初めて会った日など、毎年来る日をカレンダーに出します。",
   "@settingsAddAnniversaryHint": {
     "description": "設定: 記念日を追加の説明"
   },
@@ -2093,7 +2110,7 @@
       }
     }
   },
-  "anniversaryDeleteConfirm": "相手のカレンダーからも消えます。",
+  "anniversaryDeleteConfirm": "相手のカレンダーからも消え、元に戻せません。",
   "@anniversaryDeleteConfirm": {
     "description": "記念日を削除する確認の説明"
   },
@@ -2138,7 +2155,7 @@
   "@homeSuggestHeading": {
     "description": "ホーム: 予定がないときの面の見出し"
   },
-  "homeSuggestFreeDay": "{date}が空いています",
+  "homeSuggestFreeDay": "{date}は予定なし",
   "@homeSuggestFreeDay": {
     "description": "ホーム: いちばん近い空いている週末",
     "placeholders": {
@@ -2710,5 +2727,31 @@
   "holidayShortCitizens": "国民休日",
   "@holidayShortCitizens": {
     "description": "祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)"
+  },
+  "ticketStampTogether": "ふたりで",
+  "@ticketStampTogether": {
+    "description": "思い出の日付印の丸の上に入れる、短いことば (日付印は、行ったおでかけの印。4 文字ほどまで)"
+  },
+  "daysLeftBefore": "あと",
+  "daysLeftAfter": "日",
+  "@daysLeftBefore": {
+    "description": "あと何日の、数字の前に小さく出すことば (数字だけ大きく出すため、前と後ろに分ける)"
+  },
+  "@daysLeftAfter": {
+    "description": "あと何日の、数字の後ろに小さく出すことば"
+  },
+  "memoryTicketLabel": "行ったおでかけ",
+  "@memoryTicketLabel": {
+    "description": "思い出の詳細の上の半券の、左上の小さな札 (ホームの「次のおでかけ」と対になる)"
+  },
+  "ticketNumber": "No.{number}",
+  "@ticketNumber": {
+    "description": "思い出の切符の右上の通し番号。古い思い出から数える。数字は数字の書体",
+    "placeholders": {"number": {"type": "int"}}
+  },
+  "ticketNumberSemantics": "{number}枚目の切符",
+  "@ticketNumberSemantics": {
+    "description": "通し番号の読み上げ",
+    "placeholders": {"number": {"type": "int"}}
   }
 }

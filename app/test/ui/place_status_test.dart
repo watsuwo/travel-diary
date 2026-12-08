@@ -258,7 +258,8 @@ void main() {
     await t.tap(find.text('相手のカフェ'));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('place.savedBy')), findsOneWidget);
-    expect(find.text('ご飯・けんたが4月2日(火)に保存'), findsOneWidget);
+    expect(find.text('けんたが4月2日(火)に保存'), findsOneWidget);
+    expect(find.text('ご飯'), findsOneWidget);
   });
 
   // 「行かなかった」は端末に記録してある。起動し直したあとも (この起動で押していなくても)、

@@ -167,7 +167,7 @@ class _NotificationSettingsScreenState
   }
 }
 
-/// 通知がまだ届かないときの案内。設定と同じ形の行 (ベルのアイコン・説明・右に塗りのボタン) を、白いカードにのせる。
+/// 通知がまだ届かないときの案内。設定と同じ形の行 (ベルのアイコン・説明・右に塗りのボタン) を、切符の面の色の面にのせる。
 class _Banner extends StatelessWidget {
   const _Banner({
     super.key,
@@ -190,15 +190,7 @@ class _Banner extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
         child: Row(
           children: [
-            CircleAvatar(
-              radius: 18,
-              backgroundColor: scheme.secondaryContainer,
-              child: Icon(
-                Icons.notifications_none,
-                size: 20,
-                color: scheme.primary,
-              ),
-            ),
+            Icon(Icons.notifications_none, size: 22, color: scheme.primary),
             const SizedBox(width: 14),
             Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),
             const SizedBox(width: 8),

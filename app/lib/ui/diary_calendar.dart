@@ -6,6 +6,7 @@ import '../domain/models.dart';
 import 'date_wheel_sheet.dart';
 import 'format.dart';
 import 'l10n.dart';
+import 'theme.dart';
 
 /// 予定を見るときも、思い出や予定の日を選ぶときも、同じ月の表を使う。
 /// 年月は、別のシートを重ねず、このシートの中で月の表を年月のホイールに切り替えて選ぶ (docs/DESIGN.md「06 日付を選ぶ」の「年月の選び方」)。
@@ -62,14 +63,16 @@ Future<DateTime?> pickDiaryDate(
                   ),
                   SizedBox(
                     height: 216,
-                    child: CupertinoDatePicker(
-                      key: const Key('date.wheel'),
-                      mode: CupertinoDatePickerMode.monthYear,
-                      initialDateTime: month,
-                      minimumDate: DateTime(lower.year, lower.month),
-                      maximumDate: DateTime(upper.year, upper.month),
-                      onDateTimeChanged: (d) =>
-                          wheelMonth = DateTime(d.year, d.month),
+                    child: WheelTheme(
+                      child: CupertinoDatePicker(
+                        key: const Key('date.wheel'),
+                        mode: CupertinoDatePickerMode.monthYear,
+                        initialDateTime: month,
+                        minimumDate: DateTime(lower.year, lower.month),
+                        maximumDate: DateTime(upper.year, upper.month),
+                        onDateTimeChanged: (d) =>
+                            wheelMonth = DateTime(d.year, d.month),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -221,9 +224,9 @@ class DiaryMonthHeader extends StatelessWidget {
   }
 }
 
-/// 月の表の日の丸を塗る濃さ。からしは薄いと見えにくいので、テラコッタより濃くする。
-const diaryPlanTint = 0.16;
-const diarySpecialTint = 0.28;
+/// 月の表で、ふたりの予定のある日の四角を塗る藍の濃さ (点だけでは見落としやすいので、日ごと薄く塗る)。
+/// 記念日は塗らず、数字と点を朱にする (朱を薄く塗ると桃色になり、飾りに見えるため)。
+const diaryPlanTint = 0.12;
 
 class DiaryMonthGrid extends StatelessWidget {
   const DiaryMonthGrid({
@@ -362,53 +365,55 @@ class DiaryMonthGrid extends StatelessWidget {
       onTap: select,
       child: InkWell(
         key: Key('calendar.day.${d.month}-${d.day}'),
-        customBorder: const CircleBorder(),
+        borderRadius: BorderRadius.circular(AppTheme.radius),
         onTap: select,
         child: Container(
           alignment: Alignment.center,
-          margin: const EdgeInsets.all(4),
-          // 予定のある日は丸ごと薄いテラコッタ、記念日は薄いからしで塗り、日付を太くする
-          // (点だけでは見落としやすいため)。両方ある日は予定の色。
-          // 選んだ日はテラコッタで塗りつぶし、今日は線で囲む
+          margin: const EdgeInsets.all(3),
+          // 選んだ日は藍の四角に白い数字、今日は藍の線で囲む。
+          // 予定のある日は四角ごと薄い藍で塗り、数字を太くする (点だけでは見落としやすいため)。
+          // 記念日は塗らず、数字を朱で太くする。両方ある日は予定の塗りに、朱の点で記念日を見せる
           decoration: BoxDecoration(
-            shape: BoxShape.circle,
+            borderRadius: BorderRadius.circular(AppTheme.radius),
             color: isSelected
                 ? scheme.primary
                 : hasPlan
                 ? scheme.primary.withValues(alpha: diaryPlanTint)
-                : hasAnniversary
-                ? scheme.tertiary.withValues(alpha: diarySpecialTint)
                 : null,
             border: isToday && !isSelected
                 ? Border.all(color: scheme.primary, width: 1.5)
                 : null,
           ),
-          // 文字を大きくしても丸からはみ出さないよう、丸の中で縮める
+          // 文字を大きくしても四角からはみ出さないよう、四角の中で縮める
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                // 日付の数字は、切符の印字と同じ幅の狭い書体 (表の中で桁がそろい、読みやすい)
                 Text(
                   '${d.day}',
-                  style: TextStyle(
+                  style: AppTheme.numerals(
+                    19,
                     color: !enabled
                         ? Theme.of(context).disabledColor
                         : isSelected
                         ? scheme.onPrimary
                         : hasPlan
                         ? scheme.primary
-                        : null,
-                    fontWeight: hasPlan || hasAnniversary || isSelected
-                        ? FontWeight.w700
-                        : null,
+                        : hasAnniversary
+                        ? scheme.tertiary
+                        : scheme.onSurface,
+                    weight: hasPlan || hasAnniversary || isSelected
+                        ? FontWeight.w600
+                        : FontWeight.w500,
                   ),
                 ),
-                // 祝日は、数字の下に短い名前を小さく出す (4 文字ほど。長ければ縮めて、丸の幅に収める)
+                // 祝日は、数字の下に短い名前を小さく出す (4 文字ほど。長ければ縮めて、四角の幅に収める)
                 if (holiday != null)
                   SizedBox(
-                    // 丸の下のほうは幅がせまいので、丸からはみ出さない幅にする (選んだ日の白い字が地に溶けないように)
-                    width: 33,
+                    // 四角の幅に収める (選んだ日の白い字が地に溶けないように)
+                    width: 36,
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
@@ -435,7 +440,12 @@ class DiaryMonthGrid extends StatelessWidget {
                       CalendarDot.plan(
                         isSelected ? scheme.onPrimary : scheme.primary,
                       ),
-                    if (hasAnniversary) CalendarDot.plan(scheme.tertiary),
+                    // 記念日の点は朱。選んだ日の藍の上では朱と藍の差が小さい (2.1:1) ので、白い縁を付けて見分ける
+                    if (hasAnniversary)
+                      CalendarDot.plan(
+                        scheme.tertiary,
+                        outline: isSelected ? scheme.onPrimary : null,
+                      ),
                     if (isBusy)
                       CalendarDot.busy(
                         isSelected ? scheme.onPrimary : scheme.outline,
@@ -458,23 +468,36 @@ class DiaryMonthGrid extends StatelessWidget {
 /// カレンダーの点。ふたりの予定・記念日は塗った丸、個人の「予定あり」は輪にする
 /// (選んだ日は点がどれも白くなるので、形で見分ける)。
 class CalendarDot extends StatelessWidget {
-  const CalendarDot.plan(this.color, {super.key}) : hollow = false;
-  const CalendarDot.busy(this.color, {super.key}) : hollow = true;
+  const CalendarDot.plan(this.color, {super.key, this.outline})
+    : hollow = false;
+  const CalendarDot.busy(this.color, {super.key})
+    : hollow = true,
+      outline = null;
 
   static const size = 5.0;
 
   final Color color;
   final bool hollow;
 
+  /// 塗った点のまわりの縁 (選んだ日の記念日の点)。
+  final Color? outline;
+
   @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    margin: const EdgeInsets.symmetric(horizontal: 1),
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: hollow ? null : color,
-      border: hollow ? Border.all(color: color, width: 1.2) : null,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final ring = outline;
+    return Container(
+      width: ring == null ? size : size + 2,
+      height: ring == null ? size : size + 2,
+      margin: EdgeInsets.symmetric(horizontal: ring == null ? 1 : 0),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: hollow ? null : color,
+        border: hollow
+            ? Border.all(color: color, width: 1.2)
+            : ring == null
+            ? null
+            : Border.all(color: ring),
+      ),
+    );
+  }
 }

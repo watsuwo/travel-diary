@@ -2,9 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../state/app_controller.dart';
-import 'format.dart';
+import 'confirm.dart';
 import 'l10n.dart';
 import 'plan_timeline.dart';
+import 'ticket.dart';
 
 /// 予定の詳しい画面。週末の案から作った予定の 3 か所を、12 週末の案と同じタイムラインで出す
 /// (「この案で行く」「別の案を見る」は出さない。docs/DESIGN.md「週末の案」の「決めたこと」)。
@@ -20,25 +21,54 @@ class PlanDetailScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final plan = ref.watch(appControllerProvider).requireValue.planById(planId);
     return Scaffold(
-      appBar: AppBar(title: Text(l.planDetailTitle)),
+      appBar: AppBar(
+        title: Text(l.planDetailTitle),
+        actions: [
+          if (plan != null)
+            IconButton(
+              key: const Key('planDetail.delete'),
+              tooltip: l.commonDeleteTooltip,
+              icon: const Icon(Icons.delete_outline),
+              onPressed: () async {
+                final navigator = Navigator.of(context);
+                final controller = ref.read(appControllerProvider.notifier);
+                if (await confirmDelete(
+                  context,
+                  title: l.calendarDeletePlanTitle(plan.title),
+                  body: l.calendarDeletePlanConfirm,
+                )) {
+                  navigator.pop();
+                  await controller.deletePlan(plan.id);
+                }
+              },
+            ),
+        ],
+      ),
       body: plan == null
           // 相手が消したとき
           ? Center(child: Text(l.planDeleted))
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: [
-                Text(
-                  formatDate(l, plan.date),
-                  style: theme.textTheme.titleMedium,
+                // 日付は切符と同じく、数字の書体で大きく (読み上げは「5月4日(土)」)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  // 文字を大きくしても横にはみ出さないよう、幅に収まらなければ縮める
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: TicketDate(plan.date, size: 28),
+                  ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 6),
                 Text(
                   plan.title,
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
+                const Divider(),
+                const SizedBox(height: 12),
                 PlanTimeline(stops: plan.stops),
               ],
             ),
