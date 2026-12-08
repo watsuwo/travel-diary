@@ -114,6 +114,22 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
     }
   }
 
+  Future<void> _delete(Plan plan) async {
+    final l = context.l10n;
+    final navigator = Navigator.of(context);
+    final controller = ref.read(appControllerProvider.notifier);
+    if (!await confirmDelete(
+      context,
+      title: l.calendarDeletePlanTitle(plan.title),
+      body: l.calendarDeletePlanConfirm,
+    )) {
+      return;
+    }
+    // 書きかけでも、消すなら閉じる (閉じる前の確認は出さない)
+    navigator.pop();
+    await controller.deletePlan(plan.id);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -142,6 +158,14 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
                     ),
                   ),
                 ),
+                // 予定の削除は、カレンダーの行ではなくここから (場所の詳細と同じくごみ箱の印)
+                if (widget.editing case final plan?)
+                  IconButton(
+                    key: const Key('plan.delete'),
+                    tooltip: l.commonDeleteTooltip,
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: () => _delete(plan),
+                  ),
                 IconButton(
                   key: const Key('plan.close'),
                   tooltip: l.commonCloseTooltip,

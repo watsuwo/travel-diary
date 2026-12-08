@@ -138,7 +138,7 @@ Claude が `/release` のときに前回のタグからのコミットを読ん�
 | `app/ios/fastlane/metadata/review_information/notes.txt` | App Store の審査へのメモ(英語。最初に Apple・Google でログインすることと、ペアの試し方) | 4000字 |
 | `app/ios/fastlane/age_rating.json` | App Store の年齢制限の質問の答え | |
 | `app/ios/fastlane/app_privacy_details.json` | App Store の「App のプライバシー」(集めるデータと使い道) | |
-| `app/ios/fastlane/screenshots/<言語>/` | App Store のスクリーンショット(フォルダがあるときだけ送り、ストアのものと入れ替える)。いまは `ja` の 8 枚(1320×2868、6.9 インチ)。画面の写真に見出しの文を付けたもので、`app/ios/fastlane/make_store_screenshots.py` で作る。`en-US` はない(英語の画面は撮っていない。ストア側で `ja` を使うか、英語の画面を撮って足す) | |
+| `app/ios/fastlane/screenshots/<言語>/` | App Store のスクリーンショット(フォルダがあるときだけ送り、ストアのものと入れ替える)。いまは `ja` の 8 枚(1320×2868、6.9 インチ)。画面の上に、見出しを書いた切符を重ねたもので、`app/ios/fastlane/make_store_screenshots.py` で作る。`en-US` はない(英語の画面は撮っていない。ストア側で `ja` を使うか、英語の画面を撮って足す) | |
 | `app/android/fastlane/metadata/android/<言語>/images/` | Google Play のアイコン・フィーチャー グラフィック・スクリーンショット(フォルダがあるときだけ送る) | |
 
 App Store の掲載の情報は、上のファイルが正で、`promote` で新機能の文面と一緒に送る(`app/ios/fastlane/Fastfile` の `store_info`)。審査に出さずに送るだけなら、`cd app/ios && bundle exec fastlane metadata version:<バージョン名>`。

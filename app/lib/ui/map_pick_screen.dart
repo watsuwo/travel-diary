@@ -142,24 +142,29 @@ class _MapPickScreenState extends ConsumerState<MapPickScreen> {
                     child: Text(
                       l.mapPickSearchEmpty,
                       key: const Key('mapPick.searchEmpty'),
+                      // 見つからないのはエラーではないので、紅にせず補足の色で
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.error,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   )
+                // 候補は、地の上に区切りの線で並べる
                 : ConstrainedBox(
                     constraints: const BoxConstraints(maxHeight: 240),
-                    child: ListView(
+                    child: ListView.separated(
                       shrinkWrap: true,
-                      children: [
-                        for (final (i, r) in results.indexed)
-                          ListTile(
-                            key: Key('mapPick.result.$i'),
-                            leading: const Icon(Icons.place_outlined),
-                            title: Text(r.label),
-                            onTap: () => setState(() => _choose(r)),
-                          ),
-                      ],
+                      itemCount: results.length,
+                      separatorBuilder: (_, _) =>
+                          const Divider(indent: 16, endIndent: 16),
+                      itemBuilder: (context, i) => ListTile(
+                        key: Key('mapPick.result.$i'),
+                        leading: Icon(
+                          Icons.place_outlined,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                        title: Text(results[i].label),
+                        onTap: () => setState(() => _choose(results[i])),
+                      ),
                     ),
                   )
           else
@@ -167,7 +172,9 @@ class _MapPickScreenState extends ConsumerState<MapPickScreen> {
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
               child: Text(
                 l.mapPickHint(widget.name),
-                style: Theme.of(context).textTheme.bodySmall,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
           Expanded(
@@ -193,6 +200,9 @@ class _MapPickScreenState extends ConsumerState<MapPickScreen> {
           padding: const EdgeInsets.all(16),
           child: FilledButton(
             key: const Key('mapPick.save'),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+            ),
             onPressed: picked == null || picked == widget.initial
                 ? null
                 : () => Navigator.of(

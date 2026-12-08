@@ -6,7 +6,7 @@ import 'package:odekake_techo/domain/busy_days.dart';
 import 'package:odekake_techo/domain/models.dart';
 
 import '../support/fakes.dart';
-import 'flow_test.dart' show openTab;
+import 'flow_test.dart' show findTicketDate, openTab;
 
 Future<void> openSettings(WidgetTester t) async {
   await openTab(t, '設定');
@@ -190,9 +190,9 @@ void main() {
     await t.pumpAndSettle();
 
     // 5/4・5/5 を飛ばして、次の週末の 5/11 (土) から
-    expect(find.text('5月4日(土)'), findsNothing);
-    expect(find.text('5月5日(日)'), findsNothing);
-    expect(find.text('5月11日(土)'), findsOneWidget);
+    expect(findTicketDate(DateTime(2024, 5, 4)), findsNothing);
+    expect(findTicketDate(DateTime(2024, 5, 5)), findsNothing);
+    expect(findTicketDate(DateTime(2024, 5, 11)), findsOneWidget);
     expect(find.byKey(const Key('datePick.usesCalendars')), findsOneWidget);
   });
 

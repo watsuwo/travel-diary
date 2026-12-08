@@ -1,7 +1,9 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'date_wheel_sheet.dart' show WheelTheme;
 import 'l10n.dart';
+import 'theme.dart';
 
 /// よく使う開始時刻。押すとすぐ決まる。
 const quickStartTimes = ['10:00', '12:00', '15:00', '18:00', '19:00'];
@@ -80,7 +82,14 @@ class _TimePickSheetState extends State<_TimePickSheet> {
                   for (final t in quickStartTimes)
                     ActionChip(
                       key: Key('time.quick.$t'),
-                      label: Text(t),
+                      // 時刻は数字の書体で (切符の印字のように)
+                      label: Text(
+                        t,
+                        style: AppTheme.numerals(
+                          18,
+                          color: Theme.of(context).colorScheme.onSurface,
+                        ),
+                      ),
                       onPressed: () => Navigator.of(context).pop(t),
                     ),
                 ],
@@ -88,13 +97,15 @@ class _TimePickSheetState extends State<_TimePickSheet> {
               const SizedBox(height: 8),
               SizedBox(
                 height: 180,
-                child: CupertinoDatePicker(
-                  key: const Key('time.wheel'),
-                  mode: CupertinoDatePickerMode.time,
-                  use24hFormat: true,
-                  minuteInterval: 15,
-                  initialDateTime: _time,
-                  onDateTimeChanged: (t) => _time = t,
+                child: WheelTheme(
+                  child: CupertinoDatePicker(
+                    key: const Key('time.wheel'),
+                    mode: CupertinoDatePickerMode.time,
+                    use24hFormat: true,
+                    minuteInterval: 15,
+                    initialDateTime: _time,
+                    onDateTimeChanged: (t) => _time = t,
+                  ),
                 ),
               ),
               const SizedBox(height: 8),

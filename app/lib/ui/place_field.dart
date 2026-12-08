@@ -128,7 +128,7 @@ class _FromMap extends _PickResult {
 }
 
 /// 行きたい場所を選ぶ下からのシート。上に見出しと ×、名前の絞り込み (場所が多いとき)、
-/// 設定と同じ白いカードの行 (左にタグの丸いアイコン、名前とタグ・状態、右にチェック)、下に決定のボタン。
+/// 区切りの線で並べた行 (太い名前、その下にタグ・状態、右にチェック)、下に決定のボタン。
 class _PlacePickSheet extends ConsumerStatefulWidget {
   const _PlacePickSheet({required this.selected, required this.fromMap});
 
@@ -168,16 +168,17 @@ class _PlacePickSheetState extends ConsumerState<_PlacePickSheet> {
         if (data.placeById(id) != null) id,
     ];
 
-    String status(Place p) => [
+    // タグと、予定か行った日は、「・」でつながず行を分ける
+    List<String> details(Place p) => [
       if (p.tag != null) placeTagLabel(l, p.tag!),
       ?placeStatusText(l, visits[p.id] ?? PlaceVisit.none, today),
-    ].join(l.listSeparator);
+    ];
 
     Widget row({
       required Key key,
-      required IconData icon,
+      IconData? icon,
       required String title,
-      String? subtitle,
+      List<String> subtitles = const [],
       required Widget trailing,
       required VoidCallback onTap,
       bool accent = false,
@@ -185,15 +186,14 @@ class _PlacePickSheetState extends ConsumerState<_PlacePickSheet> {
       key: key,
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+        padding: const EdgeInsets.fromLTRB(4, 12, 4, 12),
         child: Row(
           children: [
-            CircleAvatar(
-              radius: 18,
-              backgroundColor: scheme.secondaryContainer,
-              child: Icon(icon, size: 20, color: scheme.primary),
-            ),
-            const SizedBox(width: 16),
+            // 印は丸の面で囲まない (地図から選ぶ行だけに置く)
+            if (icon != null) ...[
+              Icon(icon, size: 22, color: scheme.primary),
+              const SizedBox(width: 12),
+            ],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -207,8 +207,8 @@ class _PlacePickSheetState extends ConsumerState<_PlacePickSheet> {
                       color: accent ? scheme.primary : null,
                     ),
                   ),
-                  // 空の文字は出さない (空の行が残ると、名前が上に寄って、アイコンの高さの真ん中に来ない)
-                  if (subtitle != null && subtitle.isNotEmpty)
+                  // 空の文字は出さない (空の行が残ると、名前が上に寄って、行の真ん中に来ない)
+                  for (final subtitle in subtitles)
                     Text(
                       subtitle,
                       maxLines: 2,
@@ -233,7 +233,7 @@ class _PlacePickSheetState extends ConsumerState<_PlacePickSheet> {
           key: const Key('place.pick.map'),
           icon: Icons.add_location_alt_outlined,
           title: l.memoryPlaceFromMap,
-          subtitle: l.memoryPlaceFromMapHint,
+          subtitles: [l.memoryPlaceFromMapHint],
           accent: true,
           trailing: Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
           onTap: () => Navigator.of(context).pop(_FromMap(ids)),
@@ -241,9 +241,8 @@ class _PlacePickSheetState extends ConsumerState<_PlacePickSheet> {
       for (final p in shown)
         row(
           key: Key('place.pick.${p.id}'),
-          icon: placeTagIcon(p.tag),
           title: p.name,
-          subtitle: status(p),
+          subtitles: details(p),
           trailing: Icon(
             ids.contains(p.id)
                 ? Icons.check_circle
@@ -315,17 +314,14 @@ class _PlacePickSheetState extends ConsumerState<_PlacePickSheet> {
                   ),
                 )
               else
+                // カードにのせず、シートの面の上に区切りの線で並べる
                 Flexible(
-                  child: Card(
-                    clipBehavior: Clip.antiAlias,
-                    child: ListView.separated(
-                      shrinkWrap: true,
-                      padding: EdgeInsets.zero,
-                      itemCount: rows.length,
-                      separatorBuilder: (_, _) =>
-                          const Divider(height: 1, indent: 68),
-                      itemBuilder: (_, i) => rows[i],
-                    ),
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    padding: EdgeInsets.zero,
+                    itemCount: rows.length,
+                    separatorBuilder: (_, _) => const Divider(height: 1),
+                    itemBuilder: (_, i) => rows[i],
                   ),
                 ),
               const SizedBox(height: 12),

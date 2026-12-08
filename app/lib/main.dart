@@ -24,6 +24,9 @@ Future<void> main() async {
     yield LicenseEntryWithLineBreaks(const [
       'Noto Sans JP',
     ], await rootBundle.loadString('assets/fonts/OFL.txt'));
+    yield LicenseEntryWithLineBreaks(const [
+      'Barlow Condensed',
+    ], await rootBundle.loadString('assets/fonts/OFL-BarlowCondensed.txt'));
   });
   final docs = await getApplicationDocumentsDirectory();
   final prefs = await SharedPreferences.getInstance();

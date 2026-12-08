@@ -219,7 +219,6 @@ void main() {
       await openScreen(t);
       expect(find.byType(WeekendScreen), findsOneWidget);
       expect(find.text('5月4日(土) 晴れ'), findsOneWidget);
-      expect(find.text('天気: 気象庁'), findsOneWidget);
       expect(find.text('珈琲 汐見'), findsOneWidget);
       expect(find.text('徒歩8分'), findsOneWidget);
       expect(find.text('企画展が今週末で終わる'), findsOneWidget);
@@ -234,6 +233,12 @@ void main() {
         find.descendant(of: rows, matching: find.byIcon(Icons.chevron_right)),
         findsNWidgets(rows.evaluate().length),
       );
+      // 天気の出典は、いちばん下にまとめてある
+      await t.scrollUntilVisible(
+        find.byKey(const Key('weekend.weatherSource')),
+        200,
+      );
+      expect(find.text('天気: 気象庁'), findsOneWidget);
     });
 
     testWidgets('別の案を見る: 理由を選んで送る。作れなければ今の案を残して知らせる', (t) async {
@@ -340,5 +345,13 @@ void main() {
     expect(find.byType(PlanDetailScreen), findsOneWidget);
     expect(find.text('紙と光'), findsOneWidget);
     expect(find.byKey(const Key('weekend.accept')), findsNothing);
+
+    // 削除は、この画面のごみ箱から (カレンダーの行に「…」は置かない)
+    await t.tap(find.byKey(const Key('planDetail.delete')));
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(OutlinedButton, '削除'));
+    await t.pumpAndSettle();
+    expect(find.byType(PlanDetailScreen), findsNothing);
+    expect(find.byKey(const Key('calendar.plan.plan1')), findsNothing);
   });
 }

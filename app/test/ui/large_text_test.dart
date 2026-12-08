@@ -3,8 +3,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/domain/models.dart';
+import 'package:odekake_techo/domain/weekend.dart';
 import 'package:odekake_techo/ui/place_row.dart';
 
+import '../domain/weekend_test.dart' show suggestionJson;
 import '../support/fakes.dart';
 import 'flow_test.dart' show openTab;
 
@@ -82,5 +84,107 @@ void main() {
       matching: find.textContaining('に行く予定'),
     );
     expect(t.widget<Text>(status).maxLines, greaterThan(1));
+  });
+
+  group('ホーム', () {
+    Plan plan(String id, String title, DateTime date, [String? time]) => Plan(
+      id: id,
+      title: title,
+      date: date,
+      startTime: time,
+      createdBy: 'me',
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+    );
+
+    /// 小さい画面 (iPhone SE くらい) で文字を 2 倍にして、いちばん上に [top] が出ていること。
+    /// そのあとホームを下まで送り、どこもはみ出さないこと。
+    Future<void> scrollThrough(WidgetTester t, AppData data, String top) async {
+      t.view.physicalSize = const Size(375, 667) * 3;
+      t.view.devicePixelRatio = 3;
+      addTearDown(t.view.reset);
+      t.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      await t.pumpWidget(
+        testApp(
+          testOverrides(
+            repo: MemoryAppRepository(data),
+            weekend: FakeWeekendService(
+              state: WeekendState(
+                settings: WeekendSettings(
+                  active: true,
+                  stationId: 'kiyosumi',
+                  stationName: '清澄白河',
+                  genres: {
+                    'you': [Genre.food],
+                  },
+                ),
+                suggestion: WeekendSuggestion.tryParse(
+                  '2024-05-04',
+                  suggestionJson(),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(t.takeException(), isNull);
+      expect(find.byKey(Key(top)), findsOneWidget);
+      // 下まで送る (送った先で作る行も、はみ出さないこと)
+      for (var i = 0; i < 20; i++) {
+        await t.drag(find.byType(Scrollable).first, const Offset(0, -300));
+        await t.pumpAndSettle();
+        expect(t.takeException(), isNull);
+      }
+    }
+
+    testWidgets('次のおでかけの切符・週末の案・これから・やることは、はみ出さない', (t) async {
+      await scrollThrough(
+        t,
+        data().copyWith(
+          plans: [
+            plan('a', '鎌倉の大仏と長谷寺と江ノ島の水族館', DateTime(2024, 5, 12), '10:00'),
+            plan('b', '箱根の温泉宿で、のんびりする週末', DateTime(2024, 5, 18)),
+          ],
+          // 相手の新着 (保存した場所) と、あの日のこと (1 か月前の思い出)
+          places: [
+            ...data().places,
+            Place(
+              id: 'cafe',
+              name: '海辺のカフェと、となりのパン屋さん',
+              addedBy: 'you',
+              createdAt: DateTime(2024, 4, 30),
+              updatedAt: DateTime(2024, 4, 30),
+            ),
+          ],
+          memories: [
+            Memory(
+              createdAt: DateTime(2024),
+              updatedAt: DateTime(2024),
+              id: 'm',
+              title: '桜並木の川沿いを歩いた日',
+              date: DateTime(2024, 4, 1),
+              createdBy: 'me',
+            ),
+          ],
+        ),
+        'home.nextPlan',
+      );
+      // 下の端まで送れている
+      expect(find.byKey(const Key('home.lookBack.m')), findsOneWidget);
+    });
+
+    testWidgets('おでかけの直後の切符は、はみ出さない', (t) async {
+      await scrollThrough(
+        t,
+        data().copyWith(plans: [plan('p', '水族館', DateTime(2024, 4, 28))]),
+        'home.justWent',
+      );
+    });
+
+    testWidgets('予定がないときの面は、はみ出さない', (t) async {
+      await scrollThrough(t, data().copyWith(plans: []), 'home.suggest');
+    });
   });
 }

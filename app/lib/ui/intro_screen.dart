@@ -33,10 +33,9 @@ class IntroScreen extends ConsumerWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CircleAvatar(
-            radius: 24,
-            backgroundColor: scheme.secondaryContainer,
-            child: Icon(icon, color: scheme.primary),
+          SizedBox.square(
+            dimension: 48,
+            child: Icon(icon, size: 28, color: scheme.primary),
           ),
           const SizedBox(width: 16),
           Expanded(

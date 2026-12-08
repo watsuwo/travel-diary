@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/data/place_search.dart';
 import 'package:odekake_techo/domain/models.dart';
+import 'package:odekake_techo/ui/places_tab.dart';
 
 import '../support/fakes.dart';
 import 'flow_test.dart' show openTab;
@@ -160,20 +161,24 @@ void main() {
     expect(find.text('地図で位置を決める'), findsOneWidget);
   });
 
-  testWidgets('一覧のタグのアイコンは、地の色に埋もれない色で出る', (t) async {
+  testWidgets('一覧の行は、頭に色の付いた丸のアイコンを置かず、タグは名前で補足に出す', (t) async {
     final repo = MemoryAppRepository(
       seededData().copyWith(places: [place('a', '喫茶 ふたり')]),
     );
     await t.pumpWidget(testApp(testOverrides(repo: repo)));
     await t.pumpAndSettle();
     await openTab(t, '行きたい');
-    final icon = t.widget<Icon>(
-      find.descendant(
-        of: find.byType(CircleAvatar),
-        matching: find.byIcon(Icons.restaurant),
-      ),
+    final row = find.widgetWithText(PlaceTile, '喫茶 ふたり');
+    expect(
+      find.descendant(of: row, matching: find.byType(CircleAvatar)),
+      findsNothing,
     );
-    final scheme = Theme.of(t.element(find.byType(CircleAvatar))).colorScheme;
-    expect(icon.color, scheme.primary);
+    expect(
+      find.descendant(of: row, matching: find.byIcon(Icons.restaurant)),
+      findsNothing,
+    );
+    expect(find.descendant(of: row, matching: find.text('ご飯')), findsOneWidget);
+    // 1 件ずつカードにのせず、地の上に並べる
+    expect(find.ancestor(of: row, matching: find.byType(Card)), findsNothing);
   });
 }

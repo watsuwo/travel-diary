@@ -1,8 +1,9 @@
-// 02 ホームのいちばん上の面と、今日の質問・これからのカード (docs/DESIGN.md「02 ホーム: 見た目」)。
+// 02 ホームのいちばん上 (次のおでかけの切符) と、今日の質問・これからの節 (docs/DESIGN.md「02 ホーム: 見た目」)。
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/hint_store.dart';
+import '../domain/anniversary.dart';
 import '../domain/models.dart';
 import '../domain/planning.dart';
 import '../domain/questions.dart';
@@ -10,10 +11,13 @@ import '../state/app_controller.dart';
 import '../state/home_navigation.dart';
 import '../state/place_visits.dart';
 import 'format.dart';
+import 'confirm.dart';
 import 'l10n.dart';
 import 'make_memory_screen.dart';
 import 'question_screen.dart';
 import 'section_heading.dart';
+import 'theme.dart';
+import 'ticket.dart';
 
 /// 予定がないときの候補にする行きたい場所。これからの予定がなく、まだ行っていない場所を、新しく保存した順に。
 List<Place> suggestionPlaces(AppData data, Map<String, PlaceVisit> visits) =>
@@ -24,8 +28,9 @@ List<Place> suggestionPlaces(AppData data, Map<String, PlaceVisit> visits) =>
       }),
     );
 
-/// ホームのいちばん上の面 (テラコッタ)。おでかけの状態で、主役を 1 つにする:
-/// 終わった直後は「思い出にする」、予定があれば次のおでかけ、なければ空いている週末と行きたい場所 1 つ。
+/// ホームのいちばん上。おでかけの状態で、主役を 1 つにする:
+/// 終わった直後は鋏を入れた切符に「思い出にする」、予定があれば次のおでかけの切符 (半券にあと何日)、
+/// なければ空いている週末と行きたい場所 1 つ (まだ切符ではないので、細い線の面にのせる)。
 class HomeHero extends ConsumerStatefulWidget {
   const HomeHero({super.key, required this.next, required this.justWent});
 
@@ -42,14 +47,10 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final justWent = widget.justWent;
     final next = widget.next;
-    return Material(
+    return KeyedSubtree(
       key: const Key('home.hero'),
-      color: scheme.primaryContainer,
-      borderRadius: BorderRadius.circular(24),
-      clipBehavior: Clip.antiAlias,
       child: justWent != null
           ? _justWent(context, justWent)
           : next != null
@@ -58,43 +59,30 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
     );
   }
 
-  TextStyle? _heading(BuildContext context) => Theme.of(context)
-      .textTheme
-      .titleSmall
-      ?.copyWith(
-        color: Theme.of(context).colorScheme.onPrimaryContainer
-            .withValues(alpha: 0.85),
-      );
-
+  /// 場所の名前 (切符の中で大きく)。
   TextStyle? _big(BuildContext context) =>
-      Theme.of(context).textTheme.headlineMedium?.copyWith(
-        color: Theme.of(context).colorScheme.onPrimaryContainer,
+      Theme.of(context).textTheme.headlineSmall?.copyWith(
+        color: Theme.of(context).colorScheme.onSurface,
+        fontSize: 26,
         fontWeight: FontWeight.w700,
-        height: 1.25,
+        height: 1.3,
       );
 
-  /// 面の中の塗りのボタン (地がテラコッタなので、生成りで塗る)。
-  Widget _button(
-    BuildContext context, {
+  /// 進める操作 (藍の塗り)。
+  Widget _button({
     required Key key,
     required IconData icon,
     required String label,
     required VoidCallback onPressed,
-  }) {
-    final scheme = Theme.of(context).colorScheme;
-    return FilledButton.icon(
-      key: key,
-      style: FilledButton.styleFrom(
-        backgroundColor: scheme.surface,
-        foregroundColor: scheme.primary,
-        minimumSize: const Size(0, 48),
-      ),
-      icon: Icon(icon),
-      label: Text(label),
-      onPressed: onPressed,
-    );
-  }
+  }) => FilledButton.icon(
+    key: key,
+    style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+    icon: Icon(icon),
+    label: Text(label),
+    onPressed: onPressed,
+  );
 
+  /// ほかの操作 (文字だけ。補足の色)。
   Widget _textButton({
     required Key key,
     required String label,
@@ -102,40 +90,42 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
   }) => TextButton(
     key: key,
     style: TextButton.styleFrom(
-      foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
+      foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
+      minimumSize: const Size(0, 48),
     ),
     onPressed: onPressed,
     child: Text(label),
   );
 
-  /// C. おでかけが終わった: 思い出にする。
+  /// C. おでかけが終わった: 鋏を入れた切符に、思い出にする。
   Widget _justWent(BuildContext context, Plan plan) {
     final l = context.l10n;
-    return Padding(
+    return TicketFace(
       key: const Key('home.justWent'),
-      padding: const EdgeInsets.fromLTRB(20, 18, 16, 14),
+      punched: true,
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l.homeJustWentHeading(formatDate(l, plan.date)),
-            style: _heading(context),
+          // 右上の鋏の穴にかからないよう、右を空ける
+          Padding(
+            padding: const EdgeInsets.only(right: 28),
+            child: TicketLabel(l.homeJustWentHeading(formatDate(l, plan.date))),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 12),
           Text(
             plan.title,
             style: _big(context),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           Wrap(
             spacing: 8,
             runSpacing: 4,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               _button(
-                context,
                 key: Key('home.makeMemory.${plan.id}'),
                 icon: Icons.add_a_photo_outlined,
                 label: l.calendarMakeMemoryTooltip,
@@ -159,73 +149,61 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
     );
   }
 
-  /// A. 予定がある: 次のおでかけ。押すとカレンダーのその日。
+  /// A. 予定がある: 次のおでかけの切符。左に札・場所・日付、右の半券にあと何日。押すとカレンダーのその日。
   Widget _planned(BuildContext context, Plan p) {
     final l = context.l10n;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final on = scheme.onPrimaryContainer;
+    final scheme = Theme.of(context).colorScheme;
     final today = ref.watch(clockProvider)();
-    return InkWell(
+    return TicketFace(
       key: const Key('home.nextPlan'),
       onTap: () => ref.read(homeRequestProvider.notifier).showDay(p.date),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
-        child: Row(
+      // 読み上げは「場所、5月4日(土)・あと3日、10:00開始」とまとめて読む
+      semanticLabel: [
+        p.title,
+        formatDateWithRelative(l, p.date, today),
+        if (p.startTime case final time?) l.ticketStartsAt(time),
+      ].join('、'),
+      stubWidth: 96,
+      stub: ExcludeSemantics(child: TicketCountdown(daysUntil(p.date, today))),
+      child: ExcludeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              // 読み上げは「場所、5月4日(土)・あと3日」とまとめて読む
-              child: Semantics(
-                label: '${p.title}、${formatDateWithRelative(l, p.date, today)}',
-                excludeSemantics: true,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l.homeNextPlanHeading, style: _heading(context)),
-                    const SizedBox(height: 6),
-                    Text(
-                      p.title,
-                      style: _big(context),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 6,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          [formatDate(l, p.date), ?p.startTime].join(' '),
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            color: on,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: scheme.tertiary,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            formatRelative(l, p.date, today),
-                            style: theme.textTheme.labelLarge?.copyWith(
-                              color: scheme.onTertiary,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+            TicketLabel(l.homeNextPlanHeading),
+            const SizedBox(height: 12),
+            Text(
+              p.title,
+              style: _big(context),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
-            Icon(Icons.chevron_right, color: on.withValues(alpha: 0.85)),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 12,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.end,
+              children: [
+                // 文字を大きくしても切符からはみ出さないよう、入らなければ縮める
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: TicketDate(p.date),
+                ),
+                if (p.startTime case final time?)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 1),
+                    child: Text(
+                      time,
+                      style: AppTheme.numerals(
+                        22,
+                        color: scheme.onSurfaceVariant,
+                        weight: FontWeight.w500,
+                        height: 1,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ],
         ),
       ),
@@ -237,7 +215,6 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
     final l = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final on = scheme.onPrimaryContainer;
     final data = ref.watch(appControllerProvider).requireValue;
     final today = ref.watch(clockProvider)();
     final busy = {for (final p in data.plans) p.date, ...data.busyDays};
@@ -268,71 +245,99 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
         );
     }
 
-    return Padding(
+    // 予定がないときも、まだ行き先の入っていない切符の形で出す。半券は、空いている日まであと何日 (薄い色)
+    return TicketFace(
       key: const Key('home.suggest'),
-      padding: const EdgeInsets.fromLTRB(20, 18, 16, 14),
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
+      stubWidth: 84,
+      stub: day == null
+          ? null
+          : ExcludeSemantics(
+              child: TicketCountdown(
+                daysUntil(day, today),
+                size: 44,
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l.homeSuggestHeading, style: _heading(context)),
-          const SizedBox(height: 6),
+          TicketLabel(l.homeSuggestHeading),
+          const SizedBox(height: 10),
           if (day != null)
             Text(
-              l.homeSuggestFreeDay(formatDate(l, day)),
+              // 「11月28日(土)は / 予定なし」の位置でだけ折る
+              keepLastPhrase(
+                l.homeSuggestFreeDay(formatDate(l, day)),
+                marks: const ['は'],
+              ),
               key: const Key('home.suggest.day'),
               style: theme.textTheme.titleLarge?.copyWith(
-                color: on,
+                color: scheme.onSurface,
                 fontWeight: FontWeight.w700,
               ),
             ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           if (place == null) ...[
             Text(
               l.homeSuggestNoPlaces,
-              style: theme.textTheme.bodyMedium?.copyWith(color: on),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 8),
-            _button(
-              context,
+            OutlinedButton.icon(
               key: const Key('home.suggest.openPlaces'),
-              icon: Icons.favorite_border,
-              label: l.homeSuggestOpenPlaces,
+              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+              icon: const Icon(Icons.favorite_border),
+              label: Text(l.homeSuggestOpenPlaces),
               onPressed: () => ref
                   .read(homeRequestProvider.notifier)
                   .selectTab(HomeTabs.places),
             ),
+            const SizedBox(height: 6),
           ] else ...[
-            // 候補の場所。押すと場所の詳細 (行きたいのタブ)
-            Material(
-              color: scheme.surface.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(16),
-              child: ListTile(
-                key: Key('home.suggest.place.${place.id}'),
-                leading: CircleAvatar(
-                  backgroundColor: scheme.surface,
-                  child: Icon(placeTagIcon(place.tag), color: scheme.primary),
-                ),
-                title: Text(
-                  place.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: on,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                subtitle: place.addedBy == data.uid
-                    ? null
-                    : Text(
-                        l.placeSavedBy(
-                          data.pair?.names[place.addedBy] ??
-                              l.placePartnerFallback,
+            // 候補の場所。アイコンは丸の面にのせず、上下を細い線で区切る
+            const Divider(height: 1),
+            // 切符の中は高さを中身から決める (IntrinsicHeight) ので、ListTile ではなく行で組む
+            Padding(
+              key: Key('home.suggest.place.${place.id}'),
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Row(
+                children: [
+                  Icon(placeTagIcon(place.tag), color: scheme.onSurfaceVariant),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          place.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: scheme.onSurface,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                        style: TextStyle(color: on.withValues(alpha: 0.85)),
-                      ),
+                        if (place.addedBy != data.uid)
+                          Text(
+                            l.placeSavedBy(
+                              data.pair?.names[place.addedBy] ??
+                                  l.placePartnerFallback,
+                            ),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 12),
+            const Divider(height: 1),
+            const SizedBox(height: 10),
             Wrap(
               spacing: 8,
               runSpacing: 4,
@@ -340,7 +345,6 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
               children: [
                 if (day != null)
                   _button(
-                    context,
                     key: const Key('home.suggest.schedule'),
                     icon: Icons.event_available,
                     label: l.placeSchedule,
@@ -361,7 +365,8 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
   }
 }
 
-/// まだ答えていない今日の質問。やることの行には混ぜず、白いカードで目立たせる。
+/// まだ答えていない今日の質問。カードにのせず、上に区切りの線を引いた地の上の節にする。
+/// 問いを大きく太く、「答える」は右に藍の線のボタン。やることの行には混ぜない。
 class TodayQuestionCard extends StatelessWidget {
   const TodayQuestionCard({
     super.key,
@@ -377,128 +382,132 @@ class TodayQuestionCard extends StatelessWidget {
     final l = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    void answer() => Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => AnswerScreen(question: today.question),
-      ),
-    );
-    return Card(
+    return QuestionSection(
       key: const Key('home.question'),
-      margin: const EdgeInsets.only(top: 12),
-      child: InkWell(
-        onTap: answer,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(
-                    Icons.chat_bubble_outline,
-                    size: 18,
-                    color: scheme.primary,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    l.questionTodayTitle,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: scheme.primary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(
+      label: l.questionTodayTitle,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
                 l.question(today.question.id),
-                style: theme.textTheme.titleLarge?.copyWith(
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  height: 1.35,
+                  height: 1.4,
                 ),
               ),
-              if (today.stage == QuestionStage.partnerAnswered) ...[
-                const SizedBox(height: 4),
-                Text(
-                  l.questionPartnerAnswered(partnerName),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-              const SizedBox(height: 12),
-              FilledButton(
-                key: const Key('question.answer'),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                ),
-                onPressed: answer,
-                child: Text(l.questionAnswer),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(width: 12),
+            AnswerQuestionButton(question: today.question),
+          ],
         ),
-      ),
+        if (today.stage == QuestionStage.partnerAnswered) ...[
+          const SizedBox(height: 4),
+          Text(
+            l.questionPartnerAnswered(partnerName),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
 
 /// これからの 1 つ (予定・記念日・誕生日)。
+/// [marker] は記念日・誕生日の朱の小さな印 (カレンダーの一覧と同じ)。予定には付けない。
 typedef UpcomingItem = ({
   Key key,
-  IconData icon,
-  bool special,
   String title,
   DateTime date,
+  IconData? marker,
 });
 
-/// これから: 面に出した予定のほかの予定と、1 か月以内の記念日・誕生日を、日付の順に 1 枚のカードで並べる。
+/// これから: 面に出した予定のほかの予定と、1 か月以内の記念日・誕生日を、日付の順に地の上に並べる。
+/// 行は左に日付 (12.19 と曜日)、真ん中に名前、右にあと何日。行のあいだは細い線。押すとカレンダーのその日。
 class UpcomingCard extends ConsumerWidget {
-  const UpcomingCard({super.key, required this.title, required this.items});
+  const UpcomingCard({
+    super.key,
+    required this.title,
+    required this.items,
+    this.countdown = true,
+  });
 
   final String title;
 
   final List<UpcomingItem> items;
 
+  /// 右にあと何日を出す (「今日」の節では、どの行も今日なので出さない)。
+  final bool countdown;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (items.isEmpty) return const SizedBox.shrink();
     final l = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
     final today = ref.watch(clockProvider)();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeading(title),
-        Card(
-          margin: EdgeInsets.zero,
-          child: Column(
-            children: [
-              for (final (i, it) in items.indexed) ...[
-                if (i > 0) const Divider(height: 1, indent: 72),
-                ListTile(
-                  key: it.key,
-                  leading: CircleAvatar(
-                    radius: 18,
-                    backgroundColor: it.special
-                        ? scheme.tertiary.withValues(alpha: 0.28)
-                        : scheme.primary.withValues(alpha: 0.16),
-                    child: Icon(
-                      it.icon,
-                      size: 20,
-                      color: it.special ? scheme.onSurface : scheme.primary,
-                    ),
+        SectionHeading(title, padding: const EdgeInsets.fromLTRB(0, 24, 0, 4)),
+        for (final it in items) ...[
+          InkWell(
+            key: it.key,
+            onTap: () =>
+                ref.read(homeRequestProvider.notifier).showDay(it.date),
+            // 読み上げは「名前、5月14日(火)・あと13日」とまとめて読む
+            child: Semantics(
+              label: '${it.title}、${formatDateWithRelative(l, it.date, today)}',
+              excludeSemantics: true,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 56),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Row(
+                    children: [
+                      ListDate(it.date),
+                      const SizedBox(width: 14),
+                      if (it.marker case final marker?) ...[
+                        Icon(
+                          marker,
+                          size: 18,
+                          color: theme.colorScheme.tertiary,
+                        ),
+                        const SizedBox(width: 6),
+                      ],
+                      Expanded(
+                        child: Text(
+                          it.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                      if (countdown) ...[
+                        const SizedBox(width: 8),
+                        DaysLeft(daysUntil(it.date, today)),
+                      ],
+                      // 押すとカレンダーのその日へ行けることを示す
+                      const SizedBox(width: 4),
+                      Icon(
+                        Icons.chevron_right,
+                        size: 20,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ],
                   ),
-                  title: Text(it.title),
-                  subtitle: Text(formatDateWithRelative(l, it.date, today)),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () =>
-                      ref.read(homeRequestProvider.notifier).showDay(it.date),
                 ),
-              ],
-            ],
+              ),
+            ),
           ),
-        ),
+          const Divider(height: 1),
+        ],
       ],
     );
   }

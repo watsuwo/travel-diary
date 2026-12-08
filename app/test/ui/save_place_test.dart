@@ -5,6 +5,7 @@ import 'package:odekake_techo/domain/models.dart';
 
 import '../support/fakes.dart';
 import 'flow_test.dart' show openTab;
+import '../support/finders.dart';
 
 AppData data() => seededData(withPartner: true).copyWith(
   places: [
@@ -117,7 +118,7 @@ void main() {
     await t.pump();
     await t.tap(find.byKey(const Key('save.close')));
     await t.pumpAndSettle();
-    expect(find.text('書きかけの内容を破棄しますか？'), findsOneWidget);
+    expect(findDialogTitle('書きかけの内容を破棄しますか？'), findsOneWidget);
     await t.tap(find.byKey(const Key('discard.confirm')));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('save.name')), findsNothing);

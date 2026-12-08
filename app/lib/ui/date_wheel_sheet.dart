@@ -30,6 +30,29 @@ Future<DateTime?> pickDateWheel(
   ),
 );
 
+/// 回す欄 (年月日・時刻のホイール) の文字を、アプリの文字の色 (藍) にする。
+/// そのままだと iOS の標準の黒・白になり、まわりの藍の文字から浮くため。
+class WheelTheme extends StatelessWidget {
+  const WheelTheme({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final base = CupertinoTheme.of(context);
+    final color = Theme.of(context).colorScheme.onSurface;
+    return CupertinoTheme(
+      data: base.copyWith(
+        textTheme: base.textTheme.copyWith(
+          dateTimePickerTextStyle: base.textTheme.dateTimePickerTextStyle
+              .copyWith(color: color),
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
 DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
 DateTime _clamp(DateTime d, DateTime first, DateTime last) =>
@@ -95,18 +118,20 @@ class _DateWheelSheetState extends State<_DateWheelSheet> {
               const SizedBox(height: 8),
               SizedBox(
                 height: 200,
-                child: CupertinoDatePicker(
-                  key: const Key('date.wheel'),
-                  mode: widget.monthOnly
-                      ? CupertinoDatePickerMode.monthYear
-                      : CupertinoDatePickerMode.date,
-                  initialDateTime: widget.initial,
-                  minimumDate: widget.first,
-                  maximumDate: widget.last,
-                  onDateTimeChanged: (d) {
-                    _date = _dateOnly(d);
-                    if (!_turned) setState(() => _turned = true);
-                  },
+                child: WheelTheme(
+                  child: CupertinoDatePicker(
+                    key: const Key('date.wheel'),
+                    mode: widget.monthOnly
+                        ? CupertinoDatePickerMode.monthYear
+                        : CupertinoDatePickerMode.date,
+                    initialDateTime: widget.initial,
+                    minimumDate: widget.first,
+                    maximumDate: widget.last,
+                    onDateTimeChanged: (d) {
+                      _date = _dateOnly(d);
+                      if (!_turned) setState(() => _turned = true);
+                    },
+                  ),
                 ),
               ),
               // まだ回していない (仮の日が出ている) ときは、「この日にする」が押せない理由を書く

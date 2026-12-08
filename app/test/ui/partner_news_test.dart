@@ -87,13 +87,13 @@ void main() {
     await t.pumpAndSettle();
     // 新着は、今日の質問・これから・やることより下にある
     await t.scrollUntilVisible(
-      find.text('思い出を残しました・2日前'),
+      find.text('思い出を残しました(2日前)'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('けんたの新着'), findsOneWidget);
-    expect(find.text('保存しました・今日'), findsOneWidget);
-    expect(find.text('思い出を残しました・2日前'), findsOneWidget);
+    expect(find.text('保存しました(今日)'), findsOneWidget);
+    expect(find.text('思い出を残しました(2日前)'), findsOneWidget);
     // 自分が保存したものは出さない
     expect(find.text('ラーメン4'), findsNothing);
 

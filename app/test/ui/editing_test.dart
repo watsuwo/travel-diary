@@ -12,6 +12,7 @@ import 'package:odekake_techo/ui/question_screen.dart';
 
 import '../support/fakes.dart';
 import 'flow_test.dart' show openTab;
+import '../support/finders.dart';
 
 AppData data() => seededData(withPartner: true).copyWith(
   places: [
@@ -104,7 +105,7 @@ void main() {
       expect(plan.createdBy, 'you');
     });
 
-    testWidgets('予定に開始時刻を入れられ、外せる。カレンダーでは名前の前に時刻を出す', (t) async {
+    testWidgets('予定に開始時刻を入れられ、外せる。カレンダーでは名前の下に時刻を出す', (t) async {
       final repo = MemoryAppRepository(data());
       await t.pumpWidget(testApp(testOverrides(repo: repo)));
       await t.pumpAndSettle();
@@ -136,8 +137,9 @@ void main() {
 
       final added = repo.data!.plans.firstWhere((p) => p.title == '水族館');
       expect(added.startTime, '12:00');
+      final row = find.byKey(Key('calendar.plan.${added.id}'));
       await t.scrollUntilVisible(
-        find.text('12:00  水族館'),
+        row,
         200,
         scrollable: find
             .descendant(
@@ -146,9 +148,15 @@ void main() {
             )
             .first,
       );
+      // 時刻は、名前の下の小さな行に出す (時刻のない行とも名前の位置がそろう)
+      final time = find.descendant(of: row, matching: find.text('12:00'));
+      final name = find.descendant(of: row, matching: find.text('水族館'));
+      expect(time, findsOneWidget);
+      expect(t.getTopLeft(time).dy, greaterThan(t.getTopLeft(name).dy));
+      expect(t.getTopLeft(name).dx, t.getTopLeft(find.text('おでかけ')).dx);
       // 同じ日の時刻のない予定 (おでかけ) より上に並ぶ
       expect(
-        t.getTopLeft(find.text('12:00  水族館')).dy,
+        t.getTopLeft(row).dy,
         lessThan(t.getTopLeft(find.text('おでかけ')).dy),
       );
 
@@ -227,7 +235,7 @@ void main() {
 
       await t.tap(find.byKey(const Key('plan.close')));
       await t.pumpAndSettle();
-      expect(find.text('書きかけの内容を破棄しますか？'), findsOneWidget);
+      expect(findDialogTitle('書きかけの内容を破棄しますか？'), findsOneWidget);
       await t.tap(find.byKey(const Key('discard.keep')));
       await t.pumpAndSettle();
       expect(find.byKey(const Key('plan.title')), findsOneWidget);
@@ -250,7 +258,7 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(find.byKey(const Key('plan.close')));
       await t.pumpAndSettle();
-      expect(find.text('書きかけの内容を破棄しますか？'), findsNothing);
+      expect(findDialogTitle('書きかけの内容を破棄しますか？'), findsNothing);
       expect(find.byKey(const Key('plan.title')), findsNothing);
     });
   });
@@ -462,7 +470,7 @@ void main() {
       await t.binding.handlePopRoute();
       await t.pumpAndSettle();
       expect(find.byType(MakeMemoryScreen), findsOneWidget);
-      expect(find.text('書きかけの内容を破棄しますか？'), findsOneWidget);
+      expect(findDialogTitle('書きかけの内容を破棄しますか？'), findsOneWidget);
       await t.tap(find.byKey(const Key('discard.confirm')));
       await t.pumpAndSettle();
       expect(find.byType(MakeMemoryScreen), findsNothing);
@@ -482,6 +490,6 @@ void main() {
     await t.binding.handlePopRoute();
     await t.pumpAndSettle();
     expect(find.byType(AnswerScreen), findsOneWidget);
-    expect(find.text('書きかけの内容を破棄しますか？'), findsOneWidget);
+    expect(findDialogTitle('書きかけの内容を破棄しますか？'), findsOneWidget);
   });
 }

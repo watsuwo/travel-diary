@@ -57,7 +57,12 @@ class _CalendarPickScreenState extends ConsumerState<CalendarPickScreen> {
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                  child: Text(l.calendarPickHint),
+                  child: Text(
+                    l.calendarPickHint,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
                 ),
                 for (final c in calendars)
                   CheckboxListTile(

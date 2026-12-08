@@ -302,14 +302,14 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
                             ),
                           ),
                         )
-                // 1 つずつ白いカードにのせて、生成りの地から浮かせる
                 : _showMap
                 ? _PlacesMap(
                     places: selected,
                     onOpen: _openDetail,
                     onList: () => setState(() => _showMap = false),
                   )
-                : ListView.builder(
+                // カードにのせず、地の上に区切りの線で並べる
+                : ListView.separated(
                     // 条件や並びを変えたら、一覧を先頭から見せる (前の位置のままだと、先頭の場所が上で切れる)
                     key: ValueKey((
                       status,
@@ -320,12 +320,13 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
                       _filter.areas,
                       _filter.addedBy,
                     )),
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 88),
+                    padding: const EdgeInsets.fromLTRB(0, 4, 0, 88),
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
                     itemCount: selected.length,
-                    itemBuilder: (context, i) =>
-                        Card(child: PlaceTile(place: selected[i])),
+                    separatorBuilder: (_, _) =>
+                        const Divider(indent: 16, endIndent: 16),
+                    itemBuilder: (context, i) => PlaceTile(place: selected[i]),
                   ),
           ),
         ],

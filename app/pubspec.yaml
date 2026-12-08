@@ -89,6 +89,7 @@ flutter:
   # フォントのライセンス (SIL OFL 1.1)。フォントを配るときに一緒に入れる決まり。main.dart でライセンスの一覧にも載せる
   assets:
     - assets/fonts/OFL.txt
+    - assets/fonts/OFL-BarlowCondensed.txt
     # Google のロゴ (G)。Google の「Sign in with Google」の公式素材から、G だけを切り出した。変えない (docs/DESIGN.md「00 ログイン」)
     - assets/google/
 
@@ -125,3 +126,11 @@ flutter:
     - family: NotoSansJP
       fonts:
         - asset: assets/fonts/NotoSansJP-VariableFont_wght.ttf
+    # 日付・あと何日などの数字だけに使う、幅の狭い書体 (切符の印字のように。docs/DESIGN.md の「フォント」)。
+    # 取得元: https://github.com/google/fonts/tree/main/ofl/barlowcondensed
+    - family: BarlowCondensed
+      fonts:
+        - asset: assets/fonts/BarlowCondensed-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/BarlowCondensed-SemiBold.ttf
+          weight: 600

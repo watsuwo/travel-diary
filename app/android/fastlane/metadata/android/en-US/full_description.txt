@@ -1,9 +1,27 @@
-Odekake turns the places you two want to go "someday" into plans, and keeps the outings you've had as memories.
+A notebook for the places you saved and never went to: put them on a day you're both free, and stamp the date when you go.
+Photos are encrypted on your device, so even we can't see them. Either of you can end the pair on your own.
 
-- Save places: share from Instagram, Google Maps and more, and see which places your partner saved.
-- Make plans: see the days you're both free and add a plan in one tap. Only the dates with events are read from your device calendar; the details stay private.
-- Keep memories: the morning after an outing, pick photos from that day for your shared album and memory map. "1 year ago today" comes back to you.
-- Get to know each other: answer one question a day and compare answers once you've both replied.
-- Anniversaries: counts your days together and birthdays automatically, and lets you add your own special days.
+When you find a place
+Save it straight from the share menu in Instagram, Google Maps and more. Places your partner saved show their name, so date ideas from both of you end up in one list. Search by name or area, and filter by tag, area or who saved it.
 
-Privacy: your current location is never collected or shared, only the photos you choose are shared, photos are encrypted on your device and we cannot see them, either of you can dissolve the pair on your own (you can export your posts for 30 days), and you can lock the app with Face ID.
+When you pick a day
+Tap "Go on this day" on a place to see the days neither of you has plans. The day you pick becomes a plan, and the place and date turn into a ticket on your home screen. Connect your device calendar and busy days are left out.
+
+The morning after
+We'll ask if you want to make it a memory. Pick only the photos you want to keep, and the memory gets a date stamp and goes into your album and map. Each memory ticket gets a serial number in the order you made it.
+
+A year later
+If you went somewhere a year ago today, we'll let you know that morning.
+
+Also
+- Answer one question a day. Once you've both answered, you can see each other's answers.
+- Count the days since you started dating and the days until birthdays. Add other yearly dates, like the day you first met.
+
+Privacy, and if you split up
+This is an app for couples, so we decided up front what your partner can see and what happens after you end the pair.
+- From your device calendar, your partner only sees which dates are busy. Event titles, times and places stay private.
+- Your current location is never collected or shared.
+- Only the photos you choose are shared.
+- Photos are encrypted on your device. The keys are only on your two devices, so we can't see them.
+- Either of you can end the pair on your own. You can export your own posts for 30 days afterwards.
+- Lock the app with your fingerprint or face.

@@ -126,13 +126,13 @@ abstract class AppLocalizations {
   /// アプリの名前。ペアリング・ホーム・ロック画面の見出し
   ///
   /// In ja, this message translates to:
-  /// **'おでかけ'**
+  /// **'お出かけ手帳'**
   String get appTitle;
 
   /// ペアリング画面の、アプリ名の下のひとこと (読点のあとで改行する)
   ///
   /// In ja, this message translates to:
-  /// **'ふたりの「行きたい」を予定に、\n予定を思い出に。'**
+  /// **'保存したままのお店に、\nちゃんと行く。'**
   String get appTagline;
 
   /// 起動時にデータを読み込めなかったときの文 (例外の中身は、この下に小さく別に出す)
@@ -378,7 +378,7 @@ abstract class AppLocalizations {
   /// LINE などで相手に送る招待のメッセージ
   ///
   /// In ja, this message translates to:
-  /// **'「おでかけ」でいっしょに行きたい場所を貯めよう。招待コード (写真の鍵つき): {code}'**
+  /// **'「お出かけ手帳」で、行きたい場所をいっしょに貯めて。招待コード (写真の鍵つき): {code}'**
   String inviteMessage(String code);
 
   /// 前の月へ戻るボタンのツールチップ
@@ -450,7 +450,7 @@ abstract class AppLocalizations {
   /// 予定を削除する確認の説明
   ///
   /// In ja, this message translates to:
-  /// **'相手のカレンダーからも消えます。'**
+  /// **'相手のカレンダーからも消え、元に戻せません。'**
   String get calendarDeletePlanConfirm;
 
   /// 思い出を作る画面の見出し
@@ -498,7 +498,7 @@ abstract class AppLocalizations {
   /// 行きたい: 場所が 1 つもないときの説明 (保存のしかたの案内)
   ///
   /// In ja, this message translates to:
-  /// **'Instagram や Google マップで見つけた場所を共有して、貯めましょう。'**
+  /// **'Instagram や Google マップで見つけた場所を共有すると、ここに入ります。'**
   String get placesEmptyBody;
 
   /// 行きたい: 場所が 1 つもないときの、保存シートを開くボタン
@@ -600,19 +600,19 @@ abstract class AppLocalizations {
   /// 場所を削除する確認の説明
   ///
   /// In ja, this message translates to:
-  /// **'相手の一覧からも消えます。'**
+  /// **'相手の一覧からも消え、元に戻せません。'**
   String get placeDeleteConfirm;
 
   /// 予定に入れている場所を削除する確認の説明 (予定が 1 つ)。date は予定の日
   ///
   /// In ja, this message translates to:
-  /// **'相手の一覧からも消えます。{date}の予定は残ります。'**
+  /// **'相手の一覧からも消え、元に戻せません。{date}の予定は残ります。'**
   String placeDeleteConfirmPlan(String date);
 
   /// 予定に入れている場所を削除する確認の説明 (予定が 2 つ以上)
   ///
   /// In ja, this message translates to:
-  /// **'相手の一覧からも消えます。この場所を入れた予定{count}件は残ります。'**
+  /// **'相手の一覧からも消え、元に戻せません。この場所を入れた予定{count}件は残ります。'**
   String placeDeleteConfirmPlans(int count);
 
   /// 場所の詳細の住所の見出し
@@ -954,7 +954,7 @@ abstract class AppLocalizations {
   /// ロックを解除するときに、OS の本人確認の画面に出す理由
   ///
   /// In ja, this message translates to:
-  /// **'「おでかけ」のロックを解除します'**
+  /// **'「お出かけ手帳」のロックを解除します'**
   String get appLockUnlockReason;
 
   /// ロック画面の説明
@@ -1545,6 +1545,18 @@ abstract class AppLocalizations {
   /// **'{index}枚目の写真'**
   String makeMemoryCandidateLabel(int index);
 
+  /// 思い出にする: 候補の写真を、選ぶ前に大きく開くボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'大きく見る'**
+  String get makeMemoryPreviewTooltip;
+
+  /// 思い出にする: 大きく開いた候補の写真を、残す写真に入れるボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'残す写真に追加'**
+  String get makeMemoryPreviewAdd;
+
   /// 思い出にする画面: 写真選びの画面を開くボタンの読み上げ (候補がないとき)
   ///
   /// In ja, this message translates to:
@@ -1632,13 +1644,13 @@ abstract class AppLocalizations {
   /// 相手の新着: 行きたい場所を保存した。relative は今日・2日前など
   ///
   /// In ja, this message translates to:
-  /// **'保存しました・{relative}'**
+  /// **'保存しました({relative})'**
   String homePartnerNewsPlace(String relative);
 
   /// 相手の新着: 思い出を残した。relative は今日・2日前など
   ///
   /// In ja, this message translates to:
-  /// **'思い出を残しました・{relative}'**
+  /// **'思い出を残しました({relative})'**
   String homePartnerNewsMemory(String relative);
 
   /// 招待コードでの参加: コードを何度も間違えて、回数の上限に達したとき (総当たりを防ぐ)
@@ -2370,7 +2382,7 @@ abstract class AppLocalizations {
   /// 使い方: 共有の手順 2
   ///
   /// In ja, this message translates to:
-  /// **'「共有」を押して、アプリの一覧から「おでかけ」を選びます。'**
+  /// **'「共有」を押して、アプリの一覧から「お出かけ手帳」を選びます。'**
   String get howToShareStep2;
 
   /// 使い方: 共有の手順 3
@@ -2514,13 +2526,13 @@ abstract class AppLocalizations {
   /// はじめての使い方: 見出し
   ///
   /// In ja, this message translates to:
-  /// **'おでかけ手帳の使い方'**
+  /// **'お出かけ手帳の使い方'**
   String get introTitle;
 
   /// はじめての使い方: 見出しの下のひとこと
   ///
   /// In ja, this message translates to:
-  /// **'「いつか行きたい」を、ふたりの予定と思い出につなげます。'**
+  /// **'保存した場所をふたりの空いている日の予定にして、行った日に日付印を押します。'**
   String get introLead;
 
   /// はじめての使い方: 手順 1 の見出し
@@ -2532,7 +2544,7 @@ abstract class AppLocalizations {
   /// はじめての使い方: 手順 1 の説明
   ///
   /// In ja, this message translates to:
-  /// **'Instagram・食べログ・Google マップなどの「共有」から「おでかけ」を選ぶと、行きたい場所に入ります。'**
+  /// **'Instagram・食べログ・Google マップなどの「共有」から「お出かけ手帳」を選ぶと、行きたい場所に入ります。'**
   String get introStep1Body;
 
   /// はじめての使い方: 手順 2 の見出し
@@ -2556,7 +2568,7 @@ abstract class AppLocalizations {
   /// はじめての使い方: 手順 3 の説明
   ///
   /// In ja, this message translates to:
-  /// **'行った翌朝に「思い出にする？」が届きます。その日の写真を選んで残しましょう。'**
+  /// **'行った翌朝に「思い出にする？」が届きます。その日の写真を選ぶと、日付印を押した思い出になります。'**
   String get introStep3Body;
 
   /// はじめての使い方: ボタンの上の補足
@@ -2613,6 +2625,12 @@ abstract class AppLocalizations {
   /// **'開始時刻'**
   String get planTimeLabel;
 
+  /// 切符の読み上げ: 予定の開始時刻
+  ///
+  /// In ja, this message translates to:
+  /// **'{time}開始'**
+  String ticketStartsAt(String time);
+
   /// 予定のシート: 開始時刻を入れていないとき
   ///
   /// In ja, this message translates to:
@@ -2634,7 +2652,7 @@ abstract class AppLocalizations {
   /// 設定: 記念日を追加の説明
   ///
   /// In ja, this message translates to:
-  /// **'初めて会った日など、ふたりの大切な日をカレンダーに出します。'**
+  /// **'初めて会った日など、毎年来る日をカレンダーに出します。'**
   String get settingsAddAnniversaryHint;
 
   /// 記念日を足すダイアログの見出し
@@ -2688,7 +2706,7 @@ abstract class AppLocalizations {
   /// 記念日を削除する確認の説明
   ///
   /// In ja, this message translates to:
-  /// **'相手のカレンダーからも消えます。'**
+  /// **'相手のカレンダーからも消え、元に戻せません。'**
   String get anniversaryDeleteConfirm;
 
   /// 開始時刻のシートで、回して選んだ時刻に決めるボタン
@@ -2736,7 +2754,7 @@ abstract class AppLocalizations {
   /// ホーム: いちばん近い空いている週末
   ///
   /// In ja, this message translates to:
-  /// **'{date}が空いています'**
+  /// **'{date}は予定なし'**
   String homeSuggestFreeDay(String date);
 
   /// ホーム: 候補にする行きたい場所がないとき
@@ -3470,6 +3488,42 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'国民休日'**
   String get holidayShortCitizens;
+
+  /// 思い出の日付印の丸の上に入れる、短いことば (日付印は、行ったおでかけの印。4 文字ほどまで)
+  ///
+  /// In ja, this message translates to:
+  /// **'ふたりで'**
+  String get ticketStampTogether;
+
+  /// あと何日の、数字の前に小さく出すことば (数字だけ大きく出すため、前と後ろに分ける)
+  ///
+  /// In ja, this message translates to:
+  /// **'あと'**
+  String get daysLeftBefore;
+
+  /// あと何日の、数字の後ろに小さく出すことば
+  ///
+  /// In ja, this message translates to:
+  /// **'日'**
+  String get daysLeftAfter;
+
+  /// 思い出の詳細の上の半券の、左上の小さな札 (ホームの「次のおでかけ」と対になる)
+  ///
+  /// In ja, this message translates to:
+  /// **'行ったおでかけ'**
+  String get memoryTicketLabel;
+
+  /// 思い出の切符の右上の通し番号。古い思い出から数える。数字は数字の書体
+  ///
+  /// In ja, this message translates to:
+  /// **'No.{number}'**
+  String ticketNumber(int number);
+
+  /// 通し番号の読み上げ
+  ///
+  /// In ja, this message translates to:
+  /// **'{number}枚目の切符'**
+  String ticketNumberSemantics(int number);
 }
 
 class _AppLocalizationsDelegate

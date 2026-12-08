@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/ui/theme.dart';
@@ -34,11 +35,30 @@ void main() {
         );
       });
 
-      test('大きなテラコッタの面の上の文字が読める', () {
+      test('薄い藍の面の上の文字が読める', () {
         expect(
           contrast(scheme.onPrimaryContainer, scheme.primaryContainer),
           greaterThanOrEqualTo(4.5),
         );
+      });
+
+      // 朱は「あと何日」などの文字にも使うので、地と切符の面の上で 4.5 以上
+      test('朱の文字が地と切符の面の上で読める', () {
+        for (final bg in [scheme.surface, scheme.surfaceContainerLow]) {
+          expect(contrast(scheme.tertiary, bg), greaterThanOrEqualTo(4.5));
+        }
+      });
+
+      // 紅 (危ない操作・エラー) は文字と線に使うので、地と切符の面の上で 4.5 以上。
+      // 朱 (日付印) と見分けられるよう、色相を 15 度以上離す
+      test('紅の文字が読め、朱と見分けられる', () {
+        for (final bg in [scheme.surface, scheme.surfaceContainerLow]) {
+          expect(contrast(scheme.error, bg), greaterThanOrEqualTo(4.5));
+        }
+        final shu = HSLColor.fromColor(scheme.tertiary).hue;
+        final beni = HSLColor.fromColor(scheme.error).hue;
+        final diff = (shu - beni).abs();
+        expect(diff > 180 ? 360 - diff : diff, greaterThanOrEqualTo(15));
       });
 
       test('強調の面の上の文字が読める', () {
@@ -49,6 +69,38 @@ void main() {
       });
     });
   }
+
+  // 選んだ札は藍の地に白い文字、押すだけの札 (並べ替え) と選んでいない札は藍の文字
+  testWidgets('札の文字の色は、選んでいるかで変わる', (t) async {
+    await t.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: Column(
+            children: [
+              ActionChip(label: const Text('並べ替え'), onPressed: () {}),
+              FilterChip(
+                label: const Text('選んだ'),
+                selected: true,
+                onSelected: (_) {},
+              ),
+              FilterChip(
+                label: const Text('選んでいない'),
+                selected: false,
+                onSelected: (_) {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    Color? colorOf(String text) =>
+        t.renderObject<RenderParagraph>(find.text(text)).text.style?.color;
+    final scheme = AppTheme.lightScheme;
+    expect(colorOf('並べ替え'), scheme.onSurface);
+    expect(colorOf('選んだ'), scheme.onPrimary);
+    expect(colorOf('選んでいない'), scheme.onSurface);
+  });
 
   test('文字はすべて Noto Sans JP', () {
     expect(

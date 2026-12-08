@@ -2,6 +2,8 @@
 // 角の丸み・押したときの波紋・未入力のときの灰色の字を、ここでまとめて決める (docs/DESIGN.md の入力欄の決まり)。
 import 'package:material_ui/material_ui.dart';
 
+import 'theme.dart';
+
 class PickField extends StatelessWidget {
   const PickField({
     super.key,
@@ -43,7 +45,7 @@ class PickField extends StatelessWidget {
           prefixIcon: Icon(icon),
         );
     return InkWell(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(AppTheme.radius),
       onTap: onTap,
       child: InputDecorator(
         decoration: base.copyWith(

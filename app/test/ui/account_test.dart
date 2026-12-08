@@ -12,6 +12,7 @@ import 'package:odekake_techo/ui/pairing_screen.dart';
 
 import '../support/fakes.dart';
 import 'flow_test.dart' show openTab;
+import '../support/finders.dart';
 
 /// 結果を決めておけるアカウント。
 class FakeAccountService implements AccountService {
@@ -358,7 +359,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(submit);
     await t.pumpAndSettle();
-    expect(find.text('アカウントを削除しますか？'), findsOneWidget);
+    expect(findDialogTitle('アカウントを削除しますか？'), findsOneWidget);
     // 消せたら端末の写真も消す (ファイルの読み書きは本物なので runAsync で待つ)
     // (処理中はくるくるが回り続けるので、pumpAndSettle ではなくコマを進める)
     await t.tap(find.byKey(const Key('deleteAccount.confirm')));

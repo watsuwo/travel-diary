@@ -5,6 +5,7 @@ import '../data/photo_picker.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,6 +22,8 @@ import 'save_action.dart';
 import 'memory_photo.dart';
 import 'place_field.dart';
 import 'section_heading.dart';
+import 'theme.dart';
+import 'ticket.dart';
 
 /// 08 思い出にする。写真は自動で上げず、本人が選んだものだけを残す。
 /// 予定から思い出にするときは、その日の写真を候補に並べる (iOS だけ。docs/DESIGN.md の「08 思い出にする: その日の写真の候補」)。
@@ -164,6 +167,15 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
     });
     if (!mounted) return;
     if (saved) {
+      // 新しく残したときだけ、日付印を押してから戻る (直したときは押さない)
+      if (widget.editing == null) {
+        final data = ref.read(appControllerProvider).value;
+        final place = _placeIds.isEmpty
+            ? null
+            : data?.placeById(_placeIds.first)?.name;
+        await pressDateStamp(context, date: _date, place: place);
+        if (!mounted) return;
+      }
       Navigator.of(context).pop();
     } else {
       setState(() => _saving = false);
@@ -232,69 +244,21 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
                 runSpacing: 8,
                 children: [
                   for (final (i, path) in _kept.indexed)
-                    Stack(
+                    _RemovablePhoto(
                       key: Key('memory.keptPhoto.$i'),
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(14),
-                          child: SizedBox(
-                            width: 96,
-                            height: 96,
-                            child: MemoryPhoto(path),
-                          ),
-                        ),
-                        Positioned(
-                          right: 0,
-                          top: 0,
-                          child: IconButton.filledTonal(
-                            visualDensity: VisualDensity.compact,
-                            tooltip: l.makeMemoryRemovePhoto,
-                            icon: const Icon(Icons.close, size: 16),
-                            onPressed: () => setState(() => _kept.removeAt(i)),
-                          ),
-                        ),
-                      ],
+                      onRemove: () => setState(() => _kept.removeAt(i)),
+                      child: MemoryPhoto(path),
                     ),
                   for (final id in _chosen)
-                    Stack(
+                    _RemovablePhoto(
                       key: Key('memory.chosen.$id'),
-                      children: [
-                        _thumbnail(id),
-                        Positioned(
-                          right: 0,
-                          top: 0,
-                          child: IconButton.filledTonal(
-                            tooltip: l.makeMemoryRemovePhoto,
-                            icon: const Icon(Icons.close, size: 16),
-                            onPressed: () => _toggle(id),
-                          ),
-                        ),
-                      ],
+                      onRemove: () => _toggle(id),
+                      child: _thumbnail(id),
                     ),
                   for (final (i, path) in _photos.indexed)
-                    Stack(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(14),
-                          child: Image.file(
-                            File(path),
-                            width: 96,
-                            height: 96,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                        Positioned(
-                          right: 0,
-                          top: 0,
-                          child: IconButton.filledTonal(
-                            visualDensity: VisualDensity.compact,
-                            tooltip: l.makeMemoryRemovePhoto,
-                            icon: const Icon(Icons.close, size: 16),
-                            onPressed: () =>
-                                setState(() => _photos.removeAt(i)),
-                          ),
-                        ),
-                      ],
+                    _RemovablePhoto(
+                      onRemove: () => setState(() => _photos.removeAt(i)),
+                      child: Image.file(File(path), fit: BoxFit.cover),
                     ),
                   // 写真がまだなければ横いっぱいに「写真を選ぶ」と書き、あれば並びの最後に小さく置く
                   SizedBox(
@@ -311,12 +275,14 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
                         style: OutlinedButton.styleFrom(
                           backgroundColor: Theme.of(context)
                               .colorScheme
-                              .surfaceContainerLowest,
+                              .surfaceContainerLow,
                           side: BorderSide(
                             color: Theme.of(context).colorScheme.outlineVariant,
                           ),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(
+                              AppTheme.radius,
+                            ),
                           ),
                         ),
                         onPressed: _pickPhotos,
@@ -422,32 +388,64 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, i) {
           final c = shelf[i];
+          // 押すと残す写真に入る。選ぶ前に確かめたいときは、左下の虫めがね (か長押し) で大きく開く
           return Semantics(
             label: l.makeMemoryCandidateLabel(i + 1),
             button: true,
             excludeSemantics: true,
             onTap: () => _toggle(c.id),
+            customSemanticsActions: {
+              CustomSemanticsAction(label: l.makeMemoryPreviewTooltip): () =>
+                  _preview(c.id),
+            },
             child: InkWell(
               key: Key('memory.candidate.${c.id}'),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(4),
               onTap: () => _toggle(c.id),
+              onLongPress: () => _preview(c.id),
               child: Stack(
                 children: [
                   _thumbnail(c.id),
+                  // 押せる範囲は 48、見た目は小さな四角
+                  PositionedDirectional(
+                    start: 0,
+                    bottom: 0,
+                    child: IconButton(
+                      key: Key('memory.preview.${c.id}'),
+                      tooltip: l.makeMemoryPreviewTooltip,
+                      onPressed: () => _preview(c.id),
+                      style: IconButton.styleFrom(
+                        minimumSize: const Size.square(48),
+                        tapTargetSize: MaterialTapTargetSize.padded,
+                      ),
+                      icon: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: scheme.surfaceContainerLow.withValues(
+                            alpha: 0.9,
+                          ),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(2),
+                          child: Icon(
+                            Icons.zoom_in,
+                            size: 18,
+                            color: scheme.onSurface,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                   // 押すと残す写真に入ると分かる「+」
                   Positioned(
                     right: 4,
                     top: 4,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: scheme.surface,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.add_circle,
                         color: scheme.primary,
-                        size: 24,
+                        borderRadius: BorderRadius.circular(4),
                       ),
+                      child: Icon(Icons.add, color: scheme.onPrimary, size: 20),
                     ),
                   ),
                 ],
@@ -460,7 +458,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
   }
 
   Widget _thumbnail(String id) => ClipRRect(
-    borderRadius: BorderRadius.circular(8),
+    borderRadius: BorderRadius.circular(4),
     child: SizedBox.square(
       dimension: 96,
       child: FutureBuilder(
@@ -475,7 +473,119 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
     ),
   );
 
+  /// 候補の写真を大きく開く。「残す写真に追加」で、押したときと同じく残す写真に入れる。
+  Future<void> _preview(String id) async {
+    final l = context.l10n;
+    final add = await showDialog<bool>(
+      context: context,
+      builder: (context) => Dialog(
+        insetPadding: const EdgeInsets.all(16),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Flexible(
+              child: FutureBuilder(
+                future: _library.filePath(id),
+                builder: (context, snap) => switch (snap.data) {
+                  final String path => Image.file(
+                    File(path),
+                    key: const Key('memory.preview.image'),
+                    fit: BoxFit.contain,
+                    cacheWidth: 1600,
+                  ),
+                  // 取り出すまでは、候補の小さい画像を広げて出す
+                  _ => FutureBuilder(
+                    future: _thumbs[id] ??= _library.thumbnail(id),
+                    builder: (context, t) => switch (t.data) {
+                      final Uint8List bytes => Image.memory(
+                        bytes,
+                        fit: BoxFit.contain,
+                      ),
+                      _ => const SizedBox(
+                        height: 240,
+                        child: Center(child: CircularProgressIndicator()),
+                      ),
+                    },
+                  ),
+                },
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              child: Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 8,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(false),
+                    child: Text(l.commonCloseTooltip),
+                  ),
+                  FilledButton(
+                    key: const Key('memory.preview.add'),
+                    onPressed: () => Navigator.of(context).pop(true),
+                    child: Text(l.makeMemoryPreviewAdd),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (add == true && mounted && !_chosen.contains(id)) _toggle(id);
+  }
+
   void _toggle(String id) => setState(
     () => _chosen.contains(id) ? _chosen.remove(id) : _chosen.add(id),
   );
+}
+
+/// 残す写真の 1 枚 (96 の四角)。右上の「×」で外す。
+class _RemovablePhoto extends StatelessWidget {
+  const _RemovablePhoto({
+    super.key,
+    required this.onRemove,
+    required this.child,
+  });
+
+  final VoidCallback onRemove;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Stack(
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: SizedBox.square(dimension: 96, child: child),
+        ),
+        Positioned(
+          right: 0,
+          top: 0,
+          // 押せる範囲は 48 (DESIGN.md「使いやすさ」)、見た目は写真の隅の小さな四角
+          child: IconButton(
+            tooltip: context.l10n.makeMemoryRemovePhoto,
+            style: IconButton.styleFrom(
+              minimumSize: const Size.square(48),
+              tapTargetSize: MaterialTapTargetSize.padded,
+            ),
+            icon: DecoratedBox(
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerLow.withValues(alpha: 0.9),
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: Icon(Icons.close, size: 16, color: scheme.onSurface),
+              ),
+            ),
+            onPressed: onRemove,
+          ),
+        ),
+      ],
+    );
+  }
 }

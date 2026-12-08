@@ -13,7 +13,67 @@ import 'save_place_sheet.dart';
 String _partnerName(AppLocalizations l, AppData data) =>
     data.pair?.names[data.pair?.partnerOf(data.uid)] ?? l.placePartnerFallback;
 
-/// 02 ホームの「今日の質問」のカード (docs/DESIGN.md「答え合わせの質問」の 4 つの状態)。
+/// 今日の質問の節。カードにのせず、上に区切りの線を引いた地の上に、小さな見出しと中身を並べる
+/// (ホームのまだ答えていない質問と、答えたあとの質問で同じ形)。
+class QuestionSection extends StatelessWidget {
+  const QuestionSection({
+    super.key,
+    required this.label,
+    required this.children,
+  });
+
+  /// 小さな見出し (「今日の質問」「今日の答え合わせ」)。
+  final String label;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Divider(height: 1),
+          const SizedBox(height: 14),
+          Semantics(
+            header: true,
+            child: Text(
+              label,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          ...children,
+        ],
+      ),
+    );
+  }
+}
+
+/// 「答える」。藍の線のボタンで、問いの右に置く。押すと 10 答える。
+class AnswerQuestionButton extends StatelessWidget {
+  const AnswerQuestionButton({super.key, required this.question});
+
+  final Question question;
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton(
+    key: const Key('question.answer'),
+    style: OutlinedButton.styleFrom(
+      minimumSize: const Size(0, 44),
+      padding: const EdgeInsets.symmetric(horizontal: 18),
+    ),
+    onPressed: () => Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => AnswerScreen(question: question)),
+    ),
+    child: Text(context.l10n.questionAnswer),
+  );
+}
+
+/// 02 ホームの「今日の質問」の節 (docs/DESIGN.md「答え合わせの質問」の 4 つの状態)。
 class QuestionCard extends ConsumerWidget {
   const QuestionCard({super.key, required this.today});
 
@@ -24,88 +84,78 @@ class QuestionCard extends ConsumerWidget {
     final data = ref.watch(appControllerProvider).requireValue;
     final l = context.l10n;
     final theme = Theme.of(context);
+    final soft = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
     final q = today.question;
     final partner = data.pair!.partnerOf(data.uid)!;
     final partnerName = _partnerName(l, data);
     final mine = answerOf(data, q.id, data.uid);
     final theirs = answerOf(data, q.id, partner);
     final revealed = today.stage == QuestionStage.revealed;
-
-    Widget answerButton() => Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: FilledButton(
-        key: const Key('question.answer'),
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => AnswerScreen(question: q)),
-        ),
-        child: Text(l.questionAnswer),
+    final canAnswer =
+        today.stage == QuestionStage.open ||
+        today.stage == QuestionStage.partnerAnswered;
+    final question = Text(
+      l.question(q.id),
+      style: theme.textTheme.titleMedium?.copyWith(
+        fontSize: 18,
+        fontWeight: FontWeight.w700,
+        height: 1.4,
       ),
     );
 
-    return Card(
+    return QuestionSection(
       key: const Key('home.question'),
-      color: theme.colorScheme.secondaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 8, 4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    revealed ? l.questionRevealedTitle : l.questionTodayTitle,
-                    style: theme.textTheme.labelLarge,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(l.question(q.id), style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 8),
-                  ...switch (today.stage) {
-                    QuestionStage.open => [answerButton()],
-                    QuestionStage.partnerAnswered => [
-                      Text(l.questionPartnerAnswered(partnerName)),
-                      answerButton(),
-                    ],
-                    QuestionStage.waitingPartner => [
-                      AnswerRow(name: l.questionMe, text: mine?.text ?? ''),
-                      const SizedBox(height: 4),
-                      Text(
-                        l.questionWaitingPartner(partnerName),
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ],
-                    QuestionStage.revealed => [
-                      AnswerRow(name: l.questionMe, text: mine?.text ?? ''),
-                      AnswerRow(
-                        name: partnerName,
-                        // 相手の答えを読み込んでいるあいだは空にしておく
-                        text: theirs?.text ?? '',
-                        addToPlaces: q.place ? theirs?.text : null,
-                      ),
-                    ],
-                  },
-                ],
+      label: revealed ? l.questionRevealedTitle : l.questionTodayTitle,
+      children: [
+        // まだ答えていなければ、「答える」を問いの右に置く
+        if (canAnswer)
+          Row(
+            children: [
+              Expanded(child: question),
+              const SizedBox(width: 12),
+              AnswerQuestionButton(question: q),
+            ],
+          )
+        else
+          question,
+        const SizedBox(height: 8),
+        ...switch (today.stage) {
+          QuestionStage.open => const <Widget>[],
+          QuestionStage.partnerAnswered => [
+            Text(
+              l.questionPartnerAnswered(partnerName),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-            Row(
-              children: [
-                if (revealed)
-                  Expanded(
-                    child: Text(
-                      l.questionNextTomorrow,
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  )
-                else
-                  const Spacer(),
-                const QuestionHistoryButton(),
-              ],
+          ],
+          QuestionStage.waitingPartner => [
+            AnswerRow(name: l.questionMe, text: mine?.text ?? ''),
+            const SizedBox(height: 4),
+            Text(l.questionWaitingPartner(partnerName), style: soft),
+          ],
+          QuestionStage.revealed => [
+            AnswerRow(name: l.questionMe, text: mine?.text ?? ''),
+            AnswerRow(
+              name: partnerName,
+              // 相手の答えを読み込んでいるあいだは空にしておく
+              text: theirs?.text ?? '',
+              addToPlaces: q.place ? theirs?.text : null,
             ),
           ],
+        },
+        Row(
+          children: [
+            if (revealed)
+              Expanded(child: Text(l.questionNextTomorrow, style: soft))
+            else
+              const Spacer(),
+            const QuestionHistoryButton(),
+          ],
         ),
-      ),
+      ],
     );
   }
 }
@@ -220,17 +270,14 @@ class _AnswerScreenState extends ConsumerState<AnswerScreen> {
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            // 問いは、ホームの質問のカードと同じ強調の面にのせる
-            Card(
-              color: theme.colorScheme.secondaryContainer,
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Text(
-                  l.question(widget.question.id),
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: theme.colorScheme.onSecondaryContainer,
-                    height: 1.5,
-                  ),
+            // 問いは、ホームの今日の質問と同じく、カードにのせず大きく太く
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+              child: Text(
+                l.question(widget.question.id),
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  height: 1.5,
                 ),
               ),
             ),
@@ -283,40 +330,38 @@ class QuestionHistoryScreen extends ConsumerWidget {
       body: items.isEmpty
           ? Center(child: Text(l.questionHistoryEmpty))
           : ListView.separated(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               itemCount: items.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 4),
+              // 1 問ずつカードにのせず、地の上に細い線で区切る
+              separatorBuilder: (_, _) => const Divider(height: 1),
               itemBuilder: (context, i) {
                 final item = items[i];
-                // 1 問ずつ白いカードにのせる
-                return Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          formatDate(l, item.completedOn),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        formatDate(l, item.completedOn),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          l.question(item.question.id),
-                          style: theme.textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 4),
-                        AnswerRow(name: l.questionMe, text: item.mine.text),
-                        AnswerRow(
-                          name: partnerName,
-                          text: item.partner.text,
-                          addToPlaces: item.question.place
-                              ? item.partner.text
-                              : null,
-                        ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        l.question(item.question.id),
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 4),
+                      AnswerRow(name: l.questionMe, text: item.mine.text),
+                      AnswerRow(
+                        name: partnerName,
+                        text: item.partner.text,
+                        addToPlaces: item.question.place
+                            ? item.partner.text
+                            : null,
+                      ),
+                    ],
                   ),
                 );
               },

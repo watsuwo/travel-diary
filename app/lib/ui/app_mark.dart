@@ -1,15 +1,17 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'theme.dart';
 
-/// アプリのアイコンと同じ図柄 (テラコッタの地に、生成りの「お」と、右上の点のからしのピン)。
+/// アプリのアイコンと同じ図柄 (藍の地に、少し傾けた朱の日付印の二重の丸と、その中の切符の面の色の「お」)。
 /// 元の図柄は assets/icon/icon.svg (100 x 100)。
 class AppMark extends StatelessWidget {
   const AppMark({super.key, this.size = 28, this.framed = false});
 
   final double size;
 
-  /// テラコッタの地の上に置くとき、縁を生成りの線で囲んで地から浮かせる。
+  /// 藍の地の上に置くとき、縁を明るい線で囲んで地から浮かせる。
   final bool framed;
 
   @override
@@ -33,7 +35,7 @@ class _AppMarkPainter extends CustomPainter {
         const Rect.fromLTWH(0, 0, 100, 100),
         const Radius.circular(24),
       ),
-      Paint()..color = AppTheme.terracotta,
+      Paint()..color = AppTheme.ai,
     );
     if (framed) {
       canvas.drawRRect(
@@ -44,10 +46,33 @@ class _AppMarkPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 3
-          ..color = const Color(0x66FBF8F1),
+          ..color = const Color(0x66F8FAF6),
       );
     }
-    // 「お」: assets/icon/icon.svg と同じ線 (横画と、縦画から回って右下へ払う線)
+    // 日付印: 中心で -10 度傾け、二重の丸を朱で
+    const stampColor = Color(0xFFE0574B);
+    canvas
+      ..translate(50, 50)
+      ..rotate(-10 * math.pi / 180)
+      ..drawCircle(
+        Offset.zero,
+        36,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 4.5
+          ..color = stampColor,
+      )
+      ..drawCircle(
+        Offset.zero,
+        30.5,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.6
+          ..color = stampColor,
+      )
+      // 「お」: assets/icon/icon.svg と同じ線を 0.6 倍で丸の中に
+      ..scale(0.6)
+      ..translate(-50, -50);
     final oh = Path()
       ..moveTo(22, 36.5)
       ..cubicTo(34, 37, 46, 35.5, 55, 32)
@@ -57,32 +82,18 @@ class _AppMarkPainter extends CustomPainter {
       ..cubicTo(22.5, 56, 45, 47.5, 59, 49)
       ..cubicTo(71.5, 50.5, 78.5, 58, 77, 66)
       ..cubicTo(75.5, 74, 67, 78, 57, 76.5);
-    canvas.drawPath(
-      oh,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 9
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round
-        ..color = const Color(0xFFF6F0E5),
-    );
-    // 右上の点はからしのピン: 先が (71,43)、上は半径 9.4 の円 (中心 (71,27.6))。穴は地の色
-    final pin = Path()
-      ..moveTo(71, 43)
-      ..lineTo(63.6, 33.4)
-      ..arcToPoint(
-        const Offset(78.4, 33.4),
-        radius: const Radius.circular(9.4),
-        largeArc: true,
-      )
-      ..close();
+    const face = Color(0xFFF8FAF6);
     canvas
-      ..drawPath(pin, Paint()..color = const Color(0xFFD9A441))
-      ..drawCircle(
-        const Offset(71, 27.6),
-        3.2,
-        Paint()..color = AppTheme.terracotta,
-      );
+      ..drawPath(
+        oh,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 12
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..color = face,
+      )
+      ..drawCircle(const Offset(72, 31), 7, Paint()..color = face);
   }
 
   @override

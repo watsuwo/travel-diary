@@ -3,8 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'list_filter_widgets.dart' show largeText;
 
-/// 設定のまとまり。白いカードにのせ、行を線で区切る。
-/// 設定のまとまり。白いカードに行を並べ、行のあいだに線を引く (アカウントの画面でも使う)。
+/// 設定のまとまり。切符の面の色の面に細い線を引き、行を線で区切る (アカウントの画面でも使う)。
 class SettingsGroup extends StatelessWidget {
   const SettingsGroup(this.children, {super.key});
 
@@ -24,7 +23,7 @@ class SettingsGroup extends StatelessWidget {
   );
 }
 
-/// 設定の 1 行。左に丸いアイコン、題と短い説明 (2 行まで)、右に › (または [trailing])。
+/// 設定の 1 行。左に面のないアイコン、題と短い説明 (2 行まで)、右に › (または [trailing])。
 /// ホームの行と同じ形にそろえる。[destructive] は赤い字 (ペアの解除)。
 class SettingsRow extends StatelessWidget {
   const SettingsRow({
@@ -40,7 +39,7 @@ class SettingsRow extends StatelessWidget {
 
   final IconData? icon;
 
-  /// アイコンの丸の代わりに、左に出すもの (Google のロゴなど、地の色まで決まっているもの)。大きさは丸と同じ 36。
+  /// アイコンの代わりに、左に出すもの (Google のロゴなど、地の色まで決まっているもの)。大きさはアイコンの枠と同じ 36。
   final Widget? leading;
   final String title;
   final String? subtitle;
@@ -60,12 +59,9 @@ class SettingsRow extends StatelessWidget {
         child: Row(
           children: [
             leading ??
-                CircleAvatar(
-                  radius: 18,
-                  backgroundColor: destructive
-                      ? scheme.errorContainer
-                      : scheme.secondaryContainer,
-                  child: Icon(icon, size: 20, color: color),
+                SizedBox.square(
+                  dimension: 36,
+                  child: Icon(icon, size: 22, color: color),
                 ),
             const SizedBox(width: 16),
             Expanded(

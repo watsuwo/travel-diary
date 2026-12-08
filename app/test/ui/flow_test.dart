@@ -2,6 +2,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/ui/home_tab.dart';
+import 'package:odekake_techo/ui/ticket.dart';
 
 import '../support/fakes.dart';
 
@@ -11,6 +12,10 @@ Future<void> openTab(WidgetTester t, String label) async {
   );
   await t.pumpAndSettle();
 }
+
+/// 数字の書体で出した日付 (切符の日付「5.4 土曜日」)。日本語の「5月4日(土)」の文字は出ないので、日付で探す。
+Finder findTicketDate(DateTime date) =>
+    find.byWidgetPredicate((w) => w is TicketDate && w.date == date);
 
 void main() {
   testWidgets('行きたい場所を保存し、この日行くで予定にすると、ホームに次のおでかけが出る', (t) async {
@@ -36,7 +41,7 @@ void main() {
     await t.tap(find.byKey(const Key('place.schedule')));
     await t.pumpAndSettle();
     // 2024-05-01 (水) の次の週末は 5/4 (土)
-    expect(find.text('5月4日(土)'), findsOneWidget);
+    expect(findTicketDate(DateTime(2024, 5, 4)), findsOneWidget);
     await t.tap(find.byKey(const Key('datePick.suggestion0')));
     await t.pumpAndSettle();
 

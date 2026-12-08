@@ -71,7 +71,7 @@ void main() {
     await t.pumpAndSettle();
     // 翌月の 6/8 が選ばれ、その日の予定が下に出る
     expect(find.text('2024年6月'), findsOneWidget);
-    expect(find.text('6月8日(土)'), findsOneWidget);
+    expect(find.byKey(const Key('calendar.entry.2024-06-08')), findsOneWidget);
     expect(find.text('水族館'), findsOneWidget);
   });
 
