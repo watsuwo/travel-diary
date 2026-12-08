@@ -5,9 +5,10 @@ import 'package:url_launcher/url_launcher.dart';
 import '../domain/models.dart';
 import '../state/app_controller.dart';
 import 'l10n.dart';
+import 'theme.dart';
 
 /// 週末の案・案から作った予定の 3 か所のタイムライン (docs/DESIGN.md の「12 週末の案」)。
-/// 点はテラコッタ (primary)、徒歩の区間は点線。場所の行を押すと、下からシートを開く。
+/// 時刻は左に数字の書体で、点は藍 (primary)、徒歩の区間は点線。場所の行を押すと、下からシートを開く。
 class PlanTimeline extends ConsumerWidget {
   const PlanTimeline({super.key, required this.stops});
 
@@ -56,7 +57,7 @@ class _StopRow extends StatelessWidget {
     final scheme = theme.colorScheme;
     final l = context.l10n;
     return InkWell(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(AppTheme.radius),
       onTap: () => showStopSheet(context, stop),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
@@ -67,21 +68,21 @@ class _StopRow extends StatelessWidget {
               width: _timeWidth,
               child: Text(
                 stop.startsAt,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
+                style: AppTheme.numerals(20, color: scheme.onSurface),
               ),
             ),
             SizedBox(
               width: _railWidth,
               child: Padding(
-                padding: const EdgeInsets.only(top: 4),
+                padding: const EdgeInsets.only(top: 6),
                 child: Center(
+                  // 寄る場所の点。主な場所は塗り、ほかは輪 (色だけで見分けない)
                   child: Container(
-                    width: 12,
-                    height: 12,
+                    width: 11,
+                    height: 11,
                     decoration: BoxDecoration(
-                      color: scheme.primary,
+                      color: stop.isMain ? scheme.primary : null,
+                      border: Border.all(color: scheme.primary, width: 2),
                       shape: BoxShape.circle,
                     ),
                   ),

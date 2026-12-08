@@ -271,8 +271,15 @@ void main() {
     expect(find.byKey(const Key('memory.photo.1')), findsOneWidget);
     expect(find.bySemanticsLabel('写真(2枚中1枚目)'), findsOneWidget);
     // 行った場所と、そこへのリンク
+    // (場所の名前は、上の日付印にも押してある)
     expect(find.text('行った場所'), findsOneWidget);
-    expect(find.text('海辺のカフェ'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('memory.place.cafe')),
+        matching: find.text('海辺のカフェ'),
+      ),
+      findsOneWidget,
+    );
 
     // 2 枚目を押すと、大きく見られる。めくると 1 枚目になる
     await t.tap(find.byKey(const Key('memory.photo.1')));
@@ -322,13 +329,13 @@ void main() {
     expect(find.byKey(const Key('memory.photo.1')), findsNothing);
   });
 
-  testWidgets('写真のない思い出は、行った場所のアイコン (場所がなければ日付) をサムネに出す。写真のある思い出には出さない', (
-    t,
-  ) async {
+  testWidgets('タイムラインの行は、左に日付を出す。写真のある思い出だけ、右に最初の写真のサムネを出す', (t) async {
     await open(t);
-    expect(find.byKey(const Key('memories.thumb.m3')), findsOneWidget);
+    expect(find.byKey(const Key('memories.thumb.m2')), findsOneWidget);
+    // 写真のない思い出には、色の付いた面の代わりの絵を出さない
+    expect(find.byKey(const Key('memories.thumb.m3')), findsNothing);
     await t.scrollUntilVisible(
-      find.byKey(const Key('memories.thumb.m5')),
+      find.text('家でごはん'),
       200,
       // 思い出の一覧 (検索欄の中の Scrollable ではなく)
       scrollable: find
@@ -338,9 +345,9 @@ void main() {
           )
           .first,
     );
-    expect(find.byKey(const Key('memories.thumb.m5')), findsOneWidget);
-    expect(find.text('3/1'), findsOneWidget);
-    expect(find.byKey(const Key('memories.thumb.m2')), findsNothing);
+    expect(find.byKey(const Key('memories.thumb.m5')), findsNothing);
+    // 場所も写真もない思い出も、日付は左に出る
+    expect(find.text('3.1'), findsOneWidget);
   });
 
   testWidgets('一覧の「写真を足す」で、編集を開かずに写真を足せる。ほかの項目は変わらない', (t) async {

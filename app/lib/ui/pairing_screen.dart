@@ -254,7 +254,7 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
   }
 }
 
-/// はじめに出す面。アイコンと同じテラコッタの地に、てくてくの印・アプリの名前・ひとこと。
+/// はじめに出す面。薄い藍の面に、アイコンと同じ印 (AppMark)・アプリの名前・ひとこと。
 /// 00 ログインの上に置く。ログインのない版 (Firebase につないでいない) では 01 ペアリングの上に置く。
 class WelcomePanel extends StatelessWidget {
   const WelcomePanel({super.key});
@@ -265,10 +265,7 @@ class WelcomePanel extends StatelessWidget {
     final l = context.l10n;
     final on = theme.colorScheme.onPrimaryContainer;
     return Container(
-      decoration: BoxDecoration(
-        color: theme.colorScheme.primaryContainer,
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32)),
-      ),
+      color: theme.colorScheme.primaryContainer,
       child: SafeArea(
         bottom: false,
         child: Padding(

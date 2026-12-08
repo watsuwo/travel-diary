@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../domain/anniversary.dart' show daysUntil;
 import '../domain/memory_views.dart';
 import '../domain/models.dart';
 import '../domain/place_preview.dart';
@@ -18,8 +19,11 @@ import 'map_pick_screen.dart';
 import 'map_view.dart';
 import 'memory_detail_screen.dart';
 import 'memory_photo.dart';
+import 'place_row.dart';
 import 'save_place_sheet.dart';
 import 'section_heading.dart';
+import 'theme.dart';
+import 'ticket.dart';
 
 /// 05 場所詳細 (docs/DESIGN.md「05 場所詳細」)。
 /// 上から、ここでの思い出の写真 (あれば)・名前とタグ・だれがいつ保存したか・予定と行った日 (まだ思い出にしていなければ「思い出にする」)・場所 (地図と住所)・
@@ -112,92 +116,103 @@ class PlaceDetailScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [
-          // 名前とタグ、だれがいつ保存したか
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          // 名前とタグ、だれがいつ保存したか (行の頭に丸いアイコンは置かない)
+          Text(
+            place.name,
+            key: const Key('place.name'),
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 4),
+          // タグと保存した人は「・」でつながず、印で分けて並べる (一覧の行と同じ)
+          Wrap(
+            spacing: 16,
+            runSpacing: 4,
             children: [
-              CircleAvatar(
-                radius: 24,
-                backgroundColor: scheme.secondaryContainer,
-                child: Icon(placeTagIcon(place.tag), color: scheme.primary),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      place.name,
-                      key: const Key('place.name'),
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      [
-                        if (place.tag != null) placeTagLabel(l, place.tag!),
-                        l.placeSavedByOn(
-                          savedBy,
-                          formatDateNear(l, place.createdAt, today),
-                        ),
-                      ].join(l.listSeparator),
-                      key: const Key('place.savedBy'),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+              if (place.tag case final tag?)
+                PlaceMeta(
+                  // 種類ごとのアイコンは行の頭に並んで目立つので使わず、どのタグも同じ札の印にする
+                  icon: Icons.sell_outlined,
+                  text: placeTagLabel(l, tag),
+                  lines: 2,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                  iconColor: scheme.onSurfaceVariant,
                 ),
+              PlaceMeta(
+                key: const Key('place.savedBy'),
+                icon: Icons.person_outline,
+                text: l.placeSavedByOn(
+                  savedBy,
+                  formatDateNear(l, place.createdAt, today),
+                ),
+                lines: 2,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+                iconColor: scheme.onSurfaceVariant,
               ),
             ],
           ),
-          // 予定と行った日
+          // 予定と行った日。カードにのせず、地の上に区切りの線で並べる。予定は右にあと何日
           if (planned != null || visited != null) ...[
-            const SizedBox(height: 16),
-            Card(
-              child: Column(
-                children: [
-                  if (planned != null)
-                    ListTile(
-                      key: const Key('place.planned'),
-                      leading: Icon(Icons.event, color: scheme.primary),
-                      title: Text(
-                        l.placeStatusPlanned(formatDate(l, planned.date)),
-                      ),
-                      subtitle: planned.startTime == null
-                          ? null
-                          : Text(planned.startTime!),
+            const SizedBox(height: 12),
+            const Divider(),
+            Column(
+              children: [
+                if (planned != null)
+                  ListTile(
+                    key: const Key('place.planned'),
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.event_outlined, color: scheme.primary),
+                    title: Text(
+                      l.placeStatusPlanned(formatDate(l, planned.date)),
                     ),
-                  if (visited != null)
-                    ListTile(
-                      key: const Key('place.visited'),
-                      leading: Icon(
-                        Icons.check_circle_outline,
-                        color: scheme.tertiary,
-                      ),
-                      title: Text(
-                        l.placeStatusVisited(formatDateNear(l, visited, today)),
-                      ),
-                      subtitle: visits.length > 1
-                          ? Text(l.placeVisitCount(visits.length))
-                          : null,
-                      trailing: awaiting == null
-                          ? null
-                          : TextButton(
-                              key: const Key('place.makeMemory'),
-                              onPressed: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) =>
-                                      MakeMemoryScreen(fromPlan: awaiting),
-                                ),
-                              ),
-                              child: Text(l.calendarMakeMemoryTooltip),
+                    subtitle: planned.startTime == null
+                        ? null
+                        : Text(
+                            planned.startTime!,
+                            style: AppTheme.numerals(
+                              17,
+                              color: scheme.onSurfaceVariant,
+                              weight: FontWeight.w500,
                             ),
+                          ),
+                    trailing: DaysLeft(daysUntil(planned.date, today)),
+                  ),
+                if (planned != null && visited != null) const Divider(),
+                if (visited != null)
+                  ListTile(
+                    key: const Key('place.visited'),
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(
+                      Icons.check_circle_outline,
+                      color: scheme.primary,
                     ),
-                ],
-              ),
+                    title: Text(
+                      l.placeStatusVisited(formatDateNear(l, visited, today)),
+                    ),
+                    subtitle: visits.length > 1
+                        ? Text(l.placeVisitCount(visits.length))
+                        : null,
+                    trailing: awaiting == null
+                        ? null
+                        : TextButton(
+                            key: const Key('place.makeMemory'),
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    MakeMemoryScreen(fromPlan: awaiting),
+                              ),
+                            ),
+                            child: Text(l.calendarMakeMemoryTooltip),
+                          ),
+                  ),
+              ],
             ),
+            const Divider(),
           ],
           // 場所: 地図と住所。位置がなければ、地図で決めるよう案内する
           SectionHeading(l.placeAddressHeading),
@@ -205,29 +220,29 @@ class PlaceDetailScreen extends ConsumerWidget {
           // 保存元のページ (http・https の URL だけを開く。相手が書いた値なので、ほかのアプリを動かす URL は開かない)
           if (source != null) ...[
             SectionHeading(l.placeSourceHeading),
-            Card(
-              child: ListTile(
-                key: const Key('place.source'),
-                leading: CircleAvatar(
-                  backgroundColor: scheme.surfaceContainerHighest,
-                  child: Icon(Icons.link, color: scheme.primary),
-                ),
-                title: Text(source.host.replaceFirst(RegExp(r'^www\.'), '')),
-                subtitle: Text(
-                  source.toString(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                trailing: const Icon(Icons.open_in_new),
-                onTap: () =>
-                    launchUrl(source, mode: LaunchMode.externalApplication),
+            // カードにのせず、地の上に 1 行で (印は丸の面で囲まない)
+            ListTile(
+              key: const Key('place.source'),
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(Icons.link, color: scheme.primary),
+              title: Text(source.host.replaceFirst(RegExp(r'^www\.'), '')),
+              subtitle: Text(
+                source.toString(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
+              trailing: Icon(Icons.open_in_new, color: scheme.onSurfaceVariant),
+              onTap: () =>
+                  launchUrl(source, mode: LaunchMode.externalApplication),
             ),
           ],
           // ここでの思い出
           if (memories.isNotEmpty) ...[
             SectionHeading(l.placeMemoriesHeading),
-            for (final m in memories) _MemoryRow(memory: m, today: today),
+            for (final (i, m) in memories.indexed) ...[
+              if (i > 0) const Divider(),
+              _MemoryRow(memory: m, today: today),
+            ],
           ],
         ],
       ),
@@ -384,31 +399,35 @@ class _MemoryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    return Card(
-      child: ListTile(
-        key: Key('place.memory.${memory.id}'),
-        leading: ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: SizedBox.square(
-            dimension: 48,
-            child: memory.photos.isNotEmpty
-                ? MemoryPhoto(memory.photos.first)
-                : ColoredBox(
-                    color: scheme.secondaryContainer,
-                    child: Icon(
-                      Icons.photo_album_outlined,
-                      color: scheme.primary,
-                    ),
+    // カードにのせず、地の上に区切りの線で並べる。写真は小さく (角の丸みは切符と同じ)
+    return ListTile(
+      key: Key('place.memory.${memory.id}'),
+      contentPadding: EdgeInsets.zero,
+      leading: ClipRRect(
+        borderRadius: BorderRadius.circular(AppTheme.radius),
+        child: SizedBox.square(
+          dimension: 48,
+          child: memory.photos.isNotEmpty
+              ? MemoryPhoto(memory.photos.first)
+              : DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: scheme.surfaceContainerLow,
+                    border: Border.all(color: scheme.outlineVariant),
+                    borderRadius: BorderRadius.circular(AppTheme.radius),
                   ),
-          ),
+                  child: Icon(
+                    Icons.photo_album_outlined,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
         ),
-        title: Text(memory.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text(formatDateNear(l, memory.date, today)),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => MemoryDetailScreen(memoryId: memory.id),
-          ),
+      ),
+      title: Text(memory.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: Text(formatDateNear(l, memory.date, today)),
+      trailing: Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => MemoryDetailScreen(memoryId: memory.id),
         ),
       ),
     );

@@ -28,10 +28,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get browseCommonList => '一覧で見る';
 
   @override
-  String get appTitle => 'お出かけ';
+  String get appTitle => 'お出かけ手帳';
 
   @override
-  String get appTagline => 'ふたりの「行きたい」を予定に、\n予定を思い出に。';
+  String get appTagline => '保存したままのお店に、\nちゃんと行く。';
 
   @override
   String get loadError => 'データを読み込めませんでした。通信できる場所で、もう一度読み込んでください。';
@@ -201,7 +201,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String inviteMessage(String code) {
-    return '「お出かけ」でいっしょに行きたい場所を貯めよう。招待コード (写真の鍵つき): $code';
+    return '「お出かけ手帳」で、行きたい場所をいっしょに貯めて。招待コード (写真の鍵つき): $code';
   }
 
   @override
@@ -240,7 +240,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get calendarDeletePlanConfirm => '相手のカレンダーからも消えます。';
+  String get calendarDeletePlanConfirm => '相手のカレンダーからも消え、元に戻せません。';
 
   @override
   String get makeMemoryTitle => '思い出にする';
@@ -264,7 +264,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get placesEmptyTitle => '行きたい場所はまだありません。';
 
   @override
-  String get placesEmptyBody => 'Instagram や Google マップで見つけた場所を共有して、貯めましょう。';
+  String get placesEmptyBody => 'Instagram や Google マップで見つけた場所を共有すると、ここに入ります。';
 
   @override
   String get placesEmptySave => '場所を保存';
@@ -317,16 +317,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get placeDeleteConfirm => '相手の一覧からも消えます。';
+  String get placeDeleteConfirm => '相手の一覧からも消え、元に戻せません。';
 
   @override
   String placeDeleteConfirmPlan(String date) {
-    return '相手の一覧からも消えます。$dateの予定は残ります。';
+    return '相手の一覧からも消え、元に戻せません。$dateの予定は残ります。';
   }
 
   @override
   String placeDeleteConfirmPlans(int count) {
-    return '相手の一覧からも消えます。この場所を入れた予定$count件は残ります。';
+    return '相手の一覧からも消え、元に戻せません。この場所を入れた予定$count件は残ります。';
   }
 
   @override
@@ -520,7 +520,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appLockEnableReason => 'アプリロックをオンにするために、本人確認をします';
 
   @override
-  String get appLockUnlockReason => '「お出かけ」のロックを解除します';
+  String get appLockUnlockReason => '「お出かけ手帳」のロックを解除します';
 
   @override
   String get lockScreenLocked => 'ロック中';
@@ -910,6 +910,12 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get makeMemoryPreviewTooltip => '大きく見る';
+
+  @override
+  String get makeMemoryPreviewAdd => '残す写真に追加';
+
+  @override
   String get makeMemoryPickPhotos => '写真を選ぶ';
 
   @override
@@ -965,12 +971,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String homePartnerNewsPlace(String relative) {
-    return '保存しました・$relative';
+    return '保存しました($relative)';
   }
 
   @override
   String homePartnerNewsMemory(String relative) {
-    return '思い出を残しました・$relative';
+    return '思い出を残しました($relative)';
   }
 
   @override
@@ -1383,7 +1389,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get howToShareStep1 => 'Instagram・食べログ・Google マップなどで、行きたい場所のページを開きます。';
 
   @override
-  String get howToShareStep2 => '「共有」を押して、アプリの一覧から「お出かけ」を選びます。';
+  String get howToShareStep2 => '「共有」を押して、アプリの一覧から「お出かけ手帳」を選びます。';
 
   @override
   String get howToShareStep3 => '名前を確かめて、タグを選んで保存します。';
@@ -1476,17 +1482,17 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get introTitle => 'おでかけ手帳の使い方';
+  String get introTitle => 'お出かけ手帳の使い方';
 
   @override
-  String get introLead => '「いつか行きたい」を、ふたりの予定と思い出につなげます。';
+  String get introLead => '保存した場所をふたりの空いている日の予定にして、行った日に日付印を押します。';
 
   @override
   String get introStep1Title => '行きたい場所を貯める';
 
   @override
   String get introStep1Body =>
-      'Instagram・食べログ・Google マップなどの「共有」から「お出かけ」を選ぶと、行きたい場所に入ります。';
+      'Instagram・食べログ・Google マップなどの「共有」から「お出かけ手帳」を選ぶと、行きたい場所に入ります。';
 
   @override
   String get introStep2Title => '予定にする';
@@ -1498,7 +1504,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get introStep3Title => '思い出に残す';
 
   @override
-  String get introStep3Body => '行った翌朝に「思い出にする？」が届きます。その日の写真を選んで残しましょう。';
+  String get introStep3Body =>
+      '行った翌朝に「思い出にする？」が届きます。その日の写真を選ぶと、日付印を押した思い出になります。';
 
   @override
   String get introLater => 'あとで設定の「使い方」から見られます。';
@@ -1528,6 +1535,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get planTimeLabel => '開始時刻';
 
   @override
+  String ticketStartsAt(String time) {
+    return '$time開始';
+  }
+
+  @override
   String get planTimeUnset => '時刻を選ぶ';
 
   @override
@@ -1537,7 +1549,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsAddAnniversary => '記念日を追加';
 
   @override
-  String get settingsAddAnniversaryHint => '初めて会った日など、ふたりの大切な日をカレンダーに出します。';
+  String get settingsAddAnniversaryHint => '初めて会った日など、毎年来る日をカレンダーに出します。';
 
   @override
   String get anniversaryAddTitle => '記念日の追加';
@@ -1566,7 +1578,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get anniversaryDeleteConfirm => '相手のカレンダーからも消えます。';
+  String get anniversaryDeleteConfirm => '相手のカレンダーからも消え、元に戻せません。';
 
   @override
   String get planTimeDone => 'この時刻にする';
@@ -1600,7 +1612,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String homeSuggestFreeDay(String date) {
-    return '$dateが空いています';
+    return '$dateは予定なし';
   }
 
   @override
@@ -2008,4 +2020,26 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get holidayShortCitizens => '国民休日';
+
+  @override
+  String get ticketStampTogether => 'ふたりで';
+
+  @override
+  String get daysLeftBefore => 'あと';
+
+  @override
+  String get daysLeftAfter => '日';
+
+  @override
+  String get memoryTicketLabel => '行ったおでかけ';
+
+  @override
+  String ticketNumber(int number) {
+    return 'No.$number';
+  }
+
+  @override
+  String ticketNumberSemantics(int number) {
+    return '$number枚目の切符';
+  }
 }

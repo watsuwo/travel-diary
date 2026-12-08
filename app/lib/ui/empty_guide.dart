@@ -28,11 +28,7 @@ class EmptyGuide extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CircleAvatar(
-              radius: 32,
-              backgroundColor: scheme.secondaryContainer,
-              child: Icon(icon, size: 32, color: scheme.primary),
-            ),
+            Icon(icon, size: 40, color: scheme.primary),
             const SizedBox(height: 20),
             Text(
               title,

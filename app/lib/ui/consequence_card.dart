@@ -5,7 +5,7 @@ import 'l10n.dart';
 
 typedef Consequence = (IconData icon, String title, String detail, {bool warn});
 
-/// 解除・削除の画面の「起きること」のカード。設定の行と同じ形 (左に丸いアイコン、太字の題、灰色の説明)。
+/// 解除・削除の画面の「起きること」のカード。設定の行と同じ形 (左に面のないアイコン、太字の題、灰色の説明)。
 /// 元に戻せないことの行 (warn) は赤くする。
 class ConsequenceCard extends StatelessWidget {
   const ConsequenceCard(this.items, {super.key});
@@ -26,14 +26,11 @@ class ConsequenceCard extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CircleAvatar(
-                    radius: 18,
-                    backgroundColor: warn
-                        ? scheme.errorContainer
-                        : scheme.secondaryContainer,
+                  SizedBox.square(
+                    dimension: 36,
                     child: Icon(
                       icon,
-                      size: 20,
+                      size: 22,
                       color: warn ? scheme.error : scheme.primary,
                     ),
                   ),
@@ -117,12 +114,13 @@ class DestructiveActions extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  FilledButton(
+                  // 取り消せない操作は紅の線と文字 (塗らない。docs/DESIGN.md の「色」)
+                  OutlinedButton(
                     key: submitKey,
-                    style: FilledButton.styleFrom(
+                    style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(52),
-                      backgroundColor: scheme.error,
-                      foregroundColor: scheme.onError,
+                      foregroundColor: scheme.error,
+                      side: BorderSide(color: scheme.error, width: 1.5),
                     ),
                     onPressed: onSubmit,
                     child: Text(submitLabel),

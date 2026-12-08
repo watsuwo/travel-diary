@@ -19,7 +19,7 @@ void main() {
     expect(find.byKey(const Key('places.howToShare')), findsOneWidget);
     // 説明のすぐ下に主な操作がある (離れていない)
     final text = t.getBottomLeft(
-      find.text('Instagram や Google マップで見つけた場所を共有して、貯めましょう。'),
+      find.text('Instagram や Google マップで見つけた場所を共有すると、ここに入ります。'),
     );
     final button = t.getTopLeft(find.byKey(const Key('places.empty.save')));
     expect(button.dy - text.dy, lessThan(48));

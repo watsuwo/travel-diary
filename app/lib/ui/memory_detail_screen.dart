@@ -4,15 +4,18 @@ import '../data/photo_picker.dart';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/memory_views.dart';
+import '../domain/models.dart';
 import '../state/app_controller.dart';
 import 'confirm.dart';
-import 'format.dart';
 import 'l10n.dart';
 import 'make_memory_screen.dart';
 import 'memory_photo.dart';
 import 'photo_viewer_screen.dart';
 import 'place_detail_screen.dart';
 import 'section_heading.dart';
+import 'theme.dart';
+import 'ticket.dart';
 
 enum _MemoryAction { edit, delete }
 
@@ -100,74 +103,39 @@ class MemoryDetailScreen extends ConsumerWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
               children: [
-                Text(
-                  formatDateWithYear(l, memory.date),
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: scheme.primary,
-                  ),
+                // 改札で鋏を入れた半券に、日付印を押す (docs/DESIGN.md の「形」の「切符」「日付印」)
+                _StampedTicket(
+                  memory: memory,
+                  place: places.firstOrNull?.name,
+                  number: memoryNumber(data.memories, memory),
                 ),
-                const SizedBox(height: 6),
-                Semantics(
-                  header: true,
-                  child: Text(
-                    memory.title,
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      height: 1.25,
-                    ),
-                  ),
-                ),
-                if (author != null && author.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    l.memoryAuthor(author),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-                if (memory.photos.isNotEmpty) ...[
-                  const SizedBox(height: 20),
-                  _Photos(memory.photos),
-                ] else ...[
-                  // 写真がなくても、写真が入る場所が分かるよう、押せる枠を置く
-                  const SizedBox(height: 20),
-                  _AddPhotoFrame(onTap: addPhoto),
-                ],
                 if (places.isNotEmpty) ...[
-                  SectionHeading(l.memoryPlaceHeading),
-                  Card(
-                    margin: EdgeInsets.zero,
-                    clipBehavior: Clip.antiAlias,
-                    child: Column(
-                      children: [
-                        for (final (i, place) in places.indexed) ...[
-                          if (i > 0) const Divider(height: 1, indent: 56),
-                          ListTile(
-                            key: Key('memory.place.${place.id}'),
-                            leading: Icon(
-                              placeTagIcon(place.tag),
-                              color: scheme.primary,
-                            ),
-                            title: Text(place.name),
-                            trailing: const Icon(Icons.chevron_right),
-                            onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) =>
-                                    PlaceDetailScreen(placeId: place.id),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
+                  SectionHeading(
+                    l.memoryPlaceHeading,
+                    padding: const EdgeInsets.fromLTRB(0, 20, 0, 4),
                   ),
+                  for (final place in places)
+                    _PlaceRow(
+                      key: Key('memory.place.${place.id}'),
+                      name: place.name,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => PlaceDetailScreen(placeId: place.id),
+                        ),
+                      ),
+                    ),
                 ],
-                // 写真があるときは、いちばん下に足すボタン (ないときは、上の枠が同じ役目)
+                const SizedBox(height: 16),
+                if (memory.photos.isNotEmpty)
+                  _Photos(memory.photos)
+                else
+                  // 写真がなくても、写真が入る場所が分かるよう、押せる枠を置く
+                  _AddPhotoFrame(onTap: addPhoto),
+                // 写真があるときは、写真の下に足すボタン (ないときは、上の枠が同じ役目)
                 if (memory.photos.isNotEmpty) ...[
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 8),
                   Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: TextButton.icon(
@@ -178,11 +146,143 @@ class MemoryDetailScreen extends ConsumerWidget {
                     ),
                   ),
                 ],
+                if (author != null && author.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  const Divider(height: 1),
+                  const SizedBox(height: 12),
+                  Text(
+                    l.memoryAuthor(author),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// 思い出の半券 (題名と日付) と、その右端に重ねて押した日付印 (日付と行った場所)。
+class _StampedTicket extends StatelessWidget {
+  const _StampedTicket({
+    required this.memory,
+    required this.place,
+    required this.number,
+  });
+
+  final Memory memory;
+  final String? place;
+
+  /// 通し番号 (古い思い出から数える)。
+  final int number;
+
+  static const _stamp = 104.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Stack(
+      children: [
+        // 日付印の半分ほどを切符に重ねる。題名が印の下に入りすぎないよう、右を空ける
+        Padding(
+          padding: const EdgeInsetsDirectional.only(end: _stamp / 2),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 140),
+            child: TicketFace(
+              punched: true,
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                18,
+                16,
+                _stamp / 2 + 8,
+                16,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      TicketLabel(context.l10n.memoryTicketLabel),
+                      const Spacer(),
+                      TicketNumber(number),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      memory.title,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        height: 1.3,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  // 年は印だけでなく切符にも出す (印は文字を大きくしても大きくならないので)
+                  TicketDate(memory.date, size: 28, withYear: true),
+                ],
+              ),
+            ),
+          ),
+        ),
+        // 印は飾りの形なので、文字を大きくしても印の大きさのまま (日付は切符にも出している)
+        PositionedDirectional(
+          end: 0,
+          top: 0,
+          bottom: 0,
+          child: Center(
+            child: MediaQuery.withNoTextScaling(
+              child: DateStamp(
+                key: const Key('memory.stamp'),
+                date: memory.date,
+                place: place,
+                size: _stamp,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// 行った場所の 1 行。地の上に置き、下に区切りの線を引く。
+class _PlaceRow extends StatelessWidget {
+  const _PlaceRow({super.key, required this.name, required this.onTap});
+
+  final String name;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Column(
+      children: [
+        InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(
+                children: [
+                  Icon(Icons.place_outlined, size: 20, color: scheme.onSurface),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(name, style: theme.textTheme.bodyLarge)),
+                  Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const Divider(height: 1),
+      ],
     );
   }
 }
@@ -198,9 +298,9 @@ class _AddPhotoFrame extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return Material(
-      color: scheme.surfaceContainerLowest,
+      color: scheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppTheme.radius),
         side: BorderSide(color: scheme.outlineVariant),
       ),
       clipBehavior: Clip.antiAlias,
@@ -242,7 +342,7 @@ class _Photos extends StatelessWidget {
       image: true,
       label: context.l10n.memoryPhotoLabel(index + 1, photos.length),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(index == 0 ? 16 : 8),
+        borderRadius: BorderRadius.circular(4),
         child: InkWell(
           key: Key('memory.photo.$index'),
           onTap: () => Navigator.of(context).push(

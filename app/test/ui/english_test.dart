@@ -13,7 +13,7 @@ void main() {
       testApp(testOverrides(repo: MemoryAppRepository()), locale: en),
     );
     await t.pumpAndSettle();
-    expect(find.text('Odekake'), findsOneWidget);
+    expect(find.text('Odekake Techo'), findsOneWidget);
     expect(find.text('Get started'), findsOneWidget);
     expect(find.text('Join with code'), findsOneWidget);
     await t.tap(find.text('Join with code'));
@@ -67,7 +67,14 @@ void main() {
     );
     // 一覧は月ごとの見出しの下に、日付と記念日を並べる
     expect(find.text('Plans in May 2024'), findsOneWidget);
-    expect(find.text('Wed, May 1'), findsOneWidget);
+    // 日付は左に数字の書体で (5.1 と英語の曜日)
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('calendar.entry.2024-05-01')),
+        matching: find.text('Wed'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('1-month anniversary'), findsOneWidget);
 
     await openTab('Places');

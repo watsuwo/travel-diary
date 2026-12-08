@@ -77,7 +77,14 @@ void main() {
 
   testWidgets('一覧は、予定のある祝日の見出しに名前を添える。祝日だけの日は一覧に出さない', (t) async {
     await openCalendar(t, plans: [_plan('箱根', DateTime(2024, 5, 3))]);
-    expect(find.text('5月3日(金)・憲法記念日'), findsOneWidget);
+    // 左の日付 (5.3 と曜日) の下に、祝日の名前を添える
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('calendar.entry.2024-05-03')),
+        matching: find.text('憲法記念日'),
+      ),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('calendar.entry.2024-05-04')), findsNothing);
   });
 

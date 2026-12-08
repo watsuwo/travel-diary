@@ -11,6 +11,7 @@ import '../state/app_controller.dart';
 import 'confirm.dart';
 import 'format.dart';
 import 'l10n.dart';
+import 'theme.dart';
 import 'section_heading.dart';
 
 /// 設定 → ペアを解除する。解除は一方だけでできる (相手の承認は要らない)。
@@ -116,11 +117,37 @@ class UnpairedCard extends ConsumerWidget {
           children: [
             Text(l.unpairedTitle, style: theme.textTheme.titleLarge),
             const SizedBox(height: 8),
-            Text(
-              days > 0 ? l.unpairedDaysLeft(days) : l.unpairedDeletingSoon,
-              key: const Key('home.daysUntilDeletion'),
-              style: theme.textTheme.displaySmall,
-            ),
+            // 数は、ほかの「あと何日」と同じく数字の書体で大きく (読み上げは「あと24日」とまとめて)
+            if (days > 0)
+              Semantics(
+                key: const Key('home.daysUntilDeletion'),
+                label: l.unpairedDaysLeft(days),
+                excludeSemantics: true,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(l.daysLeftBefore, style: theme.textTheme.titleMedium),
+                    const SizedBox(width: 4),
+                    Text(
+                      '$days',
+                      style: AppTheme.numerals(
+                        44,
+                        color: theme.colorScheme.onSurface,
+                        height: 1.1,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(l.daysLeftAfter, style: theme.textTheme.titleMedium),
+                  ],
+                ),
+              )
+            else
+              Text(
+                l.unpairedDeletingSoon,
+                key: const Key('home.daysUntilDeletion'),
+                style: theme.textTheme.headlineSmall,
+              ),
             const SizedBox(height: 4),
             Text(l.unpairedBody(formatDateWithYear(l, deletableAt(at)))),
             const SizedBox(height: 16),

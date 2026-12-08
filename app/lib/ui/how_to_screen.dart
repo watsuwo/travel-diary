@@ -13,30 +13,34 @@ class HowToScreen extends StatelessWidget {
     final l = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    Widget section(IconData icon, String title, List<Widget> body) => Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            CircleAvatar(
-              backgroundColor: scheme.secondaryContainer,
-              child: Icon(icon, color: scheme.primary),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 6),
-                  ...body,
-                ],
+    // 地の上に、区切りの線で並べる (カードにのせない)
+    Widget section(IconData icon, String title, List<Widget> body) => Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox.square(
+                dimension: 36,
+                child: Icon(icon, size: 24, color: scheme.primary),
               ),
-            ),
-          ],
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: theme.textTheme.titleMedium),
+                    const SizedBox(height: 6),
+                    ...body,
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
+        const Divider(),
+      ],
     );
     Text body(String text) => Text(text, style: theme.textTheme.bodyMedium);
     Widget step(int n, String text) => Padding(

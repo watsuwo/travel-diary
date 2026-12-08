@@ -27,11 +27,13 @@ import 'memory_photo.dart';
 import 'place_detail_screen.dart';
 import 'question_screen.dart';
 import 'section_heading.dart';
+import 'theme.dart';
 import 'unpair_screen.dart';
 import 'weekend_card.dart';
 
-/// 02 ホーム (docs/DESIGN.md「02 ホーム: 見た目」)。いちばん上の面はおでかけの状態で主役を変え、
+/// 02 ホーム (docs/DESIGN.md「02 ホーム: 見た目」)。いちばん上はおでかけの状態で主役を変え (次のおでかけは切符)、
 /// その下に今日の質問 (答えるまで)・これから・やること・相手の新着・あの日のこと。
+/// どの節もカードにのせず、地の上に見出しと細い線で並べる (面にのせるのは、予定がないときの上の面と招待だけ)。
 /// ペアを解除したあとは、これらを出さずに、削除までの日数と書き出しだけを出す。
 class HomeTab extends ConsumerWidget {
   const HomeTab({super.key});
@@ -58,26 +60,23 @@ class HomeTab extends ConsumerWidget {
     UpcomingItem item(HomeUpcoming u) => switch (u) {
       UpcomingPlan(:final plan) => (
         key: Key('home.upcoming.${plan.id}'),
-        icon: Icons.event,
-        special: false,
         title: [?plan.startTime, plan.title].join('  '),
         date: plan.date,
+        marker: null,
       ),
       UpcomingAnniversary(:final anniversary) => (
         key: const Key('home.nextAnniversary'),
-        icon: Icons.flag_outlined,
-        special: true,
         title: anniversaryLabel(l, anniversary),
         date: anniversary.date,
+        marker: Icons.flag_outlined,
       ),
       UpcomingSpecialDay(:final day, :final date) => (
         key: const Key('home.nextSpecialDay'),
-        icon: day.kind == SpecialDayKind.birthday
-            ? Icons.cake_outlined
-            : Icons.flag_outlined,
-        special: true,
         title: specialDayLabel(l, day, date),
         date: date,
+        marker: day.kind == SpecialDayKind.birthday
+            ? Icons.cake_outlined
+            : Icons.flag_outlined,
       ),
     };
     final todayItems = [for (final u in view.today) item(u)];
@@ -86,6 +85,8 @@ class HomeTab extends ConsumerWidget {
       key: const Key('home.today'),
       title: l.calendarToday,
       items: todayItems,
+      // 今日の節は、どの行も今日なので、あと何日を出さない
+      countdown: false,
     );
     final forPhotos = [?view.addPhotos];
     final lookBack = view.lookBack;
@@ -107,11 +108,10 @@ class HomeTab extends ConsumerWidget {
         children: [
           if (todayItems.isNotEmpty && !nextIsToday) ...[
             todayCard,
-            const SizedBox(height: 8),
+            const SizedBox(height: 16),
           ],
           HomeHero(next: next, justWent: justWent),
           if (todayItems.isNotEmpty && nextIsToday) todayCard,
-          const SizedBox(height: 8),
           // 相手がまだいなければ、招待がいちばん大事なので、すぐ下に置く
           if (!pair.isComplete) _InviteCard(pair: pair),
           // 週末の案は、次のおでかけのすぐ下 (今週末がもう決まっていれば出さない)
@@ -222,7 +222,7 @@ class HomeTab extends ConsumerWidget {
             _PartnerNewsCard(partner: partnerName, items: news, today: today),
           // 懐かしむ: 写真を添えて、眺めるものとして並べる
           if (lookBack.isNotEmpty || ofTheDay != null) ...[
-            SectionHeading(l.homeMemoriesTitle),
+            SectionHeading(l.homeMemoriesTitle, padding: _headingPadding),
             for (final (:memory, :ago) in lookBack)
               _LookBackCard(
                 key: Key('home.lookBack.${memory.id}'),
@@ -240,10 +240,7 @@ class HomeTab extends ConsumerWidget {
               ),
           ],
           // 今日の質問は、答えたあと (相手を待つ・答え合わせ) は急がないので、いちばん下に置く
-          if (question != null && !askMe) ...[
-            SectionHeading(l.questionTodayTitle),
-            QuestionCard(today: question),
-          ],
+          if (question != null && !askMe) QuestionCard(today: question),
           // 用意した質問を全部答え終えたら、カードの代わりに「これまでの質問」だけを置く
           if (question == null && pair.isComplete && view.hasAnswered)
             const Align(
@@ -256,7 +253,41 @@ class HomeTab extends ConsumerWidget {
   }
 }
 
+/// ホームの節の見出し。行は地の上に左をそろえて並べるので、見出しも左の余白なしにする。
+const _headingPadding = EdgeInsets.fromLTRB(0, 24, 0, 4);
+
+/// 行の左の写真 (なければアイコン)。写真は角の丸み 6。アイコンは色の面にのせず、細い線の枠に入れる。
+class _Thumb extends StatelessWidget {
+  const _Thumb({required this.size, required this.photo, required this.icon});
+
+  final double size;
+  final String? photo;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final photo = this.photo;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppTheme.radius),
+      child: SizedBox.square(
+        dimension: size,
+        child: photo != null
+            ? MemoryPhoto(photo)
+            : DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border.all(color: scheme.outlineVariant),
+                  borderRadius: BorderRadius.circular(AppTheme.radius),
+                ),
+                child: Icon(icon, color: scheme.onSurfaceVariant),
+              ),
+      ),
+    );
+  }
+}
+
 /// 相手が最近保存した場所・残した思い出 (7 日以内、3 つまで)。押すとその詳細を開く。
+/// カードにのせず、地の上に細い線で区切って並べる。
 class _PartnerNewsCard extends StatelessWidget {
   const _PartnerNewsCard({
     required this.partner,
@@ -275,44 +306,40 @@ class _PartnerNewsCard extends StatelessWidget {
       key: const Key('home.partnerNews'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeading(l.homePartnerNewsTitle(partner)),
-        Card(
-          child: Column(
-            children: [
-              for (final (i, it) in items.indexed) ...[
-                if (i > 0) const Divider(height: 1, indent: 76),
-                // 読むもの: 左に写真 (なければ種類のアイコン)、右は「›」。操作の札は付けない
-                _NewsRow(
-                  key: Key('home.partnerNews.${it.id}'),
-                  item: it,
-                  subtitle: switch (it.kind) {
-                    NewsKind.place => l.homePartnerNewsPlace(
-                      formatRelative(l, it.at, today),
-                    ),
-                    NewsKind.memory => l.homePartnerNewsMemory(
-                      formatRelative(l, it.at, today),
-                    ),
-                  },
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => switch (it.kind) {
-                        NewsKind.place => PlaceDetailScreen(placeId: it.id),
-                        NewsKind.memory => MemoryDetailScreen(memoryId: it.id),
-                      },
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
+        SectionHeading(
+          l.homePartnerNewsTitle(partner),
+          padding: _headingPadding,
         ),
-        const SizedBox(height: 8),
+        for (final it in items) ...[
+          // 読むもの: 左に写真 (なければ種類のアイコン)、右は「›」。操作の札は付けない
+          _NewsRow(
+            key: Key('home.partnerNews.${it.id}'),
+            item: it,
+            subtitle: switch (it.kind) {
+              NewsKind.place => l.homePartnerNewsPlace(
+                formatRelative(l, it.at, today),
+              ),
+              NewsKind.memory => l.homePartnerNewsMemory(
+                formatRelative(l, it.at, today),
+              ),
+            },
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => switch (it.kind) {
+                  NewsKind.place => PlaceDetailScreen(placeId: it.id),
+                  NewsKind.memory => MemoryDetailScreen(memoryId: it.id),
+                },
+              ),
+            ),
+          ),
+          const Divider(height: 1),
+        ],
       ],
     );
   }
 }
 
-/// やることのまとまり。見出しと、同じ形の行を 1 枚のカードに並べる。行がなければ何も出さない。
+/// やることのまとまり。見出しと、同じ形の行を地の上に細い線で区切って並べる。行がなければ何も出さない。
 class _TodoGroup extends StatelessWidget {
   const _TodoGroup({required this.title, required this.rows});
 
@@ -326,26 +353,15 @@ class _TodoGroup extends StatelessWidget {
       key: const Key('home.todo'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeading(title),
-        Card(
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            children: [
-              for (final (i, row) in rows.indexed) ...[
-                if (i > 0) const Divider(height: 1, indent: 68),
-                row,
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(height: 8),
+        SectionHeading(title, padding: _headingPadding),
+        for (final row in rows) ...[row, const Divider(height: 1)],
       ],
     );
   }
 }
 
-/// やることの 1 行。左に丸いアイコン、題と短い説明、その下に主な操作の札 (塗り) と、「あとで」などの文字ボタン。
-/// 行のどこを押しても主な操作になる。操作の札があることで、読むだけの新着の行と見分ける。
+/// やることの 1 行。左にアイコン (丸の面なし)、題と短い説明、その下に主な操作 (藍の線のボタン) と、
+/// 「あとで」などの文字ボタン。行のどこを押しても主な操作になる。操作のボタンがあることで、読むだけの新着の行と見分ける。
 class _TodoRow extends StatelessWidget {
   const _TodoRow({
     super.key,
@@ -362,11 +378,11 @@ class _TodoRow extends StatelessWidget {
   final String title;
   final String? subtitle;
 
-  /// 主な操作の札の文字 (「思い出にする」「写真を足す」「オンにする」「登録」)。
+  /// 主な操作のボタンの文字 (「思い出にする」「写真を足す」「オンにする」「登録」)。
   final String doLabel;
   final VoidCallback onTap;
 
-  /// 主な操作の札の key。
+  /// 主な操作のボタンの key。
   final Key? tapKey;
 
   /// 文字ボタン (「行かなかった」「閉じる」「あとで」)。
@@ -379,29 +395,27 @@ class _TodoRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 12, 8),
+        padding: const EdgeInsets.fromLTRB(0, 12, 0, 8),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            CircleAvatar(
-              radius: 18,
-              backgroundColor: scheme.secondaryContainer,
-              child: Icon(icon, size: 20, color: scheme.primary),
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Icon(icon, size: 22, color: scheme.onSurfaceVariant),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text(
-                      title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                  Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      height: 1.4,
                     ),
                   ),
                   if (subtitle case final s?)
@@ -413,16 +427,17 @@ class _TodoRow extends StatelessWidget {
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 8),
                   Wrap(
                     crossAxisAlignment: WrapCrossAlignment.center,
                     spacing: 4,
+                    runSpacing: 4,
                     children: [
-                      FilledButton.tonal(
+                      OutlinedButton(
                         key: tapKey,
                         onPressed: onTap,
-                        style: FilledButton.styleFrom(
-                          visualDensity: VisualDensity.compact,
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 44),
                         ),
                         child: Text(doLabel),
                       ),
@@ -432,7 +447,7 @@ class _TodoRow extends StatelessWidget {
                           onPressed: a.onPressed,
                           style: TextButton.styleFrom(
                             foregroundColor: scheme.onSurfaceVariant,
-                            visualDensity: VisualDensity.compact,
+                            minimumSize: const Size(0, 44),
                           ),
                           child: Text(a.label),
                         ),
@@ -448,8 +463,8 @@ class _TodoRow extends StatelessWidget {
   }
 }
 
-/// 相手の新着の 1 行。左に角丸の写真 (思い出に写真があれば。なければ種類のアイコン)、題 (太く) と説明、右に「›」。
-/// やることの行と違い、操作の札は付けない (読むもの。押すと詳細)。
+/// 相手の新着の 1 行。左に写真 (思い出に写真があれば。なければ種類のアイコン)、題と説明、右に「›」。
+/// やることの行と違い、操作のボタンは付けない (読むもの。押すと詳細)。
 class _NewsRow extends StatelessWidget {
   const _NewsRow({
     super.key,
@@ -466,29 +481,21 @@ class _NewsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final photo = item.photo;
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
+        padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: SizedBox.square(
-                dimension: 52,
-                child: photo != null
-                    ? MemoryPhoto(photo)
-                    : ColoredBox(
-                        color: scheme.secondaryContainer,
-                        child: Icon(switch (item.kind) {
-                          NewsKind.place => placeTagIcon(item.tag),
-                          NewsKind.memory => Icons.photo_outlined,
-                        }, color: scheme.primary),
-                      ),
-              ),
+            _Thumb(
+              size: 52,
+              photo: item.photo,
+              icon: switch (item.kind) {
+                NewsKind.place => placeTagIcon(item.tag),
+                NewsKind.memory => Icons.photo_outlined,
+              },
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -497,8 +504,10 @@ class _NewsRow extends StatelessWidget {
                     item.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                      height: 1.4,
                     ),
                   ),
                   Text(
@@ -520,7 +529,8 @@ class _NewsRow extends StatelessWidget {
   }
 }
 
-/// 懐かしむ思い出。左に写真 (なければアイコン)、何前の今日かと名前。押すと思い出を開く。
+/// 懐かしむ思い出の 1 行。左に写真 (なければアイコン)、何前の今日かと名前と日付。押すと思い出を開く。
+/// カードにのせず、地の上に細い線で区切る。
 class _LookBackCard extends StatelessWidget {
   const _LookBackCard({super.key, required this.memory, required this.label});
 
@@ -532,60 +542,63 @@ class _LookBackCard extends StatelessWidget {
     final l = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => MemoryDetailScreen(memoryId: memory.id),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        InkWell(
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => MemoryDetailScreen(memoryId: memory.id),
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Row(
+              children: [
+                _Thumb(
+                  size: 72,
+                  photo: memory.photos.firstOrNull,
+                  icon: Icons.history,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        memory.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                          height: 1.4,
+                        ),
+                      ),
+                      Text(
+                        formatDateWithYear(l, memory.date),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
+              ],
+            ),
           ),
         ),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 88,
-              height: 88,
-              child: memory.photos.isNotEmpty
-                  ? MemoryPhoto(memory.photos.first)
-                  : ColoredBox(
-                      color: scheme.secondaryContainer,
-                      child: Icon(Icons.history, color: scheme.primary),
-                    ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: scheme.primary,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    memory.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                  Text(
-                    formatDateWithYear(l, memory.date),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(right: 12),
-              child: Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
-            ),
-          ],
-        ),
-      ),
+        const Divider(height: 1),
+      ],
     );
   }
 }
@@ -611,18 +624,21 @@ class _InviteCard extends ConsumerWidget {
           ? formatInviteCode(pair.inviteCode)
           : formatInviteToken(pair.inviteCode, photoKey),
     );
+    // 切符はおでかけだけに使うので、招待は細い線の面 (カードのテーマ) にのせる
     return Card(
+      margin: const EdgeInsets.only(top: 16),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l.inviteTitle),
+            Text(l.inviteTitle, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
             SelectableText(
               formatInviteCode(pair.inviteCode),
               key: const Key('home.inviteCode'),
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w700,
                 letterSpacing: 4,
                 decoration: expired ? TextDecoration.lineThrough : null,
               ),
@@ -645,6 +661,7 @@ class _InviteCard extends ConsumerWidget {
             if (!expired)
               Wrap(
                 spacing: 8,
+                runSpacing: 8,
                 children: [
                   FilledButton.icon(
                     icon: const Icon(Icons.send),

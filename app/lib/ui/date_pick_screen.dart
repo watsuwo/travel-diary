@@ -1,13 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/anniversary.dart' show daysUntil;
 import '../domain/models.dart';
 import '../domain/planning.dart';
 import '../state/app_controller.dart';
 import 'diary_calendar.dart';
 import 'format.dart';
 import 'l10n.dart';
+import 'ticket.dart';
 
 /// 06 日付を選ぶ。予定の入っていない週末を 3 つ提案する。
 /// ふたりそれぞれの「予定あり」(端末カレンダーの読み取りをオンにした人の分) も除く。
@@ -65,15 +66,7 @@ class DatePickScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: [
           // どの場所の日を選んでいるか (見出しが長くならないよう、名前はここに出す)
-          Row(
-            children: [
-              Icon(placeTagIcon(place.tag), color: theme.colorScheme.primary),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(place.name, style: theme.textTheme.titleLarge),
-              ),
-            ],
-          ),
+          Text(place.name, style: theme.textTheme.titleLarge),
           if (planned != null)
             Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -81,7 +74,7 @@ class DatePickScreen extends ConsumerWidget {
                 l.datePickAlreadyPlanned(formatDate(l, planned.date)),
                 key: const Key('datePick.alreadyPlanned'),
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.primary,
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
@@ -91,7 +84,9 @@ class DatePickScreen extends ConsumerWidget {
             Text(
               l.datePickUsesCalendars,
               key: const Key('datePick.usesCalendars'),
-              style: theme.textTheme.bodySmall,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
           const SizedBox(height: 8),
           for (final (i, d) in suggestions.indexed)
@@ -128,7 +123,8 @@ class DatePickScreen extends ConsumerWidget {
   }
 }
 
-/// 候補の日。左に日付を大きく (月・日・曜日)、右に「あと◯日」。押すとその日で予定に入れる。
+/// 候補の日。左に日付を数字の書体で大きく (12.6 と曜日)、右にあと何日。押すとその日で予定に入れる。
+/// 押して決めるものなので、切符の面のカード (細い縁、角の丸み 6) にのせる。
 class _DayTile extends StatelessWidget {
   const _DayTile({
     super.key,
@@ -144,12 +140,7 @@ class _DayTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final locale = l.localeName;
-    final small = theme.textTheme.labelSmall?.copyWith(
-      color: scheme.onSecondaryContainer,
-    );
+    final scheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Semantics(
@@ -162,55 +153,22 @@ class _DayTile extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             child: Padding(
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
               child: Row(
                 children: [
-                  Container(
-                    width: 56,
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    decoration: BoxDecoration(
-                      color: scheme.secondaryContainer,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Column(
-                      children: [
-                        Text(DateFormat.MMM(locale).format(day), style: small),
-                        Text(
-                          DateFormat.d(locale).format(day).replaceAll('日', ''),
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            color: scheme.primary,
-                            height: 1.1,
-                          ),
-                        ),
-                        Text(DateFormat.E(locale).format(day), style: small),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 14),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          formatDate(l, day),
-                          style: theme.textTheme.titleMedium,
-                        ),
-                        Text(
-                          formatRelative(l, day, today),
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: TicketDate(day, size: 34),
+                      ),
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: Icon(
-                      Icons.chevron_right,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
+                  const SizedBox(width: 12),
+                  DaysLeft(daysUntil(day, today)),
+                  const SizedBox(width: 4),
+                  Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
                 ],
               ),
             ),

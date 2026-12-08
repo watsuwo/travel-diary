@@ -5,6 +5,7 @@ import 'package:odekake_techo/domain/models.dart';
 
 import '../support/fakes.dart';
 import 'calendar_sync_test.dart' show openSettings, tapTile;
+import '../support/finders.dart';
 
 void main() {
   testWidgets('名前と日付を入れて記念日を足し、名前を直して、消せる', (t) async {
@@ -48,9 +49,9 @@ void main() {
     await t.tap(find.byKey(const Key('anniversary.delete')));
     await t.pumpAndSettle();
     // 問いを見出しに、結果を説明にし、削除は赤い塗りのボタン
-    expect(find.text('「出会った日」を削除しますか？'), findsOneWidget);
-    expect(find.text('相手のカレンダーからも消えます。'), findsOneWidget);
-    await t.tap(find.widgetWithText(FilledButton, '削除'));
+    expect(findDialogTitle('「出会った日」を削除しますか？'), findsOneWidget);
+    expect(find.text('相手のカレンダーからも消え、元に戻せません。'), findsOneWidget);
+    await t.tap(find.widgetWithText(OutlinedButton, '削除'));
     await t.pumpAndSettle();
     expect(repo.data!.specialDays, isEmpty);
     expect(find.byKey(Key('settings.anniversary.${added.id}')), findsNothing);

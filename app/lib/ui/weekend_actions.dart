@@ -57,9 +57,11 @@ class _AcceptSuggestionButtonState
   @override
   Widget build(BuildContext context) => FilledButton(
     key: const Key('weekend.accept'),
-    style: widget.expand
-        ? FilledButton.styleFrom(minimumSize: const Size.fromHeight(52))
-        : null,
+    style: FilledButton.styleFrom(
+      minimumSize: widget.expand
+          ? const Size.fromHeight(52)
+          : const Size(0, 44),
+    ),
     onPressed: _busy ? null : _accept,
     child: Text(context.l10n.weekendAccept),
   );
@@ -131,7 +133,12 @@ class _SkipSheetState extends ConsumerState<_SkipSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l.weekendSkipReasonTitle, style: theme.textTheme.titleMedium),
+            Text(
+              l.weekendSkipReasonTitle,
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: theme.colorScheme.onSurface,
+              ),
+            ),
             const SizedBox(height: 4),
             Text(
               l.weekendSkipReasonHint,
@@ -170,6 +177,10 @@ class _SkipSheetState extends ConsumerState<_SkipSheet> {
               child: Text(l.weekendSkip),
             ),
             TextButton(
+              style: TextButton.styleFrom(
+                foregroundColor: theme.colorScheme.onSurfaceVariant,
+                minimumSize: const Size.fromHeight(48),
+              ),
               onPressed: () => Navigator.of(context).pop(),
               child: Text(l.commonCancel),
             ),

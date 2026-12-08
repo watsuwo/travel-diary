@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/ui/calendar_tab.dart';
+import 'package:odekake_techo/ui/ticket.dart';
 
 import '../support/fakes.dart';
 import 'flow_test.dart' show openTab;
@@ -175,7 +176,7 @@ void main() {
     expect(find.text('5月15日(水)'), findsOneWidget);
   });
 
-  testWidgets('記念日の日も、月の表で塗る。一覧では予定と同じカードの形で出す', (t) async {
+  testWidgets('予定の日は月の表で薄い藍に塗り、記念日は塗らずに数字を朱にする。一覧では予定と同じ行の形で出す', (t) async {
     await t.pumpWidget(
       testApp(
         testOverrides(
@@ -213,16 +214,37 @@ void main() {
     }
 
     final scheme = Theme.of(t.element(find.byType(CalendarTab))).colorScheme;
+    Color? digit(String day) => t
+        .widget<Text>(
+          find.descendant(
+            of: find.byKey(Key('calendar.day.$day')),
+            matching: find.text(day.split('-').last),
+          ),
+        )
+        .style
+        ?.color;
+
     // 5/20 は誕生日、5/11 は予定、5/12 は何もない (5/1 は今日で、選んでいるので塗りつぶし)
-    expect(fill('5-20'), scheme.tertiary.withValues(alpha: 0.28));
-    expect(fill('5-11'), scheme.primary.withValues(alpha: 0.16));
+    expect(fill('5-20'), isNull);
+    expect(digit('5-20'), scheme.tertiary);
+    expect(fill('5-11'), scheme.primary.withValues(alpha: 0.12));
+    expect(digit('5-11'), scheme.primary);
     expect(fill('5-12'), isNull);
+    expect(fill('5-1'), scheme.primary);
 
     const special = Key('calendar.special.2024-05-20');
     await scrollTo(t, find.byKey(special));
+    // 一覧は 1 件ずつカードにのせず、行の頭に色の付いた丸も置かない
     expect(
       find.descendant(of: find.byKey(special), matching: find.byType(Card)),
-      findsOneWidget,
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(special),
+        matching: find.byType(CircleAvatar),
+      ),
+      findsNothing,
     );
     expect(
       find.descendant(
@@ -230,6 +252,95 @@ void main() {
         matching: find.byIcon(Icons.cake_outlined),
       ),
       findsOneWidget,
+    );
+  });
+
+  testWidgets('一覧は、時刻・印のある行とない行で、名前とあと何日の位置をそろえる。「…」は置かない', (t) async {
+    await t.pumpWidget(
+      testApp(
+        testOverrides(
+          repo: MemoryAppRepository(
+            data().copyWith(
+              plans: [
+                ...data().plans,
+                Plan(
+                  createdAt: DateTime(2024),
+                  updatedAt: DateTime(2024),
+                  id: 't',
+                  title: '鎌倉',
+                  date: DateTime(2024, 5, 25),
+                  startTime: '10:00',
+                  createdBy: 'me',
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await openTab(t, 'カレンダー');
+    await scrollTo(t, find.byKey(const Key('calendar.plan.t')));
+
+    // 記念日 (5/1。印あり・その他なし)、時刻のない予定 (5/11)、時刻のある予定 (5/25)
+    final names = [
+      find.descendant(
+        of: find.byKey(const Key('calendar.special.2024-05-01')),
+        matching: find.text('1か月記念日'),
+      ),
+      find.descendant(
+        of: find.byKey(const Key('calendar.plan.a')),
+        matching: find.text('水族館'),
+      ),
+      find.descendant(
+        of: find.byKey(const Key('calendar.plan.t')),
+        matching: find.text('鎌倉'),
+      ),
+    ];
+    final left = t.getTopLeft(names.first).dx;
+    for (final n in names) {
+      expect(t.getTopLeft(n).dx, left);
+    }
+    // 時刻は名前の下の小さな行
+    final time = find.descendant(
+      of: find.byKey(const Key('calendar.plan.t')),
+      matching: find.text('10:00'),
+    );
+    expect(t.getTopLeft(time).dy, greaterThan(t.getTopLeft(names.last).dy));
+    // 記念日は、下の小さな行に「記念日」
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('calendar.special.2024-05-01')),
+        matching: find.text('記念日'),
+      ),
+      findsOneWidget,
+    );
+    // あと何日は右端にそろう
+    final days = find.descendant(
+      of: find.byType(CalendarTab),
+      matching: find.byType(DaysLeft),
+    );
+    expect(days, findsNWidgets(3));
+    final right = t.getTopRight(days.first).dx;
+    for (final e in days.evaluate()) {
+      expect(t.getTopRight(find.byWidget(e.widget)).dx, right);
+    }
+    // 行に「…」(その他) は置かない。削除は予定を開いてから
+    expect(find.byIcon(Icons.more_horiz), findsNothing);
+    // 押せる予定の行だけ「›」。記念日の行には出さない
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('calendar.plan.t')),
+        matching: find.byIcon(Icons.chevron_right),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('calendar.special.2024-05-01')),
+        matching: find.byIcon(Icons.chevron_right),
+      ),
+      findsNothing,
     );
   });
 }

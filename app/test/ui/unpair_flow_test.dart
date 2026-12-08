@@ -80,7 +80,13 @@ void main() {
     // ホームのタブを開くと、解除済みの表示になる
     await openTab(t, 'ホーム');
     expect(find.text('ペアを解除しました'), findsOneWidget);
-    expect(find.text('あと30日'), findsOneWidget);
+    // 数は数字の書体で分けて出すので、読み上げの文で確かめる
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is Semantics && w.properties.label == 'あと30日',
+      ),
+      findsOneWidget,
+    );
     expect(find.textContaining('2024年5月31日'), findsOneWidget);
     expect(find.text('1年前の今日'), findsNothing);
     expect(find.byKey(const Key('home.makeMemory.pn')), findsNothing);
@@ -141,7 +147,13 @@ void main() {
     // 2024-05-01 10:00 は解除から 10 日と 1 時間後
     await t.pumpWidget(testApp(testOverrides(repo: repo)));
     await t.pumpAndSettle();
-    expect(find.text('あと20日'), findsOneWidget);
+    // 数は数字の書体で分けて出すので、読み上げの文で確かめる
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is Semantics && w.properties.label == 'あと20日',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('1年前の今日'), findsNothing);
 
     await openTab(t, '設定');

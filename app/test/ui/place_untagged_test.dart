@@ -35,9 +35,10 @@ void main() {
     );
     await t.pumpAndSettle();
     await openTab(t, '行きたい');
-    // タグがあれば「地域・タグ」、なければ「地域」だけ
-    expect(find.text('神奈川県 鎌倉市・ご飯'), findsOneWidget);
-    expect(find.text('神奈川県 鎌倉市'), findsOneWidget);
+    // タグと地域は「・」でつながず、別々に出す。タグがなければ地域だけ
+    expect(find.text('ご飯'), findsOneWidget);
+    expect(find.text('神奈川県 鎌倉市'), findsNWidgets(2));
+    expect(find.text('神奈川県 鎌倉市・ご飯'), findsNothing);
 
     await t.tap(find.byKey(const Key('places.filters')));
     await t.pumpAndSettle();

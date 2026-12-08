@@ -300,4 +300,25 @@ void main() {
       ['morning', 'cafe', 'night'],
     );
   });
+
+  testWidgets('候補は選ぶ前に大きく開け、そこから残す写真に入れられる', (t) async {
+    final library = FakePhotoLibrary(photos: photos(), files: files());
+    await open(t, library, fromPlan: plan);
+    await t.tap(find.byKey(const Key('memory.candidates.show')));
+    await t.pumpAndSettle();
+    // 閉じたら、候補のまま
+    await t.tap(find.byKey(const Key('memory.preview.cafe')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('memory.preview.add')), findsOneWidget);
+    await t.tap(find.text('閉じる'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('memory.candidate.cafe')), findsOneWidget);
+    // 「残す写真に追加」で、残す写真に移る
+    await t.tap(find.byKey(const Key('memory.preview.cafe')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('memory.preview.add')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('memory.candidate.cafe')), findsNothing);
+    expect(find.byKey(const Key('memory.chosen.cafe')), findsOneWidget);
+  });
 }

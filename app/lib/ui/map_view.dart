@@ -13,9 +13,6 @@ class const MapPin({
   required final String id,
   required final String title,
   required final PlaceLocation location,
-
-  /// 目立たせる (ふたりともハートした場所)。
-  final bool highlighted = false,
 });
 
 /// 地図に出すものと、操作を受けるところ。
@@ -126,10 +123,8 @@ class _GoogleMapViewState extends State<GoogleMapView> {
           Marker(
             markerId: MarkerId(pin.id),
             position: _latLng(pin.location),
-            // テラコッタ (DESIGN.md「色」) に近い色相。マッチした場所はからし色
-            icon: BitmapDescriptor.defaultMarkerWithHue(
-              pin.highlighted ? 40 : 12,
-            ),
+            // 藍 (DESIGN.md「色」の primary) に近い色相。朱は日付印などだけに使うので、ピンには使わない
+            icon: BitmapDescriptor.defaultMarkerWithHue(218),
             infoWindow: InfoWindow(
               title: pin.title,
               onTap: c.onPinTap == null ? null : () => c.onPinTap!(pin.id),

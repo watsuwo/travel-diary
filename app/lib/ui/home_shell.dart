@@ -215,7 +215,7 @@ class HomeShellState extends ConsumerState<HomeShell> {
         ),
       ),
       floatingActionButton: unpaired ? null : _fab(context),
-      // 下のタブは白い地にして、上に細い線を引き、画面の地 (生成り) と分ける
+      // 下のタブは切符の面の地にして、上に細い線を引き、画面の地と分ける
       bottomNavigationBar: DecoratedBox(
         decoration: BoxDecoration(
           border: Border(
@@ -228,28 +228,73 @@ class HomeShellState extends ConsumerState<HomeShell> {
         // 大きくすると「カレンダー」が 2 行に折れる)
         child: MediaQuery.withClampedTextScaling(
           maxScaleFactor: 1,
-          child: NavigationBar(
-            selectedIndex: _index,
-            // タブを替えたら、前のタブの知らせ (「予定に入れました」など) は閉じる (別のタブの話に見えないように)。
-            // 出ている 1 つだけでなく、順番を待っている知らせも消す (「元に戻す」付きの知らせは自分では閉じないので、
-            // 残すと別のタブで出てくる)
-            onDestinationSelected: (i) {
-              if (i != _index) {
-                ScaffoldMessenger.of(context).clearSnackBars();
-              }
-              select(i);
-            },
-            destinations: [
-              for (final t in _tabs(context.l10n))
-                NavigationDestination(
-                  icon: Icon(t.icon),
-                  selectedIcon: Icon(t.selected),
-                  label: t.label,
-                ),
-            ],
+          // 選んだタブは丸い面で囲まず、上の線の上に太い藍の線を引く (改札の表示のように。docs/DESIGN.md「下のタブ」)
+          child: _TabMarker(
+            index: _index,
+            count: 5,
+            child: NavigationBar(
+              selectedIndex: _index,
+              // タブを替えたら、前のタブの知らせ (「予定に入れました」など) は閉じる (別のタブの話に見えないように)。
+              // 出ている 1 つだけでなく、順番を待っている知らせも消す (「元に戻す」付きの知らせは自分では閉じないので、
+              // 残すと別のタブで出てくる)
+              onDestinationSelected: (i) {
+                if (i != _index) {
+                  ScaffoldMessenger.of(context).clearSnackBars();
+                }
+                select(i);
+              },
+              destinations: [
+                for (final t in _tabs(context.l10n))
+                  NavigationDestination(
+                    icon: Icon(t.icon),
+                    selectedIcon: Icon(t.selected),
+                    label: t.label,
+                  ),
+              ],
+            ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// 選んだタブの上に引く太い線。
+class _TabMarker extends StatelessWidget {
+  const _TabMarker({
+    required this.index,
+    required this.count,
+    required this.child,
+  });
+
+  final int index;
+  final int count;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.onSurface;
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final w = constraints.maxWidth / count;
+        return Stack(
+          children: [
+            child,
+            AnimatedPositioned(
+              duration: reduce
+                  ? Duration.zero
+                  : const Duration(milliseconds: 180),
+              curve: Curves.easeOut,
+              top: 0,
+              left: w * index + w * 0.18,
+              width: w * 0.64,
+              height: 3,
+              child: ExcludeSemantics(child: ColoredBox(color: color)),
+            ),
+          ],
+        );
+      },
     );
   }
 }

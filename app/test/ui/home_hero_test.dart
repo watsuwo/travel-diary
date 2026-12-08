@@ -1,6 +1,7 @@
 // 02 ホームのいちばん上の面 (docs/DESIGN.md「02 ホーム: 見た目」): おでかけの状態で主役を 1 つにする。
 // 予定がなければ、空いている週末と行きたい場所 1 つから、その場で予定にできる。
-// まだ答えていない今日の質問は目立たせ、これからの予定と記念日は 1 枚のカードに並べる。
+// まだ答えていない今日の質問は目立たせ、これからの予定と記念日は地の上に日付の順で並べる。
+import 'package:flutter/rendering.dart' show SemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/domain/models.dart';
@@ -34,7 +35,12 @@ void main() {
     await t.pumpAndSettle();
 
     expect(find.text('次はどこ行く？'), findsOneWidget);
-    expect(find.text('5月5日(日)が空いています'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is Text && w.data?.replaceAll('\u2060', '') == '5月5日(日)は予定なし',
+      ),
+      findsOneWidget,
+    );
     // 新しく保存した順。相手が保存した場所は、だれが保存したかを出す
     expect(find.byKey(const Key('home.suggest.place.new')), findsOneWidget);
     expect(find.text('けんたが保存'), findsOneWidget);
@@ -110,6 +116,11 @@ void main() {
       ),
       findsOneWidget,
     );
+    // 読み上げでも、切符を押してカレンダーを開ける (中の読み上げをまとめても「押す」は残す)
+    final semantics = t.ensureSemantics();
+    final node = t.getSemantics(find.byKey(const Key('home.nextPlan')));
+    expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+    semantics.dispose();
 
     final today = find.byKey(const Key('home.today'));
     expect(
@@ -139,7 +150,7 @@ void main() {
     expect(find.text('けんたの26歳の誕生日'), findsOneWidget);
   });
 
-  testWidgets('まだ答えていない今日の質問は、「答える」のボタンのあるカードで出す', (t) async {
+  testWidgets('まだ答えていない今日の質問は、「答える」のボタン (藍の線) のある節で出す', (t) async {
     await t.pumpWidget(
       testApp(
         testOverrides(repo: MemoryAppRepository(seededData(withPartner: true))),
@@ -153,7 +164,7 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(
-      find.descendant(of: card, matching: find.byType(FilledButton)),
+      find.descendant(of: card, matching: find.byType(OutlinedButton)),
       findsOneWidget,
     );
     expect(

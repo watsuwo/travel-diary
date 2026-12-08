@@ -19,6 +19,7 @@ import 'map_view.dart';
 import 'memory_detail_screen.dart';
 import 'memory_photo.dart';
 import 'photo_viewer_screen.dart';
+import 'ticket.dart';
 
 /// 09 思い出。タイムライン (月ごとの見出しを付けた新しい順)・アルバム (写真だけ)・地図 (行った場所) を切り替える。
 /// 見方は覚えず、開くたびにタイムラインから始める (docs/DESIGN.md の「09 思い出: タイムライン・アルバム・思い出マップ」)。
@@ -177,12 +178,10 @@ class _MemoriesTabState extends ConsumerState<MemoriesTab> {
                           ? () => setState(_search.clear)
                           : () => setState(() => _year = null),
                     ),
-                    _View.timeline when searching => _SearchResults(
+                    _View.timeline => _Timeline(
                       memories: memories,
-                      places: data.places,
-                      onOpen: _openMemory,
+                      resultCount: searching,
                     ),
-                    _View.timeline => _Timeline(memories: memories),
                     _View.album => _Album(
                       memories: memories,
                       filtered: searching || year != null,
@@ -256,83 +255,30 @@ class _ViewPicker extends StatelessWidget {
   }
 }
 
-class _SearchResults extends StatelessWidget {
-  const _SearchResults({
-    required this.memories,
-    required this.places,
-    required this.onOpen,
-  });
-
-  final List<Memory> memories;
-  final List<Place> places;
-  final ValueChanged<String> onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final names = {for (final place in places) place.id: place.name};
-    final theme = Theme.of(context);
-    return ListView.builder(
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
-      itemCount: memories.length + 1,
-      itemBuilder: (context, index) {
-        if (index == 0) {
-          return Padding(
-            padding: const EdgeInsets.fromLTRB(4, 8, 4, 4),
-            child: Text(
-              l.browseCommonResultCount(memories.length),
-              style: theme.textTheme.labelMedium,
-            ),
-          );
-        }
-        final memory = memories[index - 1];
-        final where = [for (final id in memory.placeIds) ?names[id]];
-        return Column(
-          children: [
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 4,
-                vertical: 4,
-              ),
-              leading: memory.photos.isEmpty
-                  ? null
-                  : ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: SizedBox.square(
-                        dimension: 48,
-                        child: MemoryPhoto(memory.photos.first),
-                      ),
-                    ),
-              title: Text(memory.title),
-              subtitle: Text(
-                [
-                  formatDateWithYear(l, memory.date),
-                  ...where,
-                ].join(l.listSeparator),
-              ),
-              trailing: const Icon(Icons.chevron_right, size: 20),
-              onTap: () => onOpen(memory.id),
-            ),
-            const Divider(height: 1),
-          ],
-        );
-      },
-    );
-  }
-}
-
+/// タイムライン。並べ替えた順のまま、月が変わるところに見出しを入れ、地の上に区切りの線で並べる。
+/// 探しているときは、上に見つかった数を出す。
 class _Timeline extends StatelessWidget {
-  const _Timeline({required this.memories});
+  const _Timeline({required this.memories, this.resultCount = false});
 
   final List<Memory> memories;
+
+  /// 見つかった数を上に出すか (探しているとき)。
+  final bool resultCount;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final children = <Widget>[];
+    final children = <Widget>[
+      if (resultCount)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+          child: Text(
+            l.browseCommonResultCount(memories.length),
+            style: Theme.of(context).textTheme.labelMedium,
+          ),
+        ),
+    ];
     DateTime? month;
-    // 並べ替えた順のまま、月が変わるところに見出しを入れる
     for (final m in memories) {
       final mMonth = DateTime(m.date.year, m.date.month);
       if (mMonth != month) {
@@ -340,13 +286,14 @@ class _Timeline extends StatelessWidget {
         children.add(
           SectionHeading(
             formatMonth(l, mMonth),
-            padding: const EdgeInsets.fromLTRB(20, 20, 16, 8),
+            padding: const EdgeInsets.fromLTRB(20, 20, 16, 4),
           ),
         );
       }
-      children.add(_MemoryCard(memory: m));
+      children.add(_MemoryRow(memory: m));
     }
     return ListView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.only(bottom: 88),
       children: children,
     );
@@ -512,8 +459,8 @@ class _MemoryMap extends ConsumerWidget {
             for (final m in pin.memories)
               ListTile(
                 key: Key('memories.atPlace.${m.id}'),
+                leading: ListDate(m.date),
                 title: Text(m.title),
-                subtitle: Text(formatDate(l, m.date)),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () {
                   Navigator.of(sheet).pop();
@@ -527,8 +474,10 @@ class _MemoryMap extends ConsumerWidget {
   }
 }
 
-class _MemoryCard extends ConsumerWidget {
-  const _MemoryCard({required this.memory});
+/// タイムラインの 1 行。左に日付、真ん中に題名と行った場所、右に最初の写真と「写真を足す」。
+/// カードにのせず、地の上に置いて下に区切りの線を引く。
+class _MemoryRow extends ConsumerWidget {
+  const _MemoryRow({required this.memory});
 
   final Memory memory;
 
@@ -544,76 +493,78 @@ class _MemoryCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
     final data = ref.watch(appControllerProvider).requireValue;
-    // 行った場所 (消えた場所は除く)。サムネと 2 行目には先頭の場所を出し、残りは数にする
+    // 行った場所 (消えた場所は除く)。先頭の場所を出し、残りは数にする
     final places = [for (final id in memory.placeIds) ?data.placeById(id)];
     final place = places.firstOrNull;
-    final addButton = IconButton.filledTonal(
-      key: Key('memories.addPhoto.${memory.id}'),
-      tooltip: l.memoriesAddPhotoTooltip,
-      icon: const Icon(Icons.add_a_photo_outlined),
-      onPressed: () => _addPhotos(ref),
-    );
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => MemoryDetailScreen(memoryId: memory.id),
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (memory.photos.isNotEmpty)
-              AspectRatio(
-                aspectRatio: 16 / 9,
-                child: MemoryPhoto(memory.photos.first),
-              ),
-            ListTile(
-              // 写真がないときは、行った場所のタグのアイコン (場所がなければ日付) を、サムネの代わりに出す
-              leading: memory.photos.isNotEmpty
-                  ? null
-                  : Container(
-                      key: Key('memories.thumb.${memory.id}'),
-                      width: 56,
-                      height: 56,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: scheme.secondaryContainer,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: place != null
-                          ? Icon(placeTagIcon(place.tag), color: scheme.primary)
-                          : Text(
-                              '${memory.date.month}/${memory.date.day}',
-                              style: Theme.of(context).textTheme.labelLarge
-                                  ?.copyWith(
-                                    color: scheme.onSecondaryContainer,
-                                  ),
-                            ),
-                    ),
-              // 写真を足すボタンは、写真の上に重ねず、名前の行の右に置く (右下の追加ボタンと重ならないように)
-              trailing: addButton,
-              title: Text(memory.title),
-              subtitle: Text(
-                [
-                  formatDate(l, memory.date),
-                  if (place != null)
-                    places.length > 1
-                        ? l.memoryPlaceMore(place.name, places.length - 1)
-                        : place.name,
-                  if (memory.photos.length > 1)
-                    l.memoriesPhotoCount(memory.photos.length),
-                ].join(l.listSeparator),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        children: [
+          InkWell(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => MemoryDetailScreen(memoryId: memory.id),
               ),
             ),
-          ],
-        ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 72),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(4, 8, 0, 8),
+                child: Row(
+                  children: [
+                    ListDate(memory.date),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            memory.title,
+                            style: theme.listTileTheme.titleTextStyle,
+                          ),
+                          if (place != null)
+                            Text(
+                              places.length > 1
+                                  ? l.memoryPlaceMore(
+                                      place.name,
+                                      places.length - 1,
+                                    )
+                                  : place.name,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.listTileTheme.subtitleTextStyle,
+                            ),
+                        ],
+                      ),
+                    ),
+                    if (memory.photos.isNotEmpty) ...[
+                      const SizedBox(width: 8),
+                      ClipRRect(
+                        key: Key('memories.thumb.${memory.id}'),
+                        borderRadius: BorderRadius.circular(4),
+                        child: SizedBox.square(
+                          dimension: 56,
+                          child: MemoryPhoto(memory.photos.first),
+                        ),
+                      ),
+                    ],
+                    // 写真を足すボタンは、写真の上に重ねず、行の右に置く (右下の追加ボタンと重ならないように)
+                    IconButton(
+                      key: Key('memories.addPhoto.${memory.id}'),
+                      tooltip: l.memoriesAddPhotoTooltip,
+                      color: theme.colorScheme.primary,
+                      icon: const Icon(Icons.add_a_photo_outlined),
+                      onPressed: () => _addPhotos(ref),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const Divider(height: 1),
+        ],
       ),
     );
   }
