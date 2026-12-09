@@ -434,7 +434,7 @@ class _Empty extends StatelessWidget {
       body: l.placesEmptyBody,
       action: canAdd
           ? FilledButton.icon(
-              key: const Key('places.empty.save'),
+              key: const Key('places.add'),
               icon: const Icon(Icons.add),
               label: Text(l.placesEmptySave),
               onPressed: () => showSavePlaceSheet(context),

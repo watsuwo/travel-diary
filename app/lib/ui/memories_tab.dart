@@ -120,7 +120,7 @@ class _MemoriesTabState extends ConsumerState<MemoriesTab> {
               body: data.pair?.isUnpaired == false ? l.memoriesFirstHint : null,
               action: data.pair?.isUnpaired == false
                   ? FilledButton.icon(
-                      key: const Key('memories.empty.add'),
+                      key: const Key('memories.add'),
                       icon: const Icon(Icons.add),
                       label: Text(l.addMemoryTooltip),
                       onPressed: () => Navigator.of(context).push(

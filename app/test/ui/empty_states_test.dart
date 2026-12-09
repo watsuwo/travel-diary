@@ -45,9 +45,10 @@ void main() {
     final text = t.getBottomLeft(
       find.text('Instagram や Google マップで見つけた場所を共有すると、ここに入ります。'),
     );
-    final button = t.getTopLeft(find.byKey(const Key('places.empty.save')));
+    final button = t.getTopLeft(find.byKey(const Key('places.add')));
     expect(button.dy - text.dy, lessThan(48));
-    await t.tap(find.byKey(const Key('places.empty.save')));
+    expect(find.byType(FloatingActionButton), findsNothing);
+    await t.tap(find.byKey(const Key('places.add')));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('save.name')), findsOneWidget);
   });
@@ -62,7 +63,8 @@ void main() {
     await openTab(t, '思い出');
     expect(find.text('まだ思い出はありません。'), findsOneWidget);
     expect(find.text('おでかけを、写真といっしょに残せます。'), findsOneWidget);
-    await t.tap(find.byKey(const Key('memories.empty.add')));
+    expect(find.byType(FloatingActionButton), findsNothing);
+    await t.tap(find.byKey(const Key('memories.add')));
     await t.pumpAndSettle();
     expect(find.byType(MakeMemoryScreen), findsOneWidget);
   });
@@ -82,9 +84,9 @@ void main() {
     );
     await t.pumpAndSettle();
     await openTab(t, '行きたい');
-    expect(find.byKey(const Key('places.empty.save')), findsNothing);
+    expect(find.byKey(const Key('places.add')), findsNothing);
     expect(find.byKey(const Key('places.howToShare')), findsOneWidget);
     await openTab(t, '思い出');
-    expect(find.byKey(const Key('memories.empty.add')), findsNothing);
+    expect(find.byKey(const Key('memories.add')), findsNothing);
   });
 }

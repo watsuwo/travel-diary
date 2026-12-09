@@ -93,7 +93,7 @@ class _Body extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           s.title,
-          style: theme.textTheme.headlineSmall?.copyWith(
+          style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.w700,
           ),
         ),

@@ -200,6 +200,12 @@ class HomeShellState extends ConsumerState<HomeShell> {
     });
     final data = ref.watch(appControllerProvider).value;
     final unpaired = data?.pair?.isUnpaired ?? false;
+    // 初回だけは EmptyGuide の説明直下で追加する。検索結果の件数には依存しない。
+    final emptyGuide = switch (_index) {
+      2 => data?.places.isEmpty ?? true,
+      3 => data?.memories.isEmpty ?? true,
+      _ => false,
+    };
     final tabs = _tabs(context.l10n);
     final tab = tabs[_index];
     final showHeader = !unpaired && hasRoomForHeader(context);
@@ -215,8 +221,8 @@ class HomeShellState extends ConsumerState<HomeShell> {
               icon: tab.icon,
               label: tab.label,
               pose: switch (_index) {
-                2 when data?.places.isNotEmpty == true => PairPose.search,
-                3 when data?.memories.isNotEmpty == true => PairPose.camera,
+                2 when !emptyGuide => PairPose.search,
+                3 when !emptyGuide => PairPose.camera,
                 4 => PairPose.walk,
                 _ => null,
               },
@@ -237,7 +243,7 @@ class HomeShellState extends ConsumerState<HomeShell> {
           ],
         ),
       ),
-      floatingActionButton: unpaired ? null : _fab(context),
+      floatingActionButton: unpaired || emptyGuide ? null : _fab(context),
       // 下のタブは切符の面の地にして、上に細い線を引き、画面の地と分ける
       bottomNavigationBar: DecoratedBox(
         decoration: BoxDecoration(
