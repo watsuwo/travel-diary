@@ -28,8 +28,10 @@ import 'place_detail_screen.dart';
 import 'question_screen.dart';
 import 'section_heading.dart';
 import 'theme.dart';
+import 'ticket.dart';
 import 'unpair_screen.dart';
 import 'weekend_card.dart';
+import 'app_mark.dart';
 
 /// 02 ホーム (docs/DESIGN.md「02 ホーム: 見た目」)。いちばん上はおでかけの状態で主役を変え (次のおでかけは切符)、
 /// その下に今日の質問 (答えるまで)・これから・やること・相手の新着・あの日のこと。
@@ -62,21 +64,21 @@ class HomeTab extends ConsumerWidget {
         key: Key('home.upcoming.${plan.id}'),
         title: [?plan.startTime, plan.title].join('  '),
         date: plan.date,
-        marker: null,
+        kind: null,
       ),
       UpcomingAnniversary(:final anniversary) => (
         key: const Key('home.nextAnniversary'),
         title: anniversaryLabel(l, anniversary),
         date: anniversary.date,
-        marker: Icons.flag_outlined,
+        kind: l.calendarLegendSpecial,
       ),
       UpcomingSpecialDay(:final day, :final date) => (
         key: const Key('home.nextSpecialDay'),
         title: specialDayLabel(l, day, date),
         date: date,
-        marker: day.kind == SpecialDayKind.birthday
-            ? Icons.cake_outlined
-            : Icons.flag_outlined,
+        kind: day.kind == SpecialDayKind.birthday
+            ? l.calendarBirthday
+            : l.calendarLegendSpecial,
       ),
     };
     final todayItems = [for (final u in view.today) item(u)];
@@ -102,150 +104,223 @@ class HomeTab extends ConsumerWidget {
 
     final partnerName =
         pair.names[pair.partnerOf(data.uid)] ?? l.placePartnerFallback;
+    final date = justWent?.date ?? next?.date;
+    final leadingToday = todayItems.isNotEmpty && !nextIsToday;
+    final showHeader = hasRoomForHeader(context);
+    final showDate = showHeader && date != null && !leadingToday;
+    final content = <Widget>[
+      if (todayItems.isNotEmpty && !nextIsToday) ...[
+        todayCard,
+        const SizedBox(height: 16),
+      ],
+      HomeHero(
+        next: next,
+        justWent: justWent,
+        dateInHeader: showDate,
+        suggestionInHeader: showHeader && !leadingToday && date == null,
+      ),
+      if (todayItems.isNotEmpty && nextIsToday) todayCard,
+      // 相手がまだいなければ、招待がいちばん大事なので、すぐ下に置く
+      if (!pair.isComplete) _InviteCard(pair: pair),
+      // 週末の案は、次のおでかけのすぐ下 (今週末がもう決まっていれば出さない)
+      const WeekendHomeCard(),
+      // まだ答えていない今日の質問は、毎日開く理由なので目立たせる
+      if (question != null && askMe)
+        TodayQuestionCard(today: question, partnerName: partnerName),
+      UpcomingCard(
+        key: const Key('home.upcoming'),
+        title: l.homeUpcomingTitle,
+        items: futureItems,
+      ),
+      // やること: 自分が手を動かすものを、同じ形の行で 1 つのカードにまとめる
+      // (思い出にする・写真を足す・通知・誕生日)。急ぐものから並べる
+      _TodoGroup(
+        title: l.homeTodoTitle,
+        rows: [
+          for (final plan in view.makeMemory)
+            _TodoRow(
+              key: Key('home.makeMemory.${plan.id}'),
+              icon: Icons.add_a_photo_outlined,
+              doLabel: l.homeMakeMemoryDo,
+              title: l.homeMakeMemoryPrompt(plan.title),
+              subtitle: [formatDate(l, plan.date), ?plan.startTime].join(' '),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => MakeMemoryScreen(fromPlan: plan),
+                ),
+              ),
+              // 中止になった・行かなかった予定は、押すともう聞かない
+              action: (
+                key: Key('home.skipMemory.${plan.id}'),
+                label: l.homeMakeMemorySkip,
+                onPressed: () => hints.dismiss(skipMemoryHint(plan.id)),
+              ),
+            ),
+          for (final m in forPhotos)
+            _TodoRow(
+              key: Key('home.addPhotos.${m.id}'),
+              tapKey: Key('home.addPhotos.add.${m.id}'),
+              icon: Icons.add_a_photo_outlined,
+              doLabel: l.homeAddPhotosDo,
+              title: l.homeAddPhotosTitle(m.title),
+              subtitle: l.homeAddPhotosShort(
+                pair.names[m.createdBy] ?? l.placePartnerFallback,
+              ),
+              onTap: () async {
+                final picked = await ref.read(photoPickerProvider)();
+                if (picked.isEmpty) return;
+                await ref
+                    .read(appControllerProvider.notifier)
+                    .addMemoryPhotos(m, picked);
+                await hints.dismiss(addPhotosHint(m.id));
+              },
+              action: (
+                key: Key('home.addPhotos.close.${m.id}'),
+                label: l.homeWelcomeClose,
+                onPressed: () => hints.dismiss(addPhotosHint(m.id)),
+              ),
+            ),
+          // 相手が加わって、知らせる意味が出てから聞く (はじめて開いたときには聞かない)
+          if (showNotificationPrompt)
+            _TodoRow(
+              key: const Key('home.notificationPrompt'),
+              tapKey: const Key('home.notificationPrompt.enable'),
+              icon: Icons.notifications_none,
+              doLabel: l.notificationPromptEnable,
+              title: l.notificationPromptTitle(partnerName),
+              subtitle: l.notificationPromptBody,
+              onTap: ref.read(notificationsProvider.notifier).requestPermission,
+              action: (
+                key: const Key('home.notificationPrompt.later'),
+                label: l.notificationPromptLater,
+                onPressed: ref
+                    .read(notificationsProvider.notifier)
+                    .dismissPrompt,
+              ),
+            ),
+          if (showBirthdayPrompt)
+            _TodoRow(
+              key: const Key('home.birthdayPrompt'),
+              tapKey: const Key('home.birthdayPrompt.add'),
+              icon: Icons.cake_outlined,
+              doLabel: l.homeBirthdayPromptAdd,
+              title: l.homeBirthdayPromptTitle,
+              subtitle: l.homeBirthdayPromptBody,
+              onTap: () => pickMyBirthday(context, ref),
+              action: (
+                key: const Key('home.birthdayPrompt.later'),
+                label: l.homeBirthdayPromptLater,
+                onPressed: () => hints.dismiss(birthdayPromptHint),
+              ),
+            ),
+        ],
+      ),
+      // 今日の質問に答える前でも、これまでの質問は見られるようにする
+      if (question != null && askMe && view.hasAnswered)
+        const Align(
+          alignment: Alignment.centerRight,
+          child: QuestionHistoryButton(),
+        ),
+      if (news.isNotEmpty)
+        _PartnerNewsCard(partner: partnerName, items: news, today: today),
+      // 懐かしむ: 写真を添えて、眺めるものとして並べる
+      if (lookBack.isNotEmpty || ofTheDay != null) ...[
+        SectionHeading(l.homeMemoriesTitle, padding: _headingPadding),
+        for (final (:memory, :ago) in lookBack)
+          _LookBackCard(
+            key: Key('home.lookBack.${memory.id}'),
+            memory: memory,
+            label: switch (ago) {
+              MonthsAgo(:final months) => l.homeMonthsAgo(months),
+              YearsAgo(:final years) => l.homeOnThisDay(years),
+            },
+          ),
+        if (ofTheDay case final m?)
+          _LookBackCard(
+            key: const Key('home.ofTheDay'),
+            memory: m,
+            label: l.homeFromMemories,
+          ),
+      ],
+      // 今日の質問は、答えたあと (相手を待つ・答え合わせ) は急がないので、いちばん下に置く
+      if (question != null && !askMe) QuestionCard(today: question),
+      // 用意した質問を全部答え終えたら、カードの代わりに「これまでの質問」だけを置く
+      if (question == null && pair.isComplete && view.hasAnswered)
+        const Align(
+          alignment: Alignment.centerRight,
+          child: QuestionHistoryButton(),
+        ),
+    ];
     return Scaffold(
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        padding: const EdgeInsets.only(bottom: 24),
         children: [
-          if (todayItems.isNotEmpty && !nextIsToday) ...[
-            todayCard,
-            const SizedBox(height: 16),
-          ],
-          HomeHero(next: next, justWent: justWent),
-          if (todayItems.isNotEmpty && nextIsToday) todayCard,
-          // 相手がまだいなければ、招待がいちばん大事なので、すぐ下に置く
-          if (!pair.isComplete) _InviteCard(pair: pair),
-          // 週末の案は、次のおでかけのすぐ下 (今週末がもう決まっていれば出さない)
-          const WeekendHomeCard(),
-          // まだ答えていない今日の質問は、毎日開く理由なので目立たせる
-          if (question != null && askMe)
-            TodayQuestionCard(today: question, partnerName: partnerName),
-          UpcomingCard(
-            key: const Key('home.upcoming'),
-            title: l.homeUpcomingTitle,
-            items: futureItems,
-          ),
-          // やること: 自分が手を動かすものを、同じ形の行で 1 つのカードにまとめる
-          // (思い出にする・写真を足す・通知・誕生日)。急ぐものから並べる
-          _TodoGroup(
-            title: l.homeTodoTitle,
-            rows: [
-              for (final plan in view.makeMemory)
-                _TodoRow(
-                  key: Key('home.makeMemory.${plan.id}'),
-                  icon: Icons.add_a_photo_outlined,
-                  doLabel: l.homeMakeMemoryDo,
-                  title: l.homeMakeMemoryPrompt(plan.title),
-                  subtitle: [
-                    formatDate(l, plan.date),
-                    ?plan.startTime,
-                  ].join(' '),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => MakeMemoryScreen(fromPlan: plan),
-                    ),
-                  ),
-                  // 中止になった・行かなかった予定は、押すともう聞かない
-                  action: (
-                    key: Key('home.skipMemory.${plan.id}'),
-                    label: l.homeMakeMemorySkip,
-                    onPressed: () => hints.dismiss(skipMemoryHint(plan.id)),
-                  ),
-                ),
-              for (final m in forPhotos)
-                _TodoRow(
-                  key: Key('home.addPhotos.${m.id}'),
-                  tapKey: Key('home.addPhotos.add.${m.id}'),
-                  icon: Icons.add_a_photo_outlined,
-                  doLabel: l.homeAddPhotosDo,
-                  title: l.homeAddPhotosTitle(m.title),
-                  subtitle: l.homeAddPhotosShort(
-                    pair.names[m.createdBy] ?? l.placePartnerFallback,
-                  ),
-                  onTap: () async {
-                    final picked = await ref.read(photoPickerProvider)();
-                    if (picked.isEmpty) return;
-                    await ref
-                        .read(appControllerProvider.notifier)
-                        .addMemoryPhotos(m, picked);
-                    await hints.dismiss(addPhotosHint(m.id));
-                  },
-                  action: (
-                    key: Key('home.addPhotos.close.${m.id}'),
-                    label: l.homeWelcomeClose,
-                    onPressed: () => hints.dismiss(addPhotosHint(m.id)),
+          if (showHeader)
+            WavePanel(
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 18, 4),
+                  child: Column(
+                    children: [
+                      Text(
+                        l.appTitle,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(color: Colors.white),
+                      ),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: showDate
+                                  ? ExcludeSemantics(
+                                      child: Padding(
+                                        padding: const EdgeInsets.only(
+                                          bottom: 12,
+                                        ),
+                                        child: TicketDate(
+                                          date,
+                                          size: 50,
+                                          highlight: true,
+                                        ),
+                                      ),
+                                    )
+                                  : Text(
+                                      leadingToday
+                                          ? formatDate(l, today)
+                                          : l.homeSuggestHeading,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .headlineSmall
+                                          ?.copyWith(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                    ),
+                            ),
+                          ),
+                          WalkingPair(
+                            justWent != null
+                                ? PairPose.camera
+                                : next != null || leadingToday
+                                ? PairPose.walk
+                                : PairPose.map,
+                            width: (MediaQuery.sizeOf(context).width * .32)
+                                .clamp(76.0, 136.0),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-              // 相手が加わって、知らせる意味が出てから聞く (はじめて開いたときには聞かない)
-              if (showNotificationPrompt)
-                _TodoRow(
-                  key: const Key('home.notificationPrompt'),
-                  tapKey: const Key('home.notificationPrompt.enable'),
-                  icon: Icons.notifications_none,
-                  doLabel: l.notificationPromptEnable,
-                  title: l.notificationPromptTitle(partnerName),
-                  subtitle: l.notificationPromptBody,
-                  onTap: ref
-                      .read(notificationsProvider.notifier)
-                      .requestPermission,
-                  action: (
-                    key: const Key('home.notificationPrompt.later'),
-                    label: l.notificationPromptLater,
-                    onPressed: ref
-                        .read(notificationsProvider.notifier)
-                        .dismissPrompt,
-                  ),
-                ),
-              if (showBirthdayPrompt)
-                _TodoRow(
-                  key: const Key('home.birthdayPrompt'),
-                  tapKey: const Key('home.birthdayPrompt.add'),
-                  icon: Icons.cake_outlined,
-                  doLabel: l.homeBirthdayPromptAdd,
-                  title: l.homeBirthdayPromptTitle,
-                  subtitle: l.homeBirthdayPromptBody,
-                  onTap: () => pickMyBirthday(context, ref),
-                  action: (
-                    key: const Key('home.birthdayPrompt.later'),
-                    label: l.homeBirthdayPromptLater,
-                    onPressed: () => hints.dismiss(birthdayPromptHint),
-                  ),
-                ),
-            ],
-          ),
-          // 今日の質問に答える前でも、これまでの質問は見られるようにする
-          if (question != null && askMe && view.hasAnswered)
-            const Align(
-              alignment: Alignment.centerRight,
-              child: QuestionHistoryButton(),
+              ),
             ),
-          if (news.isNotEmpty)
-            _PartnerNewsCard(partner: partnerName, items: news, today: today),
-          // 懐かしむ: 写真を添えて、眺めるものとして並べる
-          if (lookBack.isNotEmpty || ofTheDay != null) ...[
-            SectionHeading(l.homeMemoriesTitle, padding: _headingPadding),
-            for (final (:memory, :ago) in lookBack)
-              _LookBackCard(
-                key: Key('home.lookBack.${memory.id}'),
-                memory: memory,
-                label: switch (ago) {
-                  MonthsAgo(:final months) => l.homeMonthsAgo(months),
-                  YearsAgo(:final years) => l.homeOnThisDay(years),
-                },
-              ),
-            if (ofTheDay case final m?)
-              _LookBackCard(
-                key: const Key('home.ofTheDay'),
-                memory: m,
-                label: l.homeFromMemories,
-              ),
-          ],
-          // 今日の質問は、答えたあと (相手を待つ・答え合わせ) は急がないので、いちばん下に置く
-          if (question != null && !askMe) QuestionCard(today: question),
-          // 用意した質問を全部答え終えたら、カードの代わりに「これまでの質問」だけを置く
-          if (question == null && pair.isComplete && view.hasAnswered)
-            const Align(
-              alignment: Alignment.centerRight,
-              child: QuestionHistoryButton(),
+          SizedBox(height: showHeader ? 10 : 4),
+          for (final item in content)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: item,
             ),
         ],
       ),
@@ -360,7 +435,7 @@ class _TodoGroup extends StatelessWidget {
   }
 }
 
-/// やることの 1 行。左にアイコン (丸の面なし)、題と短い説明、その下に主な操作 (藍の線のボタン) と、
+/// やることの 1 行。左にアイコン (丸の面なし)、題と短い説明、その下に主な操作 (青緑の線のボタン) と、
 /// 「あとで」などの文字ボタン。行のどこを押しても主な操作になる。操作のボタンがあることで、読むだけの新着の行と見分ける。
 class _TodoRow extends StatelessWidget {
   const _TodoRow({

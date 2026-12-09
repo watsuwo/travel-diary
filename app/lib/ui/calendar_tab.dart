@@ -11,13 +11,16 @@ import 'diary_calendar.dart';
 import 'format.dart';
 import 'l10n.dart';
 import 'make_memory_screen.dart';
+import 'memory_detail_screen.dart';
+import 'memory_photo.dart';
 import 'plan_detail_screen.dart';
 import 'plan_sheet.dart';
 import 'section_heading.dart';
 import 'theme.dart';
 import 'ticket.dart';
 
-/// 07 カレンダー。ふたりの予定と記念日を月の表に出し、その月の予定と記念日を下に並べる。
+/// 07 カレンダー。ふたりの予定と記念日を月の表に出し、その月の予定 (と予定から作っていない思い出) と記念日を、分けて下に並べる。
+/// 今後の予定はホームに出るので、下の一覧は主に「その月に何をしたか」を振り返るのに使う (docs/DESIGN.md「07 カレンダーの一覧」)。
 /// 個人の予定 (端末カレンダーの「予定あり」) は灰色の輪で出す (設定で読み取りをオンにした人の分)。
 /// 点は色だけで見分けなくてよいよう、形を変え、月の表の下に凡例を置く (docs/DESIGN.md「07 カレンダーの点」)。
 class CalendarTab extends ConsumerStatefulWidget {
@@ -105,16 +108,30 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
         ));
       }
     }
-    // 下の一覧: 表示している月の、予定と記念日の日 (日付順)
+    // 下の一覧: 表示している月の、予定の日と記念日の日 (それぞれ日付順)。
+    // 予定と記念日は一覧を分ける (2026-12-10。混ぜると見分けにくかった)
     bool inMonth(DateTime d) =>
         d.year == _month.year && d.month == _month.month;
-    final listDays = {
+    // 予定から作っていない思い出 (思い出の追加から残したもの) も、その日にしたこととして予定の一覧に並べる。
+    // 予定から作った思い出は、予定の行に写真を添える
+    final planIds = {for (final p in data.plans) p.id};
+    final memoryOfPlan = <String, Memory>{
+      for (final m in data.memories)
+        if (m.planId case final id? when planIds.contains(id)) id: m,
+    };
+    final memoriesByDay = <DateTime, List<Memory>>{};
+    for (final m in data.memories) {
+      if (m.planId != null && planIds.contains(m.planId)) continue;
+      (memoriesByDay[m.date] ??= []).add(m);
+    }
+    final outingDays = {
       for (final d in plansByDay.keys)
         if (inMonth(d)) d,
-      ...anniversaryDays.keys,
+      for (final d in memoriesByDay.keys)
+        if (inMonth(d)) d,
     }.toList()..sort();
+    final specialDays = anniversaryDays.keys.toList()..sort();
     final theme = Theme.of(context);
-    final doneMemoryPlans = {for (final m in data.memories) m.planId};
 
     // 左右の余白は 16。幅の狭い端末では、月の表の日のマスが横にも 48 あるよう余白を詰める (4 まで)
     final side = ((MediaQuery.sizeOf(context).width - 48 * 7) / 2).clamp(
@@ -143,15 +160,17 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
             month: _month,
             today: today,
             selected: _selected,
-            planDays: plansByDay.keys.toSet(),
+            // 予定から作っていない思い出の日も、ふたりでおでかけした日として予定と同じに塗る
+            planDays: {...plansByDay.keys, ...memoriesByDay.keys},
             anniversaryDays: anniversaryDays.keys.toSet(),
             busyDays: data.busyDays,
             onSelect: _select,
           ),
           _Legend(showBusy: data.busy.isNotEmpty),
-          // 表示している月の予定と記念日を、日付順で並べる
+          // 表示している月の予定と思い出を、日付順で並べる。今後の予定はホームに出るので、
+          // ここは主に「その月に何をしたか」を振り返るのに使う (2026-12-10)
           SectionHeading(l.calendarMonthPlans(formatMonth(l, _month))),
-          if (listDays.isEmpty)
+          if (outingDays.isEmpty)
             Text(
               l.calendarNoPlans,
               style: theme.textTheme.bodyMedium?.copyWith(
@@ -160,71 +179,68 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
             )
           else
             const Divider(),
-          for (final d in listDays)
+          for (final d in outingDays)
             _DayEntries(
+              // 月の表で日を押したら、その日の予定まで送る
               key: _dayKey(d),
+              keyPrefix: 'calendar.entry',
               day: d,
-              past: d.isBefore(today),
               holiday: holidayOn(d),
-              specials: [
-                for (final (i, s) in (anniversaryDays[d] ?? const []).indexed)
-                  _Entry(
-                    title: s.label,
-                    // ハートでは飾らない (DESIGN.md の方針)。印は丸の面で囲まず、朱の小さな印だけ
-                    marker: s.birthday
-                        ? Icons.cake_outlined
-                        : Icons.flag_outlined,
-                    // あと何日は、その日のはじめの行にだけ出す
-                    trailing: [if (i == 0) ?_daysLeftOf(d, today)],
-                  ),
-              ],
               children: [
-                for (final (i, p) in (plansByDay[d] ?? const <Plan>[]).indexed)
-                  _planTile(
-                    context,
-                    p,
-                    today,
-                    doneMemoryPlans,
-                    first: i == 0 && (anniversaryDays[d] ?? const []).isEmpty,
-                  ),
+                for (final p in plansByDay[d] ?? const <Plan>[])
+                  _planTile(context, data, p, today, memoryOfPlan[p.id]),
+                for (final m in memoriesByDay[d] ?? const <Memory>[])
+                  _memoryTile(context, data, m),
               ],
             ),
+          // その月の記念日 (付き合った日からの記念日・誕生日など)。なければ節ごと出さない
+          if (specialDays.isNotEmpty) ...[
+            SectionHeading(l.calendarMonthSpecials(formatMonth(l, _month))),
+            const Divider(),
+            for (final d in specialDays)
+              _DayEntries(
+                // 予定のない日は、記念日の行まで送る
+                key: outingDays.contains(d) ? null : _dayKey(d),
+                keyPrefix: 'calendar.special',
+                day: d,
+                holiday: holidayOn(d),
+                children: [
+                  for (final s in anniversaryDays[d]!)
+                    _Entry(
+                      title: s.label,
+                      icon: s.birthday
+                          ? Icons.cake_outlined
+                          : Icons.flag_outlined,
+                      special: true,
+                    ),
+                ],
+              ),
+          ],
         ],
       ),
     );
   }
 
-  static bool _canMakeMemory(
-    Plan p,
-    DateTime today,
-    Set<String?> doneMemoryPlans,
-  ) =>
-      p.date.isBefore(today.add(const Duration(days: 1))) &&
-      !doneMemoryPlans.contains(p.id);
-
-  static Widget? _daysLeftOf(DateTime day, DateTime today) {
-    final n = _daysLeft(day, today);
-    return n == null ? null : DaysLeft(n);
-  }
-
-  /// これからの日だけ、あと何日を出す (過ぎた日は出さない)。
-  static int? _daysLeft(DateTime day, DateTime today) {
-    final n = daysUntil(day, today);
-    return n < 0 ? null : n;
-  }
-
-  /// 予定の 1 行。押すと編集 (案から作った予定は 3 か所のタイムライン)。過ぎた予定には「思い出にする」。
-  /// [first] はその日のはじめの行 (あと何日を出す)。
+  /// 予定の 1 行。頭に行き先のタグのアイコン、下に行き先 (地域か住所。案から作った予定は回る場所)。
+  /// 押すと編集 (案から作った予定は 3 か所のタイムライン)。思い出にしてあれば右にその写真 (押すと思い出)、
+  /// 過ぎてまだ思い出にしていなければ「思い出にする」。時刻とあと何日は出さない (今後の予定はホームで分かる)。
   Widget _planTile(
     BuildContext context,
+    AppData data,
     Plan p,
     DateTime today,
-    Set<String?> doneMemoryPlans, {
-    required bool first,
-  }) {
+    Memory? memory,
+  ) {
     final l = context.l10n;
-    final daysLeft = first ? _daysLeftOf(p.date, today) : null;
-    final makeMemory = _canMakeMemory(p, today, doneMemoryPlans)
+    final place = p.placeIds.isEmpty ? null : data.placeById(p.placeIds.first);
+    final past = p.date.isBefore(today.add(const Duration(days: 1)));
+    final trailing = memory != null
+        ? _MemoryThumb(
+            key: Key('calendar.planMemory.${p.id}'),
+            memory: memory,
+            onTap: () => _openMemory(context, memory),
+          )
+        : past
         ? IconButton(
             tooltip: l.calendarMakeMemoryTooltip,
             icon: const Icon(Icons.add_a_photo_outlined),
@@ -238,7 +254,11 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
     return _Entry(
       key: Key('calendar.plan.${p.id}'),
       title: p.title,
-      time: p.startTime,
+      icon: p.stops.isNotEmpty
+          ? Icons.wb_sunny_outlined
+          : place == null
+          ? Icons.event_outlined
+          : placeTagIcon(place.tag),
       // 週末の案から作った予定は、3 か所のタイムラインを開ける。ほかの予定は編集のシートを開く
       // (削除はどちらの画面からも。行に「…」は置かない)
       onTap: p.stops.isEmpty
@@ -249,17 +269,41 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
               ),
             ),
       subtitle: p.stops.isNotEmpty
-          ? l.weekendFirstStop(
-              p.stops.length - 1,
-              p.stops.first.startsAt,
-              p.stops.first.name,
-            )
-          : p.address.isEmpty
-          ? null
-          : p.address,
-      trailing: [?daysLeft, ?makeMemory],
+          ? l.memoryPlaceMore(p.stops.first.name, p.stops.length - 1)
+          : place?.area?.label ?? (p.address.isEmpty ? null : p.address),
+      trailing: trailing,
     );
   }
+
+  /// 予定から作っていない思い出の 1 行。頭に行った場所のタグのアイコン、右に写真。押すと思い出。
+  Widget _memoryTile(BuildContext context, AppData data, Memory m) {
+    final l = context.l10n;
+    final places = [for (final id in m.placeIds) ?data.placeById(id)];
+    final place = places.firstOrNull;
+    return _Entry(
+      key: Key('calendar.memory.${m.id}'),
+      title: m.title,
+      icon: place == null ? Icons.photo_outlined : placeTagIcon(place.tag),
+      subtitle: place == null
+          ? null
+          : places.length > 1
+          ? l.memoryPlaceMore(place.name, places.length - 1)
+          : place.name == m.title
+          ? place.area?.label
+          : place.name,
+      onTap: () => _openMemory(context, m),
+      trailing: m.photos.isEmpty
+          ? null
+          : _MemoryThumb(memory: m, onTap: () => _openMemory(context, m)),
+    );
+  }
+
+  void _openMemory(BuildContext context, Memory m) => Navigator.of(context)
+      .push(
+        MaterialPageRoute<void>(
+          builder: (_) => MemoryDetailScreen(memoryId: m.id),
+        ),
+      );
 
   /// その月にある記念日 (日付 → 表示名)。
   Map<DateTime, String> _anniversariesIn(
@@ -285,74 +329,55 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
 /// 一覧の記念日 1 つ (付き合った日からの記念日・誕生日など)。
 typedef _Special = ({String label, bool birthday});
 
-/// 一覧の 1 行 (予定と記念日で同じ形)。名前を主にし、下の小さな行に時刻と場所 (記念日は朱の印と「記念日」)、
-/// 右にあと何日 (過ぎた予定は思い出にする)、押せる予定の行は右端に「›」。列を細かく分けず、どの行も名前の始まりがそろう
-/// (2026-12-09。前は時刻・印・その他・あと何日を列に分けていて、見づらかった)。
+/// 一覧の 1 行 (予定・思い出・記念日で同じ形)。頭に、月の表の日と同じ色で薄く塗った四角とアイコン
+/// (予定と思い出は青緑で行き先のタグ、記念日はローズで旗・誕生日はケーキ)、名前と、下の小さな行に行き先。
+/// 右に写真か「思い出にする」、押せる行は右端に「›」(2026-12-10。前の版で印と文字だけにしたら寂しかったので、
+/// 2026-12-09 より前のアイコンを、丸ではなく月の表の日と同じ四角に入れて戻した)。
 class _Entry extends StatelessWidget {
   const _Entry({
     super.key,
     required this.title,
-    this.time,
-    this.marker,
+    required this.icon,
+    this.special = false,
     this.subtitle,
     this.onTap,
-    this.trailing = const [],
+    this.trailing,
   });
 
   final String title;
+  final IconData icon;
 
-  /// 開始時刻 ("10:00")。下の小さな行の頭に出す。
-  final String? time;
-
-  /// 記念日の印 (朱の旗・誕生日のケーキ)。下の小さな行に「記念日」と出す。
-  final IconData? marker;
+  /// 記念日・誕生日の行 (ローズ)。
+  final bool special;
   final String? subtitle;
   final VoidCallback? onTap;
 
-  /// 右に置くもの (あと何日・思い出にする)。
-  final List<Widget> trailing;
+  /// 右に置くもの (写真・思い出にする)。
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final small = theme.textTheme.bodySmall?.copyWith(
-      color: scheme.onSurfaceVariant,
-    );
-    final second = <Widget>[
-      if (marker case final marker?) ...[
-        ExcludeSemantics(child: Icon(marker, size: 14, color: scheme.tertiary)),
-        const SizedBox(width: 4),
-        Text(l.calendarLegendSpecial, style: small),
-      ],
-      if (time case final time?) ...[
-        Text(
-          time,
-          style: AppTheme.numerals(
-            15,
-            color: scheme.onSurface,
-            weight: FontWeight.w600,
-          ),
-        ),
-        if (subtitle != null) const SizedBox(width: 8),
-      ],
-      if (subtitle case final subtitle?)
-        Flexible(
-          child: Text(
-            subtitle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: small,
-          ),
-        ),
-    ];
+    final color = special ? scheme.tertiary : scheme.primary;
     final body = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+      constraints: const BoxConstraints(minHeight: 56),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
           children: [
+            ExcludeSemantics(
+              child: Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: diaryDayTint),
+                  borderRadius: BorderRadius.circular(AppTheme.radius),
+                ),
+                child: Icon(icon, size: 20, color: color),
+              ),
+            ),
+            const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -364,31 +389,30 @@ class _Entry extends StatelessWidget {
                       color: scheme.onSurface,
                     ),
                   ),
-                  if (second.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: second,
+                  if (subtitle case final subtitle?)
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
                       ),
                     ),
                 ],
               ),
             ),
-            if (trailing.isNotEmpty) ...[const SizedBox(width: 8), ...trailing],
-            // 押せる行 (予定) だけ「›」(ホームの「これから」と同じ)。記念日の行も同じ幅を空け、あと何日の位置をそろえる
-            SizedBox(
-              width: 20,
-              child: onTap == null
-                  ? null
-                  : ExcludeSemantics(
-                      child: Icon(
-                        Icons.chevron_right,
-                        size: 20,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-            ),
+            if (trailing case final trailing?) ...[
+              const SizedBox(width: 8),
+              trailing,
+            ],
+            if (onTap != null)
+              ExcludeSemantics(
+                child: Icon(
+                  Icons.chevron_right,
+                  size: 20,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
           ],
         ),
       ),
@@ -402,14 +426,50 @@ class _Entry extends StatelessWidget {
   }
 }
 
+/// 予定から作った思い出の、最初の写真の小さなサムネ (押すと思い出)。写真がなければ写真のアイコン。
+class _MemoryThumb extends StatelessWidget {
+  const _MemoryThumb({super.key, required this.memory, required this.onTap});
+
+  final Memory memory;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    if (memory.photos.isEmpty) {
+      return IconButton(
+        tooltip: l.calendarOpenMemoryTooltip,
+        icon: const Icon(Icons.photo_outlined),
+        onPressed: onTap,
+      );
+    }
+    return Semantics(
+      label: l.calendarOpenMemoryTooltip,
+      button: true,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(4),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: SizedBox.square(
+            dimension: 48,
+            child: MemoryPhoto(memory.photos.first),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// 一覧の 1 日分。左に日付 (12.19 と曜日。祝日なら名前を下に)、右に記念日・予定を並べ、下に区切りの線。
-/// 過ぎた日は、行は薄くせず (くすんで見えるので)、左の日付の数字だけを副文字の色にする。
+/// 過ぎた日も、今日より先の日と同じ色で出す (2026-12-10。前は日付の数字を副文字の色にしていたが、
+/// 薄くする理由がなく、月の一覧が読みにくくなっていた。過ぎたことは、あと何日がないことで分かる)。
 class _DayEntries extends StatelessWidget {
   const _DayEntries({
     super.key,
     required this.day,
-    required this.past,
-    required this.specials,
+    required this.keyPrefix,
     required this.children,
     this.holiday,
   });
@@ -424,8 +484,9 @@ class _DayEntries extends StatelessWidget {
 
   /// この日が祝日なら、その種類 (日付の下に名前を添える)。
   final Holiday? holiday;
-  final bool past;
-  final List<Widget> specials;
+
+  /// 行と祝日の名前の Key の頭 (予定は calendar.entry、記念日は calendar.special)。同じ日が両方の一覧に出るので分ける。
+  final String keyPrefix;
   final List<Widget> children;
 
   @override
@@ -436,7 +497,7 @@ class _DayEntries extends StatelessWidget {
     final key = ymd(day);
     final holidayLabel = holiday == null ? null : holidayName(l, holiday!);
     return Column(
-      key: Key('calendar.entry.$key'),
+      key: Key('$keyPrefix.$key'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
@@ -448,20 +509,19 @@ class _DayEntries extends StatelessWidget {
                   ? formatDate(l, day)
                   : '${formatDate(l, day)}${l.listSeparator}$holidayLabel',
               excludeSemantics: true,
-              // 過ぎた日は、日付の数字を副文字の色に (薄くすると文字のコントラストが足りなくなる)
               child: Padding(
                 // 右の行の名前と同じ高さに置く
                 padding: const EdgeInsets.only(top: 10),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    ListDate(day, width: dateWidth, muted: past),
+                    ListDate(day, width: dateWidth),
                     if (holidayLabel != null)
                       SizedBox(
                         width: ListDate.columnWidth(context, dateWidth),
                         child: Text(
                           holidayLabel,
-                          key: Key('calendar.entry.holiday.$key'),
+                          key: Key('$keyPrefix.holiday.$key'),
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: scheme.onSurfaceVariant,
                           ),
@@ -475,15 +535,7 @@ class _DayEntries extends StatelessWidget {
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (specials.isNotEmpty)
-                    Column(
-                      key: Key('calendar.special.$key'),
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: specials,
-                    ),
-                  ...children,
-                ],
+                children: children,
               ),
             ),
           ],
@@ -507,17 +559,18 @@ class _Legend extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final style = Theme.of(context).textTheme.labelSmall
         ?.copyWith(color: scheme.onSurfaceVariant);
-    // 予定のある日は、月の表と同じく四角を薄い藍で塗る。記念日は朱の点
-    final planSwatch = Container(
-      width: 14,
-      height: 14,
-      alignment: Alignment.bottomCenter,
-      padding: const EdgeInsets.only(bottom: 2),
+    // 月の表と同じ形 (薄く塗った四角に印) を、同じ大きさで並べる。予定は青緑、記念日はローズ。予定ありは灰色の輪だけ
+    const size = 6.0;
+    // 印は四角の真ん中に置く
+    Widget swatch(Color color, Widget mark) => Container(
+      width: 16,
+      height: 16,
+      alignment: Alignment.center,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(3),
-        color: scheme.primary.withValues(alpha: diaryPlanTint),
+        color: color.withValues(alpha: diaryDayTint),
       ),
-      child: CalendarDot.plan(scheme.primary),
+      child: mark,
     );
     Widget item(Widget dot, String text) => Row(
       mainAxisSize: MainAxisSize.min,
@@ -532,13 +585,30 @@ class _Legend extends StatelessWidget {
         key: const Key('calendar.legend'),
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
         child: Wrap(
+          // 凡例は月の表の真ん中にそろえる (2026-12-10)
+          alignment: WrapAlignment.center,
           spacing: 16,
           runSpacing: 4,
           children: [
-            item(planSwatch, l.calendarLegendPlan),
-            item(CalendarDot.plan(scheme.tertiary), l.calendarLegendSpecial),
+            item(
+              swatch(
+                scheme.primary,
+                CalendarDot.plan(scheme.primary, size: size),
+              ),
+              l.calendarLegendPlan,
+            ),
+            item(
+              swatch(
+                scheme.tertiary,
+                CalendarDot.special(scheme.tertiary, size: size),
+              ),
+              l.calendarLegendSpecial,
+            ),
             if (showBusy)
-              item(CalendarDot.busy(scheme.outline), l.calendarLegendBusy),
+              item(
+                CalendarDot.busy(scheme.outline, size: size),
+                l.calendarLegendBusy,
+              ),
           ],
         ),
       ),

@@ -8,6 +8,7 @@ import 'confirm.dart';
 import 'format.dart';
 import 'l10n.dart';
 import 'save_place_sheet.dart';
+import 'app_mark.dart';
 
 /// 相手の呼び名。分からなければ「相手」。
 String _partnerName(AppLocalizations l, AppData data) =>
@@ -53,7 +54,7 @@ class QuestionSection extends StatelessWidget {
   }
 }
 
-/// 「答える」。藍の線のボタンで、問いの右に置く。押すと 10 答える。
+/// 「答える」。青緑の線のボタンで、問いの右に置く。押すと 10 答える。
 class AnswerQuestionButton extends StatelessWidget {
   const AnswerQuestionButton({super.key, required this.question});
 
@@ -266,7 +267,17 @@ class _AnswerScreenState extends ConsumerState<AnswerScreen> {
     return DiscardGuard(
       dirty: !_sending && _text.text.trim().isNotEmpty,
       child: Scaffold(
-        appBar: AppBar(title: Text(l.questionTodayTitle)),
+        appBar: AppBar(
+          title: Text(l.questionTodayTitle),
+          actions: [
+            if (MediaQuery.sizeOf(context).width >= 360 &&
+                MediaQuery.textScalerOf(context).scale(22) < 29)
+              const Padding(
+                padding: EdgeInsets.only(right: 16),
+                child: WalkingPair(PairPose.question, width: 80),
+              ),
+          ],
+        ),
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [

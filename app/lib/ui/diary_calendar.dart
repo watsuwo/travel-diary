@@ -224,9 +224,9 @@ class DiaryMonthHeader extends StatelessWidget {
   }
 }
 
-/// 月の表で、ふたりの予定のある日の四角を塗る藍の濃さ (点だけでは見落としやすいので、日ごと薄く塗る)。
-/// 記念日は塗らず、数字と点を朱にする (朱を薄く塗ると桃色になり、飾りに見えるため)。
-const diaryPlanTint = 0.12;
+/// 月の表で、予定の日 (青緑) と記念日の日 (ローズ) の四角を塗る薄さ。凡例の四角も同じ薄さにする。
+/// 両方ある日は予定の青緑で塗り、印を 2 つ並べる (2026-12-10)。
+const diaryDayTint = 0.12;
 
 class DiaryMonthGrid extends StatelessWidget {
   const DiaryMonthGrid({
@@ -370,15 +370,17 @@ class DiaryMonthGrid extends StatelessWidget {
         child: Container(
           alignment: Alignment.center,
           margin: const EdgeInsets.all(3),
-          // 選んだ日は藍の四角に白い数字、今日は藍の線で囲む。
-          // 予定のある日は四角ごと薄い藍で塗り、数字を太くする (点だけでは見落としやすいため)。
-          // 記念日は塗らず、数字を朱で太くする。両方ある日は予定の塗りに、朱の点で記念日を見せる
+          // 選んだ日はミントに青緑の数字、今日は青緑の線で囲む。
+          // 予定の日は薄い青緑、記念日の日は薄いローズで四角を塗り、数字を太くして下に印を付ける (予定は青緑の丸、記念日はローズのひし形)。
+          // 前は予定の日だけ塗っていて、記念日と見た目の決まりがそろっていなかった (2026-12-10)
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppTheme.radius),
             color: isSelected
-                ? scheme.primary
+                ? scheme.secondaryContainer
                 : hasPlan
-                ? scheme.primary.withValues(alpha: diaryPlanTint)
+                ? scheme.primary.withValues(alpha: diaryDayTint)
+                : hasAnniversary
+                ? scheme.tertiary.withValues(alpha: diaryDayTint)
                 : null,
             border: isToday && !isSelected
                 ? Border.all(color: scheme.primary, width: 1.5)
@@ -398,7 +400,7 @@ class DiaryMonthGrid extends StatelessWidget {
                     color: !enabled
                         ? Theme.of(context).disabledColor
                         : isSelected
-                        ? scheme.onPrimary
+                        ? scheme.onSecondaryContainer
                         : hasPlan
                         ? scheme.primary
                         : hasAnniversary
@@ -412,7 +414,7 @@ class DiaryMonthGrid extends StatelessWidget {
                 // 祝日は、数字の下に短い名前を小さく出す (4 文字ほど。長ければ縮めて、四角の幅に収める)
                 if (holiday != null)
                   SizedBox(
-                    // 四角の幅に収める (選んだ日の白い字が地に溶けないように)
+                    // 四角の幅に収める (選んだ日の文字が地に溶けないように)
                     width: 36,
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
@@ -427,7 +429,7 @@ class DiaryMonthGrid extends StatelessWidget {
                           color: !enabled
                               ? Theme.of(context).disabledColor
                               : isSelected
-                              ? scheme.onPrimary
+                              ? scheme.onSecondaryContainer
                               : scheme.onSurfaceVariant,
                         ),
                       ),
@@ -438,24 +440,30 @@ class DiaryMonthGrid extends StatelessWidget {
                   children: [
                     if (hasPlan)
                       CalendarDot.plan(
-                        isSelected ? scheme.onPrimary : scheme.primary,
+                        isSelected
+                            ? scheme.onSecondaryContainer
+                            : scheme.primary,
                       ),
-                    // 記念日の点は朱。選んだ日の藍の上では朱と藍の差が小さい (2.1:1) ので、白い縁を付けて見分ける
+                    // 記念日の印はローズ。選んだ日は濃い縁を付けて見分ける
                     if (hasAnniversary)
-                      CalendarDot.plan(
+                      CalendarDot.special(
                         scheme.tertiary,
-                        outline: isSelected ? scheme.onPrimary : null,
+                        outline: isSelected
+                            ? scheme.onSecondaryContainer
+                            : null,
                       ),
                     if (isBusy)
                       CalendarDot.busy(
-                        isSelected ? scheme.onPrimary : scheme.outline,
+                        isSelected
+                            ? scheme.onSecondaryContainer
+                            : scheme.outline,
                         key: Key('calendar.busy.${ymd(d)}'),
                       ),
                   ],
                 ),
                 // 点がない日も高さをそろえる (日付の位置がずれないように)
                 if (!hasPlan && !hasAnniversary && !isBusy)
-                  const SizedBox(height: CalendarDot.size),
+                  const SizedBox(height: CalendarDot.defaultSize),
               ],
             ),
           ),
@@ -465,39 +473,74 @@ class DiaryMonthGrid extends StatelessWidget {
   }
 }
 
-/// カレンダーの点。ふたりの予定・記念日は塗った丸、個人の「予定あり」は輪にする
-/// (選んだ日は点がどれも白くなるので、形で見分ける)。
+/// カレンダーの印。ふたりの予定は青緑の丸、記念日・誕生日はローズのひし形、個人の「予定あり」は灰色の輪
+/// (色だけで見分けなくてよいよう、形も変える。選んだ日は印がどれもミントの上の濃い青緑になるので、形で見分ける)。
+/// 月の表・凡例・月の一覧・ホームの「今後の予定」で同じ印を使う (2026-12-10。前は予定の日だけ四角を薄く塗り、
+/// 凡例も予定だけ面のある四角・記念日は点で、ちぐはぐだった)。
 class CalendarDot extends StatelessWidget {
-  const CalendarDot.plan(this.color, {super.key, this.outline})
-    : hollow = false;
-  const CalendarDot.busy(this.color, {super.key})
-    : hollow = true,
+  const CalendarDot.plan(this.color, {super.key, this.size = defaultSize})
+    : _shape = _DotShape.circle,
+      outline = null;
+  const CalendarDot.special(
+    this.color, {
+    super.key,
+    this.outline,
+    this.size = defaultSize,
+  }) : _shape = _DotShape.diamond;
+  const CalendarDot.busy(this.color, {super.key, this.size = defaultSize})
+    : _shape = _DotShape.ring,
       outline = null;
 
-  static const size = 5.0;
+  /// 月の表の印の大きさ。
+  static const defaultSize = 6.0;
 
   final Color color;
-  final bool hollow;
+  final double size;
+  final _DotShape _shape;
 
-  /// 塗った点のまわりの縁 (選んだ日の記念日の点)。
+  /// 印のまわりの縁 (選んだ日の記念日の印。青緑の上でローズが沈まないように)。
   final Color? outline;
 
   @override
   Widget build(BuildContext context) {
     final ring = outline;
-    return Container(
-      width: ring == null ? size : size + 2,
-      height: ring == null ? size : size + 2,
-      margin: EdgeInsets.symmetric(horizontal: ring == null ? 1 : 0),
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: hollow ? null : color,
-        border: hollow
-            ? Border.all(color: color, width: 1.2)
-            : ring == null
-            ? null
-            : Border.all(color: ring),
+    final box = ring == null ? size : size + 2;
+    final shape = switch (_shape) {
+      _DotShape.circle => Container(
+        width: box,
+        height: box,
+        decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+      ),
+      _DotShape.ring => Container(
+        width: box,
+        height: box,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: color, width: 1.2),
+        ),
+      ),
+      // ひし形は、同じ面積の丸より小さく見えるので、少し大きくする
+      _DotShape.diamond => Transform.rotate(
+        angle: 0.785398,
+        child: Container(
+          width: box * 0.86,
+          height: box * 0.86,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(1),
+            border: ring == null ? null : Border.all(color: ring),
+          ),
+        ),
+      ),
+    };
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 1),
+      child: SizedBox.square(
+        dimension: box,
+        child: Center(child: shape),
       ),
     );
   }
 }
+
+enum _DotShape { circle, diamond, ring }

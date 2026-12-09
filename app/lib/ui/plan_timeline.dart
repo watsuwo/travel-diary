@@ -8,7 +8,7 @@ import 'l10n.dart';
 import 'theme.dart';
 
 /// 週末の案・案から作った予定の 3 か所のタイムライン (docs/DESIGN.md の「12 週末の案」)。
-/// 時刻は左に数字の書体で、点は藍 (primary)、徒歩の区間は点線。場所の行を押すと、下からシートを開く。
+/// 時刻は左に数字の書体で、点は深い青緑 (primary)、徒歩の区間は点線。場所の行を押すと、下からシートを開く。
 class PlanTimeline extends ConsumerWidget {
   const PlanTimeline({super.key, required this.stops});
 

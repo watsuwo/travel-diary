@@ -20,6 +20,7 @@ import 'memory_detail_screen.dart';
 import 'memory_photo.dart';
 import 'photo_viewer_screen.dart';
 import 'ticket.dart';
+import 'app_mark.dart';
 
 /// 09 思い出。タイムライン (月ごとの見出しを付けた新しい順)・アルバム (写真だけ)・地図 (行った場所) を切り替える。
 /// 見方は覚えず、開くたびにタイムラインから始める (docs/DESIGN.md の「09 思い出: タイムライン・アルバム・思い出マップ」)。
@@ -113,13 +114,13 @@ class _MemoriesTabState extends ConsumerState<MemoriesTab> {
       body: data.memories.isEmpty
           ? EmptyGuide(
               key: const Key('memories.empty'),
-              icon: Icons.photo_library_outlined,
+              pose: PairPose.camera,
               title: l.memoriesEmpty,
               // ペアを解除したあとは新しく足せないので、説明も「思い出を追加」も出さない
               body: data.pair?.isUnpaired == false ? l.memoriesFirstHint : null,
               action: data.pair?.isUnpaired == false
                   ? FilledButton.icon(
-                      key: const Key('memories.empty.add'),
+                      key: const Key('memories.add'),
                       icon: const Icon(Icons.add),
                       label: Text(l.addMemoryTooltip),
                       onPressed: () => Navigator.of(context).push(
@@ -255,7 +256,7 @@ class _ViewPicker extends StatelessWidget {
   }
 }
 
-/// タイムライン。並べ替えた順のまま、月が変わるところに見出しを入れ、地の上に区切りの線で並べる。
+/// タイムライン。並べ替えた順のまま、月が変わるところに見出しを入れ、行ったおでかけの切符を並べる。
 /// 探しているときは、上に見つかった数を出す。
 class _Timeline extends StatelessWidget {
   const _Timeline({required this.memories, this.resultCount = false});
@@ -474,8 +475,9 @@ class _MemoryMap extends ConsumerWidget {
   }
 }
 
-/// タイムラインの 1 行。左に日付、真ん中に題名と行った場所、右に最初の写真と「写真を足す」。
-/// カードにのせず、地の上に置いて下に区切りの線を引く。
+/// タイムラインの 1 枚。行ったおでかけの切符の形にし、写真があれば切符の上に横長に貼る
+/// (2026-12-10。前は地の上の 1 行に小さな正方形のサムネを置いただけで、写真が見えず、ダサく見えた)。
+/// 切符には日付・通し番号・題名・行った場所 (題名と同じなら出さない) と「写真を足す」を置く。
 class _MemoryRow extends ConsumerWidget {
   const _MemoryRow({required this.memory});
 
@@ -494,76 +496,132 @@ class _MemoryRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final data = ref.watch(appControllerProvider).requireValue;
-    // 行った場所 (消えた場所は除く)。先頭の場所を出し、残りは数にする
+    // 行った場所 (消えた場所は除く)。先頭の場所を出し、残りは数にする。題名と同じ名前だけなら出さない
     final places = [for (final id in memory.placeIds) ?data.placeById(id)];
     final place = places.firstOrNull;
+    final placeText = place == null
+        ? null
+        : places.length > 1
+        ? l.memoryPlaceMore(place.name, places.length - 1)
+        : place.name == memory.title
+        ? null
+        : place.name;
+    void open() => Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => MemoryDetailScreen(memoryId: memory.id),
+      ),
+    );
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: Stack(
         children: [
-          InkWell(
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => MemoryDetailScreen(memoryId: memory.id),
-              ),
-            ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 72),
-              child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(4, 8, 0, 8),
-                child: Row(
-                  children: [
-                    ListDate(memory.date),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+          TicketFace(
+            key: Key('memories.ticket.${memory.id}'),
+            onTap: open,
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
+            semanticLabel: [
+              memory.title,
+              formatDateWithYear(l, memory.date),
+              ?placeText,
+              l.ticketNumberSemantics(memoryNumber(data.memories, memory)),
+            ].join(l.listSeparator),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (memory.photos.isNotEmpty) ...[
+                  ClipRRect(
+                    key: Key('memories.thumb.${memory.id}'),
+                    borderRadius: BorderRadius.circular(4),
+                    child: AspectRatio(
+                      aspectRatio: 16 / 9,
+                      child: Stack(
+                        fit: StackFit.expand,
                         children: [
-                          Text(
-                            memory.title,
-                            style: theme.listTileTheme.titleTextStyle,
-                          ),
-                          if (place != null)
-                            Text(
-                              places.length > 1
-                                  ? l.memoryPlaceMore(
-                                      place.name,
-                                      places.length - 1,
-                                    )
-                                  : place.name,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.listTileTheme.subtitleTextStyle,
+                          MemoryPhoto(memory.photos.first),
+                          // 2 枚以上なら、右下に枚数を小さく出す (写真の上なので、黒い地に白い字)
+                          if (memory.photos.length > 1)
+                            PositionedDirectional(
+                              end: 8,
+                              bottom: 8,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.6),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 2,
+                                  ),
+                                  child: Text(
+                                    l.memoriesPhotoCount(memory.photos.length),
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ),
                         ],
                       ),
                     ),
-                    if (memory.photos.isNotEmpty) ...[
-                      const SizedBox(width: 8),
-                      ClipRRect(
-                        key: Key('memories.thumb.${memory.id}'),
-                        borderRadius: BorderRadius.circular(4),
-                        child: SizedBox.square(
-                          dimension: 56,
-                          child: MemoryPhoto(memory.photos.first),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                Padding(
+                  // 右上の「写真を足す」のボタンの分を空ける
+                  padding: const EdgeInsetsDirectional.only(start: 4, end: 44),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(child: TicketDate(memory.date, size: 22)),
+                          const SizedBox(width: 10),
+                          TicketNumber(memoryNumber(data.memories, memory)),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        memory.title,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          height: 1.35,
                         ),
                       ),
+                      if (placeText != null)
+                        Text(
+                          placeText,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
                     ],
-                    // 写真を足すボタンは、写真の上に重ねず、行の右に置く (右下の追加ボタンと重ならないように)
-                    IconButton(
-                      key: Key('memories.addPhoto.${memory.id}'),
-                      tooltip: l.memoriesAddPhotoTooltip,
-                      color: theme.colorScheme.primary,
-                      icon: const Icon(Icons.add_a_photo_outlined),
-                      onPressed: () => _addPhotos(ref),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
-          const Divider(height: 1),
+          // 写真を足すボタンは、切符の文字の段の右に置く (写真の上に重ねず、右下の追加ボタンとも重ならない)。
+          // 切符の読み上げとは別に押せるよう、切符の外に重ねる
+          PositionedDirectional(
+            end: 4,
+            bottom: 6,
+            child: IconButton(
+              key: Key('memories.addPhoto.${memory.id}'),
+              tooltip: l.memoriesAddPhotoTooltip,
+              color: scheme.primary,
+              icon: const Icon(Icons.add_a_photo_outlined),
+              onPressed: () => _addPhotos(ref),
+            ),
+          ),
         ],
       ),
     );

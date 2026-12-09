@@ -105,7 +105,7 @@ class MemoryDetailScreen extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
               children: [
-                // 改札で鋏を入れた半券に、日付印を押す (docs/DESIGN.md の「形」の「切符」「日付印」)
+                // 思い出の面に、日付印を押す (docs/DESIGN.md の「形」の「切符」「日付印」)
                 _StampedTicket(
                   memory: memory,
                   place: places.firstOrNull?.name,
@@ -193,7 +193,6 @@ class _StampedTicket extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 140),
             child: TicketFace(
-              punched: true,
               padding: const EdgeInsetsDirectional.fromSTEB(
                 18,
                 16,
@@ -204,13 +203,8 @@ class _StampedTicket extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      TicketLabel(context.l10n.memoryTicketLabel),
-                      const Spacer(),
-                      TicketNumber(number),
-                    ],
-                  ),
+                  // 通し番号は日付印の中に出す (切符の右上にも出すと同じものが 2 つになる)
+                  TicketLabel(context.l10n.memoryTicketLabel),
                   const SizedBox(height: 10),
                   Semantics(
                     header: true,
@@ -223,7 +217,6 @@ class _StampedTicket extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  // 年は印だけでなく切符にも出す (印は文字を大きくしても大きくならないので)
                   TicketDate(memory.date, size: 28, withYear: true),
                 ],
               ),
@@ -239,7 +232,7 @@ class _StampedTicket extends StatelessWidget {
             child: MediaQuery.withNoTextScaling(
               child: DateStamp(
                 key: const Key('memory.stamp'),
-                date: memory.date,
+                number: number,
                 place: place,
                 size: _stamp,
               ),

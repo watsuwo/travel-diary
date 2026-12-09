@@ -1,102 +1,300 @@
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'theme.dart';
 
-/// アプリのアイコンと同じ図柄 (藍の地に、少し傾けた朱の日付印の二重の丸と、その中の切符の面の色の「お」)。
-/// 元の図柄は assets/icon/icon.svg (100 x 100)。
-class AppMark extends StatelessWidget {
-  const AppMark({super.key, this.size = 28, this.framed = false});
+/// 短い画面では予定や入力欄に高さを譲る。
+bool hasRoomForHeader(BuildContext context) =>
+    MediaQuery.sizeOf(context).height >= 640;
 
-  final double size;
+enum PairPose { walk, map, search, camera, flag, question }
 
-  /// 藍の地の上に置くとき、縁を明るい線で囲んで地から浮かせる。
-  final bool framed;
+/// 隣の見出しや操作の読み上げを邪魔しない装飾。原画は 160 × 96。
+class WalkingPair extends StatefulWidget {
+  const WalkingPair(this.pose, {super.key, this.width = 112});
+
+  final PairPose pose;
+  final double width;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    size: Size.square(size),
-    painter: _AppMarkPainter(framed: framed),
-  );
+  State<WalkingPair> createState() => _WalkingPairState();
 }
 
-class _AppMarkPainter extends CustomPainter {
-  const _AppMarkPainter({required this.framed});
-
-  final bool framed;
+class _WalkingPairState extends State<WalkingPair>
+    with SingleTickerProviderStateMixin {
+  late final _motion = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 960),
+  );
+  bool _enabled = false;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final k = size.width / 100;
-    canvas.scale(k);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(0, 0, 100, 100),
-        const Radius.circular(24),
-      ),
-      Paint()..color = AppTheme.ai,
-    );
-    if (framed) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          const Rect.fromLTWH(1.5, 1.5, 97, 97),
-          const Radius.circular(23),
-        ),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3
-          ..color = const Color(0x66F8FAF6),
-      );
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final enabled =
+        TickerMode.valuesOf(context).enabled &&
+        !MediaQuery.disableAnimationsOf(context);
+    if (enabled == _enabled) return;
+    _enabled = enabled;
+    if (enabled) {
+      _motion.forward(from: 0);
+    } else {
+      _motion.reset();
     }
-    // 日付印: 中心で -10 度傾け、二重の丸を朱で
-    const stampColor = Color(0xFFE0574B);
-    canvas
-      ..translate(50, 50)
-      ..rotate(-10 * math.pi / 180)
-      ..drawCircle(
-        Offset.zero,
-        36,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 4.5
-          ..color = stampColor,
-      )
-      ..drawCircle(
-        Offset.zero,
-        30.5,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.6
-          ..color = stampColor,
-      )
-      // 「お」: assets/icon/icon.svg と同じ線を 0.6 倍で丸の中に
-      ..scale(0.6)
-      ..translate(-50, -50);
-    final oh = Path()
-      ..moveTo(22, 36.5)
-      ..cubicTo(34, 37, 46, 35.5, 55, 32)
-      ..moveTo(39, 22)
-      ..lineTo(39, 67)
-      ..cubicTo(39, 79.5, 21.5, 79, 22, 67.5)
-      ..cubicTo(22.5, 56, 45, 47.5, 59, 49)
-      ..cubicTo(71.5, 50.5, 78.5, 58, 77, 66)
-      ..cubicTo(75.5, 74, 67, 78, 57, 76.5);
-    const face = Color(0xFFF8FAF6);
-    canvas
-      ..drawPath(
-        oh,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 12
-          ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round
-          ..color = face,
-      )
-      ..drawCircle(const Offset(72, 31), 7, Paint()..color = face);
   }
 
   @override
-  bool shouldRepaint(_AppMarkPainter oldDelegate) =>
-      oldDelegate.framed != framed;
+  void didUpdateWidget(WalkingPair oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_enabled && oldWidget.pose != widget.pose) _motion.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _motion.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: RepaintBoundary(
+      child: SizedBox(
+        width: widget.width,
+        height: widget.width * .6,
+        child: FittedBox(
+          child: CustomPaint(
+            size: const Size(160, 96),
+            painter: _PairPainter(widget.pose, _motion),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _PairPainter extends CustomPainter {
+  _PairPainter(this.pose, this.motion) : super(repaint: motion);
+
+  final PairPose pose;
+  final Animation<double> motion;
+
+  @override
+  void paint(Canvas c, Size size) {
+    const ink = AppTheme.petrol;
+    final t = motion.value;
+    // 両端で速度がゼロになる往復。描画領域と操作位置は動かさない。
+    final lift = (1 - math.cos(2 * math.pi * t)) / 2;
+    final sway = math.sin(2 * math.pi * t) * lift;
+    final fill = Paint();
+    final pen = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    void stroke(Path path, Color color, double width) => c.drawPath(
+      path,
+      pen
+        ..color = color
+        ..strokeWidth = width,
+    );
+    void line(
+      double x,
+      double y,
+      double dx,
+      double dy,
+      Color color,
+      double width,
+    ) => stroke(
+      Path()
+        ..moveTo(x, y)
+        ..relativeLineTo(dx, dy),
+      color,
+      width,
+    );
+    void bean(double x, double y, Color color, bool left) {
+      c.save();
+      final walk = pose == PairPose.walk;
+      final phase = ((t - (left ? 0 : .1)) / .9).clamp(0.0, 1.0) * 2 * math.pi;
+      final stride = math.cos(phase);
+      final swing = math.sin(phase);
+      final bounce = walk ? 5 * swing * swing : 0.0;
+      c.translate(x, y - bounce);
+      for (final side in [-1, 1]) {
+        final foot = side * (walk ? 20 * stride : 12.0);
+        final step = math.max(0.0, side * swing);
+        stroke(
+          Path()
+            ..moveTo(side * 10.0, 49)
+            ..lineTo(foot, walk ? 65 + bounce - 10 * step : 67)
+            ..relativeLineTo(
+              walk ? 6 : side * 4.0,
+              walk ? -.5 - 4.5 * side * stride : 0,
+            ),
+          color,
+          12,
+        );
+      }
+      c.drawPath(
+        Path()
+          ..moveTo(-29, 35)
+          ..cubicTo(-26, 14, -13, -3, 4, 0)
+          ..cubicTo(20, 1, 30, 18, 29, 36)
+          ..cubicTo(28, 54, 16, 60, -1, 60)
+          ..cubicTo(-19, 60, -32, 54, -29, 35),
+        fill..color = color,
+      );
+      final gaze = walk
+          ? 10.0
+          : left
+          ? 6.0
+          : -6.0;
+      for (final side in [-1, 1]) {
+        c.drawOval(
+          Rect.fromCenter(
+            center: Offset(
+              gaze + side * 6 + (walk ? 0 : 3 * sway),
+              23 + (pose == PairPose.map ? 1.5 * lift : 0),
+            ),
+            width: 5.4,
+            height: 9,
+          ),
+          fill..color = ink,
+        );
+      }
+      c.restore();
+    }
+
+    bean(49, 16, AppTheme.mint, true);
+    bean(111, 19, AppTheme.pink, false);
+    c.save();
+    switch (pose) {
+      case PairPose.walk:
+        line(10, 27, 7, 4, AppTheme.pink, 4);
+        line(18, 17, 5, 7, AppTheme.pink, 4);
+        line(139, 71, 7, -5, AppTheme.mint, 4);
+        line(143, 79, 8, -2, AppTheme.mint, 4);
+      case PairPose.map:
+        c.translate(80, 70 - 1.5 * lift);
+        c.rotate(.055 * sway);
+        c.translate(-80, -70);
+        final sheet = Path()
+          ..moveTo(36, 51)
+          ..lineTo(64, 57)
+          ..lineTo(94, 50)
+          ..lineTo(123, 56)
+          ..lineTo(123, 89)
+          ..lineTo(94, 83)
+          ..lineTo(64, 90)
+          ..lineTo(36, 84)
+          ..close();
+        c.drawPath(sheet, fill..color = Colors.white);
+        stroke(sheet, ink, 3);
+        line(64, 58, 0, 30, AppTheme.mint, 2);
+        line(94, 52, 0, 29, AppTheme.mint, 2);
+        stroke(
+          Path()
+            ..moveTo(44, 75)
+            ..lineTo(55, 68)
+            ..lineTo(73, 76)
+            ..lineTo(104, 65),
+          AppTheme.mint,
+          4,
+        );
+        c.drawCircle(const Offset(104, 65), 5, fill..color = AppTheme.pink);
+      case PairPose.search:
+      case PairPose.camera:
+        final search = pose == PairPose.search;
+        c.translate(search ? 7 * sway : 0, search ? -4 * lift : -18 * lift);
+        final y = search ? 42.0 : 61.0;
+        final box = RRect.fromRectAndRadius(
+          Rect.fromCenter(center: Offset(54, y), width: 48, height: 25),
+          const Radius.circular(5),
+        );
+        c.drawRRect(box, fill..color = Colors.white);
+        c.drawRRect(
+          box,
+          pen
+            ..color = ink
+            ..strokeWidth = 3,
+        );
+        if (!search) line(43, y - 15, 12, 0, ink, 5);
+        for (final x in search ? [41.0, 67.0] : [54.0]) {
+          c.drawCircle(Offset(x, y + 2), 12, fill..color = ink);
+          c.drawCircle(
+            Offset(x, y + 2),
+            8,
+            pen
+              ..color = Colors.white
+              ..strokeWidth = 2,
+          );
+        }
+        line(79, y - 18, 5, -6, AppTheme.pink, 3);
+        line(84, y - 13, 7, -3, AppTheme.pink, 3);
+      case PairPose.flag:
+        c.translate(12, 73);
+        c.rotate(.14 * sway);
+        c.translate(-12, -73);
+        line(12, 73, 12, -68, Colors.white, 4);
+        c.drawPath(
+          Path()
+            ..moveTo(24, 3)
+            ..quadraticBezierTo(40, -1, 56, 9)
+            ..lineTo(21, 20)
+            ..close(),
+          fill..color = AppTheme.pink,
+        );
+      case PairPose.question:
+        c.translate(77, 33);
+        c.rotate(.18 * sway);
+        c.translate(-77, -33);
+        c.drawCircle(const Offset(77, 17), 16, fill..color = Colors.white);
+        stroke(
+          Path()
+            ..moveTo(72, 14)
+            ..cubicTo(72, 4, 88, 10, 80, 16)
+            ..lineTo(77, 19),
+          ink,
+          3,
+        );
+        c.drawCircle(const Offset(77, 25), 2, fill..color = ink);
+    }
+    c.restore();
+  }
+
+  @override
+  bool shouldRepaint(_PairPainter oldDelegate) =>
+      pose != oldDelegate.pose || motion != oldDelegate.motion;
+}
+
+/// 波の下は透明にして、ライト・ダーク両方の画面の地をそのまま見せる。
+class WavePanel extends StatelessWidget {
+  const WavePanel({super.key, required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+    value: SystemUiOverlayStyle.light,
+    child: CustomPaint(painter: const _WavePainter(), child: child),
+  );
+}
+
+class _WavePainter extends CustomPainter {
+  const _WavePainter();
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final y = size.height - 10;
+    canvas.drawPath(
+      Path()
+        ..lineTo(0, y)
+        ..cubicTo(w * .20, y - 21, w * .32, y + 20, w * .53, y + 3)
+        ..cubicTo(w * .73, y - 14, w * .80, y + 14, w, y - 2)
+        ..lineTo(w, 0)
+        ..close(),
+      Paint()..color = AppTheme.petrol,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_WavePainter oldDelegate) => false;
 }

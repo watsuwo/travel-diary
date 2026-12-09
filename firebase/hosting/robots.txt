@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ode-kake.com/sitemap.xml

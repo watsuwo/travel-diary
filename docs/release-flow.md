@@ -130,7 +130,7 @@ App Store は日本語(`ja`)だけで載せる。英語の名前「Odekake」は
 
 | `app/ios/fastlane/metadata/<言語>/subtitle.txt` | App Store のサブタイトル | 30字 |
 | `app/ios/fastlane/metadata/<言語>/description.txt` | App Store の説明文 | 4000字 |
-| `app/ios/fastlane/metadata/<言語>/keywords.txt` | App Store のキーワード(半角のカンマ区切り) | 100字 |
+| `app/ios/fastlane/metadata/<言語>/keywords.txt` | [App Store のキーワード](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/)(半角のカンマ区切り) | 100バイト |
 | `app/ios/fastlane/metadata/<言語>/privacy_url.txt`・`support_url.txt` | プライバシーポリシーとサポートの URL(下の Hosting のページ) | |
 | `app/android/fastlane/metadata/android/<言語>/title.txt`・`short_description.txt`・`full_description.txt` | Google Play の名前・簡単な説明・詳しい説明 | 30字・80字・4000字 |
 
@@ -139,7 +139,7 @@ App Store は日本語(`ja`)だけで載せる。英語の名前「Odekake」は
 | `app/ios/fastlane/metadata/review_information/notes.txt` | App Store の審査へのメモ(英語。最初に Apple・Google でログインすることと、ペアの試し方) | 4000字 |
 | `app/ios/fastlane/age_rating.json` | App Store の年齢制限の質問の答え | |
 | `app/ios/fastlane/app_privacy_details.json` | App Store の「App のプライバシー」(集めるデータと使い道) | |
-| `app/ios/fastlane/screenshots/<言語>/` | App Store のスクリーンショット(フォルダがあるときだけ送り、ストアのものと入れ替える)。いまは `ja` の 8 枚(1320×2868、6.9 インチ)。画面の上に、見出しを書いた切符を重ねたもので、`app/ios/fastlane/make_store_screenshots.py` で作る。`en-US` はない(英語の画面は撮っていない。ストア側で `ja` を使うか、英語の画面を撮って足す)。アプリは iPhone だけに対応する(`TARGETED_DEVICE_FAMILY = 1`。2026-12-07)ので、iPad のスクリーンショットは要らない。画面は縦長のスマホ向けに作っていて、iPad 向けに作り直す予定はないため。一度 iPad に対応して公開すると外せないので、出す前に決めた | |
+| `app/ios/fastlane/screenshots/<言語>/` | App Store のスクリーンショット(フォルダがあるときだけ送り、ストアのものと入れ替える)。いまは `ja` の 8 枚(1320×2868、6.9 インチ)。Webの海辺の絵と見出しをアプリ画面の外に配置し、`app/ios/fastlane/make_store_screenshots.py` で作る。`en-US` はない(英語の画面は撮っていない。ストア側で `ja` を使うか、英語の画面を撮って足す)。アプリは iPhone だけに対応する(`TARGETED_DEVICE_FAMILY = 1`。2026-12-07)ので、iPad のスクリーンショットは要らない。画面は縦長のスマホ向けに作っていて、iPad 向けに作り直す予定はないため。一度 iPad に対応して公開すると外せないので、出す前に決めた | |
 | `app/android/fastlane/metadata/android/<言語>/images/` | Google Play のアイコン・フィーチャー グラフィック・スクリーンショット(フォルダがあるときだけ送る) | |
 
 App Store の掲載の情報は、上のファイルが正で、`promote` で新機能の文面と一緒に送る(`app/ios/fastlane/Fastfile` の `store_info`)。審査に出さずに送るだけなら、`cd app/ios && bundle exec fastlane metadata version:<バージョン名>`。

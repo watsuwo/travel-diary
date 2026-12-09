@@ -31,6 +31,7 @@ flowchart TB
 | 管理画面 | `admin/test/*.test.ts` | 日付の書き方・休館日の入力・リンクを http・https に絞ること。型 (関数の返す形) とビルド。画面の動きは手元のエミュレーターで確かめる ([consoles.md](consoles.md) の「手元で動かす」) | 使わない | `cd admin && npm run typecheck && npm test && npm run build` | PR ごと (`check / admin`) |
 | E2E (スモーク) | `app/integration_test/smoke_test.dart` | 端末の上で、起動から主な画面を一周して落ちないこと | 偽物 | `flutter drive` (ファイルの先頭のコメント) | 結合と同じ (`e2e`)。Issue から作る PR は `implement.yml` |
 | 画面ツアー | `app/integration_test/screen_tour_test.dart` | 見本のデータで主な画面を開いて撮る (見た目の確認用。地図は本物) | 偽物 | `flutter drive` (ファイルの先頭のコメント) | 手動。CI では動かさない |
+| 画面カタログ | `app/integration_test/catalog/` | 見本のデータで 136 画面を ID ごとに撮る (見た目を作り替えたときの見比べと、ストアのスクリーンショットの素材) | 偽物 | `flutter drive` (フォルダの `README.md`) | 手動。CI では動かさない |
 
 ## CI で流すもの
 
@@ -119,3 +120,7 @@ cd app && flutter run --dart-define=USE_FIREBASE=true --dart-define=USE_FIREBASE
 ```
 
 シミュレーターを 2 台立ててそれぞれで動かすと、ふたりで使う流れを試せる。
+
+## 公開紹介サイト
+
+`scripts/audit_site_seo.py` はPython標準ライブラリだけで実行できる。ソースの検査は引数なし、公開後のHTTP検査は `--live`。PRと週次検査は `site-seo.yml`、対象・制限・月次のSearch Console確認は [seo.md](seo.md) を参照。アプリやFirebaseの結合テストとは独立して実行する。

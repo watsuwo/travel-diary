@@ -138,6 +138,32 @@ void main() {
     expect(shown, ['cafe', 'morning', 'night']);
   });
 
+  testWidgets('写真の追加と取り消しは同じ位置にあり、拡大と取り消しは48四方で押せる', (t) async {
+    final library = FakePhotoLibrary(photos: photos(), files: files());
+    await open(t, library, fromPlan: plan);
+    await t.tap(find.byKey(const Key('memory.candidates.show')));
+    await t.pumpAndSettle();
+    final photo = find.byKey(const Key('memory.candidate.cafe'));
+    final add = find.descendant(of: photo, matching: find.byIcon(Icons.add));
+    final offset = t.getCenter(add) - t.getTopRight(photo);
+    expect(
+      t.getSize(find.byKey(const Key('memory.preview.cafe'))),
+      const Size.square(48),
+    );
+    await t.tap(add);
+    await t.pumpAndSettle();
+    final chosen = find.byKey(const Key('memory.chosen.cafe'));
+    final close = find.descendant(
+      of: chosen,
+      matching: find.byIcon(Icons.close),
+    );
+    expect(t.getCenter(close) - t.getTopRight(chosen), offset);
+    expect(
+      t.getSize(find.descendant(of: chosen, matching: find.byType(IconButton))),
+      const Size.square(48),
+    );
+  });
+
   testWidgets('候補を全部選んだら、そう書く', (t) async {
     final library = FakePhotoLibrary(photos: photos(), files: files());
     await open(t, library, fromPlan: plan);

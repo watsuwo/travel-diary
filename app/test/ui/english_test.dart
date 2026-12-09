@@ -65,12 +65,13 @@ void main() {
           )
           .first,
     );
-    // 一覧は月ごとの見出しの下に、日付と記念日を並べる
+    // 一覧は月ごとの見出しの下に、予定と記念日を分けて並べる
     expect(find.text('Plans in May 2024'), findsOneWidget);
+    expect(find.text('Anniversaries in May 2024'), findsOneWidget);
     // 日付は左に数字の書体で (5.1 と英語の曜日)
     expect(
       find.descendant(
-        of: find.byKey(const Key('calendar.entry.2024-05-01')),
+        of: find.byKey(const Key('calendar.special.2024-05-01')),
         matching: find.text('Wed'),
       ),
       findsOneWidget,
