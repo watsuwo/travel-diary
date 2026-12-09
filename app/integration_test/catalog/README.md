@@ -1,0 +1,45 @@
+# 画面カタログの撮影 (136 画面)
+
+見本のデータでアプリの画面を ID ごと (A01, H01 ...) に撮る。見た目を作り替えたときの見比べと、ストアのスクリーンショット (`app/ios/fastlane/make_store_screenshots.py`) の素材に使う。CI では動かさない。
+
+| ファイル | 撮る画面 |
+| --- | --- |
+| `all_test.dart` | 下の全部を 1 回で |
+| `a_test.dart` | A (ログイン・ペアリング) と H (ホーム) |
+| `p_test.dart` | P (行きたい) |
+| `c_test.dart` | C (カレンダー) |
+| `m_test.dart` | M (思い出) |
+| `ws_test.dart` | W (週末の案) と S (設定) |
+| `support.dart` | 見本のデータ・偽物・撮る道具 (`Cat`) |
+
+`app/test/support/fakes.dart` と `lib/` の公開部品を使う。撮るために `lib/` は変えない。
+
+## 撮り方 (iOS シミュレーター iPhone 18 Pro。1206x2622)
+
+```
+xcrun simctl create "iPhone 18 Pro catalog" "iPhone 18 Pro"   # 作ってあれば不要
+xcrun simctl boot <UDID>
+cd app
+SHOT_DIR=<出力先> flutter drive -d <UDID> \
+  --driver=test_driver/integration_test.dart --target=integration_test/catalog/all_test.dart
+```
+
+`<出力先>/<ID>.png` が書き出される。一部だけなら `--target=integration_test/catalog/p_test.dart` のように分けて指定する。
+全部で約 11 分 (ビルドは別。初回は SwiftPM の取得でさらに数分から十数分)。
+
+ストアのスクリーンショットは、撮ったフォルダを渡して作る。
+
+```
+python3 app/ios/fastlane/make_store_screenshots.py <出力先>
+```
+
+## 作り
+- 1 つの ID = 1 つのテスト (独立していて、1 つ失敗しても残りは撮れる)。失敗は `Failure in method: <ID>` で出る。
+- 画面の見た目 (色・形・アイコン・部品の種類) を作り替えても動くよう、Key・表示される文字・ツールチップ (編集・削除・次の月) で探す。下のタブは文字 (ホーム・カレンダー・行きたい・思い出・設定) で、いちばん下にあるものを押す。
+- 「いま」は 2026-11-26 (木) 10:00 に固定 (`catalogNow`)。地図は本物の Google マップ (タイルを待つので数秒かかる)。
+
+## 注意
+- A06・A07 の招待コードは毎回ランダム (見比べでは無視する)。
+- 地図の画面は、通信の具合でタイルの描き方が少し変わる。DEBUG の帯が写る (ストアのスクリーンショットでは消している)。
+- M31 (同じ場所のピン) は地図のピンを押せないので、押したときの処理 (`onPinTap`) を直接呼んで出している。
+- Key が消えたり文言が変わったりすると、その ID が `Failure in method` になる。そのときはこのフォルダのテストを直す。
