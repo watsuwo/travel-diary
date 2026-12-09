@@ -1,5 +1,5 @@
-・Renamed the app to Odekake Techo
-・Plans now appear as tickets and memories get date stamps and ticket numbers
-・Preview photo suggestions at full size before choosing which to keep
-・Simplified the calendar list. Times and places appear below plan names; open a plan to delete it
-・Improved larger text, screen reader controls, selection states and deletion confirmations
+- The app is now called Odekake Techo.
+- A mint and pink pair walks across the home screen alongside a larger countdown to your next outing.
+- The calendar now shows times and places below each plan. To delete a plan, open it and tap the trash icon.
+- The buttons to add and remove photos now appear in the same spot.
+- Improved support for larger text and screen readers, and made deletion prompts clearer.

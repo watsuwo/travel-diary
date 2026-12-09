@@ -130,7 +130,7 @@ App Store は日本語(`ja`)だけで載せる。英語の名前「Odekake」は
 
 | `app/ios/fastlane/metadata/<言語>/subtitle.txt` | App Store のサブタイトル | 30字 |
 | `app/ios/fastlane/metadata/<言語>/description.txt` | App Store の説明文 | 4000字 |
-| `app/ios/fastlane/metadata/<言語>/keywords.txt` | App Store のキーワード(半角のカンマ区切り) | 100字 |
+| `app/ios/fastlane/metadata/<言語>/keywords.txt` | [App Store のキーワード](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/)(半角のカンマ区切り) | 100バイト |
 | `app/ios/fastlane/metadata/<言語>/privacy_url.txt`・`support_url.txt` | プライバシーポリシーとサポートの URL(下の Hosting のページ) | |
 | `app/android/fastlane/metadata/android/<言語>/title.txt`・`short_description.txt`・`full_description.txt` | Google Play の名前・簡単な説明・詳しい説明 | 30字・80字・4000字 |
 
