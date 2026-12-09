@@ -10,10 +10,7 @@ import 'format.dart';
 import 'l10n.dart';
 import 'theme.dart';
 
-/// 切符の形の面。地紋 (斜めの細い線) の入った面に細い縁。
-/// [stub] を渡すと、右に点線で区切った半券を付け、区切りの上下を丸く切り欠く。
-/// [punched] は改札で鋏を入れた切り込み (行ったおでかけ)。上の縁を半円に欠く。
-/// 決まりは docs/DESIGN.md の「形」の「切符」。
+/// 予定・思い出・行き先の面。右側の補足は細い線で区切る。
 class TicketFace extends StatelessWidget {
   const TicketFace({
     super.key,
@@ -21,7 +18,6 @@ class TicketFace extends StatelessWidget {
     this.stub,
     this.stubWidth = 92,
     this.padding = const EdgeInsets.fromLTRB(18, 16, 18, 16),
-    this.punched = false,
     this.onTap,
     this.semanticLabel,
   });
@@ -30,50 +26,48 @@ class TicketFace extends StatelessWidget {
   final Widget? stub;
   final double stubWidth;
   final EdgeInsetsGeometry padding;
-  final bool punched;
   final VoidCallback? onTap;
   final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
-    final colors = TicketColors.of(context);
-    final ground = Theme.of(context).colorScheme.surface;
-    final body = CustomPaint(
-      painter: _TicketPainter(
-        colors: colors,
-        ground: ground,
-        stubWidth: stub == null ? null : stubWidth,
-        punched: punched,
+    final scheme = Theme.of(context).colorScheme;
+    final body = Material(
+      color: scheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppTheme.radius),
+        side: BorderSide(color: scheme.outlineVariant),
       ),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: Padding(padding: padding, child: child),
-            ),
-            if (stub != null)
-              SizedBox(
-                width: stubWidth,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Center(child: stub),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: stub == null
+            ? Padding(padding: padding, child: child)
+            : IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: Padding(padding: padding, child: child),
+                    ),
+                    SizedBox(
+                      width: stubWidth,
+                      child: Container(
+                        margin: const EdgeInsets.symmetric(vertical: 12),
+                        decoration: BoxDecoration(
+                          border: BorderDirectional(
+                            start: BorderSide(color: scheme.outlineVariant),
+                          ),
+                        ),
+                        alignment: Alignment.center,
+                        child: stub,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-          ],
-        ),
       ),
     );
-    final tappable = onTap == null
-        ? body
-        : Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(AppTheme.radius),
-              child: body,
-            ),
-          );
     // 読み上げの文を渡したら、中の部品 (札・日付・あと何日) は二重に読ませない
     return Semantics(
       label: semanticLabel,
@@ -82,102 +76,12 @@ class TicketFace extends StatelessWidget {
       onTap: semanticLabel != null ? onTap : null,
       container: true,
       excludeSemantics: semanticLabel != null,
-      child: tappable,
+      child: body,
     );
   }
 }
 
-class _TicketPainter extends CustomPainter {
-  _TicketPainter({
-    required this.colors,
-    required this.ground,
-    required this.stubWidth,
-    required this.punched,
-  });
-
-  final TicketColors colors;
-  final Color ground;
-  final double? stubWidth;
-  final bool punched;
-
-  static const _notch = 10.0;
-
-  Path _shape(Size size) {
-    var path = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          Offset.zero & size,
-          const Radius.circular(AppTheme.radius),
-        ),
-      );
-    final x = stubWidth == null ? null : size.width - stubWidth!;
-    if (x != null) {
-      final cuts = Path()
-        ..addOval(Rect.fromCircle(center: Offset(x, 0), radius: _notch))
-        ..addOval(
-          Rect.fromCircle(center: Offset(x, size.height), radius: _notch),
-        );
-      path = Path.combine(PathOperation.difference, path, cuts);
-    }
-    if (punched) {
-      // 改札の鋏の切り込み: 上の縁を半円に欠く。右端は思い出の日付印を重ねるので、真ん中より少し右に
-      final hole = Path()
-        ..addOval(
-          Rect.fromCircle(
-            center: Offset((size.width - (stubWidth ?? 0)) * 0.55, 0),
-            radius: 7,
-          ),
-        );
-      path = Path.combine(PathOperation.difference, path, hole);
-    }
-    return path;
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final shape = _shape(size);
-    canvas.drawPath(shape, Paint()..color = colors.face);
-    // 地紋: 45 度の細い線を 7 間隔で
-    canvas.save();
-    canvas.clipPath(shape);
-    final line = Paint()
-      ..color = colors.jimon
-      ..strokeWidth = 1;
-    for (var d = -size.height; d < size.width; d += 7) {
-      canvas.drawLine(Offset(d, size.height), Offset(d + size.height, 0), line);
-    }
-    canvas.restore();
-    canvas.drawPath(
-      shape,
-      Paint()
-        ..color = colors.edge
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1,
-    );
-    final x = stubWidth == null ? null : size.width - stubWidth!;
-    if (x != null) {
-      final dash = Paint()
-        ..color = colors.perforation
-        ..strokeWidth = 2;
-      for (var y = _notch + 4; y < size.height - _notch - 4; y += 8) {
-        canvas.drawLine(
-          Offset(x, y),
-          Offset(x, math.min(y + 4, size.height)),
-          dash,
-        );
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_TicketPainter old) =>
-      old.colors != colors ||
-      old.ground != ground ||
-      old.stubWidth != stubWidth ||
-      old.punched != punched;
-}
-
-/// 切符の左上に付ける、枠で囲んだ小さな札 (「次のおでかけ」「行ったおでかけ」)。
+/// 切符の左上に付ける、淡いミントの小さな札 (「次のおでかけ」「行ったおでかけ」)。
 class TicketLabel extends StatelessWidget {
   const TicketLabel(this.text, {super.key});
 
@@ -187,8 +91,11 @@ class TicketLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.onSurface;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
-      decoration: BoxDecoration(border: Border.all(color: color)),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.primaryContainer,
+        borderRadius: BorderRadius.circular(8),
+      ),
       child: Text(
         text,
         style: TextStyle(
@@ -227,7 +134,7 @@ class TicketNumber extends StatelessWidget {
 }
 
 /// 思い出を残したときに、画面の真ん中で日付印を押す。上から押し下ろして少し沈み、止まったところで短く震わせる。
-/// 動きはアプリでここだけにする (docs/DESIGN.md の「動き」)。動きを減らす設定のときは、震わせるだけ。
+/// 画面いっぱいに出す動きはここだけにする (docs/DESIGN.md の「動き」)。動きを減らす設定のときは、震わせるだけ。
 Future<void> pressDateStamp(
   BuildContext context, {
   required int number,
@@ -350,17 +257,21 @@ class TicketDate extends StatelessWidget {
     this.date, {
     super.key,
     this.size = 30,
+    this.highlight = false,
     this.withYear = false,
   });
 
   final DateTime date;
   final double size;
   final bool withYear;
+  final bool highlight;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final color = Theme.of(context).colorScheme.onSurface;
+    final color = highlight
+        ? AppTheme.mint
+        : Theme.of(context).colorScheme.onSurface;
     final digits = withYear
         ? '${date.year}.${date.month}.${date.day}'
         : '${date.month}.${date.day}';
@@ -378,12 +289,26 @@ class TicketDate extends StatelessWidget {
           children: [
             Text(
               digits,
-              style: AppTheme.numerals(size, color: color, height: 1),
+              style: highlight
+                  ? TextStyle(
+                      fontSize: size,
+                      fontWeight: FontWeight.w900,
+                      height: 1,
+                      color: color,
+                    )
+                  : AppTheme.numerals(size, color: color, height: 1),
             ),
             const SizedBox(width: 6),
             Text(
-              DateFormat.EEEE(l.localeName).format(date),
-              style: TextStyle(fontSize: 13, color: color),
+              (highlight
+                      ? DateFormat.E(l.localeName)
+                      : DateFormat.EEEE(l.localeName))
+                  .format(date),
+              style: TextStyle(
+                fontSize: highlight ? 18 : 13,
+                fontWeight: highlight ? FontWeight.w700 : null,
+                color: color,
+              ),
             ),
           ],
         ),
@@ -392,20 +317,20 @@ class TicketDate extends StatelessWidget {
   }
 }
 
-/// あと何日 (半券に縦に積む。ふつうは朱)。
+/// あと何日 (半券に縦に積む。ふつうはローズ)。
 class TicketCountdown extends StatelessWidget {
   const TicketCountdown(this.days, {super.key, this.size = 60, this.color});
 
   final int days;
   final double size;
 
-  /// 文字の色。決まっていない日 (ホームの空いている日の案) は薄い色にする。ないときは朱。
+  /// 文字の色。決まっていない日 (ホームの空いている日の案) は薄い色にする。ないときはローズ。
   final Color? color;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final color = this.color ?? TicketColors.of(context).stamp;
+    final color = this.color ?? Theme.of(context).colorScheme.tertiary;
     const small = TextStyle(fontSize: 12, fontWeight: FontWeight.w700);
     if (days <= 1) {
       return Text(
@@ -435,7 +360,7 @@ class TicketCountdown extends StatelessWidget {
   }
 }
 
-/// 日付印。朱の丸に、上に行った場所、真ん中に 2 本の線で挟んだ通し番号 (No.6)。少し傾けて押す。
+/// 日付印。ローズの丸に、上に行った場所、真ん中に 2 本の線で挟んだ通し番号 (No.6)。少し傾けて押す。
 /// 行ったおでかけ (思い出) の印。決まりは docs/DESIGN.md の「形」の「日付印」。
 /// 2026-12-10 に、前の「ふたりで」と日付をやめた。日付は切符に大きく出ていて、ふたりで行くのは当たり前なので、
 /// 印に書いても何も伝わらなかった。通し番号は切符の右上から印に移した (同じものを 2 か所に出さない)。
@@ -459,7 +384,8 @@ class DateStamp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final color = TicketColors.of(context).stamp.withValues(alpha: 0.92);
+    final color = Theme.of(context).colorScheme.tertiary
+        .withValues(alpha: 0.92);
     final label = place == null || place!.isEmpty
         ? null
         // 8 文字までは縮めて入れる (「江の島の水族館」が切れないように)。それより長ければ切る

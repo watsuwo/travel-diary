@@ -150,7 +150,7 @@ void main() {
     expect(find.text('けんたの26歳の誕生日'), findsOneWidget);
   });
 
-  testWidgets('まだ答えていない今日の質問は、「答える」のボタン (藍の線) のある節で出す', (t) async {
+  testWidgets('まだ答えていない今日の質問は、「答える」のボタン (青緑の線) のある節で出す', (t) async {
     await t.pumpWidget(
       testApp(
         testOverrides(repo: MemoryAppRepository(seededData(withPartner: true))),

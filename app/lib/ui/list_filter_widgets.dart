@@ -35,7 +35,7 @@ class ListSearchField extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: Row(
         children: [
           Expanded(
@@ -118,7 +118,7 @@ class TabsWithSort extends StatelessWidget {
 }
 
 /// 一覧の上の切り替え (行きたい: 行きたい・行った・すべて / 思い出: タイムライン・アルバム・地図)。
-/// 枠で囲まず、選んでいるものを太く藍にして、下に藍の線を引く (改札の表示のように)。数は数字の書体で添える。
+/// 選択中の項目はミントの地に太字で示す。数は数字の書体で添える。
 /// 幅が足りないときは横に流せる。
 class ListTabs<T> extends StatelessWidget {
   const ListTabs({
@@ -169,7 +169,7 @@ class _ListTab extends StatelessWidget {
     final l = context.l10n;
     final theme = Theme.of(context);
     final color = selected
-        ? theme.colorScheme.primary
+        ? theme.colorScheme.onSecondaryContainer
         : theme.colorScheme.onSurfaceVariant;
     return Semantics(
       button: true,
@@ -182,49 +182,38 @@ class _ListTab extends StatelessWidget {
         onTap: onTap,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            // 下線を、文字の幅にそろえる
-            child: IntrinsicWidth(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: Container(
+            margin: const EdgeInsets.symmetric(vertical: 5, horizontal: 2),
+            decoration: BoxDecoration(
+              color: selected ? theme.colorScheme.secondaryContainer : null,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Center(
+              widthFactor: 1,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
                 children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Text(
-                        label,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          color: color,
-                          fontWeight: selected
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                        ),
+                  Text(
+                    label,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: color,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
+                  if (count != null) ...[
+                    const SizedBox(width: 4),
+                    Text(
+                      '$count',
+                      style: AppTheme.numerals(
+                        17,
+                        color: color,
+                        weight: selected ? FontWeight.w600 : FontWeight.w500,
                       ),
-                      if (count != null) ...[
-                        const SizedBox(width: 4),
-                        Text(
-                          '$count',
-                          style: AppTheme.numerals(
-                            17,
-                            color: color,
-                            weight: selected
-                                ? FontWeight.w600
-                                : FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  // 選んでいるものだけ、下に藍の線
-                  ColoredBox(
-                    color: selected ? color : Colors.transparent,
-                    child: const SizedBox(height: 3),
-                  ),
+                    ),
+                  ],
                 ],
               ),
             ),

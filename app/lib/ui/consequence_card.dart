@@ -114,7 +114,7 @@ class DestructiveActions extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // 取り消せない操作は紅の線と文字 (塗らない。docs/DESIGN.md の「色」)
+                  // 取り消せない操作は赤の線と文字 (塗らない。docs/DESIGN.md の「色」)
                   OutlinedButton(
                     key: submitKey,
                     style: OutlinedButton.styleFrom(

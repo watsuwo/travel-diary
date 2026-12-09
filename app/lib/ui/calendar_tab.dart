@@ -330,7 +330,7 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
 typedef _Special = ({String label, bool birthday});
 
 /// 一覧の 1 行 (予定・思い出・記念日で同じ形)。頭に、月の表の日と同じ色で薄く塗った四角とアイコン
-/// (予定と思い出は藍で行き先のタグ、記念日は朱で旗・誕生日はケーキ)、名前と、下の小さな行に行き先。
+/// (予定と思い出は青緑で行き先のタグ、記念日はローズで旗・誕生日はケーキ)、名前と、下の小さな行に行き先。
 /// 右に写真か「思い出にする」、押せる行は右端に「›」(2026-12-10。前の版で印と文字だけにしたら寂しかったので、
 /// 2026-12-09 より前のアイコンを、丸ではなく月の表の日と同じ四角に入れて戻した)。
 class _Entry extends StatelessWidget {
@@ -347,7 +347,7 @@ class _Entry extends StatelessWidget {
   final String title;
   final IconData icon;
 
-  /// 記念日・誕生日の行 (朱)。
+  /// 記念日・誕生日の行 (ローズ)。
   final bool special;
   final String? subtitle;
   final VoidCallback? onTap;
@@ -559,7 +559,7 @@ class _Legend extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final style = Theme.of(context).textTheme.labelSmall
         ?.copyWith(color: scheme.onSurfaceVariant);
-    // 月の表と同じ形 (薄く塗った四角に印) を、同じ大きさで並べる。予定は藍、記念日は朱。予定ありは灰色の輪だけ
+    // 月の表と同じ形 (薄く塗った四角に印) を、同じ大きさで並べる。予定は青緑、記念日はローズ。予定ありは灰色の輪だけ
     const size = 6.0;
     // 印は四角の真ん中に置く
     Widget swatch(Color color, Widget mark) => Container(

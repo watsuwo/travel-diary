@@ -254,7 +254,7 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
   }
 }
 
-/// はじめに出す面。薄い藍の面に、アイコンと同じ印 (AppMark)・アプリの名前・ひとこと。
+/// ログインと登録の共通見出し。
 /// 00 ログインの上に置く。ログインのない版 (Firebase につないでいない) では 01 ペアリングの上に置く。
 class WelcomePanel extends StatelessWidget {
   const WelcomePanel({super.key});
@@ -263,36 +263,32 @@ class WelcomePanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l = context.l10n;
-    final on = theme.colorScheme.onPrimaryContainer;
-    return Container(
-      color: theme.colorScheme.primaryContainer,
+    return WavePanel(
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 32, 24, 28),
+          padding: const EdgeInsets.fromLTRB(24, 32, 24, 0),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const ExcludeSemantics(child: AppMark(size: 72, framed: true)),
-              const SizedBox(height: 20),
               Semantics(
                 header: true,
                 child: Text(
                   l.appTitle,
+                  textAlign: TextAlign.center,
                   style: theme.textTheme.headlineLarge?.copyWith(
-                    color: on,
-                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               Text(
                 l.appTagline,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: on.withValues(alpha: 0.9),
-                  height: 1.6,
-                ),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyLarge?.copyWith(color: Colors.white),
               ),
+              const SizedBox(height: 16),
+              const WalkingPair(PairPose.walk, width: 156),
             ],
           ),
         ),

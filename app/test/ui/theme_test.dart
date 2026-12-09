@@ -28,6 +28,25 @@ void main() {
         }
       });
 
+      test('主ボタンと下のタブは明暗ともミントに青緑を使う', () {
+        final theme = scheme.brightness == Brightness.light
+            ? AppTheme.light
+            : AppTheme.dark;
+        final button = theme.filledButtonTheme.style!;
+        expect(button.backgroundColor!.resolve({}), AppTheme.mint);
+        expect(button.foregroundColor!.resolve({}), AppTheme.petrol);
+        expect(theme.navigationBarTheme.indicatorColor, AppTheme.mint);
+        expect(
+          theme.navigationBarTheme.iconTheme!.resolve({
+            WidgetState.selected,
+          })!.color,
+          AppTheme.petrol,
+        );
+        expect(
+          contrast(AppTheme.petrol, AppTheme.mint),
+          greaterThanOrEqualTo(4.5),
+        );
+      });
       test('メインの色の上の文字が読める', () {
         expect(
           contrast(scheme.onPrimary, scheme.primary),
@@ -35,29 +54,29 @@ void main() {
         );
       });
 
-      test('薄い藍の面の上の文字が読める', () {
+      test('薄い青緑の面の上の文字が読める', () {
         expect(
           contrast(scheme.onPrimaryContainer, scheme.primaryContainer),
           greaterThanOrEqualTo(4.5),
         );
       });
 
-      // 朱は「あと何日」などの文字にも使うので、地と切符の面の上で 4.5 以上
-      test('朱の文字が地と切符の面の上で読める', () {
+      // ローズは「あと何日」などの文字にも使うので、地と切符の面の上で 4.5 以上
+      test('ローズの文字が地と切符の面の上で読める', () {
         for (final bg in [scheme.surface, scheme.surfaceContainerLow]) {
           expect(contrast(scheme.tertiary, bg), greaterThanOrEqualTo(4.5));
         }
       });
 
-      // 紅 (危ない操作・エラー) は文字と線に使うので、地と切符の面の上で 4.5 以上。
-      // 朱 (日付印) と見分けられるよう、色相を 15 度以上離す
-      test('紅の文字が読め、朱と見分けられる', () {
+      // 赤 (危ない操作・エラー) は文字と線に使うので、地と切符の面の上で 4.5 以上。
+      // ローズ (日付印) と見分けられるよう、色相を 15 度以上離す
+      test('赤の文字が読め、ローズと見分けられる', () {
         for (final bg in [scheme.surface, scheme.surfaceContainerLow]) {
           expect(contrast(scheme.error, bg), greaterThanOrEqualTo(4.5));
         }
-        final shu = HSLColor.fromColor(scheme.tertiary).hue;
-        final beni = HSLColor.fromColor(scheme.error).hue;
-        final diff = (shu - beni).abs();
+        final rose = HSLColor.fromColor(scheme.tertiary).hue;
+        final red = HSLColor.fromColor(scheme.error).hue;
+        final diff = (rose - red).abs();
         expect(diff > 180 ? 360 - diff : diff, greaterThanOrEqualTo(15));
       });
 
@@ -70,7 +89,7 @@ void main() {
     });
   }
 
-  // 選んだ札は藍の地に白い文字、押すだけの札 (並べ替え) と選んでいない札は藍の文字
+  // 選んだ札はミントの地に青緑の文字、押すだけの札 (並べ替え) と選んでいない札は青緑の文字
   testWidgets('札の文字の色は、選んでいるかで変わる', (t) async {
     await t.pumpWidget(
       MaterialApp(
@@ -98,7 +117,7 @@ void main() {
         t.renderObject<RenderParagraph>(find.text(text)).text.style?.color;
     final scheme = AppTheme.lightScheme;
     expect(colorOf('並べ替え'), scheme.onSurface);
-    expect(colorOf('選んだ'), scheme.onPrimary);
+    expect(colorOf('選んだ'), scheme.onSecondaryContainer);
     expect(colorOf('選んでいない'), scheme.onSurface);
   });
 

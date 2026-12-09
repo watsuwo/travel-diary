@@ -16,6 +16,7 @@ import 'place_detail_screen.dart';
 import 'place_filter_sheet.dart';
 import 'place_row.dart';
 import 'save_place_sheet.dart';
+import 'app_mark.dart';
 
 /// 04 行きたい。行きたい・行った・すべてを切り替え、名前・地域で探し、タグ・地域・保存した人で絞り込み、並べ替える
 /// (docs/DESIGN.md「04 行きたい: 探す・絞り込む・並べ替える」)。
@@ -428,12 +429,12 @@ class _Empty extends StatelessWidget {
     final l = context.l10n;
     return EmptyGuide(
       key: const Key('places.empty'),
-      icon: Icons.bookmark_add_outlined,
+      pose: PairPose.map,
       title: l.placesEmptyTitle,
       body: l.placesEmptyBody,
       action: canAdd
           ? FilledButton.icon(
-              key: const Key('places.empty.save'),
+              key: const Key('places.add'),
               icon: const Icon(Icons.add),
               label: Text(l.placesEmptySave),
               onPressed: () => showSavePlaceSheet(context),

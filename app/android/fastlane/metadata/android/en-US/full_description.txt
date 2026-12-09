@@ -1,27 +1,22 @@
-A notebook for the places you saved and never went to: put them on a day you're both free, and stamp the date when you go.
-Photos are encrypted on your device, so even we can't see them. Either of you can end the pair on your own.
+Where should we go this weekend?
 
-When you find a place
-Save it straight from the share menu in Instagram, Google Maps and more. Places your partner saved show their name, so date ideas from both of you end up in one list. Search by name or area, and filter by tag, area or who saved it.
+Maybe it’s the bookshop you spotted on a walk, or the hot spring inn you’ve been talking about for months. Odekake Techo gives you and your partner a shared list of places to go, a calendar for your plans and an album for your photos.
 
-When you pick a day
-Tap "Go on this day" on a place to see the days neither of you has plans. The day you pick becomes a plan, and the place and date turn into a ticket on your home screen. Connect your device calendar and busy days are left out.
+Save ideas as you find them
+Use the share menu in a map or social app to save a place. Planning a day by the sea? Filter your list by area to see what else you’ve both saved nearby.
 
-The morning after
-We'll ask if you want to make it a memory. Pick only the photos you want to keep, and the memory gets a date stamp and goes into your album and map. Each memory ticket gets a serial number in the order you made it.
+Find a day that works
+Pick a place to see dates with no plans on your shared calendar. Connect your phone’s calendar to rule out busy days too. Once you’ve set a date, check the meeting time and the countdown on your home screen. Birthdays and anniversaries appear alongside your plans.
 
-A year later
-If you went somewhere a year ago today, we'll let you know that morning.
+Get weekend ideas around Tokyo
+Choose a departure station and tell the app what you enjoy. When you both have a free weekend, you can get a suggested itinerary. This feature currently covers the Tokyo area.
 
-Also
-- Answer one question a day. Once you've both answered, you can see each other's answers.
-- Count the days since you started dating and the days until birthdays. Add other yearly dates, like the day you first met.
+Look back together
+Choose photos from your day out and add the date and place. Your partner can add their photos to the same memory. Browse your album or revisit places on the map.
 
-Privacy, and if you split up
-This is an app for couples, so we decided up front what your partner can see and what happens after you end the pair.
-- From your device calendar, your partner only sees which dates are busy. Event titles, times and places stay private.
-- Your current location is never collected or shared.
-- Only the photos you choose are shared.
-- Photos are encrypted on your device. The keys are only on your two devices, so we can't see them.
-- Either of you can end the pair on your own. You can export your own posts for 30 days afterwards.
-- Lock the app with your fingerprint or face.
+Privacy
+- Connecting your phone’s calendar shares only the dates you’re busy. Event names, times and locations stay private.
+- The app doesn’t collect or share your current location.
+- You choose which photos to share. Photos are encrypted on your device, and only your two devices hold the keys.
+- Lock the app with fingerprint or face recognition.
+- Either partner can unpair. You have 30 days afterwards to export your own posts.

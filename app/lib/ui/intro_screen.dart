@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'l10n.dart';
+import 'app_mark.dart';
 
 /// 手帳を作った・招待コードで加わった直後に、使い方を 1 回だけ見せるか。
 /// アプリの中だけで覚える (すでに使っている人には出さない。開き直したら出さない)。
@@ -68,8 +69,9 @@ class IntroScreen extends ConsumerWidget {
           children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(24, 40, 24, 16),
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
                 children: [
+                  const Center(child: WalkingPair(PairPose.map, width: 124)),
                   Text(
                     l.introTitle,
                     style: theme.textTheme.headlineSmall?.copyWith(

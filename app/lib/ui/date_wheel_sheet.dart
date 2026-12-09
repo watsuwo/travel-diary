@@ -30,8 +30,8 @@ Future<DateTime?> pickDateWheel(
   ),
 );
 
-/// 回す欄 (年月日・時刻のホイール) の文字を、アプリの文字の色 (藍) にする。
-/// そのままだと iOS の標準の黒・白になり、まわりの藍の文字から浮くため。
+/// 回す欄 (年月日・時刻のホイール) の文字を、アプリの文字の色 (深い青緑) にする。
+/// そのままだと iOS の標準の黒・白になり、まわりの青緑の文字から浮くため。
 class WheelTheme extends StatelessWidget {
   const WheelTheme({super.key, required this.child});
 

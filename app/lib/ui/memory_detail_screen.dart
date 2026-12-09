@@ -105,7 +105,7 @@ class MemoryDetailScreen extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
               children: [
-                // 改札で鋏を入れた半券に、日付印を押す (docs/DESIGN.md の「形」の「切符」「日付印」)
+                // 思い出の面に、日付印を押す (docs/DESIGN.md の「形」の「切符」「日付印」)
                 _StampedTicket(
                   memory: memory,
                   place: places.firstOrNull?.name,
@@ -193,7 +193,6 @@ class _StampedTicket extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 140),
             child: TicketFace(
-              punched: true,
               padding: const EdgeInsetsDirectional.fromSTEB(
                 18,
                 16,

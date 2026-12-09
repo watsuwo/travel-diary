@@ -1,168 +1,114 @@
-# App Store のスクリーンショット (ja) を作る。1320x2868 (6.9 インチ)。
-# 使い方: python3 make_store_screenshots.py <画面の写真のフォルダ> [出力先]
-# 画面の写真は、見本のデータで撮った画面一覧 (app/integration_test/catalog/。撮り方はそこの README.md) の <画面ID>.png。
-# 見出しの文・使う画面・切符を置く高さ・順番は、下の items を直して作り直す。
-#
-# 見た目 (docs/DESIGN.md の「切符と日付印」。2026-12-09):
-# - アプリの画面を 1 枚まるごと全面に敷き、その上に横向きの切符を少し傾けて置く。見出しは切符に書く。
-#   似たアプリのスクリーンショットは「上に見出し、下に端末の枠ごとの画面」ばかりなので、その分け方をしない。
-#   切符は画面の空いているところ (たいてい下のほう) に、手で置いたように傾けて重ねる。
-# - 見出しは「何ができるか」をそのまま短く言う。画面の中の店の名前や日付、札の言葉 (貯める・決める) は使わない
-#   (具体的すぎたり言葉が短すぎたりして、意味が伝わらなかった)。「ふたりの〜」「ひと目で」「振り返る」で飾らない。
-# - 切符は藍の地に白い文字 (明るい画面の上で、縮小しても浮くように)。朱は日付印だけ (1 枚目の切符と、日付印の画面)。藍の上の朱はアイコンと同じ明るい朱。
-import glob, os, sys
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+"""日本語のストア画像を作成。python3 make_store_screenshots.py <catalogの撮影先> [出力先]
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = sys.argv[1].rstrip('/') + '/'
-OUT = (sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'screenshots', 'ja')).rstrip('/') + '/'
-FONTS = os.path.join(HERE, '..', '..', 'assets', 'fonts')
-ICON = os.path.join(HERE, '..', 'Runner', 'Assets.xcassets', 'AppIcon.appiconset', 'Icon-App-1024x1024@1x.png')
-os.makedirs(OUT, exist_ok=True)
+素材は app/integration_test/catalog/README.md の iPhone 18 Pro で撮影。
+Chrome はアイコンの生成と共通。別の場所にある場合は CHROME で指定する。
+"""
+import argparse
+import os
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
 
-W, H = 1320, 2868
-AI = (0x1F, 0x3A, 0x68)        # 藍
-FACE = (0xF8, 0xFA, 0xF6)      # アプリの切符の面 (ここでは文字の色)
-TICKET = AI                    # スクリーンショットの切符は藍 (明るい画面の上で浮くように)
-TICKET_HATCH = (0x27, 0x45, 0x77)
-SOFT = (0xC4, 0xCF, 0xE2)      # 藍の上の補足の文字
-PERF_LINE = (0x5A, 0x72, 0x9C)
-SHU_ON_AI = (0xE0, 0x57, 0x4B) # 藍の上の朱 (アイコンと同じ)
-INK = (0x1D, 0x2B, 0x45)
-SUB = (0x56, 0x62, 0x7A)
-LINE = (0xCB, 0xD3, 0xCB)
-SHU = (0xC4, 0x35, 0x2B)
+from PIL import Image
 
-def noto(size, weight):
-    f = ImageFont.truetype(os.path.join(FONTS, 'NotoSansJP-VariableFont_wght.ttf'), size)
-    f.set_variation_by_axes([weight])
-    return f
-
-def barlow(size):
-    return ImageFont.truetype(os.path.join(FONTS, 'BarlowCondensed-SemiBold.ttf'), size)
-
-head_font = noto(92, 800)
-sub_font = noto(40, 500)
-stub_no = barlow(96)
-stub_small = noto(26, 700)
-stamp_text = noto(28, 700)
-stamp_num = barlow(42)
-
-# (ファイル名, 画面, 見出し, 補足, 切符の上の端の高さ, 傾き (度))
-items = [
-    ('01_about', 'H01', None, None, 1420, -3),
-    ('02_places', 'P01', '行きたいお店を\nふたりでメモ', '相手が保存したお店も、同じリストに入ります', 1760, 3),
-    ('03_save', 'P36', 'SNSで見つけたら\nそのまま保存', 'ほかのアプリの「共有」ボタンから入ります', 1800, -3),
-    ('04_free_days', 'P16', '空いている日が\nすぐわかる', 'ふたりの予定を見て、行ける日を出します', 1700, 3),
-    ('05_stamp', 'M11', '行った日の写真を\n日付つきで残す', '残したい写真だけを選べます', 1800, 3),
-    ('06_calendar', 'C01', '予定と記念日を\nふたりで共有', '付き合って何日目かも数えます', 1990, -3),
-    ('07_map', 'M08', '行った場所が\n地図にたまる', '1年前の同じ日には、お知らせが届きます', 1870, 3),
-    ('08_privacy', 'S12', '写真は暗号化\n運営にも見えない', 'ペアの解除も、ひとりでできます', 2060, -3),
+HERE = Path(__file__).resolve().parent
+FONT = HERE.parents[1] / 'assets/fonts/NotoSansJP-VariableFont_wght.ttf'
+ART = HERE.parents[2] / 'firebase/hosting/assets/coast.svg'
+CHROME = os.environ.get('CHROME', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
+SIZE = (1320, 2868)
+# 保存名、画面ID、見出し、補足、背景
+PAGES = [
+    ('01_about', 'H01', '次の休み、<br>どこ行こう？', 'カップルの予定・写真共有アプリ', 'coast'),
+    ('02_places', 'P01', '行きたい場所を<br>ふたりで持ち寄る', 'SNSの「共有」からリストに保存。', 'cream'),
+    ('03_calendar', 'C01', '次のデートも、<br>ふたりの記念日も', '同じカレンダーで予定を確認。', 'blush'),
+    ('04_free_days', 'P16', 'ふたりとも<br>空いている日は？', '予定のある日を除いて、候補を表示。', 'mint'),
+    ('05_weekend', 'W01', '週末のプランに<br>迷ったら', '東京周辺のお出かけコースを提案。', 'cream'),
+    ('06_photos', 'M26', 'その日の写真が<br>すぐ見つかる', 'ふたりで見たい写真だけを共有。', 'blush'),
+    ('07_stamp', 'M11', 'ふたりの写真を<br>同じ思い出に', '行き先と日付を添えて残せます。', 'mint'),
+    ('08_album', 'M09', 'あの日の景色を<br>もう一度', 'ふたりの写真をアルバムで振り返る。', 'cream'),
 ]
 
-def clean(shot):
-    # 開発用の版で撮った写真の右上の「DEBUG」の帯を、その下の地の色で消す
-    d = ImageDraw.Draw(shot)
-    d.rectangle((shot.width - 260, 0, shot.width, 175), fill=shot.getpixel((shot.width - 280, 20)))
-    return shot
 
-def hatch(img, box, color, step=22):
-    # 切符の面と同じ、細い斜めの地紋
-    x0, y0, x1, y1 = box
-    layer = img.crop(box)
-    d = ImageDraw.Draw(layer)
-    h = y1 - y0
-    for x in range(-h, x1 - x0, step):
-        d.line((x, 0, x + h, h), fill=color, width=2)
-    img.paste(layer, (x0, y0))
+def layout(source, title, caption, theme, screen):
+    return f"""<!doctype html><html lang="ja"><meta charset="utf-8">
+<style>
+@font-face {{font-family:Noto;src:url("{FONT.as_uri()}");font-weight:100 900}}
+* {{box-sizing:border-box;margin:0}}
+body {{font-family:Noto,sans-serif;text-align:center;color:#173e48;overflow:hidden}}
+.cream {{background:#fff5e6;--dot:#ffbbbd;--line:#9de0ce}}
+.blush {{background:#ffedee;--dot:#9de0ce;--line:#ffafbb}}
+.mint,.coast {{background:#d6f5ee;--dot:#ffbbbd;--line:#ffa9a9}}
+h1 {{margin-top:90px;font-size:119px;font-weight:850;line-height:1.26;letter-spacing:.015em}}
+h1:after {{content:"";display:block;margin:16px auto 38px;width:590px;
+height:16px;background:var(--line);border-radius:50%;transform:rotate(-2deg)}}
+p {{font-size:51px;font-weight:600;line-height:1.45}}
+.phone {{position:absolute;top:635px;left:50%;transform:translateX(-50%);width:1110px;
+background:#173e48;border:20px solid #173e48;border-radius:126px;
+box-shadow:22px 38px #173e481c;overflow:hidden}}
+/* カタログのステータス領域とホームインジケータの余白だけを除く */
+.phone img {{width:100%;display:block;margin:-14.93% 0 -8.79%}}
+body:before,body:after {{content:"";position:absolute;z-index:-1;border-radius:50%}}
+body:before {{width:1000px;height:1000px;right:-455px;top:796px;background:var(--dot)}}
+body:after {{width:790px;height:790px;left:-345px;bottom:62px;background:var(--line)}}
+.blush:before {{left:-455px}}
+.blush:after {{left:auto;right:-345px}}
+.ticks {{position:absolute;width:133px;left:29px;top:538px}}
+.coast {{background:#fcf9f4}}
+.coast header {{background:#d6f5ee url("{ART.as_uri()}") no-repeat center bottom;
+background-size:100% auto;height:1190px;position:relative}}
+.coast h1 {{position:relative;margin:0;padding-top:117px;font-size:120px;line-height:1.19}}
+.coast h1:after {{margin-top:9px}}
+.coast p {{position:absolute;top:42px;width:100%;font-size:47px}}
+.coast .phone {{width:905px;top:1090px}}
+.coast .ticks,.coast:before,.coast:after {{display:none}}
+/* 空き日の一覧は下の空白を省き、日付を大きく見せる。 */
+.P16 .phone {{width:1210px;top:669px;height:1510px}}
+.P16 .ticks {{left:8px}}
+.pair {{display:none}}
+.P16 .pair {{display:block;position:absolute;top:2315px;width:490px;left:415px}}
+</style><body class="{theme} {screen}">
+<header><h1>{title}</h1><p>{caption}</p></header>
+<svg class="ticks" viewBox="0 0 55 62"><path d="M12 16l16 17M3 45l19 5M41 5l2 19"
+stroke="#ea7984" stroke-width="5" stroke-linecap="round"/></svg>
+<div class="phone"><img src="{source.as_uri()}"></div>
+<svg class="pair" viewBox="210 160 302 215">
+<use href="{ART.as_uri()}#friend" x="280" y="260" color="#9de0ce"/>
+<use href="{ART.as_uri()}#friend" x="422" y="267" color="#f6aec5"/>
+</svg></body></html>"""
 
-def stamp_layer(r, top, bottom, angle):
-    # 朱の日付印 (アプリの印と同じ二重の丸)
-    size = r * 2 + 8
-    layer = Image.new('RGBA', (size, size), (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer)
-    o, col = 4, SHU_ON_AI + (245,)
-    d.ellipse((o, o, o + r * 2, o + r * 2), outline=col, width=6)
-    d.ellipse((o + 15, o + 15, o + r * 2 - 15, o + r * 2 - 15), outline=col, width=2)
-    w1 = d.textlength(top, font=stamp_text)
-    w2 = d.textlength(bottom, font=stamp_num)
-    d.text((o + r - w1 / 2, o + r - 50), top, font=stamp_text, fill=col)
-    d.text((o + r - w2 / 2, o + r - 6), bottom, font=stamp_num, fill=col)
-    return layer.rotate(angle, resample=Image.BICUBIC, expand=True)
 
-def ticket(width, height, no, draw_body, stamp=None):
-    # 横向きの切符。右に半券 (通し番号)、そのあいだにミシン目、上下に鋏の切り込み
-    t = Image.new('RGBA', (width, height), (0, 0, 0, 0))
-    d = ImageDraw.Draw(t)
-    d.rounded_rectangle((0, 0, width - 1, height - 1), radius=28, fill=TICKET + (255,))
-    stub = 230
-    px = width - stub
-    face = Image.new('RGB', (width, height), TICKET)
-    hatch(face, (24, 24, px - 24, height - 24), TICKET_HATCH)
-    mask = t.split()[3]
-    t.paste(face, (0, 0), mask)
-    d = ImageDraw.Draw(t)
-    for y in (0, height):
-        d.ellipse((px - 26, y - 26, px + 26, y + 26), fill=(0, 0, 0, 0))
-    for y in range(40, height - 40, 26):
-        d.line((px, y, px, y + 13), fill=PERF_LINE + (255,), width=4)
-    n = f'{no:02d}'
-    d.text((px + (stub - d.textlength(n, font=stub_no)) / 2, height / 2 - 92), n, font=stub_no, fill=FACE + (255,))
-    s = 'お出かけ手帳'
-    d.text((px + (stub - d.textlength(s, font=stub_small)) / 2, height / 2 + 30), s, font=stub_small, fill=SOFT + (255,))
-    draw_body(t, d, px)
-    if stamp:
-        sl = stamp_layer(*stamp)
-        t.alpha_composite(sl, (px - sl.width + 20, 10))
-    return t
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('shots', type=Path)
+    parser.add_argument('output', nargs='?', type=Path, default=HERE/'screenshots/ja')
+    args = parser.parse_args()
+    for asset in (ART, FONT):
+        if not asset.is_file():
+            raise FileNotFoundError(asset)
+    with TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        page = work / 'store.html'
+        for name, screen, title, caption, theme in PAGES:
+            source = (args.shots / f'{screen}.png').resolve()
+            with Image.open(source) as image:
+                if image.size != (1206, 2622):
+                    raise ValueError(f'{source}: 1206×2622 の素材が必要です')
+            page.write_text(layout(source, title, caption, theme, screen), encoding='utf-8')
+            target = work / f'{name}.png'
+            subprocess.run([
+                CHROME, '--headless=new', '--no-first-run', '--disable-gpu',
+                '--disable-background-networking', '--allow-file-access-from-files', '--hide-scrollbars',
+                f'--user-data-dir={work}/profile', '--force-device-scale-factor=1',
+                '--window-size=1320,2868', '--virtual-time-budget=1500',
+                f'--screenshot={target}', page.as_uri(),
+            ], check=True, timeout=45)
+            with Image.open(target) as image:
+                if image.size != SIZE or image.mode != 'RGB':
+                    raise ValueError(f'{target}: {image.size}, {image.mode}')
+        args.output.mkdir(parents=True, exist_ok=True)
+        for target in work.glob('*.png'):
+            (args.output / target.name).write_bytes(target.read_bytes())
 
-def place(canvas, t, top, angle):
-    # 傾けて、影を付けて置く
-    rot = t.rotate(angle, resample=Image.BICUBIC, expand=True)
-    shadow = Image.new('RGBA', rot.size, (0, 0, 0, 0))
-    shadow.putalpha(rot.split()[3].point(lambda a: a * 0.35))
-    shadow = shadow.filter(ImageFilter.GaussianBlur(22))
-    x = (W - rot.width) // 2
-    canvas.alpha_composite(shadow, (x + 6, top + 22))
-    canvas.alpha_composite(rot, (x, top))
 
-def heading_body(head, sub):
-    def draw(t, d, px):
-        y = 70
-        for ln in head.split('\n'):
-            d.text((72, y), ln, font=head_font, fill=FACE + (255,))
-            y += 126
-        d.text((72, y + 18), sub, font=sub_font, fill=SOFT + (255,))
-    return draw
-
-def about_body(t, d, px):
-    icon = Image.open(ICON).convert('RGB').resize((112, 112), Image.LANCZOS)
-    m = Image.new('L', (112, 112), 0)
-    ImageDraw.Draw(m).rounded_rectangle((0, 0, 111, 111), radius=26, fill=255)
-    t.paste(icon, (72, 64), m)
-    d.text((210, 84), 'お出かけ手帳', font=noto(56, 800), fill=FACE + (255,))
-    y = 230
-    for ln in ['行きたいお店に、', 'ちゃんと行ける手帳']:
-        d.text((72, y), ln, font=noto(84, 800), fill=FACE + (255,))
-        y += 110
-    y += 30
-    d.line((72, y, px - 60, y), fill=PERF_LINE + (255,), width=3)
-    y += 40
-    for n, text in [('1', 'SNSで見つけたお店を保存'), ('2', 'ふたりが空いている日に予定を入れる'), ('3', '行った日の写真を、日付つきで残す')]:
-        d.text((72, y - 10), n, font=barlow(64), fill=SHU_ON_AI + (255,))
-        d.text((132, y), text, font=noto(40, 700), fill=FACE + (255,))
-        y += 78
-
-for i, (name, code, head, sub, top, angle) in enumerate(items):
-    f = glob.glob(SRC + code + '.png') + glob.glob(SRC + code + '_*.png')
-    shot = clean(Image.open(f[0]).convert('RGB')).resize((W, H), Image.LANCZOS)
-    canvas = shot.convert('RGBA')
-    if head is None:
-        # 1 枚目: アプリ全体を言う大きな切符。日付印を押す
-        t = ticket(1220, 760, i + 1, about_body, stamp=(104, 'お出かけ手帳', '26.12.06', -12))
-    else:
-        stamp = None  # 日付印の 1 枚は、画面の切符にもう押してある
-        t = ticket(1220, 500, i + 1, heading_body(head, sub), stamp=stamp)
-    place(canvas, t, top, angle)
-    canvas.convert('RGB').save(OUT + name + '.png', optimize=True)
-    print(name, canvas.size, os.path.getsize(OUT + name + '.png') // 1024, 'KB')
+if __name__ == '__main__':
+    main()

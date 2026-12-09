@@ -27,7 +27,9 @@ SHOT_DIR=<出力先> flutter drive -d <UDID> \
 `<出力先>/<ID>.png` が書き出される。一部だけなら `--target=integration_test/catalog/p_test.dart` のように分けて指定する。
 全部で約 11 分 (ビルドは別。初回は SwiftPM の取得でさらに数分から十数分)。
 
-ストアのスクリーンショットは、撮ったフォルダを渡して作る。
+ストアのスクリーンショットは、撮ったフォルダを渡して作る。Python 3 と Pillow、Google Chrome を使う。Chrome の場所が macOS の標準と違う場合は環境変数 `CHROME` に実行ファイルのパスを指定する。
+
+日本語版の素材は掲載順に H01、P01、C01、P16、W01、M26、M11、M09。1206×2622 の撮影画像と紹介サイトの `firebase/hosting/assets/coast.svg` から、1320×2868 の PNG を8枚出力する。差し替えるときは出力先に古いファイルが残っていないかも確認する。
 
 ```
 python3 app/ios/fastlane/make_store_screenshots.py <出力先>

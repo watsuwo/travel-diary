@@ -123,8 +123,8 @@ class _GoogleMapViewState extends State<GoogleMapView> {
           Marker(
             markerId: MarkerId(pin.id),
             position: _latLng(pin.location),
-            // 藍 (DESIGN.md「色」の primary) に近い色相。朱は日付印などだけに使うので、ピンには使わない
-            icon: BitmapDescriptor.defaultMarkerWithHue(218),
+            // 深い青緑 (DESIGN.md「色」の primary) に近い色相。ローズは日付印などだけに使うので、ピンには使わない
+            icon: BitmapDescriptor.defaultMarkerWithHue(192),
             infoWindow: InfoWindow(
               title: pin.title,
               onTap: c.onPinTap == null ? null : () => c.onPinTap!(pin.id),

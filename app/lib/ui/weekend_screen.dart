@@ -10,6 +10,7 @@ import 'l10n.dart';
 import 'plan_timeline.dart';
 import 'section_heading.dart';
 import 'weekend_actions.dart';
+import 'app_mark.dart';
 
 /// 12 週末の案。1 案のタイムライン・なぜ今・予算。「この案で行く」は下に固定し、本文はその上でスクロールする
 /// (docs/DESIGN.md の「12 週末の案」)。ホームのカードと、木曜の夜の通知から開く。
@@ -24,7 +25,17 @@ class WeekendScreen extends ConsumerWidget {
     final s = weekend.value?.suggestion;
     final open = s != null && !s.accepted && !s.date.isBefore(today);
     return Scaffold(
-      appBar: AppBar(title: Text(l.weekendTitle)),
+      appBar: AppBar(
+        title: Text(l.weekendTitle),
+        actions: [
+          if (MediaQuery.sizeOf(context).width >= 360 &&
+              MediaQuery.textScalerOf(context).scale(22) < 29)
+            const Padding(
+              padding: EdgeInsets.only(right: 16),
+              child: WalkingPair(PairPose.flag, width: 80),
+            ),
+        ],
+      ),
       body: switch (weekend) {
         // 読めなかったら、もう一度読み込めるようにする (行き止まりにしない)
         AsyncError() when s == null => _Message(
@@ -82,7 +93,7 @@ class _Body extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           s.title,
-          style: theme.textTheme.headlineSmall?.copyWith(
+          style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.w700,
           ),
         ),

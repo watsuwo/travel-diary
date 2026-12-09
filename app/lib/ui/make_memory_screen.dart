@@ -374,7 +374,6 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
       );
     }
     // 押した写真は、下の「残す写真」に移る (候補には残さない。同じ写真を 2 か所に出さない)
-    final scheme = Theme.of(context).colorScheme;
     final shelf = [
       for (final c in candidates)
         if (!_chosen.contains(c.id)) c,
@@ -411,47 +410,21 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
               child: Stack(
                 children: [
                   _thumbnail(c.id),
-                  // 押せる範囲は 48、見た目は小さな四角
-                  PositionedDirectional(
-                    start: 0,
+                  Positioned(
+                    left: 0,
                     bottom: 0,
                     child: IconButton(
                       key: Key('memory.preview.${c.id}'),
                       tooltip: l.makeMemoryPreviewTooltip,
                       onPressed: () => _preview(c.id),
-                      style: IconButton.styleFrom(
-                        minimumSize: const Size.square(48),
-                        tapTargetSize: MaterialTapTargetSize.padded,
-                      ),
-                      icon: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: scheme.surfaceContainerLow.withValues(
-                            alpha: 0.9,
-                          ),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(2),
-                          child: Icon(
-                            Icons.zoom_in,
-                            size: 18,
-                            color: scheme.onSurface,
-                          ),
-                        ),
-                      ),
+                      style: _photoButtonStyle(Alignment.bottomLeft),
+                      icon: const _PhotoBadge(Icons.zoom_in),
                     ),
                   ),
-                  // 押すと残す写真に入ると分かる「+」
-                  Positioned(
-                    right: 4,
-                    top: 4,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: scheme.primary,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Icon(Icons.add, color: scheme.onPrimary, size: 20),
-                    ),
+                  const Positioned(
+                    right: 5,
+                    top: 5,
+                    child: _PhotoBadge(Icons.add),
                   ),
                 ],
               ),
@@ -560,7 +533,6 @@ class _RemovablePhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Stack(
       children: [
         ClipRRect(
@@ -570,27 +542,44 @@ class _RemovablePhoto extends StatelessWidget {
         Positioned(
           right: 0,
           top: 0,
-          // 押せる範囲は 48 (DESIGN.md「使いやすさ」)、見た目は写真の隅の小さな四角
           child: IconButton(
             tooltip: context.l10n.makeMemoryRemovePhoto,
-            style: IconButton.styleFrom(
-              minimumSize: const Size.square(48),
-              tapTargetSize: MaterialTapTargetSize.padded,
-            ),
-            icon: DecoratedBox(
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerLow.withValues(alpha: 0.9),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(4),
-                child: Icon(Icons.close, size: 16, color: scheme.onSurface),
-              ),
-            ),
+            style: _photoButtonStyle(Alignment.topRight),
+            icon: const _PhotoBadge(Icons.close),
             onPressed: onRemove,
           ),
         ),
       ],
+    );
+  }
+}
+
+// 写真を覆う面は小さくし、操作できる領域は48のまま隅に寄せる。
+ButtonStyle _photoButtonStyle(Alignment alignment) => IconButton.styleFrom(
+  fixedSize: const Size.square(48),
+  padding: const EdgeInsets.all(5),
+  alignment: alignment,
+);
+
+class _PhotoBadge extends StatelessWidget {
+  const _PhotoBadge(this.icon);
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final add = icon == Icons.add;
+    final ink = add ? colors.onSecondaryContainer : colors.onSurface;
+    return Container(
+      width: 26,
+      height: 26,
+      decoration: BoxDecoration(
+        color: add ? colors.secondaryContainer : colors.surfaceContainerLow,
+        border: Border.all(color: ink.withValues(alpha: .55)),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Icon(icon, color: ink, size: 18),
     );
   }
 }
