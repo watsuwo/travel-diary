@@ -245,6 +245,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarLegendSpecial => 'Anniversary';
 
   @override
+  String get calendarBirthday => 'Birthday';
+
+  @override
+  String get calendarOpenMemoryTooltip => 'Open memory';
+
+  @override
   String get calendarLegendBusy => 'Busy';
 
   @override
@@ -385,9 +391,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memoriesEmpty => 'No memories yet.';
 
   @override
-  String get memoriesAddPhotoTooltip => 'Add photos';
-
-  @override
   String memoriesPhotoCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -397,6 +400,9 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get memoriesAddPhotoTooltip => 'Add photos';
 
   @override
   String get memoryDeleted => 'This memory was deleted';
@@ -1127,7 +1133,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountExportHint =>
-      'If you want to keep your posts, export them before deleting.';
+      'Save the places, plans, memories and photos you made as files. You can\'t export them after deleting.';
+
+  @override
+  String get deleteAccountBeforeHeading => 'Before you delete';
+
+  @override
+  String get deleteAccountBeforeKey => 'Changing phones? Keep your photo key';
+
+  @override
+  String get deleteAccountBeforeKeyDetail =>
+      'You don\'t need to delete your account to change phones. Sign in with the same account on the new phone and enter this key to open your photos.';
+
+  @override
+  String get deleteAccountBeforePartnerPhotos => 'Save your partner\'s photos';
+
+  @override
+  String get deleteAccountBeforePartnerPhotosDetail =>
+      'Your partner\'s posts are not included in the export. Open the photos you want to keep and save them to your phone.';
 
   @override
   String get deleteAccountSubmit => 'Delete account';
@@ -1370,6 +1393,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get placeStubPlanned => 'Going';
+
+  @override
+  String get placeStubVisited => 'Visited';
+
+  @override
+  String get placeStubUndecided => 'No date';
+
+  @override
   String get placesStatusTodo => 'Want to go';
 
   @override
@@ -1496,21 +1528,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get howToFlowHeading => 'What you can do';
 
   @override
-  String get howToPlacesTitle => 'Places to go (someday)';
+  String get howToPlacesTitle => 'Save places to go';
 
   @override
   String get howToPlacesBody =>
       'Save places you want to go together. Places your partner saved show who saved them. Places you have been move to the Visited list.';
 
   @override
-  String get howToPlansTitle => 'Make a plan (upcoming)';
+  String get howToPlansTitle => 'Make a plan';
 
   @override
   String get howToPlansBody =>
       'Tap \"Go on this day\" on a place to pick from the days you\'re both free. Plans go on the calendar.';
 
   @override
-  String get howToMemoriesTitle => 'Keep a memory (past)';
+  String get howToMemoriesTitle => 'Keep a memory';
 
   @override
   String get howToMemoriesBody =>
@@ -1537,6 +1569,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String calendarMonthPlans(String month) {
     return 'Plans in $month';
+  }
+
+  @override
+  String calendarMonthSpecials(String month) {
+    return 'Anniversaries in $month';
   }
 
   @override
@@ -1741,7 +1778,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeUpcomingTitle => 'Coming up';
+  String get homeUpcomingTitle => 'Upcoming';
 
   @override
   String get mapPickSearchLabel => 'Search by address, station, or landmark';
@@ -2135,9 +2172,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get holidayShortCitizens => 'Day off';
 
   @override
-  String get ticketStampTogether => 'Together';
-
-  @override
   String get daysLeftBefore => 'In';
 
   @override
@@ -2145,6 +2179,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memoryTicketLabel => 'Past outing';
+
+  @override
+  String get ticketNumberPrefix => 'No.';
 
   @override
   String ticketNumber(int number) {

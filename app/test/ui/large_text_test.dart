@@ -76,14 +76,20 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('場所の行の補足 (行く予定の日など) は、切らずに折り返す', (t) async {
+  testWidgets('行きたい場所の切符の名前と補足は、1 行で切らずに折り返す', (t) async {
     await pumpLarge(t);
     await openTab(t, '行きたい');
-    final status = find.descendant(
-      of: find.byType(PlaceRow),
-      matching: find.textContaining('に行く予定'),
+    final texts = t.widgetList<Text>(
+      find.descendant(
+        of: find.byType(PlaceRow).first,
+        matching: find.byType(Text),
+      ),
     );
-    expect(t.widget<Text>(status).maxLines, greaterThan(1));
+    expect(texts, isNotEmpty);
+    for (final text in texts) {
+      expect(text.maxLines ?? 2, greaterThan(1), reason: text.data);
+    }
+    expect(t.takeException(), isNull);
   });
 
   group('ホーム', () {

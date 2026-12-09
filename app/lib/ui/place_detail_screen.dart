@@ -246,40 +246,44 @@ class PlaceDetailScreen extends ConsumerWidget {
           ],
         ],
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: planned == null
-              ? FilledButton.icon(
-                  key: const Key('place.schedule'),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(52),
-                  ),
-                  icon: const Icon(Icons.event_available),
-                  label: Text(l.placeSchedule),
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => DatePickScreen(place: place),
-                    ),
-                  ),
-                )
-              // 予定があれば、その日をカレンダーで開く (同じ場所に予定を重ねない)
-              : FilledButton.icon(
-                  key: const Key('place.viewPlan'),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(52),
-                  ),
-                  icon: const Icon(Icons.event),
-                  label: Text(l.placeViewPlan),
-                  onPressed: () {
-                    Navigator.of(context).popUntil((r) => r.isFirst);
-                    ref
-                        .read(homeRequestProvider.notifier)
-                        .showDay(planned.date);
-                  },
-                ),
-        ),
-      ),
+      // 行った場所 (予定はなく、行ったことがある) には「この日行く」を出さない。「行った」と並ぶと矛盾して見えるため
+      // (2026-12-10)。もう一度行くときは、カレンダーの「追加」で予定を作り、この場所を選ぶ
+      bottomNavigationBar: planned == null && visited != null
+          ? null
+          : SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: planned == null
+                    ? FilledButton.icon(
+                        key: const Key('place.schedule'),
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size.fromHeight(52),
+                        ),
+                        icon: const Icon(Icons.event_available),
+                        label: Text(l.placeSchedule),
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => DatePickScreen(place: place),
+                          ),
+                        ),
+                      )
+                    // 予定があれば、その日をカレンダーで開く (同じ場所に予定を重ねない)
+                    : FilledButton.icon(
+                        key: const Key('place.viewPlan'),
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size.fromHeight(52),
+                        ),
+                        icon: const Icon(Icons.event),
+                        label: Text(l.placeViewPlan),
+                        onPressed: () {
+                          Navigator.of(context).popUntil((r) => r.isFirst);
+                          ref
+                              .read(homeRequestProvider.notifier)
+                              .showDay(planned.date);
+                        },
+                      ),
+              ),
+            ),
     );
   }
 }

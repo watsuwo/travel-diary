@@ -1,4 +1,5 @@
 // 行きたい場所の 1 行の見た目。状態は呼ぶ側が求めて渡す (全体の状態や画面遷移を知らないので、どの一覧でも使える)。
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/models.dart';
@@ -6,6 +7,8 @@ import '../domain/planning.dart';
 import 'format.dart';
 import 'l10n.dart';
 import 'list_filter_widgets.dart' show largeText;
+import 'theme.dart';
+import 'ticket.dart';
 
 /// 予定か行った日の一言 (「5月11日(土)に行く予定」「4月20日(土)に行った」)。どちらもなければ null。
 String? placeStatusText(AppLocalizations l, PlaceVisit visit, DateTime today) {
@@ -18,22 +21,24 @@ String? placeStatusText(AppLocalizations l, PlaceVisit visit, DateTime today) {
   return null;
 }
 
-/// 行きたい場所の 1 行。地の上に区切りの線で並べる (カードにのせず、行の頭に丸いアイコンも置かない)。
-/// 名前を太く、その下に地域とタグを補足として小さく、さらに下に [status] と [savedBy] (相手が保存したとき) を
-/// 「・」でつながず、それぞれ小さな印を添えて分けて置く。
+/// 行きたい場所の 1 枚。行き先の切符の形にする (2026-12-10。前は地の上に区切りの線で名前と補足を並べただけで、
+/// 寂しく見えた)。左に札 (タグ)・太い名前・地域・だれが保存したか、右の半券に行く日 (予定があれば)・行った日・
+/// 「日付未定」を置く。行った場所は改札の鋏を入れた切符にする。札・半券のどちらも、色の付いた丸のアイコンは使わない。
 class PlaceRow extends StatelessWidget {
   const PlaceRow({
     super.key,
     required this.place,
-    this.status,
+    this.visit = PlaceVisit.none,
+    required this.today,
     this.savedBy,
     this.onTap,
   });
 
   final Place place;
 
-  /// 予定か行った日の一言 ([placeStatusText])。
-  final String? status;
+  /// 予定と行った日。
+  final PlaceVisit visit;
+  final DateTime today;
 
   /// 相手が保存した場所なら、相手の呼び名。
   final String? savedBy;
@@ -45,79 +50,128 @@ class PlaceRow extends StatelessWidget {
     final l = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    // 文字を大きくしているときは、補足の行を折り返して全部出す (行く予定の日などが切れないように)
+    // 文字を大きくしているときは、補足を折り返して全部出す
     final lines = largeText(context) ? 3 : 1;
     final small = theme.textTheme.bodySmall?.copyWith(
       color: scheme.onSurfaceVariant,
     );
-    // タグと地域は「・」でつながず、それぞれ印を付けて並べる (docs/DESIGN.md の「方針」)。
-    // どちらもなければ、その行は出さない (空の行が残ると、名前が上に寄って、行の真ん中に来ない)
-    final detail = [
-      if (place.tag case final tag?)
-        PlaceMeta(
-          // 種類ごとのアイコンは行の頭に並んで目立つので使わず、どのタグも同じ札の印にする
-          icon: Icons.sell_outlined,
-          text: placeTagLabel(l, tag),
-          lines: lines,
-          style: small,
-          iconColor: scheme.onSurfaceVariant,
-        ),
-      if (place.area case final area?)
-        PlaceMeta(
-          icon: Icons.place_outlined,
-          text: area.label,
-          lines: lines,
-          style: small,
-          iconColor: scheme.onSurfaceVariant,
-        ),
-    ];
-    // 予定か行った日・だれが保存したかは、地域とタグの行から分けて出す (途中で折れて読みにくくならないように)
-    final states = [
-      if (status case final status?)
-        PlaceMeta(
-          icon: Icons.event_outlined,
-          text: status,
-          lines: lines,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: scheme.onSurface,
-            fontWeight: FontWeight.w700,
-          ),
-          iconColor: scheme.primary,
-        ),
-      if (savedBy case final name?)
-        PlaceMeta(
-          icon: Icons.person_outline,
-          text: l.placeSavedBy(name),
-          lines: lines,
-          style: small,
-          iconColor: scheme.onSurfaceVariant,
-        ),
-    ];
-    final rows = [
-      if (detail.isNotEmpty) Wrap(spacing: 14, runSpacing: 2, children: detail),
-      if (states.isNotEmpty)
-        Padding(
-          padding: const EdgeInsets.only(top: 2),
-          child: Wrap(spacing: 14, runSpacing: 2, children: states),
-        ),
-    ];
-    return ListTile(
-      title: Text(
-        place.name,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontWeight: FontWeight.w700),
-      ),
-      // 補足が 1 行もなければ、名前だけの 1 行にする (行の上下の真ん中にそろう)
-      subtitle: rows.isEmpty
-          ? null
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: rows,
-            ),
-      subtitleTextStyle: small,
-      trailing: Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
+    final status = placeStatusText(l, visit, today);
+    final semantics = [
+      place.name,
+      if (place.tag case final tag?) placeTagLabel(l, tag),
+      if (place.area case final area?) area.label,
+      status ?? l.placeStubUndecided,
+      if (savedBy case final name?) l.placeSavedBy(name),
+    ].join(l.listSeparator);
+    return TicketFace(
+      semanticLabel: semantics,
       onTap: onTap,
+      punched: visit.visited,
+      stubWidth: 84,
+      padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+      stub: _PlaceStub(visit: visit, today: today),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (place.tag case final tag?) ...[
+            TicketLabel(placeTagLabel(l, tag)),
+            const SizedBox(height: 8),
+          ],
+          Text(
+            place.name,
+            maxLines: lines + 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              height: 1.35,
+            ),
+          ),
+          if (place.area case final area?) ...[
+            const SizedBox(height: 2),
+            Text(
+              area.label,
+              maxLines: lines,
+              overflow: TextOverflow.ellipsis,
+              style: small,
+            ),
+          ],
+          if (savedBy case final name?) ...[
+            const SizedBox(height: 2),
+            Text(
+              l.placeSavedBy(name),
+              maxLines: lines,
+              overflow: TextOverflow.ellipsis,
+              style: small,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// 行きたい場所の切符の半券。行く日 (予定) か行った日を数字の書体で大きく、どちらもなければ「日付未定」。
+class _PlaceStub extends StatelessWidget {
+  const _PlaceStub({required this.visit, required this.today});
+
+  final PlaceVisit visit;
+  final DateTime today;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final small = TextStyle(
+      fontSize: 11,
+      fontWeight: FontWeight.w700,
+      letterSpacing: 0.6,
+      color: scheme.onSurfaceVariant,
+    );
+    final (label, day, color) = switch (visit) {
+      PlaceVisit(upcoming: final plan?) => (
+        l.placeStubPlanned,
+        plan.date,
+        scheme.onSurface,
+      ),
+      PlaceVisit(lastVisit: final last?) => (
+        l.placeStubVisited,
+        last,
+        scheme.onSurfaceVariant,
+      ),
+      _ => (null, null, scheme.outline),
+    };
+    // 半券は飾りを兼ねるので、文字を大きくしても幅に収まるよう縮める (読み上げは切符全体で読む)
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(label ?? l.placeStubUndecided, style: small),
+          const SizedBox(height: 4),
+          Text(
+            day == null
+                ? '--.--'
+                : day.year == today.year
+                ? '${day.month}.${day.day}'
+                : '${day.year % 100}.${day.month}.${day.day}',
+            style: AppTheme.numerals(
+              day != null && day.year != today.year ? 20 : 26,
+              color: color,
+              weight: FontWeight.w600,
+              height: 1,
+            ),
+          ),
+          if (day != null) ...[
+            const SizedBox(height: 2),
+            Text(
+              DateFormat.E(l.localeName).format(day),
+              style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

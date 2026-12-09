@@ -226,6 +226,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get calendarLegendSpecial => '記念日';
 
   @override
+  String get calendarBirthday => '誕生日';
+
+  @override
+  String get calendarOpenMemoryTooltip => '思い出を見る';
+
+  @override
   String get calendarLegendBusy => '予定あり';
 
   @override
@@ -362,9 +368,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoriesEmpty => 'まだ思い出はありません。';
 
   @override
-  String get memoriesAddPhotoTooltip => '写真を足す';
-
-  @override
   String memoriesPhotoCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -373,6 +376,9 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get memoriesAddPhotoTooltip => '写真を足す';
 
   @override
   String get memoryDeleted => 'この思い出は削除されました';
@@ -1053,7 +1059,25 @@ class AppLocalizationsJa extends AppLocalizations {
   String get deleteAccountConsequenceAppleDetail => '削除の前に、本人確認のために出ます。';
 
   @override
-  String get deleteAccountExportHint => '残しておきたい投稿は、削除の前に書き出してください。';
+  String get deleteAccountExportHint =>
+      '自分が作った行きたい場所・予定・思い出と写真を、ファイルにして残せます。削除のあとは書き出せません。';
+
+  @override
+  String get deleteAccountBeforeHeading => '削除の前に';
+
+  @override
+  String get deleteAccountBeforeKey => '機種変更なら、写真の鍵を控える';
+
+  @override
+  String get deleteAccountBeforeKeyDetail =>
+      '機種変更だけなら、削除はいりません。新しい端末で同じアカウントでログインし、この鍵を入れると、写真も開けます。';
+
+  @override
+  String get deleteAccountBeforePartnerPhotos => '相手の写真を端末に保存';
+
+  @override
+  String get deleteAccountBeforePartnerPhotosDetail =>
+      '相手の投稿は書き出せません。残したい写真は、思い出の写真を開いて、端末に保存してください。';
 
   @override
   String get deleteAccountSubmit => 'アカウントを削除';
@@ -1277,6 +1301,15 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get placeStubPlanned => '行く日';
+
+  @override
+  String get placeStubVisited => '行った日';
+
+  @override
+  String get placeStubUndecided => '日付未定';
+
+  @override
   String get placesStatusTodo => '行きたい';
 
   @override
@@ -1402,20 +1435,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get howToFlowHeading => 'できること';
 
   @override
-  String get howToPlacesTitle => '行きたい(いつか)';
+  String get howToPlacesTitle => '行きたい場所を保存';
 
   @override
   String get howToPlacesBody =>
       'ふたりで行きたい場所を貯めます。相手が保存した場所には、だれが保存したかが出ます。行った場所は「行った」に分けて見られます。';
 
   @override
-  String get howToPlansTitle => '予定にする(これから)';
+  String get howToPlansTitle => '予定にする';
 
   @override
   String get howToPlansBody => '場所の「この日行く」を押すと、ふたりの空いている日から選べます。予定はカレンダーに入ります。';
 
   @override
-  String get howToMemoriesTitle => '思い出に残す(これまで)';
+  String get howToMemoriesTitle => '思い出に残す';
 
   @override
   String get howToMemoriesBody =>
@@ -1442,6 +1475,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String calendarMonthPlans(String month) {
     return '$monthの予定';
+  }
+
+  @override
+  String calendarMonthSpecials(String month) {
+    return '$monthの記念日';
   }
 
   @override
@@ -1635,7 +1673,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get homeUpcomingTitle => 'これから';
+  String get homeUpcomingTitle => '今後の予定';
 
   @override
   String get mapPickSearchLabel => '住所・駅・施設の名前で探す';
@@ -2022,9 +2060,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get holidayShortCitizens => '国民休日';
 
   @override
-  String get ticketStampTogether => 'ふたりで';
-
-  @override
   String get daysLeftBefore => 'あと';
 
   @override
@@ -2032,6 +2067,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get memoryTicketLabel => '行ったおでかけ';
+
+  @override
+  String get ticketNumberPrefix => 'No.';
 
   @override
   String ticketNumber(int number) {

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/ui/places_tab.dart';
+import 'package:odekake_techo/ui/ticket.dart';
 
 import '../support/fakes.dart';
 import 'flow_test.dart' show openTab;
@@ -35,18 +36,16 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  testWidgets('行きたい一覧: 地域もタグも状態も保存した人もない場所は、名前だけの 1 行にする', (t) async {
+  testWidgets('行きたい一覧: 地域もタグも保存した人もない場所は、札も補足もなく名前だけを出す', (t) async {
     await pump(t);
     await openTab(t, '行きたい');
-    ListTile tile(String name) => t.widget<ListTile>(
-      find.descendant(
-        of: find.widgetWithText(PlaceTile, name),
-        matching: find.byType(ListTile),
-      ),
-    );
-    expect(tile('なむ').subtitle, isNull);
-    // タグがあれば、いつもどおり補足の行を出す
-    expect(tile('カフェ').subtitle, isNotNull);
+    Finder inTicket(String name, Finder f) =>
+        find.descendant(of: find.widgetWithText(PlaceTile, name), matching: f);
+    expect(inTicket('なむ', find.byType(TicketLabel)), findsNothing);
+    // タグがあれば、切符の左上に札で出す
+    expect(inTicket('カフェ', find.byType(TicketLabel)), findsOneWidget);
+    // 予定も行った日もない場所の半券は「日付未定」
+    expect(inTicket('なむ', find.text('日付未定')), findsOneWidget);
   });
 
   testWidgets('場所を選ぶ一覧: 補足がない場所は、名前だけを出す (空の行を残さない)', (t) async {

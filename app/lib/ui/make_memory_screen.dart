@@ -173,7 +173,12 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
         final place = _placeIds.isEmpty
             ? null
             : data?.placeById(_placeIds.first)?.name;
-        await pressDateStamp(context, date: _date, place: place);
+        // 作った順の通し番号なので、いま残した思い出はいちばん後ろの番号 (memoryNumber)
+        await pressDateStamp(
+          context,
+          number: data?.memories.length ?? 1,
+          place: place,
+        );
         if (!mounted) return;
       }
       Navigator.of(context).pop();
