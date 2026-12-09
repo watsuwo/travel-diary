@@ -1,5 +1,5 @@
-- The app is now called Odekake Techo.
-- A mint and pink pair walks across the home screen alongside a larger countdown to your next outing.
-- The calendar now shows times and places below each plan. To delete a plan, open it and tap the trash icon.
-- The buttons to add and remove photos now appear in the same spot.
-- Improved support for larger text and screen readers, and made deletion prompts clearer.
+- A fresh new look and icon, with a walking pair and a larger countdown on the home screen. Screens play a short animation when they open (off if your device reduces motion).
+- The calendar now shows memory photos and lists plans and anniversaries separately.
+- Places and memories now appear as tickets with dates and a ticket number.
+- Before deleting your account, see how to keep your photo key and save photos.
+- The add and remove photo buttons are now in the same spot.
