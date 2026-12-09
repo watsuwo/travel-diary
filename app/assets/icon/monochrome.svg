@@ -1,12 +1,12 @@
-<!-- Android 13 のテーマアイコン (端末の色で塗られる単色の版)。形だけを使う。前景と同じ大きさ・位置。
-     日付印の二重の丸と「お」。 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
-  <g transform="translate(18 18) scale(0.72) rotate(-10 50 50)">
-    <circle cx="50" cy="50" r="36" fill="none" stroke="#000" stroke-width="4.5"/>
-    <circle cx="50" cy="50" r="30.5" fill="none" stroke="#000" stroke-width="1.6"/>
-    <g transform="translate(50 50) scale(0.6) translate(-50 -50)">
-      <path d="M22 36.5 C34 37 46 35.5 55 32 M39 22 V67 C39 79.5 21.5 79 22 67.5 C22.5 56 45 47.5 59 49 C71.5 50.5 78.5 58 77 66 C75.5 74 67 78 57 76.5" fill="none" stroke="#000" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="72" cy="31" r="7" fill="#000"/>
+  <g transform="translate(18 18) scale(.72)">
+    <g transform="translate(29 24)" fill="#FFFFFF">
+      <path d="M-19 24 C-17 9 -9 -2 3 0 C15 1 21 14 19 25 C17 36 10 40 0 40 C-13 40 -21 35 -19 24 Z M4 12 a2 3.3 0 1 0 .01 0 Z M12 12 a2 3.3 0 1 0 .01 0 Z" fill-rule="evenodd"/>
+      <path d="M-5 35 L-12 45 L-8 48 M6 35 L12 44 L16 41" stroke="#FFFFFF" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g transform="translate(71 29)" fill="#FFFFFF">
+      <path d="M-19 24 C-17 9 -9 -2 3 0 C15 1 21 14 19 25 C17 36 10 40 0 40 C-13 40 -21 35 -19 24 Z M4 12 a2 3.3 0 1 0 .01 0 Z M12 12 a2 3.3 0 1 0 .01 0 Z" fill-rule="evenodd"/>
+      <path d="M-5 35 L-12 45 L-8 48 M6 35 L12 44 L16 41" stroke="#FFFFFF" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
     </g>
   </g>
 </svg>

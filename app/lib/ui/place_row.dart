@@ -23,7 +23,7 @@ String? placeStatusText(AppLocalizations l, PlaceVisit visit, DateTime today) {
 
 /// 行きたい場所の 1 枚。行き先の切符の形にする (2026-12-10。前は地の上に区切りの線で名前と補足を並べただけで、
 /// 寂しく見えた)。左に札 (タグ)・太い名前・地域・だれが保存したか、右の半券に行く日 (予定があれば)・行った日・
-/// 「日付未定」を置く。行った場所は改札の鋏を入れた切符にする。札・半券のどちらも、色の付いた丸のアイコンは使わない。
+/// 「日付未定」を置く。札・半券のどちらも、色の付いた丸のアイコンは使わない。
 class PlaceRow extends StatelessWidget {
   const PlaceRow({
     super.key,
@@ -66,7 +66,6 @@ class PlaceRow extends StatelessWidget {
     return TicketFace(
       semanticLabel: semantics,
       onTap: onTap,
-      punched: visit.visited,
       stubWidth: 84,
       padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
       stub: _PlaceStub(visit: visit, today: today),

@@ -132,7 +132,7 @@ abstract class AppLocalizations {
   /// ペアリング画面の、アプリ名の下のひとこと (読点のあとで改行する)
   ///
   /// In ja, this message translates to:
-  /// **'保存したままのお店に、\nちゃんと行く。'**
+  /// **'行きたい場所を持ち寄って、\n次の休みの計画を。'**
   String get appTagline;
 
   /// 起動時にデータを読み込めなかったときの文 (例外の中身は、この下に小さく別に出す)

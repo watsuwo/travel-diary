@@ -2,11 +2,35 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/ui/make_memory_screen.dart';
+import 'package:odekake_techo/ui/app_mark.dart';
 
 import '../support/fakes.dart';
 import 'flow_test.dart' show openTab;
 
 void main() {
+  testWidgets('場所と思い出が空のときは本文だけにふたりを表示する', (t) async {
+    t.view.physicalSize = const Size(390, 844) * 3;
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      testApp(
+        testOverrides(repo: MemoryAppRepository(seededData(withPartner: true))),
+      ),
+    );
+    await t.pumpAndSettle();
+    for (final label in ['行きたい', '思い出']) {
+      await openTab(t, label);
+      expect(find.byType(WalkingPair), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(WavePanel),
+          matching: find.byType(WalkingPair),
+        ),
+        findsNothing,
+      );
+    }
+  });
+
   testWidgets('行きたいが空のとき、説明の直下の「場所を保存」で保存シートを開ける。共有のしかたも残す', (t) async {
     await t.pumpWidget(
       testApp(

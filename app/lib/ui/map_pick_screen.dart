@@ -99,6 +99,7 @@ class _MapPickScreenState extends ConsumerState<MapPickScreen> {
           if (widget.initial != null)
             TextButton(
               key: const Key('mapPick.clear'),
+              style: TextButton.styleFrom(foregroundColor: Colors.white),
               onPressed: () =>
                   Navigator.of(context)
                       .pop<MapPickResult>((location: null, label: null)),

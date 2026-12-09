@@ -23,6 +23,7 @@ import 'places_tab.dart';
 import 'save_place_sheet.dart';
 import 'settings_screen.dart';
 import 'weekend_screen.dart';
+import 'app_mark.dart';
 
 /// 下部タブ (ホーム・カレンダー・行きたい・思い出・設定)。
 /// 追加ボタンはタブの中ではなくここに置く。通知 (SnackBar) はいちばん外の Scaffold に出るので、
@@ -197,20 +198,42 @@ class HomeShellState extends ConsumerState<HomeShell> {
           showOnCalendar(day);
       }
     });
-    final unpaired =
-        ref.watch(appControllerProvider).value?.pair?.isUnpaired ?? false;
+    final data = ref.watch(appControllerProvider).value;
+    final unpaired = data?.pair?.isUnpaired ?? false;
+    final tabs = _tabs(context.l10n);
+    final tab = tabs[_index];
+    final showHeader = !unpaired && hasRoomForHeader(context);
     return Scaffold(
-      // 画面の上の見出し (AppBar) は置かない。上の余白は、ここで状態バーの分だけ空ける
+      appBar: !showHeader
+          ? null
+          : _index == 0
+          // 状態バーの下にスクロール中の文字が透けないようにする。
+          ? AppBar(toolbarHeight: 0, automaticallyImplyLeading: false)
+          : MediaQuery.viewInsetsOf(context).bottom > 0
+          ? null
+          : _TabHeader(
+              icon: tab.icon,
+              label: tab.label,
+              pose: switch (_index) {
+                2 when data?.places.isNotEmpty == true => PairPose.search,
+                3 when data?.memories.isNotEmpty == true => PairPose.camera,
+                4 => PairPose.walk,
+                _ => null,
+              },
+            ),
       body: SafeArea(
         bottom: false,
         child: IndexedStack(
           index: _index,
           children: [
-            const HomeTab(),
-            CalendarTab(key: _calendar),
-            const PlacesTab(),
-            const MemoriesTab(),
-            const SettingsScreen(),
+            for (final (index, tab) in <Widget>[
+              const HomeTab(),
+              CalendarTab(key: _calendar),
+              const PlacesTab(),
+              const MemoriesTab(),
+              const SettingsScreen(),
+            ].indexed)
+              TickerMode(enabled: _index == index, child: tab),
           ],
         ),
       ),
@@ -228,30 +251,25 @@ class HomeShellState extends ConsumerState<HomeShell> {
         // 大きくすると「カレンダー」が 2 行に折れる)
         child: MediaQuery.withClampedTextScaling(
           maxScaleFactor: 1,
-          // 選んだタブは丸い面で囲まず、上の線の上に太い藍の線を引く (改札の表示のように。docs/DESIGN.md「下のタブ」)
-          child: _TabMarker(
-            index: _index,
-            count: 5,
-            child: NavigationBar(
-              selectedIndex: _index,
-              // タブを替えたら、前のタブの知らせ (「予定に入れました」など) は閉じる (別のタブの話に見えないように)。
-              // 出ている 1 つだけでなく、順番を待っている知らせも消す (「元に戻す」付きの知らせは自分では閉じないので、
-              // 残すと別のタブで出てくる)
-              onDestinationSelected: (i) {
-                if (i != _index) {
-                  ScaffoldMessenger.of(context).clearSnackBars();
-                }
-                select(i);
-              },
-              destinations: [
-                for (final t in _tabs(context.l10n))
-                  NavigationDestination(
-                    icon: Icon(t.icon),
-                    selectedIcon: Icon(t.selected),
-                    label: t.label,
-                  ),
-              ],
-            ),
+          child: NavigationBar(
+            selectedIndex: _index,
+            // タブを替えたら、前のタブの知らせ (「予定に入れました」など) は閉じる (別のタブの話に見えないように)。
+            // 出ている 1 つだけでなく、順番を待っている知らせも消す (「元に戻す」付きの知らせは自分では閉じないので、
+            // 残すと別のタブで出てくる)
+            onDestinationSelected: (i) {
+              if (i != _index) {
+                ScaffoldMessenger.of(context).clearSnackBars();
+              }
+              select(i);
+            },
+            destinations: [
+              for (final t in tabs)
+                NavigationDestination(
+                  icon: Icon(t.icon),
+                  selectedIcon: Icon(t.selected),
+                  label: t.label,
+                ),
+            ],
           ),
         ),
       ),
@@ -259,42 +277,54 @@ class HomeShellState extends ConsumerState<HomeShell> {
   }
 }
 
-/// 選んだタブの上に引く太い線。
-class _TabMarker extends StatelessWidget {
-  const _TabMarker({
-    required this.index,
-    required this.count,
-    required this.child,
+class _TabHeader extends StatelessWidget implements PreferredSizeWidget {
+  const _TabHeader({
+    required this.icon,
+    required this.label,
+    required this.pose,
   });
-
-  final int index;
-  final int count;
-  final Widget child;
+  final IconData icon;
+  final String label;
+  final PairPose? pose;
 
   @override
-  Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.onSurface;
-    final reduce = MediaQuery.disableAnimationsOf(context);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final w = constraints.maxWidth / count;
-        return Stack(
+  Size get preferredSize => const Size.fromHeight(72);
+
+  @override
+  Widget build(BuildContext context) => WavePanel(
+    child: SafeArea(
+      bottom: false,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Row(
           children: [
-            child,
-            AnimatedPositioned(
-              duration: reduce
-                  ? Duration.zero
-                  : const Duration(milliseconds: 180),
-              curve: Curves.easeOut,
-              top: 0,
-              left: w * index + w * 0.18,
-              width: w * 0.64,
-              height: 3,
-              child: ExcludeSemantics(child: ColoredBox(color: color)),
+            Icon(icon, color: Colors.white, size: 27),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                          ),
+                    ),
+                  ),
+                ),
+              ),
             ),
+            if (pose case final illustration?
+                when MediaQuery.textScalerOf(context).scale(24) < 34)
+              WalkingPair(illustration, width: 94),
           ],
-        );
-      },
-    );
-  }
+        ),
+      ),
+    ),
+  );
 }

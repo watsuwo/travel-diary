@@ -20,6 +20,7 @@ import 'memory_detail_screen.dart';
 import 'memory_photo.dart';
 import 'photo_viewer_screen.dart';
 import 'ticket.dart';
+import 'app_mark.dart';
 
 /// 09 思い出。タイムライン (月ごとの見出しを付けた新しい順)・アルバム (写真だけ)・地図 (行った場所) を切り替える。
 /// 見方は覚えず、開くたびにタイムラインから始める (docs/DESIGN.md の「09 思い出: タイムライン・アルバム・思い出マップ」)。
@@ -113,7 +114,7 @@ class _MemoriesTabState extends ConsumerState<MemoriesTab> {
       body: data.memories.isEmpty
           ? EmptyGuide(
               key: const Key('memories.empty'),
-              icon: Icons.photo_library_outlined,
+              pose: PairPose.camera,
               title: l.memoriesEmpty,
               // ペアを解除したあとは新しく足せないので、説明も「思い出を追加」も出さない
               body: data.pair?.isUnpaired == false ? l.memoriesFirstHint : null,
@@ -474,7 +475,7 @@ class _MemoryMap extends ConsumerWidget {
   }
 }
 
-/// タイムラインの 1 枚。行ったおでかけの切符 (改札の鋏を入れた切符) の形にし、写真があれば切符の上に横長に貼る
+/// タイムラインの 1 枚。行ったおでかけの切符 (改札の予定の面) の形にし、写真があれば切符の上に横長に貼る
 /// (2026-12-10。前は地の上の 1 行に小さな正方形のサムネを置いただけで、写真が見えず、ダサく見えた)。
 /// 切符には日付・通し番号・題名・行った場所 (題名と同じなら出さない) と「写真を足す」を置く。
 class _MemoryRow extends ConsumerWidget {
@@ -518,7 +519,6 @@ class _MemoryRow extends ConsumerWidget {
         children: [
           TicketFace(
             key: Key('memories.ticket.${memory.id}'),
-            punched: true,
             onTap: open,
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
             semanticLabel: [

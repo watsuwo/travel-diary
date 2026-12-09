@@ -31,7 +31,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appTitle => 'お出かけ手帳';
 
   @override
-  String get appTagline => '保存したままのお店に、\nちゃんと行く。';
+  String get appTagline => '行きたい場所を持ち寄って、\n次の休みの計画を。';
 
   @override
   String get loadError => 'データを読み込めませんでした。通信できる場所で、もう一度読み込んでください。';

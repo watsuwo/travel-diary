@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/domain/weekend.dart';
 import 'package:odekake_techo/ui/place_row.dart';
+import 'package:odekake_techo/ui/app_mark.dart';
+import 'package:odekake_techo/ui/ticket.dart';
 
 import '../domain/weekend_test.dart' show suggestionJson;
 import '../support/fakes.dart';
@@ -43,6 +45,40 @@ Future<void> pumpLarge(WidgetTester t) async {
 }
 
 void main() {
+  testWidgets('縦長画面の見出しと文字拡大。日付は一度だけ表示し、タブ移動と回転でも操作できる', (t) async {
+    t.view.physicalSize = const Size(390, 844) * 3;
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    // 5月1日は記念日が先に出るので、翌日の表示を確認する。
+    t.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    await t.pumpWidget(
+      testApp(
+        testOverrides(
+          repo: MemoryAppRepository(data()),
+          now: DateTime(2024, 5, 2),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.byType(WavePanel), findsOneWidget);
+    expect(find.byType(TicketDate), findsOneWidget);
+    expect(t.widget<TicketDate>(find.byType(TicketDate)).highlight, isTrue);
+    for (final label in ['カレンダー', '行きたい', '思い出', '設定', 'ホーム']) {
+      await openTab(t, label);
+      expect(find.byType(WavePanel), findsOneWidget);
+      expect(t.takeException(), isNull);
+    }
+    t.view.physicalSize = const Size(844, 390) * 3;
+    await t.pumpAndSettle();
+    expect(find.byType(WavePanel), findsNothing);
+    expect(t.widget<TicketDate>(find.byType(TicketDate)).highlight, isFalse);
+    expect(
+      find.byKey(const Key('home.nextPlan')).hitTestable(),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('下のタブのラベルは 1 行のまま (「カレンダ / ー」と折れない)', (t) async {
     await pumpLarge(t);
     final bar = find.byType(NavigationBar);

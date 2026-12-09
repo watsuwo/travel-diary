@@ -29,10 +29,18 @@ List<Place> suggestionPlaces(AppData data, Map<String, PlaceVisit> visits) =>
     );
 
 /// ホームのいちばん上。おでかけの状態で、主役を 1 つにする:
-/// 終わった直後は鋏を入れた切符に「思い出にする」、予定があれば次のおでかけの切符 (半券にあと何日)、
+/// 終わった直後は予定の面に「思い出にする」、予定があれば次のおでかけの切符 (半券にあと何日)、
 /// なければ空いている週末と行きたい場所 1 つ (まだ切符ではないので、細い線の面にのせる)。
 class HomeHero extends ConsumerStatefulWidget {
-  const HomeHero({super.key, required this.next, required this.justWent});
+  const HomeHero({
+    super.key,
+    required this.next,
+    required this.justWent,
+    this.dateInHeader = false,
+    this.suggestionInHeader = false,
+  });
+  final bool dateInHeader;
+  final bool suggestionInHeader;
 
   final Plan? next;
   final Plan? justWent;
@@ -68,7 +76,7 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
         height: 1.3,
       );
 
-  /// 進める操作 (藍の塗り)。
+  /// 進める操作 (ミントの塗り)。
   Widget _button({
     required Key key,
     required IconData icon,
@@ -97,21 +105,16 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
     child: Text(label),
   );
 
-  /// C. おでかけが終わった: 鋏を入れた切符に、思い出にする。
+  /// C. おでかけが終わった: 予定の面に、思い出にする。
   Widget _justWent(BuildContext context, Plan plan) {
     final l = context.l10n;
     return TicketFace(
       key: const Key('home.justWent'),
-      punched: true,
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 右上の鋏の穴にかからないよう、右を空ける
-          Padding(
-            padding: const EdgeInsets.only(right: 28),
-            child: TicketLabel(l.homeJustWentHeading(formatDate(l, plan.date))),
-          ),
+          TicketLabel(l.homeJustWentHeading(formatDate(l, plan.date))),
           const SizedBox(height: 12),
           Text(
             plan.title,
@@ -177,18 +180,19 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
-            const SizedBox(height: 10),
+            if (!widget.dateInHeader || p.startTime != null)
+              const SizedBox(height: 10),
             Wrap(
               spacing: 12,
               runSpacing: 4,
               crossAxisAlignment: WrapCrossAlignment.end,
               children: [
-                // 文字を大きくしても切符からはみ出さないよう、入らなければ縮める
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: TicketDate(p.date),
-                ),
+                if (!widget.dateInHeader)
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: TicketDate(p.date),
+                  ),
                 if (p.startTime case final time?)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 1),
@@ -262,8 +266,10 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          TicketLabel(l.homeSuggestHeading),
-          const SizedBox(height: 10),
+          if (!widget.suggestionInHeader) ...[
+            TicketLabel(l.homeSuggestHeading),
+            const SizedBox(height: 10),
+          ],
           if (day != null)
             Text(
               // 「11月28日(土)は / 予定なし」の位置でだけ折る
@@ -366,7 +372,7 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
 }
 
 /// まだ答えていない今日の質問。カードにのせず、上に区切りの線を引いた地の上の節にする。
-/// 問いを大きく太く、「答える」は右に藍の線のボタン。やることの行には混ぜない。
+/// 問いを大きく太く、「答える」は右に青緑の線のボタン。やることの行には混ぜない。
 class TodayQuestionCard extends StatelessWidget {
   const TodayQuestionCard({
     super.key,
@@ -417,7 +423,7 @@ class TodayQuestionCard extends StatelessWidget {
 }
 
 /// 今後の予定の 1 つ (予定・記念日・誕生日)。
-/// [kind] は記念日・誕生日の種類 (「記念日」「誕生日」)。名前の下に朱の太字で出す (カレンダーの一覧と同じ)。予定は null。
+/// [kind] は記念日・誕生日の種類 (「記念日」「誕生日」)。名前の下にローズの太字で出す (カレンダーの一覧と同じ)。予定は null。
 typedef UpcomingItem = ({Key key, String title, DateTime date, String? kind});
 
 /// 今後の予定: 面に出した予定のほかの予定と、1 か月以内の記念日・誕生日を、日付の順に地の上に並べる。
@@ -464,7 +470,7 @@ class UpcomingCard extends ConsumerWidget {
                     children: [
                       ListDate(it.date),
                       const SizedBox(width: 14),
-                      // 記念日・誕生日は、名前の下に朱の太字で種類を出して予定と見分ける (カレンダーの一覧と同じ)
+                      // 記念日・誕生日は、名前の下にローズの太字で種類を出して予定と見分ける (カレンダーの一覧と同じ)
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

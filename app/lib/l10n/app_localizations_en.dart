@@ -43,7 +43,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Odekake Techo';
 
   @override
-  String get appTagline => 'Actually go to the places\nyou saved.';
+  String get appTagline =>
+      'Share places you’d like to visit.\nPlan your next day off together.';
 
   @override
   String get loadError =>

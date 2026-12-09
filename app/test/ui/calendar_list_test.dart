@@ -242,7 +242,7 @@ void main() {
         findsNWidgets(2),
       );
       expect(fill('5-12'), isNull);
-      expect(fill('5-1'), scheme.primary);
+      expect(fill('5-1'), scheme.secondaryContainer);
 
       const special = Key('calendar.special.2024-05-20');
       await scrollTo(t, find.byKey(special));

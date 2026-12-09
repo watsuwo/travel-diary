@@ -224,8 +224,8 @@ class DiaryMonthHeader extends StatelessWidget {
   }
 }
 
-/// 月の表で、予定の日 (藍) と記念日の日 (朱) の四角を塗る薄さ。凡例の四角も同じ薄さにする。
-/// 両方ある日は予定の藍で塗り、印を 2 つ並べる (2026-12-10)。
+/// 月の表で、予定の日 (青緑) と記念日の日 (ローズ) の四角を塗る薄さ。凡例の四角も同じ薄さにする。
+/// 両方ある日は予定の青緑で塗り、印を 2 つ並べる (2026-12-10)。
 const diaryDayTint = 0.12;
 
 class DiaryMonthGrid extends StatelessWidget {
@@ -370,13 +370,13 @@ class DiaryMonthGrid extends StatelessWidget {
         child: Container(
           alignment: Alignment.center,
           margin: const EdgeInsets.all(3),
-          // 選んだ日は藍の四角に白い数字、今日は藍の線で囲む。
-          // 予定の日は薄い藍、記念日の日は薄い朱で四角を塗り、数字を太くして下に印を付ける (予定は藍の丸、記念日は朱のひし形)。
+          // 選んだ日はミントに青緑の数字、今日は青緑の線で囲む。
+          // 予定の日は薄い青緑、記念日の日は薄いローズで四角を塗り、数字を太くして下に印を付ける (予定は青緑の丸、記念日はローズのひし形)。
           // 前は予定の日だけ塗っていて、記念日と見た目の決まりがそろっていなかった (2026-12-10)
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppTheme.radius),
             color: isSelected
-                ? scheme.primary
+                ? scheme.secondaryContainer
                 : hasPlan
                 ? scheme.primary.withValues(alpha: diaryDayTint)
                 : hasAnniversary
@@ -400,7 +400,7 @@ class DiaryMonthGrid extends StatelessWidget {
                     color: !enabled
                         ? Theme.of(context).disabledColor
                         : isSelected
-                        ? scheme.onPrimary
+                        ? scheme.onSecondaryContainer
                         : hasPlan
                         ? scheme.primary
                         : hasAnniversary
@@ -414,7 +414,7 @@ class DiaryMonthGrid extends StatelessWidget {
                 // 祝日は、数字の下に短い名前を小さく出す (4 文字ほど。長ければ縮めて、四角の幅に収める)
                 if (holiday != null)
                   SizedBox(
-                    // 四角の幅に収める (選んだ日の白い字が地に溶けないように)
+                    // 四角の幅に収める (選んだ日の文字が地に溶けないように)
                     width: 36,
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
@@ -429,7 +429,7 @@ class DiaryMonthGrid extends StatelessWidget {
                           color: !enabled
                               ? Theme.of(context).disabledColor
                               : isSelected
-                              ? scheme.onPrimary
+                              ? scheme.onSecondaryContainer
                               : scheme.onSurfaceVariant,
                         ),
                       ),
@@ -440,17 +440,23 @@ class DiaryMonthGrid extends StatelessWidget {
                   children: [
                     if (hasPlan)
                       CalendarDot.plan(
-                        isSelected ? scheme.onPrimary : scheme.primary,
+                        isSelected
+                            ? scheme.onSecondaryContainer
+                            : scheme.primary,
                       ),
-                    // 記念日の印は朱。選んだ日の藍の上では朱と藍の差が小さい (2.1:1) ので、白い縁を付けて見分ける
+                    // 記念日の印はローズ。選んだ日は濃い縁を付けて見分ける
                     if (hasAnniversary)
                       CalendarDot.special(
                         scheme.tertiary,
-                        outline: isSelected ? scheme.onPrimary : null,
+                        outline: isSelected
+                            ? scheme.onSecondaryContainer
+                            : null,
                       ),
                     if (isBusy)
                       CalendarDot.busy(
-                        isSelected ? scheme.onPrimary : scheme.outline,
+                        isSelected
+                            ? scheme.onSecondaryContainer
+                            : scheme.outline,
                         key: Key('calendar.busy.${ymd(d)}'),
                       ),
                   ],
@@ -467,7 +473,7 @@ class DiaryMonthGrid extends StatelessWidget {
   }
 }
 
-/// カレンダーの印。ふたりの予定は藍の丸、記念日・誕生日は朱のひし形、個人の「予定あり」は灰色の輪
+/// カレンダーの印。ふたりの予定は青緑の丸、記念日・誕生日はローズのひし形、個人の「予定あり」は灰色の輪
 /// (色だけで見分けなくてよいよう、形も変える。選んだ日は印がどれも白くなるので、形で見分ける)。
 /// 月の表・凡例・月の一覧・ホームの「今後の予定」で同じ印を使う (2026-12-10。前は予定の日だけ四角を薄く塗り、
 /// 凡例も予定だけ面のある四角・記念日は点で、ちぐはぐだった)。
@@ -492,7 +498,7 @@ class CalendarDot extends StatelessWidget {
   final double size;
   final _DotShape _shape;
 
-  /// 印のまわりの縁 (選んだ日の記念日の印。藍の上で朱が沈まないように)。
+  /// 印のまわりの縁 (選んだ日の記念日の印。青緑の上でローズが沈まないように)。
   final Color? outline;
 
   @override

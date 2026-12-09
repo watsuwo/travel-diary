@@ -5,7 +5,7 @@
   "browsePlaceMapMissing": "{count, plural, one{This place has no map location.} other{None of these {count} places have a map location.}}",
   "browseCommonList": "View list",
   "appTitle": "Odekake Techo",
-  "appTagline": "Actually go to the places\nyou saved.",
+  "appTagline": "Share places you’d like to visit.\nPlan your next day off together.",
   "loadError": "Couldn't load your data. Try again where you have a connection.",
   "loadRetry": "Try again",
   "commonCancel": "Cancel",

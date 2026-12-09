@@ -1,18 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app_mark.dart';
+
 /// まだ何もない画面 (はじめて開いた行きたい・思い出など)。何の画面かを短く言い、押すところを説明の直下に置く
 /// (docs/DESIGN.md「空の画面」)。[action] は主な操作、[secondary] は文字だけの補助の操作。
 class EmptyGuide extends StatelessWidget {
   const EmptyGuide({
     super.key,
-    required this.icon,
+    required this.pose,
     required this.title,
     this.body,
     this.action,
     this.secondary,
   });
 
-  final IconData icon;
+  final PairPose pose;
   final String title;
   final String? body;
   final Widget? action;
@@ -28,7 +30,7 @@ class EmptyGuide extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 40, color: scheme.primary),
+            WalkingPair(pose, width: 148),
             const SizedBox(height: 20),
             Text(
               title,

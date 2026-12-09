@@ -1,89 +1,82 @@
 import 'package:material_ui/material_ui.dart';
 
-/// 色とフォント。「切符と日付印」: 切符の地紋のような薄い青緑グレーの地に、藍の文字、
-/// 日付印の朱を少しだけ。書体は Noto Sans JP、日付・あと何日などの数字だけ幅の狭い
-/// Barlow Condensed にする。決めた理由と値の一覧は docs/DESIGN.md の「色」「フォント」「形」。
-///
-/// [ColorScheme.fromSeed] だけだと、指定した色が自動で別の色にずれるので、
-/// 画面に出る色は下で上書きして、指定どおりの値にする。
+/// C1「歩くふたり」。配色の役割は docs/DESIGN.md を参照。
 abstract final class AppTheme {
   /// pubspec.yaml の fonts に入れた Noto Sans JP (太さを変えられる版)。
   /// Flutter は fontWeight をそのまま太さの軸 (wght) に当てるので、太さは普段どおり指定すればよい。
   static const fontFamily = 'NotoSansJP';
 
-  /// 数字だけに使う、幅の狭い書体 (切符の印字のように)。500 と 600 を入れてある。
   /// 日本語の文字は入っていないので、数字と「.」「/」「:」だけに使う ([numerals])。
   static const numeralFamily = 'BarlowCondensed';
 
-  /// 藍 (文字とボタン)。
-  static const ai = Color(0xFF1F3A68);
+  static const petrol = Color(0xFF173E48);
+  static const mint = Color(0xFF9DE0CE);
+  static const pink = Color(0xFFF6AEC5);
 
-  /// 朱 (日付印・あと何日・記念日)。
-  static const shu = Color(0xFFC4352B);
-
-  static final ColorScheme lightScheme = ColorScheme.fromSeed(seedColor: ai)
+  static final ColorScheme lightScheme = ColorScheme.fromSeed(seedColor: petrol)
       .copyWith(
-        primary: ai,
+        primary: petrol,
         onPrimary: const Color(0xFFFFFFFF),
-        // 薄い藍の面 (はじめの画面の上など)
-        primaryContainer: const Color(0xFFDDE4EE),
-        onPrimaryContainer: const Color(0xFF1D2B45),
-        // 強調の面 (「思い出にする？」のカード、選んでいる札)
-        secondaryContainer: const Color(0xFFDCE5DA),
-        onSecondaryContainer: const Color(0xFF1D2B45),
-        // 差し色 (朱)。日付印・あと何日・記念日
-        tertiary: shu,
+        primaryContainer: const Color(0xFFDDF3EB),
+        onPrimaryContainer: petrol,
+        secondaryContainer: mint,
+        onSecondaryContainer: petrol,
+        tertiary: const Color(0xFF9E3F67),
+        tertiaryContainer: const Color(0xFFFBE7EF),
+        onTertiaryContainer: petrol,
         onTertiary: const Color(0xFFFFFFFF),
-        // 地は切符の地紋の色、カードは切符の面
-        surface: const Color(0xFFECEFEA),
-        onSurface: const Color(0xFF1D2B45),
-        onSurfaceVariant: const Color(0xFF56627A),
+        surface: const Color(0xFFFCF9F4),
+        onSurface: petrol,
+        onSurfaceVariant: const Color(0xFF536C66),
         surfaceContainerLowest: const Color(0xFFFFFFFF),
-        surfaceContainerLow: const Color(0xFFF8FAF6),
-        surfaceContainer: const Color(0xFFF8FAF6),
-        surfaceContainerHigh: const Color(0xFFE3E8E2),
-        surfaceContainerHighest: const Color(0xFFDAE0D9),
-        outline: const Color(0xFF8C978C),
-        outlineVariant: const Color(0xFFCBD3CB),
-        // 危ない操作とエラー (紅)。朱 (日付印) と見分けるよう、青みに寄せて暗くする。文字と線にだけ使い、塗らない
-        error: const Color(0xFF9F1D3C),
+        surfaceContainerLow: const Color(0xFFFFFDFA),
+        surfaceContainer: const Color(0xFFFFFDFA),
+        surfaceContainerHigh: const Color(0xFFE9F1EC),
+        surfaceContainerHighest: const Color(0xFFD9E7E1),
+        outline: const Color(0xFF6C827A),
+        outlineVariant: const Color(0xFFD1DED7),
+        error: const Color(0xFFAC3526),
         onError: const Color(0xFFFFFFFF),
-        errorContainer: const Color(0xFFF5DDE2),
-        onErrorContainer: const Color(0xFF4A0A1A),
+        errorContainer: const Color(0xFFFCE4DF),
+        onErrorContainer: const Color(0xFF490E06),
       );
 
   static final ColorScheme darkScheme =
-      ColorScheme.fromSeed(seedColor: ai, brightness: Brightness.dark).copyWith(
-        primary: const Color(0xFFAFC4EC),
-        onPrimary: const Color(0xFF0F1C33),
-        primaryContainer: const Color(0xFF2B3B58),
-        onPrimaryContainer: const Color(0xFFE6ECF7),
-        secondaryContainer: const Color(0xFF2A3646),
-        onSecondaryContainer: const Color(0xFFDDE5F1),
-        tertiary: const Color(0xFFF2897C),
-        onTertiary: const Color(0xFF3A0D08),
-        surface: const Color(0xFF141A22),
-        onSurface: const Color(0xFFE4E9F0),
-        onSurfaceVariant: const Color(0xFFA3ADBD),
-        surfaceContainerLowest: const Color(0xFF10151C),
-        surfaceContainerLow: const Color(0xFF1D2530),
-        surfaceContainer: const Color(0xFF19202A),
-        surfaceContainerHigh: const Color(0xFF242D39),
-        surfaceContainerHighest: const Color(0xFF2B3542),
-        outline: const Color(0xFF6B7687),
-        outlineVariant: const Color(0xFF2E3744),
-        error: const Color(0xFFFF9EB3),
-        onError: const Color(0xFF55102A),
-        errorContainer: const Color(0xFF5C1A2E),
-        onErrorContainer: const Color(0xFFFFD9E0),
+      ColorScheme.fromSeed(
+        seedColor: petrol,
+        brightness: Brightness.dark,
+      ).copyWith(
+        primary: mint,
+        onPrimary: petrol,
+        primaryContainer: const Color(0xFF25463F),
+        onPrimaryContainer: const Color(0xFFE7F1EC),
+        secondaryContainer: mint,
+        onSecondaryContainer: petrol,
+        tertiary: pink,
+        tertiaryContainer: const Color(0xFF49303E),
+        onTertiaryContainer: const Color(0xFFE7F1EC),
+        onTertiary: const Color(0xFF48112D),
+        surface: const Color(0xFF101F24),
+        onSurface: const Color(0xFFE7F1EC),
+        onSurfaceVariant: const Color(0xFFADC2BA),
+        surfaceContainerLowest: const Color(0xFF0D191E),
+        surfaceContainerLow: const Color(0xFF192D32),
+        surfaceContainer: const Color(0xFF192D32),
+        surfaceContainerHigh: const Color(0xFF213B40),
+        surfaceContainerHighest: const Color(0xFF29474B),
+        outline: const Color(0xFF7B978E),
+        outlineVariant: const Color(0xFF35504A),
+        error: const Color(0xFFFFB49F),
+        onError: const Color(0xFF5A180F),
+        errorContainer: const Color(0xFF762113),
+        onErrorContainer: const Color(0xFFFFDBD3),
       );
 
-  static ThemeData get light => _build(lightScheme, TicketColors.light);
-  static ThemeData get dark => _build(darkScheme, TicketColors.dark);
+  static ThemeData get light => _build(lightScheme);
+  static ThemeData get dark => _build(darkScheme);
 
-  /// 角の丸み。切符のように小さく。カード・入力欄・ボタンは 6、ダイアログとシートは 12。
-  static const radius = 6.0;
-  static const sheetRadius = 12.0;
+  static const radius = 14.0;
+  static const sheetRadius = 22.0;
 
   /// 数字の文字。日付 (12.6)・あと何日 (10)・日数などに使う。
   /// [size] は Noto Sans JP の文字と並べたとき同じくらいに見えるよう、少し大きめに指定する。
@@ -122,14 +115,10 @@ abstract final class AppTheme {
         borderSide: BorderSide(color: color, width: width),
       );
 
-  static final _buttonShape = WidgetStatePropertyAll(
-    RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
-  );
-
-  static ThemeData _build(ColorScheme scheme, TicketColors ticket) {
+  static const _buttonShape = WidgetStatePropertyAll(StadiumBorder());
+  static ThemeData _build(ColorScheme scheme) {
     final base = ThemeData(colorScheme: scheme, fontFamily: fontFamily);
     return base.copyWith(
-      extensions: [ticket],
       textTheme: _text(base.textTheme),
       // 一覧の行: 名前は少し太く、補足は細く薄く
       listTileTheme: ListTileThemeData(
@@ -141,12 +130,15 @@ abstract final class AppTheme {
           color: scheme.onSurfaceVariant,
         ),
       ),
-      // 下のタブ: 切符の面の地。選んだタブは丸い面で囲まず、名前を太く藍に (上の線は home_shell.dart)
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: scheme.surfaceContainer,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        indicatorColor: Colors.transparent,
+        indicatorColor: scheme.secondaryContainer,
+        indicatorShape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radius),
+        ),
+        height: 72,
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => base.textTheme.labelMedium?.copyWith(
             fontWeight: states.contains(WidgetState.selected)
@@ -160,26 +152,24 @@ abstract final class AppTheme {
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
             color: states.contains(WidgetState.selected)
-                ? scheme.onSurface
+                ? scheme.onSecondaryContainer
                 : scheme.onSurfaceVariant,
           ),
         ),
       ),
-      // 入力欄: 白い地に細い線、角の丸み 6。選んでいる欄は藍の線
       inputDecorationTheme: InputDecorationTheme(
         // ラベルは入力の前から欄の上に出す (中に出すと、入力した値や「任意」の欄の空の文字と見分けにくい)
         floatingLabelBehavior: FloatingLabelBehavior.always,
         filled: true,
         fillColor: scheme.surfaceContainerLowest,
         border: _field(scheme.outlineVariant),
-        enabledBorder: _field(scheme.outlineVariant),
+        enabledBorder: _field(scheme.outline),
         focusedBorder: _field(scheme.primary, 2),
         errorBorder: _field(scheme.error),
         focusedErrorBorder: _field(scheme.error, 2),
         disabledBorder: _field(scheme.outlineVariant.withValues(alpha: 0.5)),
       ),
       dividerTheme: DividerThemeData(color: scheme.outlineVariant, space: 1),
-      // 影で浮かせず、地の上に細い線で置く (切符の面のように)。角の丸みは小さく
       cardTheme: CardThemeData(
         elevation: 0,
         color: scheme.surfaceContainerLow,
@@ -189,9 +179,12 @@ abstract final class AppTheme {
           side: BorderSide(color: scheme.outlineVariant),
         ),
       ),
-      // ボタンは角の小さい四角 (丸く膨らませない)
       filledButtonTheme: FilledButtonThemeData(
-        style: ButtonStyle(shape: _buttonShape),
+        style: FilledButton.styleFrom(
+          shape: const StadiumBorder(),
+          backgroundColor: scheme.secondaryContainer,
+          foregroundColor: scheme.onSecondaryContainer,
+        ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: ButtonStyle(
@@ -212,29 +205,26 @@ abstract final class AppTheme {
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: ButtonStyle(shape: _buttonShape),
+        style: const ButtonStyle(shape: _buttonShape),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ButtonStyle(shape: _buttonShape),
+        style: const ButtonStyle(shape: _buttonShape),
       ),
-      // 札: 選んでいるものは藍で塗り、文字を白く太く (選んだ日・切り替えと同じ。docs/DESIGN.md「色」)。
-      // 前は強調の面 (secondaryContainer) で、地の色とほとんど変わらず、選んでいるのが分からなかった
       chipTheme: ChipThemeData(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         side: WidgetStateBorderSide.resolveWith(
           (states) => BorderSide(
             color: states.contains(WidgetState.selected)
-                ? scheme.primary
+                ? scheme.secondaryContainer
                 : scheme.outlineVariant,
           ),
         ),
         color: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
-              ? scheme.primary
+              ? scheme.secondaryContainer
               : scheme.surfaceContainerLow,
         ),
-        checkmarkColor: scheme.onPrimary,
-        // 色だけを状態で変える (文字の形ごと状態で変えると、押すだけの札 (並べ替え) の文字が白くなった)
+        checkmarkColor: scheme.onSecondaryContainer,
         labelStyle: TextStyle(
           fontFamily: fontFamily,
           fontSize: 14,
@@ -243,24 +233,23 @@ abstract final class AppTheme {
             (states) => states.contains(WidgetState.disabled)
                 ? scheme.onSurface.withValues(alpha: 0.38)
                 : states.contains(WidgetState.selected)
-                ? scheme.onPrimary
+                ? scheme.onSecondaryContainer
                 : scheme.onSurface,
           ),
         ),
       ),
-      // 切り替え (手帳を作る・参加する): 札と同じく、選んでいる方を藍で塗る
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
           shape: _buttonShape,
-          side: WidgetStatePropertyAll(BorderSide(color: scheme.primary)),
+          side: WidgetStatePropertyAll(BorderSide(color: scheme.outline)),
           backgroundColor: WidgetStateProperty.resolveWith(
             (states) => states.contains(WidgetState.selected)
-                ? scheme.primary
+                ? scheme.secondaryContainer
                 : scheme.surfaceContainerLow,
           ),
           foregroundColor: WidgetStateProperty.resolveWith(
             (states) => states.contains(WidgetState.selected)
-                ? scheme.onPrimary
+                ? scheme.onSecondaryContainer
                 : scheme.onSurface,
           ),
           textStyle: WidgetStateProperty.resolveWith(
@@ -274,7 +263,6 @@ abstract final class AppTheme {
           ),
         ),
       ),
-      // ダイアログ: 切符の面の地。見出しは太く、説明は少し薄く (docs/DESIGN.md「ダイアログ」)
       dialogTheme: DialogThemeData(
         backgroundColor: scheme.surfaceContainerLow,
         surfaceTintColor: Colors.transparent,
@@ -305,11 +293,10 @@ abstract final class AppTheme {
           ),
         ),
       ),
-      // 見出しは左に寄せて太く。スクロールしても色を変えず、地のまま
       appBarTheme: AppBarTheme(
         centerTitle: false,
-        backgroundColor: scheme.surface,
-        foregroundColor: scheme.onSurface,
+        backgroundColor: petrol,
+        foregroundColor: Colors.white,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         titleSpacing: 20,
@@ -317,13 +304,12 @@ abstract final class AppTheme {
           fontFamily: fontFamily,
           fontSize: 22,
           fontWeight: FontWeight.w700,
-          color: scheme.onSurface,
+          color: Colors.white,
         ),
       ),
-      // 追加ボタン: 藍の四角 (丸く膨らませない)
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: scheme.primary,
-        foregroundColor: scheme.onPrimary,
+        backgroundColor: scheme.secondaryContainer,
+        foregroundColor: scheme.onSecondaryContainer,
         elevation: 2,
         highlightElevation: 2,
         shape: RoundedRectangleBorder(
@@ -334,79 +320,6 @@ abstract final class AppTheme {
           fontWeight: FontWeight.w700,
         ),
       ),
-    );
-  }
-}
-
-/// 切符の部品の色 ([Theme.of] の extensions から取る)。
-@immutable
-class TicketColors extends ThemeExtension<TicketColors> {
-  const TicketColors({
-    required this.face,
-    required this.jimon,
-    required this.edge,
-    required this.perforation,
-    required this.stamp,
-  });
-
-  /// 切符の面。
-  final Color face;
-
-  /// 面の地紋 (斜めの細い線)。
-  final Color jimon;
-
-  /// 切符の縁の線。
-  final Color edge;
-
-  /// 半券の切り取り線 (点線)。
-  final Color perforation;
-
-  /// 日付印の朱。
-  final Color stamp;
-
-  static const light = TicketColors(
-    face: Color(0xFFF8FAF6),
-    jimon: Color(0xFFE4EBE3),
-    edge: Color(0xFFCBD3CB),
-    perforation: Color(0xFFB3BEB2),
-    stamp: AppTheme.shu,
-  );
-
-  static const dark = TicketColors(
-    face: Color(0xFF1D2530),
-    jimon: Color(0xFF232C38),
-    edge: Color(0xFF2E3744),
-    perforation: Color(0xFF465163),
-    stamp: Color(0xFFF2897C),
-  );
-
-  static TicketColors of(BuildContext context) =>
-      Theme.of(context).extension<TicketColors>() ?? light;
-
-  @override
-  TicketColors copyWith({
-    Color? face,
-    Color? jimon,
-    Color? edge,
-    Color? perforation,
-    Color? stamp,
-  }) => TicketColors(
-    face: face ?? this.face,
-    jimon: jimon ?? this.jimon,
-    edge: edge ?? this.edge,
-    perforation: perforation ?? this.perforation,
-    stamp: stamp ?? this.stamp,
-  );
-
-  @override
-  TicketColors lerp(TicketColors? other, double t) {
-    if (other == null) return this;
-    return TicketColors(
-      face: Color.lerp(face, other.face, t)!,
-      jimon: Color.lerp(jimon, other.jimon, t)!,
-      edge: Color.lerp(edge, other.edge, t)!,
-      perforation: Color.lerp(perforation, other.perforation, t)!,
-      stamp: Color.lerp(stamp, other.stamp, t)!,
     );
   }
 }
