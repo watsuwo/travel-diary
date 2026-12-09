@@ -1,6 +1,6 @@
 # App Store のスクリーンショット (ja) を作る。1320x2868 (6.9 インチ)。
 # 使い方: python3 make_store_screenshots.py <画面の写真のフォルダ> [出力先]
-# 画面の写真は、見本のデータで撮った画面一覧 (integration_test の catalog。リポジトリには入れていない) の <画面ID>.png。
+# 画面の写真は、見本のデータで撮った画面一覧 (app/integration_test/catalog/。撮り方はそこの README.md) の <画面ID>.png。
 # 見出しの文・使う画面・切符を置く高さ・順番は、下の items を直して作り直す。
 #
 # 見た目 (docs/DESIGN.md の「切符と日付印」。2026-12-09):
