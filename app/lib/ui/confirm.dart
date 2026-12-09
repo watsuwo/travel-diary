@@ -5,8 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'l10n.dart';
 
 /// 確認のダイアログ (docs/DESIGN.md「ダイアログ」)。見出し → 説明 → ボタンの形にそろえる。
-/// ボタンは、やめる方を灰色の文字、進める方を藍の塗りにする。取り消せない操作 ([destructive]) は紅の線と文字にする
-/// (塗らない。赤い塊が朱の日付印と同じ色に見えるので。docs/DESIGN.md の「色」)。
+/// ボタンは、やめる方を灰色の文字、進める方をミントの塗りにする。取り消せない操作 ([destructive]) は赤の線と文字にする
+/// (塗らない。赤い塊がほかの塗りのボタンより強く見えすぎるので。docs/DESIGN.md の「色」)。
 /// 進めるなら true。
 Future<bool> showConfirmDialog(
   BuildContext context, {

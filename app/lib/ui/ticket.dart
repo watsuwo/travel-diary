@@ -81,7 +81,7 @@ class TicketFace extends StatelessWidget {
   }
 }
 
-/// 切符の左上に付ける、ミントの小さな札 (「次のおでかけ」「行ったおでかけ」)。
+/// 切符の左上に付ける、淡いミントの小さな札 (「次のおでかけ」「行ったおでかけ」)。
 class TicketLabel extends StatelessWidget {
   const TicketLabel(this.text, {super.key});
 
@@ -134,7 +134,7 @@ class TicketNumber extends StatelessWidget {
 }
 
 /// 思い出を残したときに、画面の真ん中で日付印を押す。上から押し下ろして少し沈み、止まったところで短く震わせる。
-/// 動きはアプリでここだけにする (docs/DESIGN.md の「動き」)。動きを減らす設定のときは、震わせるだけ。
+/// 画面いっぱいに出す動きはここだけにする (docs/DESIGN.md の「動き」)。動きを減らす設定のときは、震わせるだけ。
 Future<void> pressDateStamp(
   BuildContext context, {
   required int number,

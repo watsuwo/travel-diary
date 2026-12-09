@@ -143,7 +143,7 @@ class _MapPickScreenState extends ConsumerState<MapPickScreen> {
                     child: Text(
                       l.mapPickSearchEmpty,
                       key: const Key('mapPick.searchEmpty'),
-                      // 見つからないのはエラーではないので、紅にせず補足の色で
+                      // 見つからないのはエラーではないので、赤にせず補足の色で
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),

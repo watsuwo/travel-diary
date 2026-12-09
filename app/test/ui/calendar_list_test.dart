@@ -179,7 +179,7 @@ void main() {
   });
 
   testWidgets(
-    '月の表は予定の日を薄い藍、記念日の日を薄い朱で塗り、印 (藍の丸・朱のひし形) も付ける。一覧では予定と同じ行の形で、印は付けない',
+    '月の表は予定の日を薄い青緑、記念日の日を薄いローズで塗り、印 (青緑の丸・ローズのひし形) も付ける。一覧では予定と同じ行の形で、印は付けない',
     (t) async {
       await t.pumpWidget(
         testApp(
@@ -322,7 +322,7 @@ void main() {
     }
     // 時刻は出さない (今後の予定はホームで分かる)
     expect(find.text('10:00'), findsNothing);
-    // 記念日は朱の旗、予定は藍のアイコン
+    // 記念日はローズの旗、予定は青緑のアイコン
     expect(
       find.descendant(
         of: find.byKey(const Key('calendar.special.2024-05-01')),
@@ -422,7 +422,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    // 思い出の日も、月の表で予定と同じに薄い藍で塗る
+    // 思い出の日も、月の表で予定と同じに薄い青緑で塗る
     final scheme = Theme.of(t.element(find.byType(CalendarTab))).colorScheme;
     final box = t.widget<Container>(
       find

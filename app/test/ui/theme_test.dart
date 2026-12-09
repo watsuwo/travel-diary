@@ -74,9 +74,9 @@ void main() {
         for (final bg in [scheme.surface, scheme.surfaceContainerLow]) {
           expect(contrast(scheme.error, bg), greaterThanOrEqualTo(4.5));
         }
-        final shu = HSLColor.fromColor(scheme.tertiary).hue;
-        final beni = HSLColor.fromColor(scheme.error).hue;
-        final diff = (shu - beni).abs();
+        final rose = HSLColor.fromColor(scheme.tertiary).hue;
+        final red = HSLColor.fromColor(scheme.error).hue;
+        final diff = (rose - red).abs();
         expect(diff > 180 ? 360 - diff : diff, greaterThanOrEqualTo(15));
       });
 

@@ -447,10 +447,15 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
                     top: 4,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: scheme.primary,
+                        // 追加ボタンと同じ、ミントの地に濃い青緑 (docs/DESIGN.md の「色」)
+                        color: scheme.secondaryContainer,
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: Icon(Icons.add, color: scheme.onPrimary, size: 20),
+                      child: Icon(
+                        Icons.add,
+                        color: scheme.onSecondaryContainer,
+                        size: 20,
+                      ),
                     ),
                   ),
                 ],

@@ -3,13 +3,15 @@
 # 画面の写真は、見本のデータで撮った画面一覧 (app/integration_test/catalog/。撮り方はそこの README.md) の <画面ID>.png。
 # 見出しの文・使う画面・切符を置く高さ・順番は、下の items を直して作り直す。
 #
-# 見た目 (docs/DESIGN.md の「切符と日付印」。2026-12-09):
+# 見た目 (docs/DESIGN.md の「言葉」のストアのスクリーンショット。2026-12-09、色は 2026-12-10):
 # - アプリの画面を 1 枚まるごと全面に敷き、その上に横向きの切符を少し傾けて置く。見出しは切符に書く。
 #   似たアプリのスクリーンショットは「上に見出し、下に端末の枠ごとの画面」ばかりなので、その分け方をしない。
 #   切符は画面の空いているところ (たいてい下のほう) に、手で置いたように傾けて重ねる。
 # - 見出しは「何ができるか」をそのまま短く言う。画面の中の店の名前や日付、札の言葉 (貯める・決める) は使わない
 #   (具体的すぎたり言葉が短すぎたりして、意味が伝わらなかった)。「ふたりの〜」「ひと目で」「振り返る」で飾らない。
-# - 切符は藍の地に白い文字 (明るい画面の上で、縮小しても浮くように)。朱は日付印だけ (1 枚目の切符と、日付印の画面)。藍の上の朱はアイコンと同じ明るい朱。
+# - 切符は深い青緑の地に白い文字 (明るい画面の上で、縮小しても浮くように)。アプリの見出しの面と同じ色。
+#   右の欄は細い線で区切る (アプリの切符と同じ。地紋・ミシン目・鋏の切り込みは付けない)。
+#   ピンクは日付印だけ (1 枚目の切符と、日付印の画面)、ミントは 1 枚目の手順の番号だけ。どちらもアイコンのふたりと同じ色。
 import glob, os, sys
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -21,17 +23,13 @@ ICON = os.path.join(HERE, '..', 'Runner', 'Assets.xcassets', 'AppIcon.appiconset
 os.makedirs(OUT, exist_ok=True)
 
 W, H = 1320, 2868
-AI = (0x1F, 0x3A, 0x68)        # 藍
-FACE = (0xF8, 0xFA, 0xF6)      # アプリの切符の面 (ここでは文字の色)
-TICKET = AI                    # スクリーンショットの切符は藍 (明るい画面の上で浮くように)
-TICKET_HATCH = (0x27, 0x45, 0x77)
-SOFT = (0xC4, 0xCF, 0xE2)      # 藍の上の補足の文字
-PERF_LINE = (0x5A, 0x72, 0x9C)
-SHU_ON_AI = (0xE0, 0x57, 0x4B) # 藍の上の朱 (アイコンと同じ)
-INK = (0x1D, 0x2B, 0x45)
-SUB = (0x56, 0x62, 0x7A)
-LINE = (0xCB, 0xD3, 0xCB)
-SHU = (0xC4, 0x35, 0x2B)
+PETROL = (0x17, 0x3E, 0x48)    # 深い青緑 (AppTheme.petrol。アプリの見出しの面)
+MINT = (0x9D, 0xE0, 0xCE)      # ミント (AppTheme.mint)
+PINK = (0xF6, 0xAE, 0xC5)      # ピンク (AppTheme.pink)
+FACE = (0xFF, 0xFF, 0xFF)      # 切符の上の文字
+TICKET = PETROL                # スクリーンショットの切符は深い青緑 (明るい画面の上で浮くように)
+SOFT = (0xC9, 0xDD, 0xD7)      # 青緑の上の補足の文字
+RULE = (0x3E, 0x63, 0x6B)      # 青緑の上の区切りの線
 
 def noto(size, weight):
     f = ImageFont.truetype(os.path.join(FONTS, 'NotoSansJP-VariableFont_wght.ttf'), size)
@@ -66,22 +64,12 @@ def clean(shot):
     d.rectangle((shot.width - 260, 0, shot.width, 175), fill=shot.getpixel((shot.width - 280, 20)))
     return shot
 
-def hatch(img, box, color, step=22):
-    # 切符の面と同じ、細い斜めの地紋
-    x0, y0, x1, y1 = box
-    layer = img.crop(box)
-    d = ImageDraw.Draw(layer)
-    h = y1 - y0
-    for x in range(-h, x1 - x0, step):
-        d.line((x, 0, x + h, h), fill=color, width=2)
-    img.paste(layer, (x0, y0))
-
 def stamp_layer(r, top, bottom, angle):
-    # 朱の日付印 (アプリの印と同じ二重の丸)
+    # ピンクの日付印 (アプリの印と同じ二重の丸)
     size = r * 2 + 8
     layer = Image.new('RGBA', (size, size), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
-    o, col = 4, SHU_ON_AI + (245,)
+    o, col = 4, PINK + (245,)
     d.ellipse((o, o, o + r * 2, o + r * 2), outline=col, width=6)
     d.ellipse((o + 15, o + 15, o + r * 2 - 15, o + r * 2 - 15), outline=col, width=2)
     w1 = d.textlength(top, font=stamp_text)
@@ -91,21 +79,13 @@ def stamp_layer(r, top, bottom, angle):
     return layer.rotate(angle, resample=Image.BICUBIC, expand=True)
 
 def ticket(width, height, no, draw_body, stamp=None):
-    # 横向きの切符。右に半券 (通し番号)、そのあいだにミシン目、上下に鋏の切り込み
+    # 横向きの切符。細い線で区切った右の欄に通し番号
     t = Image.new('RGBA', (width, height), (0, 0, 0, 0))
     d = ImageDraw.Draw(t)
     d.rounded_rectangle((0, 0, width - 1, height - 1), radius=28, fill=TICKET + (255,))
     stub = 230
     px = width - stub
-    face = Image.new('RGB', (width, height), TICKET)
-    hatch(face, (24, 24, px - 24, height - 24), TICKET_HATCH)
-    mask = t.split()[3]
-    t.paste(face, (0, 0), mask)
-    d = ImageDraw.Draw(t)
-    for y in (0, height):
-        d.ellipse((px - 26, y - 26, px + 26, y + 26), fill=(0, 0, 0, 0))
-    for y in range(40, height - 40, 26):
-        d.line((px, y, px, y + 13), fill=PERF_LINE + (255,), width=4)
+    d.line((px, 40, px, height - 40), fill=RULE + (255,), width=3)
     n = f'{no:02d}'
     d.text((px + (stub - d.textlength(n, font=stub_no)) / 2, height / 2 - 92), n, font=stub_no, fill=FACE + (255,))
     s = 'お出かけ手帳'
@@ -146,10 +126,10 @@ def about_body(t, d, px):
         d.text((72, y), ln, font=noto(84, 800), fill=FACE + (255,))
         y += 110
     y += 30
-    d.line((72, y, px - 60, y), fill=PERF_LINE + (255,), width=3)
+    d.line((72, y, px - 60, y), fill=RULE + (255,), width=3)
     y += 40
     for n, text in [('1', 'SNSで見つけたお店を保存'), ('2', 'ふたりが空いている日に予定を入れる'), ('3', '行った日の写真を、日付つきで残す')]:
-        d.text((72, y - 10), n, font=barlow(64), fill=SHU_ON_AI + (255,))
+        d.text((72, y - 10), n, font=barlow(64), fill=MINT + (255,))
         d.text((132, y), text, font=noto(40, 700), fill=FACE + (255,))
         y += 78
 
