@@ -25,6 +25,13 @@ void registerC(IntegrationTestWidgetsFlutterBinding b) {
     await december(c);
     await c.shot('C12');
   }, dark: true);
+  // 今月 (11 月) の一覧: 行った予定と思い出を振り返る
+  catalogTest(b, 'C13', (c) async {
+    await c.start(data: catalogData());
+    await c.tapTab('カレンダー');
+    await c.scrollTo(c.key('calendar.legend'), alignment: 0.1);
+    await c.shot('C13');
+  });
   catalogTest(b, 'C02', (c) async {
     await december(c);
     await c.tapKey('diary.month.choose');

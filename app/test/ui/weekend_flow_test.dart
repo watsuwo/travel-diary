@@ -337,7 +337,14 @@ void main() {
       find.byType(Scrollable).hitTestable().first,
       const Offset(0, -200),
     );
-    expect(find.text('13:00 珈琲 汐見 ほか1か所'), findsOneWidget);
+    // 一覧には時刻を出さず、回る場所だけ
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('calendar.plan.plan1')),
+        matching: find.text('珈琲 汐見ほか1か所'),
+      ),
+      findsOneWidget,
+    );
     await t.ensureVisible(find.byKey(const Key('calendar.plan.plan1')));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('calendar.plan.plan1')));

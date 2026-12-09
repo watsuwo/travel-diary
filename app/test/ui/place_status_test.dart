@@ -76,13 +76,13 @@ void main() {
     );
     await t.pumpAndSettle();
     await openTab(t, '行きたい');
-    expect(find.text('5月11日(土)に行く予定'), findsOneWidget);
+    expect(placeStatus('5月11日(土)に行く予定'), findsOneWidget);
     // はじめは、まだ行っていない場所だけが並ぶ。「行った」に切り替えると、行った場所だけになる
-    expect(find.text('4月20日(土)に行った'), findsNothing);
+    expect(placeStatus('4月20日(土)に行った'), findsNothing);
     expectTabCount('places.filter.todo', 1);
     expectTabCount('places.filter.visited', 1);
     await openVisited(t);
-    expect(find.text('4月20日(土)に行った'), findsOneWidget);
+    expect(placeStatus('4月20日(土)に行った'), findsOneWidget);
     expect(find.text('鎌倉'), findsNothing);
     await t.tap(find.byKey(const Key('places.filter.todo')));
     await t.pumpAndSettle();
@@ -119,7 +119,7 @@ void main() {
     expect(find.text('動物園'), findsNothing);
     expectTabCount('places.filter.visited', 2);
     await openVisited(t);
-    expect(find.text('4月27日(土)に行った'), findsOneWidget);
+    expect(placeStatus('4月27日(土)に行った'), findsOneWidget);
 
     await t.tap(find.text('動物園'));
     await t.pumpAndSettle();
@@ -193,7 +193,9 @@ void main() {
     expect(find.byKey(const Key('calendar.plan.p1')), findsOneWidget);
   });
 
-  testWidgets('行ったことがあり予定のない場所は「行った」と出し、「この日行く」を出す', (t) async {
+  testWidgets('行ったことがあり予定のない場所は「行った」と出し、「この日行く」は出さない (行ったのに「行く」は矛盾するので)', (
+    t,
+  ) async {
     await t.pumpWidget(
       testApp(testOverrides(repo: MemoryAppRepository(data()))),
     );
@@ -204,16 +206,18 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('4月20日(土)に行った'), findsOneWidget);
     expect(find.byKey(const Key('place.viewPlan')), findsNothing);
-    expect(find.text('この日行く'), findsOneWidget);
+    expect(find.byKey(const Key('place.schedule')), findsNothing);
   });
 
   testWidgets('予定に入れたあと「元に戻す」を押すと、その予定を消す', (t) async {
-    final repo = MemoryAppRepository(data());
+    final d = data();
+    final repo = MemoryAppRepository(
+      d.copyWith(places: [...d.places, place('zoo', '動物園')]),
+    );
     await t.pumpWidget(testApp(testOverrides(repo: repo)));
     await t.pumpAndSettle();
     await openTab(t, '行きたい');
-    await openVisited(t);
-    await t.tap(find.text('水族館'));
+    await t.tap(find.text('動物園'));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('place.schedule')));
     await t.pumpAndSettle();
@@ -294,7 +298,7 @@ void main() {
     await t.pumpAndSettle();
     await openTab(t, '行きたい');
     expect(find.text('動物園'), findsOneWidget);
-    expect(find.text('4月27日(土)に行った'), findsNothing);
+    expect(placeStatus('4月27日(土)に行った'), findsNothing);
     expectTabCount('places.filter.visited', 1);
 
     await t.tap(find.text('動物園'));
@@ -317,3 +321,7 @@ void main() {
     );
   });
 }
+
+/// 行きたい一覧の切符は、行く日・行った日を半券に数字で出し、「◯日に行く予定」は切符の読み上げで読む。
+Finder placeStatus(String text) =>
+    find.bySemanticsLabel(RegExp(RegExp.escape(text)));

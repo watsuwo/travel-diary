@@ -105,7 +105,7 @@ void main() {
       expect(plan.createdBy, 'you');
     });
 
-    testWidgets('予定に開始時刻を入れられ、外せる。カレンダーでは名前の下に時刻を出す', (t) async {
+    testWidgets('予定に開始時刻を入れられ、外せる。カレンダーの一覧には時刻を出さない (振り返り用)', (t) async {
       final repo = MemoryAppRepository(data());
       await t.pumpWidget(testApp(testOverrides(repo: repo)));
       await t.pumpAndSettle();
@@ -148,11 +148,12 @@ void main() {
             )
             .first,
       );
-      // 時刻は、名前の下の小さな行に出す (時刻のない行とも名前の位置がそろう)
-      final time = find.descendant(of: row, matching: find.text('12:00'));
+      // 一覧は主に振り返りに使うので時刻は出さない (今後の予定はホーム)。名前の位置は時刻のない行とそろう
       final name = find.descendant(of: row, matching: find.text('水族館'));
-      expect(time, findsOneWidget);
-      expect(t.getTopLeft(time).dy, greaterThan(t.getTopLeft(name).dy));
+      expect(
+        find.descendant(of: row, matching: find.text('12:00')),
+        findsNothing,
+      );
       expect(t.getTopLeft(name).dx, t.getTopLeft(find.text('おでかけ')).dx);
       // 同じ日の時刻のない予定 (おでかけ) より上に並ぶ
       expect(
@@ -220,7 +221,7 @@ void main() {
       expect(added.title, '鎌倉の大仏');
 
       await openTab(t, '行きたい');
-      expect(find.textContaining('に行く予定'), findsNWidgets(2));
+      expect(placeStatus('に行く予定'), findsNWidgets(2));
     });
 
     testWidgets('書きかけで閉じようとしたら聞く。「書き続ける」で残り、「破棄」で閉じる', (t) async {
@@ -493,3 +494,7 @@ void main() {
     expect(findDialogTitle('書きかけの内容を破棄しますか？'), findsOneWidget);
   });
 }
+
+/// 行きたい一覧の切符は、行く日・行った日を半券に数字で出し、「◯日に行く予定」は切符の読み上げで読む。
+Finder placeStatus(String text) =>
+    find.bySemanticsLabel(RegExp(RegExp.escape(text)));

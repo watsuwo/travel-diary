@@ -308,7 +308,7 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
                     onOpen: _openDetail,
                     onList: () => setState(() => _showMap = false),
                   )
-                // カードにのせず、地の上に区切りの線で並べる
+                // 行き先の切符を、少しずつ間を空けて並べる
                 : ListView.separated(
                     // 条件や並びを変えたら、一覧を先頭から見せる (前の位置のままだと、先頭の場所が上で切れる)
                     key: ValueKey((
@@ -320,12 +320,11 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
                       _filter.areas,
                       _filter.addedBy,
                     )),
-                    padding: const EdgeInsets.fromLTRB(0, 4, 0, 88),
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
                     itemCount: selected.length,
-                    separatorBuilder: (_, _) =>
-                        const Divider(indent: 16, endIndent: 16),
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (context, i) => PlaceTile(place: selected[i]),
                   ),
           ),
@@ -344,12 +343,12 @@ class PlaceTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(appControllerProvider).requireValue;
-    final l = context.l10n;
     final today = ref.watch(clockProvider)();
     final visit = watchPlaceVisit(ref, place.id);
     return PlaceRow(
       place: place,
-      status: placeStatusText(l, visit, today),
+      visit: visit,
+      today: today,
       // 相手が保存した場所は、だれが保存したかを出す (相手の行きたい場所が分かるように)
       savedBy: place.addedBy != data.uid
           ? data.pair?.names[place.addedBy]

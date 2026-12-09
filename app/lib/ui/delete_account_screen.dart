@@ -9,6 +9,7 @@ import '../data/account_service.dart';
 import '../domain/retention.dart';
 import '../state/app_controller.dart';
 import 'confirm.dart';
+import 'photo_key_screen.dart';
 import 'l10n.dart';
 import 'section_heading.dart';
 import 'unpair_screen.dart';
@@ -103,32 +104,59 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
         warn: true,
       ),
     ];
+    final sharing = pair != null && !pair.isUnpaired;
+    final before = <Widget>[
+      // 写真の鍵があるのはサーバーにつないだ版だけ (設定の「写真の鍵」と同じ)
+      if (sharing && ref.read(appControllerProvider.notifier).canJoinByCode)
+        SettingsRow(
+          key: const Key('deleteAccount.photoKey'),
+          icon: Icons.key_outlined,
+          title: l.deleteAccountBeforeKey,
+          subtitle: l.deleteAccountBeforeKeyDetail,
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const PhotoKeyScreen()),
+          ),
+        ),
+      if (pair != null)
+        Builder(
+          builder: (context) => SettingsRow(
+            key: const Key('deleteAccount.export'),
+            icon: Icons.ios_share,
+            title: l.unpairedExport,
+            subtitle: l.deleteAccountExportHint,
+            onTap: () => exportMyPosts(context, ref),
+          ),
+        ),
+      // 相手の投稿は書き出しに入らないので、残したい写真は端末に保存してもらう (押す先はないので › を出さない)
+      if (pair != null && pair.isComplete)
+        SettingsRow(
+          key: const Key('deleteAccount.partnerPhotos'),
+          icon: Icons.photo_library_outlined,
+          title: l.deleteAccountBeforePartnerPhotos,
+          subtitle: l.deleteAccountBeforePartnerPhotosDetail,
+          trailing: const SizedBox.shrink(),
+        ),
+    ];
     return Scaffold(
       appBar: AppBar(title: Text(l.deleteAccountTitle)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [
+          // 削除の前にしておくこと (2026-12-10)。機種変更なら削除しなくてよいこと (写真の鍵を控える)、
+          // 自分の投稿の書き出し、書き出しに入らない相手の写真の保存を案内する。
+          // 削除のボタンは下に固定してあり、送らずに押せるので、いちばん上に置く
+          if (before.isNotEmpty) ...[
+            SectionHeading(
+              l.deleteAccountBeforeHeading,
+              padding: const EdgeInsets.fromLTRB(4, 8, 4, 10),
+            ),
+            SettingsGroup(before),
+          ],
           SectionHeading(
             l.deleteAccountIntro,
-            padding: const EdgeInsets.fromLTRB(4, 8, 4, 10),
+            padding: EdgeInsets.fromLTRB(4, before.isEmpty ? 8 : 24, 4, 10),
           ),
           ConsequenceCard(consequences),
-          // 残したい投稿は、削除の前にここで書き出せる
-          if (pair != null) ...[
-            const SizedBox(height: 16),
-            Card(
-              clipBehavior: Clip.antiAlias,
-              child: Builder(
-                builder: (context) => SettingsRow(
-                  key: const Key('deleteAccount.export'),
-                  icon: Icons.ios_share,
-                  title: l.unpairedExport,
-                  subtitle: l.deleteAccountExportHint,
-                  onTap: () => exportMyPosts(context, ref),
-                ),
-              ),
-            ),
-          ],
         ],
       ),
       bottomNavigationBar: DestructiveActions(

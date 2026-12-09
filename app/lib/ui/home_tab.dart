@@ -62,21 +62,21 @@ class HomeTab extends ConsumerWidget {
         key: Key('home.upcoming.${plan.id}'),
         title: [?plan.startTime, plan.title].join('  '),
         date: plan.date,
-        marker: null,
+        kind: null,
       ),
       UpcomingAnniversary(:final anniversary) => (
         key: const Key('home.nextAnniversary'),
         title: anniversaryLabel(l, anniversary),
         date: anniversary.date,
-        marker: Icons.flag_outlined,
+        kind: l.calendarLegendSpecial,
       ),
       UpcomingSpecialDay(:final day, :final date) => (
         key: const Key('home.nextSpecialDay'),
         title: specialDayLabel(l, day, date),
         date: date,
-        marker: day.kind == SpecialDayKind.birthday
-            ? Icons.cake_outlined
-            : Icons.flag_outlined,
+        kind: day.kind == SpecialDayKind.birthday
+            ? l.calendarBirthday
+            : l.calendarLegendSpecial,
       ),
     };
     final todayItems = [for (final u in view.today) item(u)];

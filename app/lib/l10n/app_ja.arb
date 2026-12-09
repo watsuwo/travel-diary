@@ -274,6 +274,14 @@
   "@calendarLegendSpecial": {
     "description": "カレンダーの点の凡例と読み上げ: 付き合った日の記念日・誕生日などがある日"
   },
+  "calendarBirthday": "誕生日",
+  "@calendarBirthday": {
+    "description": "07 カレンダーの一覧: 誕生日の行の名前の下に出す種類 (記念日の行は「記念日」)"
+  },
+  "calendarOpenMemoryTooltip": "思い出を見る",
+  "@calendarOpenMemoryTooltip": {
+    "description": "07 カレンダーの一覧: 予定から作った思い出の写真 (押すと思い出の詳細) の読み上げ"
+  },
   "calendarLegendBusy": "予定あり",
   "@calendarLegendBusy": {
     "description": "カレンダーの点の凡例と読み上げ: どちらかの端末カレンダーに予定がある日 (中身は出さない)"
@@ -469,6 +477,15 @@
   "memoriesEmpty": "まだ思い出はありません。",
   "@memoriesEmpty": {
     "description": "思い出がまだないとき"
+  },
+  "memoriesPhotoCount": "{count}枚",
+  "@memoriesPhotoCount": {
+    "description": "09 思い出のタイムライン: 写真が 2 枚以上の思い出の写真の右下に出す枚数",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "memoriesAddPhotoTooltip": "写真を足す",
   "@memoriesAddPhotoTooltip": {
@@ -1377,9 +1394,29 @@
   "@deleteAccountConsequenceAppleDetail": {
     "description": "下の説明 (上の題 deleteAccountConsequenceApple を補う)"
   },
-  "deleteAccountExportHint": "残しておきたい投稿は、削除の前に書き出してください。",
+  "deleteAccountExportHint": "自分が作った行きたい場所・予定・思い出と写真を、ファイルにして残せます。削除のあとは書き出せません。",
   "@deleteAccountExportHint": {
     "description": "アカウントの削除: 書き出しのボタンの前の説明"
+  },
+  "deleteAccountBeforeHeading": "削除の前に",
+  "@deleteAccountBeforeHeading": {
+    "description": "アカウントの削除: 削除の前にしておくことの見出し"
+  },
+  "deleteAccountBeforeKey": "機種変更なら、写真の鍵を控える",
+  "@deleteAccountBeforeKey": {
+    "description": "アカウントの削除: 削除の前に。機種変更のためなら削除しなくてよいこと。押すと写真の鍵の画面"
+  },
+  "deleteAccountBeforeKeyDetail": "機種変更だけなら、削除はいりません。新しい端末で同じアカウントでログインし、この鍵を入れると、写真も開けます。",
+  "@deleteAccountBeforeKeyDetail": {
+    "description": "アカウントの削除: 写真の鍵の行の説明"
+  },
+  "deleteAccountBeforePartnerPhotos": "相手の写真を端末に保存",
+  "@deleteAccountBeforePartnerPhotos": {
+    "description": "アカウントの削除: 削除の前に。相手の写真は書き出しに入らないこと"
+  },
+  "deleteAccountBeforePartnerPhotosDetail": "相手の投稿は書き出せません。残したい写真は、思い出の写真を開いて、端末に保存してください。",
+  "@deleteAccountBeforePartnerPhotosDetail": {
+    "description": "アカウントの削除: 相手の写真の行の説明"
   },
   "deleteAccountSubmit": "アカウントを削除",
   "@deleteAccountSubmit": {
@@ -1687,6 +1724,18 @@
       }
     }
   },
+  "placeStubPlanned": "行く日",
+  "@placeStubPlanned": {
+    "description": "行きたいの一覧: 予定がある場所の切符の半券。下に日付"
+  },
+  "placeStubVisited": "行った日",
+  "@placeStubVisited": {
+    "description": "行きたいの一覧: 行った場所の切符の半券。下に日付"
+  },
+  "placeStubUndecided": "日付未定",
+  "@placeStubUndecided": {
+    "description": "行きたいの一覧: 予定も行った日もない場所の切符の半券"
+  },
   "placesStatusTodo": "行きたい",
   "@placesStatusTodo": {
     "description": "行きたい: まだ行っていない場所 (予定がある場所も含む) に切り替える見出し。数を添える"
@@ -1870,7 +1919,7 @@
   "@howToFlowHeading": {
     "description": "使い方: できることの見出し"
   },
-  "howToPlacesTitle": "行きたい(いつか)",
+  "howToPlacesTitle": "行きたい場所を保存",
   "@howToPlacesTitle": {
     "description": "使い方: 行きたい場所の見出し"
   },
@@ -1878,7 +1927,7 @@
   "@howToPlacesBody": {
     "description": "使い方: 行きたい場所の説明"
   },
-  "howToPlansTitle": "予定にする(これから)",
+  "howToPlansTitle": "予定にする",
   "@howToPlansTitle": {
     "description": "使い方: 予定の見出し"
   },
@@ -1886,7 +1935,7 @@
   "@howToPlansBody": {
     "description": "使い方: 予定の説明"
   },
-  "howToMemoriesTitle": "思い出に残す(これまで)",
+  "howToMemoriesTitle": "思い出に残す",
   "@howToMemoriesTitle": {
     "description": "使い方: 思い出の見出し"
   },
@@ -1922,6 +1971,15 @@
   "calendarMonthPlans": "{month}の予定",
   "@calendarMonthPlans": {
     "description": "カレンダー: 月の表の下の一覧の、月ごとの見出し",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarMonthSpecials": "{month}の記念日",
+  "@calendarMonthSpecials": {
+    "description": "カレンダー: 月の表の下の、その月の記念日・誕生日の一覧の見出し (予定の一覧とは分ける)",
     "placeholders": {
       "month": {
         "type": "String"
@@ -2194,9 +2252,9 @@
       }
     }
   },
-  "homeUpcomingTitle": "これから",
+  "homeUpcomingTitle": "今後の予定",
   "@homeUpcomingTitle": {
-    "description": "ホーム: これからの予定と記念日の見出し"
+    "description": "ホーム: 今後の予定と記念日の見出し (2026-12-10。前は「これから」で、何のことか分かりにくかった)"
   },
   "mapPickSearchLabel": "住所・駅・施設の名前で探す",
   "@mapPickSearchLabel": {
@@ -2728,10 +2786,6 @@
   "@holidayShortCitizens": {
     "description": "祝日の短い名前 (カレンダーの日付の数字の下に、小さく出す。4 文字ほどまで)"
   },
-  "ticketStampTogether": "ふたりで",
-  "@ticketStampTogether": {
-    "description": "思い出の日付印の丸の上に入れる、短いことば (日付印は、行ったおでかけの印。4 文字ほどまで)"
-  },
   "daysLeftBefore": "あと",
   "daysLeftAfter": "日",
   "@daysLeftBefore": {
@@ -2743,6 +2797,10 @@
   "memoryTicketLabel": "行ったおでかけ",
   "@memoryTicketLabel": {
     "description": "思い出の詳細の上の半券の、左上の小さな札 (ホームの「次のおでかけ」と対になる)"
+  },
+  "ticketNumberPrefix": "No.",
+  "@ticketNumberPrefix": {
+    "description": "日付印の通し番号の頭 (No.6 の「No.」。数字は大きく別に出す)"
   },
   "ticketNumber": "No.{number}",
   "@ticketNumber": {

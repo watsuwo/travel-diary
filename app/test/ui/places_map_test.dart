@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/data/place_search.dart';
 import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/ui/places_tab.dart';
+import 'package:odekake_techo/ui/ticket.dart';
 
 import '../support/fakes.dart';
 import 'flow_test.dart' show openTab;
@@ -178,7 +179,11 @@ void main() {
       findsNothing,
     );
     expect(find.descendant(of: row, matching: find.text('ご飯')), findsOneWidget);
-    // 1 件ずつカードにのせず、地の上に並べる
+    // カードにはのせず、行き先の切符の形にする
     expect(find.ancestor(of: row, matching: find.byType(Card)), findsNothing);
+    expect(
+      find.descendant(of: row, matching: find.byType(TicketFace)),
+      findsOneWidget,
+    );
   });
 }

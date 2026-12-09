@@ -423,6 +423,18 @@ abstract class AppLocalizations {
   /// **'記念日'**
   String get calendarLegendSpecial;
 
+  /// 07 カレンダーの一覧: 誕生日の行の名前の下に出す種類 (記念日の行は「記念日」)
+  ///
+  /// In ja, this message translates to:
+  /// **'誕生日'**
+  String get calendarBirthday;
+
+  /// 07 カレンダーの一覧: 予定から作った思い出の写真 (押すと思い出の詳細) の読み上げ
+  ///
+  /// In ja, this message translates to:
+  /// **'思い出を見る'**
+  String get calendarOpenMemoryTooltip;
+
   /// カレンダーの点の凡例と読み上げ: どちらかの端末カレンダーに予定がある日 (中身は出さない)
   ///
   /// In ja, this message translates to:
@@ -675,17 +687,17 @@ abstract class AppLocalizations {
   /// **'まだ思い出はありません。'**
   String get memoriesEmpty;
 
-  /// 思い出の一覧: 写真をその場で足すボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'写真を足す'**
-  String get memoriesAddPhotoTooltip;
-
   /// 思い出の写真の枚数
   ///
   /// In ja, this message translates to:
   /// **'{count, plural, other{写真{count}枚}}'**
   String memoriesPhotoCount(int count);
+
+  /// 思い出の一覧: 写真をその場で足すボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'写真を足す'**
+  String get memoriesAddPhotoTooltip;
 
   /// 開いている思い出が削除されたとき
   ///
@@ -1764,8 +1776,38 @@ abstract class AppLocalizations {
   /// アカウントの削除: 書き出しのボタンの前の説明
   ///
   /// In ja, this message translates to:
-  /// **'残しておきたい投稿は、削除の前に書き出してください。'**
+  /// **'自分が作った行きたい場所・予定・思い出と写真を、ファイルにして残せます。削除のあとは書き出せません。'**
   String get deleteAccountExportHint;
+
+  /// アカウントの削除: 削除の前にしておくことの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'削除の前に'**
+  String get deleteAccountBeforeHeading;
+
+  /// アカウントの削除: 削除の前に。機種変更のためなら削除しなくてよいこと。押すと写真の鍵の画面
+  ///
+  /// In ja, this message translates to:
+  /// **'機種変更なら、写真の鍵を控える'**
+  String get deleteAccountBeforeKey;
+
+  /// アカウントの削除: 写真の鍵の行の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'機種変更だけなら、削除はいりません。新しい端末で同じアカウントでログインし、この鍵を入れると、写真も開けます。'**
+  String get deleteAccountBeforeKeyDetail;
+
+  /// アカウントの削除: 削除の前に。相手の写真は書き出しに入らないこと
+  ///
+  /// In ja, this message translates to:
+  /// **'相手の写真を端末に保存'**
+  String get deleteAccountBeforePartnerPhotos;
+
+  /// アカウントの削除: 相手の写真の行の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'相手の投稿は書き出せません。残したい写真は、思い出の写真を開いて、端末に保存してください。'**
+  String get deleteAccountBeforePartnerPhotosDetail;
 
   /// アカウントを削除する画面のボタン
   ///
@@ -2175,6 +2217,24 @@ abstract class AppLocalizations {
   /// **'{date}に行く予定'**
   String placeStatusPlanned(String date);
 
+  /// 行きたいの一覧: 予定がある場所の切符の半券。下に日付
+  ///
+  /// In ja, this message translates to:
+  /// **'行く日'**
+  String get placeStubPlanned;
+
+  /// 行きたいの一覧: 行った場所の切符の半券。下に日付
+  ///
+  /// In ja, this message translates to:
+  /// **'行った日'**
+  String get placeStubVisited;
+
+  /// 行きたいの一覧: 予定も行った日もない場所の切符の半券
+  ///
+  /// In ja, this message translates to:
+  /// **'日付未定'**
+  String get placeStubUndecided;
+
   /// 行きたい: まだ行っていない場所 (予定がある場所も含む) に切り替える見出し。数を添える
   ///
   /// In ja, this message translates to:
@@ -2406,7 +2466,7 @@ abstract class AppLocalizations {
   /// 使い方: 行きたい場所の見出し
   ///
   /// In ja, this message translates to:
-  /// **'行きたい(いつか)'**
+  /// **'行きたい場所を保存'**
   String get howToPlacesTitle;
 
   /// 使い方: 行きたい場所の説明
@@ -2418,7 +2478,7 @@ abstract class AppLocalizations {
   /// 使い方: 予定の見出し
   ///
   /// In ja, this message translates to:
-  /// **'予定にする(これから)'**
+  /// **'予定にする'**
   String get howToPlansTitle;
 
   /// 使い方: 予定の説明
@@ -2430,7 +2490,7 @@ abstract class AppLocalizations {
   /// 使い方: 思い出の見出し
   ///
   /// In ja, this message translates to:
-  /// **'思い出に残す(これまで)'**
+  /// **'思い出に残す'**
   String get howToMemoriesTitle;
 
   /// 使い方: 思い出の説明
@@ -2474,6 +2534,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{month}の予定'**
   String calendarMonthPlans(String month);
+
+  /// カレンダー: 月の表の下の、その月の記念日・誕生日の一覧の見出し (予定の一覧とは分ける)
+  ///
+  /// In ja, this message translates to:
+  /// **'{month}の記念日'**
+  String calendarMonthSpecials(String month);
 
   /// ホーム: 「思い出にする？」を、もう出さないボタン
   ///
@@ -2787,10 +2853,10 @@ abstract class AppLocalizations {
   /// **'{date}のおでかけ'**
   String homeJustWentHeading(String date);
 
-  /// ホーム: これからの予定と記念日の見出し
+  /// ホーム: 今後の予定と記念日の見出し (2026-12-10。前は「これから」で、何のことか分かりにくかった)
   ///
   /// In ja, this message translates to:
-  /// **'これから'**
+  /// **'今後の予定'**
   String get homeUpcomingTitle;
 
   /// 地図で位置を決める画面の検索欄のラベル
@@ -3489,12 +3555,6 @@ abstract class AppLocalizations {
   /// **'国民休日'**
   String get holidayShortCitizens;
 
-  /// 思い出の日付印の丸の上に入れる、短いことば (日付印は、行ったおでかけの印。4 文字ほどまで)
-  ///
-  /// In ja, this message translates to:
-  /// **'ふたりで'**
-  String get ticketStampTogether;
-
   /// あと何日の、数字の前に小さく出すことば (数字だけ大きく出すため、前と後ろに分ける)
   ///
   /// In ja, this message translates to:
@@ -3512,6 +3572,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'行ったおでかけ'**
   String get memoryTicketLabel;
+
+  /// 日付印の通し番号の頭 (No.6 の「No.」。数字は大きく別に出す)
+  ///
+  /// In ja, this message translates to:
+  /// **'No.'**
+  String get ticketNumberPrefix;
 
   /// 思い出の切符の右上の通し番号。古い思い出から数える。数字は数字の書体
   ///

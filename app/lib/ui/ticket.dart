@@ -230,7 +230,7 @@ class TicketNumber extends StatelessWidget {
 /// 動きはアプリでここだけにする (docs/DESIGN.md の「動き」)。動きを減らす設定のときは、震わせるだけ。
 Future<void> pressDateStamp(
   BuildContext context, {
-  required DateTime date,
+  required int number,
   String? place,
 }) async {
   if (MediaQuery.disableAnimationsOf(context)) {
@@ -241,7 +241,7 @@ Future<void> pressDateStamp(
   final done = Completer<void>();
   final entry = OverlayEntry(
     builder: (_) =>
-        _StampPress(date: date, place: place, onDone: done.complete),
+        _StampPress(number: number, place: place, onDone: done.complete),
   );
   overlay.insert(entry);
   await done.future;
@@ -249,9 +249,9 @@ Future<void> pressDateStamp(
 }
 
 class _StampPress extends StatefulWidget {
-  const _StampPress({required this.date, this.place, required this.onDone});
+  const _StampPress({required this.number, this.place, required this.onDone});
 
-  final DateTime date;
+  final int number;
   final String? place;
   final VoidCallback onDone;
 
@@ -332,7 +332,7 @@ class _StampPressState extends State<_StampPress>
           child: ExcludeSemantics(
             child: MediaQuery.withNoTextScaling(
               child: DateStamp(
-                date: widget.date,
+                number: widget.number,
                 place: widget.place,
                 size: 168,
               ),
@@ -435,18 +435,21 @@ class TicketCountdown extends StatelessWidget {
   }
 }
 
-/// 日付印。朱の丸に、上に「ふたりで」、真ん中に日付 (26.11.24)、下に場所。少し傾けて押す。
+/// 日付印。朱の丸に、上に行った場所、真ん中に 2 本の線で挟んだ通し番号 (No.6)。少し傾けて押す。
 /// 行ったおでかけ (思い出) の印。決まりは docs/DESIGN.md の「形」の「日付印」。
+/// 2026-12-10 に、前の「ふたりで」と日付をやめた。日付は切符に大きく出ていて、ふたりで行くのは当たり前なので、
+/// 印に書いても何も伝わらなかった。通し番号は切符の右上から印に移した (同じものを 2 か所に出さない)。
 class DateStamp extends StatelessWidget {
   const DateStamp({
     super.key,
-    required this.date,
+    required this.number,
     this.place,
     this.size = 104,
     this.angle = -0.21,
   });
 
-  final DateTime date;
+  /// 思い出の通し番号 (`memoryNumber`)。
+  final int number;
   final String? place;
   final double size;
 
@@ -455,14 +458,14 @@ class DateStamp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final color = TicketColors.of(context).stamp.withValues(alpha: 0.92);
-    final yy = (date.year % 100).toString().padLeft(2, '0');
     final label = place == null || place!.isEmpty
         ? null
         // 8 文字までは縮めて入れる (「江の島の水族館」が切れないように)。それより長ければ切る
         : (place!.length > 8 ? '${place!.substring(0, 8)}…' : place!);
     return Semantics(
-      label: formatDateWithYear(context.l10n, date),
+      label: [?label, l.ticketNumberSemantics(number)].join(l.listSeparator),
       excludeSemantics: true,
       child: Transform.rotate(
         angle: angle,
@@ -473,52 +476,14 @@ class DateStamp extends StatelessWidget {
               shape: BoxShape.circle,
               border: Border.all(color: color, width: 2.5),
             ),
-            // 丸の中に収める。文字の大きさの設定では大きくしない (日付は切符にも出ているので読める)
+            // 丸の中に収める。文字の大きさの設定では大きくしない (飾りの形なので)
             child: Padding(
               padding: EdgeInsets.all(size * 0.12),
               child: MediaQuery.withNoTextScaling(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        context.l10n.ticketStampTogether,
-                        maxLines: 1,
-                        style: TextStyle(
-                          fontSize: size * 0.105,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 2,
-                          color: color,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          border: Border.symmetric(
-                            horizontal: BorderSide(color: color, width: 1.5),
-                          ),
-                        ),
-                        child: Text(
-                          '$yy.${date.month}.${date.day}',
-                          maxLines: 1,
-                          style: AppTheme.numerals(
-                            size * 0.24,
-                            color: color,
-                            height: 1,
-                          ),
-                        ),
-                      ),
-                    ),
                     if (label != null) ...[
-                      const SizedBox(height: 2),
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
@@ -527,11 +492,52 @@ class DateStamp extends StatelessWidget {
                           style: TextStyle(
                             fontSize: size * 0.11,
                             fontWeight: FontWeight.w700,
+                            letterSpacing: 1,
                             color: color,
                           ),
                         ),
                       ),
+                      const SizedBox(height: 3),
                     ],
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          border: Border.symmetric(
+                            horizontal: BorderSide(color: color, width: 1.5),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            Text(
+                              l.ticketNumberPrefix,
+                              style: AppTheme.numerals(
+                                size * 0.15,
+                                color: color,
+                                height: 1,
+                              ),
+                            ),
+                            const SizedBox(width: 2),
+                            Text(
+                              '$number',
+                              maxLines: 1,
+                              style: AppTheme.numerals(
+                                size * 0.3,
+                                color: color,
+                                height: 1,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -547,13 +553,11 @@ class DateStamp extends StatelessWidget {
 /// 数字の幅は、いちばん長い日付 ("12.28" など) に合わせて行ごとに同じにし、曜日の位置をそろえる
 /// (前は「12.2 水」と「12.12 土」で曜日がずれた)。
 /// 列の幅 [width] は、文字を大きくしたら 1.5 倍まで広げる (広げても入らなければ縮める)。
-/// [muted] は過ぎた日。薄くせず (読めなくなるので)、数字を副文字の色にする。
 class ListDate extends StatelessWidget {
-  const ListDate(this.date, {super.key, this.width = 66, this.muted = false});
+  const ListDate(this.date, {super.key, this.width = 66});
 
   final DateTime date;
   final double width;
-  final bool muted;
 
   /// 文字の大きさに合わせた列の幅。
   static double columnWidth(BuildContext context, [double width = 66]) =>
@@ -602,9 +606,7 @@ class ListDate extends StatelessWidget {
                   '${date.month}.${date.day}',
                   maxLines: 1,
                   softWrap: false,
-                  style: _style.copyWith(
-                    color: muted ? scheme.onSurfaceVariant : scheme.onSurface,
-                  ),
+                  style: _style.copyWith(color: scheme.onSurface),
                 ),
               ),
               const SizedBox(width: 3),

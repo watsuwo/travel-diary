@@ -53,7 +53,7 @@ void main() {
     expect(find.byKey(const Key('datePick.undo')), findsOneWidget);
     expect(find.byKey(const Key('places.add')).hitTestable(), findsOneWidget);
     // 一覧には、予定の日が出る
-    expect(find.text('5月4日(土)に行く予定'), findsOneWidget);
+    expect(placeStatus('5月4日(土)に行く予定'), findsOneWidget);
 
     // タブを替えたら、知らせは閉じる (別のタブの話に見えないように)
     await openTab(t, 'ホーム');
@@ -143,3 +143,7 @@ void main() {
     expect(find.text('水族館'), findsOneWidget);
   });
 }
+
+/// 行きたい一覧の切符は、行く日・行った日を半券に数字で出し、「◯日に行く予定」は切符の読み上げで読む。
+Finder placeStatus(String text) =>
+    find.bySemanticsLabel(RegExp(RegExp.escape(text)));

@@ -382,7 +382,15 @@ void main() {
     expect(find.textContaining('すぐに削除します'), findsOneWidget);
     expect(find.textContaining('30日後に削除します'), findsOneWidget);
     expect(find.textContaining('元に戻せません'), findsOneWidget);
+    // 削除の前にしておくこと: 機種変更なら写真の鍵を控える・書き出す・相手の写真を保存する
+    await t.scrollUntilVisible(
+      find.byKey(const Key('deleteAccount.partnerPhotos')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('削除の前に'), findsOneWidget);
     expect(find.text('自分の投稿を書き出す'), findsOneWidget);
+    expect(find.text('相手の写真を端末に保存'), findsOneWidget);
     expect(repo.watches, 1);
 
     await submitDelete(t);
