@@ -4,6 +4,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:odekake_techo/data/authenticator.dart';
 import 'package:odekake_techo/data/notification_service.dart';
 import 'package:odekake_techo/domain/models.dart';
+import 'package:odekake_techo/ui/app_mark.dart';
 import 'package:odekake_techo/domain/events.dart';
 
 import '../../test/support/fakes.dart';
@@ -367,6 +368,8 @@ void registerS(IntegrationTestWidgetsFlutterBinding b) {
 
 void main() {
   final b = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  // ずっと続くキャラクターの動きは、止まるのを待つ操作 (pumpAndSettle) を終わらせないので止める
+  WalkingPair.idle = false;
   registerW(b);
   registerS(b);
 }

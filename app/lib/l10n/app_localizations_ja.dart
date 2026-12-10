@@ -1318,7 +1318,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get introTitle => 'お出かけ手帳の使い方';
 
   @override
-  String get introLead => '保存した場所をふたりの空いている日の予定にして、行った日に日付印を押します。';
+  String get introLead => '保存した場所をふたりの空いている日の予定にして、行った日の写真を思い出に残します。';
 
   @override
   String get introStep1Title => '行きたい場所を貯める';
@@ -1337,8 +1337,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get introStep3Title => '思い出に残す';
 
   @override
-  String get introStep3Body =>
-      '行った翌朝に「思い出にする？」が届きます。その日の写真を選ぶと、日付印を押した思い出になります。';
+  String get introStep3Body => '行った翌朝に「思い出にする？」が届きます。その日の写真を選ぶと、思い出に残ります。';
 
   @override
   String get introLater => 'あとで設定の「使い方」から見られます。';

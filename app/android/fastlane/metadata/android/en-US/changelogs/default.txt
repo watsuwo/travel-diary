@@ -1,4 +1,4 @@
-- Weekend ideas are replaced by a daily list of events in the prefecture you choose together. Find events open this weekend or in the next two weeks from Home and the Events list.
-- Save an event to Places in one tap. Places show the event period and stay as "Ended" afterward, and date suggestions stop at the last day.
-- On Thursday evenings, get a count of events open this weekend.
-- Tidier tab headers, Home, place list, and memory details.
+- Home is back to its earlier look: a large date and your next outing shown as a ticket.
+- Calendar, Places, Memories, and Settings headers show their tab icons again.
+- The two characters now move gently at the top of the screen.
+- Saving a memory no longer shows a date stamp; you go straight back.

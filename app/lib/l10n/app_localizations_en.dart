@@ -1398,7 +1398,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get introLead =>
-      'Put saved places on a day you\'re both free, then stamp the date when you go.';
+      'Put saved places on a day you\'re both free, then keep photos from the day as a memory.';
 
   @override
   String get introStep1Title => 'Save places';
@@ -1419,7 +1419,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get introStep3Body =>
-      'The morning after, we\'ll ask if you want to make it a memory. Pick photos from that day to stamp it.';
+      'The morning after, we\'ll ask if you want to make it a memory. Pick photos from that day to keep it.';
 
   @override
   String get introLater => 'You can see this again in Settings > How to use.';

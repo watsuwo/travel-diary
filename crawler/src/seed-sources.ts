@@ -2,7 +2,7 @@
 //
 //   FIREBASE_PROJECT_ID=odekake-techo node src/seed-sources.ts tokyo
 //
-// 登録した巡回先は isActive = false のまま。利用規約を読んで termsCheckedOn を入れ、
+// 登録した巡回先は isActive = false のまま。管理画面で (読んだら termsCheckedOn も入れて)
 // isActive を true にするのは人がやる (docs/event-collection.md の「巡回先」)。何度流しても、登録済みのものは変えない。
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';

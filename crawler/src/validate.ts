@@ -38,7 +38,7 @@ export function validateCandidate(
   }
 
   // AI の抽出結果は、根拠の原文が本文にあることを確かめる。
-  if (candidate.via === 'claude') {
+  if (candidate.via === 'ai') {
     // タイトルは、根拠のタイトルの原文の中にあること (本文にない言葉をタイトルにさせない)
     if (!normalizeForSearch(candidate.evidence.title).includes(normalizeForSearch(candidate.title))) {
       errors.push('タイトルが根拠の原文にない');

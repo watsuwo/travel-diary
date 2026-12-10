@@ -269,7 +269,6 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(MemoryDetailScreen), findsOneWidget);
     // 詳細の上端には写真、題名は写真の下。ヘッダーにはカメラのふたり。
-    expect(find.byType(DateStamp), findsNothing);
     expect(find.byType(TicketNumber), findsOneWidget);
     expect(
       t.widget<WalkingPair>(find.byType(WalkingPair)).pose,
@@ -284,7 +283,6 @@ void main() {
     expect(find.byKey(const Key('memory.photo.1')), findsOneWidget);
     expect(find.bySemanticsLabel('写真(2枚中1枚目)'), findsOneWidget);
     // 行った場所と、そこへのリンク
-    // (場所の名前は、上の日付印にも押してある)
     expect(find.text('行った場所'), findsOneWidget);
     expect(
       find.descendant(

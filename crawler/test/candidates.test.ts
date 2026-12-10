@@ -17,7 +17,7 @@ function fakeExtractor(events: CandidateEvent[]): EventExtractor & { calls: numb
   return fake as unknown as EventExtractor & { calls: number };
 }
 
-const claudeEvent: CandidateEvent = {
+const aiEvent: CandidateEvent = {
   title: '秋の版画展',
   startsOn: '2026-11-01',
   endsOn: '2026-11-30',
@@ -30,11 +30,11 @@ const claudeEvent: CandidateEvent = {
   ticketUrl: null,
   cancelled: false,
   evidence: { title: '秋の版画展', period: '11月1日〜11月30日' },
-  via: 'claude',
+  via: 'ai',
 };
 
 test('JSON-LD があれば AI を呼ばない', async () => {
-  const extractor = fakeExtractor([claudeEvent]);
+  const extractor = fakeExtractor([aiEvent]);
   const html = `<script type="application/ld+json">{"@type":"Event","name":"朝市","startDate":"2026-11-07"}</script>`;
   const result = await readCandidates(extractor, { url: 'https://x.example/', html, text: '朝市' }, venue, '2026-10-29');
   assert.equal(extractor.calls, 0);
@@ -43,9 +43,9 @@ test('JSON-LD があれば AI を呼ばない', async () => {
 
 test('なければ AI で抽出し、検証で落ちたものと同じタイトルの2件目を分ける', async () => {
   const extractor = fakeExtractor([
-    claudeEvent,
-    { ...claudeEvent, startsOn: '2026-12-01', evidence: { title: '秋の版画展', period: '11月1日〜11月30日' } },
-    { ...claudeEvent, title: '冬の写真展', evidence: { title: '冬の写真展', period: '本文にない会期' } },
+    aiEvent,
+    { ...aiEvent, startsOn: '2026-12-01', evidence: { title: '秋の版画展', period: '11月1日〜11月30日' } },
+    { ...aiEvent, title: '冬の写真展', evidence: { title: '冬の写真展', period: '本文にない会期' } },
   ]);
   const text = '秋の版画展 11月1日〜11月30日';
   const result = await readCandidates(extractor, { url: 'https://x.example/', html: '<p></p>', text }, venue, '2026-10-29');
@@ -59,7 +59,7 @@ test('なければ AI で抽出し、検証で落ちたものと同じタイト�
 
 test('中止の時刻は最初に見つけた時刻を保つ', () => {
   const at = '2026-11-05T18:00:00Z';
-  assert.equal(cancelledAt({ ...claudeEvent, cancelled: true }, null, at), at);
-  assert.equal(cancelledAt({ ...claudeEvent, cancelled: true }, '2026-11-01T00:00:00Z', at), '2026-11-01T00:00:00Z');
-  assert.equal(cancelledAt(claudeEvent, '2026-11-01T00:00:00Z', at), null);
+  assert.equal(cancelledAt({ ...aiEvent, cancelled: true }, null, at), at);
+  assert.equal(cancelledAt({ ...aiEvent, cancelled: true }, '2026-11-01T00:00:00Z', at), '2026-11-01T00:00:00Z');
+  assert.equal(cancelledAt(aiEvent, '2026-11-01T00:00:00Z', at), null);
 });

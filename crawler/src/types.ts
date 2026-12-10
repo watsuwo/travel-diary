@@ -27,5 +27,5 @@ export interface CandidateEvent {
   // 根拠にした原文。本文の中に見つからなければ保存しない。
   evidence: { title: string; period: string };
   // どこから取ったか。events.extracted に残す。
-  via: 'json_ld' | 'claude';
+  via: 'json_ld' | 'ai';
 }

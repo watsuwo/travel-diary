@@ -1,4 +1,4 @@
-import { readCandidates, saveCandidate } from './candidates.ts';
+import { NoStructuredDataError, readCandidates, saveCandidate } from './candidates.ts';
 import { extractLinks, extractText } from './html.ts';
 import { sha256 } from './keys.ts';
 import type { EventStore, RunStats, Source } from './db.ts';
@@ -11,7 +11,8 @@ const FAILURE_ALERT_THRESHOLD = 3;
 export interface Deps {
   store: EventStore;
   fetcher: PoliteFetcher;
-  extractor: EventExtractor;
+  /** Gemini での取り出し。切ってあれば null (JSON-LD のあるページだけを読む)。 */
+  extractor: EventExtractor | null;
   today: string;
 }
 
@@ -121,6 +122,11 @@ async function crawlPage(
     // ハッシュは更新せず、次の巡回でもう一度抽出する。
     await store.recordFetch(page.id, { status: fetched.status, hash: null, changed: false, at });
     const seen = await store.markPageEventsSeen(page.id, at);
+    if (error instanceof NoStructuredDataError) {
+      // 失敗ではない (巡回先の形の問題)。運営が手で足すか、JSON-LD のある詳細ページを巡回先にする
+      stats.errors.push({ where: url, message: error.message });
+      return seen;
+    }
     stats.failures++;
     stats.errors.push({ where: url, message: `抽出に失敗: ${message(error)}` });
     return seen;

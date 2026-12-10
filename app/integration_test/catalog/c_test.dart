@@ -1,6 +1,7 @@
 // 画面カタログ: C (カレンダー)。
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:odekake_techo/ui/app_mark.dart';
 
 import 'support.dart';
 
@@ -85,5 +86,7 @@ void registerC(IntegrationTestWidgetsFlutterBinding b) {
 
 void main() {
   final b = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  // ずっと続くキャラクターの動きは、止まるのを待つ操作 (pumpAndSettle) を終わらせないので止める
+  WalkingPair.idle = false;
   registerC(b);
 }

@@ -12,12 +12,15 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:odekake_techo/ui/app_mark.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../test/support/fakes.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  // ずっと続くキャラクターの動きは、止まるのを待つ操作 (pumpAndSettle) を終わらせないので止める
+  WalkingPair.idle = false;
 
   var surfaceConverted = false;
   Future<void> shot(WidgetTester t, String name) async {

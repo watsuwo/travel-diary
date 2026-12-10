@@ -69,7 +69,7 @@ void main() {
       });
 
       // 赤 (危ない操作・エラー) は文字と線に使うので、地と切符の面の上で 4.5 以上。
-      // ローズ (日付印) と見分けられるよう、色相を 15 度以上離す
+      // ローズ (tertiary) と見分けられるよう、色相を 15 度以上離す
       test('赤の文字が読め、ローズと見分けられる', () {
         for (final bg in [scheme.surface, scheme.surfaceContainerLow]) {
           expect(contrast(scheme.error, bg), greaterThanOrEqualTo(4.5));
