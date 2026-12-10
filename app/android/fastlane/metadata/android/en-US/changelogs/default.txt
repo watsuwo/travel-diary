@@ -1,5 +1,4 @@
-- A fresh new look and icon, with a walking pair and a larger countdown on the home screen. Screens play a short animation when they open (off if your device reduces motion).
-- The calendar now shows memory photos and lists plans and anniversaries separately.
-- Places and memories now appear as tickets with dates and a ticket number.
-- Before deleting your account, see how to keep your photo key and save photos.
-- The add and remove photo buttons are now in the same spot.
+- Weekend ideas are replaced by a daily list of events in the prefecture you choose together. Find events open this weekend or in the next two weeks from Home and the Events list.
+- Save an event to Places in one tap. Places show the event period and stay as "Ended" afterward, and date suggestions stop at the last day.
+- On Thursday evenings, get a count of events open this weekend.
+- Tidier tab headers, Home, place list, and memory details.
