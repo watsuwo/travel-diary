@@ -2220,7 +2220,7 @@ abstract class AppLocalizations {
   /// はじめての使い方: 見出しの下のひとこと
   ///
   /// In ja, this message translates to:
-  /// **'保存した場所をふたりの空いている日の予定にして、行った日に日付印を押します。'**
+  /// **'保存した場所をふたりの空いている日の予定にして、行った日の写真を思い出に残します。'**
   String get introLead;
 
   /// はじめての使い方: 手順 1 の見出し
@@ -2256,7 +2256,7 @@ abstract class AppLocalizations {
   /// はじめての使い方: 手順 3 の説明
   ///
   /// In ja, this message translates to:
-  /// **'行った翌朝に「思い出にする？」が届きます。その日の写真を選ぶと、日付印を押した思い出になります。'**
+  /// **'行った翌朝に「思い出にする？」が届きます。その日の写真を選ぶと、思い出に残ります。'**
   String get introStep3Body;
 
   /// はじめての使い方: ボタンの上の補足

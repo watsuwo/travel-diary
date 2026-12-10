@@ -215,6 +215,7 @@ class HomeShellState extends ConsumerState<HomeShell> {
           : MediaQuery.viewInsetsOf(context).bottom > 0
           ? null
           : _TabHeader(
+              icon: tab.icon,
               label: tab.label,
               pose: switch (_index) {
                 1 => PairPose.flag,
@@ -281,7 +282,12 @@ class HomeShellState extends ConsumerState<HomeShell> {
 }
 
 class _TabHeader extends StatelessWidget implements PreferredSizeWidget {
-  const _TabHeader({required this.label, required this.pose});
+  const _TabHeader({
+    required this.icon,
+    required this.label,
+    required this.pose,
+  });
+  final IconData icon;
   final String label;
   final PairPose? pose;
 
@@ -292,7 +298,7 @@ class _TabHeader extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) => WavePanel(
     child: SafeArea(
       bottom: false,
-      child: TabHeading(label: label, pose: pose),
+      child: TabHeading(icon: icon, label: label, pose: pose),
     ),
   );
 }

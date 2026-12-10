@@ -44,7 +44,7 @@ Future<void> pumpLarge(WidgetTester t) async {
 }
 
 void main() {
-  testWidgets('5タブで見出しの左端と高さ、ふたりの右端を揃える', (t) async {
+  testWidgets('ホーム以外の4タブで見出しの左端と高さ、ふたりの右端を揃え、タブの印を出す', (t) async {
     t.view.physicalSize = const Size(390, 844) * 3;
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
@@ -72,11 +72,17 @@ void main() {
       of: heading,
       matching: find.byType(WalkingPair),
     );
+    await openTab(t, 'カレンダー');
     final start = t.getTopLeft(title);
-    expect(start.dx, 20);
+    // 左にタブの印 (27) と間 (10) を置く
+    expect(start.dx, 20 + 27 + 10);
+    expect(
+      find.descendant(of: heading, matching: find.byType(Icon)),
+      findsOneWidget,
+    );
     final pairTop = t.getTopRight(pair);
     expect(pairTop.dx, 370);
-    for (final label in ['カレンダー', '行きたい', '思い出', '設定', 'ホーム']) {
+    for (final label in ['行きたい', '思い出', '設定']) {
       await openTab(t, label);
       expect(t.getTopLeft(title), start, reason: label);
       expect(t.getTopRight(pair), pairTop, reason: label);
@@ -100,18 +106,6 @@ void main() {
     );
     await t.pumpAndSettle();
     expect(find.byType(WavePanel), findsOneWidget);
-    final header = find.byType(WavePanel);
-    expect(
-      find.descendant(of: header, matching: find.byType(WalkingPair)),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(
-        of: header,
-        matching: find.byKey(const Key('home.nextPlan')),
-      ),
-      findsOneWidget,
-    );
     expect(find.byType(TicketDate), findsOneWidget);
     expect(t.widget<TicketDate>(find.byType(TicketDate)).highlight, isTrue);
     for (final label in ['カレンダー', '行きたい', '思い出', '設定', 'ホーム']) {

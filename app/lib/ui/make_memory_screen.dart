@@ -23,7 +23,6 @@ import 'memory_photo.dart';
 import 'place_field.dart';
 import 'section_heading.dart';
 import 'theme.dart';
-import 'ticket.dart';
 
 /// 08 思い出にする。写真は自動で上げず、本人が選んだものだけを残す。
 /// 予定から思い出にするときは、その日の写真を候補に並べる (iOS だけ。docs/DESIGN.md の「08 思い出にする: その日の写真の候補」)。
@@ -164,20 +163,6 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
     });
     if (!mounted) return;
     if (saved) {
-      // 新しく残したときだけ、日付印を押してから戻る (直したときは押さない)
-      if (widget.editing == null) {
-        final data = ref.read(appControllerProvider).value;
-        final place = _placeIds.isEmpty
-            ? null
-            : data?.placeById(_placeIds.first)?.name;
-        // 作った順の通し番号なので、いま残した思い出はいちばん後ろの番号 (memoryNumber)
-        await pressDateStamp(
-          context,
-          number: data?.memories.length ?? 1,
-          place: place,
-        );
-        if (!mounted) return;
-      }
       Navigator.of(context).pop();
     } else {
       setState(() => _saving = false);

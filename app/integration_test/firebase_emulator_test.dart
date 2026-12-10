@@ -24,6 +24,7 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:odekake_techo/ui/app_mark.dart';
 import 'package:odekake_techo/data/app_repository.dart';
 import 'package:odekake_techo/data/firebase_setup.dart';
 import 'package:odekake_techo/data/firebase_event_service.dart';
@@ -285,6 +286,8 @@ Place place(Device by, String id) => Place(
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  // ずっと続くキャラクターの動きは、止まるのを待つ操作 (pumpAndSettle) を終わらせないので止める
+  WalkingPair.idle = false;
 
   final devices = <Device>[];
   Future<Device> device(String who) async {

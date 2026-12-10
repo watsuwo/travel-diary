@@ -1,6 +1,7 @@
 // 画面カタログ: A (ログイン・ペアリング) と H (ホーム)。
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:odekake_techo/ui/app_mark.dart';
 import 'package:odekake_techo/data/notification_service.dart';
 import 'package:odekake_techo/domain/models.dart';
 
@@ -117,6 +118,8 @@ void registerH(IntegrationTestWidgetsFlutterBinding b) {
 
 void main() {
   final b = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  // ずっと続くキャラクターの動きは、止まるのを待つ操作 (pumpAndSettle) を終わらせないので止める
+  WalkingPair.idle = false;
   registerA(b);
   registerH(b);
 }
