@@ -229,9 +229,9 @@ void main() {
           ?.color;
 
       // 5/20 は誕生日、5/11 は予定、5/12 は何もない (5/1 は今日で、選んでいるので塗りつぶし)
-      expect(fill('5-20'), scheme.tertiary.withValues(alpha: 0.12));
+      expect(fill('5-20'), diaryDayFill(scheme, special: true));
       expect(digit('5-20'), scheme.tertiary);
-      expect(fill('5-11'), scheme.primary.withValues(alpha: 0.12));
+      expect(fill('5-11'), diaryDayFill(scheme));
       expect(digit('5-11'), scheme.primary);
       // 凡例も、月の表と同じ形 (薄く塗った四角に印) で並べる
       expect(
@@ -432,10 +432,7 @@ void main() {
           )
           .first,
     );
-    expect(
-      (box.decoration as BoxDecoration?)?.color,
-      scheme.primary.withValues(alpha: diaryDayTint),
-    );
+    expect((box.decoration as BoxDecoration?)?.color, diaryDayFill(scheme));
 
     await t.tap(find.byKey(const Key('calendar.memory.walk')));
     await t.pumpAndSettle();

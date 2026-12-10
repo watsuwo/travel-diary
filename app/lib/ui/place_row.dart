@@ -116,14 +116,15 @@ class PlaceRow extends StatelessWidget {
                         lines: lines,
                         style: small?.copyWith(
                           fontSize: 13,
+                          // 会期は予定と同じ青緑 (ローズは記念日の色なので使わない。2026-12-10)
                           color: place.endedBy(today)
                               ? scheme.outline
-                              : scheme.tertiary,
+                              : scheme.primary,
                           fontWeight: FontWeight.w700,
                         ),
                         iconColor: place.endedBy(today)
                             ? scheme.outline
-                            : scheme.tertiary,
+                            : scheme.primary,
                       ),
                     ],
                     if (status != null) ...[

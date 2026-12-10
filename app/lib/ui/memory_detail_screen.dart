@@ -125,10 +125,8 @@ class MemoryDetailScreen extends ConsumerWidget {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          TicketNumber(
-                            memoryNumber(data.memories, memory),
-                            color: scheme.tertiary,
-                          ),
+                          // 一覧と同じ色 (ローズは記念日の色。前の日付印の色が残っていた。2026-12-10)
+                          TicketNumber(memoryNumber(data.memories, memory)),
                         ],
                       ),
                       const SizedBox(height: 8),
