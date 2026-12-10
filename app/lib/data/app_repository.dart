@@ -44,7 +44,7 @@ abstract interface class AppRepository {
 
   Future<void> addPlan(Plan plan);
 
-  /// 予定の名前・日・行きたい場所・住所を書き換える。週末の案の項目 (stops など) は変えない。
+  /// 予定の名前・日・行きたい場所・住所を書き換える。
   Future<void> updatePlan(Plan plan);
 
   Future<void> deletePlan(String planId);

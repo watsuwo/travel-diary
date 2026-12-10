@@ -10,7 +10,6 @@
     "verify:thursday": "node src/main.ts verify-thursday",
     "verify:weekend": "node src/main.ts verify-weekend",
     "seed:sources": "node src/seed-sources.ts",
-    "import:stations": "node src/import-stations.ts",
     "typecheck": "tsc",
     "test": "node --test test/*.test.ts"
   },

@@ -103,12 +103,10 @@ async function unpair(db: Firestore, pairId: string, uid: string): Promise<void>
     const snap = await tx.get(ref);
     if (!snap.exists) return;
     const names = new FieldPath('names', uid);
-    // 週末の案の好きな過ごし方も、本人の分を消す
-    const genres = new FieldPath('weekend', 'genres', uid);
     if (snap.get('unpairedAt') == null) {
-      tx.update(ref, 'unpairedAt', FieldValue.serverTimestamp(), 'unpairedBy', uid, names, FieldValue.delete(), genres, FieldValue.delete());
+      tx.update(ref, 'unpairedAt', FieldValue.serverTimestamp(), 'unpairedBy', uid, names, FieldValue.delete());
     } else {
-      tx.update(ref, names, FieldValue.delete(), genres, FieldValue.delete());
+      tx.update(ref, names, FieldValue.delete());
     }
   });
 }
@@ -118,7 +116,7 @@ async function removeMine(db: Firestore, bucket: Bucket, pairId: string, uid: st
   const pairRef = db.doc(`pairs/${pairId}`);
   // 解除済みのペアの呼び名も消す (unpair を通らないとき)
   if ((await pairRef.get()).exists) {
-    await pairRef.update(new FieldPath('names', uid), FieldValue.delete(), new FieldPath('weekend', 'genres', uid), FieldValue.delete());
+    await pairRef.update(new FieldPath('names', uid), FieldValue.delete());
   }
   const writer = db.bulkWriter();
   for (const { collection, field } of OWN_POSTS) {

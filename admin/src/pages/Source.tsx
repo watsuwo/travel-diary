@@ -92,7 +92,7 @@ function SourceForm({ source, onSaved }: { source: Source; onSaved: () => void }
 
       <section>
         <h2>掲載の停止</h2>
-        <p className="sub">施設から掲載を止めてほしいと言われたときに使います。巡回を止め、この巡回先の終わっていないイベントをすべて外します。外したイベントは週末の案に出なくなります。</p>
+        <p className="sub">施設から掲載を止めてほしいと言われたときに使います。巡回を止め、この巡回先の終わっていないイベントをすべて外します。外したイベントは、1時間のうちにアプリのイベントの一覧から消えます。</p>
         {confirmTakeDown ? (
           <div className="notice">
             <p>「{source.name}」の掲載を止めます。公開中 {source.upcomingEvents}件と確認待ち {source.pendingEvents}件のイベントを外します。外したイベントは、1 件ずつ公開し直すまで戻りません。</p>

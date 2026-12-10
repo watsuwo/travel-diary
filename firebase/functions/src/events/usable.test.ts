@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { usableEvent } from './generate.js';
+import { usableEvent } from './usable.js';
 
-test('案に使うイベントは、中止でなく、収集元が 7 日のうちに巡回できて、その巡回で見つかったもの', () => {
+test('出すイベントは、中止でなく、収集元が 7 日のうちに巡回できて、その巡回で見つかったもの', () => {
   const now = new Date('2026-12-03T11:00:00Z');
   const sources = new Map<string, unknown>([
     ['fresh', '2026-12-02T18:17:00Z'],

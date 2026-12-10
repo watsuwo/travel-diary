@@ -179,11 +179,11 @@ void main() {
       findsNothing,
     );
     expect(find.descendant(of: row, matching: find.text('ご飯')), findsOneWidget);
-    // カードにはのせず、行き先の切符の形にする
+    // 仕切り線だけで区切り、行全体を押せるようにする
     expect(find.ancestor(of: row, matching: find.byType(Card)), findsNothing);
     expect(
       find.descendant(of: row, matching: find.byType(TicketFace)),
-      findsOneWidget,
+      findsNothing,
     );
   });
 }

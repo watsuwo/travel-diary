@@ -1,4 +1,4 @@
-// 毎時の通知 (runScheduled) を、Firestore のエミュレーターで確かめる。`cd firebase && npm run test:suggestion` で動かす。
+// 毎時の通知 (runScheduled) を、Firestore のエミュレーターで確かめる。`cd firebase && npm run test:emulator` で動かす。
 // いま 9 時・20 時の時間帯の人だけを読み、その人のペアにだけ送ること。
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +13,7 @@ let db: Firestore;
 
 before(async () => {
   const host = process.env.FIRESTORE_EMULATOR_HOST;
-  assert.ok(host, 'エミュレーターの中で動かす (npm run test:suggestion)');
+  assert.ok(host, 'エミュレーターの中で動かす (npm run test:emulator)');
   await fetch(`http://${host}/emulator/v1/projects/demo-odekake/databases/(default)/documents`, { method: 'DELETE' });
   if (getApps().length === 0) initializeApp({ projectId: 'demo-odekake' });
   db = getFirestore();

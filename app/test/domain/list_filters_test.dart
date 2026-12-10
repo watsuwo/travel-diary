@@ -96,22 +96,13 @@ void main() {
   });
 
   group('行きたい場所の並べ替え', () {
-    const station = PlaceLocation(35.6812, 139.7671); // 東京駅
     final places = [
-      place(
-        'old',
-        day: 1,
-        at: const PlaceLocation(35.6586, 139.7454),
-      ), // 東京タワー (約 3km)
-      place('new', day: 3), // 位置なし
-      place(
-        'mid',
-        day: 2,
-        at: const PlaceLocation(35.6852, 139.7528),
-      ), // 皇居 (約 1.4km)
+      place('old', day: 1),
+      place('new', day: 3),
+      place('mid', day: 2),
     ];
-    List<String> ids(PlaceSort s, {PlaceLocation? at}) => [
-      for (final p in sortPlaces(places, s, station: at)) p.id,
+    List<String> ids(PlaceSort s) => [
+      for (final p in sortPlaces(places, s)) p.id,
     ];
 
     test('新しく保存した順・古く保存した順', () {
@@ -119,13 +110,9 @@ void main() {
       expect(ids(PlaceSort.oldest), ['old', 'mid', 'new']);
     });
 
-    test('駅から近い順。位置のない場所は最後。駅がなければ新しい順', () {
-      expect(ids(PlaceSort.nearStation, at: station), ['mid', 'old', 'new']);
-      expect(ids(PlaceSort.nearStation), ['new', 'mid', 'old']);
-    });
-
-    test('保存した名前から読む。知らない名前は新しい順', () {
+    test('保存した名前から読む。知らない名前 (やめた駅から近い順など) は新しい順', () {
       expect(PlaceSort.fromName('oldest'), PlaceSort.oldest);
+      expect(PlaceSort.fromName('nearStation'), PlaceSort.newest);
       expect(PlaceSort.fromName('???'), PlaceSort.newest);
       expect(PlaceSort.fromName(null), PlaceSort.newest);
     });

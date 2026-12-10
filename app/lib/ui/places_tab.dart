@@ -6,7 +6,6 @@ import '../domain/list_filters.dart';
 import '../domain/models.dart';
 import '../state/app_controller.dart';
 import '../state/place_visits.dart';
-import '../state/weekend_controller.dart';
 import 'empty_guide.dart';
 import 'how_to_screen.dart';
 import 'l10n.dart';
@@ -61,12 +60,8 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
   Widget build(BuildContext context) {
     final data = ref.watch(appControllerProvider).requireValue;
     final l = context.l10n;
-    final weekend = ref.watch(weekendProvider).value?.settings;
-    final station = weekend?.stationLocation;
-    // 駅を決めていなければ、駅から近い順は選べない (覚えていても新しい順で出す)
-    final sort = _sort == PlaceSort.nearStation && station == null
-        ? PlaceSort.newest
-        : _sort;
+    final sort = _sort;
+    final today = ref.watch(clockProvider)();
     final filter = _filter.copyWith(query: _search.text);
     // 行った場所 (思い出か過ぎた予定があり、これからの予定がない) は、まだ行っていない場所と分ける
     final visits = watchPlaceVisits(ref);
@@ -74,22 +69,32 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
       for (final p in data.places)
         if (visits[p.id]?.visited ?? false) p.id,
     };
+    // 会期が過ぎたイベント (行かなかったもの) は、「行きたい」から外して「すべて」にだけ出す
+    final endedIds = {
+      for (final p in data.places)
+        if (!visitedIds.contains(p.id) &&
+            visits[p.id]?.upcoming == null &&
+            p.endedBy(today))
+          p.id,
+    };
     final searching = _search.text.trim().isNotEmpty;
     // 文字を入れたら、まず全体から探す。そこから「行きたい」「行った」に絞れる
     final status = searching ? (_searchStatus ?? _Status.all) : _status;
     final onScreen = filter.matcher(context);
     final matching = data.places.where(onScreen).toList();
     final doneCount = matching.where((p) => visitedIds.contains(p.id)).length;
+    final endedCount = matching.where((p) => endedIds.contains(p.id)).length;
     final scope = [
       for (final p in data.places)
         if (switch (status) {
           _Status.all => true,
           _Status.visited => visitedIds.contains(p.id),
-          _Status.todo => !visitedIds.contains(p.id),
+          _Status.todo =>
+            !visitedIds.contains(p.id) && !endedIds.contains(p.id),
         })
           p,
     ];
-    final selected = sortPlaces(scope.where(onScreen), sort, station: station);
+    final selected = sortPlaces(scope.where(onScreen), sort);
 
     final partner = [
       for (final uid in data.pair?.members ?? const <String>[])
@@ -121,11 +126,6 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
         options: [
           (value: PlaceSort.newest, label: l.placeSortNewest),
           (value: PlaceSort.oldest, label: l.placeSortOldest),
-          if (weekend != null && station != null)
-            (
-              value: PlaceSort.nearStation,
-              label: l.placeSortNearStation(weekend.stationName),
-            ),
         ],
       );
       if (picked == null) return;
@@ -136,7 +136,6 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
     final sortLabel = switch (sort) {
       PlaceSort.newest => l.placeSortChipNewest,
       PlaceSort.oldest => l.placeSortChipOldest,
-      PlaceSort.nearStation => l.placeSortChipNearStation,
     };
     final activeChips = [
       for (final t in _filter.tags)
@@ -220,7 +219,7 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
                     (
                       value: _Status.todo,
                       label: l.placesStatusTodo,
-                      count: matching.length - doneCount,
+                      count: matching.length - doneCount - endedCount,
                       key: const Key('places.filter.todo'),
                     ),
                     (
@@ -309,7 +308,7 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
                     onOpen: _openDetail,
                     onList: () => setState(() => _showMap = false),
                   )
-                // 行き先の切符を、少しずつ間を空けて並べる
+                // 一覧の余白も行のタップ領域に含める
                 : ListView.separated(
                     // 条件や並びを変えたら、一覧を先頭から見せる (前の位置のままだと、先頭の場所が上で切れる)
                     key: ValueKey((
@@ -321,11 +320,12 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
                       _filter.areas,
                       _filter.addedBy,
                     )),
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+                    padding: const EdgeInsets.only(bottom: 96),
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
                     itemCount: selected.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    separatorBuilder: (_, _) =>
+                        const Divider(height: 1, indent: 20, endIndent: 20),
                     itemBuilder: (context, i) => PlaceTile(place: selected[i]),
                   ),
           ),

@@ -105,8 +105,8 @@ jobs:
         run: npm run typecheck
       - name: セキュリティルールのテスト (エミュレーター)
         run: npm test
-      - name: 週末の案の関数のテスト (エミュレーター)
-        run: npm run test:suggestion
+      - name: イベント・管理画面の関数のテスト (エミュレーター)
+        run: npm run test:emulator
 
   # イベントの収集 (crawler/)。Node 26 で TypeScript をそのまま動かす。Firestore への書き込みはエミュレーターで確かめる
   crawler:

@@ -69,8 +69,8 @@ export interface CrawlRun {
 
 export interface WeekMetric {
   weekOf: string;
-  pairsProposed: number;
-  pairsAccepted: number;
-  skips: number;
-  pairsVisited: number;
+  eventSaves: number;
+  pairsSaving: number;
+  savesPlanned: number;
+  savesVisited: number;
 }

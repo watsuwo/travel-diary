@@ -24,12 +24,11 @@ import 'notification_settings_screen.dart';
 import 'photo_key_screen.dart';
 import 'text_input_dialog.dart';
 import 'unpair_screen.dart';
-import '../data/weekend_service.dart';
+import '../data/event_service.dart';
 import '../domain/models.dart';
 import '../domain/special_days.dart';
-import '../domain/weekend.dart';
-import '../state/weekend_controller.dart';
-import 'weekend_settings_screen.dart';
+import '../state/event_controller.dart';
+import 'event_settings_screen.dart';
 
 /// 設定 (下部タブの 5 つめ)。目的ごとのまとまりに分け、どの行も同じ形にそろえる
 /// (左に丸いアイコン・題・短い説明・右に › かスイッチ)。docs/DESIGN.md「設定」。
@@ -43,10 +42,8 @@ class SettingsScreen extends ConsumerWidget {
     final controller = ref.read(appControllerProvider.notifier);
     final l = context.l10n;
     final myName = pair.names[data.uid] ?? '';
-    final showWeekend =
-        ref.watch(weekendServiceProvider) != null &&
-        pair.isComplete &&
-        !pair.isUnpaired;
+    // イベントは相手が加わる前から使える (ペアの情報を使わないので)。Firebase につないだ版だけ
+    final showEvents = ref.watch(eventServiceProvider) != null;
     final account = ref.watch(accountServiceProvider);
     // 好きな名前の記念日は、月日の順に並べる
     final anniversaries =
@@ -143,27 +140,25 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ],
           ]),
-          // おでかけの計画: 週末の案・端末のカレンダー
+          // おでかけの計画: イベント・端末のカレンダー
           if (!pair.isUnpaired) ...[
             SectionHeading(l.settingsGroupPlanning),
             SettingsGroup([
-              // 週末の案はペア向けなので、相手が加わってから (Firebase につないだ版だけ)
-              if (showWeekend)
+              if (showEvents)
                 SettingsRow(
-                  key: const Key('settings.weekend'),
-                  icon: Icons.wb_sunny_outlined,
-                  title: l.weekendTitle,
-                  subtitle: switch (ref
-                      .watch(weekendProvider)
-                      .value
-                      ?.settings) {
-                    WeekendSettings(active: true, :final stationName) =>
-                      stationName,
-                    _ => l.weekendOff,
-                  },
+                  key: const Key('settings.events'),
+                  icon: Icons.local_activity_outlined,
+                  title: l.eventsTitle,
+                  subtitle: pair.eventRegion == null
+                      ? l.eventsOff
+                      : ref
+                                .watch(eventFeedProvider)
+                                .value
+                                ?.labelFor(l.localeName) ??
+                            '',
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => const WeekendSettingsScreen(),
+                      builder: (_) => const EventSettingsScreen(),
                     ),
                   ),
                 ),

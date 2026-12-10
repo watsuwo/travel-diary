@@ -55,7 +55,8 @@ class DatePickScreen extends ConsumerWidget {
     final today = ref.watch(clockProvider)();
     // ふたりの予定と、ふたりそれぞれの「予定あり」(端末カレンダー) の日を除く
     final busy = {for (final p in data.plans) p.date, ...data.busyDays};
-    final suggestions = suggestDates(today, busy);
+    // イベントから入れた場所は、会期の終わりまでの日だけ
+    final suggestions = suggestDates(today, busy, until: place.endsOn);
     final planned = upcomingPlanAt(data.plans, place.id, today);
     final l = context.l10n;
     final theme = Theme.of(context);
@@ -110,7 +111,7 @@ class DatePickScreen extends ConsumerWidget {
                 today: today,
                 initial: today,
                 first: DateTime(today.year - 1),
-                last: DateTime(today.year + 3),
+                last: place.endsOn ?? DateTime(today.year + 3),
               );
               if (picked != null && context.mounted) {
                 await _schedule(context, ref, dateOnly(picked));

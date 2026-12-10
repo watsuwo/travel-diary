@@ -191,7 +191,6 @@ class _MemoriesTabState extends ConsumerState<MemoriesTab> {
                     _View.map => _MemoryMap(
                       memories: memories,
                       places: data.places,
-                      plans: data.plans,
                       onShowList: _showTimeline,
                       onOpen: _openMemory,
                     ),
@@ -378,21 +377,19 @@ class _MemoryMap extends ConsumerWidget {
   const _MemoryMap({
     required this.memories,
     required this.places,
-    required this.plans,
     required this.onShowList,
     required this.onOpen,
   });
 
   final List<Memory> memories;
   final List<Place> places;
-  final List<Plan> plans;
   final VoidCallback onShowList;
   final void Function(String memoryId) onOpen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final (:pins, :unplaced) = memoryPins(memories, places, plans: plans);
+    final (:pins, :unplaced) = memoryPins(memories, places);
     if (pins.isEmpty) {
       return NoMatch(
         message: l.browseMemoryMapEmpty,

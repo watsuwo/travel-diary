@@ -28,7 +28,6 @@ flowchart LR
 
   Admin["管理画面 admin/<br/>運営の手元のブラウザ"]
   Sites["施設の公式サイト"]
-  JMA["気象庁の天気予報"]
   Claude["Claude API"]
   Web["共有された URL のページ"]
   Maps["Google マップ"]
@@ -37,7 +36,7 @@ flowchart LR
   Cal -. "予定のある日付だけ" .-> App
   App --> Auth
   App --> AC
-  App --> FS
+  App -- "イベントの一覧を読む・都道府県を選ぶ" --> FS
   App --> ST
   App -- "onCall" --> FN
   App --> Maps
@@ -47,7 +46,6 @@ flowchart LR
   FN -- "OGP を読む" --> Web
   Crawler -- "管理者の権限" --> FS
   Crawler --> Sites
-  Crawler --> JMA
   Crawler -- "取り出し" --> Claude
   Admin -- "adminConsole だけ" --> FN
   Admin --> Auth
@@ -103,7 +101,7 @@ sequenceDiagram
   N-->>P: 通知 (続けて保存したらまとめる)
 ```
 
-### 週末の案から思い出まで(UC7)
+### イベントから思い出まで(UC7)
 
 ```mermaid
 sequenceDiagram
@@ -112,25 +110,21 @@ sequenceDiagram
   participant FS as Firestore
   actor A as ふたり
   participant App as アプリ
-  Cron->>FN: 木曜 20 時 sendWeekendSuggestions
-  FN->>FS: weekend.active のペアを読む
-  FN->>FS: 空き日・行きたい場所・駅のまわりの店とイベント・天気を読む
-  FN->>FS: suggestions/{土曜} を書く (status proposed)
-  FN-->>A: 通知「今週末の案が届きました」
-  A->>App: 12 週末の案を開く
-  alt 別の案を見る
-    App->>FN: skipSuggestion { weekId, reason }
-    FN->>FS: 次の案に書き換える (5 回まで)
-  else この案で行く
-    App->>FN: acceptSuggestion { weekId }
-    FN->>FS: plans に 3 か所の予定を作る<br/>案を accepted に (1 つのトランザクション)
-  end
+  Cron->>FN: 毎時 buildEventFeeds
+  FN->>FS: 公開済みのイベントから eventFeeds/{都道府県} を書く
+  App->>FS: ペアの eventRegion の一覧を読む
+  Cron->>FN: 木曜 20 時 sendWeekendEvents
+  FN-->>A: 通知「今週末のイベント」
+  A->>App: 12 イベントの一覧を開く
+  App->>FS: 行きたいに入れる (places に eventId・endsOn 付きで書く)
+  A->>App: 05 場所詳細 →「この日行く」(会期の終わりまで)
+  App->>FS: plans に書く
   Note over A,App: 当日の翌朝「思い出にする？」の通知<br/>(sendScheduledNotifications)
   A->>App: 08 思い出にする
   App->>FS: memories に書く (planId で予定とつなぐ)
 ```
 
-### イベントを集めて案に使うまで
+### イベントを集めて一覧に出すまで
 
 ```mermaid
 sequenceDiagram
@@ -140,7 +134,7 @@ sequenceDiagram
   participant AI as Claude API
   participant FS as Firestore
   actor Op as 運営
-  participant FN as 週末の案の関数
+  participant FN as buildEventFeeds
   GHA->>C: 毎日 3:17 daily
   C->>Site: 巡回 (robots.txt・1 秒に 1 回・内側のアドレスに行かない)
   alt 本文が前と同じ
@@ -152,10 +146,10 @@ sequenceDiagram
   Op->>FS: 管理画面で確かめて公開する
   GHA->>C: 木曜 15:07 verify-thursday
   C->>Site: 次の週末の公開済みを取り直す
-  C->>FS: 中止・会期の変更を書く。天気も書く
-  FN->>FS: 木曜 20 時、案に使ってよいイベントだけを読む
+  C->>FS: 中止・会期の変更を書く
+  FN->>FS: 毎時、出してよいイベントだけを eventFeeds に写す
   GHA->>C: 土日 6:07 verify-weekend
-  C->>Site: その日の決めた案に入っているイベントを取り直す
+  C->>Site: 今日・明日に開く公開済みを取り直す
 ```
 
 ## 置き場所(ディレクトリ)
@@ -165,8 +159,8 @@ sequenceDiagram
 | `app/` | Flutter のアプリ。`lib/domain`(計算と形)・`lib/data`(保存先と Firebase)・`lib/state`(Riverpod)・`lib/ui`(画面)・`lib/l10n`(文言)。テストは `test/`(ユニット)と `integration_test/`(結合・スモーク・画面ツアー)。置き場所の決まりは下の「アプリの中の置き場所」 |
 | `app/ios`・`app/android` | 各 OS の設定と、共有シートの受け口。ストアの掲載文は `fastlane/metadata/` |
 | `firebase/` | `firebase.json`・ルール(`firestore.rules`・`storage.rules`)・索引・Hosting のページ(`hosting/`)。ルールのテストは `tests/` |
-| `firebase/functions/` | Cloud Functions(TypeScript)。入口は `src/index.ts`、週末の案は `src/suggestion/`、管理画面の関数は `src/consoles/` |
-| `crawler/` | イベントの収集(TypeScript を Node 26 でそのまま動かす)。巡回先の候補は `sources/`、駅は `stations/` |
+| `firebase/functions/` | Cloud Functions(TypeScript)。入口は `src/index.ts`、イベントの一覧と木曜の通知は `src/events/`、管理画面の関数は `src/consoles/` |
+| `crawler/` | イベントの収集(TypeScript を Node 26 でそのまま動かす)。巡回先の候補は `sources/` |
 | `admin/` | 運営の管理画面(Vite・React・TypeScript)。呼ぶのは `adminConsole` だけ([consoles.md](consoles.md)) |
 | `docs/` | 設計の文書。一覧は [README.md](README.md) |
 | `.github/workflows/` | CI・デプロイ・リリース・収集の定期実行・Claude の自動化([release-flow.md](release-flow.md)) |

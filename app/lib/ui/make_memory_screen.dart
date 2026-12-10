@@ -101,10 +101,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
           .value
           ?.placeById(plan.firstPlaceId);
       setState(
-        () => _candidates = rankCandidates(
-          photos,
-          near: plan.locationWith(place),
-        ),
+        () => _candidates = rankCandidates(photos, near: place?.location),
       );
     } finally {
       if (mounted && request == _candidateRequest) {

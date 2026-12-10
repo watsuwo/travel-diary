@@ -67,6 +67,13 @@ test('中身を出すときは名前を出し、出さないときは出さな�
   }
 });
 
+test('1年前の通知は写真がない思い出にも使え、中身を隠すと本文も出さない', () => {
+  const v = { partner: 'けんた', memory: '海辺を散歩' };
+  assert.equal(buildMessage('onThisDay', v, ja).body, 'その日の思い出を見返せます。');
+  assert.equal(buildMessage('onThisDay', v, { lang: 'en', hideContent: false }).body, 'Look back on that day together.');
+  assert.equal(buildMessage('onThisDay', v, jaHidden).body, '');
+});
+
 test('まとめた保存は件数を出す', () => {
   assert.deepEqual(buildMessage('placeSaved', { partner: 'さき', place: '海辺のカフェ', count: 3 }, ja), {
     title: 'さきが行きたい場所を3件保存しました',
@@ -153,3 +160,13 @@ test('解除したペアには、解除と削除の予告のほかは送らな�
   assert.equal(pairAllows(undefined, 'placeSaved'), false);
 });
 
+
+test('今週末のイベントは、都道府県と数だけを書き、イベントの一覧を開く', () => {
+  const vars = { partner: '', region: '東京都', regionEn: 'Tokyo', count: 3 };
+  assert.deepEqual(buildMessage('weekendEvents', vars, { lang: 'ja', hideContent: true }), {
+    title: '今週末のイベント',
+    body: '東京都で、今週末に開いているイベントが3件あります。',
+  });
+  assert.equal(buildMessage('weekendEvents', { ...vars, count: 1 }, { lang: 'en', hideContent: false }).body, '1 event is open in Tokyo this weekend.');
+  assert.equal(routeFor('weekendEvents', {}), 'events');
+});

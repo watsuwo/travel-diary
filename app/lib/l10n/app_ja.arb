@@ -478,9 +478,9 @@
   "@memoriesEmpty": {
     "description": "思い出がまだないとき"
   },
-  "memoriesPhotoCount": "{count}枚",
+  "memoriesPhotoCount": "{count, plural, other{写真{count}枚}}",
   "@memoriesPhotoCount": {
-    "description": "09 思い出のタイムライン: 写真が 2 枚以上の思い出の写真の右下に出す枚数",
+    "description": "思い出の写真の枚数",
     "placeholders": {
       "count": {
         "type": "int"
@@ -490,15 +490,6 @@
   "memoriesAddPhotoTooltip": "写真を足す",
   "@memoriesAddPhotoTooltip": {
     "description": "思い出の一覧: 写真をその場で足すボタン"
-  },
-  "memoriesPhotoCount": "{count, plural, other{写真{count}枚}}",
-  "@memoriesPhotoCount": {
-    "description": "思い出の写真の枚数",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
   },
   "memoryDeleted": "この思い出は削除されました",
   "@memoryDeleted": {
@@ -1442,279 +1433,6 @@
   "@deleteAccountFailed": {
     "description": "アカウントの削除: できなかったとき"
   },
-  "weekendTitle": "週末の案",
-  "@weekendTitle": {
-    "description": "12 週末の案・13 週末の案の設定・設定の行の見出し"
-  },
-  "weekendIntroTitle": "週末の案を受け取る",
-  "@weekendIntroTitle": {
-    "description": "ホームの ① まだ設定していないときのカードの見出し"
-  },
-  "weekendIntroBody": "ふたりの空いている週末に、行き先の案を1つ届けます。木曜の夜に届きます。",
-  "@weekendIntroBody": {
-    "description": "ホームの ① のカードの説明"
-  },
-  "weekendIntroLater": "あとで",
-  "@weekendIntroLater": {
-    "description": "ホームの ① のカードを閉じるボタン (7 日は出さず、2 回でもう出さない)"
-  },
-  "weekendIntroStart": "はじめる",
-  "@weekendIntroStart": {
-    "description": "ホームの ① のカードから 13 週末の案の設定を開くボタン"
-  },
-  "weekendCardHeading": "今週末の案",
-  "@weekendCardHeading": {
-    "description": "ホームの ② 今週末の案のカードの小さな見出し"
-  },
-  "weekendDateWeather": "{date} {weather}",
-  "@weekendDateWeather": {
-    "description": "案の日付と天気 (例: 11月30日(土) 晴れ)",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "weather": {
-        "type": "String"
-      }
-    }
-  },
-  "weekendFirstStop": "{count, plural, =0{{time} {place}} other{{time} {place} ほか{count}か所}}",
-  "@weekendFirstStop": {
-    "description": "ホームの ② のカード: はじめの場所の時刻と名前と、ほかの場所の数",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "time": {
-        "type": "String"
-      },
-      "place": {
-        "type": "String"
-      }
-    }
-  },
-  "weekendWhyNow": "なぜ今",
-  "@weekendWhyNow": {
-    "description": "案に添える、今週末に行く理由の節の見出し (「?」は付けない。用語集)"
-  },
-  "weekendBudget": "予算",
-  "@weekendBudget": {
-    "description": "12 週末の案: 分かっている料金の節の見出し"
-  },
-  "weekendAccept": "この案で行く",
-  "@weekendAccept": {
-    "description": "週末の案を、その日のふたりの予定にするボタン (用語集)"
-  },
-  "weekendSkip": "別の案を見る",
-  "@weekendSkip": {
-    "description": "今の案を見送り、次の案にするボタン (用語集)"
-  },
-  "weekendAskGenres": "好きな過ごし方を選ぶと、ふたりに合う案になります。",
-  "@weekendAskGenres": {
-    "description": "ホームの ③ 相手だけが好きな過ごし方を選んだときの 1 行"
-  },
-  "weekendAskGenresAction": "選ぶ",
-  "@weekendAskGenresAction": {
-    "description": "ホームの ③ から 13 週末の案の設定を開くボタン"
-  },
-  "weekendAccepted": "予定に入れました",
-  "@weekendAccepted": {
-    "description": "この案で行くを押したあとの知らせ (用語集)"
-  },
-  "weekendAcceptFailed": "予定に入れられませんでした。通信できる場所で、もう一度試してください。",
-  "@weekendAcceptFailed": {
-    "description": "この案で行くが失敗したとき"
-  },
-  "weekendAcceptNotAllowed": "この案は、もう予定に入れられません。木曜の夜に新しい案が届きます。",
-  "@weekendAcceptNotAllowed": {
-    "description": "この案で行く: 案の日が過ぎた・前の週の案のとき"
-  },
-  "weekendLoadFailed": "週末の案を読み込めませんでした。通信できる場所で、もう一度試してください。",
-  "@weekendLoadFailed": {
-    "description": "12 週末の案を読み込めなかったとき (下に「もう一度読み込む」)"
-  },
-  "weekendNone": "今週末の案はまだありません。案は木曜の夜に届きます。",
-  "@weekendNone": {
-    "description": "12 週末の案: 今週の案がないとき"
-  },
-  "weekendAlreadyAccepted": "この案は予定に入れてあります。",
-  "@weekendAlreadyAccepted": {
-    "description": "12 週末の案: もう予定にした案を開いたとき"
-  },
-  "weekendWalk": "徒歩{minutes}分",
-  "@weekendWalk": {
-    "description": "タイムラインの、前の場所からの徒歩の分数",
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "weekendStopOnList": "行きたい場所",
-  "@weekendStopOnList": {
-    "description": "タイムラインで、行きたい場所から来た場所に付けるハートの読み上げ"
-  },
-  "weekendStopSave": "行きたい場所に保存",
-  "@weekendStopSave": {
-    "description": "場所のシート: 案の場所を行きたい場所に入れるボタン"
-  },
-  "weekendStopSaved": "行きたい場所に保存しました",
-  "@weekendStopSaved": {
-    "description": "場所のシート: 保存したあとの知らせ"
-  },
-  "weekendSkipReasonTitle": "別の案にする理由",
-  "@weekendSkipReasonTitle": {
-    "description": "別の案を見るのシートの見出し"
-  },
-  "weekendSkipReasonHint": "選ばなくてもかまいません。",
-  "@weekendSkipReasonHint": {
-    "description": "別の案を見るのシート: 理由は任意であることの説明"
-  },
-  "weekendSkipFar": "遠い",
-  "@weekendSkipFar": {
-    "description": "別の案にする理由: 遠い"
-  },
-  "weekendSkipNotInMood": "気分じゃない",
-  "@weekendSkipNotInMood": {
-    "description": "別の案にする理由: 気分じゃない"
-  },
-  "weekendSkipBeenThere": "行ったことがある",
-  "@weekendSkipBeenThere": {
-    "description": "別の案にする理由: 行ったことがある"
-  },
-  "weekendSkipNoCandidates": "ほかに出せる案がありませんでした",
-  "@weekendSkipNoCandidates": {
-    "description": "別の案を見る: 次の案が作れなかったとき (今の案が残る)"
-  },
-  "weekendSkipLimit": "今週の別の案はここまでです。木曜の夜に新しい案が届きます。",
-  "@weekendSkipLimit": {
-    "description": "別の案を見る: 1 週に 5 回を超えたとき"
-  },
-  "weekendSkipFailed": "別の案を出せませんでした。通信できる場所で、もう一度試してください。",
-  "@weekendSkipFailed": {
-    "description": "別の案を見るが失敗したとき"
-  },
-  "weekendStation": "出かける駅",
-  "@weekendStation": {
-    "description": "13 週末の案の設定: 駅の節の見出し・欄のラベル (用語集)"
-  },
-  "weekendStationExample": "例: 清澄白河",
-  "@weekendStationExample": {
-    "description": "13 週末の案の設定: 駅の欄の入力例"
-  },
-  "weekendStationNote": "ふたりで1つです。相手が変えても変わります。",
-  "@weekendStationNote": {
-    "description": "13 週末の案の設定: 駅の欄の下の説明"
-  },
-  "weekendStationNotServed": "いまは東京のまわりだけで届けています。",
-  "@weekendStationNotServed": {
-    "description": "13 週末の案の設定: 東京のまわりでない駅を選んだとき"
-  },
-  "weekendStationNoMatch": "その名前の駅は見つかりませんでした。",
-  "@weekendStationNoMatch": {
-    "description": "13 週末の案の設定: 駅の候補がないとき"
-  },
-  "weekendStationSearchFailed": "駅を探せませんでした。通信できる場所で、もう一度試してください。",
-  "@weekendStationSearchFailed": {
-    "description": "13 週末の案の設定: 駅を探せなかったとき"
-  },
-  "weekendGenres": "好きな過ごし方({max}つまで)",
-  "@weekendGenres": {
-    "description": "13 週末の案の設定: 好きな過ごし方の節の見出し (用語集)",
-    "placeholders": {
-      "max": {
-        "type": "int"
-      }
-    }
-  },
-  "weekendGenresNote": "自分の分です。相手の分は相手が選びます。",
-  "@weekendGenresNote": {
-    "description": "13 週末の案の設定: 好きな過ごし方の下の説明"
-  },
-  "weekendGenreCafe": "カフェ",
-  "@weekendGenreCafe": {
-    "description": "好きな過ごし方: カフェ"
-  },
-  "weekendGenreFood": "ご飯",
-  "@weekendGenreFood": {
-    "description": "好きな過ごし方: ご飯"
-  },
-  "weekendGenreArt": "展示",
-  "@weekendGenreArt": {
-    "description": "好きな過ごし方: 展示"
-  },
-  "weekendGenreNature": "自然・公園",
-  "@weekendGenreNature": {
-    "description": "好きな過ごし方: 自然・公園"
-  },
-  "weekendGenreShopping": "買い物",
-  "@weekendGenreShopping": {
-    "description": "好きな過ごし方: 買い物"
-  },
-  "weekendGenreWorkshop": "体験",
-  "@weekendGenreWorkshop": {
-    "description": "好きな過ごし方: 体験"
-  },
-  "weekendGenreMusic": "音楽・ライブ",
-  "@weekendGenreMusic": {
-    "description": "好きな過ごし方: 音楽・ライブ"
-  },
-  "weekendSaved": "設定を保存しました",
-  "@weekendSaved": {
-    "description": "13 週末の案の設定: 保存したあとの知らせ"
-  },
-  "weekendSaveFailed": "保存できませんでした。通信できる場所で、もう一度試してください。",
-  "@weekendSaveFailed": {
-    "description": "13 週末の案の設定: 保存が失敗したとき"
-  },
-  "weekendSaveTooMany": "続けて何度も保存したため、いまは保存できません。時間をおいて、もう一度試してください。",
-  "@weekendSaveTooMany": {
-    "description": "13 週末の案の設定: 保存の回数の上限に達したとき"
-  },
-  "weekendStop": "週末の案を止める",
-  "@weekendStop": {
-    "description": "13 週末の案の設定: ふたりの分の案を止める文字のボタンと、確認のダイアログの題 (用語集の「止める」)"
-  },
-  "weekendStopBody": "ふたりとも案が届かなくなります。設定からまた始められます。",
-  "@weekendStopBody": {
-    "description": "週末の案を止める確認のダイアログの本文"
-  },
-  "weekendStopConfirm": "止める",
-  "@weekendStopConfirm": {
-    "description": "週末の案を止める確認のダイアログで、止めるボタン"
-  },
-  "weekendStopped": "週末の案を止めました",
-  "@weekendStopped": {
-    "description": "週末の案を止めたあとの知らせ"
-  },
-  "weekendStopFailed": "止められませんでした。通信できる場所で、もう一度試してください。",
-  "@weekendStopFailed": {
-    "description": "週末の案を止めるのが失敗したとき"
-  },
-  "weekendOff": "オフ",
-  "@weekendOff": {
-    "description": "設定の「週末の案」の行: 止めている・まだ始めていないとき"
-  },
-  "notificationsCategoryWeekendIdea": "週末の案",
-  "@notificationsCategoryWeekendIdea": {
-    "description": "設定の「通知」: 木曜の夜の週末の案の通知"
-  },
-  "planDetailTitle": "予定",
-  "@planDetailTitle": {
-    "description": "予定の詳しい画面の見出し (週末の案から作った予定のタイムライン)"
-  },
-  "planDeleted": "この予定は削除されました",
-  "@planDeleted": {
-    "description": "予定の詳しい画面: 開いた予定が消えていたとき"
-  },
-  "weekendWeatherSource": "天気: 気象庁",
-  "@weekendWeatherSource": {
-    "description": "12 週末の案: 天気の出典 (気象庁のコンテンツの利用の決まりで、出典を書く)"
-  },
-  "weekendStationSource": "駅: 国土交通省 国土数値情報",
-  "@weekendStationSource": {
-    "description": "12 週末の案: 駅のデータの出典 (国土数値情報の利用約款で、出典を書く)"
-  },
   "placeStatusPlanned": "{date}に行く予定",
   "@placeStatusPlanned": {
     "description": "行きたい場所の一覧・詳しい画面: これからの予定がある場所に出す",
@@ -1943,14 +1661,6 @@
   "@howToMemoriesBody": {
     "description": "使い方: 思い出の説明"
   },
-  "howToWeekendTitle": "週末の案",
-  "@howToWeekendTitle": {
-    "description": "使い方: 週末の案の見出し"
-  },
-  "howToWeekendBody": "相手が加わったら、設定の「週末の案」で始められます。毎週木曜に、ふたりの空いた週末に合う案が1つ届きます。",
-  "@howToWeekendBody": {
-    "description": "使い方: 週末の案の説明"
-  },
   "homeWelcomeClose": "閉じる",
   "@homeWelcomeClose": {
     "description": "ホーム: はじめての案内を閉じるボタン (もう出さない)"
@@ -2080,7 +1790,7 @@
   },
   "settingsGroupPlanning": "おでかけの計画",
   "@settingsGroupPlanning": {
-    "description": "設定: 週末の案・端末のカレンダーのまとまりの見出し"
+    "description": "設定: イベント・端末のカレンダーのまとまりの見出し"
   },
   "settingsGroupNotifications": "通知とロック",
   "@settingsGroupNotifications": {
@@ -2377,10 +2087,6 @@
       }
     }
   },
-  "notificationsCategoryWeekendIdeaDetail": "木曜の20時に、今週末の案を知らせます。",
-  "@notificationsCategoryWeekendIdeaDetail": {
-    "description": "設定の通知"
-  },
   "notificationsCategoryOnThisDayDetail": "1年前の同じ日の思い出があれば、9時に知らせます。",
   "@notificationsCategoryOnThisDayDetail": {
     "description": "設定の通知"
@@ -2425,15 +2131,6 @@
   "placeSortOldest": "古く保存した順",
   "@placeSortOldest": {
     "description": "行きたい: 並べ替え"
-  },
-  "placeSortNearStation": "{station}駅から近い順",
-  "@placeSortNearStation": {
-    "description": "行きたい: 並べ替え。station は週末の案の出かける駅の名前",
-    "placeholders": {
-      "station": {
-        "type": "String"
-      }
-    }
   },
   "memorySortNewest": "新しい順",
   "@memorySortNewest": {
@@ -2532,10 +2229,6 @@
   "placeSortChipOldest": "古い順",
   "@placeSortChipOldest": {
     "description": "行きたい: 並べ替えの札 (短く。シートでは「古く保存した順」)"
-  },
-  "placeSortChipNearStation": "駅から近い順",
-  "@placeSortChipNearStation": {
-    "description": "行きたい: 並べ替えの札 (短く。シートでは「{駅}駅から近い順」)"
   },
   "browseMemoryYear": "年",
   "@browseMemoryYear": {
@@ -2805,11 +2498,238 @@
   "ticketNumber": "No.{number}",
   "@ticketNumber": {
     "description": "思い出の切符の右上の通し番号。古い思い出から数える。数字は数字の書体",
-    "placeholders": {"number": {"type": "int"}}
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
   },
-  "ticketNumberSemantics": "{number}枚目の切符",
+  "ticketNumberSemantics": "{number}件目の思い出",
   "@ticketNumberSemantics": {
     "description": "通し番号の読み上げ",
-    "placeholders": {"number": {"type": "int"}}
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "eventsTitle": "イベント",
+  "@eventsTitle": {
+    "description": "設定の「おでかけの計画」の行と、13 イベントの設定の見出し (用語集の「イベント」)"
+  },
+  "eventsHeading": "{region}のイベント",
+  "@eventsHeading": {
+    "description": "ホームのイベントの節の見出しと、12 イベントの一覧の見出し (例: 東京都のイベント)",
+    "placeholders": {
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "eventsSeeAll": "すべて見る",
+  "@eventsSeeAll": {
+    "description": "ホームのイベントの節: 一覧を開く文字のボタン"
+  },
+  "eventsIntroTitle": "近くのイベントを受け取る",
+  "@eventsIntroTitle": {
+    "description": "ホームのイベントの節: 都道府県をまだ選んでいないときの見出し"
+  },
+  "eventsIntroBody": "都道府県を選ぶと、展示やマルシェなどのイベントを毎日入れ替えて出します。気になったものは行きたい場所に入れられます。",
+  "@eventsIntroBody": {
+    "description": "ホームのイベントの節: 都道府県をまだ選んでいないときの説明"
+  },
+  "eventsIntroLater": "あとで",
+  "@eventsIntroLater": {
+    "description": "ホームのイベントの節: 閉じるボタン (7 日のあいだ出さない)"
+  },
+  "eventsIntroStart": "はじめる",
+  "@eventsIntroStart": {
+    "description": "ホームのイベントの節: 13 イベントの設定を開くボタン"
+  },
+  "eventsSave": "行きたいに入れる",
+  "@eventsSave": {
+    "description": "イベントの行とシート: 行きたい場所に入れるボタン"
+  },
+  "eventsSaved": "行きたいに入れました",
+  "@eventsSaved": {
+    "description": "イベントを行きたい場所に入れたあとの知らせ"
+  },
+  "eventsSavedLabel": "入れました",
+  "@eventsSavedLabel": {
+    "description": "イベントの行: もう行きたい場所に入れてあるとき、ボタンの代わりに出す"
+  },
+  "eventsSaveFailed": "入れられませんでした。通信できる場所で、もう一度試してください。",
+  "@eventsSaveFailed": {
+    "description": "イベントを行きたい場所に入れられなかったとき"
+  },
+  "eventsUntil": "{date}まで",
+  "@eventsUntil": {
+    "description": "イベントの会期の終わり (例: 12月21日まで)。行きたい場所に入れたイベントにも出す",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "eventsOnly": "{date}だけ",
+  "@eventsOnly": {
+    "description": "1 日だけのイベント (例: 12月12日(土)だけ)",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "eventsNew": "新着",
+  "@eventsNew": {
+    "description": "イベントの行: きのうか今日、一覧に入ったもの"
+  },
+  "eventsRangeWeekend": "今週末",
+  "@eventsRangeWeekend": {
+    "description": "12 イベントの一覧: 今週末に開いているものだけにする切り替え"
+  },
+  "eventsRangeTwoWeeks": "2週間",
+  "@eventsRangeTwoWeeks": {
+    "description": "12 イベントの一覧: 2 週間のうちに開くものすべてにする切り替え"
+  },
+  "eventsEmptyWeekend": "今週末に開いているイベントは見つかりませんでした。「2週間」に切り替えると、ほかのものも見られます。",
+  "@eventsEmptyWeekend": {
+    "description": "12 イベントの一覧: 今週末に開いているものがないとき"
+  },
+  "eventsEmpty": "いまは出せるイベントがありません。一覧は毎日入れ替わります。",
+  "@eventsEmpty": {
+    "description": "12 イベントの一覧: 1 件もないとき"
+  },
+  "eventsLoadFailed": "イベントを読み込めませんでした。通信できる場所で、もう一度試してください。",
+  "@eventsLoadFailed": {
+    "description": "12 イベントの一覧: 読み込めなかったとき"
+  },
+  "eventsPeriod": "会期",
+  "@eventsPeriod": {
+    "description": "イベントのシート: 会期の行の見出し"
+  },
+  "eventsPeriodRange": "{start}〜{end}",
+  "@eventsPeriodRange": {
+    "description": "イベントのシート: 会期 (例: 11月1日(土)〜12月21日(日))",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "eventsClosed": "休み",
+  "@eventsClosed": {
+    "description": "イベントのシート: 会期の中の休みの日の行の見出し"
+  },
+  "eventsHours": "時間",
+  "@eventsHours": {
+    "description": "イベントのシート: 開いている時間の行の見出し"
+  },
+  "eventsPrice": "料金",
+  "@eventsPrice": {
+    "description": "イベントのシート: 料金の行の見出し"
+  },
+  "eventsReservation": "予約",
+  "@eventsReservation": {
+    "description": "イベントのシート: 予約の要否の行の見出し"
+  },
+  "eventsReservationRequired": "要予約",
+  "@eventsReservationRequired": {
+    "description": "イベントのシート: 予約が要るとき"
+  },
+  "eventsReservationNotRequired": "予約なしで入れます",
+  "@eventsReservationNotRequired": {
+    "description": "イベントのシート: 予約が要らないとき"
+  },
+  "eventsVenue": "会場",
+  "@eventsVenue": {
+    "description": "イベントのシート: 会場の行の見出し"
+  },
+  "eventsOpenOfficial": "公式ページを開く",
+  "@eventsOpenOfficial": {
+    "description": "イベントのシート: 公式のページを開くボタン"
+  },
+  "eventsRegion": "都道府県",
+  "@eventsRegion": {
+    "description": "13 イベントの設定: 都道府県の節の見出し"
+  },
+  "eventsRegionNote": "ふたりで1つです。相手が変えても変わります。",
+  "@eventsRegionNote": {
+    "description": "13 イベントの設定: 都道府県の説明"
+  },
+  "eventsRegionMore": "ほかの都道府県は、イベントが集まりしだい選べるようになります。",
+  "@eventsRegionMore": {
+    "description": "13 イベントの設定: 選べる都道府県が少ないことの説明"
+  },
+  "eventsRegionOff": "受け取らない",
+  "@eventsRegionOff": {
+    "description": "13 イベントの設定: 受け取らない選択肢"
+  },
+  "eventsOff": "オフ",
+  "@eventsOff": {
+    "description": "設定の「イベント」の行: 受け取っていないとき"
+  },
+  "eventsRegionSaved": "設定を保存しました",
+  "@eventsRegionSaved": {
+    "description": "13 イベントの設定: 都道府県を変えたあとの知らせ"
+  },
+  "eventsRegionSaveFailed": "保存できませんでした。通信できる場所で、もう一度試してください。",
+  "@eventsRegionSaveFailed": {
+    "description": "13 イベントの設定: 都道府県を変えられなかったとき"
+  },
+  "eventsRegionsLoadFailed": "都道府県を読み込めませんでした。通信できる場所で、もう一度試してください。",
+  "@eventsRegionsLoadFailed": {
+    "description": "13 イベントの設定: 選べる都道府県を読み込めなかったとき"
+  },
+  "eventGenreArt": "展示",
+  "@eventGenreArt": {
+    "description": "イベントのジャンル: 展示"
+  },
+  "eventGenreNature": "自然・公園",
+  "@eventGenreNature": {
+    "description": "イベントのジャンル: 自然・公園"
+  },
+  "eventGenreShopping": "買い物",
+  "@eventGenreShopping": {
+    "description": "イベントのジャンル: 買い物 (マルシェなど)"
+  },
+  "eventGenreWorkshop": "体験",
+  "@eventGenreWorkshop": {
+    "description": "イベントのジャンル: 体験"
+  },
+  "eventGenreMusic": "音楽・ライブ",
+  "@eventGenreMusic": {
+    "description": "イベントのジャンル: 音楽・ライブ"
+  },
+  "eventGenreCafe": "カフェ",
+  "@eventGenreCafe": {
+    "description": "イベントのジャンル: カフェ"
+  },
+  "eventGenreFood": "ご飯",
+  "@eventGenreFood": {
+    "description": "イベントのジャンル: ご飯"
+  },
+  "placeEventEnded": "会期終了",
+  "@placeEventEnded": {
+    "description": "行きたい場所: イベントから入れた場所の会期が過ぎたとき (「すべて」と詳しい画面に出す)"
+  },
+  "notificationsCategoryWeekendEvents": "今週末のイベント",
+  "@notificationsCategoryWeekendEvents": {
+    "description": "設定の「通知」: 木曜の夜の今週末のイベントの通知"
+  },
+  "notificationsCategoryWeekendEventsDetail": "木曜の20時に、今週末に開いているイベントの数を知らせます。",
+  "@notificationsCategoryWeekendEventsDetail": {
+    "description": "設定の「通知」: 今週末のイベントの通知の説明"
+  },
+  "howToEventsTitle": "イベント",
+  "@howToEventsTitle": {
+    "description": "使い方: イベントの節の見出し"
+  },
+  "howToEventsBody": "設定の「イベント」で都道府県を選ぶと、ホームにイベントが出ます。一覧は毎日入れ替わり、気になったものは行きたい場所に入れられます。",
+  "@howToEventsBody": {
+    "description": "使い方: イベントの節の説明"
   }
 }

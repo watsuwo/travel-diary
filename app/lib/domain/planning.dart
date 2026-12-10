@@ -163,11 +163,13 @@ Place? findSamePlace(
 /// 予定の候補日。today の翌日から、週末 (土日) で予定が入っていない日を count 個。
 /// busy は、ふたりのどちらかに予定がある日 (ふたりの予定・個人の「予定あり」)。
 /// 週末だけで見つからなければ (searchDays 日先まで探して)、平日も含めて埋める。
+/// [until] があれば、その日まで (イベントの会期の終わり)。
 List<DateTime> suggestDates(
   DateTime today,
   Set<DateTime> busy, {
   int count = 3,
   int searchDays = 60,
+  DateTime? until,
 }) {
   final t = dateOnly(today);
   final busyDays = {for (final b in busy) dateOnly(b)};
@@ -175,7 +177,7 @@ List<DateTime> suggestDates(
 
   final days = [
     for (var i = 1; i <= searchDays; i++) DateTime(t.year, t.month, t.day + i),
-  ];
+  ].where((d) => until == null || !d.isAfter(dateOnly(until)));
   final result = <DateTime>[
     for (final d in days)
       if ((d.weekday == DateTime.saturday || d.weekday == DateTime.sunday) &&

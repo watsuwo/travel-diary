@@ -4,10 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/app_repository.dart';
 import '../domain/anniversary.dart';
+import '../domain/events.dart';
 import '../domain/holidays.dart';
 import '../domain/models.dart';
 import '../domain/special_days.dart';
-import '../domain/weekend.dart';
 import '../l10n/app_localizations.dart';
 
 export '../l10n/app_localizations.dart';
@@ -111,13 +111,13 @@ String pairJoinErrorMessage(AppLocalizations l, PairJoinError e) => switch (e) {
   PairJoinError.tooManyAttempts => l.pairJoinTooManyAttempts,
 };
 
-/// 好きな過ごし方の表示名 (用語集の「好きな過ごし方」)。
-String genreLabel(AppLocalizations l, Genre g) => switch (g) {
-  Genre.cafe => l.weekendGenreCafe,
-  Genre.food => l.weekendGenreFood,
-  Genre.art => l.weekendGenreArt,
-  Genre.nature => l.weekendGenreNature,
-  Genre.shopping => l.weekendGenreShopping,
-  Genre.workshop => l.weekendGenreWorkshop,
-  Genre.music => l.weekendGenreMusic,
+/// イベントのジャンルの表示名。
+String eventGenreLabel(AppLocalizations l, EventGenre g) => switch (g) {
+  EventGenre.art => l.eventGenreArt,
+  EventGenre.nature => l.eventGenreNature,
+  EventGenre.shopping => l.eventGenreShopping,
+  EventGenre.workshop => l.eventGenreWorkshop,
+  EventGenre.music => l.eventGenreMusic,
+  EventGenre.cafe => l.eventGenreCafe,
+  EventGenre.food => l.eventGenreFood,
 };

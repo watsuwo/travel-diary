@@ -5,9 +5,8 @@ import { FieldPath, FieldValue, type DocumentData, type Firestore, getFirestore 
 import { HttpsError, onCall, type CallableRequest } from 'firebase-functions/v2/https';
 import { assertNotLimited, byUser, count } from '../limits.js';
 import { ADMIN_CALLS_PER_USER } from '../rateLimit.js';
-import { localYmd } from '../schedule.js';
-import { addDays, GENRES, weekendSaturday } from '../suggestion/compose.js';
-import { suggestionPlanId } from '../suggestion/requests.js';
+import { addDays, localYmd } from '../schedule.js';
+import { GENRES, weekendSaturday } from '../events/feed.js';
 
 const region = 'asia-northeast1';
 const TIME_ZONE = 'Asia/Tokyo';
@@ -405,39 +404,47 @@ export async function runAdminAction(fs: Firestore, data: unknown, ctx: Context)
 }
 
 export interface WeekMetric {
+  /** 週の土曜 (週は月曜から日曜)。 */
   weekOf: string;
-  pairsProposed: number;
-  pairsAccepted: number;
-  skips: number;
-  pairsVisited: number;
+  /** その週に、イベントから行きたいに入れた数。 */
+  eventSaves: number;
+  /** その週に、イベントから行きたいに入れたペアの数。 */
+  pairsSaving: number;
+  /** そのうち、いま予定に入っている数。 */
+  savesPlanned: number;
+  /** そのうち、いま思い出に入っている数。 */
+  savesVisited: number;
 }
 
 /**
- * 週ごとの数字。案の文書 (pairs/{pairId}/suggestions/{土曜}) を週ごとに数え、この案で行くにしたペアは、
- * 案から作った予定 (ID は suggestionPlanId) を思い出にしたかを見る。どのペアかは返さない。
+ * 週ごとの数字。イベントから入れた行きたい場所 (eventId のある places) を、作った週ごとに数え、
+ * 予定・思い出につながったかを見る。どのペアかは返さない。
+ * 索引は places の createdAt (コレクショングループ。firestore.indexes.json の fieldOverrides)。
  */
 export async function weeklyMetrics(fs: Firestore, thisSaturday: string, weeks: number): Promise<WeekMetric[]> {
   const out: WeekMetric[] = [];
   for (let i = 0; i < weeks; i++) {
     const weekOf = addDays(thisSaturday, -7 * i);
-    // 索引は suggestions の (status, date) (firestore.indexes.json。crawler の当日の取り直しと同じもの)
-    const snap = await fs.collectionGroup('suggestions').where('status', 'in', ['proposed', 'accepted']).where('date', '>=', weekOf).where('date', '<=', addDays(weekOf, 1)).get();
-    // 案の文書の ID は週の土曜 (date は土曜か日曜)
-    const docs = snap.docs.filter((d) => d.id === weekOf && d.ref.parent.parent?.parent.id === 'pairs');
-    const accepted = docs.filter((d) => d.get('status') === 'accepted');
-    const visited = await Promise.all(
-      accepted.map(async (d) => {
-        const pairId = d.ref.parent.parent!.id;
-        const memories = await fs.collection(`pairs/${pairId}/memories`).where('planId', '==', suggestionPlanId(pairId, weekOf)).limit(1).get();
-        return !memories.empty;
+    const from = new Date(`${addDays(weekOf, -5)}T00:00:00+09:00`);
+    const to = new Date(`${addDays(weekOf, 2)}T00:00:00+09:00`);
+    const snap = await fs.collectionGroup('places').where('createdAt', '>=', from).where('createdAt', '<', to).select('eventId').get();
+    const saved = snap.docs.filter((d) => typeof d.get('eventId') === 'string' && d.ref.parent.parent?.parent.id === 'pairs');
+    const linked = await Promise.all(
+      saved.map(async (d) => {
+        const pair = d.ref.parent.parent!;
+        const [plans, memories] = await Promise.all([
+          pair.collection('plans').where('placeIds', 'array-contains', d.id).limit(1).get(),
+          pair.collection('memories').where('placeIds', 'array-contains', d.id).limit(1).get(),
+        ]);
+        return { planned: !plans.empty, visited: !memories.empty };
       }),
     );
     out.push({
       weekOf,
-      pairsProposed: docs.length,
-      pairsAccepted: accepted.length,
-      skips: docs.reduce((n, d) => n + (num(d.get('skipCount')) ?? 0), 0),
-      pairsVisited: visited.filter(Boolean).length,
+      eventSaves: saved.length,
+      pairsSaving: new Set(saved.map((d) => d.ref.parent.parent!.id)).size,
+      savesPlanned: linked.filter((l) => l.planned).length,
+      savesVisited: linked.filter((l) => l.visited).length,
     });
   }
   return out;

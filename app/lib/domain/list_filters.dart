@@ -1,7 +1,5 @@
 // 行きたい場所と思い出の一覧の、探す・絞り込む・並べ替える (docs/DESIGN.md「04 行きたい: 探す・絞り込む・並べ替える」
 // 「09 思い出の一覧: 探す・並べ替える」)。画面から切り離した決まりだけを置く。
-import 'dart:math';
-
 import 'memory_views.dart';
 import 'models.dart';
 import 'search.dart';
@@ -12,10 +10,7 @@ enum PlaceSort {
   newest,
 
   /// 古く保存した順。
-  oldest,
-
-  /// 週末の案の出かける駅から近い順。駅を決めたペアだけ。位置のない場所は最後。
-  nearStation;
+  oldest;
 
   static PlaceSort fromName(String? name) =>
       values.firstWhere((s) => s.name == name, orElse: () => newest);
@@ -96,46 +91,16 @@ class const PlaceFilter({
   );
 }
 
-/// [sort] の順に並べる。駅から近い順は [station] がなければ新しい順にする。
-List<Place> sortPlaces(
-  Iterable<Place> places,
-  PlaceSort sort, {
-  PlaceLocation? station,
-}) {
-  int newest(Place a, Place b) => b.createdAt.compareTo(a.createdAt);
+/// [sort] の順に並べる。
+List<Place> sortPlaces(Iterable<Place> places, PlaceSort sort) {
   final list = [...places];
   switch (sort) {
     case PlaceSort.newest:
-      list.sort(newest);
+      list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
     case PlaceSort.oldest:
       list.sort((a, b) => a.createdAt.compareTo(b.createdAt));
-    case PlaceSort.nearStation when station == null:
-      list.sort(newest);
-    case PlaceSort.nearStation:
-      final d = {
-        for (final p in list)
-          p.id: p.location == null ? null : distanceKm(station!, p.location!),
-      };
-      list.sort((a, b) {
-        final da = d[a.id], db = d[b.id];
-        if (da == null && db == null) return newest(a, b);
-        if (da == null) return 1;
-        if (db == null) return -1;
-        return da.compareTo(db);
-      });
   }
   return list;
-}
-
-/// 2 点の直線の距離 (km)。
-double distanceKm(PlaceLocation a, PlaceLocation b) {
-  const r = 6371.0;
-  double rad(double d) => d * pi / 180;
-  final dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
-  final h =
-      pow(sin(dLat / 2), 2) +
-      cos(rad(a.lat)) * cos(rad(b.lat)) * pow(sin(dLng / 2), 2);
-  return 2 * r * asin(sqrt(h));
 }
 
 /// 地域のシートに並べる都道府県と、その下の市区町村 (件数つき)。保存した場所がある地域だけ。

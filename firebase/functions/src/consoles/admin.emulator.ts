@@ -1,11 +1,10 @@
 // 管理画面の関数 (admin.ts の runAdminAction) を、Firestore のエミュレーターで確かめる。
-// `cd firebase && npm run test:suggestion` で、週末の案のテストといっしょに動かす。
+// `cd firebase && npm run test:emulator` で、ほかのエミュレーターのテストといっしょに動かす。
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { initializeApp, getApps } from 'firebase-admin/app';
-import { getFirestore, type Firestore } from 'firebase-admin/firestore';
+import { getFirestore, Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { AdminError, runAdminAction, type Context } from './admin.js';
-import { suggestionPlanId } from '../suggestion/requests.js';
 
 // 2026-12-03 (木)。次の週末は 12月5日(土)・6日(日)。
 const ctx: Context = { email: 'ops@example.com', today: '2026-12-03', now: new Date('2026-12-03T03:00:00Z') };
@@ -78,17 +77,22 @@ test('掲載を止めると、終わっていないイベントをすべて外�
   assert.equal((await db.doc('events/adm-published').get()).get('status'), 'rejected');
 });
 
-test('週ごとの数字は、ペアの数だけを数える', async () => {
+test('週ごとの数字は、イベントから入れた行きたい場所を作った週で数え、どのペアかは返さない', async () => {
   const batch = db.batch();
   const sat = '2026-12-05';
-  batch.set(db.doc(`pairs/adm-p1/suggestions/${sat}`), { date: sat, status: 'accepted', skipCount: 2 });
-  batch.set(db.doc(`pairs/adm-p2/suggestions/${sat}`), { date: '2026-12-06', status: 'proposed', skipCount: 1 });
-  batch.set(db.doc(`pairs/adm-p3/suggestions/${sat}`), { date: sat, status: 'accepted', skipCount: 0 });
-  batch.set(db.doc('pairs/adm-p1/memories/m1'), { planId: suggestionPlanId('adm-p1', sat) });
-  batch.set(db.doc('pairs/adm-p3/memories/m1'), { planId: 'other' });
+  // その週は 11月30日(月)〜12月6日(日)
+  const at = (iso: string) => Timestamp.fromDate(new Date(iso));
+  batch.set(db.doc('pairs/adm-p1/places/a'), { eventId: 'e1', createdAt: at('2026-11-30T09:00:00+09:00') });
+  batch.set(db.doc('pairs/adm-p1/places/b'), { eventId: 'e2', createdAt: at('2026-12-06T23:00:00+09:00') });
+  batch.set(db.doc('pairs/adm-p2/places/c'), { eventId: 'e1', createdAt: at('2026-12-02T12:00:00+09:00') });
+  batch.set(db.doc('pairs/adm-p2/places/d'), { createdAt: at('2026-12-02T12:00:00+09:00') });
+  batch.set(db.doc('pairs/adm-p3/places/e'), { eventId: 'e3', createdAt: at('2026-12-07T00:00:00+09:00') });
+  batch.set(db.doc('pairs/adm-p1/plans/x'), { placeIds: ['a'] });
+  batch.set(db.doc('pairs/adm-p1/memories/m1'), { placeIds: ['a'] });
+  batch.set(db.doc('pairs/adm-p2/plans/y'), { placeIds: ['c', 'd'] });
   await batch.commit();
   const [week, last] = (await run({ action: 'weeklyMetrics', weeks: 2 })) as Record<string, unknown>[];
-  assert.deepEqual(week, { weekOf: sat, pairsProposed: 3, pairsAccepted: 2, skips: 3, pairsVisited: 1 });
+  assert.deepEqual(week, { weekOf: sat, eventSaves: 3, pairsSaving: 2, savesPlanned: 2, savesVisited: 1 });
   assert.equal(last!.weekOf, '2026-11-28');
   await assert.rejects(run({ action: 'weeklyMetrics', weeks: 100 }), AdminError);
 });

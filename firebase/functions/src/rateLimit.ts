@@ -24,12 +24,6 @@ export const JOIN_FAILURES_PER_IP: Limit = { max: 50, windowMs: HOUR };
 /** URL の読み取りを呼んだ回数 (外のサイトへの踏み台・費用の使いすぎを防ぐ)。ログインした人ごと。 */
 export const PREVIEWS_PER_USER: Limit = { max: 60, windowMs: HOUR };
 
-/**
- * 週末の案の設定を保存した回数。保存すると、その週の案がまだなければ作る (地域の店とイベントを全部読む) ので、
- * 何回でも呼んで読み取りの費用をかさませられないようにする。ログインした人ごと。
- */
-export const WEEKEND_SAVES_PER_USER: Limit = { max: 20, windowMs: HOUR };
-
 /** 管理画面の関数を呼んだ回数 (運営のアカウントが盗まれても、読み取りの費用をかさませすぎないように)。運営ごと。 */
 export const ADMIN_CALLS_PER_USER: Limit = { max: 600, windowMs: HOUR };
 

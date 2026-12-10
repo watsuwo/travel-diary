@@ -322,6 +322,6 @@ void main() {
   });
 }
 
-/// 行きたい一覧の切符は、行く日・行った日を半券に数字で出し、「◯日に行く予定」は切符の読み上げで読む。
+/// 行きたい一覧の行全体を読み上げるときに、日付と予定の状態も含める。
 Finder placeStatus(String text) =>
     find.bySemanticsLabel(RegExp(RegExp.escape(text)));

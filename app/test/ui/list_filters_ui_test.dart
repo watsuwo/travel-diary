@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/data/list_settings_store.dart';
 import 'package:odekake_techo/domain/list_filters.dart';
 import 'package:odekake_techo/domain/models.dart';
-import 'package:odekake_techo/domain/weekend.dart';
 
 import '../support/fakes.dart';
 import 'flow_test.dart' show openTab;
@@ -54,7 +53,6 @@ void main() {
 
   Future<MemoryListSettingsStore> openPlaces(
     WidgetTester t, {
-    FakeWeekendService? weekend,
     MemoryListSettingsStore? settings,
     List<Memory> memories = const [],
   }) async {
@@ -63,9 +61,7 @@ void main() {
       seededData(withPartner: true)
           .copyWith(places: places, memories: memories),
     );
-    await t.pumpWidget(
-      testApp(testOverrides(repo: repo, weekend: weekend, listSettings: store)),
-    );
+    await t.pumpWidget(testApp(testOverrides(repo: repo, listSettings: store)));
     await t.pumpAndSettle();
     await openTab(t, '行きたい');
     return store;
@@ -258,7 +254,7 @@ void main() {
     expect(find.text('喫茶店1'), findsNothing);
   });
 
-  testWidgets('並べ替えは端末に覚え、開き直しても続く。駅から近い順は、出かける駅を決めたときだけ選べる', (t) async {
+  testWidgets('並べ替えは端末に覚え、開き直しても続く', (t) async {
     final store = await openPlaces(t);
     await t.tap(find.byKey(const Key('places.sort')));
     await t.pumpAndSettle();
@@ -288,29 +284,9 @@ void main() {
       findsOneWidget,
     );
 
-    // 出かける駅 (清澄白河) を決めたペア。開き直しても古い順のまま
-    await openPlaces(
-      t,
-      settings: store,
-      weekend: FakeWeekendService(
-        state: const WeekendState(
-          settings: WeekendSettings(
-            active: true,
-            stationId: 'kiyosumi',
-            stationName: '清澄白河',
-            stationLocation: PlaceLocation(35.6823, 139.7985),
-          ),
-        ),
-      ),
-    );
+    // 開き直しても古い順のまま
+    await openPlaces(t, settings: store);
     expect(listed(t, names), ['海辺のカフェ', '中華街', 'パン屋', '高尾山']);
-    await t.tap(find.byKey(const Key('places.sort')));
-    await t.pumpAndSettle();
-    await t.tap(find.text('清澄白河駅から近い順'));
-    await t.pumpAndSettle();
-    // 位置のない場所は最後 (この見本は位置がないので、新しい順のまま)
-    expect(listed(t, names), ['高尾山', 'パン屋', '中華街', '海辺のカフェ']);
-    expect(store.placeSort, PlaceSort.nearStation);
   });
 
   testWidgets('思い出は、題名と行った場所の名前で探せ、古い順にも並べられる', (t) async {
