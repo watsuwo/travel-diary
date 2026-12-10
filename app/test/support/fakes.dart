@@ -16,6 +16,7 @@ import 'package:odekake_techo/data/app_repository.dart';
 import 'package:odekake_techo/data/authenticator.dart';
 import 'package:odekake_techo/data/calendar_sync_store.dart';
 import 'package:odekake_techo/data/device_calendar_source.dart';
+import 'package:odekake_techo/data/event_service.dart';
 import 'package:odekake_techo/data/hint_store.dart';
 import 'package:odekake_techo/data/list_settings_store.dart';
 import 'package:odekake_techo/data/notification_service.dart';
@@ -24,9 +25,8 @@ import 'package:odekake_techo/data/photo_library.dart';
 import 'package:odekake_techo/domain/photo_candidates.dart';
 import 'package:odekake_techo/data/notification_settings_store.dart';
 import 'package:odekake_techo/domain/busy_days.dart';
+import 'package:odekake_techo/domain/events.dart';
 import 'package:odekake_techo/data/photo_store.dart';
-import 'package:odekake_techo/data/weekend_service.dart';
-import 'package:odekake_techo/domain/weekend.dart';
 import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/state/app_controller.dart';
 import 'package:odekake_techo/state/app_lock_controller.dart';
@@ -110,6 +110,11 @@ AppData seededData({bool withPartner = false}) => AppData(
   ),
 );
 
+/// [d] のペアを、イベントの都道府県 [region] を選んだものにする。
+AppData withEventRegion(AppData d, String? region) => d.copyWith(
+  pair: Pair.fromJson({...d.pair!.toJson(), 'eventRegion': region}),
+);
+
 List<Override> testOverrides({
   required AppRepository repo,
   DateTime? now,
@@ -129,7 +134,7 @@ List<Override> testOverrides({
   FakePhotoLibrary? photoLibrary,
   MemoryPhotoKeyStore? photoKeys,
   MapViewBuilder? mapView,
-  FakeWeekendService? weekend,
+  FakeEventService? events,
   PlaceSearch? placeSearch,
   PlaceAreaLookup? placeAreaLookup,
 }) => [
@@ -176,8 +181,8 @@ List<Override> testOverrides({
   placeAreaLookupProvider.overrideWithValue(
     placeAreaLookup ?? (_, _) async => null,
   ),
-  // 週末の案は、渡さなければ使えない版 (Firebase につないでいない) と同じにする
-  weekendServiceProvider.overrideWithValue(weekend),
+  // イベントは、渡さなければ使えない版 (Firebase につないでいない) と同じにする
+  eventServiceProvider.overrideWithValue(events),
   // 共有シートは開かずに、渡したファイルを shared に記録する
   shareFilesProvider.overrideWithValue(
     (paths, origin) async => shared?.add(paths),
@@ -370,93 +375,104 @@ class FakePhotoLibrary implements PhotoLibrary {
   }
 }
 
-/// 週末の案の偽物。[state] を変えると、画面に流れる (サーバーが案を書き換えたのと同じ)。
-/// 呼ばれた操作を記録し、[accept]・[skip] などはサーバーと同じように [state] を変える。
-class FakeWeekendService implements WeekendService {
-  FakeWeekendService({
-    this._state = const WeekendState(),
-    this.stations = const [],
-  });
+/// イベントの偽物。[feeds] を変えると、画面に流れる (サーバーが一覧を作り直したのと同じ)。
+/// 都道府県を選ぶと、[repo] のペアに書く (Firestore のペアの文書が変わったのと同じ)。
+class FakeEventService implements EventService {
+  FakeEventService({
+    required this.repo,
+    Map<String, EventFeed> feeds = const {},
+  }) : _feeds = {...feeds};
 
-  WeekendState _state;
-  final List<Station> stations;
-  final _changes = StreamController<WeekendState>.broadcast(sync: true);
+  final MemoryAppRepository repo;
+  final Map<String, EventFeed> _feeds;
+  final _changes = StreamController<void>.broadcast(sync: true);
 
-  /// 読めないことにする (12 週末の案の「読み込めませんでした」)。
+  /// 一覧を読めないことにする (12 イベントの一覧の「読み込めませんでした」)。
   Object? watchError;
 
-  /// 次の操作を、このエラーで失敗させる。
-  WeekendError? failNext;
+  /// 次の書き込みを失敗させる。
+  var failNext = false;
 
-  /// 別の案を見たときの結果。
-  SkipOutcome skipOutcome = SkipOutcome.changed;
+  final regionsSet = <String?>[];
 
-  final accepted = <String>[];
-  final skipped = <({String weekId, SkipReason? reason})>[];
-  final saved = <({String stationId, List<Genre> genres})>[];
-  var stops = 0;
-
-  WeekendState get state => _state;
-  set state(WeekendState next) {
-    _state = next;
-    _changes.add(next);
-  }
-
-  void _maybeFail() {
-    final e = failNext;
-    if (e == null) return;
-    failNext = null;
-    throw WeekendException(e);
+  void setFeed(EventFeed feed) {
+    _feeds[feed.regionId] = feed;
+    _changes.add(null);
   }
 
   @override
-  Stream<WeekendState> watch({
-    required String pairId,
-    required String weekId,
-  }) async* {
+  Future<List<EventRegion>> regions() async => [
+    for (final f in _feeds.values)
+      EventRegion(id: f.regionId, name: f.name, nameEn: f.nameEn),
+  ];
+
+  @override
+  Stream<EventFeed?> watch(String regionId) async* {
     if (watchError case final e?) throw e;
-    yield _state;
-    yield* _changes.stream;
+    yield _feeds[regionId];
+    await for (final _ in _changes.stream) {
+      yield _feeds[regionId];
+    }
   }
 
   @override
-  Future<List<Station>> searchStations(String query) async {
-    _maybeFail();
-    return [
-      for (final s in stations)
-        if (s.name.startsWith(query) || s.kana.startsWith(query)) s,
-    ];
-  }
-
-  @override
-  Future<bool> saveSettings({
-    required String stationId,
-    required List<Genre> genres,
+  Future<void> setRegion({
+    required String pairId,
+    required String? regionId,
   }) async {
-    _maybeFail();
-    saved.add((stationId: stationId, genres: genres));
-    return true;
-  }
-
-  @override
-  Future<void> stop() async {
-    _maybeFail();
-    stops++;
-  }
-
-  @override
-  Future<SkipOutcome> skip({required String weekId, SkipReason? reason}) async {
-    _maybeFail();
-    skipped.add((weekId: weekId, reason: reason));
-    return skipOutcome;
-  }
-
-  @override
-  Future<void> accept({required String weekId}) async {
-    _maybeFail();
-    accepted.add(weekId);
+    if (failNext) {
+      failNext = false;
+      throw const EventServiceException('unavailable');
+    }
+    regionsSet.add(regionId);
+    final pair = (await repo.load())!.pair!;
+    await repo.createPair(
+      Pair.fromJson({...pair.toJson(), 'eventRegion': regionId}),
+    );
   }
 }
+
+/// 東京都の一覧。[events] を渡さなければ、今週末 (fixedToday の週) に開く 1 件と、来週の 1 件。
+EventFeed tokyoFeed([List<EventItem>? events]) => EventFeed(
+  regionId: 'tokyo',
+  name: '東京都',
+  nameEn: 'Tokyo',
+  events:
+      events ??
+      [
+        testEvent('e1'),
+        testEvent(
+          'e2',
+          startsOn: DateTime(2024, 5, 18),
+          endsOn: DateTime(2024, 5, 19),
+          genre: EventGenre.music,
+        ),
+      ],
+);
+
+/// テストのイベント。会期は、はじめは 2024-04-01〜2024-05-26 (fixedToday は 2024-05-01 の水曜)。
+EventItem testEvent(
+  String id, {
+  String? title,
+  DateTime? startsOn,
+  DateTime? endsOn,
+  EventGenre? genre = EventGenre.art,
+  DateTime? addedOn,
+  Set<DateTime> closedDates = const {},
+}) => EventItem(
+  id: id,
+  title: title ?? '企画展 $id',
+  genre: genre,
+  venueName: '汐見区立美術館',
+  area: '江東区',
+  startsOn: startsOn ?? DateTime(2024, 4, 1),
+  endsOn: endsOn ?? DateTime(2024, 5, 26),
+  closedDates: closedDates,
+  priceText: '一般 1,200円',
+  url: 'https://museum.example/$id',
+  location: const PlaceLocation(35.68, 139.8),
+  addedOn: addedOn,
+);
 
 /// 日付を回して選ぶシート (pickDateWheel) で、[date] にして「この日にする」を押す。省略したらはじめの日のまま。
 Future<void> chooseWheelDate(WidgetTester t, [DateTime? date]) async {

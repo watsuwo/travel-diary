@@ -61,8 +61,10 @@ class PlaceRow extends StatelessWidget {
       if (place.tag case final tag?) placeTagLabel(l, tag),
       if (place.area case final area?) area.label,
       status ?? l.placeStubUndecided,
+      ?placeEventPeriodText(l, place, today),
       if (savedBy case final name?) l.placeSavedBy(name),
     ].join(l.listSeparator);
+    final period = placeEventPeriodText(l, place, today);
     return TicketFace(
       semanticLabel: semantics,
       onTap: onTap,
@@ -96,6 +98,19 @@ class PlaceRow extends StatelessWidget {
               style: small,
             ),
           ],
+          if (period != null) ...[
+            const SizedBox(height: 2),
+            Text(
+              period,
+              key: Key('place.${place.id}.period'),
+              maxLines: lines,
+              overflow: TextOverflow.ellipsis,
+              style: small?.copyWith(
+                color: place.endedBy(today) ? scheme.outline : scheme.tertiary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
           if (savedBy case final name?) ...[
             const SizedBox(height: 2),
             Text(
@@ -110,6 +125,14 @@ class PlaceRow extends StatelessWidget {
     );
   }
 }
+
+/// イベントから入れた場所の会期 (「12月21日(日)まで」、過ぎたら「会期終了」)。会期のない場所は null。
+String? placeEventPeriodText(AppLocalizations l, Place place, DateTime today) =>
+    switch (place.endsOn) {
+      null => null,
+      _ when place.endedBy(today) => l.placeEventEnded,
+      final end => l.eventsUntil(formatDate(l, end)),
+    };
 
 /// 行きたい場所の切符の半券。行く日 (予定) か行った日を数字の書体で大きく、どちらもなければ「日付未定」。
 class _PlaceStub extends StatelessWidget {

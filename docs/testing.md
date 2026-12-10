@@ -6,7 +6,7 @@
 flowchart TB
   subgraph PR["PR ごと (check)"]
     U["ユニット<br/>app/test・偽物"]
-    FB["Firebase のユニット<br/>ルール・Functions・週末の案"]
+    FB["Firebase のユニット<br/>ルール・Functions・イベントの一覧"]
     CR["収集のユニット<br/>crawler/test"]
     AD["管理画面<br/>admin/test・型・ビルド"]
   end
@@ -25,9 +25,9 @@ flowchart TB
 | 層 | 場所 | 確かめること | Firebase | 動かし方 | CI |
 | --- | --- | --- | --- | --- | --- |
 | ユニット | `app/test/` | ロジック (日付・提案・記念日)、保存データの形、状態の変わり方、画面の操作と表示 | 偽物 | `flutter test` | PR ごと (`check / check`) |
-| Firebase のユニット | `firebase/tests/`・`firebase/functions/src/**/*.test.ts`・`firebase/functions/src/suggestion/*.emulator.ts`・`firebase/functions/src/consoles/*.emulator.ts` | セキュリティルールの許す・拒む (ペアでない人・ログインしていない人を含む)、Cloud Functions の判定 | ルールはエミュレーター、Functions は判定だけ (週末の案と管理画面の関数は、Firestore を読み書きするのでエミュレーター) | `cd firebase && npm test`、`cd firebase/functions && npm test`、`cd firebase && npm run test:suggestion` | PR ごと (`check / backend`) |
+| Firebase のユニット | `firebase/tests/`・`firebase/functions/src/**/*.test.ts`・`firebase/functions/src/events/*.emulator.ts`・`firebase/functions/src/consoles/*.emulator.ts` | セキュリティルールの許す・拒む (ペアでない人・ログインしていない人を含む)、Cloud Functions の判定 | ルールはエミュレーター、Functions は判定だけ (イベントの一覧・木曜の知らせと管理画面の関数は、Firestore を読み書きするのでエミュレーター) | `cd firebase && npm test`、`cd firebase/functions && npm test`、`cd firebase && npm run test:emulator` | PR ごと (`check / backend`) |
 | 結合 | `app/integration_test/firebase_emulator_test.dart` | アプリの Firebase の部分を本物の SDK でエミュレーターにつないだときに、ルール・joinPair・サーバーの時刻・Storage とかみ合い、相手の変更が届くこと。通知の Functions が、まとめる・夜は朝まで取っておく、をすること(実際の送信はエミュレーターにないので、Functions が書く文書を見る) | 本物 (Local Emulator Suite) | 下の「結合テストの動かし方」 | main 向けの PR、かみ合わせが変わった dev 向けの PR、手動 (`e2e`) |
-| 収集のユニット | `crawler/test/*.test.ts`・`crawler/test/*.emulator.ts` | 取り出し・確かめ・天気の読み方・駅の CSV。Firestore への書き込み (確認待ちで足す・会期が変わったら確認待ちに戻す・重なりを足さない) と毎日の巡回 | 取り出しは偽物、書き込みはエミュレーター | `cd crawler && npm test`、`cd firebase && npm run test:crawler` | PR ごと (`check / crawler`) |
+| 収集のユニット | `crawler/test/*.test.ts`・`crawler/test/*.emulator.ts` | 取り出し・確かめ・巡回先の候補。Firestore への書き込み (確認待ちで足す・会期が変わったら確認待ちに戻す・重なりを足さない) と毎日の巡回 | 取り出しは偽物、書き込みはエミュレーター | `cd crawler && npm test`、`cd firebase && npm run test:crawler` | PR ごと (`check / crawler`) |
 | 管理画面 | `admin/test/*.test.ts` | 日付の書き方・休館日の入力・リンクを http・https に絞ること。型 (関数の返す形) とビルド。画面の動きは手元のエミュレーターで確かめる ([consoles.md](consoles.md) の「手元で動かす」) | 使わない | `cd admin && npm run typecheck && npm test && npm run build` | PR ごと (`check / admin`) |
 | E2E (スモーク) | `app/integration_test/smoke_test.dart` | 端末の上で、起動から主な画面を一周して落ちないこと | 偽物 | `flutter drive` (ファイルの先頭のコメント) | 結合と同じ (`e2e`)。Issue から作る PR は `implement.yml` |
 | 画面ツアー | `app/integration_test/screen_tour_test.dart` | 見本のデータで主な画面を開いて撮る (見た目の確認用。地図は本物) | 偽物 | `flutter drive` (ファイルの先頭のコメント) | 手動。CI では動かさない |

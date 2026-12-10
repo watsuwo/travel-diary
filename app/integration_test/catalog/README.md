@@ -9,7 +9,7 @@
 | `p_test.dart` | P (行きたい) |
 | `c_test.dart` | C (カレンダー) |
 | `m_test.dart` | M (思い出) |
-| `ws_test.dart` | W (週末の案) と S (設定) |
+| `ws_test.dart` | W (イベント) と S (設定) |
 | `support.dart` | 見本のデータ・偽物・撮る道具 (`Cat`) |
 
 `app/test/support/fakes.dart` と `lib/` の公開部品を使う。撮るために `lib/` は変えない。

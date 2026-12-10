@@ -14,7 +14,7 @@ NICT のサイバー攻撃分析チーム (LETTICE) が 2026-10-13 に注意を�
 このアプリから取り出せるもの:
 
 - Firebase の設定 (プロジェクト ID・API キー・Storage のバケット)
-- Cloud Functions の名前と、渡す値の形 (`joinPair`・`fetchPlacePreview`・週末の案の関数)
+- Cloud Functions の名前と、渡す値の形 (`joinPair`・`fetchPlacePreview`・`deleteAccount`)
 - Firestore と Storage のパス (`pairs/{pairId}/places/…`・`pairs/{pairId}/memories/…` など)
 - Google マップの API キー
 
@@ -36,12 +36,14 @@ NICT のサイバー攻撃分析チーム (LETTICE) が 2026-10-13 に注意を�
 | 解除したペア | 書き込みは止まる (読むのは書き出しのためにできる)。解除の時刻はサーバーの時刻だけ | 「ペアの解除」 |
 | 招待コードの索引 (`invites/{code}`) | だれも読めず、一覧もできない。作れるのは自分のペアを指すものだけ。消せるのは作った人だけで、再発行してペアのコードでなくなった古いものだけ | 「招待コード (invites)」 |
 | 呼べる回数の記録 (`rateLimits/{key}`) | アプリからは読めず、書けず、消せない (消して数え直させない) | 「呼べる回数の記録 (rateLimits) は…」 |
-| 週末の案 (`pairs/{pairId}/suggestions`・ペアの `weekend`) | 案はペアの 2 人が読むだけで、作る・別の案にする・決めるは Cloud Functions だけ (別の案の回数の上限や、決めた案をアプリから書き換えて越えられないように)。設定 (`weekend`) はアプリから書けない (相手の好きな過ごし方を変えられないように) | 「週末の案 (suggestions・stations・案から作った予定)」 |
-| 案から作った予定 (`plans` の `stops`・`lat`・`lng`・`suggestionId`) | サーバーだけが書く。アプリは足せず変えられない (ほかの予定に、案から作ったふりの項目を付けられないように)。消すのは許す (その項目を知らない古い版のアプリが、文書ごと書き直して予定を直せるように)。予定の編集は、名前・日・行きたい場所 (`placeIds`。30 まで・文字列の並び)・住所・直した時刻 (`updatedAt`) だけを書く | 同上、「相手が作った予定・思い出も、アプリと同じ形で直せる (作った人・週末の案の項目は変えられない)」 |
-| 案の材料 (`stations`・`spots`・`events`・`weather`) | 書くのはサーバーだけ。駅はだれのものでもない公開の情報なので、ログインした人が読める (設定で駅を探すため。アプリは名前と読みの頭で 10 件ずつしか読まない。`lib/data/firebase_weekend_service.dart`)。店・イベント・天気はアプリからは読めない (運営の確認前のイベントを見せない) | 同上 |
+| イベントの一覧 (`eventFeeds/{regionId}`) | 書くのは Cloud Functions (`buildEventFeeds`) だけ。だれのものでもない公開の情報なので、ログインした人が読める。入れるのは公開済みで中止・収集元から消えていないイベントの、アプリに見せてよい項目だけ (取り出しの原文・収集元・運営の確認の記録は入れない)。公式ページの URL は http・https だけ | 「イベント (eventFeeds・ペアの都道府県・イベントから入れた行きたい場所)」 |
+| ペアの都道府県 (`pairs/{pairId}.eventRegion`) | ペアの人が書ける (相手が加わる前も)。消すか、英小文字・数字・`-` の 32 文字までで、`eventFeeds` に一覧がある都道府県だけ (知らない値を書いて、木曜の通知の問い合わせや一覧の読み込みを散らかさないように)。解除したペアでは変えられない | 同上 |
+| イベントから入れた行きたい場所 (`places` の `eventId`・`endsOn`) | ほかの項目と同じく 2 人が書ける。`eventId` は 1〜64 文字の文字列、`endsOn` は日付だけ (なくてもよい)。会期の終わりは表示と「この日行く」の範囲に使うだけで、守りには使わない | 同上 |
+| イベントの材料 (`spots`・`events`) | 書くのはサーバーだけ。アプリからは読めない (運営の確認前のイベントや、取り出しの原文を見せない) | 同上 |
+| やめた週末の案 (`suggestions`) | ルールから消したので、ペアの人も読み書きできない (2026-12-10) | 「やめた週末の案 (suggestions) は、ペアの人も読めない」 |
 | 収集の記録 (`eventSources`・`sourcePages`・`crawlRuns`) | アプリからは読めず書けない (巡回先を有効にして、運営が規約を確かめていないサイトを巡回させたり、自動で公開させたりできないように)。書くのは `crawler/` が GitHub Actions からサービスアカウントで ([event-collection.md](event-collection.md)) | 「収集の記録 (巡回先・巡回したページ・巡回の記録) は…」 |
 
-ペアの下で読めるのは、アプリが使うコレクション (places・plans・memories・specialDays・busy・suggestions、答えと質問は専用の規則) だけで、書けるのはコレクションごとの規則があるものだけ。ルールにないコレクション (やめた「この日どう？」の `proposals` など) は、ペアの人でも読み書きできない。
+ペアの下で読めるのは、アプリが使うコレクション (places・plans・memories・specialDays・busy、答えと質問は専用の規則) だけで、書けるのはコレクションごとの規則があるものだけ。ルールにないコレクション (やめた「この日どう？」の `proposals`・週末の案の `suggestions` など) は、ペアの人でも読み書きできない。
 
 ### 写真の暗号化 (2026-12-03)
 
@@ -53,7 +55,7 @@ NICT のサイバー攻撃分析チーム (LETTICE) が 2026-10-13 に注意を�
 | 鍵の置き場所 | ペアを作る人の端末が作る。iPhone はキーチェーン (iCloud キーチェーンで同期)、Android は Keystore。**Firestore・Storage・Functions のどこにも置かない**。ペアの文書にも入れない (`app/lib/data/photo_key_store.dart`) |
 | 鍵の渡し方 | 招待のメッセージに、招待コード (10 文字。サーバーが見る) に続けて写真の鍵 (25 文字) を入れる。受ける人は全部を貼り付け、サーバーには前の 10 文字だけを送る (`app/lib/domain/photo_key.dart`) |
 | 鍵をなくしたとき | 相手の端末か、設定の「写真の鍵」の画面にある鍵から戻す。iPhone は同じ Apple ID の端末へ iCloud キーチェーンで戻る。ふたりとも失うと開けない |
-| 暗号化しないもの | 題名・場所の名前・日付などの文字。週末の案や通知がサーバーで使うため。写真の中身だけを守る |
+| 暗号化しないもの | 題名・場所の名前・日付などの文字。通知や運営の数字がサーバーで使うため。写真の中身だけを守る |
 | 鍵がないとき | もとの写真はアップしない (自分の端末には残る)。相手の写真は開けず、鍵の絵を出す |
 
 写真の中身をサーバーで使う機能 (思い出ムービーの自動生成など) は、このままでは作れない。作るなら、端末で作るか、使う人に断ってから、その写真だけを別に扱う。
@@ -69,19 +71,19 @@ NICT のサイバー攻撃分析チーム (LETTICE) が 2026-10-13 に注意を�
 
 ### Cloud Functions (公開している関数の一覧)
 
-外から呼べるのは、アプリが呼ぶ 7 つと、運営の管理画面が呼ぶ 1 つ (`onCall`) だけ。入力と返り値・状態の移り変わりの図は [functions.md](functions.md)。HTTP でだれでも呼べる関数 (`onRequest`)・管理用・デバッグ用の関数はない。
+外から呼べるのは、アプリが呼ぶ 3 つと、運営の管理画面が呼ぶ 1 つ (`onCall`) だけ。入力と返り値・状態の移り変わりの図は [functions.md](functions.md)。HTTP でだれでも呼べる関数 (`onRequest`)・管理用・デバッグ用の関数はない。
 
 | 関数 | 種類 | 守り |
 | --- | --- | --- |
 | `joinPair` | 呼び出し (onCall) | ログインが要る。コード・呼び名の形と長さを確かめる。ペアのメンバーの変更はトランザクションで、2 人そろったペア・解除したペアには加われない。呼んだ人がもう入っているペアは `users/{uid}.pairId` (本人が書き換えられる) だけでなく、members で探して確かめる。**コードが見つからない失敗を 1 人 1 時間 10 回・同じ IP から 1 時間 50 回までに絞る** (招待コードは 31 種類 × 10 桁 ≒ 8 京通り。2026-12-01 に 6 桁から増やした。総当たりで、相手を待っているペアに入り込めないように)。**招待コードは索引を作ってから 24 時間で使えなくなり** (`permission-denied`。時刻は Firestore が付ける文書の作成時刻なので、アプリから延ばせない)、再発行する前の古いコード (ペアの `inviteCode` と違うもの) も使えない。期限切れも失敗として数える。同時に動く数は 10 まで |
 | `fetchPlacePreview` | 呼び出し (onCall) | ログインが要る。SSRF を防ぐ: http・https だけ、ポートの指定・ID とパスワードを含む URL は断る。名前を引いた結果の IP が 1 つでも公開されていないもの (10/8・172.16/12・192.168/16・127/8・169.254/16 (メタデータサーバー)・::1・fc00::/7・fe80::/10 など) なら断り、接続もその結果の IP にだけする (DNS リバインディングを防ぐ)。リダイレクト先も毎回同じように確かめ、5 回まで。8 秒・先頭 512KB まで。**1 人 1 時間 60 回まで**。同時に動く数は 5 まで |
 | `deleteAccount` | 呼び出し (onCall) | ログインが要る。**入力を受け取らず、呼んだ本人 (`request.auth.uid`) のものだけを消す** (ほかの人の uid を渡して消させられない)。ペアは `users/{uid}.pairId` (本人が書き換えられる) ではなく members で探す。相手の投稿は消さず、相手のいるペアは解除の形 (`unpairedAt` はサーバーの時刻・`unpairedBy` は本人) にするだけ。Authentication のアカウントは最後に消す (途中で失敗しても、もう一度呼ぶと続きから片づく)。同時に動く数は 10 まで。片づけ方は `accountDeletion.ts`、テストは `accountDeletion.test.ts` と結合テスト |
-| `saveWeekendSettings`・`stopWeekendSuggestions`・`skipSuggestion`・`acceptSuggestion` | 呼び出し (onCall) | ログインが要る。ペアは `users/{uid}.pairId` (本人が書き換えられる) ではなく members で探し、相手のいる解除していないペアだけ (ほかのペアの案や設定は、ID を渡しても触れない。ペアの ID は入力に取らない)。入力の形を確かめる (駅の ID は英数字と `_`・`-` の 64 文字まで、好きな過ごし方は決まった値を 3 つまで、週は今週の土曜だけ、別の案の理由は決まった値だけ)。好きな過ごし方は呼んだ本人の分だけ書く。別の案は 1 週に 5 回まで。この案で行くは、予定の ID をペアと週から決め、案と予定を 1 つのトランザクションで書く (二重に押しても 1 つ)。**設定の保存は 1 人 1 時間 20 回まで** (保存のたびに案を作ると、地域の店とイベントを全部読むので)。同時に動く数は 10 まで。テストは `suggestion/requests.test.ts` と `suggestion/*.emulator.ts` (`cd firebase && npm run test:suggestion`) |
 | `adminConsole` | 呼び出し (onCall) | 運営の管理画面 (`admin/`) だけが呼ぶ。**Authentication のカスタムクレーム `admin: true` と、確かめ済みのメールアドレスの両方がないと `permission-denied`** (クレームは本人には付けられない。運営が手元の `consoles/setAdmin.ts` で付ける)。中身は `{ action }` で決まった 11 種類だけで、入力の形を確かめる (ID は英数字と `_`・`-` の 64 文字まで、イベントの直しで書ける項目は決まったものだけで、状態・確認の時刻・取り出しの結果は書けない、URL は http・https だけ)。返すのはイベント・巡回先・巡回の記録と、週ごとのペアの件数だけで、ペアの中身は返さない。巡回は規約を確かめた日がないと始められない。App Check は求めない (Web の管理画面は登録していない)。**1 人 1 時間 600 回まで**。同時に動く数は 5 まで。決まりは [consoles.md](consoles.md)、テストは `consoles/admin.test.ts` と `consoles/admin.emulator.ts` |
 | `notifyPlaceSaved`・`notifyPlanAdded`・`notifyMemoryAdded`・`notifyPairChanged`・`notifyQuestionAnswered` | Firestore の変化で動く | 外から直接は呼べない。送り先はいつもそのペアの members から決める (ほかのペアの人には送れない) |
 | `trackNotificationZone` | Firestore の変化で動く (`users`) | 外から直接は呼べない。書くのは `meta/notificationZones` の時間帯の一覧だけ (IANA の時間帯の名前の一覧 (`Intl.supportedValuesOf`、600 ほど) にあるもので、一覧にまだないものだけを足す。表記の揺れ・`+05:30` のような時差の表記は断る。本人が書ける値なので、一覧を際限なく増やされないように。1000 個の上限も付ける)。`meta` はルールにないので、アプリからは読み書きできない |
 | `cleanUpMemoryPhotos` | Firestore の変化で動く (`memories`) | 外から直接は呼べない。消すのは、変わった思い出の置き場所 `pairs/{pairId}/memories/{memoryId}/` の下だけ。`photos` は相手も書ける値なので、ほかの思い出・ほかのペアのパスや `..` を含む名前は消さない (`memoryPhotos.test.ts`) |
-| `flushNotificationQueue`・`sendScheduledNotifications`・`purgeUnpairedPairs`・`sendWeekendSuggestions` | 時刻で動く (onSchedule) | Cloud Scheduler だけが呼ぶ。ペアは members から読む (`users/{uid}.pairId` は使わない) |
+| `flushNotificationQueue`・`sendScheduledNotifications`・`purgeUnpairedPairs`・`sendWeekendEvents` | 時刻で動く (onSchedule) | Cloud Scheduler だけが呼ぶ。ペアは members から読む (`users/{uid}.pairId` は使わない)。`sendWeekendEvents` は、ペアの `eventRegion` (ペアの人が書ける値) で都道府県ごとに探し、送る中身はサーバーの一覧の件数と都道府県の名前だけ (ペアが書いた文字は通知に入れない) |
+| `buildEventFeeds` | 時刻で動く (onSchedule) | Cloud Scheduler だけが呼ぶ。読むのは運営が公開したイベントと巡回先だけで、アプリが書いた値は読まない。都道府県はコードに書いた一覧 (`REGIONS`) だけ。1 つの文書に 300 件まで |
 
 時刻で動く関数は、だれかが作ったデータで全員の分が止まらないようにする (2026-11-28 のスキャンの指摘 F1〜F4・F12):
 
@@ -121,7 +123,7 @@ Cloud Functions とアプリのどちらも、シェル (`child_process`)・`eva
    - Firebase コンソールの App Check で、iOS は App Attest (DeviceCheck)、Android は Play Integrity を登録する
    - アプリは起動時に App Check を始める (`activateAppCheck`、`app/lib/data/firebase_setup.dart`)。リリース版は App Attest (使えない iOS では DeviceCheck)・Play Integrity、デバッグ版はデバッグ用のプロバイダー。デバッグ版を初めて起動したときにログに出るデバッグトークンを、コンソールに登録する。エミュレーターにつなぐときは始めない
    - iOS は App ID に App Attest の機能を付ける (`Runner.entitlements` の `appattest-environment`。配布用は `production`)
-   - しばらく「監視」で、正規のアプリからの呼び出しが通ることを確かめてから、Firestore・Storage の「適用」をオンにし、`firebase/functions/.env` の `ENFORCE_APP_CHECK` を `true` にしてデプロイする (`joinPair`・`fetchPlacePreview`・`deleteAccount`・週末の案の 4 つが App Check のトークンを求める。`src/appCheck.ts`)。エミュレーターでは確かめないので、結合テストは壊れない
+   - しばらく「監視」で、正規のアプリからの呼び出しが通ることを確かめてから、Firestore・Storage の「適用」をオンにし、`firebase/functions/.env` の `ENFORCE_APP_CHECK` を `true` にしてデプロイする (`joinPair`・`fetchPlacePreview`・`deleteAccount` の 3 つが App Check のトークンを求める。`src/appCheck.ts`)。エミュレーターでは確かめないので、結合テストは壊れない
 2. **API キーを制限する** (Google Cloud コンソールの「認証情報」)
    - Google マップのキー (`AppDelegate.swift`・`AndroidManifest.xml`): アプリの制限を iOS のバンドル ID・Android のパッケージ名と署名の SHA-1 に。API の制限を Maps SDK for iOS / Android だけに
    - Firebase のキー (`GoogleService-Info.plist`・`google-services.json`): API の制限を、Firebase が使う API (Identity Toolkit・Firestore・Storage・Cloud Functions・FCM・Installations など) だけに

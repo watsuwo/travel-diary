@@ -3,7 +3,8 @@ import { FieldValue, type DocumentData, type Firestore, type QueryDocumentSnapsh
 import type { Genre } from './types.ts';
 
 // 収集の置き場所 (Firestore)。サーバー用の認証情報 (サービスアカウント) で読み書きする。
-// アプリからはどれも読めない・書けない (firebase/firestore.rules)。案を作る関数 (firebase/functions/src/suggestion/generate.ts) が読む。
+// アプリからはどれも読めない・書けない (firebase/firestore.rules)。公開済みのイベントは、関数 (firebase/functions/src/events/functions.ts) が
+// 出してよい項目だけを都道府県ごとの一覧 (eventFeeds) に写し、アプリはそれを読む。
 //
 //   eventSources/{id}   巡回先 { regionId, name, url, spotId, detailLinkSelector, autoPublish, isActive,
 //                                termsCheckedOn, consecutiveFailures, lastEventCount, lastCrawledAt, lastSuccessAt }
@@ -242,24 +243,6 @@ export class EventStore {
   async publishedEventsBetween(from: string, to: string): Promise<StoredEvent[]> {
     const snap = await this.db.collection('events').where('status', '==', 'published').where('startsOn', '<=', to).get();
     return this.storedEvents(snap.docs.filter((d) => d.get('endsOn') >= from && d.get('cancelledAt') == null));
-  }
-
-  // その日に出かける、ペアが決めた週末の案に入っているイベント。
-  async eventsInConfirmedPlans(date: string): Promise<StoredEvent[]> {
-    const accepted = await this.db
-      .collectionGroup('suggestions')
-      .where('status', '==', 'accepted')
-      .where('date', '==', date)
-      .get();
-    const ids = new Set<string>();
-    for (const s of accepted.docs) {
-      for (const stop of (s.get('stops') as { eventId?: unknown }[] | undefined) ?? []) {
-        if (typeof stop.eventId === 'string') ids.add(stop.eventId);
-      }
-    }
-    if (ids.size === 0) return [];
-    const docs = await this.db.getAll(...[...ids].map((id) => this.db.doc(`events/${id}`)));
-    return this.storedEvents(docs.filter((d): d is QueryDocumentSnapshot => d.exists));
   }
 
   async startRun(kind: CrawlKind): Promise<string> {

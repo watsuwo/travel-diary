@@ -195,8 +195,6 @@ Plan catalogPlan(
   String by = 'me',
   List<String> placeIds = const [],
   String? startTime,
-  List<PlanStop> stops = const [],
-  String? suggestionId,
 }) => Plan(
   createdAt: DateTime(2024),
   updatedAt: DateTime(2024),
@@ -206,8 +204,6 @@ Plan catalogPlan(
   createdBy: by,
   placeIds: placeIds,
   startTime: startTime,
-  stops: stops,
-  suggestionId: suggestionId,
 );
 
 List<Plan> catalogPlans() => [
@@ -459,7 +455,7 @@ class Cat {
     FakeCalendarSource? calendar,
     FakeNotificationService? notifications,
     FakePhotoLibrary? photoLibrary,
-    FakeWeekendService? weekend,
+    FakeEventService? events,
     CatalogAccount? account,
     MemoryAppLockStore? lockStore,
     MemoryHintStore? hints,
@@ -476,7 +472,7 @@ class Cat {
       calendar: calendar,
       notifications: notifications,
       photoLibrary: photoLibrary,
-      weekend: weekend,
+      events: events,
       lockStore: lockStore,
       hints: hints,
       authenticator: authenticator,

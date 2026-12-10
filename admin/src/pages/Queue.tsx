@@ -6,7 +6,7 @@ export function QueuePage() {
   return (
     <>
       <h1>確認待ち {loaded.data && <span className="count">{loaded.data.length}件</span>}</h1>
-      <p className="sub">公式ページで会期と休館日を確かめてから公開してください。公開したイベントだけが週末の案に入ります。</p>
+      <p className="sub">公式ページで会期と休館日を確かめてから公開してください。公開したイベントだけがアプリのイベントの一覧に出ます。</p>
       <Loading loaded={loaded}>
         {(events) => {
           const weekend = events.filter((e) => e.isThisWeekend);

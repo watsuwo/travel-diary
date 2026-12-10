@@ -141,6 +141,17 @@ class PlaceDetailScreen extends ConsumerWidget {
                   ),
                   iconColor: scheme.onSurfaceVariant,
                 ),
+              if (placeEventPeriodText(l, place, today) case final period?)
+                PlaceMeta(
+                  key: const Key('place.period'),
+                  icon: Icons.local_activity_outlined,
+                  text: period,
+                  lines: 2,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                  iconColor: scheme.onSurfaceVariant,
+                ),
               PlaceMeta(
                 key: const Key('place.savedBy'),
                 icon: Icons.person_outline,
@@ -248,7 +259,9 @@ class PlaceDetailScreen extends ConsumerWidget {
       ),
       // 行った場所 (予定はなく、行ったことがある) には「この日行く」を出さない。「行った」と並ぶと矛盾して見えるため
       // (2026-12-10)。もう一度行くときは、カレンダーの「追加」で予定を作り、この場所を選ぶ
-      bottomNavigationBar: planned == null && visited != null
+      // 会期が過ぎたイベントも、もう予定にできないので出さない
+      bottomNavigationBar:
+          planned == null && (visited != null || place.endedBy(today))
           ? null
           : SafeArea(
               child: Padding(

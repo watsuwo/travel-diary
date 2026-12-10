@@ -467,7 +467,7 @@ class FirestoreAppRepository implements AppRepository {
     _pair.collection('plans').doc(plan.id).set(_forCreate(plan.toJson())),
   );
 
-  /// アプリが書ける項目だけを書く (週末の案の項目はサーバーだけが書く。firestore.rules の plans)。
+  /// アプリが書ける項目だけを書く (作った人・作った時刻は変えない。firestore.rules の plans)。
   @override
   Future<void> updatePlan(Plan plan) => _fire(
     _pair.collection('plans').doc(plan.id).update({

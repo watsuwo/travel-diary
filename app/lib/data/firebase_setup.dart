@@ -18,14 +18,14 @@ import '../domain/place_preview.dart';
 import '../state/app_controller.dart';
 import 'account_service.dart';
 import 'auth_service.dart';
+import 'event_service.dart';
 import 'firebase_account_service.dart';
-import 'firebase_weekend_service.dart';
+import 'firebase_event_service.dart';
 import 'firestore_app_repository.dart';
 import 'notification_service.dart';
 import 'photo_key_store.dart';
 import 'photo_store.dart';
 import 'place_previewer.dart';
-import 'weekend_service.dart';
 
 /// Firebase につないで使うか。
 const useFirebase = bool.fromEnvironment('USE_FIREBASE');
@@ -175,12 +175,8 @@ Future<List<Override>> firebaseOverrides(
           .call<Map<Object?, Object?>>({'url': url});
       return PlacePreview.fromJson(res.data);
     }),
-    weekendServiceProvider.overrideWithValue(
-      FirebaseWeekendService(
-        db: FirebaseFirestore.instanceFor(app: app),
-        call: (name, data) async =>
-            (await functions.httpsCallable(name).call<Object?>(data)).data,
-      ),
+    eventServiceProvider.overrideWithValue(
+      FirebaseEventService(db: FirebaseFirestore.instanceFor(app: app)),
     ),
   ];
 }

@@ -1,157 +1,211 @@
-// 画面カタログ: W (週末の案) と S (設定)。
+// 画面カタログ: W (イベント) と S (設定)。
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:odekake_techo/data/authenticator.dart';
 import 'package:odekake_techo/data/notification_service.dart';
 import 'package:odekake_techo/domain/models.dart';
-import 'package:odekake_techo/domain/weekend.dart';
+import 'package:odekake_techo/domain/events.dart';
 
 import '../../test/support/fakes.dart';
 import 'support.dart';
 
-/// 今週末 (11/28 土) の案。
-WeekendSuggestion catalogSuggestion() =>
-    WeekendSuggestion.tryParse('2026-11-28', {
-      'date': '2026-11-28',
-      'title': '清澄白河でアートとコーヒーの午後',
-      'reasons': ['企画展が今週末で終わる', '土曜の午後は晴れる予報'],
-      'budgetText': '入場料 1人1,200円',
-      'weatherSummary': '晴れ',
-      'status': 'proposed',
-      'skipCount': 0,
-      'stops': [
-        {
-          'startsAt': '13:00',
-          'name': '珈琲 汐見',
-          'note': null,
-          'walkMinutes': null,
-          'isMain': false,
-          'lat': 35.683,
-          'lng': 139.8,
-        },
-        {
-          'startsAt': '14:30',
-          'name': '紙と光の企画展',
-          'note': '今週末まで',
-          'walkMinutes': 8,
-          'isMain': true,
-          'lat': 35.68,
-          'lng': 139.8,
-        },
-        {
-          'startsAt': '17:00',
-          'name': '深川の居酒屋 つくし',
-          'note': null,
-          'walkMinutes': 12,
-          'isMain': false,
-          'lat': 35.679,
-          'lng': 139.797,
-        },
-      ],
-    })!;
+/// 東京都の一覧。「いま」は 2026-11-26 (木)、今週末は 11/28 (土)・29 (日)。
+EventFeed catalogFeed() {
+  EventItem e(
+    String id,
+    String title,
+    EventGenre genre,
+    String venue,
+    String area,
+    DateTime startsOn,
+    DateTime endsOn, {
+    String? price,
+    bool? reservation,
+    DateTime? addedOn,
+  }) => EventItem(
+    id: id,
+    title: title,
+    genre: genre,
+    venueName: venue,
+    area: area,
+    startsOn: startsOn,
+    endsOn: endsOn,
+    hoursText: '10:00〜18:00',
+    priceText: price,
+    requiresReservation: reservation,
+    url: 'https://example.com/events/$id',
+    location: const PlaceLocation(35.68, 139.8),
+    addedOn: addedOn,
+  );
+  return EventFeed(
+    regionId: 'tokyo',
+    name: '東京都',
+    nameEn: 'Tokyo',
+    events: [
+      e(
+        'paper',
+        '紙と光 — 和紙と照明の企画展',
+        EventGenre.art,
+        '汐見区立美術館',
+        '江東区',
+        DateTime(2026, 10, 3),
+        DateTime(2026, 11, 29),
+        price: '一般 1,200円',
+        reservation: false,
+      ),
+      e(
+        'market',
+        '冬のクラフトマーケット',
+        EventGenre.shopping,
+        '木場の森公園',
+        '江東区',
+        DateTime(2026, 11, 28),
+        DateTime(2026, 11, 29),
+        price: '入場無料',
+        addedOn: DateTime(2026, 11, 25),
+      ),
+      e(
+        'ginkgo',
+        '神宮外苑いちょう祭り',
+        EventGenre.nature,
+        '明治神宮外苑',
+        '港区',
+        DateTime(2026, 11, 14),
+        DateTime(2026, 12, 6),
+        price: '入場無料',
+      ),
+      e(
+        'candle',
+        'キャンドルづくり体験',
+        EventGenre.workshop,
+        'アトリエ 灯',
+        '台東区',
+        DateTime(2026, 11, 1),
+        DateTime(2026, 12, 20),
+        price: '1人 3,500円',
+        reservation: true,
+      ),
+      e(
+        'jazz',
+        '冬の夜のジャズライブ',
+        EventGenre.music,
+        '深川ホール',
+        '江東区',
+        DateTime(2026, 12, 5),
+        DateTime(2026, 12, 5),
+        price: '前売 4,000円',
+        reservation: true,
+        addedOn: DateTime(2026, 11, 26),
+      ),
+      e(
+        'stollen',
+        'シュトーレン祭り',
+        EventGenre.food,
+        '日比谷の広場',
+        '千代田区',
+        DateTime(2026, 12, 3),
+        DateTime(2026, 12, 8),
+        price: '入場無料',
+      ),
+    ],
+  );
+}
 
-WeekendState catalogWeekendState({bool active = true}) => WeekendState(
-  settings: WeekendSettings(
-    active: active,
-    stationId: 'kiyosumi',
-    stationName: '清澄白河',
-    genres: {
-      'me': [Genre.art, Genre.cafe],
-      'you': [Genre.nature],
-    },
-  ),
-  suggestion: catalogSuggestion(),
-);
-
-const catalogStations = [
-  Station(id: 'kiyosumi', name: '清澄白河', kana: 'きよすみしらかわ', regionId: 'tokyo'),
-  Station(id: 'kiyose', name: '清瀬', kana: 'きよせ', regionId: 'tokyo'),
-  Station(id: 'kiyota', name: '清田', kana: 'きよた', regionId: 'tokyo'),
-];
+/// 受け取る都道府県を東京都にしたペアと、その一覧。
+(MemoryAppRepository, FakeEventService) catalogEvents({
+  String? region = 'tokyo',
+  AppData? data,
+}) {
+  final d = data ?? catalogData();
+  final repo = MemoryAppRepository(
+    d.copyWith(
+      pair: Pair.fromJson({...d.pair!.toJson(), 'eventRegion': region}),
+    ),
+  );
+  return (repo, FakeEventService(repo: repo, feeds: {'tokyo': catalogFeed()}));
+}
 
 void registerW(IntegrationTestWidgetsFlutterBinding b) {
-  Future<void> weekend(Cat c, {WeekendState? state}) async {
-    final service = FakeWeekendService(
-      state: state ?? catalogWeekendState(),
-      stations: catalogStations,
-    );
-    await c.start(data: catalogData(), weekend: service);
-    await c.tapKey('home.weekend.open');
+  Future<void> start(Cat c, {String? region = 'tokyo', AppData? data}) async {
+    final (repo, service) = catalogEvents(region: region, data: data);
+    await c.start(data: repo.data, repository: repo, events: service);
   }
 
+  // 12 イベントの一覧 (今週末)
   catalogTest(b, 'W01', (c) async {
-    await weekend(c);
+    await start(c);
+    await c.tapKey('home.events.all');
     await c.shot('W01');
   });
   catalogTest(b, 'W09', (c) async {
-    await weekend(c);
+    await start(c);
+    await c.tapKey('home.events.all');
     await c.shot('W09');
   }, dark: true);
+  // イベントの詳しいシート
   catalogTest(b, 'W02', (c) async {
-    await weekend(c);
-    await c.tapKey('timeline.stop.0');
+    await start(c);
+    await c.tapKey('home.events.all');
+    await c.tapKey('event.paper');
     await c.shot('W02');
   });
+  // 2週間
   catalogTest(b, 'W03', (c) async {
-    await weekend(c);
-    await c.tapKey('weekend.skip');
+    await start(c);
+    await c.tapKey('home.events.all');
+    await c.tapText('2週間');
     await c.shot('W03');
   });
+  // ホームのイベントの節
   catalogTest(b, 'W04', (c) async {
-    await weekend(c);
-    await c.tapKey('weekend.skip');
-    await c.tapKey('skip.reason.far');
+    await start(c);
+    await c.scrollTo(c.key('home.events'), alignment: 0.1);
     await c.shot('W04');
   });
+  // まだ選んでいないときのホームの案内
   catalogTest(b, 'W05', (c) async {
-    // 「この案で行く」で入った予定 (案の 3 か所を持つ)
-    final s = catalogSuggestion();
+    await start(c, region: null);
+    await c.scrollTo(c.key('home.eventsIntro'), alignment: 0.1);
+    await c.shot('W05');
+  });
+  // 13 イベントの設定
+  catalogTest(b, 'W06', (c) async {
+    await start(c);
+    await c.tapTab('設定');
+    await c.tapKey('settings.events');
+    await c.shot('W06');
+  });
+  // 行きたいに入れたイベント (会期が出る)
+  catalogTest(b, 'W07', (c) async {
+    await start(c);
+    await c.tapKey('home.events.all');
+    await c.tapKey('event.paper.save');
+    await c.tapTab('行きたい');
+    await c.shot('W07');
+  });
+  // 会期が過ぎたイベント (「すべて」に「会期終了」で出る)
+  catalogTest(b, 'W08', (c) async {
     final data = catalogData();
-    await c.start(
+    await start(
+      c,
       data: data.copyWith(
-        plans: [
-          ...data.plans,
-          catalogPlan(
-            'pw',
-            s.title,
-            s.date,
-            by: 'you',
-            stops: s.stops,
-            suggestionId: s.weekId,
+        places: [
+          ...data.places,
+          Place(
+            id: 'ended',
+            name: '秋のバラフェスタ',
+            addedBy: 'you',
+            createdAt: DateTime(2026, 10, 10),
+            updatedAt: DateTime(2026, 10, 10),
+            eventId: 'rose',
+            endsOn: DateTime(2026, 11, 3),
+            area: const PlaceArea(prefecture: '東京都', city: '北区'),
           ),
         ],
       ),
     );
-    await c.tapTab('カレンダー');
-    await c.tapKey('calendar.plan.pw');
-    await c.shot('W05');
-  });
-
-  Future<void> settings(Cat c) async {
-    final service = FakeWeekendService(
-      state: catalogWeekendState(),
-      stations: catalogStations,
-    );
-    await c.start(data: catalogData(), weekend: service);
-    await c.tapTab('設定');
-    await c.tapKey('settings.weekend');
-  }
-
-  catalogTest(b, 'W06', (c) async {
-    await settings(c);
-    await c.shot('W06');
-  });
-  catalogTest(b, 'W07', (c) async {
-    await settings(c);
-    // 駅は文字を変えると選び直しになる
-    await c.enter('weekendSettings.station', '清');
-    await c.t.pump(const Duration(milliseconds: 400));
-    await c.settle();
-    await c.shot('W07');
-  });
-  catalogTest(b, 'W08', (c) async {
-    await settings(c);
-    await c.tapKey('weekendSettings.stop');
+    await c.tapTab('行きたい');
+    await c.tapKey('places.filter.all');
     await c.shot('W08');
   });
 }
@@ -161,19 +215,16 @@ void registerS(IntegrationTestWidgetsFlutterBinding b) {
     Cat c, {
     AppData? data,
     bool account = false,
-    bool weekend = false,
+    bool events = false,
     FakeNotificationService? notifications,
     FakeCalendarSource? calendar,
   }) async {
+    final (repo, service) = catalogEvents(data: data);
     await c.start(
-      data: data ?? catalogData(),
+      data: repo.data,
+      repository: repo,
       account: account ? CatalogAccount() : null,
-      weekend: weekend
-          ? FakeWeekendService(
-              state: catalogWeekendState(),
-              stations: catalogStations,
-            )
-          : null,
+      events: events ? service : null,
       notifications: notifications,
       calendar: calendar,
     );
@@ -303,11 +354,11 @@ void registerS(IntegrationTestWidgetsFlutterBinding b) {
     await c.shot('S19');
   });
   catalogTest(b, 'S20', (c) async {
-    await settings(c, account: true, weekend: true);
+    await settings(c, account: true, events: true);
     await c.shot('S20');
   });
   catalogTest(b, 'S21', (c) async {
-    await settings(c, account: true, weekend: true);
+    await settings(c, account: true, events: true);
     await c.scrollToEnd();
     await c.shot('S21');
   });

@@ -51,7 +51,7 @@ class _NotificationSettingsScreenState
     NotificationCategory.makeMemory => l.notificationsCategoryMakeMemory,
     NotificationCategory.specialDays => l.notificationsCategorySpecialDays,
     NotificationCategory.questions => l.notificationsCategoryQuestions,
-    NotificationCategory.weekendIdea => l.notificationsCategoryWeekendIdea,
+    NotificationCategory.weekendEvents => l.notificationsCategoryWeekendEvents,
     NotificationCategory.onThisDay => l.notificationsCategoryOnThisDay,
   };
 
@@ -72,8 +72,8 @@ class _NotificationSettingsScreenState
     NotificationCategory.questions => l.notificationsCategoryQuestionsDetail(
       partner,
     ),
-    NotificationCategory.weekendIdea =>
-      l.notificationsCategoryWeekendIdeaDetail,
+    NotificationCategory.weekendEvents =>
+      l.notificationsCategoryWeekendEventsDetail,
     NotificationCategory.onThisDay => l.notificationsCategoryOnThisDayDetail,
   };
 
@@ -84,7 +84,7 @@ class _NotificationSettingsScreenState
     NotificationCategory.makeMemory => Icons.add_a_photo_outlined,
     NotificationCategory.specialDays => Icons.flag_outlined,
     NotificationCategory.questions => Icons.chat_bubble_outline,
-    NotificationCategory.weekendIdea => Icons.wb_sunny_outlined,
+    NotificationCategory.weekendEvents => Icons.local_activity_outlined,
     NotificationCategory.onThisDay => Icons.photo_library_outlined,
   };
 

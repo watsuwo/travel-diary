@@ -6,7 +6,7 @@
 //   - 時刻で送る通知 (予定の前日・翌朝の「思い出にする？」・記念日・1年前の今日・削除の予告。scheduledNotifications.ts・schedule.ts)
 //   - アカウントの削除 (deleteAccount。片づけ方は accountDeletion.ts)
 //   - 思い出から外した写真・消した思い出の写真を Storage から消す (cleanUpMemoryPhotos。memoryPhotos.ts)
-//   - 週末の案 (設定の保存・止める・別の案・この案で行く・木曜の夜の定期実行。suggestion/functions.ts)
+//   - イベントの一覧 (都道府県ごとの一覧を作る毎時の定期実行・木曜の夜の知らせ。events/functions.ts)
 //   - 運営の管理画面 (adminConsole。consoles/admin.ts・docs/consoles.md)
 import { initializeApp } from 'firebase-admin/app';
 import { FieldPath, FieldValue, getFirestore } from 'firebase-admin/firestore';
@@ -93,11 +93,5 @@ export {
   flushNotificationQueue,
 } from './notifications.js';
 export { sendScheduledNotifications, trackNotificationZone } from './scheduledNotifications.js';
-export {
-  saveWeekendSettings,
-  stopWeekendSuggestions,
-  skipSuggestion,
-  acceptSuggestion,
-  sendWeekendSuggestions,
-} from './suggestion/functions.js';
+export { buildEventFeeds, sendWeekendEvents } from './events/functions.js';
 export { adminConsole } from './consoles/admin.js';

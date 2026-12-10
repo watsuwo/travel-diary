@@ -153,3 +153,13 @@ test('解除したペアには、解除と削除の予告のほかは送らな�
   assert.equal(pairAllows(undefined, 'placeSaved'), false);
 });
 
+
+test('今週末のイベントは、都道府県と数だけを書き、イベントの一覧を開く', () => {
+  const vars = { partner: '', region: '東京都', regionEn: 'Tokyo', count: 3 };
+  assert.deepEqual(buildMessage('weekendEvents', vars, { lang: 'ja', hideContent: true }), {
+    title: '今週末のイベント',
+    body: '東京都で、今週末に開いているイベントが3件あります。',
+  });
+  assert.equal(buildMessage('weekendEvents', { ...vars, count: 1 }, { lang: 'en', hideContent: false }).body, '1 event is open in Tokyo this weekend.');
+  assert.equal(routeFor('weekendEvents', {}), 'events');
+});

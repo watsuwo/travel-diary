@@ -13,7 +13,6 @@ import 'l10n.dart';
 import 'make_memory_screen.dart';
 import 'memory_detail_screen.dart';
 import 'memory_photo.dart';
-import 'plan_detail_screen.dart';
 import 'plan_sheet.dart';
 import 'section_heading.dart';
 import 'theme.dart';
@@ -254,23 +253,10 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
     return _Entry(
       key: Key('calendar.plan.${p.id}'),
       title: p.title,
-      icon: p.stops.isNotEmpty
-          ? Icons.wb_sunny_outlined
-          : place == null
-          ? Icons.event_outlined
-          : placeTagIcon(place.tag),
-      // 週末の案から作った予定は、3 か所のタイムラインを開ける。ほかの予定は編集のシートを開く
-      // (削除はどちらの画面からも。行に「…」は置かない)
-      onTap: p.stops.isEmpty
-          ? () => showPlanSheet(context, editing: p)
-          : () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => PlanDetailScreen(planId: p.id),
-              ),
-            ),
-      subtitle: p.stops.isNotEmpty
-          ? l.memoryPlaceMore(p.stops.first.name, p.stops.length - 1)
-          : place?.area?.label ?? (p.address.isEmpty ? null : p.address),
+      icon: place == null ? Icons.event_outlined : placeTagIcon(place.tag),
+      // 押すと編集のシートを開く (削除もそこから。行に「…」は置かない)
+      onTap: () => showPlanSheet(context, editing: p),
+      subtitle: place?.area?.label ?? (p.address.isEmpty ? null : p.address),
       trailing: trailing,
     );
   }

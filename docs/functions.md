@@ -1,6 +1,6 @@
 # Cloud Functions と状態の移り変わり
 
-関数の一覧と、状態を持つもの(ペア・週末の案・イベント)の移り変わりの図。正は `firebase/functions/src/`(デプロイするのは `index.ts` から export したものだけ)。守りのくわしい理由は [security.md](security.md) の「Cloud Functions」、データの形は [data-model.md](data-model.md)。
+関数の一覧と、状態を持つもの(ペア・イベント)の移り変わりの図。正は `firebase/functions/src/`(デプロイするのは `index.ts` から export したものだけ)。守りのくわしい理由は [security.md](security.md) の「Cloud Functions」、データの形は [data-model.md](data-model.md)。
 
 リージョンはすべて `asia-northeast1`(東京)。関数を足すときは、ログイン・メンバーかどうか・入力の形を確かめ、ここと security.md の一覧に足す。
 
@@ -12,10 +12,6 @@ flowchart LR
     joinPair
     fetchPlacePreview
     deleteAccount
-    saveWeekendSettings
-    stopWeekendSuggestions
-    skipSuggestion
-    acceptSuggestion
   end
   subgraph Trigger["Firestore の変化で動く"]
     notifyPlaceSaved
@@ -30,7 +26,8 @@ flowchart LR
     flushNotificationQueue
     sendScheduledNotifications
     purgeUnpairedPairs
-    sendWeekendSuggestions
+    buildEventFeeds
+    sendWeekendEvents
   end
   App --> FS[("Firestore")]
   Trigger --> FCM["Cloud Messaging"]
@@ -48,10 +45,6 @@ flowchart LR
 | `joinPair` | `{ code, name }` | `{ pairId }` | 招待コードでペアに加わる(メンバー・呼び名・`users/{uid}.pairId`・使ったコードの削除を 1 つのトランザクションで) | コードが見つからない失敗を 1 人 1 時間 10 回・1 つの IP から 50 回 |
 | `fetchPlacePreview` | `{ url }` | `{ title, siteName, location }` | 共有された URL のページを読み、場所の名前と位置の候補を返す(内側のアドレスには行かない) | 1 人 1 時間 60 回 |
 | `deleteAccount` | なし | なし | 呼んだ本人のアカウントと投稿を消す(相手の投稿は 30 日残す) | — |
-| `saveWeekendSettings` | `{ stationId, genres }` | `{ suggestion }` | 週末の案の設定を保存する (駅の位置 `stationLat`・`stationLng` も駅の文書から写して書く)。止めていた・はじめてなら、その週の案を作る | 1 人 1 時間 20 回 |
-| `stopWeekendSuggestions` | なし | `{}` | 週末の案を止める(駅と好きな過ごし方は残す) | — |
-| `skipSuggestion` | `{ weekId, reason }` | `{ result }` | 別の案を作る(1 週に 5 回まで) | — |
-| `acceptSuggestion` | `{ weekId }` | `{ planId, date }` | 案の日にふたりの予定を作り、案を決めたことにする | — |
 
 #### エラーのコード
 
@@ -69,17 +62,10 @@ flowchart LR
 | | `not-found` | ページが見つからない | 同上 |
 | | `unavailable` | ページを読めなかった(時間切れ・大きすぎるなど) | 同上 |
 | `deleteAccount` | (ほかにない) | 途中で失敗したら `internal`。やり直すと続きから進む | 「削除できませんでした」と出し、画面に残る |
-| `saveWeekendSettings` | `invalid-argument` | 駅・好きな過ごし方の形が違う(好きな過ごし方は 3 つまで) | 使えない(`WeekendError.notAllowed`) |
-| | `not-found` | 駅が見つからない | 見つからない(`notFound`) |
-| | `failed-precondition` | 相手のいるペアがない | 使えない(`notAllowed`) |
-| `stopWeekendSuggestions` | `failed-precondition` | 相手のいるペアがない | 同上 |
-| `skipSuggestion` | `invalid-argument` | 理由の値が違う | 同上 |
-| | `failed-precondition` | 今週の案ではない・相手のいるペアがない | 同上 |
-| | (返り値) | 失敗ではなく `result` で返す: `created`(次の案にした)・`existing`(決めたあと・ほかの操作と重なった)・`noCandidates`(ほかの案がない)・`noFreeDay`(ふたりとも空いている日がない)・`skipLimit`(1 週に 5 回まで)・`notPaired`・`notSetUp` | `skipOutcomeFromKind` |
-| `acceptSuggestion` | `not-found` | 案がない | 見つからない(`notFound`) |
-| | `failed-precondition` | 案の日が過ぎた・その日の予定がもうある・相手のいるペアがない | 使えない(`notAllowed`) |
 
-アプリの読み替えは、`app/lib/data/firestore_app_repository.dart` の `pairJoinErrorFromCode` と、`app/lib/data/firebase_weekend_service.dart` の `weekendErrorFromCode`。コードを足す・変えるときは、ここと両方を一緒に直す。
+アプリの読み替えは、`app/lib/data/firestore_app_repository.dart` の `pairJoinErrorFromCode`。コードを足す・変えるときは、ここと一緒に直す。
+
+イベントの一覧を読むのと、ペアの都道府県(`eventRegion`)を選ぶのは、関数を通さずにアプリが Firestore を直接読み書きする(ルールで守る。`app/lib/data/firebase_event_service.dart`)。
 
 ### 運営の管理画面から呼ぶ関数(onCall)
 
@@ -114,7 +100,8 @@ App Check は求めない(Web の管理画面は登録していない)。運営�
 | `flushNotificationQueue` | 毎時 | 朝になった人に、夜のあいだにためた通知を送る |
 | `sendScheduledNotifications` | 毎時 | 各自の時間帯で 9 時・20 時になった人に、予定の前日・翌朝の「思い出にする？」・記念日・1 年前の今日・削除の予告を送る。全部のペアは読まない: `meta/notificationZones` から、いま 9 時・20 時の時間帯を選び、その時間帯の人(`users` の `notifications.timeZone`)と、その人が入っているペアだけを読む |
 | `purgeUnpairedPairs` | 毎日 4 時(東京) | 解除から 30 日たったペアの、ペアの下と写真を消す(1 回に 100 ペアまで) |
-| `sendWeekendSuggestions` | 木曜 20 時(東京) | 週末の案を使っているペアの今週末の案を作り、作れたらふたりに知らせる。地域のイベント・スポット・収集元は、1 回の実行で地域ごとに 1 回だけ読む(`sharedMaterials`) |
+| `buildEventFeeds` | 毎時 30 分(東京) | 都道府県(`REGIONS`)ごとに、公開済みで使える(`usableEvent`)、今日から 2 週間のうちに開くイベントを、アプリに見せてよい項目だけ `eventFeeds/{regionId}` に書く。前の一覧から、一覧に初めて入った日(`addedOn`)を引き継ぐ。中身が変わらなければ書かない |
+| `sendWeekendEvents` | 木曜 20 時(東京) | 都道府県ごとに、一覧のうち今週末(残りの土日)に開いているイベントを数え、1 件以上なら、その都道府県を選んだペア(解除したペアは除く)の人に「今週末のイベント」(`weekendEvents`)を送る。通知の設定でオフにした人には送らない |
 
 時刻で動く関数は、時間の上限を 540 秒にし、ペア・人ごとに try で囲む(1 つの失敗で全員の分が止まらないように)。
 
@@ -122,7 +109,7 @@ App Check は求めない(Web の管理画面は登録していない)。運営�
 
 | もの | どこで | すること |
 | --- | --- | --- |
-| イベントの収集(`crawler/`) | GitHub Actions(`crawl-events.yml`) | 毎日の巡回、木曜と土日の取り直し、木曜の天気。くわしくは [event-collection.md](event-collection.md) |
+| イベントの収集(`crawler/`) | GitHub Actions(`crawl-events.yml`) | 毎日の巡回、木曜と土日の取り直し。くわしくは [event-collection.md](event-collection.md) |
 | 運営の管理画面(`admin/`、[consoles.md](consoles.md)) | 運営の手元のブラウザ | 呼び出し可能な関数 `adminConsole` だけを呼ぶ(運営かどうかは Authentication のカスタムクレーム `admin` で決める)。Firestore は直接読み書きしない |
 
 ## ペアの移り変わり
@@ -139,33 +126,20 @@ stateDiagram-v2
 
 解除したペアは、読めるが書けない(それぞれが自分の投稿を書き出せるように)。解除を取り消すことはできない。
 
-## 週末の案の移り変わり
-
-案は `pairs/{pairId}/suggestions/{その週末の土曜}` に、週に 1 つ。
+## イベントの一覧とペアの都道府県
 
 ```mermaid
 stateDiagram-v2
-  [*] --> 出した: 木曜 20 時 sendWeekendSuggestions<br/>または設定の保存
-  出した --> 出した: 別の案を見る skipSuggestion<br/>(skipCount を 1 増やす。5 回まで)
-  出した --> 決めた: この案で行く acceptSuggestion<br/>(予定を作る)
-  決めた --> [*]: 予定から思い出にする
-  出した --> [*]: その週末が過ぎる
+  state "受け取らない (eventRegion なし)" as Off
+  state "都道府県を選んだ" as On
+  [*] --> Off: ペアを作る
+  Off --> On: アプリが eventRegion を書く<br/>(eventFeeds にある都道府県だけ)
+  On --> On: 別の都道府県にする
+  On --> Off: 受け取らない
+  On --> [*]: ペアの解除 (変えられなくなる。木曜の通知も止まる)
 ```
 
-| status | 意味 | アプリの表示 |
-| --- | --- | --- |
-| `proposed` | 出した | ホームのカードと 12 週末の案。「この案で行く」「別の案を見る」 |
-| `accepted` | この案で行くにした | ふたりの予定になる(07 カレンダー・予定の詳細) |
-
-案を作れなかったとき(`generateSuggestion` の結果)。どれも案の文書は作らず、知らせない。
-
-| 結果 | わけ |
-| --- | --- |
-| `notPaired` | 相手のいるペアでない |
-| `notSetUp` | 週末の案を使っていない・駅がない |
-| `noFreeDay` | その週末にふたりとも空いている日がない |
-| `noCandidates` | 駅のまわりに使える店・イベントが足りない |
-| `skipLimit` | 別の案を 5 回見た |
+一覧(`eventFeeds/{regionId}`)は状態を持たず、毎時まるごと作り直す。木曜 20 時の通知は、その時点の一覧で今週末に開いているものを数える。
 
 ## イベントの移り変わり
 
@@ -179,10 +153,10 @@ stateDiagram-v2
   公開 --> 外した: 運営が外す・掲載を止める
 ```
 
-| status | 意味 | 案に使うか |
+| status | 意味 | 一覧に出すか |
 | --- | --- | --- |
-| `pending` | 確認待ち | 使わない |
-| `published` | 公開 | 使う。ただし中止になっていない・その週末が会期の中で休みの日でない・収集元の巡回が 7 日のうちに成功してその巡回で見つかった、のすべてを満たすもの(`usableEvent`) |
-| `rejected` | 外した | 使わない |
+| `pending` | 確認待ち | 出さない |
+| `published` | 公開 | 出す。ただし中止になっていない・今日から 2 週間のうちに開く・収集元の巡回が 7 日のうちに成功してその巡回で見つかった(運営が直接登録したものは収集元を問わない)、のすべてを満たすもの(`buildFeed`・`usableEvent`) |
+| `rejected` | 外した | 出さない |
 
-中止の告知(`cancelledAt`)は状態とは別に持つ。中止になったイベントは、公開のままでも案に使わない。
+中止の告知(`cancelledAt`)は状態とは別に持つ。中止になったイベントは、公開のままでも一覧に出さない。一覧は毎時作り直すので、外した・中止にしたイベントは 1 時間のうちにアプリから消える(行きたいに入れた場所は残る)。

@@ -9,17 +9,19 @@ export type VerifyMode = 'thursday' | 'weekend';
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-// 提案の前（木曜）と当日の朝に、使うイベントの詳細ページだけ取り直す。
-// 中止、会期の変更、ページが消えたことを、提案や外出の直前に拾う。
+// 木曜（20 時の「今週末のイベント」の知らせの前）と土日の朝に、その週末に開くイベントの詳細ページだけ取り直す。
+// 中止、会期の変更、ページが消えたことを、知らせや外出の直前に拾う。
 export async function runVerify(deps: Deps, mode: VerifyMode): Promise<RunResult> {
   const { store, today } = deps;
   const stats = emptyStats();
   const alerts: string[] = [];
 
+  // 土曜は土日、日曜はその日だけ (upcomingSaturday は、土曜ならその日)
+  const saturday = upcomingSaturday(today);
   const events =
     mode === 'thursday'
-      ? await store.publishedEventsBetween(upcomingSaturday(today), addDays(upcomingSaturday(today), 1))
-      : await store.eventsInConfirmedPlans(today);
+      ? await store.publishedEventsBetween(saturday, addDays(saturday, 1))
+      : await store.publishedEventsBetween(today, saturday === today ? addDays(today, 1) : today);
 
   // 同じページは1回だけ取得する。
   const byUrl = new Map<string, StoredEvent[]>();
@@ -93,7 +95,7 @@ async function verifyPage(
       cancelled_at: cancelledAt(match, event.cancelled_at, now),
     });
     if (match.cancelled) {
-      const when = mode === 'weekend' ? '今日のプランに入っている' : '今週末の';
+      const when = mode === 'weekend' ? '今日・明日の' : '今週末の';
       alerts.push(`${when}「${event.title}」に中止の告知が出た`);
     }
   }
