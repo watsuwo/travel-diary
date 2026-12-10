@@ -48,8 +48,9 @@ class EventRow extends ConsumerWidget {
                         TextSpan(text: e.title),
                         if (isNew) ...[
                           const TextSpan(text: '  '),
+                          // 「新 / 着」と途中で折れないよう、文字の間を語結合子でつなぐ
                           TextSpan(
-                            text: l.eventsNew,
+                            text: l.eventsNew.split('').join('\u2060'),
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: scheme.tertiary,
                               fontWeight: FontWeight.w700,

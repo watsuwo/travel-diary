@@ -224,9 +224,12 @@ class DiaryMonthHeader extends StatelessWidget {
   }
 }
 
-/// 月の表で、予定の日 (青緑) と記念日の日 (ローズ) の四角を塗る薄さ。凡例の四角も同じ薄さにする。
-/// 両方ある日は予定の青緑で塗り、印を 2 つ並べる (2026-12-10)。
-const diaryDayTint = 0.12;
+/// 月の表で、予定の日と記念日の日の四角を塗る色。凡例と一覧の頭のアイコンの四角も同じ色にする。
+/// 予定は薄い青緑 (`primaryContainer`)、記念日は薄いローズ (`tertiaryContainer`)。docs/DESIGN.md の「色」の表の面を使う。
+/// 前は `primary`・`tertiary` を 12% に薄めていたが、`primary` は深い青緑 #173E48 なので、薄めると灰色に見えた (2026-12-10)。
+/// 両方ある日は予定の青緑で塗り、印を 2 つ並べる。
+Color diaryDayFill(ColorScheme scheme, {bool special = false}) =>
+    special ? scheme.tertiaryContainer : scheme.primaryContainer;
 
 class DiaryMonthGrid extends StatelessWidget {
   const DiaryMonthGrid({
@@ -378,9 +381,9 @@ class DiaryMonthGrid extends StatelessWidget {
             color: isSelected
                 ? scheme.secondaryContainer
                 : hasPlan
-                ? scheme.primary.withValues(alpha: diaryDayTint)
+                ? diaryDayFill(scheme)
                 : hasAnniversary
-                ? scheme.tertiary.withValues(alpha: diaryDayTint)
+                ? diaryDayFill(scheme, special: true)
                 : null,
             border: isToday && !isSelected
                 ? Border.all(color: scheme.primary, width: 1.5)
