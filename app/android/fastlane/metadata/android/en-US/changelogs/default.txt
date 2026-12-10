@@ -1,4 +1,3 @@
-- Home is back to its earlier look: a large date and your next outing shown as a ticket.
-- Calendar, Places, Memories, and Settings headers show their tab icons again.
-- The two characters now move gently at the top of the screen.
-- Saving a memory no longer shows a date stamp; you go straight back.
+- In Calendar, days with plans together are now light teal and anniversaries and birthdays light rose, so they're easier to tell apart.
+- Event periods in Places and memory numbers no longer use the anniversary color.
+- Fixed the "New" label on events sometimes breaking across lines.
