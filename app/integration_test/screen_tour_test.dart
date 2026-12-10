@@ -8,6 +8,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:odekake_techo/ui/app_mark.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/ui/map_view.dart';
@@ -201,6 +202,8 @@ AppData tourData() {
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  // ずっと続くキャラクターの動きは、止まるのを待つ操作 (pumpAndSettle) を終わらせないので止める
+  WalkingPair.idle = false;
   var n = 0;
 
   Future<void> settle(WidgetTester t, [int seconds = 0]) async {

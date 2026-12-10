@@ -11,9 +11,12 @@ bool hasRoomForHeader(BuildContext context) =>
 
 /// ホームを含む全タブで、タイトルの位置を端末の安全領域から揃える。
 class TabHeading extends StatelessWidget {
-  const TabHeading({super.key, required this.label, this.pose});
+  const TabHeading({super.key, required this.label, this.icon, this.pose});
   static const height = 72.0;
   final String label;
+
+  /// 見出しの左に置くタブの印 (下のタブと同じ形)。
+  final IconData? icon;
   final PairPose? pose;
 
   @override
@@ -23,6 +26,10 @@ class TabHeading extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
       child: Row(
         children: [
+          if (icon case final icon?) ...[
+            ExcludeSemantics(child: Icon(icon, color: Colors.white, size: 27)),
+            const SizedBox(width: 10),
+          ],
           Expanded(
             child: Semantics(
               header: true,
@@ -61,15 +68,25 @@ class WalkingPair extends StatefulWidget {
   final PairPose pose;
   final double width;
 
+  /// 開いたときの動きのあとも、ゆっくり上下にゆれて、ときどきまばたきする。
+  /// ずっと動くので、止まるのを待つテスト (pumpAndSettle) では false にする (test/flutter_test_config.dart)。
+  static bool idle = true;
+
   @override
   State<WalkingPair> createState() => _WalkingPairState();
 }
 
 class _WalkingPairState extends State<WalkingPair>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final _motion = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 960),
+  );
+
+  /// ずっと続く小さな動き。1 周 4.8 秒 (上下に 2 回ゆれ、最後にまばたき)。
+  late final _idle = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 4800),
   );
   bool _enabled = false;
 
@@ -83,8 +100,10 @@ class _WalkingPairState extends State<WalkingPair>
     _enabled = enabled;
     if (enabled) {
       _motion.forward(from: 0);
+      if (WalkingPair.idle) _idle.repeat();
     } else {
       _motion.reset();
+      _idle.reset();
     }
   }
 
@@ -97,6 +116,7 @@ class _WalkingPairState extends State<WalkingPair>
   @override
   void dispose() {
     _motion.dispose();
+    _idle.dispose();
     super.dispose();
   }
 
@@ -109,7 +129,7 @@ class _WalkingPairState extends State<WalkingPair>
         child: FittedBox(
           child: CustomPaint(
             size: const Size(160, 96),
-            painter: _PairPainter(widget.pose, _motion),
+            painter: _PairPainter(widget.pose, _motion, _idle),
           ),
         ),
       ),
@@ -118,10 +138,12 @@ class _WalkingPairState extends State<WalkingPair>
 }
 
 class _PairPainter extends CustomPainter {
-  _PairPainter(this.pose, this.motion) : super(repaint: motion);
+  _PairPainter(this.pose, this.motion, this.idle)
+    : super(repaint: Listenable.merge([motion, idle]));
 
   final PairPose pose;
   final Animation<double> motion;
+  final Animation<double> idle;
 
   @override
   void paint(Canvas c, Size size) {
@@ -162,7 +184,10 @@ class _PairPainter extends CustomPainter {
       final stride = math.cos(phase);
       final swing = math.sin(phase);
       final bounce = walk ? 5 * swing * swing : 0.0;
-      c.translate(x, y - bounce);
+      // ずっと続くゆれ: ふたりで少しずらして、2 px ほど上下する
+      final breathe =
+          (1 - math.cos(4 * math.pi * (idle.value + (left ? 0 : .25)))) / 2;
+      c.translate(x, y - bounce - 2 * breathe);
       for (final side in [-1, 1]) {
         final foot = side * (walk ? 20 * stride : 12.0);
         final step = math.max(0.0, side * swing);
@@ -187,6 +212,11 @@ class _PairPainter extends CustomPainter {
           ..cubicTo(-19, 60, -32, 54, -29, 35),
         fill..color = color,
       );
+      // 1 周の終わりに、ふたりで少しずらしてまばたきする
+      final close = idle.value - (left ? .9 : .93);
+      final blink = close > 0 && close < .04
+          ? .15 + .85 * (2 * close / .04 - 1).abs()
+          : 1.0;
       final gaze = walk
           ? 10.0
           : left
@@ -200,7 +230,7 @@ class _PairPainter extends CustomPainter {
               23 + (pose == PairPose.map ? 1.5 * lift : 0),
             ),
             width: 5.4,
-            height: 9,
+            height: 9 * blink,
           ),
           fill..color = ink,
         );
