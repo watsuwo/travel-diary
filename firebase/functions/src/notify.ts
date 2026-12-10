@@ -237,8 +237,8 @@ export function buildMessage(kind: NotificationKind, v: MessageVars, opts: { lan
         : { title: hide ? 'Today is a special day' : `Today: ${v.label}`, body: hide || !v.days ? '' : `Day ${v.days} together` };
     case 'onThisDay':
       return ja
-        ? { title: hide ? '1年前の今日の思い出があります' : `1年前の今日は「${v.memory}」の日でした`, body: hide ? '' : '写真と日付印を開けます。' }
-        : { title: hide ? 'You have a memory from a year ago' : `A year ago today: ${v.memory}`, body: hide ? '' : 'Open the photos and the stamp.' };
+        ? { title: hide ? '1年前の今日の思い出があります' : `1年前の今日は「${v.memory}」の日でした`, body: hide ? '' : 'その日の思い出を見返せます。' }
+        : { title: hide ? 'You have a memory from a year ago' : `A year ago today: ${v.memory}`, body: hide ? '' : 'Look back on that day together.' };
     case 'weekendEvents': {
       // 都道府県とイベントの数だけ (ペアのものは含まないので、中身を出さない人にもそのまま)
       const n = v.count ?? 0;

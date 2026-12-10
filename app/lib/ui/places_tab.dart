@@ -308,7 +308,7 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
                     onOpen: _openDetail,
                     onList: () => setState(() => _showMap = false),
                   )
-                // 行き先の切符を、少しずつ間を空けて並べる
+                // 一覧の余白も行のタップ領域に含める
                 : ListView.separated(
                     // 条件や並びを変えたら、一覧を先頭から見せる (前の位置のままだと、先頭の場所が上で切れる)
                     key: ValueKey((
@@ -320,11 +320,12 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
                       _filter.areas,
                       _filter.addedBy,
                     )),
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+                    padding: const EdgeInsets.only(bottom: 96),
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
                     itemCount: selected.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    separatorBuilder: (_, _) =>
+                        const Divider(height: 1, indent: 20, endIndent: 20),
                     itemBuilder: (context, i) => PlaceTile(place: selected[i]),
                   ),
           ),

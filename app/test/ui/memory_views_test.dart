@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:odekake_techo/ui/app_mark.dart';
+import 'package:odekake_techo/ui/ticket.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/data/photo_library.dart';
 import 'package:odekake_techo/domain/memory_views.dart';
@@ -266,6 +268,17 @@ void main() {
     await t.tap(find.byKey(const Key('photoViewer.memory')));
     await t.pumpAndSettle();
     expect(find.byType(MemoryDetailScreen), findsOneWidget);
+    // 詳細の上端には写真、題名は写真の下。ヘッダーにはカメラのふたり。
+    expect(find.byType(DateStamp), findsNothing);
+    expect(find.byType(TicketNumber), findsOneWidget);
+    expect(
+      t.widget<WalkingPair>(find.byType(WalkingPair)).pose,
+      PairPose.camera,
+    );
+    expect(
+      t.getBottomLeft(find.byKey(const Key('memory.photos'))).dy,
+      lessThan(t.getTopLeft(find.text('初めてのカフェ')).dy),
+    );
     // 2 枚とも一覧に出ている
     expect(find.byKey(const Key('memory.photo.0')), findsOneWidget);
     expect(find.byKey(const Key('memory.photo.1')), findsOneWidget);

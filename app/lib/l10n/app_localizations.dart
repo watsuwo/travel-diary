@@ -3192,7 +3192,7 @@ abstract class AppLocalizations {
   /// 通し番号の読み上げ
   ///
   /// In ja, this message translates to:
-  /// **'{number}枚目の切符'**
+  /// **'{number}件目の思い出'**
   String ticketNumberSemantics(int number);
 
   /// 設定の「おでかけの計画」の行と、13 イベントの設定の見出し (用語集の「イベント」)

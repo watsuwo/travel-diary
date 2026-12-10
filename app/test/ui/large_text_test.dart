@@ -44,6 +44,45 @@ Future<void> pumpLarge(WidgetTester t) async {
 }
 
 void main() {
+  testWidgets('5タブで見出しの左端と高さ、ふたりの右端を揃える', (t) async {
+    t.view.physicalSize = const Size(390, 844) * 3;
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    t.view.padding = const FakeViewPadding(top: 150);
+    final day = DateTime(2024, 3, 1);
+    final populated = data().copyWith(
+      memories: [
+        Memory(
+          id: 'm',
+          title: '海辺',
+          date: day,
+          createdBy: 'me',
+          createdAt: day,
+          updatedAt: day,
+        ),
+      ],
+    );
+    await t.pumpWidget(
+      testApp(testOverrides(repo: MemoryAppRepository(populated))),
+    );
+    await t.pumpAndSettle();
+    final heading = find.byType(TabHeading);
+    final title = find.descendant(of: heading, matching: find.byType(Text));
+    final pair = find.descendant(
+      of: heading,
+      matching: find.byType(WalkingPair),
+    );
+    final start = t.getTopLeft(title);
+    expect(start.dx, 20);
+    final pairTop = t.getTopRight(pair);
+    expect(pairTop.dx, 370);
+    for (final label in ['カレンダー', '行きたい', '思い出', '設定', 'ホーム']) {
+      await openTab(t, label);
+      expect(t.getTopLeft(title), start, reason: label);
+      expect(t.getTopRight(pair), pairTop, reason: label);
+    }
+  });
+
   testWidgets('縦長画面の見出しと文字拡大。日付は一度だけ表示し、タブ移動と回転でも操作できる', (t) async {
     t.view.physicalSize = const Size(390, 844) * 3;
     t.view.devicePixelRatio = 3;
@@ -61,6 +100,18 @@ void main() {
     );
     await t.pumpAndSettle();
     expect(find.byType(WavePanel), findsOneWidget);
+    final header = find.byType(WavePanel);
+    expect(
+      find.descendant(of: header, matching: find.byType(WalkingPair)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: header,
+        matching: find.byKey(const Key('home.nextPlan')),
+      ),
+      findsOneWidget,
+    );
     expect(find.byType(TicketDate), findsOneWidget);
     expect(t.widget<TicketDate>(find.byType(TicketDate)).highlight, isTrue);
     for (final label in ['カレンダー', '行きたい', '思い出', '設定', 'ホーム']) {
@@ -111,7 +162,7 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('行きたい場所の切符の名前と補足は、1 行で切らずに折り返す', (t) async {
+  testWidgets('行きたい場所の名前と補足は、1 行で切らずに折り返す', (t) async {
     await pumpLarge(t);
     await openTab(t, '行きたい');
     final texts = t.widgetList<Text>(
@@ -179,7 +230,7 @@ void main() {
       }
     }
 
-    testWidgets('次のおでかけの切符・イベント・これから・やることは、はみ出さない', (t) async {
+    testWidgets('次のおでかけ・イベント・これから・やることは、はみ出さない', (t) async {
       await scrollThrough(
         t,
         data().copyWith(
@@ -215,7 +266,7 @@ void main() {
       expect(find.byKey(const Key('home.lookBack.m')), findsOneWidget);
     });
 
-    testWidgets('おでかけの直後の切符は、はみ出さない', (t) async {
+    testWidgets('おでかけの直後の案内は、はみ出さない', (t) async {
       await scrollThrough(
         t,
         data().copyWith(plans: [plan('p', '水族館', DateTime(2024, 4, 28))]),

@@ -10,21 +10,17 @@ import 'format.dart';
 import 'l10n.dart';
 import 'theme.dart';
 
-/// 予定・思い出・行き先の面。右側の補足は細い線で区切る。
+/// 予定・思い出・行き先の面。
 class TicketFace extends StatelessWidget {
   const TicketFace({
     super.key,
     required this.child,
-    this.stub,
-    this.stubWidth = 92,
     this.padding = const EdgeInsets.fromLTRB(18, 16, 18, 16),
     this.onTap,
     this.semanticLabel,
   });
 
   final Widget child;
-  final Widget? stub;
-  final double stubWidth;
   final EdgeInsetsGeometry padding;
   final VoidCallback? onTap;
   final String? semanticLabel;
@@ -41,31 +37,7 @@ class TicketFace extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: stub == null
-            ? Padding(padding: padding, child: child)
-            : IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: Padding(padding: padding, child: child),
-                    ),
-                    SizedBox(
-                      width: stubWidth,
-                      child: Container(
-                        margin: const EdgeInsets.symmetric(vertical: 12),
-                        decoration: BoxDecoration(
-                          border: BorderDirectional(
-                            start: BorderSide(color: scheme.outlineVariant),
-                          ),
-                        ),
-                        alignment: Alignment.center,
-                        child: stub,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+        child: Padding(padding: padding, child: child),
       ),
     );
     // 読み上げの文を渡したら、中の部品 (札・日付・あと何日) は二重に読ませない
@@ -81,7 +53,7 @@ class TicketFace extends StatelessWidget {
   }
 }
 
-/// 切符の左上に付ける、淡いミントの小さな札 (「次のおでかけ」「行ったおでかけ」)。
+/// タグや見出しに使う淡いミントの札。
 class TicketLabel extends StatelessWidget {
   const TicketLabel(this.text, {super.key});
 
@@ -109,9 +81,10 @@ class TicketLabel extends StatelessWidget {
   }
 }
 
-/// 切符の通し番号 ("No.12")。思い出の切符の右上に、数字の書体で小さく刷る。
+/// 思い出の通し番号。
 class TicketNumber extends StatelessWidget {
-  const TicketNumber(this.number, {super.key});
+  const TicketNumber(this.number, {super.key, this.color});
+  final Color? color;
 
   final int number;
 
@@ -125,7 +98,7 @@ class TicketNumber extends StatelessWidget {
         l.ticketNumber(number),
         style: AppTheme.numerals(
           16,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
+          color: color ?? Theme.of(context).colorScheme.onSurfaceVariant,
           height: 1,
         ).copyWith(letterSpacing: 0.8),
       ),
@@ -251,7 +224,7 @@ class _StampPressState extends State<_StampPress>
   }
 }
 
-/// 切符の日付 ("12.6" を数字の書体で大きく、曜日を小さく)。
+/// 一覧と詳細の日付 ("12.6" を数字の書体で大きく、曜日を小さく)。
 class TicketDate extends StatelessWidget {
   const TicketDate(
     this.date, {
@@ -278,7 +251,7 @@ class TicketDate extends StatelessWidget {
     return Semantics(
       label: withYear ? formatDateWithYear(l, date) : formatDate(l, date),
       excludeSemantics: true,
-      // 文字を大きくしても切符の幅からはみ出さないよう、入らなければ縮める
+      // 文字を大きくしても表示領域からはみ出さないよう、入らなければ縮める
       child: FittedBox(
         fit: BoxFit.scaleDown,
         alignment: AlignmentDirectional.centerStart,
@@ -317,53 +290,7 @@ class TicketDate extends StatelessWidget {
   }
 }
 
-/// あと何日 (半券に縦に積む。ふつうはローズ)。
-class TicketCountdown extends StatelessWidget {
-  const TicketCountdown(this.days, {super.key, this.size = 60, this.color});
-
-  final int days;
-  final double size;
-
-  /// 文字の色。決まっていない日 (ホームの空いている日の案) は薄い色にする。ないときはローズ。
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final color = this.color ?? Theme.of(context).colorScheme.tertiary;
-    const small = TextStyle(fontSize: 12, fontWeight: FontWeight.w700);
-    if (days <= 1) {
-      return Text(
-        days == 0 ? l.relativeToday : l.relativeTomorrow,
-        textAlign: TextAlign.center,
-        style: small.copyWith(fontSize: 20, color: color),
-      );
-    }
-    return Semantics(
-      label: l.relativeInDays(days),
-      excludeSemantics: true,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(l.daysLeftBefore, style: small.copyWith(color: color)),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              '$days',
-              style: AppTheme.numerals(size, color: color, height: 1),
-            ),
-          ),
-          Text(l.daysLeftAfter, style: small.copyWith(color: color)),
-        ],
-      ),
-    );
-  }
-}
-
-/// 日付印。ローズの丸に、上に行った場所、真ん中に 2 本の線で挟んだ通し番号 (No.6)。少し傾けて押す。
-/// 行ったおでかけ (思い出) の印。決まりは docs/DESIGN.md の「形」の「日付印」。
-/// 2026-12-10 に、前の「ふたりで」と日付をやめた。日付は切符に大きく出ていて、ふたりで行くのは当たり前なので、
-/// 印に書いても何も伝わらなかった。通し番号は切符の右上から印に移した (同じものを 2 か所に出さない)。
+/// 思い出を新しく保存したときだけ表示する日付印。
 class DateStamp extends StatelessWidget {
   const DateStamp({
     super.key,

@@ -39,13 +39,17 @@ void main() {
   testWidgets('行きたい一覧: 地域もタグも保存した人もない場所は、札も補足もなく名前だけを出す', (t) async {
     await pump(t);
     await openTab(t, '行きたい');
-    Finder inTicket(String name, Finder f) =>
+    Finder inRow(String name, Finder f) =>
         find.descendant(of: find.widgetWithText(PlaceTile, name), matching: f);
-    expect(inTicket('なむ', find.byType(TicketLabel)), findsNothing);
-    // タグがあれば、切符の左上に札で出す
-    expect(inTicket('カフェ', find.byType(TicketLabel)), findsOneWidget);
-    // 予定も行った日もない場所の半券は「日付未定」
-    expect(inTicket('なむ', find.text('日付未定')), findsOneWidget);
+    expect(inRow('なむ', find.byType(TicketLabel)), findsNothing);
+    expect(inRow('カフェ', find.text('ご飯')), findsOneWidget);
+    expect(inRow('カフェ', find.byType(TicketLabel)), findsNothing);
+    expect(inRow('なむ', find.text('日付未定')), findsNothing);
+    expect(t.getTopLeft(find.text('なむ')).dx, t.getTopLeft(find.text('カフェ')).dx);
+    expect(
+      t.getTopLeft(find.text('ご飯')).dy,
+      greaterThan(t.getTopLeft(find.text('カフェ')).dy),
+    );
   });
 
   testWidgets('場所を選ぶ一覧: 補足がない場所は、名前だけを出す (空の行を残さない)', (t) async {

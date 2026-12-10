@@ -2504,7 +2504,7 @@
       }
     }
   },
-  "ticketNumberSemantics": "{number}枚目の切符",
+  "ticketNumberSemantics": "{number}件目の思い出",
   "@ticketNumberSemantics": {
     "description": "通し番号の読み上げ",
     "placeholders": {
