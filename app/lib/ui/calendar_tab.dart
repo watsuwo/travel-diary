@@ -357,7 +357,7 @@ class _Entry extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: color.withValues(alpha: diaryDayTint),
+                  color: diaryDayFill(scheme, special: special),
                   borderRadius: BorderRadius.circular(AppTheme.radius),
                 ),
                 child: Icon(icon, size: 20, color: color),
@@ -548,13 +548,13 @@ class _Legend extends StatelessWidget {
     // 月の表と同じ形 (薄く塗った四角に印) を、同じ大きさで並べる。予定は青緑、記念日はローズ。予定ありは灰色の輪だけ
     const size = 6.0;
     // 印は四角の真ん中に置く
-    Widget swatch(Color color, Widget mark) => Container(
+    Widget swatch(Color fill, Widget mark) => Container(
       width: 16,
       height: 16,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(3),
-        color: color.withValues(alpha: diaryDayTint),
+        color: fill,
       ),
       child: mark,
     );
@@ -578,14 +578,14 @@ class _Legend extends StatelessWidget {
           children: [
             item(
               swatch(
-                scheme.primary,
+                diaryDayFill(scheme),
                 CalendarDot.plan(scheme.primary, size: size),
               ),
               l.calendarLegendPlan,
             ),
             item(
               swatch(
-                scheme.tertiary,
+                diaryDayFill(scheme, special: true),
                 CalendarDot.special(scheme.tertiary, size: size),
               ),
               l.calendarLegendSpecial,
