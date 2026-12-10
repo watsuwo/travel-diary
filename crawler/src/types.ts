@@ -1,4 +1,4 @@
-// 好きな過ごし方 (firebase/functions/src/suggestion/compose.ts の GENRES) と同じ並び。
+// イベントのジャンル (firebase/functions/src/events/feed.ts の GENRES) と同じ並び。
 export const GENRES = [
   'cafe',
   'food',

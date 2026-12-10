@@ -3,12 +3,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/domain/models.dart';
-import 'package:odekake_techo/domain/weekend.dart';
+import 'package:odekake_techo/domain/events.dart';
 import 'package:odekake_techo/ui/place_row.dart';
 import 'package:odekake_techo/ui/app_mark.dart';
 import 'package:odekake_techo/ui/ticket.dart';
 
-import '../domain/weekend_test.dart' show suggestionJson;
 import '../support/fakes.dart';
 import 'flow_test.dart' show openTab;
 
@@ -198,25 +197,24 @@ void main() {
       addTearDown(t.view.reset);
       t.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      final repo = MemoryAppRepository(withEventRegion(data, 'tokyo'));
       await t.pumpWidget(
         testApp(
           testOverrides(
-            repo: MemoryAppRepository(data),
-            weekend: FakeWeekendService(
-              state: WeekendState(
-                settings: WeekendSettings(
-                  active: true,
-                  stationId: 'kiyosumi',
-                  stationName: '清澄白河',
-                  genres: {
-                    'you': [Genre.food],
-                  },
-                ),
-                suggestion: WeekendSuggestion.tryParse(
-                  '2024-05-04',
-                  suggestionJson(),
-                ),
-              ),
+            repo: repo,
+            // 長い名前のイベント (ホームのイベントの節も、はみ出さないこと)
+            events: FakeEventService(
+              repo: repo,
+              feeds: {
+                'tokyo': tokyoFeed([
+                  testEvent(
+                    'long',
+                    title: '紙と光 — 和紙と照明でたどる、日本の灯りの百年',
+                    addedOn: DateTime(2024, 5, 1),
+                  ),
+                  testEvent('short', genre: EventGenre.music),
+                ]),
+              },
             ),
           ),
         ),
@@ -232,7 +230,7 @@ void main() {
       }
     }
 
-    testWidgets('次のおでかけ・週末の案・これから・やることは、はみ出さない', (t) async {
+    testWidgets('次のおでかけ・イベント・これから・やることは、はみ出さない', (t) async {
       await scrollThrough(
         t,
         data().copyWith(

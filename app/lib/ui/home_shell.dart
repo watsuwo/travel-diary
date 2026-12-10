@@ -10,9 +10,9 @@ import '../state/app_controller.dart';
 import '../state/home_navigation.dart';
 import '../state/calendar_sync_controller.dart';
 import '../state/notification_controller.dart';
-import '../state/weekend_controller.dart';
 
 import 'calendar_tab.dart';
+import 'events_screen.dart';
 import 'home_tab.dart';
 import 'l10n.dart';
 import 'make_memory_screen.dart';
@@ -22,7 +22,6 @@ import 'place_detail_screen.dart';
 import 'places_tab.dart';
 import 'save_place_sheet.dart';
 import 'settings_screen.dart';
-import 'weekend_screen.dart';
 import 'app_mark.dart';
 
 /// 下部タブ (ホーム・カレンダー・行きたい・思い出・設定)。
@@ -90,8 +89,6 @@ class HomeShellState extends ConsumerState<HomeShell> {
       onResume: () {
         ref.read(calendarSyncProvider.notifier).sync();
         unawaited(ref.read(photoStoreProvider).retryUploads());
-        // 週が変わっているかもしれないので、今週末の案を読み直す
-        ref.invalidate(weekendProvider);
       },
     );
     // 共有シートで届いたら、「行きたい」タブにして保存シートを開く。
@@ -138,9 +135,9 @@ class HomeShellState extends ConsumerState<HomeShell> {
         final plan = ref.read(appControllerProvider).value?.planById(planId);
         select(0);
         if (plan != null) push(MakeMemoryScreen(fromPlan: plan));
-      case WeekendRoute():
+      case EventsRoute():
         select(0);
-        push(const WeekendScreen());
+        push(const EventsScreen());
     }
   }
 

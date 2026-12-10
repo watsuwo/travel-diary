@@ -19,6 +19,7 @@ import '../state/notification_controller.dart';
 import '../state/place_visits.dart';
 import 'birthday_pick.dart';
 import 'format.dart';
+import 'events_section.dart';
 import 'home_hero.dart';
 import 'l10n.dart';
 import 'make_memory_screen.dart';
@@ -30,7 +31,6 @@ import 'section_heading.dart';
 import 'theme.dart';
 import 'ticket.dart';
 import 'unpair_screen.dart';
-import 'weekend_card.dart';
 import 'app_mark.dart';
 
 /// 02 ホーム (docs/DESIGN.md「02 ホーム: 見た目」)。いちばん上はおでかけの状態で主役を変え (次のおでかけは見出しにまとめる)、
@@ -124,8 +124,8 @@ class HomeTab extends ConsumerWidget {
       if (todayItems.isNotEmpty && nextIsToday) todayCard,
       // 相手がまだいなければ、招待がいちばん大事なので、すぐ下に置く
       if (!pair.isComplete) _InviteCard(pair: pair),
-      // 週末の案は、次のおでかけのすぐ下 (今週末がもう決まっていれば出さない)
-      const WeekendHomeCard(),
+      // イベントは、次のおでかけのすぐ下 (都道府県を選んでいれば 3 件まで)
+      const EventsHomeSection(),
       // まだ答えていない今日の質問は、毎日開く理由なので目立たせる
       if (question != null && askMe)
         TodayQuestionCard(today: question, partnerName: partnerName),

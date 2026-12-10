@@ -20,8 +20,8 @@ enum NotificationCategory {
   /// 今日の質問。
   questions,
 
-  /// 木曜の夜の週末の案。
-  weekendIdea,
+  /// 木曜の夜の今週末のイベント。
+  weekendEvents,
 
   /// 1年前の今日。
   onThisDay,

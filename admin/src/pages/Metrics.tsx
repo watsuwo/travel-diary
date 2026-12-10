@@ -8,22 +8,22 @@ export function MetricsPage() {
   return (
     <>
       <h1>数字</h1>
-      <p className="sub">週ごとの、ペアの数です。どのペアかは出しません。「行った」は、案から作った予定を思い出にしたペアです。</p>
+      <p className="sub">週ごとに、イベントから行きたいに入れた数です。どのペアかは出しません。「予定にした」「行った」は、いま予定・思い出に入っているものです。</p>
       <Loading loaded={loaded}>
         {(weeks) => (
           <table>
             <thead>
-              <tr><th>週(土曜)</th><th>案を出した</th><th>この案で行く</th><th>行った</th><th>行った / 案を出した</th><th>別の案(回)</th></tr>
+              <tr><th>週(土曜)</th><th>行きたいに入れた</th><th>入れたペア</th><th>予定にした</th><th>行った</th><th>行った / 入れた</th></tr>
             </thead>
             <tbody>
               {weeks.map((w) => (
                 <tr key={w.weekOf}>
                   <td><DateText value={w.weekOf} /></td>
-                  <td>{w.pairsProposed}</td>
-                  <td>{w.pairsAccepted}</td>
-                  <td>{w.pairsVisited}</td>
-                  <td>{percent(w.pairsVisited, w.pairsProposed)}</td>
-                  <td>{w.skips}</td>
+                  <td>{w.eventSaves}</td>
+                  <td>{w.pairsSaving}</td>
+                  <td>{w.savesPlanned}</td>
+                  <td>{w.savesVisited}</td>
+                  <td>{percent(w.savesVisited, w.eventSaves)}</td>
                 </tr>
               ))}
             </tbody>

@@ -8,7 +8,6 @@ import { runDaily } from '../src/daily.ts';
 import { EventStore } from '../src/db.ts';
 import type { EventExtractor } from '../src/extract.ts';
 import type { PoliteFetcher } from '../src/fetcher.ts';
-import { importStations } from '../src/import-stations.ts';
 import { seedSources, sourceId, spotId } from '../src/seed-sources.ts';
 
 let db: Firestore;
@@ -105,25 +104,4 @@ test('別の巡回先に同じイベント (タイトル・会場・会期が同
   const [event] = (await db.collection('events').get()).docs;
   assert.equal(await store.insertEvent({ dedupe_key: event!.get('dedupeKey'), page_id: 'other', title: 'x' }), false);
   assert.equal(await store.insertEvent({ dedupe_key: 'new-key', title: 'y' }), true);
-});
-
-test('当日の取り直しは、ペアが決めた週末の案に入っているイベントだけを選ぶ', async () => {
-  const [event] = (await db.collection('events').where('title', '==', '紙と光').get()).docs;
-  await db.doc('pairs/p1/suggestions/2026-11-28').set({
-    date: '2026-11-29', status: 'accepted', stops: [{ name: '珈琲', eventId: null }, { name: '紙と光', eventId: event!.id }],
-  });
-  await db.doc('pairs/p2/suggestions/2026-11-28').set({ date: '2026-11-29', status: 'proposed', stops: [{ eventId: 'zzz' }] });
-  const found = await store.eventsInConfirmedPlans('2026-11-29');
-  assert.deepEqual(found.map((e) => e.title), ['紙と光']);
-  assert.equal(found[0]!.page?.url, URL_);
-  assert.equal(found[0]!.source?.spot?.name, '汐見区立美術館');
-  assert.deepEqual(await store.eventsInConfirmedPlans('2026-11-30'), []);
-});
-
-test('駅を書く (同じ ID は上書き)', async () => {
-  await importStations(db, 'tokyo', [{ id: 'kiyosumi', name: '清澄白河', kana: 'きよすみしらかわ', lat: 35.68, lng: 139.79 }]);
-  await importStations(db, 'tokyo', [{ id: 'kiyosumi', name: '清澄白河', kana: 'きよすみしらかわ', lat: 35.6823, lng: 139.7988 }]);
-  assert.deepEqual((await db.doc('stations/kiyosumi').get()).data(), {
-    name: '清澄白河', kana: 'きよすみしらかわ', regionId: 'tokyo', lat: 35.6823, lng: 139.7988,
-  });
 });

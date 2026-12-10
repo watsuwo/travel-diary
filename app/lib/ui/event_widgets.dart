@@ -1,0 +1,278 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../domain/events.dart';
+import '../state/app_controller.dart';
+import 'format.dart';
+import 'l10n.dart';
+
+/// イベントの 1 行 (docs/DESIGN.md「イベント」)。名前・会期と市区町村・新着、右に「行きたいに入れる」。
+/// 行を押すと、分かっていることのシートを開く。ホームの節と 12 イベントの一覧で使う。
+class EventRow extends ConsumerWidget {
+  const EventRow({super.key, required this.event, required this.feed});
+
+  final EventItem event;
+  final EventFeed feed;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final today = ref.watch(clockProvider)();
+    final e = event;
+    final meta = [
+      eventPeriodLabel(l, e),
+      if (e.area case final area?)
+        area
+      else if (e.venueName.isNotEmpty)
+        e.venueName,
+    ].join(l.listSeparator);
+    final isNew = e.isNewOn(today);
+    return InkWell(
+      key: Key('event.${e.id}'),
+      onTap: () => showEventSheet(context, event: e, feed: feed),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: e.title),
+                        if (isNew) ...[
+                          const TextSpan(text: '  '),
+                          TextSpan(
+                            text: l.eventsNew,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: scheme.tertiary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      height: 1.35,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    meta,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            EventSaveButton(event: e, feed: feed),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 「行きたいに入れる」。入れてあれば、ボタンの代わりに「入れました」。
+class EventSaveButton extends ConsumerStatefulWidget {
+  const EventSaveButton({
+    super.key,
+    required this.event,
+    required this.feed,
+    this.filled = false,
+  });
+
+  final EventItem event;
+  final EventFeed feed;
+
+  /// 塗りのボタンにする (シートの主な操作)。
+  final bool filled;
+
+  @override
+  ConsumerState<EventSaveButton> createState() => _EventSaveButtonState();
+}
+
+class _EventSaveButtonState extends ConsumerState<EventSaveButton> {
+  var _busy = false;
+
+  Future<void> _save() async {
+    final l = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    try {
+      await ref
+          .read(appControllerProvider.notifier)
+          .addPlaceFromEvent(widget.event, regionName: widget.feed.name);
+      messenger.showSnackBar(SnackBar(content: Text(l.eventsSaved)));
+    } on Object {
+      messenger.showSnackBar(SnackBar(content: Text(l.eventsSaveFailed)));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final data = ref.watch(appControllerProvider).requireValue;
+    final saved = data.places.any((p) => p.eventId == widget.event.id);
+    final key = Key('event.${widget.event.id}.save');
+    if (saved) {
+      return Semantics(
+        key: key,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              l.eventsSavedLabel,
+              style: TextStyle(color: scheme.onSurfaceVariant),
+            ),
+            const SizedBox(width: 4),
+            Icon(Icons.check, size: 18, color: scheme.primary),
+          ],
+        ),
+      );
+    }
+    final onPressed = _busy ? null : _save;
+    return widget.filled
+        ? FilledButton(
+            key: key,
+            style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+            onPressed: onPressed,
+            child: Text(l.eventsSave),
+          )
+        : OutlinedButton(
+            key: key,
+            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
+            onPressed: onPressed,
+            child: Text(l.eventsSave),
+          );
+  }
+}
+
+/// イベントのシート。会期・休みの日・時間・料金・予約・会場と、「公式ページを開く」「行きたいに入れる」。
+Future<void> showEventSheet(
+  BuildContext context, {
+  required EventItem event,
+  required EventFeed feed,
+}) => showModalBottomSheet<void>(
+  context: context,
+  showDragHandle: true,
+  isScrollControlled: true,
+  builder: (_) => _EventSheet(event: event, feed: feed),
+);
+
+class _EventSheet extends StatelessWidget {
+  const _EventSheet({required this.event, required this.feed});
+
+  final EventItem event;
+  final EventFeed feed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final e = event;
+    final closed = [...e.closedDates]..sort();
+    final rows = <(String, String)>[
+      (
+        l.eventsPeriod,
+        e.oneDay
+            ? formatDate(l, e.startsOn)
+            : l.eventsPeriodRange(
+                formatDate(l, e.startsOn),
+                formatDate(l, e.endsOn),
+              ),
+      ),
+      if (closed.isNotEmpty)
+        (
+          l.eventsClosed,
+          [for (final d in closed) formatDate(l, d)].join(l.listSeparator),
+        ),
+      if (e.hoursText case final h?) (l.eventsHours, h),
+      if (e.priceText case final p?) (l.eventsPrice, p),
+      if (e.requiresReservation case final r?)
+        (
+          l.eventsReservation,
+          r ? l.eventsReservationRequired : l.eventsReservationNotRequired,
+        ),
+      if (e.venueName.isNotEmpty || e.area != null)
+        (
+          l.eventsVenue,
+          [
+            if (e.venueName.isNotEmpty) e.venueName,
+            ?e.area,
+          ].join(l.listSeparator),
+        ),
+    ];
+    final url = e.url;
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(e.title, style: theme.textTheme.titleLarge),
+            if (e.genre case final g?) ...[
+              const SizedBox(height: 4),
+              Text(
+                eventGenreLabel(l, g),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+            const SizedBox(height: 12),
+            for (final (label, value) in rows)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 72,
+                      child: Text(
+                        label,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                    Expanded(child: Text(value)),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 16),
+            EventSaveButton(event: e, feed: feed, filled: true),
+            if (url != null)
+              TextButton.icon(
+                key: const Key('eventSheet.official'),
+                style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+                icon: const Icon(Icons.open_in_new, size: 18),
+                label: Text(l.eventsOpenOfficial),
+                onPressed: () => launchUrl(
+                  Uri.parse(url),
+                  mode: LaunchMode.externalApplication,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -14,6 +14,7 @@ import '../data/app_repository.dart';
 import '../data/photo_key_store.dart';
 import '../data/photo_store.dart';
 import '../data/place_search.dart';
+import '../domain/events.dart';
 import '../domain/export.dart';
 import '../domain/ids.dart';
 import '../domain/models.dart';
@@ -340,6 +341,28 @@ class AppController extends AsyncNotifier<AppData> {
     return place;
   }
 
+  /// イベントを行きたい場所に入れる (docs/DESIGN.md「イベント」)。もう入れてあれば、それを返す (2 回入れない)。
+  /// 地域は一覧の都道府県と会場の市区町村なので、住所検索はしない。
+  Future<Place> addPlaceFromEvent(
+    EventItem event, {
+    required String regionName,
+  }) async {
+    final saved = _data.places.where((p) => p.eventId == event.id).firstOrNull;
+    if (saved != null) return saved;
+    final place = placeFromEvent(
+      event,
+      regionName: regionName,
+      id: newId(),
+      addedBy: _data.uid,
+      now: _now(),
+    );
+    await _update(
+      (d) => d.copyWith(places: [...d.places, place]),
+      (repo) => repo.addPlace(place),
+    );
+    return place;
+  }
+
   Future<void> updatePlace(Place place) async {
     final before = _data.placeById(place.id);
     // 位置を消したら地域も消す。位置を変えたら、前の位置の地域は捨てて出し直す
@@ -427,7 +450,7 @@ class AppController extends AsyncNotifier<AppData> {
   }
 
   /// 予定の編集・カレンダーの追加: 名前・日・行きたい場所を変える。
-  /// 最初の行きたい場所を選び直したら、住所はその場所のものにする。週末の案の項目はそのまま。
+  /// 最初の行きたい場所を選び直したら、住所はその場所のものにする。
   Future<void> updatePlan(
     Plan plan, {
     required String title,
@@ -447,9 +470,6 @@ class AppController extends AsyncNotifier<AppData> {
       updatedAt: _now(),
       placeIds: [for (final p in places) p.id],
       address: placeChanged ? (place?.address ?? '') : plan.address,
-      stops: plan.stops,
-      location: plan.location,
-      suggestionId: plan.suggestionId,
     );
     return _update(
       (d) => d.copyWith(

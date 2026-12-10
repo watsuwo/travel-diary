@@ -1,6 +1,6 @@
 # 運営の管理画面(と、あとで掲載者の画面)
 
-アプリのほかに、運営が週末の案の材料を確かめる Web の画面。odekake の `admin/`(Next.js と Supabase の SQL の関数)を、Firebase の Authentication と呼び出し可能な関数に作り替えて持ち込む(2026-11-30、段階 3)。何を・なぜは [PRODUCT.md](PRODUCT.md) の「週末の案」、材料の集め方は [event-collection.md](event-collection.md)。
+アプリのほかに、運営がイベントの一覧の材料を確かめる Web の画面。odekake の `admin/`(Next.js と Supabase の SQL の関数)を、Firebase の Authentication と呼び出し可能な関数に作り替えて持ち込む(2026-11-30、段階 3)。何を・なぜは [PRODUCT.md](PRODUCT.md) の「イベント」、材料の集め方は [event-collection.md](event-collection.md)。
 
 掲載者の画面(odekake の `partner/`)は、PRODUCT.md の「掲載(後で)」のとおり、ユーザーが集まってから開く。作るときは同じ仕組み(下の「仕組み」)に、掲載者の役割を足す。
 
@@ -15,9 +15,9 @@
 | 巡回先の編集 | 名前・URL・詳細ページへのリンク・確かめずに公開するか・規約を確かめた日。巡回を始めるのは、規約を確かめた日を入れてから。巡回先を足すのは、会場の施設と位置もいっしょに作るので、crawler の `seed:sources` で([event-collection.md](event-collection.md) の「巡回先」) | 同じ(足すのは画面から) |
 | 掲載の停止 | 巡回を止め、終わっていないイベントをすべて外す(施設から止めてほしいと言われたとき) | 同じ |
 | 巡回の記録 | 新しいものが先。取れたページ・変わったページ・取り出したイベント・失敗(URL と理由) | 巡回の記録 |
-| 数字 | 週ごとの、案を出したペア・この案で行くにしたペア・別の案の回数・案から作った予定を思い出にしたペア(行った) | 数字(共有ページ・送客・評価の列はない) |
+| 数字 | 週ごとの、イベントから行きたいに入れた数・入れたペアの数・そのうち予定に入っている数・思い出に入っている数(行った) | 数字(共有ページ・送客・評価の列はない) |
 
-odekake の「報告」(案の誤りの報告)と「外れたプラン」(評価)は、アプリにその機能がないので持ち込まない。「重複候補」は、重なりの候補の作り方を決めてから足す([event-collection.md](event-collection.md) の「未確認のこと」)。
+odekake の「報告」(誤りの報告)と「外れたプラン」(評価)は、アプリにその機能がないので持ち込まない。「重複候補」は、重なりの候補の作り方を決めてから足す([event-collection.md](event-collection.md) の「未確認のこと」)。
 
 見た目は DESIGN.md の色と文字(テラコッタ・Noto Sans JP)を使い、表と書式だけの簡素な画面にする。言葉は [glossary.md](glossary.md) と ui-text スキルの決まり(ボタンはサ変動詞の語幹、説明は句点まで)に合わせる。
 
@@ -45,7 +45,7 @@ flowchart LR
   subgraph firebase["Firebase (odekake-techo)"]
     auth["Authentication<br>クレーム admin"]
     fn["関数 adminConsole<br>役割と回数を確かめる"]
-    fs[("Firestore<br>events・eventSources<br>crawlRuns・suggestions")]
+    fs[("Firestore<br>events・eventSources<br>crawlRuns・places (件数だけ)")]
   end
   script["setAdmin.ts<br>運営が手元で流す"] -->|クレームを付ける| auth
   admin -->|ログイン| auth
@@ -57,7 +57,7 @@ flowchart LR
 - コードは `admin/`(Vite・React・TypeScript の 1 ページのアプリ)。Firebase の JavaScript SDK のうち、Authentication と Functions だけを使う
 - **画面は Firestore を直接読み書きしない**(odekake の決まりを引き継ぐ。ルールもアプリ以外には何も許していない)。呼ぶのは呼び出し可能な関数 `adminConsole` だけで、`{ action, ... }` で中身を選ぶ(関数を 1 つにして、役割を確かめるところを 1 か所にする)
 - ログインは Google のアカウント。運営かどうかは、Authentication のカスタムクレーム `admin: true` と、確かめ済みのメールアドレス(`email_verified`)で決める。クレームは本人には付けられず、運営が手元のスクリプトで付ける(下の「運営を足す」)
-- 関数は最初に役割を確かめ、違えば `permission-denied` を返す。返すのはイベント・巡回先・巡回の記録と、件数の集計だけ。ペアの中身(行きたい場所・予定・思い出・呼び名・駅)は返さない
+- 関数は最初に役割を確かめ、違えば `permission-denied` を返す。返すのはイベント・巡回先・巡回の記録と、件数の集計だけ。ペアの中身(行きたい場所・予定・思い出・呼び名・都道府県)は返さない
 - App Check は求めない(Web の管理画面は App Check に登録していない)。守りは役割の確認。呼べる回数は 1 人 1 時間 600 回まで
 - 置き場所: いまは手元で `npm run dev` で開き、本番の Firebase につなぐ(ネットに置かないので、ログインの画面も外から見えない)。ネットに置くときは、Hosting の別のサイトにして、`ode-kake.com` とは分ける
 
@@ -83,13 +83,13 @@ flowchart LR
 
 | 列 | 意味 |
 | --- | --- |
-| `weekOf` | 週の土曜日(案の文書の ID と同じ) |
-| `pairsProposed` | 案を出したペアの数 |
-| `pairsAccepted` | この案で行くにしたペアの数 |
-| `skips` | 別の案を見た回数の合計 |
-| `pairsVisited` | 案から作った予定を、思い出にしたペアの数。北極星の指標 |
+| `weekOf` | 週の土曜日(週は月曜から日曜) |
+| `eventSaves` | その週に、イベントから行きたいに入れた数(`eventId` のある `places` を、作った時刻で数える) |
+| `pairsSaving` | その週に、イベントから行きたいに入れたペアの数 |
+| `savesPlanned` | そのうち、いま予定に入っている数 |
+| `savesVisited` | そのうち、いま思い出に入っている数。北極星の指標(思い出になったデート)につながる |
 
-数えるのはペアの数だけで、どのペアかは返さない。
+数えるのは件数だけで、どのペアか・どのイベントかは返さない。すべてのペアの行きたい場所を作った時刻で探すので、`places.createdAt` のコレクショングループの索引を使う([data-model.md](data-model.md) の「索引」)。
 
 ## 運営を足す
 
@@ -119,5 +119,5 @@ cd admin && npm ci && npm run seed:emulator && npm run dev   # http://localhost:
 
 ## 確かめ方
 
-- 関数: `cd firebase/functions && npm test`(入力の形・運営の見分け。`consoles/admin.test.ts`)と、`cd firebase && npm run test:suggestion`(エミュレーターで中身。`consoles/admin.emulator.ts`)
+- 関数: `cd firebase/functions && npm test`(入力の形・運営の見分け。`consoles/admin.test.ts`)と、`cd firebase && npm run test:emulator`(エミュレーターで中身。`consoles/admin.emulator.ts`)
 - 画面: `cd admin && npm run typecheck && npm test && npm run build`。動きは上の「手元で動かす」で開いて確かめる

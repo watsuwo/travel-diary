@@ -1174,221 +1174,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t delete. Check your connection and try again.';
 
   @override
-  String get weekendTitle => 'Weekend idea';
-
-  @override
-  String get weekendIntroTitle => 'Get weekend ideas';
-
-  @override
-  String get weekendIntroBody =>
-      'On weekends you\'re both free, we\'ll send one idea for where to go. It arrives on Thursday evening.';
-
-  @override
-  String get weekendIntroLater => 'Later';
-
-  @override
-  String get weekendIntroStart => 'Start';
-
-  @override
-  String get weekendCardHeading => 'This weekend\'s idea';
-
-  @override
-  String weekendDateWeather(String date, String weather) {
-    return '$date · $weather';
-  }
-
-  @override
-  String weekendFirstStop(int count, String time, String place) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$time $place and $count more',
-      one: '$time $place and 1 more',
-      zero: '$time $place',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get weekendWhyNow => 'Why now';
-
-  @override
-  String get weekendBudget => 'Budget';
-
-  @override
-  String get weekendAccept => 'Let\'s go with this';
-
-  @override
-  String get weekendSkip => 'See another idea';
-
-  @override
-  String get weekendAskGenres =>
-      'Pick what you like to do, and the ideas will suit you both.';
-
-  @override
-  String get weekendAskGenresAction => 'Choose';
-
-  @override
-  String get weekendAccepted => 'Added to your plans';
-
-  @override
-  String get weekendAcceptFailed =>
-      'Couldn\'t add it to your plans. Try again where you have a connection.';
-
-  @override
-  String get weekendAcceptNotAllowed =>
-      'This idea can no longer be added to your plans. A new idea arrives on Thursday evening.';
-
-  @override
-  String get weekendLoadFailed =>
-      'Couldn\'t load the weekend idea. Try again where you have a connection.';
-
-  @override
-  String get weekendNone =>
-      'There\'s no idea for this weekend yet. Ideas arrive on Thursday evening.';
-
-  @override
-  String get weekendAlreadyAccepted => 'This idea is already in your plans.';
-
-  @override
-  String weekendWalk(int minutes) {
-    return '$minutes min walk';
-  }
-
-  @override
-  String get weekendStopOnList => 'On your list';
-
-  @override
-  String get weekendStopSave => 'Save to your list';
-
-  @override
-  String get weekendStopSaved => 'Saved to your list';
-
-  @override
-  String get weekendSkipReasonTitle => 'Why another idea?';
-
-  @override
-  String get weekendSkipReasonHint => 'Choosing a reason is optional.';
-
-  @override
-  String get weekendSkipFar => 'Too far';
-
-  @override
-  String get weekendSkipNotInMood => 'Not in the mood';
-
-  @override
-  String get weekendSkipBeenThere => 'Been there';
-
-  @override
-  String get weekendSkipNoCandidates => 'There are no other ideas';
-
-  @override
-  String get weekendSkipLimit =>
-      'That\'s all the other ideas for this week. A new idea arrives on Thursday evening.';
-
-  @override
-  String get weekendSkipFailed =>
-      'Couldn\'t get another idea. Try again where you have a connection.';
-
-  @override
-  String get weekendStation => 'Starting station';
-
-  @override
-  String get weekendStationExample => 'e.g. Kiyosumi-shirakawa';
-
-  @override
-  String get weekendStationNote =>
-      'You share one station. It changes if your partner changes it.';
-
-  @override
-  String get weekendStationNotServed =>
-      'For now, ideas are only available around Tokyo.';
-
-  @override
-  String get weekendStationNoMatch => 'No stations found with that name.';
-
-  @override
-  String get weekendStationSearchFailed =>
-      'Couldn\'t search for stations. Try again where you have a connection.';
-
-  @override
-  String weekendGenres(int max) {
-    return 'What you like to do (up to $max)';
-  }
-
-  @override
-  String get weekendGenresNote =>
-      'These are yours. Your partner picks their own.';
-
-  @override
-  String get weekendGenreCafe => 'Cafés';
-
-  @override
-  String get weekendGenreFood => 'Food';
-
-  @override
-  String get weekendGenreArt => 'Exhibitions';
-
-  @override
-  String get weekendGenreNature => 'Nature & parks';
-
-  @override
-  String get weekendGenreShopping => 'Shopping';
-
-  @override
-  String get weekendGenreWorkshop => 'Workshops';
-
-  @override
-  String get weekendGenreMusic => 'Music & live shows';
-
-  @override
-  String get weekendSaved => 'Settings saved';
-
-  @override
-  String get weekendSaveFailed =>
-      'Couldn\'t save. Try again where you have a connection.';
-
-  @override
-  String get weekendSaveTooMany =>
-      'You\'ve saved too many times in a row. Wait a while and try again.';
-
-  @override
-  String get weekendStop => 'Stop weekend ideas';
-
-  @override
-  String get weekendStopBody =>
-      'Neither of you will get ideas. You can start again in Settings.';
-
-  @override
-  String get weekendStopConfirm => 'Stop';
-
-  @override
-  String get weekendStopped => 'Weekend ideas stopped';
-
-  @override
-  String get weekendStopFailed =>
-      'Couldn\'t stop them. Try again where you have a connection.';
-
-  @override
-  String get weekendOff => 'Off';
-
-  @override
-  String get notificationsCategoryWeekendIdea => 'Weekend ideas';
-
-  @override
-  String get planDetailTitle => 'Plan';
-
-  @override
-  String get planDeleted => 'This plan was deleted';
-
-  @override
-  String get weekendWeatherSource => 'Weather: Japan Meteorological Agency';
-
-  @override
-  String get weekendStationSource =>
-      'Stations: National Land Numerical Information, MLIT';
-
-  @override
   String placeStatusPlanned(String date) {
     return 'Going on $date';
   }
@@ -1548,13 +1333,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get howToMemoriesBody =>
       'The morning after, we\'ll ask if you want to make it a memory. Pick photos from that day to keep it, and it shows on the memory map.';
-
-  @override
-  String get howToWeekendTitle => 'Weekend ideas';
-
-  @override
-  String get howToWeekendBody =>
-      'Once your partner joins, turn on Weekend ideas in Settings. Every Thursday you\'ll get one idea for a free weekend.';
 
   @override
   String get homeWelcomeClose => 'Close';
@@ -1874,10 +1652,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get notificationsCategoryWeekendIdeaDetail =>
-      'At 8 p.m. on Thursday, with this weekend\'s idea.';
-
-  @override
   String get notificationsCategoryOnThisDayDetail =>
       'At 9 a.m. when you have a memory from a year ago today.';
 
@@ -1909,11 +1683,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get placeSortOldest => 'Oldest saved';
-
-  @override
-  String placeSortNearStation(String station) {
-    return 'Nearest to $station Station';
-  }
 
   @override
   String get memorySortNewest => 'Newest first';
@@ -1976,9 +1745,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get placeSortChipOldest => 'Oldest';
-
-  @override
-  String get placeSortChipNearStation => 'Nearest';
 
   @override
   String get browseMemoryYear => 'Year';
@@ -2193,4 +1959,170 @@ class AppLocalizationsEn extends AppLocalizations {
   String ticketNumberSemantics(int number) {
     return 'Memory number $number';
   }
+
+  @override
+  String get eventsTitle => 'Events';
+
+  @override
+  String eventsHeading(String region) {
+    return 'Events in $region';
+  }
+
+  @override
+  String get eventsSeeAll => 'See all';
+
+  @override
+  String get eventsIntroTitle => 'Get events near you';
+
+  @override
+  String get eventsIntroBody =>
+      'Pick a prefecture to see exhibitions, markets and other events, updated every day. Save the ones you like to your places.';
+
+  @override
+  String get eventsIntroLater => 'Later';
+
+  @override
+  String get eventsIntroStart => 'Start';
+
+  @override
+  String get eventsSave => 'Save';
+
+  @override
+  String get eventsSaved => 'Saved to your places';
+
+  @override
+  String get eventsSavedLabel => 'Saved';
+
+  @override
+  String get eventsSaveFailed =>
+      'Couldn\'t save. Check your connection and try again.';
+
+  @override
+  String eventsUntil(String date) {
+    return 'Until $date';
+  }
+
+  @override
+  String eventsOnly(String date) {
+    return '$date only';
+  }
+
+  @override
+  String get eventsNew => 'New';
+
+  @override
+  String get eventsRangeWeekend => 'This weekend';
+
+  @override
+  String get eventsRangeTwoWeeks => '2 weeks';
+
+  @override
+  String get eventsEmptyWeekend =>
+      'No events are open this weekend. Switch to \"2 weeks\" to see more.';
+
+  @override
+  String get eventsEmpty =>
+      'No events right now. The list is updated every day.';
+
+  @override
+  String get eventsLoadFailed =>
+      'Couldn\'t load events. Check your connection and try again.';
+
+  @override
+  String get eventsPeriod => 'Dates';
+
+  @override
+  String eventsPeriodRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get eventsClosed => 'Closed';
+
+  @override
+  String get eventsHours => 'Hours';
+
+  @override
+  String get eventsPrice => 'Price';
+
+  @override
+  String get eventsReservation => 'Reservation';
+
+  @override
+  String get eventsReservationRequired => 'Required';
+
+  @override
+  String get eventsReservationNotRequired => 'Not required';
+
+  @override
+  String get eventsVenue => 'Venue';
+
+  @override
+  String get eventsOpenOfficial => 'Open official page';
+
+  @override
+  String get eventsRegion => 'Prefecture';
+
+  @override
+  String get eventsRegionNote =>
+      'Shared by both of you. If your partner changes it, it changes for you too.';
+
+  @override
+  String get eventsRegionMore =>
+      'More prefectures will be added as events are collected.';
+
+  @override
+  String get eventsRegionOff => 'Off';
+
+  @override
+  String get eventsOff => 'Off';
+
+  @override
+  String get eventsRegionSaved => 'Settings saved';
+
+  @override
+  String get eventsRegionSaveFailed =>
+      'Couldn\'t save. Check your connection and try again.';
+
+  @override
+  String get eventsRegionsLoadFailed =>
+      'Couldn\'t load prefectures. Check your connection and try again.';
+
+  @override
+  String get eventGenreArt => 'Exhibitions';
+
+  @override
+  String get eventGenreNature => 'Nature & parks';
+
+  @override
+  String get eventGenreShopping => 'Shopping';
+
+  @override
+  String get eventGenreWorkshop => 'Workshops';
+
+  @override
+  String get eventGenreMusic => 'Music';
+
+  @override
+  String get eventGenreCafe => 'Cafés';
+
+  @override
+  String get eventGenreFood => 'Food';
+
+  @override
+  String get placeEventEnded => 'Ended';
+
+  @override
+  String get notificationsCategoryWeekendEvents => 'Events this weekend';
+
+  @override
+  String get notificationsCategoryWeekendEventsDetail =>
+      'On Thursdays at 8 PM, tells you how many events are open this weekend.';
+
+  @override
+  String get howToEventsTitle => 'Events';
+
+  @override
+  String get howToEventsBody =>
+      'Pick a prefecture in Settings > Events to see events on Home. The list is updated every day, and you can save the ones you like to your places.';
 }

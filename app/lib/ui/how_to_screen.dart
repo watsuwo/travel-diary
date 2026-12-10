@@ -85,8 +85,8 @@ class HowToScreen extends StatelessWidget {
           section(Icons.photo_library_outlined, l.howToMemoriesTitle, [
             body(l.howToMemoriesBody),
           ]),
-          section(Icons.wb_sunny_outlined, l.howToWeekendTitle, [
-            body(l.howToWeekendBody),
+          section(Icons.local_activity_outlined, l.howToEventsTitle, [
+            body(l.howToEventsBody),
           ]),
         ],
       ),

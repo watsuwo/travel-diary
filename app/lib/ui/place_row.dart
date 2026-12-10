@@ -56,8 +56,10 @@ class PlaceRow extends StatelessWidget {
       if (place.tag case final tag?) placeTagLabel(l, tag),
       if (place.area case final area?) area.label,
       status ?? l.placeStubUndecided,
+      ?placeEventPeriodText(l, place, today),
       if (savedBy case final name?) l.placeSavedBy(name),
     ].join(l.listSeparator);
+    final period = placeEventPeriodText(l, place, today);
     final details = [
       if (place.tag case final tag?) placeTagLabel(l, tag),
       if (place.area case final area?) area.label,
@@ -105,6 +107,25 @@ class PlaceRow extends StatelessWidget {
                         ],
                       ),
                     ],
+                    if (period != null) ...[
+                      const SizedBox(height: 6),
+                      PlaceMeta(
+                        key: Key('place.${place.id}.period'),
+                        icon: Icons.local_activity_outlined,
+                        text: period,
+                        lines: lines,
+                        style: small?.copyWith(
+                          fontSize: 13,
+                          color: place.endedBy(today)
+                              ? scheme.outline
+                              : scheme.tertiary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        iconColor: place.endedBy(today)
+                            ? scheme.outline
+                            : scheme.tertiary,
+                      ),
+                    ],
                     if (status != null) ...[
                       const SizedBox(height: 6),
                       PlaceMeta(
@@ -139,6 +160,14 @@ class PlaceRow extends StatelessWidget {
     );
   }
 }
+
+/// イベントから入れた場所の会期 (「12月21日(日)まで」、過ぎたら「会期終了」)。会期のない場所は null。
+String? placeEventPeriodText(AppLocalizations l, Place place, DateTime today) =>
+    switch (place.endsOn) {
+      null => null,
+      _ when place.endedBy(today) => l.placeEventEnded,
+      final end => l.eventsUntil(formatDate(l, end)),
+    };
 
 /// 補足の 1 つ (小さな印と文字)。タグ・地域・予定・保存した人を、「・」でつながず印で分けて並べる。
 /// 文字を大きくしているときは、印の右で折り返す。場所の詳細でも使う。

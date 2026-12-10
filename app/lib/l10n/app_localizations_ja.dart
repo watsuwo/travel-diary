@@ -1098,204 +1098,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get deleteAccountFailed => '削除できませんでした。通信の状態を確かめて、もう一度試してください。';
 
   @override
-  String get weekendTitle => '週末の案';
-
-  @override
-  String get weekendIntroTitle => '週末の案を受け取る';
-
-  @override
-  String get weekendIntroBody => 'ふたりの空いている週末に、行き先の案を1つ届けます。木曜の夜に届きます。';
-
-  @override
-  String get weekendIntroLater => 'あとで';
-
-  @override
-  String get weekendIntroStart => 'はじめる';
-
-  @override
-  String get weekendCardHeading => '今週末の案';
-
-  @override
-  String weekendDateWeather(String date, String weather) {
-    return '$date $weather';
-  }
-
-  @override
-  String weekendFirstStop(int count, String time, String place) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$time $place ほか$countか所',
-      zero: '$time $place',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get weekendWhyNow => 'なぜ今';
-
-  @override
-  String get weekendBudget => '予算';
-
-  @override
-  String get weekendAccept => 'この案で行く';
-
-  @override
-  String get weekendSkip => '別の案を見る';
-
-  @override
-  String get weekendAskGenres => '好きな過ごし方を選ぶと、ふたりに合う案になります。';
-
-  @override
-  String get weekendAskGenresAction => '選ぶ';
-
-  @override
-  String get weekendAccepted => '予定に入れました';
-
-  @override
-  String get weekendAcceptFailed => '予定に入れられませんでした。通信できる場所で、もう一度試してください。';
-
-  @override
-  String get weekendAcceptNotAllowed => 'この案は、もう予定に入れられません。木曜の夜に新しい案が届きます。';
-
-  @override
-  String get weekendLoadFailed => '週末の案を読み込めませんでした。通信できる場所で、もう一度試してください。';
-
-  @override
-  String get weekendNone => '今週末の案はまだありません。案は木曜の夜に届きます。';
-
-  @override
-  String get weekendAlreadyAccepted => 'この案は予定に入れてあります。';
-
-  @override
-  String weekendWalk(int minutes) {
-    return '徒歩$minutes分';
-  }
-
-  @override
-  String get weekendStopOnList => '行きたい場所';
-
-  @override
-  String get weekendStopSave => '行きたい場所に保存';
-
-  @override
-  String get weekendStopSaved => '行きたい場所に保存しました';
-
-  @override
-  String get weekendSkipReasonTitle => '別の案にする理由';
-
-  @override
-  String get weekendSkipReasonHint => '選ばなくてもかまいません。';
-
-  @override
-  String get weekendSkipFar => '遠い';
-
-  @override
-  String get weekendSkipNotInMood => '気分じゃない';
-
-  @override
-  String get weekendSkipBeenThere => '行ったことがある';
-
-  @override
-  String get weekendSkipNoCandidates => 'ほかに出せる案がありませんでした';
-
-  @override
-  String get weekendSkipLimit => '今週の別の案はここまでです。木曜の夜に新しい案が届きます。';
-
-  @override
-  String get weekendSkipFailed => '別の案を出せませんでした。通信できる場所で、もう一度試してください。';
-
-  @override
-  String get weekendStation => '出かける駅';
-
-  @override
-  String get weekendStationExample => '例: 清澄白河';
-
-  @override
-  String get weekendStationNote => 'ふたりで1つです。相手が変えても変わります。';
-
-  @override
-  String get weekendStationNotServed => 'いまは東京のまわりだけで届けています。';
-
-  @override
-  String get weekendStationNoMatch => 'その名前の駅は見つかりませんでした。';
-
-  @override
-  String get weekendStationSearchFailed => '駅を探せませんでした。通信できる場所で、もう一度試してください。';
-
-  @override
-  String weekendGenres(int max) {
-    return '好きな過ごし方($maxつまで)';
-  }
-
-  @override
-  String get weekendGenresNote => '自分の分です。相手の分は相手が選びます。';
-
-  @override
-  String get weekendGenreCafe => 'カフェ';
-
-  @override
-  String get weekendGenreFood => 'ご飯';
-
-  @override
-  String get weekendGenreArt => '展示';
-
-  @override
-  String get weekendGenreNature => '自然・公園';
-
-  @override
-  String get weekendGenreShopping => '買い物';
-
-  @override
-  String get weekendGenreWorkshop => '体験';
-
-  @override
-  String get weekendGenreMusic => '音楽・ライブ';
-
-  @override
-  String get weekendSaved => '設定を保存しました';
-
-  @override
-  String get weekendSaveFailed => '保存できませんでした。通信できる場所で、もう一度試してください。';
-
-  @override
-  String get weekendSaveTooMany =>
-      '続けて何度も保存したため、いまは保存できません。時間をおいて、もう一度試してください。';
-
-  @override
-  String get weekendStop => '週末の案を止める';
-
-  @override
-  String get weekendStopBody => 'ふたりとも案が届かなくなります。設定からまた始められます。';
-
-  @override
-  String get weekendStopConfirm => '止める';
-
-  @override
-  String get weekendStopped => '週末の案を止めました';
-
-  @override
-  String get weekendStopFailed => '止められませんでした。通信できる場所で、もう一度試してください。';
-
-  @override
-  String get weekendOff => 'オフ';
-
-  @override
-  String get notificationsCategoryWeekendIdea => '週末の案';
-
-  @override
-  String get planDetailTitle => '予定';
-
-  @override
-  String get planDeleted => 'この予定は削除されました';
-
-  @override
-  String get weekendWeatherSource => '天気: 気象庁';
-
-  @override
-  String get weekendStationSource => '駅: 国土交通省 国土数値情報';
-
-  @override
   String placeStatusPlanned(String date) {
     return '$dateに行く予定';
   }
@@ -1453,13 +1255,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get howToMemoriesBody =>
       '行った翌朝に「思い出にする？」が届きます。その日の写真を選んで残すと、思い出の地図にも出ます。';
-
-  @override
-  String get howToWeekendTitle => '週末の案';
-
-  @override
-  String get howToWeekendBody =>
-      '相手が加わったら、設定の「週末の案」で始められます。毎週木曜に、ふたりの空いた週末に合う案が1つ届きます。';
 
   @override
   String get homeWelcomeClose => '閉じる';
@@ -1766,9 +1561,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get notificationsCategoryWeekendIdeaDetail => '木曜の20時に、今週末の案を知らせます。';
-
-  @override
   String get notificationsCategoryOnThisDayDetail =>
       '1年前の同じ日の思い出があれば、9時に知らせます。';
 
@@ -1800,11 +1592,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get placeSortOldest => '古く保存した順';
-
-  @override
-  String placeSortNearStation(String station) {
-    return '$station駅から近い順';
-  }
 
   @override
   String get memorySortNewest => '新しい順';
@@ -1867,9 +1654,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get placeSortChipOldest => '古い順';
-
-  @override
-  String get placeSortChipNearStation => '駅から近い順';
 
   @override
   String get browseMemoryYear => '年';
@@ -2080,4 +1864,163 @@ class AppLocalizationsJa extends AppLocalizations {
   String ticketNumberSemantics(int number) {
     return '$number件目の思い出';
   }
+
+  @override
+  String get eventsTitle => 'イベント';
+
+  @override
+  String eventsHeading(String region) {
+    return '$regionのイベント';
+  }
+
+  @override
+  String get eventsSeeAll => 'すべて見る';
+
+  @override
+  String get eventsIntroTitle => '近くのイベントを受け取る';
+
+  @override
+  String get eventsIntroBody =>
+      '都道府県を選ぶと、展示やマルシェなどのイベントを毎日入れ替えて出します。気になったものは行きたい場所に入れられます。';
+
+  @override
+  String get eventsIntroLater => 'あとで';
+
+  @override
+  String get eventsIntroStart => 'はじめる';
+
+  @override
+  String get eventsSave => '行きたいに入れる';
+
+  @override
+  String get eventsSaved => '行きたいに入れました';
+
+  @override
+  String get eventsSavedLabel => '入れました';
+
+  @override
+  String get eventsSaveFailed => '入れられませんでした。通信できる場所で、もう一度試してください。';
+
+  @override
+  String eventsUntil(String date) {
+    return '$dateまで';
+  }
+
+  @override
+  String eventsOnly(String date) {
+    return '$dateだけ';
+  }
+
+  @override
+  String get eventsNew => '新着';
+
+  @override
+  String get eventsRangeWeekend => '今週末';
+
+  @override
+  String get eventsRangeTwoWeeks => '2週間';
+
+  @override
+  String get eventsEmptyWeekend =>
+      '今週末に開いているイベントは見つかりませんでした。「2週間」に切り替えると、ほかのものも見られます。';
+
+  @override
+  String get eventsEmpty => 'いまは出せるイベントがありません。一覧は毎日入れ替わります。';
+
+  @override
+  String get eventsLoadFailed => 'イベントを読み込めませんでした。通信できる場所で、もう一度試してください。';
+
+  @override
+  String get eventsPeriod => '会期';
+
+  @override
+  String eventsPeriodRange(String start, String end) {
+    return '$start〜$end';
+  }
+
+  @override
+  String get eventsClosed => '休み';
+
+  @override
+  String get eventsHours => '時間';
+
+  @override
+  String get eventsPrice => '料金';
+
+  @override
+  String get eventsReservation => '予約';
+
+  @override
+  String get eventsReservationRequired => '要予約';
+
+  @override
+  String get eventsReservationNotRequired => '予約なしで入れます';
+
+  @override
+  String get eventsVenue => '会場';
+
+  @override
+  String get eventsOpenOfficial => '公式ページを開く';
+
+  @override
+  String get eventsRegion => '都道府県';
+
+  @override
+  String get eventsRegionNote => 'ふたりで1つです。相手が変えても変わります。';
+
+  @override
+  String get eventsRegionMore => 'ほかの都道府県は、イベントが集まりしだい選べるようになります。';
+
+  @override
+  String get eventsRegionOff => '受け取らない';
+
+  @override
+  String get eventsOff => 'オフ';
+
+  @override
+  String get eventsRegionSaved => '設定を保存しました';
+
+  @override
+  String get eventsRegionSaveFailed => '保存できませんでした。通信できる場所で、もう一度試してください。';
+
+  @override
+  String get eventsRegionsLoadFailed => '都道府県を読み込めませんでした。通信できる場所で、もう一度試してください。';
+
+  @override
+  String get eventGenreArt => '展示';
+
+  @override
+  String get eventGenreNature => '自然・公園';
+
+  @override
+  String get eventGenreShopping => '買い物';
+
+  @override
+  String get eventGenreWorkshop => '体験';
+
+  @override
+  String get eventGenreMusic => '音楽・ライブ';
+
+  @override
+  String get eventGenreCafe => 'カフェ';
+
+  @override
+  String get eventGenreFood => 'ご飯';
+
+  @override
+  String get placeEventEnded => '会期終了';
+
+  @override
+  String get notificationsCategoryWeekendEvents => '今週末のイベント';
+
+  @override
+  String get notificationsCategoryWeekendEventsDetail =>
+      '木曜の20時に、今週末に開いているイベントの数を知らせます。';
+
+  @override
+  String get howToEventsTitle => 'イベント';
+
+  @override
+  String get howToEventsBody =>
+      '設定の「イベント」で都道府県を選ぶと、ホームにイベントが出ます。一覧は毎日入れ替わり、気になったものは行きたい場所に入れられます。';
 }

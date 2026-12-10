@@ -26,14 +26,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:odekake_techo/data/app_repository.dart';
 import 'package:odekake_techo/data/firebase_setup.dart';
-import 'package:odekake_techo/data/firebase_weekend_service.dart';
+import 'package:odekake_techo/data/firebase_event_service.dart';
 import 'package:odekake_techo/data/firestore_app_repository.dart';
 import 'package:odekake_techo/data/photo_key_store.dart';
 import 'package:odekake_techo/data/photo_store.dart';
 import 'package:odekake_techo/domain/ids.dart';
 import 'package:odekake_techo/domain/photo_key.dart';
 import 'package:odekake_techo/domain/models.dart';
-import 'package:odekake_techo/domain/weekend.dart';
+import 'package:odekake_techo/domain/events.dart';
 import 'package:odekake_techo/state/app_controller.dart';
 
 import '../test/support/fakes.dart' show testOverrides;
@@ -88,7 +88,7 @@ Future<Map<String, Object?>?> adminGet(String path) async {
 }
 
 /// Firestore のエミュレーターに、ルールを通さずに (管理者として) 文書を書く。
-/// サーバーだけが書く文書 (週末の案の材料の駅・店・イベント) を置くのに使う。
+/// サーバーだけが書く文書 (イベントの一覧など) を置くのに使う。
 Future<void> adminSet(String path, Map<String, Object?> data) async {
   Object? encode(Object? v) => switch (v) {
     null => {'nullValue': null},
@@ -98,6 +98,11 @@ Future<void> adminSet(String path, Map<String, Object?> data) async {
     final String s => {'stringValue': s},
     final List<Object?> l => {
       'arrayValue': {'values': l.map(encode).toList()},
+    },
+    final Map<String, Object?> m => {
+      'mapValue': {
+        'fields': {for (final e in m.entries) e.key: encode(e.value)},
+      },
     },
     _ => throw ArgumentError(v),
   };
@@ -315,119 +320,76 @@ void main() {
     }
   });
 
-  testWidgets('週末の案 (本物の関数): 駅を探して設定すると案ができ、相手にも届く。この案で行くと、3 か所を持つ予定がふたりに届く', (
-    t,
-  ) async {
-    final (saki, kenta, _) = await paired();
-    // 材料 (サーバーだけが書く)。会期は今日の前後 30 日にする
-    String day(int offset) => ymd(DateTime.now().add(Duration(days: offset)));
-    const at = (lat: 35.68, lng: 139.8);
-    await adminSet('stations/kiyosumi', {
-      'name': '清澄白河',
-      'kana': 'きよすみしらかわ',
-      'regionId': 'tokyo',
-      'lat': 35.6823,
-      'lng': 139.7985,
-    });
-    for (final (id, name, genre, dLat) in [
-      ('s-museum', '汐見区立美術館', 'art', 0.0),
-      ('s-cafe', '珈琲 汐見', 'cafe', 0.003),
-      ('s-bakery', 'ベーカリー 小名木', 'food', -0.003),
-      ('s-gallery', 'ギャラリー 深川', 'art', 0.002),
-      ('s-tea', '茶房 木場', 'cafe', -0.002),
-    ]) {
-      await adminSet('spots/$id', {
+  testWidgets(
+    'イベント: 一覧のある都道府県を選ぶとペアに書けて相手に届き、行きたいに入れた場所はイベントの ID と会期を持って相手に届く',
+    (t) async {
+      final (saki, kenta, pair) = await paired();
+      // 一覧はサーバー (buildEventFeeds) だけが書く。ここでは作ったあとの形を置く
+      String day(int offset) => ymd(DateTime.now().add(Duration(days: offset)));
+      await adminSet('eventFeeds/tokyo', {
         'regionId': 'tokyo',
-        'name': name,
-        'genre': genre,
-        'lat': at.lat + dLat,
-        'lng': at.lng,
-        'isTrending': false,
-        'area': '清澄白河',
+        'name': '東京都',
+        'nameEn': 'Tokyo',
+        'events': [
+          {
+            'id': 'e1',
+            'title': '紙と光',
+            'genre': 'art',
+            'venueName': '汐見区立美術館',
+            'area': '江東区',
+            'startsOn': day(-30),
+            'endsOn': day(30),
+            'closedDates': <Object?>[],
+            'url': 'https://museum.example/e1',
+            'lat': 35.68,
+            'lng': 139.8,
+          },
+        ],
       });
-    }
-    await adminSet('events/e1', {
-      'regionId': 'tokyo',
-      'status': 'published',
-      'title': '紙と光',
-      'genre': 'art',
-      'spotId': 's-museum',
-      'venueName': '汐見区立美術館',
-      'startsOn': day(-30),
-      'endsOn': day(30),
-      'closedDates': <Object?>[],
-      'priceYen': 1200,
-      'requiresReservation': false,
-      'lat': at.lat,
-      'lng': at.lng,
-      'area': '清澄白河',
-    });
+      final mine = FirebaseEventService(db: saki.db);
+      final theirs = FirebaseEventService(db: kenta.db);
 
-    FirebaseWeekendService service(Device d) => FirebaseWeekendService(
-      db: d.db,
-      call: (name, data) async => (await FirebaseFunctions.instanceFor(
-        app: d.app,
-        region: functionsRegion,
-      ).httpsCallable(name).call<Object?>(data)).data,
-    );
-    final mine = service(saki), theirs = service(kenta);
+      // 一覧はログインした人ならだれでも読める
+      expect((await theirs.regions()).map((r) => r.id), ['tokyo']);
+      final feed = await theirs.watch('tokyo').firstWhere((f) => f != null);
+      expect(feed!.events.single.title, '紙と光');
 
-    // 駅はログインした人なら探せる。カタカナでも読みで見つかる
-    expect((await mine.searchStations('キヨスミ')).map((s) => s.id), ['kiyosumi']);
-    expect((await mine.searchStations('清澄')).single.name, '清澄白河');
-
-    // 関数は日本時間で「今週末」を決める (functions.ts の TIME_ZONE)。CI のエミュレーターの端末は UTC なので、
-    // 日本時間の今日から求める。端末の今日を使うと、UTC の日曜 15 時〜24 時 (日本ではもう月曜) に、前の週末を見てしまう
-    final jst = DateTime.now().toUtc().add(const Duration(hours: 9));
-    final weekId = ymd(weekendSaturday(DateTime(jst.year, jst.month, jst.day)));
-    final seen = <WeekendState>[];
-    final sub = theirs
-        .watch(pairId: kenta.now.pair!.id, weekId: weekId)
-        .listen(seen.add);
-    // 途中で落ちても購読を残さない (残ると、ペアのデータが消えたあとに読めないエラーが、次のテストに出る)
-    addTearDown(sub.cancel);
-    expect(
-      await mine.saveSettings(
-        stationId: 'kiyosumi',
-        genres: const [Genre.art, Genre.cafe],
-      ),
-      isTrue,
-      reason: 'はじめての保存で、その場で今週末の案を作る',
-    );
-    await eventually(
-      () => seen.lastOrNull?.suggestion != null,
-      reason: () => 'けんたに案が届く: $seen',
-    );
-    final s = seen.last.suggestion!;
-    expect(seen.last.settings!.genres[saki.uid], [Genre.art, Genre.cafe]);
-    expect(s.stops.where((x) => x.isMain), hasLength(1));
-
-    await theirs.accept(weekId: weekId);
-    for (final d in [saki, kenta]) {
-      await d.until(
-        (data) => data.plans.any((p) => p.suggestionId == weekId),
-        reason: '案から作った予定が届く (${d.app.name})',
+      // 一覧のない都道府県は選べない (ルールが eventFeeds にあるかを確かめる)
+      await expectLater(
+        saki.db.doc('pairs/${pair.id}').update({'eventRegion': 'osaka'}),
+        deniedByRules,
       );
-      final plan = d.now.plans.singleWhere((p) => p.suggestionId == weekId);
-      expect(plan.title, s.title);
-      expect(plan.date, s.date);
-      expect(plan.stops.map((x) => x.name), s.stops.map((x) => x.name));
-      expect(plan.location, isNotNull);
-    }
-    await eventually(
-      () => seen.last.suggestion?.accepted ?? false,
-      reason: () => '決めたことが届く',
-    );
-    // 二重に押しても、予定は 1 つ
-    await mine.accept(weekId: weekId);
-    expect(
-      (await saki.db
-              .collection('pairs/${saki.now.pair!.id}/plans')
-              .get(const GetOptions(source: Source.server)))
-          .size,
-      1,
-    );
-  });
+      await mine.setRegion(pairId: pair.id, regionId: 'tokyo');
+      await kenta.until(
+        (d) => d.pair!.eventRegion == 'tokyo',
+        reason: '選んだ都道府県が相手に届く',
+      );
+
+      // 行きたいに入れる (ルールが eventId・endsOn を通す)
+      final place = placeFromEvent(
+        feed.events.single,
+        regionName: '東京都',
+        id: 'ev1',
+        addedBy: saki.uid,
+        now: DateTime.now(),
+      );
+      await saki.repo.addPlace(place);
+      await kenta.until(
+        (d) => d.placeById('ev1') != null,
+        reason: 'イベントから入れた場所が届く',
+      );
+      final got = kenta.now.placeById('ev1')!;
+      expect(got.eventId, 'e1');
+      expect(got.endsOn, place.endsOn);
+
+      // 受け取らないにすると消える
+      await mine.setRegion(pairId: pair.id, regionId: null);
+      await kenta.until(
+        (d) => d.pair!.eventRegion == null,
+        reason: '受け取らないが相手に届く',
+      );
+    },
+  );
 
   testWidgets('ペアを作ると、ルールを通ってペア・招待コード・自分のペアが書かれる。招待コードはだれも読めない', (t) async {
     final saki = await device('saki');
@@ -659,7 +621,6 @@ void main() {
       'specialDays',
       'busy',
       'questions',
-      'suggestions',
     ]) {
       await expectLater(theirs.collection(c).get(server), deniedByRules);
       await expectLater(eve.db.collectionGroup(c).get(server), deniedByRules);

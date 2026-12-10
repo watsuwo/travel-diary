@@ -8,7 +8,7 @@
 | --- | --- | --- | --- |
 | ふたりのデータ | ペアと、その下の行きたい場所・予定・思い出など | アプリ(ルールで形を確かめる)。一部は関数だけ | そのペアの 2 人だけ |
 | 人のデータ | 入っているペア・通知の設定・通知の端末 | アプリ(本人)と関数 | 本人だけ |
-| 週末の案の材料 | 駅・店・イベント・天気と、収集の記録 | crawler と関数だけ(管理者の権限) | 関数。駅だけはログインした人も |
+| イベント | 店・イベントと収集の記録、都道府県ごとの一覧 | crawler と関数だけ(管理者の権限) | 関数。都道府県ごとの一覧(`eventFeeds`)だけはログインした人も |
 
 ## 全体の図
 
@@ -26,18 +26,16 @@ erDiagram
   pairs ||--o{ busy : "予定ありの日 (人ごと)"
   pairs ||--o{ answers : "質問の答え"
   pairs ||--o{ questions : "だれが答えたか"
-  pairs ||--o{ suggestions : "週末の案 (週ごと)"
   plans }o--o{ places : "placeIds"
   memories |o--o| plans : "planId"
   memories }o--o{ places : "placeIds"
-  suggestions |o--o| plans : "この案で行く"
-  pairs }o--o| stations : "weekend.stationId"
+  pairs }o--o| eventFeeds : "eventRegion"
+  places }o--o| events : "eventId (イベントから入れた場所)"
   eventSources }o--|| spots : "spotId (会場)"
   eventSources ||--o{ sourcePages : "巡回したページ"
   sourcePages ||--o{ events : "pageId"
   events }o--|| spots : "spotId"
-  suggestions }o--o{ events : "stops[].eventId"
-  suggestions }o--o{ spots : "stops[].spotId"
+  eventFeeds }o--o{ events : "events[].id (公開してよい項目の写し)"
 ```
 
 ## パスの木
@@ -49,19 +47,17 @@ users/{uid}                              本人の情報 { pairId, notifications
 └─ notifyQueue/{種類}                    夜のあいだにためた通知 (関数だけ)
 pairs/{pairId}                           ペア (英小文字と数字 20 文字)
 ├─ places/{placeId}                      行きたい場所
-├─ plans/{planId}                        予定 (案から作ったものは ID が決まった形)
+├─ plans/{planId}                        予定
 ├─ memories/{memoryId}                   思い出
 ├─ specialDays/{dayId}                   記念日・誕生日
 ├─ busy/{uid}                            端末カレンダーの「予定あり」の日
 ├─ answers/{questionId}_{uid}            答え合わせの質問の答え
-├─ questions/{questionId}                だれがいつ答えたか
-└─ suggestions/{土曜の日付}              週末の案 (週に 1 つ)
+└─ questions/{questionId}                だれがいつ答えたか
 invites/{code}                           招待コード → ペア
 rateLimits/{uid_… か ip_…}               呼べる回数の記録 (関数だけ)
-stations/{stationId}                     駅
+eventFeeds/{regionId}                    都道府県ごとのイベントの一覧 (関数が作る)
 spots/{spotId}                           店・施設
 events/{eventId}                         イベント
-weather/{regionId}_{日付}                天気
 eventSources/{sourceId}                  巡回先
 sourcePages/{pageId}                     巡回したページ
 crawlRuns/{runId}                        巡回の記録
@@ -76,16 +72,15 @@ crawlRuns/{runId}                        巡回の記録
 | `users/{uid}` | 本人 | 本人(`pairId`・`notifications` だけ) | 読む・`pairId` を書く・消す | — |
 | `users/{uid}/devices` | 本人 | 本人 | 読む・古い端末を消す | — |
 | `users/{uid}/notifyState`・`notifyQueue` | — | — | 読み書き | — |
-| `pairs/{pairId}` | 2 人 | 作る(自分だけのペア)・呼び名・付き合った日・解除・招待コードの発行し直し | 加える(`members`)・`weekend` を書く・消す | — |
-| `places`・`plans`・`memories`・`specialDays` | 2 人 | 2 人(解除したあとは書けない) | 読む・`plans` の案の項目を書く・消す | — |
+| `pairs/{pairId}` | 2 人 | 作る(自分だけのペア)・呼び名・付き合った日・解除・招待コードの発行し直し | 加える(`members`)・読む(`eventRegion` で探す)・消す | — |
+| `places`・`plans`・`memories`・`specialDays` | 2 人 | 2 人(解除したあとは書けない) | 読む・消す | — |
 | `busy/{uid}` | 2 人 | 本人の分だけ | 読む・消す | — |
 | `answers` | 自分の答えと、自分も答えた質問の相手の答え | 自分の答えを作るだけ | 消す | — |
 | `questions` | 2 人 | 自分が答えたことだけ | 消す | — |
-| `suggestions` | 2 人 | — | 読み書き | 読む(当日の取り直し) |
 | `invites/{code}` | — | 作る・古いコードを消す | 読む・消す | — |
 | `rateLimits` | — | — | 読み書き | — |
-| `stations` | ログインした人 | — | 読む | 書く |
-| `spots`・`events`・`weather` | — | — | 読む | 書く |
+| `eventFeeds` | ログインした人 | — | 書く(`buildEventFeeds`) | — |
+| `spots`・`events` | — | — | 読む | 書く |
 | `eventSources`・`sourcePages`・`crawlRuns` | — | — | 読む | 書く |
 
 運営の管理画面([consoles.md](consoles.md))は、Firestore を直接読み書きせず、呼び出し可能な関数 `adminConsole` を通す。
@@ -112,49 +107,44 @@ crawlRuns/{runId}                        巡回の記録
 | `startedOn` | 日付(なくてもよい) | 付き合った日。はじめは入れず、設定であとから入れる。なければ付き合った日からの記念日は出さない・通知しない | アプリ |
 | `inviteCode`・`inviteIssuedAt` | 文字列・時刻 | 招待コード(10 文字。2026-12-01 に 6 文字から増やした)と発行した時刻(サーバーの時刻) | アプリ(相手が加わる前だけ) |
 | `unpairedAt`・`unpairedBy` | 時刻・uid | 解除した時刻(サーバーの時刻)と人。解除したあとは何も変えられない | アプリ・`deleteAccount` |
-| `weekend` | map | 週末の案の設定 `{ active, stationId, stationName, stationLat, stationLng(駅の位置。「駅から近い順」の並べ替えに使う。保存のとき駅の文書の lat・lng を写す。2026-12-02), genres: { uid: [過ごし方] }, updatedAt }` | 関数だけ |
+| `eventRegion` | 文字列(なくてもよい) | イベントを受け取る都道府県(`eventFeeds` の ID。`tokyo` など)。ペアで 1 つ。ないときは受け取らない。ルールは、消すか、`eventFeeds/{eventRegion}` があるものだけ(相手が加わる前も書ける)。2026-12-10 に週末の案の設定 `weekend` から替えた | アプリ |
 
 ### ペアの下
 
 | コレクション | 項目 | メモ |
 | --- | --- | --- |
-| `places` | `name`・`tag`(`food`・`shop`・`sightseeing`・`nature`・`trip` か null。任意で、ない・null はタグなし。2026-12-02 に「その他」(`other`)はやめた)・`addedBy`・`createdAt`・`updatedAt`・`url`・`address`・`lat`・`lng`・`area`(`{ prefecture, city }` か null。位置の都道府県・市区町村で、地域で絞り込むため。端末の住所検索で出して入れる。ルールは、null か、`prefecture` 1〜20 文字と `city` 0〜40 文字だけの map。2026-12-02) | 行きたい場所の `memo`・`hearts` は、使わなくなったので 2026-12-02 にデータからも消した |
-| `plans` | `title`・`date`・`startTime`(開始時刻 `HH:mm`。なくてもよい)・`createdBy`・`createdAt`・`updatedAt`・`placeIds`(行く場所の並び、30 まで)・`address`。案から作った予定は `stops`・`lat`・`lng`・`suggestionId` も(作るのも関数。`createdAt`・`updatedAt` は関数が `FieldValue.serverTimestamp()` で書く) | 案の項目は関数だけが書く(アプリは消すだけできる)。予定の `memo`・前の形の `placeId` は 2026-12-02 に消した |
+| `places` | `name`・`tag`(`food`・`shop`・`sightseeing`・`nature`・`trip` か null。任意で、ない・null はタグなし。2026-12-02 に「その他」(`other`)はやめた)・`addedBy`・`createdAt`・`updatedAt`・`url`・`address`・`lat`・`lng`・`area`(`{ prefecture, city }` か null。位置の都道府県・市区町村で、地域で絞り込むため。端末の住所検索で出して入れる。ルールは、null か、`prefecture` 1〜20 文字と `city` 0〜40 文字だけの map。2026-12-02)。イベントから入れた場所は `eventId`(1〜64 文字)と `endsOn`(会期の終わりの日付)も(なくてもよい。2026-12-10) | 行きたい場所の `memo`・`hearts` は、使わなくなったので 2026-12-02 にデータからも消した |
+| `plans` | `title`・`date`・`startTime`(開始時刻 `HH:mm`。なくてもよい)・`createdBy`・`createdAt`・`updatedAt`・`placeIds`(行く場所の並び、30 まで)・`address` | 予定の `memo`・前の形の `placeId` は 2026-12-02 に、週末の案の `stops`・`lat`・`lng`・`suggestionId` は 2026-12-10 に消した |
 | `memories` | `title`・`date`・`createdBy`・`createdAt`・`updatedAt`・`planId`・`placeIds`(行った場所の並び、30 まで)・`photos`(Storage のパスの並び、100 まで) | 前の形の `placeId`・ひとこと日記の `note` は 2026-12-02 に消した |
 | `specialDays` | `kind`(`birthday`・`other`)・`title`・`date`・`createdBy`・`createdAt`・`updatedAt`・`yearly` | 毎年の日と「◯周年」は表示のときに計算する |
 | `busy/{uid}` | `days`(日付の並び、400 まで)・`updatedAt` | 予定の名前・時刻は送らない |
 | `answers/{questionId}_{uid}` | `questionId`・`uid`・`text`(200 文字まで)・`answeredAt` | 書き直せない・消せない |
 | `questions/{questionId}` | `answeredOn`(`uid → 日付`) | 自分の答えと同じ書き込みでだけ |
-| `suggestions/{土曜}` | 下の表 | |
 
 `places`・`plans`・`memories`・`specialDays` の **`createdAt`・`updatedAt`**(2026-12-02): どちらもサーバーの時刻(Firestore の Timestamp)。作るときは両方、直すときは `updatedAt` だけを `FieldValue.serverTimestamp()` で書く。ルールは、作るときは `createdAt == request.time && updatedAt == request.time`、直すときは `createdAt` を変えさせず `updatedAt == request.time` を求める(端末の時刻をずらして並び順を入れ替えられないように)。アプリは DateTime で持ち、書いた直後でサーバーの時刻が決まるまで(null)は端末の時刻(いま)で読む。端末だけに保存する版は ISO 8601 の文字列。使い道は同じ日の並び順で、思い出は `createdAt` の新しい順、予定は日付・開始時刻のあと `createdAt` の古い順(並べ替えはアプリでする)。答え(`answers`)の `answeredAt` は変えていない。
 
-予定の `stops` の 1 つ: `startsAt`(`HH:mm`)・`name`・`note`・`walkMinutes`・`isMain`・`lat`・`lng`・`placeId`。案から作った予定の ID は、ペアと週から決める(`suggestionPlanId`。二重に押しても 1 つ)。
+### eventFeeds/{regionId}(都道府県ごとのイベントの一覧)
 
-### pairs/{pairId}/suggestions/{土曜}(週末の案)
+関数 `buildEventFeeds` が 1 時間ごとに作り直す。`events` のうち、公開済みで中止・収集元から消えていない(`usableEvent`)、今日から 2 週間のうちに開くものを、アプリに見せてよい項目だけ写す。終わりが近いものから 300 件まで(1 つの文書は 1MiB まで)。
 
 | 項目 | 型 | 意味 |
 | --- | --- | --- |
-| `date` | 日付 | 出かける日(土曜か日曜) |
-| `title`・`reasons`・`budgetText`・`weatherSummary` | 文字列ほか | 案のタイトル・なぜ今・予算・天気 |
-| `stops` | 並び | 3 か所。`position`・`startsAt`・`name`・`note`・`walkMinutes`・`isMain`・`lat`・`lng`・`placeId`・`spotId`・`eventId` |
-| `status` | `proposed`・`accepted` | 出した・この案で行くにした |
-| `skipCount`・`lastSkipReason` | 数・文字列 | 別の案を見た回数(1 週に 5 回まで)と最後の理由(`far`・`notInMood`・`beenThere`) |
-| `shownIds` | 文字列の並び | この週に出した場所(`event:`・`place:`・`spot:` の付いた ID。別の案で同じものを出さない) |
-| `acceptedBy`・`acceptedAt`・`updatedAt` | uid・時刻 | |
+| `regionId`・`name`・`nameEn` | 文字列 | 都道府県の ID と名前(`東京都`・`Tokyo`) |
+| `updatedAt` | 時刻 | 作り直した時刻 |
+| `events` | 並び | 1 件は `id`(`events` の ID)・`title`・`genre`・`venueName`・`area`・`startsOn`・`endsOn`・`closedDates`・`hoursText`・`priceText`・`requiresReservation`・`url`(チケットか収集元のページ。http・https だけ)・`lat`・`lng`・`addedOn`(一覧に初めて入った日。前の一覧から引き継ぐ。「新着」に使う) |
 
-### 週末の案の材料と収集の記録
+### イベントの材料と収集の記録
 
 | コレクション | 主な項目 | 書く |
 | --- | --- | --- |
-| `stations` | `name`・`kana`(ひらがな)・`regionId`・`lat`・`lng` | crawler(`import:stations`) |
 | `spots` | `regionId`・`source`(`curated`)・`name`・`genre`・`lat`・`lng`・`area`・`isTrending` | crawler(`seed:sources`) |
 | `events` | `status`(`pending`・`published`・`rejected`)・`regionId`・`title`・`genre`・`startsOn`・`endsOn`・`closedDates`・`hoursText`・`priceText`・`priceYen`・`requiresReservation`・`ticketUrl`・`sourceId`・`sourceUrl`・`pageId`・`pageItemKey`・`spotId`・`venueName`・`lat`・`lng`・`area`・`dedupeKey`・`extracted`(取り出しの結果と根拠の原文)・`lastSeenAt`・`lastVerifiedAt`・`cancelledAt`・`reviewedAt` | crawler。公開は運営 |
-| `weather/{regionId}_{日付}` | `summary`・`precipitationProbability`・`source`(`気象庁`)・`fetchedAt` | crawler(木曜) |
 | `eventSources` | `regionId`・`name`・`url`・`spotId`・`detailLinkSelector`・`autoPublish`・`isActive`・`termsCheckedOn`・`consecutiveFailures`・`lastEventCount`・`lastCrawledAt`・`lastSuccessAt` | crawler。有効にするのは運営 |
 | `sourcePages` | `sourceId`・`url`・`contentHash`・`httpStatus`・`lastListedAt`・`lastFetchedAt`・`lastChangedAt` | crawler |
 | `meta/notificationZones` | `zones`(通知の設定を書いた人の時間帯の一覧) | `trackNotificationZone`。毎時の通知が、いま 9 時・20 時の時間帯を選ぶのに使う。アプリは読み書きできない |
 | `crawlRuns` | `kind`(`daily`・`verify`)・`startedAt`・`finishedAt`・`pagesFetched`・`pagesChanged`・`eventsExtracted`・`failures`・`errors` | crawler |
+
+駅(`stations`)と天気(`weather`)は、週末の案をやめたので 2026-12-10 になくした。
 
 イベントの項目は、odekake の列名(snake_case)を `crawler/src/db.ts` の `toDoc` で camelCase に置き換えたもの。くわしくは [event-collection.md](event-collection.md)。
 
@@ -164,12 +154,13 @@ crawlRuns/{runId}                        巡回の記録
 
 検索に使わない大きな項目は、自動の索引から外す(`fieldOverrides`。書き込みと保存の量を減らす): `events.extracted`(取り出しの結果と根拠の原文)・`crawlRuns.errors`。
 
+`places.createdAt` は、コレクショングループの索引も足す(`fieldOverrides`)。運営の数字(`weeklyMetrics`)が、すべてのペアの行きたい場所から、その週に入れたものを探すため。
+
 | コレクション | 範囲 | 項目 | 使うところ |
 | --- | --- | --- | --- |
 | `events` | コレクション | `status` ↑・`startsOn` ↑ | 木曜の取り直しで、次の週末に開く公開済みのイベントを探す(`publishedEventsBetween`) |
-| `events` | コレクション | `regionId` ↑・`status` ↑・`endsOn` ↑ | 週末の案の材料。地域の公開済みで、その週末より前に終わっていないもの(`loadMaterials`。終わったイベントは残るので、読まないように) |
+| `events` | コレクション | `regionId` ↑・`status` ↑・`endsOn` ↑ | 都道府県の一覧を作るとき。公開済みで、今日より前に終わっていないもの(`rebuildFeeds`。終わったイベントは残るので、読まないように) |
 | `events` | コレクション | `status` ↑・`endsOn` ↑ | 管理画面のイベントの一覧。状態で絞り、終わりが近い順に 100 件ずつ読む(`eventsPage`) |
-| `suggestions` | コレクショングループ | `status` ↑・`date` ↑ | 土日の取り直しで、その日のこの案で行くにした案を探す(`eventsInConfirmedPlans`) |
 
 ## Storage
 

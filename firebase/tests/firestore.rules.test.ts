@@ -22,7 +22,6 @@ const specialDay = (by: string, extra: Record<string, unknown> = {}) => ({
 const validDoc = (c: string, uid: string): Record<string, unknown> =>
   ({
     places: place(uid), plans: plan(uid), memories: memory(uid), specialDays: specialDay(uid), proposals: { title: 'x' },
-    suggestions: { title: 'x', status: 'proposed' },
     busy: { days: ['2024-05-04'] },
     answers: { questionId: 'q001', uid, text: 'こたえ', answeredAt: '2024-05-01T10:00:00.000' },
     questions: { answeredOn: { [uid]: '2024-05-01' } },
@@ -383,7 +382,7 @@ describe('firestore.rules', () => {
   // 1 件ずつ読む (get) だけでなく、一覧・全体の検索 (collectionGroup)・ほかの人の users も確かめる
   describe('他の人のデータは見えない', () => {
     // アプリがペアの下に置くもの (firestore_app_repository.dart の先頭の一覧)
-    const COLLECTIONS = ['places', 'plans', 'memories', 'specialDays', 'busy', 'answers', 'questions', 'suggestions'];
+    const COLLECTIONS = ['places', 'plans', 'memories', 'specialDays', 'busy', 'answers', 'questions'];
     const OTHER = 'pair2';
 
     beforeEach(async () => {
@@ -539,7 +538,7 @@ describe('firestore.rules', () => {
       await assertSucceeds(ref(ALICE, 'places', 'b').update({ name: '直した', updatedAt: now() }));
     });
 
-    it('相手が作った予定・思い出も、アプリと同じ形で直せる (作った人・週末の案の項目は変えられない)', async () => {
+    it('相手が作った予定・思い出も、アプリと同じ形で直せる (作った人は変えられない)', async () => {
       await assertSucceeds(ref(BOB, 'plans', 'b').set(plan(BOB)));
       await assertSucceeds(ref(BOB, 'memories', 'b').set(memory(BOB)));
       // lib/data/firestore_app_repository.dart の updatePlan・updateMemory と同じ項目 (直した時刻つき)
@@ -555,7 +554,9 @@ describe('firestore.rules', () => {
       await assertFails(ref(ALICE, 'plans', 'b').update({ startTime: '9:30', ...touch() }));
       await assertFails(ref(ALICE, 'plans', 'b').update({ startTime: 930, ...touch() }));
       await assertFails(ref(ALICE, 'plans', 'b').update({ createdBy: ALICE, ...touch() }));
+      // やめた週末の案の項目 (3 か所・位置・案の ID) は、もう書けない
       await assertFails(ref(ALICE, 'plans', 'b').update({ suggestionId: '2024-05-11', ...touch() }));
+      await assertFails(ref(ALICE, 'plans', 'b').update({ stops: [], lat: 35.68, lng: 139.8, ...touch() }));
       await assertFails(ref(ALICE, 'plans', 'b').update({ title: '', ...touch() }));
       // 前の 1 か所の形 (placeId・memo・note) は、もう書けない
       await assertFails(ref(ALICE, 'plans', 'b').update({ placeId: 'p1', ...touch() }));
@@ -764,55 +765,33 @@ describe('firestore.rules', () => {
       await assertFails(db(uid).doc(`rateLimits/uid_${ALICE}`).delete());
     }
   });
-  // 週末の案。案・設定・材料は Cloud Functions だけが書く (suggestion/functions.ts)。docs/security.md
-  describe('週末の案 (suggestions・stations・案から作った予定)', () => {
-    const stop = { startsAt: '13:00', name: '珈琲 汐見', note: null, walkMinutes: null, isMain: true, lat: 35.68, lng: 139.8, placeId: null };
-    // 作った時刻を固定して、文書ごと書き直すときに同じ値を書けるようにする
-    const CREATED = firebase.firestore.Timestamp.fromDate(new Date('2024-05-01T10:00:00Z'));
-    const fromSuggestion = (by: string, extra: Record<string, unknown> = {}) => plan(by, { title: '清澄白河でアートの午後', stops: [stop], lat: 35.68, lng: 139.8, suggestionId: '2024-05-04', ...extra });
-
+  // イベント。一覧 (eventFeeds) は Cloud Functions だけが書く (events/functions.ts)。docs/security.md
+  describe('イベント (eventFeeds・ペアの都道府県・イベントから入れた行きたい場所)', () => {
     beforeEach(async () => {
       await env.withSecurityRulesDisabled(async (ctx) => {
         const fs = ctx.firestore();
-        await fs.doc(`pairs/${PAIR}/suggestions/2024-05-04`).set({ title: '清澄白河でアートの午後', status: 'proposed', skipCount: 0 });
-        await fs.doc(`pairs/${PAIR}/plans/s1`).set(fromSuggestion(ALICE, { createdAt: CREATED, updatedAt: CREATED }));
-        await fs.doc('stations/kiyosumi').set({ name: '清澄白河', kana: 'きよすみしらかわ', regionId: 'tokyo', lat: 35.68, lng: 139.8 });
+        await fs.doc('eventFeeds/tokyo').set({ regionId: 'tokyo', name: '東京都', nameEn: 'Tokyo', events: [{ id: 'e1', title: '紙と光' }] });
         await fs.doc('spots/s1').set({ name: '珈琲 汐見' });
-        await fs.doc('events/e1').set({ title: '紙と光', status: 'published' });
-        await fs.doc('weather/tokyo_2024-05-04').set({ summary: '晴れ' });
+        await fs.doc('events/e1').set({ title: '紙と光', status: 'published', extracted: { title: { evidence: '原文' } } });
       });
     });
 
-    it('案はペアの 2 人が読めるが、作る・変える・決める・消すはできない', async () => {
-      for (const uid of [ALICE, BOB]) {
-        await assertSucceeds(db(uid).doc(`pairs/${PAIR}/suggestions/2024-05-04`).get());
-        await assertSucceeds(db(uid).collection(`pairs/${PAIR}/suggestions`).get());
-        await assertFails(db(uid).doc(`pairs/${PAIR}/suggestions/2024-05-04`).update({ status: 'accepted' }));
-        await assertFails(db(uid).doc(`pairs/${PAIR}/suggestions/2024-05-11`).set({ title: 'x', status: 'proposed', skipCount: 0 }));
-        await assertFails(db(uid).doc(`pairs/${PAIR}/suggestions/2024-05-04`).delete());
-      }
-    });
-
-    it('週末の案の設定 (ペアの weekend) は、アプリから書けない (相手の好きな過ごし方を変えられない)', async () => {
-      await assertFails(db(ALICE).doc(`pairs/${PAIR}`).update({ weekend: { active: true, stationId: 'kiyosumi', genres: { [BOB]: ['art'] } } }));
-      await assertFails(db(ALICE).doc(`pairs/${PAIR}`).update({ 'weekend.active': false }));
-    });
-
-    it('駅はログインした人だけが読め、だれも書けない', async () => {
-      await assertSucceeds(db(EVE).doc('stations/kiyosumi').get());
-      await assertSucceeds(db(EVE).collection('stations').where('name', '>=', '清').limit(10).get());
-      await assertFails(db(null).doc('stations/kiyosumi').get());
+    it('一覧はログインした人だけが読め、だれも書けない', async () => {
+      await assertSucceeds(db(EVE).doc('eventFeeds/tokyo').get());
+      await assertSucceeds(db(ALICE).collection('eventFeeds').get());
+      await assertFails(db(null).doc('eventFeeds/tokyo').get());
       for (const uid of [ALICE, EVE]) {
-        await assertFails(db(uid).doc('stations/kiyosumi').update({ name: 'にせの駅' }));
-        await assertFails(db(uid).doc('stations/x').set({ name: 'x', regionId: 'tokyo', lat: 0, lng: 0 }));
+        await assertFails(db(uid).doc('eventFeeds/tokyo').update({ events: [{ id: 'x', title: 'にせのイベント' }] }));
+        await assertFails(db(uid).doc('eventFeeds/osaka').set({ regionId: 'osaka', events: [] }));
+        await assertFails(db(uid).doc('eventFeeds/tokyo').delete());
       }
     });
 
-    it('案の材料 (店・イベント・天気) は、ペアの人も読めず書けない', async () => {
+    it('もとのイベント (取り出しの原文を含む)・店は、ペアの人も読めず書けない', async () => {
       for (const uid of [ALICE, null]) {
-        await assertFails(db(uid).doc('spots/s1').get());
+        await assertFails(db(uid).doc('events/e1').get());
         await assertFails(db(uid).collection('events').where('status', '==', 'published').get());
-        await assertFails(db(uid).doc('weather/tokyo_2024-05-04').get());
+        await assertFails(db(uid).doc('spots/s1').get());
       }
       await assertFails(db(ALICE).doc('events/e1').update({ status: 'published', title: 'にせのイベント' }));
       await assertFails(db(ALICE).doc('spots/x').set({ name: 'x' }));
@@ -837,31 +816,46 @@ describe('firestore.rules', () => {
       await assertFails(db(ALICE).doc('crawlRuns/r2').set({ kind: 'daily' }));
     });
 
-    it('案から作った予定の 3 か所・位置は、アプリから足せず変えられない', async () => {
-      // 作るときに足す
-      await assertFails(db(ALICE).doc(`pairs/${PAIR}/plans/p2`).set(plan(ALICE, { stops: [stop] })));
-      await assertFails(db(ALICE).doc(`pairs/${PAIR}/plans/p2`).set(plan(ALICE, { lat: 35.68, lng: 139.8 })));
-      await assertFails(db(ALICE).doc(`pairs/${PAIR}/plans/p2`).set(plan(ALICE, { suggestionId: '2024-05-04' })));
-      // あとから変える
-      await assertFails(db(BOB).doc(`pairs/${PAIR}/plans/s1`).update({ stops: [{ ...stop, name: 'にせの店' }], updatedAt: now() }));
-      await assertFails(db(BOB).doc(`pairs/${PAIR}/plans/s1`).update({ lat: 0, updatedAt: now() }));
-      await assertSucceeds(db(ALICE).doc(`pairs/${PAIR}/plans/p1`).set(plan(ALICE)));
-      await assertFails(db(BOB).doc(`pairs/${PAIR}/plans/p1`).update({ suggestionId: 'x', updatedAt: now() }));
+    it('ペアの都道府県は、ペアの人が、一覧のある都道府県だけを選べ、消せる', async () => {
+      await assertSucceeds(db(ALICE).doc(`pairs/${PAIR}`).update({ eventRegion: 'tokyo' }));
+      await assertSucceeds(db(BOB).doc(`pairs/${PAIR}`).update({ eventRegion: firebase.firestore.FieldValue.delete() }));
+      await assertSucceeds(db(BOB).doc(`pairs/${PAIR}`).update({ eventRegion: null }));
+      await assertFails(db(ALICE).doc(`pairs/${PAIR}`).update({ eventRegion: 'osaka' }), '一覧のない都道府県');
+      await assertFails(db(ALICE).doc(`pairs/${PAIR}`).update({ eventRegion: '../users/x' }));
+      await assertFails(db(ALICE).doc(`pairs/${PAIR}`).update({ eventRegion: 13 }));
+      await assertFails(db(EVE).doc(`pairs/${PAIR}`).update({ eventRegion: 'tokyo' }), 'ペアでない人');
+      // やめた週末の案の設定 (weekend) は、もう書けない
+      await assertFails(db(ALICE).doc(`pairs/${PAIR}`).update({ 'weekend.active': true }));
     });
 
-    it('案から作った予定も、名前は直せる。古い版のアプリが文書ごと書き直して 3 か所が消えるのは許す', async () => {
-      // 新しい版: 3 か所を同じ値のまま持って直す
-      await assertSucceeds(db(BOB).doc(`pairs/${PAIR}/plans/s1`).set(fromSuggestion(ALICE, { address: '清澄白河駅', createdAt: CREATED })));
-      await assertSucceeds(db(BOB).doc(`pairs/${PAIR}/plans/s1`).update({ title: '清澄白河の午後', updatedAt: now() }));
-      // 古い版: 知らない項目を書かずに、文書ごと書き直す (作った時刻は同じ値のまま)
-      await assertSucceeds(db(BOB).doc(`pairs/${PAIR}/plans/s1`).set(plan(ALICE, { title: '清澄白河の午後', createdAt: CREATED })));
+    it('相手が加わる前のペアでも、都道府県を選べる', async () => {
+      await env.withSecurityRulesDisabled(async (ctx) => {
+        await ctx.firestore().doc('pairs/solo').set({ members: [EVE], names: { [EVE]: 'え' } });
+      });
+      await assertSucceeds(db(EVE).doc('pairs/solo').update({ eventRegion: 'tokyo' }));
     });
 
-    it('ペアでない人は、案を読めない', async () => {
-      for (const uid of [EVE, null]) {
-        await assertFails(db(uid).doc(`pairs/${PAIR}/suggestions/2024-05-04`).get());
-        await assertFails(db(uid).collection(`pairs/${PAIR}/suggestions`).get());
-      }
+    it('解除したペアでは、都道府県を変えられない', async () => {
+      await env.withSecurityRulesDisabled(async (ctx) => {
+        await ctx.firestore().doc(`pairs/${PAIR}`).update({ unpairedAt: new Date(), unpairedBy: BOB });
+      });
+      await assertFails(db(ALICE).doc(`pairs/${PAIR}`).update({ eventRegion: 'tokyo' }));
+    });
+
+    it('イベントから入れた行きたい場所は、イベントの ID と会期の終わりを持てる (形は確かめる)', async () => {
+      const fromEvent = { name: '紙と光', tag: 'sightseeing', url: 'https://museum.example/a', eventId: 'e1', endsOn: '2024-05-21' };
+      await assertSucceeds(db(ALICE).doc(`pairs/${PAIR}/places/ev`).set(place(ALICE, fromEvent)));
+      await assertSucceeds(db(BOB).doc(`pairs/${PAIR}/places/ev`).update({ endsOn: null, updatedAt: now() }));
+      await assertFails(db(ALICE).doc(`pairs/${PAIR}/places/ev2`).set(place(ALICE, { ...fromEvent, endsOn: '5月21日' })));
+      await assertFails(db(ALICE).doc(`pairs/${PAIR}/places/ev2`).set(place(ALICE, { ...fromEvent, eventId: 'x'.repeat(101) })));
+      await assertFails(db(ALICE).doc(`pairs/${PAIR}/places/ev2`).set(place(ALICE, { ...fromEvent, startsOn: '2024-05-01' })));
+    });
+
+    it('やめた週末の案 (suggestions) は、ペアの人も読めない', async () => {
+      await env.withSecurityRulesDisabled(async (ctx) => {
+        await ctx.firestore().doc(`pairs/${PAIR}/suggestions/2024-05-04`).set({ title: 'x' });
+      });
+      await assertFails(db(ALICE).doc(`pairs/${PAIR}/suggestions/2024-05-04`).get());
     });
   });
 });

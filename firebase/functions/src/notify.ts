@@ -16,7 +16,7 @@ export type NotificationKind =
   | 'specialDaySoon'
   | 'specialDay'
   | 'onThisDay'
-  | 'weekendIdea'
+  | 'weekendEvents'
   | 'deletionSoon';
 
 /** 設定の「通知」の種類。always はオフにできない。 */
@@ -27,7 +27,7 @@ export type NotificationCategory =
   | 'specialDays'
   | 'questions'
   | 'onThisDay'
-  | 'weekendIdea'
+  | 'weekendEvents'
   | 'always';
 
 export const CATEGORY: Record<NotificationKind, NotificationCategory> = {
@@ -43,7 +43,7 @@ export const CATEGORY: Record<NotificationKind, NotificationCategory> = {
   specialDaySoon: 'specialDays',
   specialDay: 'specialDays',
   onThisDay: 'onThisDay',
-  weekendIdea: 'weekendIdea',
+  weekendEvents: 'weekendEvents',
   deletionSoon: 'always',
 };
 
@@ -94,7 +94,7 @@ const CATEGORY_KEYS: Record<NotificationCategory, true> = {
   specialDays: true,
   questions: true,
   onThisDay: true,
-  weekendIdea: true,
+  weekendEvents: true,
   always: true,
 };
 
@@ -133,8 +133,11 @@ export interface MessageVars {
   /** 相手の呼び名。 */
   partner: string;
   place?: string;
-  /** 保存をまとめた件数 (placeSaved)。 */
+  /** 保存をまとめた件数 (placeSaved)・今週末に開いているイベントの数 (weekendEvents)。 */
   count?: number;
+  /** 都道府県の名前 (weekendEvents)。 */
+  region?: string;
+  regionEn?: string;
   plan?: string;
   memory?: string;
   /** yyyy-MM-dd。 */
@@ -236,11 +239,13 @@ export function buildMessage(kind: NotificationKind, v: MessageVars, opts: { lan
       return ja
         ? { title: hide ? '1年前の今日の思い出があります' : `1年前の今日は「${v.memory}」の日でした`, body: hide ? '' : 'その日の思い出を見返せます。' }
         : { title: hide ? 'You have a memory from a year ago' : `A year ago today: ${v.memory}`, body: hide ? '' : 'Look back on that day together.' };
-    case 'weekendIdea':
-      // 案のタイトルは場所の名前を含むので、中身を出さない人には日付だけ
+    case 'weekendEvents': {
+      // 都道府県とイベントの数だけ (ペアのものは含まないので、中身を出さない人にもそのまま)
+      const n = v.count ?? 0;
       return ja
-        ? { title: '今週末の案が届きました', body: hide ? day : `${day} ${v.plan}` }
-        : { title: 'Your weekend idea is here', body: hide ? day : `${day} ${v.plan}` };
+        ? { title: '今週末のイベント', body: `${v.region}で、今週末に開いているイベントが${n}件あります。` }
+        : { title: 'Events this weekend', body: `${n} ${n === 1 ? 'event is' : 'events are'} open in ${v.regionEn} this weekend.` };
+    }
     case 'deletionSoon':
       return ja
         ? { title: '3日後にデータが消えます', body: '自分の投稿を書き出すなら、今のうちです。' }
@@ -250,7 +255,7 @@ export function buildMessage(kind: NotificationKind, v: MessageVars, opts: { lan
 
 /**
  * 押したときに開く画面 (アプリの lib/data/notification_routes.dart が読む)。
- * home / places / place:{id} / calendar:{yyyy-MM-dd} / memory:{id} / makeMemory:{planId} / answer / export / weekend。
+ * home / places / place:{id} / calendar:{yyyy-MM-dd} / memory:{id} / makeMemory:{planId} / answer / export / events。
  * 古い版のアプリは知らない行き先をホームにする (notification_route.dart)。
  */
 export function routeFor(kind: NotificationKind, ids: { placeId?: string; date?: string; memoryId?: string; planId?: string; count?: number }): string {
@@ -269,8 +274,8 @@ export function routeFor(kind: NotificationKind, ids: { placeId?: string; date?:
       return 'answer';
     case 'deletionSoon':
       return 'export';
-    case 'weekendIdea':
-      return 'weekend';
+    case 'weekendEvents':
+      return 'events';
     default:
       return 'home';
   }
