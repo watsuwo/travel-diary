@@ -592,5 +592,5 @@
   "memoryTicketLabel": "Past outing",
   "ticketNumberPrefix": "No.",
   "ticketNumber": "No.{number}",
-  "ticketNumberSemantics": "Ticket number {number}"
+  "ticketNumberSemantics": "Memory number {number}"
 }

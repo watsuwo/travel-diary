@@ -218,9 +218,9 @@ class HomeShellState extends ConsumerState<HomeShell> {
           : MediaQuery.viewInsetsOf(context).bottom > 0
           ? null
           : _TabHeader(
-              icon: tab.icon,
               label: tab.label,
               pose: switch (_index) {
+                1 => PairPose.flag,
                 2 when !emptyGuide => PairPose.search,
                 3 when !emptyGuide => PairPose.camera,
                 4 => PairPose.walk,
@@ -244,7 +244,7 @@ class HomeShellState extends ConsumerState<HomeShell> {
         ),
       ),
       floatingActionButton: unpaired || emptyGuide ? null : _fab(context),
-      // 下のタブは切符の面の地にして、上に細い線を引き、画面の地と分ける
+      // 下のタブはカードと同じ地にして、上に細い線を引き、画面の地と分ける
       bottomNavigationBar: DecoratedBox(
         decoration: BoxDecoration(
           border: Border(
@@ -284,53 +284,18 @@ class HomeShellState extends ConsumerState<HomeShell> {
 }
 
 class _TabHeader extends StatelessWidget implements PreferredSizeWidget {
-  const _TabHeader({
-    required this.icon,
-    required this.label,
-    required this.pose,
-  });
-  final IconData icon;
+  const _TabHeader({required this.label, required this.pose});
   final String label;
   final PairPose? pose;
 
   @override
-  Size get preferredSize => const Size.fromHeight(72);
+  Size get preferredSize => const Size.fromHeight(TabHeading.height);
 
   @override
   Widget build(BuildContext context) => WavePanel(
     child: SafeArea(
       bottom: false,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: Row(
-          children: [
-            Icon(icon, color: Colors.white, size: 27),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      label,
-                      style: Theme.of(context).textTheme.headlineSmall
-                          ?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                          ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            if (pose case final illustration?
-                when MediaQuery.textScalerOf(context).scale(24) < 34)
-              WalkingPair(illustration, width: 94),
-          ],
-        ),
-      ),
+      child: TabHeading(label: label, pose: pose),
     ),
   );
 }

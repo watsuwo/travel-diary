@@ -1,5 +1,4 @@
 // 行きたい場所の 1 行の見た目。状態は呼ぶ側が求めて渡す (全体の状態や画面遷移を知らないので、どの一覧でも使える)。
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/models.dart';
@@ -7,8 +6,6 @@ import '../domain/planning.dart';
 import 'format.dart';
 import 'l10n.dart';
 import 'list_filter_widgets.dart' show largeText;
-import 'theme.dart';
-import 'ticket.dart';
 
 /// 予定か行った日の一言 (「5月11日(土)に行く予定」「4月20日(土)に行った」)。どちらもなければ null。
 String? placeStatusText(AppLocalizations l, PlaceVisit visit, DateTime today) {
@@ -21,9 +18,7 @@ String? placeStatusText(AppLocalizations l, PlaceVisit visit, DateTime today) {
   return null;
 }
 
-/// 行きたい場所の 1 枚。行き先の切符の形にする (2026-12-10。前は地の上に区切りの線で名前と補足を並べただけで、
-/// 寂しく見えた)。左に札 (タグ)・太い名前・地域・だれが保存したか、右の半券に行く日 (予定があれば)・行った日・
-/// 「日付未定」を置く。札・半券のどちらも、色の付いた丸のアイコンは使わない。
+/// 名前の下に地域、保存者、予定の有無を並べる。
 class PlaceRow extends StatelessWidget {
   const PlaceRow({
     super.key,
@@ -63,113 +58,83 @@ class PlaceRow extends StatelessWidget {
       status ?? l.placeStubUndecided,
       if (savedBy case final name?) l.placeSavedBy(name),
     ].join(l.listSeparator);
-    return TicketFace(
-      semanticLabel: semantics,
+    final details = [
+      if (place.tag case final tag?) placeTagLabel(l, tag),
+      if (place.area case final area?) area.label,
+      if (savedBy case final name?) l.placeSavedBy(name),
+    ];
+    return Semantics(
+      label: semantics,
+      button: onTap != null,
       onTap: onTap,
-      stubWidth: 84,
-      padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
-      stub: _PlaceStub(visit: visit, today: today),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          if (place.tag case final tag?) ...[
-            TicketLabel(placeTagLabel(l, tag)),
-            const SizedBox(height: 8),
-          ],
-          Text(
-            place.name,
-            maxLines: lines + 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontSize: 17,
-              fontWeight: FontWeight.w700,
-              height: 1.35,
-            ),
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 64),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      place.name,
+                      maxLines: lines + 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        height: 1.35,
+                      ),
+                    ),
+                    if (details.isNotEmpty) ...[
+                      const SizedBox(height: 5),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 3,
+                        children: [
+                          for (final detail in details)
+                            Text(
+                              detail,
+                              maxLines: lines,
+                              overflow: TextOverflow.ellipsis,
+                              style: small?.copyWith(fontSize: 13),
+                            ),
+                        ],
+                      ),
+                    ],
+                    if (status != null) ...[
+                      const SizedBox(height: 6),
+                      PlaceMeta(
+                        icon: visit.upcoming != null
+                            ? Icons.calendar_today_outlined
+                            : Icons.check,
+                        text: status,
+                        lines: lines,
+                        style: small?.copyWith(
+                          fontSize: 13,
+                          color: scheme.onSurface,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        iconColor: scheme.onSurface,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (onTap != null) ...[
+                const SizedBox(width: 8),
+                Icon(
+                  Icons.chevron_right,
+                  size: 20,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ],
+            ],
           ),
-          if (place.area case final area?) ...[
-            const SizedBox(height: 2),
-            Text(
-              area.label,
-              maxLines: lines,
-              overflow: TextOverflow.ellipsis,
-              style: small,
-            ),
-          ],
-          if (savedBy case final name?) ...[
-            const SizedBox(height: 2),
-            Text(
-              l.placeSavedBy(name),
-              maxLines: lines,
-              overflow: TextOverflow.ellipsis,
-              style: small,
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// 行きたい場所の切符の半券。行く日 (予定) か行った日を数字の書体で大きく、どちらもなければ「日付未定」。
-class _PlaceStub extends StatelessWidget {
-  const _PlaceStub({required this.visit, required this.today});
-
-  final PlaceVisit visit;
-  final DateTime today;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
-    final small = TextStyle(
-      fontSize: 11,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 0.6,
-      color: scheme.onSurfaceVariant,
-    );
-    final (label, day, color) = switch (visit) {
-      PlaceVisit(upcoming: final plan?) => (
-        l.placeStubPlanned,
-        plan.date,
-        scheme.onSurface,
-      ),
-      PlaceVisit(lastVisit: final last?) => (
-        l.placeStubVisited,
-        last,
-        scheme.onSurfaceVariant,
-      ),
-      _ => (null, null, scheme.outline),
-    };
-    // 半券は飾りを兼ねるので、文字を大きくしても幅に収まるよう縮める (読み上げは切符全体で読む)
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(label ?? l.placeStubUndecided, style: small),
-          const SizedBox(height: 4),
-          Text(
-            day == null
-                ? '--.--'
-                : day.year == today.year
-                ? '${day.month}.${day.day}'
-                : '${day.year % 100}.${day.month}.${day.day}',
-            style: AppTheme.numerals(
-              day != null && day.year != today.year ? 20 : 26,
-              color: color,
-              weight: FontWeight.w600,
-              height: 1,
-            ),
-          ),
-          if (day != null) ...[
-            const SizedBox(height: 2),
-            Text(
-              DateFormat.E(l.localeName).format(day),
-              style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }

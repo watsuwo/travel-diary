@@ -2191,6 +2191,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String ticketNumberSemantics(int number) {
-    return 'Ticket number $number';
+    return 'Memory number $number';
   }
 }

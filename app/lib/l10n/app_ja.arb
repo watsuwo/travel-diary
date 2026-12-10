@@ -2807,7 +2807,7 @@
     "description": "思い出の切符の右上の通し番号。古い思い出から数える。数字は数字の書体",
     "placeholders": {"number": {"type": "int"}}
   },
-  "ticketNumberSemantics": "{number}枚目の切符",
+  "ticketNumberSemantics": "{number}件目の思い出",
   "@ticketNumberSemantics": {
     "description": "通し番号の読み上げ",
     "placeholders": {"number": {"type": "int"}}
