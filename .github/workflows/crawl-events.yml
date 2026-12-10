@@ -3,7 +3,7 @@
 # 本番の Firestore に書くので、main のコードで動かす (定期実行は既定のブランチ dev で起きるため、main を取り出す)。
 # リポジトリの変数 FIREBASE_PROJECT_ID がなければ何もしない。要るもの:
 #   secrets.FIREBASE_SERVICE_ACCOUNT_JSON  Firestore に書けるサービスアカウント (deploy-backend.yml と同じもの)
-#   secrets.ANTHROPIC_API_KEY              ページからイベントを取り出す Claude API
+#   secrets.ANTHROPIC_API_KEY              (任意) JSON-LD のないページからイベントを取り出す Claude API。なければ JSON-LD のあるページだけを読む
 #   vars.CRAWLER_CONTACT                   User-Agent に入れる連絡先 (サポートのページの URL)
 #   vars.CLAUDE_MODEL                      (任意) 取り出しのモデル
 name: イベントの収集

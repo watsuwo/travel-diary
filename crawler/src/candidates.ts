@@ -10,15 +10,24 @@ export interface PageCandidates {
   rejected: { title: string; errors: string[] }[];
 }
 
+/** 構造化データ (JSON-LD) がなく、Claude での取り出しも使わない (ANTHROPIC_API_KEY がない) ので読めなかった。 */
+export class NoStructuredDataError extends Error {
+  constructor() {
+    super('構造化データ (JSON-LD) のイベントがない。AI での取り出しは使っていないので読まなかった');
+  }
+}
+
 // ページのイベントを取り出して確かめる。JSON-LD があればそれを使い、なければ Claude に頼む。
+// extractor が null (API キーがない) なら JSON-LD だけを読み、なければ NoStructuredDataError。
 export async function readCandidates(
-  extractor: EventExtractor,
+  extractor: EventExtractor | null,
   page: { url: string; html: string; text: string },
   venue: NonNullable<Source['spot']>,
   today: string,
 ): Promise<PageCandidates> {
   let candidates = extractJsonLdEvents(page.html, venue.genre);
   if (candidates.length === 0) {
+    if (extractor === null) throw new NoStructuredDataError();
     candidates = await extractor.extract({ url: page.url, text: page.text, venueName: venue.name ?? '', today });
   }
 

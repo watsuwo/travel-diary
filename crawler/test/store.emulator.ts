@@ -29,7 +29,7 @@ const page = (events: { name: string; startDate: string; endDate: string }[]) =>
   `<html><body><h1>展覧会</h1>${events.map((e) => `<p>${e.name} ${e.startDate}〜${e.endDate}</p>`).join('')}` +
   `<script type="application/ld+json">${JSON.stringify(events.map((e) => ({ '@type': 'ExhibitionEvent', ...e })))}</script></body></html>`;
 
-function deps(html: () => string, extracted: { calls: number }) {
+function deps(html: () => string, extracted: { calls: number }, withExtractor = true) {
   const fetcher = {
     fetch: async (url: string) => ({ url, status: 200, html: html() }),
     close: async () => {},
@@ -40,7 +40,7 @@ function deps(html: () => string, extracted: { calls: number }) {
       return [];
     },
   } as unknown as EventExtractor;
-  return { store, fetcher, extractor, today: TODAY };
+  return { store, fetcher, extractor: withExtractor ? extractor : null, today: TODAY };
 }
 
 test('巡回先を登録すると施設もでき、何度流しても重ならない。動かすのは人が有効にしてから', async () => {
@@ -62,7 +62,7 @@ test('巡回先を登録すると施設もでき、何度流しても重なら�
   assert.deepEqual(source?.spot?.location, { lat: 35.68, lng: 139.8 });
 });
 
-test('毎日の巡回: JSON-LD のイベントを、案を作る関数が読む形で確認待ちとして書く。本文が同じなら取り直さない', async () => {
+test('毎日の巡回: JSON-LD のイベントを、一覧を作る関数が読む形で確認待ちとして書く。本文が同じなら取り直さない', async () => {
   let html = page([{ name: '紙と光', startDate: '2026-11-01', endDate: '2026-12-06', offers: { price: '1200' } } as never]);
   const extracted = { calls: 0 };
   const first = await runDaily(deps(() => html, extracted), '2026-11-26T18:17:00Z');
@@ -72,7 +72,7 @@ test('毎日の巡回: JSON-LD のイベントを、案を作る関数が読む�
   const events = await db.collection('events').get();
   assert.equal(events.size, 1);
   const e = events.docs[0]!.data();
-  assert.equal(e['status'], 'pending', '運営が確かめるまで案に使わない');
+  assert.equal(e['status'], 'pending', '運営が確かめるまで一覧に出さない');
   assert.equal(e['regionId'], 'tokyo');
   assert.equal(e['title'], '紙と光');
   assert.equal(e['genre'], 'art');
@@ -104,4 +104,21 @@ test('別の巡回先に同じイベント (タイトル・会場・会期が同
   const [event] = (await db.collection('events').get()).docs;
   assert.equal(await store.insertEvent({ dedupe_key: event!.get('dedupeKey'), page_id: 'other', title: 'x' }), false);
   assert.equal(await store.insertEvent({ dedupe_key: 'new-key', title: 'y' }), true);
+});
+
+test('API キーがなければ (extractor が null)、JSON-LD のないページは失敗にせず、読まなかったことを巡回の記録に残す。JSON-LD のあるページは読める', async () => {
+  const html = '<html><body><h1>展覧会</h1><p>冬の企画展 2026-12-01〜2026-12-20</p></body></html>';
+  const extracted = { calls: 0 };
+  const before = (await db.collection('events').get()).size;
+  const run = await runDaily(deps(() => html, extracted, false), '2026-11-29T18:17:00Z');
+  assert.equal(run.stats.failures, 0, JSON.stringify(run.stats));
+  assert.equal(run.stats.events_extracted, 0);
+  assert.ok(run.stats.errors.some((e) => e.message.includes('JSON-LD')), JSON.stringify(run.stats.errors));
+  assert.equal((await db.collection('events').get()).size, before, 'イベントは足さない');
+
+  // JSON-LD のあるページなら、キーがなくても読める
+  const withLd = page([{ name: '冬の企画展', startDate: '2026-12-01', endDate: '2026-12-20' }]);
+  const second = await runDaily(deps(() => withLd, extracted, false), '2026-11-30T18:17:00Z');
+  assert.equal(second.stats.events_extracted, 1, JSON.stringify(second.stats));
+  assert.equal(extracted.calls, 0);
 });

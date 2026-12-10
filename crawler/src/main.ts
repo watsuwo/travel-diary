@@ -4,9 +4,10 @@
 //   node src/main.ts verify-thursday  次の週末に開くイベントを、木曜 20 時の知らせ (firebase/functions の sendWeekendEvents) の前に取り直す
 //   node src/main.ts verify-weekend   土日の朝に、今日・明日に開くイベントを取り直す
 //
-// 環境変数: FIREBASE_PROJECT_ID と GOOGLE_APPLICATION_CREDENTIALS (Firestore)、ANTHROPIC_API_KEY、
+// 環境変数: FIREBASE_PROJECT_ID と GOOGLE_APPLICATION_CREDENTIALS (Firestore)、
 // CRAWLER_CONTACT（User-Agent に入れる連絡先。サポートのページの URL）。
-// CLAUDE_MODEL で抽出のモデルを変えられる。
+// ANTHROPIC_API_KEY は任意。あれば JSON-LD のないページを Claude で取り出す (CLAUDE_MODEL でモデルを変えられる)。
+// なければ JSON-LD (schema.org の Event) のあるページだけを読む。
 import { runDaily, type RunResult } from './daily.ts';
 import { todayInTokyo } from './dates.ts';
 import { EventStore, type CrawlKind } from './db.ts';
@@ -35,7 +36,10 @@ requireEnv('FIREBASE_PROJECT_ID');
 const db = firestore();
 const store = new EventStore(db);
 const fetcher = new PoliteFetcher(`odekake-crawler/0.1 (+${requireEnv('CRAWLER_CONTACT')})`);
-const extractor = new EventExtractor(process.env['CLAUDE_MODEL'] || DEFAULT_MODEL);
+const extractor = process.env['ANTHROPIC_API_KEY']
+  ? new EventExtractor(process.env['CLAUDE_MODEL'] || DEFAULT_MODEL)
+  : null;
+if (extractor === null) console.log('ANTHROPIC_API_KEY がないので、JSON-LD のあるページだけを読む');
 const deps = { store, fetcher, extractor, today: todayInTokyo() };
 
 const runId = await store.startRun(kind);
