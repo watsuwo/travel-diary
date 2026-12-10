@@ -178,7 +178,8 @@ void registerW(IntegrationTestWidgetsFlutterBinding b) {
   // 行きたいに入れたイベント (会期が出る)
   catalogTest(b, 'W07', (c) async {
     await start(c);
-    await c.tapKey('home.events.all');
+    // ホームの節から入れる (一覧の画面には下のタブがない)
+    await c.scrollTo(c.key('event.paper.save'), alignment: 0.5);
     await c.tapKey('event.paper.save');
     await c.tapTab('行きたい');
     await c.shot('W07');
