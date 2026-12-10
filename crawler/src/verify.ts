@@ -1,4 +1,4 @@
-import { cancelledAt, eventFields, readCandidates } from './candidates.ts';
+import { cancelledAt, eventFields, NoStructuredDataError, readCandidates } from './candidates.ts';
 import { addDays, upcomingSaturday } from './dates.ts';
 import { emptyStats, type Deps, type RunResult } from './daily.ts';
 import { extractText } from './html.ts';
@@ -76,7 +76,15 @@ async function verifyPage(
   }
 
   stats.pages_changed++;
-  const candidates = await readCandidates(extractor, { url, html: fetched.html, text }, venue, today);
+  let candidates;
+  try {
+    candidates = await readCandidates(extractor, { url, html: fetched.html, text }, venue, today);
+  } catch (error) {
+    if (!(error instanceof NoStructuredDataError)) throw error;
+    // 読めないので確かめられない。ページは開けたので、消えたことにはしない
+    stats.errors.push({ where: url, message: error.message });
+    return;
+  }
   stats.events_extracted += candidates.valid.length;
   for (const event of group) {
     const match = candidates.valid.find((c) =>

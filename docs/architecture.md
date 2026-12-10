@@ -28,7 +28,7 @@ flowchart LR
 
   Admin["管理画面 admin/<br/>運営の手元のブラウザ"]
   Sites["施設の公式サイト"]
-  Claude["Claude API"]
+  Gemini["Vertex AI の Gemini"]
   Web["共有された URL のページ"]
   Maps["Google マップ"]
   Stores["App Store・Google Play"]
@@ -46,7 +46,7 @@ flowchart LR
   FN -- "OGP を読む" --> Web
   Crawler -- "管理者の権限" --> FS
   Crawler --> Sites
-  Crawler -- "取り出し" --> Claude
+  Crawler -- "取り出し" --> Gemini
   Admin -- "adminConsole だけ" --> FN
   Admin --> Auth
   CI --> Firebase
@@ -131,7 +131,7 @@ sequenceDiagram
   participant GHA as GitHub Actions
   participant C as crawler
   participant Site as 施設の公式サイト
-  participant AI as Claude API
+  participant AI as Vertex AI の Gemini
   participant FS as Firestore
   actor Op as 運営
   participant FN as buildEventFeeds

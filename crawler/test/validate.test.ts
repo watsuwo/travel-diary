@@ -19,7 +19,7 @@ function candidate(overrides: Partial<CandidateEvent> = {}): CandidateEvent {
     ticketUrl: null,
     cancelled: false,
     evidence: { title: '秋の版画展', period: '会期：2026年11月1日（日）〜11月30日（月）' },
-    via: 'claude',
+    via: 'ai',
     ...overrides,
   };
 }
