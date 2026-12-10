@@ -2,10 +2,10 @@
 # cron は UTC。日本時間では、毎日 3:17、木曜 15:07 (20 時の「今週末のイベント」の知らせの前)、土日 6:07 (今日・明日に開くイベントの取り直し)。
 # 本番の Firestore に書くので、main のコードで動かす (定期実行は既定のブランチ dev で起きるため、main を取り出す)。
 # リポジトリの変数 FIREBASE_PROJECT_ID がなければ何もしない。要るもの:
-#   secrets.FIREBASE_SERVICE_ACCOUNT_JSON  Firestore に書けるサービスアカウント (deploy-backend.yml と同じもの)
-#   secrets.ANTHROPIC_API_KEY              (任意) JSON-LD のないページからイベントを取り出す Claude API。なければ JSON-LD のあるページだけを読む
+#   secrets.FIREBASE_SERVICE_ACCOUNT_JSON  Firestore に書き、Vertex AI の Gemini を呼べるサービスアカウント (deploy-backend.yml と同じもの。ロール「Agent Platform ユーザー」が要る)
 #   vars.CRAWLER_CONTACT                   User-Agent に入れる連絡先 (サポートのページの URL)
-#   vars.CLAUDE_MODEL                      (任意) 取り出しのモデル
+#   vars.GEMINI_MODEL                      (任意) 取り出しのモデル
+#   vars.EXTRACT_WITH_AI                   (任意) false なら AI を使わず、JSON-LD のあるページだけを読む
 name: イベントの収集
 
 on:
@@ -69,6 +69,6 @@ jobs:
         env:
           COMMAND: ${{ steps.command.outputs.name }}
           FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CRAWLER_CONTACT: ${{ vars.CRAWLER_CONTACT }}
-          CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          EXTRACT_WITH_AI: ${{ vars.EXTRACT_WITH_AI }}

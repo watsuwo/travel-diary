@@ -6,7 +6,8 @@
 
 - 木曜 20 時の「今週末のイベント」の知らせから逆算して日程を組む。知らせの時点で、今週末のイベントは運営の確認と直前の取り直しを終えている
 - 本文が変わったページだけ取り出す。構造化データ (schema.org の `Event` の JSON-LD) があれば、それを読む
-- AI (Claude API) での取り出しは任意。`ANTHROPIC_API_KEY` がなければ使わず、JSON-LD のないページは読まずに巡回の記録に残す(失敗には数えない)。そうしたサイトのイベントは、運営が手で足すか、JSON-LD のある詳細ページを巡回先にする。2026-12-10 に、API のクレジットを買わずに始めるため、キーなしでも動くようにした
+- JSON-LD のないページは、Vertex AI の Gemini(既定は `gemini-3.5-flash`)で取り出す。認証は Firestore と同じサービスアカウントで、API キーは要らない。料金は Firebase と同じ Google Cloud の請求に後払いで乗る。2026-12-10 に、前払いのクレジットが要る Claude API から替えた
+- `EXTRACT_WITH_AI=false` なら AI を使わず、JSON-LD のないページは読まずに巡回の記録に残す(失敗には数えない)
 - 間違ったイベントを出すより、出さない方を選ぶ。消えた・取れない・会期が変わった、のどれかに当たるものは一覧に出さない
 - 巡回は GitHub Actions、アプリに配る一覧を作るのは Cloud Functions(毎時の `buildEventFeeds`)、知らせるのも Cloud Functions(木曜 20 時の `sendWeekendEvents`)に分ける。Actions の定期実行は遅れることがあるが、巡回は数日前倒しで進めるので影響が小さい
 
@@ -57,7 +58,7 @@ JavaScript で描くサイト(候補の `needs_browser` が `true` のもの。�
 1. **取得**: `fetch` で取る(ブラウザでは描かない)。同じサイトへは 1 秒に 1 回まで、robots.txt に従い、連絡先入りの User-Agent を付ける。リダイレクトは自分でたどり、先ごとに http・https であること、インターネットのアドレスであること(GitHub Actions の内側のサービスなどを読ませない)、robots.txt が止めていないことを確かめる。接続のときの名前引きも、インターネットのアドレスだけを返す(確かめたあとに名前の向き先を替える手口を防ぐ)。詳細ページは、登録した巡回先と同じホストのものだけ
 2. **本文のハッシュ**: 本文の文字からハッシュを作って前回と比べる。同じなら取り出しを飛ばし、そのページのイベントの `lastSeenAt` だけ進める
 3. **構造化データを先に見る**: schema.org の `Event`(JSON-LD)があれば、AI を使わずに読む
-4. **Claude で取り出す**(`ANTHROPIC_API_KEY` があるときだけ): 名称・会期・休館日・時間・料金・ジャンル・予約の要否・チケットの URL・中止の告知。各項目に根拠の原文を添えさせる。キーがなければ、JSON-LD のないページは「構造化データ (JSON-LD) のイベントがない」と巡回の記録に残して飛ばす(本文のハッシュは進めないので、キーを入れたら次の巡回で取り出す)
+4. **Gemini で取り出す**: 名称・会期・休館日・時間・料金・ジャンル・予約の要否・チケットの URL・中止の告知。決まった形の JSON で返させ、各項目に根拠の原文を添えさせる。`EXTRACT_WITH_AI=false` なら、JSON-LD のないページは「構造化データ (JSON-LD) のイベントがない」と巡回の記録に残して飛ばす(本文のハッシュは進めないので、AI を戻したら次の巡回で取り出す)
 5. **確かめる**: 終了日が開始日より前・会期が 1 年を超える・終了日が過ぎた・根拠の原文が本文にない・タイトルが根拠のタイトルの原文にない、のどれかなら保存せず、巡回の記録に残す
 6. **保存**: 同じページの同じイベントがあれば書き換える。公開済みのイベントの会期・休館日・タイトル・料金・チケットの URL が変わったら、確認待ちに戻す(運営が `reviewedAt` も変えて直すときは戻さない)。なければ確認待ちで足す(`autoPublish` の巡回先なら公開で足す)。タイトル・会場・会期が同じイベントがほかの巡回先にあれば足さない
 7. **巡回先の記録**: 一覧ページが取れたら `lastSuccessAt` を巡回の開始時刻に、`consecutiveFailures` を 0 にする
@@ -91,11 +92,13 @@ JavaScript で描くサイト(候補の `needs_browser` が `true` のもの。�
 
 | 種類 | 名前 | 中身 |
 | --- | --- | --- |
-| Secrets | `FIREBASE_SERVICE_ACCOUNT_JSON` | Firestore に書けるサービスアカウント(`deploy-backend.yml` と同じもの。分けるなら「Cloud Datastore ユーザー」だけのものを作る) |
-| Secrets | `ANTHROPIC_API_KEY` | (任意) Claude API のキー。なければ JSON-LD のあるページだけを読む |
+| Secrets | `FIREBASE_SERVICE_ACCOUNT_JSON` | Firestore に書き、Gemini を呼べるサービスアカウント(`deploy-backend.yml` と同じ `github-deploy`。ロール「Agent Platform ユーザー」(`roles/aiplatform.user`)を 2026-12-10 に付けた。分けるなら「Cloud Datastore ユーザー」と「Agent Platform ユーザー」だけのものを作る) |
 | Variables | `FIREBASE_PROJECT_ID` | `odekake-techo` |
 | Variables | `CRAWLER_CONTACT` | User-Agent に入れる連絡先(サポートのページの URL) |
-| Variables | `CLAUDE_MODEL` | 取り出しのモデルを変えるときだけ。なければ `claude-opus-5-5` |
+| Variables | `GEMINI_MODEL` | 取り出しのモデルを変えるときだけ。なければ `gemini-3.5-flash`。版の引退の日は [Vertex AI のモデルの版](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions)で見る |
+| Variables | `EXTRACT_WITH_AI` | `false` なら AI を使わない |
+
+- Google Cloud のプロジェクトで Agent Platform API(`aiplatform.googleapis.com`、もとの Vertex AI API)を有効にしてある(2026-12-10)
 
 ## 未確認のこと
 

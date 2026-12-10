@@ -11,7 +11,7 @@ const FAILURE_ALERT_THRESHOLD = 3;
 export interface Deps {
   store: EventStore;
   fetcher: PoliteFetcher;
-  /** Claude での取り出し。API キーがなければ null (JSON-LD のあるページだけを読む)。 */
+  /** Gemini での取り出し。切ってあれば null (JSON-LD のあるページだけを読む)。 */
   extractor: EventExtractor | null;
   today: string;
 }

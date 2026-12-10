@@ -1,4 +1,4 @@
-import Anthropic from '@anthropic-ai/sdk';
+import { FinishReason, GoogleGenAI } from '@google/genai';
 import { GENRES, type CandidateEvent, type Genre } from './types.ts';
 
 // 本文がこれより長いページは抽出しない。切り詰めると会期などを取りこぼすため、記録して運営に任せる。
@@ -88,13 +88,27 @@ interface ExtractedEvent {
 
 export class ExtractionError extends Error {}
 
+/** Gemini の呼び出しのうち、使うところだけ (テストで差し替える)。 */
+export interface GenerateClient {
+  models: Pick<GoogleGenAI['models'], 'generateContent'>;
+}
+
+/**
+ * JSON-LD のないページから、Vertex AI の Gemini でイベントを取り出す。
+ * 認証は Firestore と同じサービスアカウント (GOOGLE_APPLICATION_CREDENTIALS)。ロール「Agent Platform ユーザー」(roles/aiplatform.user) が要る。
+ */
 export class EventExtractor {
-  private readonly client: Anthropic;
+  private readonly client: GenerateClient;
   private readonly model: string;
 
-  constructor(model: string, client: Anthropic = new Anthropic()) {
+  constructor(model: string, client: GenerateClient) {
     this.client = client;
     this.model = model;
+  }
+
+  /** Vertex AI につなぐ。location の global は、混んでいないリージョンに回してくれる。 */
+  static vertex(model: string, project: string, location = 'global'): EventExtractor {
+    return new EventExtractor(model, new GoogleGenAI({ vertexai: true, project, location }));
   }
 
   async extract(page: { url: string; text: string; venueName: string; today: string }): Promise<CandidateEvent[]> {
@@ -102,32 +116,29 @@ export class EventExtractor {
       throw new ExtractionError(`本文が長すぎる（${page.text.length} 文字）`);
     }
 
-    const response = await this.client.beta.messages.create({
+    const response = await this.client.models.generateContent({
       model: this.model,
-      max_tokens: 16000,
-      // 安全上の理由で断られたときは、サーバー側で別のモデルに回す。
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
-      output_config: {
-        effort: 'medium',
-        format: { type: 'json_schema', schema: OUTPUT_SCHEMA },
+      contents: `今日の日付: ${page.today}\n会場: ${page.venueName}\nURL: ${page.url}\n\n<page>\n${page.text}\n</page>`,
+      config: {
+        systemInstruction: SYSTEM_PROMPT,
+        responseMimeType: 'application/json',
+        responseJsonSchema: OUTPUT_SCHEMA,
+        maxOutputTokens: 16000,
+        temperature: 0,
       },
-      system: SYSTEM_PROMPT,
-      messages: [
-        {
-          role: 'user',
-          content: `今日の日付: ${page.today}\n会場: ${page.venueName}\nURL: ${page.url}\n\n<page>\n${page.text}\n</page>`,
-        },
-      ],
     });
 
-    if (response.stop_reason === 'refusal') {
-      throw new ExtractionError('抽出を断られた');
+    if (response.promptFeedback?.blockReason) {
+      throw new ExtractionError(`抽出を断られた（${response.promptFeedback.blockReason}）`);
     }
-    if (response.stop_reason === 'max_tokens') {
+    const finish = response.candidates?.[0]?.finishReason;
+    if (finish === FinishReason.MAX_TOKENS) {
       throw new ExtractionError('出力が上限で切れた');
     }
-    const text = response.content.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('');
+    if (finish !== undefined && finish !== FinishReason.STOP) {
+      throw new ExtractionError(`抽出を断られた（${finish}）`);
+    }
+    const text = response.text ?? '';
     let parsed: { events: ExtractedEvent[] };
     try {
       parsed = JSON.parse(text) as { events: ExtractedEvent[] };
@@ -148,7 +159,7 @@ export class EventExtractor {
       ticketUrl: e.ticket_url,
       cancelled: e.cancelled,
       evidence: e.evidence,
-      via: 'claude',
+      via: 'ai',
     }));
   }
 }
