@@ -820,10 +820,12 @@ describe('firestore.rules', () => {
       await assertSucceeds(db(ALICE).doc(`pairs/${PAIR}`).update({ eventRegion: 'tokyo' }));
       await assertSucceeds(db(BOB).doc(`pairs/${PAIR}`).update({ eventRegion: firebase.firestore.FieldValue.delete() }));
       await assertSucceeds(db(BOB).doc(`pairs/${PAIR}`).update({ eventRegion: null }));
-      await assertFails(db(ALICE).doc(`pairs/${PAIR}`).update({ eventRegion: 'osaka' }), '一覧のない都道府県');
+      // 一覧のない都道府県
+      await assertFails(db(ALICE).doc(`pairs/${PAIR}`).update({ eventRegion: 'osaka' }));
       await assertFails(db(ALICE).doc(`pairs/${PAIR}`).update({ eventRegion: '../users/x' }));
       await assertFails(db(ALICE).doc(`pairs/${PAIR}`).update({ eventRegion: 13 }));
-      await assertFails(db(EVE).doc(`pairs/${PAIR}`).update({ eventRegion: 'tokyo' }), 'ペアでない人');
+      // ペアでない人
+      await assertFails(db(EVE).doc(`pairs/${PAIR}`).update({ eventRegion: 'tokyo' }));
       // やめた週末の案の設定 (weekend) は、もう書けない
       await assertFails(db(ALICE).doc(`pairs/${PAIR}`).update({ 'weekend.active': true }));
     });
