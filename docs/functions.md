@@ -112,7 +112,7 @@ App Check は求めない(Web の管理画面は登録していない)。運営�
 | 関数 | いつ | すること |
 | --- | --- | --- |
 | `flushNotificationQueue` | 毎時 | 朝になった人に、夜のあいだにためた通知を送る |
-| `sendScheduledNotifications` | 毎時 | 各自の時間帯で 9 時・20 時になった人に、予定の前日・翌朝の「思い出にする？」・記念日・1 年前の今日・削除の予告を送る。全部のペアは読まない: `meta/notificationZones` から、いま 9 時・20 時の時間帯を選び、その時間帯の人(`users` の `notifications.timeZone`)と、その人が入っているペアだけを読む |
+| `sendScheduledNotifications` | 毎時 | 各自の時間帯で 9 時・20 時になった人に、予定の前日・翌朝の「思い出にする？」・記念日・1 年前の今日・削除の予告を送る。1 年前の通知は写真の有無によらず思い出の詳細を案内する。全部のペアは読まない: `meta/notificationZones` から、いま 9 時・20 時の時間帯を選び、その時間帯の人(`users` の `notifications.timeZone`)と、その人が入っているペアだけを読む |
 | `purgeUnpairedPairs` | 毎日 4 時(東京) | 解除から 30 日たったペアの、ペアの下と写真を消す(1 回に 100 ペアまで) |
 | `sendWeekendSuggestions` | 木曜 20 時(東京) | 週末の案を使っているペアの今週末の案を作り、作れたらふたりに知らせる。地域のイベント・スポット・収集元は、1 回の実行で地域ごとに 1 回だけ読む(`sharedMaterials`) |
 

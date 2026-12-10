@@ -33,7 +33,7 @@ import 'unpair_screen.dart';
 import 'weekend_card.dart';
 import 'app_mark.dart';
 
-/// 02 ホーム (docs/DESIGN.md「02 ホーム: 見た目」)。いちばん上はおでかけの状態で主役を変え (次のおでかけは切符)、
+/// 02 ホーム (docs/DESIGN.md「02 ホーム: 見た目」)。いちばん上はおでかけの状態で主役を変え (次のおでかけは見出しにまとめる)、
 /// その下に今日の質問 (答えるまで)・これから・やること・相手の新着・あの日のこと。
 /// どの節もカードにのせず、地の上に見出しと細い線で並べる (面にのせるのは、予定がないときの上の面と招待だけ)。
 /// ペアを解除したあとは、これらを出さずに、削除までの日数と書き出しだけを出す。
@@ -107,18 +107,20 @@ class HomeTab extends ConsumerWidget {
     final date = justWent?.date ?? next?.date;
     final leadingToday = todayItems.isNotEmpty && !nextIsToday;
     final showHeader = hasRoomForHeader(context);
-    final showDate = showHeader && date != null && !leadingToday;
+    final planInHeader =
+        showHeader && !leadingToday && justWent == null && next != null;
+    final hero = HomeHero(
+      next: next,
+      justWent: justWent,
+      inHeader: planInHeader,
+      suggestionInHeader: showHeader && !leadingToday && date == null,
+    );
     final content = <Widget>[
       if (todayItems.isNotEmpty && !nextIsToday) ...[
         todayCard,
         const SizedBox(height: 16),
       ],
-      HomeHero(
-        next: next,
-        justWent: justWent,
-        dateInHeader: showDate,
-        suggestionInHeader: showHeader && !leadingToday && date == null,
-      ),
+      if (!planInHeader) hero,
       if (todayItems.isNotEmpty && nextIsToday) todayCard,
       // 相手がまだいなければ、招待がいちばん大事なので、すぐ下に置く
       if (!pair.isComplete) _InviteCard(pair: pair),
@@ -259,60 +261,41 @@ class HomeTab extends ConsumerWidget {
             WavePanel(
               child: SafeArea(
                 bottom: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 18, 4),
-                  child: Column(
-                    children: [
-                      Text(
-                        l.appTitle,
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(color: Colors.white),
-                      ),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: showDate
-                                  ? ExcludeSemantics(
-                                      child: Padding(
-                                        padding: const EdgeInsets.only(
-                                          bottom: 12,
-                                        ),
-                                        child: TicketDate(
-                                          date,
-                                          size: 50,
-                                          highlight: true,
-                                        ),
-                                      ),
-                                    )
-                                  : Text(
-                                      leadingToday
-                                          ? formatDate(l, today)
-                                          : l.homeSuggestHeading,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .headlineSmall
-                                          ?.copyWith(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.w800,
-                                          ),
-                                    ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TabHeading(
+                      label: l.appTitle,
+                      pose: justWent != null
+                          ? PairPose.camera
+                          : next != null || leadingToday
+                          ? PairPose.walk
+                          : PairPose.map,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                      child: planInHeader
+                          ? hero
+                          : !leadingToday && date != null
+                          ? ExcludeSemantics(
+                              child: TicketDate(
+                                date,
+                                size: 32,
+                                highlight: true,
+                              ),
+                            )
+                          : Text(
+                              leadingToday
+                                  ? formatDate(l, today)
+                                  : l.homeSuggestHeading,
+                              style: Theme.of(context).textTheme.headlineSmall
+                                  ?.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w800,
+                                  ),
                             ),
-                          ),
-                          WalkingPair(
-                            justWent != null
-                                ? PairPose.camera
-                                : next != null || leadingToday
-                                ? PairPose.walk
-                                : PairPose.map,
-                            width: (MediaQuery.sizeOf(context).width * .32)
-                                .clamp(76.0, 136.0),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -699,7 +682,7 @@ class _InviteCard extends ConsumerWidget {
           ? formatInviteCode(pair.inviteCode)
           : formatInviteToken(pair.inviteCode, photoKey),
     );
-    // 切符はおでかけだけに使うので、招待は細い線の面 (カードのテーマ) にのせる
+    // 招待は細い線の面にのせる
     return Card(
       margin: const EdgeInsets.only(top: 16),
       child: Padding(

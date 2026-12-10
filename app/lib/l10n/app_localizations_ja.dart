@@ -2078,6 +2078,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String ticketNumberSemantics(int number) {
-    return '$number枚目の切符';
+    return '$number件目の思い出';
   }
 }

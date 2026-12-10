@@ -67,6 +67,13 @@ test('中身を出すときは名前を出し、出さないときは出さな�
   }
 });
 
+test('1年前の通知は写真がない思い出にも使え、中身を隠すと本文も出さない', () => {
+  const v = { partner: 'けんた', memory: '海辺を散歩' };
+  assert.equal(buildMessage('onThisDay', v, ja).body, 'その日の思い出を見返せます。');
+  assert.equal(buildMessage('onThisDay', v, { lang: 'en', hideContent: false }).body, 'Look back on that day together.');
+  assert.equal(buildMessage('onThisDay', v, jaHidden).body, '');
+});
+
 test('まとめた保存は件数を出す', () => {
   assert.deepEqual(buildMessage('placeSaved', { partner: 'さき', place: '海辺のカフェ', count: 3 }, ja), {
     title: 'さきが行きたい場所を3件保存しました',

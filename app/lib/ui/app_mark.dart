@@ -9,6 +9,49 @@ import 'theme.dart';
 bool hasRoomForHeader(BuildContext context) =>
     MediaQuery.sizeOf(context).height >= 640;
 
+/// ホームを含む全タブで、タイトルの位置を端末の安全領域から揃える。
+class TabHeading extends StatelessWidget {
+  const TabHeading({super.key, required this.label, this.pose});
+  static const height = 72.0;
+  final String label;
+  final PairPose? pose;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: height,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (pose case final illustration?)
+            WalkingPair(
+              illustration,
+              width: MediaQuery.textScalerOf(context).scale(24) < 34 ? 94 : 62,
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
 enum PairPose { walk, map, search, camera, flag, question }
 
 /// 隣の見出しや操作の読み上げを邪魔しない装飾。原画は 160 × 96。

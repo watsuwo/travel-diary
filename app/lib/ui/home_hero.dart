@@ -1,4 +1,4 @@
-// 02 ホームのいちばん上 (次のおでかけの切符) と、今日の質問・これからの節 (docs/DESIGN.md「02 ホーム: 見た目」)。
+// 02 ホームのいちばん上 (次のおでかけ) と、今日の質問・これからの節 (docs/DESIGN.md「02 ホーム: 見た目」)。
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,17 +29,17 @@ List<Place> suggestionPlaces(AppData data, Map<String, PlaceVisit> visits) =>
     );
 
 /// ホームのいちばん上。おでかけの状態で、主役を 1 つにする:
-/// 終わった直後は予定の面に「思い出にする」、予定があれば次のおでかけの切符 (半券にあと何日)、
-/// なければ空いている週末と行きたい場所 1 つ (まだ切符ではないので、細い線の面にのせる)。
+/// 終わった直後は予定の面に「思い出にする」、予定があれば次のおでかけと残り日数、
+/// なければ空いている週末と行きたい場所 1 つ。
 class HomeHero extends ConsumerStatefulWidget {
   const HomeHero({
     super.key,
     required this.next,
     required this.justWent,
-    this.dateInHeader = false,
+    this.inHeader = false,
     this.suggestionInHeader = false,
   });
-  final bool dateInHeader;
+  final bool inHeader;
   final bool suggestionInHeader;
 
   final Plan? next;
@@ -67,7 +67,7 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
     );
   }
 
-  /// 場所の名前 (切符の中で大きく)。
+  /// 場所の名前。
   TextStyle? _big(BuildContext context) =>
       Theme.of(context).textTheme.headlineSmall?.copyWith(
         color: Theme.of(context).colorScheme.onSurface,
@@ -152,63 +152,107 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
     );
   }
 
-  /// A. 予定がある: 次のおでかけの切符。左に札・場所・日付、右の半券にあと何日。押すとカレンダーのその日。
+  /// 行き先、残り日数、日時をまとめて押せるようにする。
   Widget _planned(BuildContext context, Plan p) {
     final l = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final today = ref.watch(clockProvider)();
-    return TicketFace(
+    final days = daysUntil(p.date, today);
+    final header = widget.inHeader;
+    final ink = header ? Colors.white : scheme.onSurface;
+    void open() => ref.read(homeRequestProvider.notifier).showDay(p.date);
+    return Semantics(
       key: const Key('home.nextPlan'),
-      onTap: () => ref.read(homeRequestProvider.notifier).showDay(p.date),
-      // 読み上げは「場所、5月4日(土)・あと3日、10:00開始」とまとめて読む
-      semanticLabel: [
+      label: [
         p.title,
         formatDateWithRelative(l, p.date, today),
         if (p.startTime case final time?) l.ticketStartsAt(time),
       ].join('、'),
-      stubWidth: 96,
-      stub: ExcludeSemantics(child: TicketCountdown(daysUntil(p.date, today))),
-      child: ExcludeSemantics(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            TicketLabel(l.homeNextPlanHeading),
-            const SizedBox(height: 12),
-            Text(
-              p.title,
-              style: _big(context),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+      button: true,
+      excludeSemantics: true,
+      onTap: open,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: open,
+          borderRadius: BorderRadius.circular(AppTheme.radius),
+          child: Padding(
+            padding: EdgeInsets.only(
+              top: header ? 0 : 8,
+              bottom: header ? 4 : 16,
             ),
-            if (!widget.dateInHeader || p.startTime != null)
-              const SizedBox(height: 10),
-            Wrap(
-              spacing: 12,
-              runSpacing: 4,
-              crossAxisAlignment: WrapCrossAlignment.end,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (!widget.dateInHeader)
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: TicketDate(p.date),
-                  ),
-                if (p.startTime case final time?)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 1),
-                    child: Text(
-                      time,
-                      style: AppTheme.numerals(
-                        22,
-                        color: scheme.onSurfaceVariant,
-                        weight: FontWeight.w500,
-                        height: 1,
+                Wrap(
+                  spacing: 14,
+                  children: [
+                    Text(
+                      l.homeNextPlanHeading,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: header ? AppTheme.mint : scheme.onSurfaceVariant,
                       ),
                     ),
+                    Text(
+                      days == 0
+                          ? l.relativeToday
+                          : days == 1
+                          ? l.relativeTomorrow
+                          : l.relativeInDays(days),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: header ? AppTheme.pink : scheme.tertiary,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        p.title,
+                        style: _big(context)?.copyWith(
+                          color: ink,
+                          fontSize: header ? 32 : 26,
+                          fontWeight: FontWeight.w800,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Icon(Icons.chevron_right, color: ink),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 10, bottom: 6),
+                  child: Wrap(
+                    spacing: 14,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      TicketDate(p.date, size: 22, highlight: header),
+                      if (p.startTime case final time?)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.schedule_outlined, size: 18, color: ink),
+                            const SizedBox(width: 5),
+                            Flexible(
+                              child: Text(
+                                time,
+                                style: AppTheme.numerals(23, color: ink),
+                              ),
+                            ),
+                          ],
+                        ),
+                    ],
                   ),
+                ),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -249,20 +293,9 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
         );
     }
 
-    // 予定がないときも、まだ行き先の入っていない切符の形で出す。半券は、空いている日まであと何日 (薄い色)
     return TicketFace(
       key: const Key('home.suggest'),
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
-      stubWidth: 84,
-      stub: day == null
-          ? null
-          : ExcludeSemantics(
-              child: TicketCountdown(
-                daysUntil(day, today),
-                size: 44,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -271,17 +304,24 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
             const SizedBox(height: 10),
           ],
           if (day != null)
-            Text(
-              // 「11月28日(土)は / 予定なし」の位置でだけ折る
-              keepLastPhrase(
-                l.homeSuggestFreeDay(formatDate(l, day)),
-                marks: const ['は'],
-              ),
-              key: const Key('home.suggest.day'),
-              style: theme.textTheme.titleLarge?.copyWith(
-                color: scheme.onSurface,
-                fontWeight: FontWeight.w700,
-              ),
+            Wrap(
+              spacing: 12,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  // 「11月28日(土)は / 予定なし」の位置でだけ折る
+                  keepLastPhrase(
+                    l.homeSuggestFreeDay(formatDate(l, day)),
+                    marks: const ['は'],
+                  ),
+                  key: const Key('home.suggest.day'),
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: scheme.onSurface,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                DaysLeft(daysUntil(day, today)),
+              ],
             ),
           const SizedBox(height: 10),
           if (place == null) ...[
@@ -305,7 +345,6 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
           ] else ...[
             // 候補の場所。アイコンは丸の面にのせず、上下を細い線で区切る
             const Divider(height: 1),
-            // 切符の中は高さを中身から決める (IntrinsicHeight) ので、ListTile ではなく行で組む
             Padding(
               key: Key('home.suggest.place.${place.id}'),
               padding: const EdgeInsets.symmetric(vertical: 12),
