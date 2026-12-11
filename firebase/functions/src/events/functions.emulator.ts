@@ -49,7 +49,8 @@ test('出してよいイベントの、出してよい項目だけを都道府�
   await db.doc('events/new').set({ regionId: 'tokyo', status: 'published', title: 'new', startsOn: '2026-12-12', endsOn: '2026-12-12', closedDates: [] });
   await rebuildFeeds(db, NOW);
   const events = (await db.doc('eventFeeds/tokyo').get()).get('events') as { id: string; addedOn: string | null }[];
-  assert.deepEqual(events.map((e) => [e.id, e.addedOn]), [['new', '2026-12-10'], ['open', null]]);
+  // 始まりが近い順 (open は始まっているので今日として数える)
+  assert.deepEqual(events.map((e) => [e.id, e.addedOn]), [['open', null], ['new', '2026-12-10']]);
 });
 
 test('木曜の知らせは、都道府県を選んだペアの人に、今週末に開いている数を送る。解除したペアと、切った人には送らない', async () => {

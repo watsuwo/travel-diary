@@ -184,12 +184,13 @@ service cloud.firestore {
             : !changedKeys().hasAny(['createdAt']));
       }
 
-      // 行きたい場所 { name, tag, addedBy, createdAt, updatedAt, url, address, lat, lng, area, eventId, endsOn }。tag は任意 (なし・null か 5 つのどれか)。area は位置の都道府県・市区町村 (なくてもよい)。
-      // イベントから入れたものは、イベントの ID (eventId) と会期の終わり (endsOn) を持つ (なくてもよい)。ふたりとも中身を直せる
+      // 行きたい場所 { name, tag, addedBy, createdAt, updatedAt, url, address, lat, lng, area, eventId, startsOn, endsOn }。tag は任意 (なし・null か 5 つのどれか)。area は位置の都道府県・市区町村 (なくてもよい)。
+      // イベントから入れたものは、イベントの ID (eventId) と会期の始まり・終わり (startsOn・endsOn) を持つ (なくてもよい)。ふたりとも中身を直せる
       match /places/{placeId} {
         allow create, update: if writable() && author('addedBy') && stamped() &&
-          changedKeys().hasOnly(['name', 'tag', 'addedBy', 'createdAt', 'updatedAt', 'url', 'address', 'lat', 'lng', 'area', 'eventId', 'endsOn']) &&
+          changedKeys().hasOnly(['name', 'tag', 'addedBy', 'createdAt', 'updatedAt', 'url', 'address', 'lat', 'lng', 'area', 'eventId', 'startsOn', 'endsOn']) &&
           optStr(request.resource.data, 'eventId', 100) &&
+          optDay(request.resource.data, 'startsOn') &&
           optDay(request.resource.data, 'endsOn') &&
           str(request.resource.data.get('name', ''), 1, 200) &&
           (request.resource.data.get('tag', null) == null ||

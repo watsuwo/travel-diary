@@ -844,13 +844,15 @@ describe('firestore.rules', () => {
       await assertFails(db(ALICE).doc(`pairs/${PAIR}`).update({ eventRegion: 'tokyo' }));
     });
 
-    it('イベントから入れた行きたい場所は、イベントの ID と会期の終わりを持てる (形は確かめる)', async () => {
-      const fromEvent = { name: '紙と光', tag: 'sightseeing', url: 'https://museum.example/a', eventId: 'e1', endsOn: '2024-05-21' };
+    it('イベントから入れた行きたい場所は、イベントの ID と会期の始まり・終わりを持てる (形は確かめる)', async () => {
+      const fromEvent = { name: '紙と光', tag: 'sightseeing', url: 'https://museum.example/a', eventId: 'e1', startsOn: '2024-05-01', endsOn: '2024-05-21' };
       await assertSucceeds(db(ALICE).doc(`pairs/${PAIR}/places/ev`).set(place(ALICE, fromEvent)));
       await assertSucceeds(db(BOB).doc(`pairs/${PAIR}/places/ev`).update({ endsOn: null, updatedAt: now() }));
       await assertFails(db(ALICE).doc(`pairs/${PAIR}/places/ev2`).set(place(ALICE, { ...fromEvent, endsOn: '5月21日' })));
       await assertFails(db(ALICE).doc(`pairs/${PAIR}/places/ev2`).set(place(ALICE, { ...fromEvent, eventId: 'x'.repeat(101) })));
-      await assertFails(db(ALICE).doc(`pairs/${PAIR}/places/ev2`).set(place(ALICE, { ...fromEvent, startsOn: '2024-05-01' })));
+      await assertFails(db(ALICE).doc(`pairs/${PAIR}/places/ev2`).set(place(ALICE, { ...fromEvent, startsOn: '5月1日' })));
+      // 決めた項目のほかは書けない
+      await assertFails(db(ALICE).doc(`pairs/${PAIR}/places/ev2`).set(place(ALICE, { ...fromEvent, startsAt: '2024-05-01' })));
     });
 
     it('やめた週末の案 (suggestions) は、ペアの人も読めない', async () => {

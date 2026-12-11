@@ -42,9 +42,14 @@ const EVENT_TYPE_GENRES: Record<string, Genre> = {
   FoodEvent: 'food',
   EducationEvent: 'workshop',
   SaleEvent: 'shopping',
+  TheaterEvent: 'stage',
+  DanceEvent: 'stage',
+  ComedyEvent: 'stage',
+  Festival: 'festival',
+  SportsEvent: 'sports',
 };
 
-const EVENT_TYPES = new Set(['Event', 'Festival', 'TheaterEvent', ...Object.keys(EVENT_TYPE_GENRES)]);
+const EVENT_TYPES = new Set(['Event', ...Object.keys(EVENT_TYPE_GENRES)]);
 
 function typesOf(node: Record<string, unknown>): string[] {
   const type = node['@type'];

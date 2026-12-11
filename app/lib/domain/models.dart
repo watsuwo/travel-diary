@@ -207,6 +207,9 @@ class const Place({
   /// イベントの一覧から入れたなら、そのイベントの ID (同じイベントを 2 回入れないため)。
   final String? eventId,
 
+  /// イベントの会期の始まり。「この日行く」の候補をこの日から出し、始まる前は会期の範囲を出す (2026-12-11)。
+  final DateTime? startsOn,
+
   /// イベントの会期の終わり。過ぎたら「行きたい」から外し、「すべて」で「会期終了」を付ける (docs/DESIGN.md「イベント」)。
   final DateTime? endsOn,
 }) {
@@ -237,6 +240,7 @@ class const Place({
     location: clearLocation ? null : location ?? this.location,
     area: clearArea ? null : area ?? this.area,
     eventId: eventId,
+    startsOn: startsOn,
     endsOn: endsOn,
   );
 
@@ -256,6 +260,7 @@ class const Place({
     'area': area?.toJson(),
     // イベントから入れた場所だけにある
     'eventId': ?eventId,
+    if (startsOn case final day?) 'startsOn': ymd(day),
     if (endsOn case final day?) 'endsOn': ymd(day),
   };
 
@@ -271,6 +276,7 @@ class const Place({
     location: PlaceLocation.tryParse(j['lat'], j['lng']),
     area: PlaceArea.tryParse(j['area']),
     eventId: j['eventId'] is String ? j['eventId'] as String : null,
+    startsOn: parseDayKey(j['startsOn']),
     endsOn: parseDayKey(j['endsOn']),
   );
 }
