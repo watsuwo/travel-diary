@@ -6,6 +6,7 @@ import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/ui/calendar_tab.dart';
 import 'package:odekake_techo/ui/memory_detail_screen.dart';
 import 'package:odekake_techo/ui/place_detail_screen.dart';
+import 'package:odekake_techo/ui/plan_detail_screen.dart';
 
 import '../support/fakes.dart';
 import 'flow_test.dart' show openTab;
@@ -137,7 +138,7 @@ void main() {
     expect(find.byType(MemoryDetailScreen), findsNothing);
   });
 
-  testWidgets('予定: カレンダーから開いたシートで、やめるなら残り、削除すると消える', (t) async {
+  testWidgets('予定: カレンダーから開いた詳細の「⋯」で、やめるなら残り、削除すると消えて詳細が閉じる', (t) async {
     final repo = MemoryAppRepository(data());
     await t.pumpWidget(testApp(testOverrides(repo: repo)));
     await t.pumpAndSettle();
@@ -152,7 +153,7 @@ void main() {
           )
           .first,
     );
-    // 予定を開き、編集のシートの「⋯」から消す (カレンダーの行には置かない)
+    // 予定の詳細を開き、右上の「⋯」から消す (カレンダーの行には置かない)
     Future<void> openSheet() async {
       await t.ensureVisible(find.byKey(const Key('calendar.plan.p1')));
       await t.pumpAndSettle();
@@ -161,9 +162,9 @@ void main() {
     }
 
     Future<void> tapDelete() async {
-      await t.tap(find.byKey(const Key('plan.more')));
+      await t.tap(find.byKey(const Key('planDetail.more')));
       await t.pumpAndSettle();
-      await t.tap(find.byKey(const Key('plan.delete')));
+      await t.tap(find.byKey(const Key('planDetail.delete')));
     }
 
     await openSheet();
@@ -172,15 +173,15 @@ void main() {
     await t.tap(find.text('やめる'));
     await t.pumpAndSettle();
     expect(repo.data!.plans, hasLength(1));
-    // やめたら、シートは開いたまま
-    expect(find.byKey(const Key('plan.more')), findsOneWidget);
+    // やめたら、詳細は開いたまま
+    expect(find.byType(PlanDetailScreen), findsOneWidget);
 
     await tapDelete();
     await t.pumpAndSettle();
     await t.tap(find.widgetWithText(OutlinedButton, '削除'));
     await t.pumpAndSettle();
     expect(repo.data!.plans, isEmpty);
-    expect(find.byKey(const Key('plan.more')), findsNothing);
+    expect(find.byType(PlanDetailScreen), findsNothing);
   });
 
   /// 一覧で [row] を長押しし、確認で [confirm] ならそれを押す。
@@ -239,8 +240,8 @@ void main() {
     );
     await longPressDelete(t, plan, confirm: true);
     expect(repo.data!.plans, isEmpty);
-    // 編集のシートは開かない
-    expect(find.byKey(const Key('plan.more')), findsNothing);
+    // 予定の詳細は開かない
+    expect(find.byType(PlanDetailScreen), findsNothing);
   });
 
   testWidgets('長押し: 思い出のタイムラインから、確かめてから消せる', (t) async {

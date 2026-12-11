@@ -438,6 +438,18 @@
   "@placeOpenMap": {
     "description": "地図アプリで開くボタン"
   },
+  "placeRoute": "経路",
+  "@placeRoute": {
+    "description": "今いる場所からの道順を地図アプリで開くボタン"
+  },
+  "planDetailPlaces": "行く場所",
+  "@planDetailPlaces": {
+    "description": "予定の詳細の、行く場所の節の見出し"
+  },
+  "planDeleted": "この予定は削除されました",
+  "@planDeleted": {
+    "description": "開いている予定が削除されたとき"
+  },
   "placeOpenSource": "保存元を開く",
   "@placeOpenSource": {
     "description": "保存した URL を開くボタン"

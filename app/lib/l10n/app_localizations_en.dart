@@ -366,6 +366,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeOpenMap => 'Open in Maps';
 
   @override
+  String get placeRoute => 'Directions';
+
+  @override
+  String get planDetailPlaces => 'Places';
+
+  @override
+  String get planDeleted => 'This plan was deleted';
+
+  @override
   String get placeOpenSource => 'Open source link';
 
   @override

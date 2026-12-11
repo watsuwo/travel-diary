@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';
+import 'package:odekake_techo/data/map_links.dart';
 import 'package:odekake_techo/data/nearby_places.dart';
 import 'package:odekake_techo/data/place_search.dart';
 import 'package:odekake_techo/data/photo_picker.dart';
@@ -139,6 +140,7 @@ List<Override> testOverrides({
   PlaceSearch? placeSearch,
   PlaceAreaLookup? placeAreaLookup,
   NearbyPlaceSearch? nearbySearch,
+  List<({MapTarget target, bool route})>? openedMaps,
 }) => [
   appRepositoryProvider.overrideWithValue(repo),
   photoKeyStoreProvider.overrideWithValue(photoKeys ?? MemoryPhotoKeyStore()),
@@ -184,6 +186,11 @@ List<Override> testOverrides({
   // 逆の住所検索 (位置から地域) も端末の機能なので、渡さなければ何も見つからないことにする
   placeAreaLookupProvider.overrideWithValue(
     placeAreaLookup ?? (_, _) async => null,
+  ),
+  // 地図のアプリは開かずに、開こうとした先を openedMaps に記録する
+  mapOpenerProvider.overrideWithValue(
+    (target, {route = false}) async =>
+        openedMaps?.add((target: target, route: route)),
   ),
   // イベントは、渡さなければ使えない版 (Firebase につないでいない) と同じにする
   eventServiceProvider.overrideWithValue(events),
