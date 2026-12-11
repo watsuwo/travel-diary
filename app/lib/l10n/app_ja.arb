@@ -508,14 +508,9 @@
   "@memoryDeleteConfirm": {
     "description": "思い出を削除する確認の説明"
   },
-  "memoryAuthor": "{name}が残した思い出",
-  "@memoryAuthor": {
-    "description": "思い出を残した人",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
+  "memoryPhotoDeleteTitle": "この写真を削除しますか？",
+  "@memoryPhotoDeleteTitle": {
+    "description": "思い出の写真を大きく見る画面で、いま見ている 1 枚を削除する確認の見出し (説明は memoryDeleteConfirm)"
   },
   "memorySavePhotoTooltip": "写真を保存",
   "@memorySavePhotoTooltip": {
@@ -1556,17 +1551,9 @@
   "@memoryPlaceAdd": {
     "description": "思い出の行った場所: 選ぶ場所を足すボタン"
   },
-  "memoryPlaceMore": "{name}ほか{count}か所",
-  "@memoryPlaceMore": {
-    "description": "思い出の一覧: 行った場所が複数あるとき (先頭の場所の名前と、残りの数)",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
+  "memoryPlaceSeparator": "、",
+  "@memoryPlaceSeparator": {
+    "description": "思い出の一覧・カレンダー: 行った場所の名前をつなぐ区切り (江の島の水族館、鎌倉の大仏)"
   },
   "memoryPlaceLabel": "行った場所",
   "@memoryPlaceLabel": {
@@ -2490,28 +2477,6 @@
   "memoryTicketLabel": "行ったおでかけ",
   "@memoryTicketLabel": {
     "description": "思い出の詳細の上の半券の、左上の小さな札 (ホームの「次のおでかけ」と対になる)"
-  },
-  "ticketNumberPrefix": "No.",
-  "@ticketNumberPrefix": {
-    "description": "日付印の通し番号の頭 (No.6 の「No.」。数字は大きく別に出す)"
-  },
-  "ticketNumber": "No.{number}",
-  "@ticketNumber": {
-    "description": "思い出の切符の右上の通し番号。古い思い出から数える。数字は数字の書体",
-    "placeholders": {
-      "number": {
-        "type": "int"
-      }
-    }
-  },
-  "ticketNumberSemantics": "{number}件目の思い出",
-  "@ticketNumberSemantics": {
-    "description": "通し番号の読み上げ",
-    "placeholders": {
-      "number": {
-        "type": "int"
-      }
-    }
   },
   "eventsTitle": "イベント",
   "@eventsTitle": {

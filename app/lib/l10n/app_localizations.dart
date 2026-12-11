@@ -717,11 +717,11 @@ abstract class AppLocalizations {
   /// **'相手の思い出からも消え、元に戻せません。'**
   String get memoryDeleteConfirm;
 
-  /// 思い出を残した人
+  /// 思い出の写真を大きく見る画面で、いま見ている 1 枚を削除する確認の見出し (説明は memoryDeleteConfirm)
   ///
   /// In ja, this message translates to:
-  /// **'{name}が残した思い出'**
-  String memoryAuthor(String name);
+  /// **'この写真を削除しますか？'**
+  String get memoryPhotoDeleteTitle;
 
   /// 写真を端末の写真ライブラリに保存するボタンのツールチップ (写真を大きく見る画面)
   ///
@@ -1995,11 +1995,11 @@ abstract class AppLocalizations {
   /// **'場所を追加'**
   String get memoryPlaceAdd;
 
-  /// 思い出の一覧: 行った場所が複数あるとき (先頭の場所の名前と、残りの数)
+  /// 思い出の一覧・カレンダー: 行った場所の名前をつなぐ区切り (江の島の水族館、鎌倉の大仏)
   ///
   /// In ja, this message translates to:
-  /// **'{name}ほか{count}か所'**
-  String memoryPlaceMore(String name, int count);
+  /// **'、'**
+  String get memoryPlaceSeparator;
 
   /// 思い出の編集の、行きたい場所から行った場所を選ぶ欄の名前。選ぶと思い出の地図に出る
   ///
@@ -3176,24 +3176,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'行ったおでかけ'**
   String get memoryTicketLabel;
-
-  /// 日付印の通し番号の頭 (No.6 の「No.」。数字は大きく別に出す)
-  ///
-  /// In ja, this message translates to:
-  /// **'No.'**
-  String get ticketNumberPrefix;
-
-  /// 思い出の切符の右上の通し番号。古い思い出から数える。数字は数字の書体
-  ///
-  /// In ja, this message translates to:
-  /// **'No.{number}'**
-  String ticketNumber(int number);
-
-  /// 通し番号の読み上げ
-  ///
-  /// In ja, this message translates to:
-  /// **'{number}件目の思い出'**
-  String ticketNumberSemantics(int number);
 
   /// 設定の「おでかけの計画」の行と、13 イベントの設定の見出し (用語集の「イベント」)
   ///

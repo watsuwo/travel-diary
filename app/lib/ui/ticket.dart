@@ -117,31 +117,6 @@ class TicketLabel extends StatelessWidget {
   }
 }
 
-/// 切符の通し番号 ("No.12")。思い出の切符の右上に、数字の書体で小さく刷る。
-class TicketNumber extends StatelessWidget {
-  const TicketNumber(this.number, {super.key, this.color});
-
-  final int number;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    return Semantics(
-      label: l.ticketNumberSemantics(number),
-      excludeSemantics: true,
-      child: Text(
-        l.ticketNumber(number),
-        style: AppTheme.numerals(
-          16,
-          color: color ?? Theme.of(context).colorScheme.onSurfaceVariant,
-          height: 1,
-        ).copyWith(letterSpacing: 0.8),
-      ),
-    );
-  }
-}
-
 /// 切符の日付 ("12.6" を数字の書体で大きく、曜日を小さく)。
 class TicketDate extends StatelessWidget {
   const TicketDate(

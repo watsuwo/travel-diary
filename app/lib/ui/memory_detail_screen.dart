@@ -4,7 +4,6 @@ import '../data/photo_picker.dart';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../domain/memory_views.dart';
 import '../state/app_controller.dart';
 import 'app_mark.dart';
 import 'delete_actions.dart';
@@ -36,7 +35,6 @@ class MemoryDetailScreen extends ConsumerWidget {
         body: Center(child: Text(l.memoryDeleted)),
       );
     }
-    final author = data.pair?.names[memory.createdBy];
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final places = [for (final id in memory.placeIds) ?data.placeById(id)];
@@ -103,26 +101,14 @@ class MemoryDetailScreen extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.only(bottom: 32),
               children: [
-                if (memory.photos.isNotEmpty) _Photos(memory.photos),
+                if (memory.photos.isNotEmpty)
+                  _Photos(memory.photos, memoryId: memory.id),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TicketDate(
-                              memory.date,
-                              size: 23,
-                              withYear: true,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          // 一覧と同じ色 (ローズは記念日の色。前の日付印の色が残っていた。2026-12-10)
-                          TicketNumber(memoryNumber(data.memories, memory)),
-                        ],
-                      ),
+                      TicketDate(memory.date, size: 23, withYear: true),
                       const SizedBox(height: 8),
                       Text(
                         memory.title,
@@ -161,17 +147,6 @@ class MemoryDetailScreen extends ConsumerWidget {
                           label: Text(l.memoriesAddPhotoTooltip),
                           onPressed: addPhoto,
                         ),
-                      if (author != null && author.isNotEmpty) ...[
-                        const SizedBox(height: 12),
-
-                        Text(
-                          l.memoryAuthor(author),
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
                     ],
                   ),
                 ),
@@ -264,9 +239,10 @@ class _AddPhotoFrame extends StatelessWidget {
 
 /// 最初の写真は見開き、続きは横にめくれるサムネイルで表示する。
 class _Photos extends StatelessWidget {
-  const _Photos(this.photos);
+  const _Photos(this.photos, {required this.memoryId});
 
   final List<String> photos;
+  final String memoryId;
 
   @override
   Widget build(BuildContext context) {
@@ -281,7 +257,7 @@ class _Photos extends StatelessWidget {
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) =>
-                  PhotoViewerScreen(photos: photos, initialIndex: index),
+                  PhotoViewerScreen(memoryId: memoryId, initialIndex: index),
             ),
           ),
           child: ExcludeSemantics(child: MemoryPhoto(photos[index])),

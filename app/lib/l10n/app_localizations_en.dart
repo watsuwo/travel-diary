@@ -418,9 +418,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'It will also disappear for your partner. This can\'t be undone.';
 
   @override
-  String memoryAuthor(String name) {
-    return 'Saved by $name';
-  }
+  String get memoryPhotoDeleteTitle => 'Delete this photo?';
 
   @override
   String get memorySavePhotoTooltip => 'Save photo';
@@ -1257,9 +1255,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memoryPlaceAdd => 'Add a place';
 
   @override
-  String memoryPlaceMore(String name, int count) {
-    return '$name +$count more';
-  }
+  String get memoryPlaceSeparator => ', ';
 
   @override
   String get memoryPlaceLabel => 'Place';
@@ -1946,19 +1942,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memoryTicketLabel => 'Past outing';
-
-  @override
-  String get ticketNumberPrefix => 'No.';
-
-  @override
-  String ticketNumber(int number) {
-    return 'No.$number';
-  }
-
-  @override
-  String ticketNumberSemantics(int number) {
-    return 'Memory number $number';
-  }
 
   @override
   String get eventsTitle => 'Events';

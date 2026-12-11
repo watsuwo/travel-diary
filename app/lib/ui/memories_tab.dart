@@ -346,7 +346,7 @@ class _Album extends StatelessWidget {
         void openPhoto() => Navigator.of(context).push(
           MaterialPageRoute<void>(
             builder: (_) => PhotoViewerScreen(
-              photos: memory.photos,
+              memoryId: memory.id,
               initialIndex: index,
               detailBuilder: (_) => MemoryDetailScreen(memoryId: memory.id),
             ),
@@ -475,7 +475,7 @@ class _MemoryMap extends ConsumerWidget {
 
 /// タイムラインの 1 枚。行ったおでかけの切符の形にし、写真があれば切符の上に横長に貼る
 /// (2026-12-10。前は地の上の 1 行に小さな正方形のサムネを置いただけで、写真が見えず、ダサく見えた)。
-/// 切符には日付・通し番号・題名・行った場所 (題名と同じなら出さない) と「写真を足す」を置く。
+/// 切符には日付と題名 (同じ行)・行った場所 (題名と同じなら出さない) と「写真を足す」を置く。
 class _MemoryRow extends ConsumerWidget {
   const _MemoryRow({required this.memory});
 
@@ -496,16 +496,18 @@ class _MemoryRow extends ConsumerWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final data = ref.watch(appControllerProvider).requireValue;
-    // 行った場所 (消えた場所は除く)。先頭の場所を出し、残りは数にする。題名と同じ名前だけなら出さない
-    final places = [for (final id in memory.placeIds) ?data.placeById(id)];
-    final place = places.firstOrNull;
-    final placeText = place == null
-        ? null
-        : places.length > 1
-        ? l.memoryPlaceMore(place.name, places.length - 1)
-        : place.name == memory.title
-        ? null
-        : place.name;
+    // 行った場所 (消えた場所は除く)。名前を全部つないで出す。題名と同じ名前だけなら出さない
+    final placeText = memoryPlacesText(l, [
+      for (final id in memory.placeIds) ?data.placeById(id)?.name,
+    ], title: memory.title);
+    final title = Text(
+      memory.title,
+      style: theme.textTheme.titleMedium?.copyWith(
+        fontSize: 17,
+        fontWeight: FontWeight.w700,
+        height: 1.35,
+      ),
+    );
     void open() => Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => MemoryDetailScreen(memoryId: memory.id),
@@ -527,7 +529,6 @@ class _MemoryRow extends ConsumerWidget {
               memory.title,
               formatDateWithYear(l, memory.date),
               ?placeText,
-              l.ticketNumberSemantics(memoryNumber(data.memories, memory)),
             ].join(l.listSeparator),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -580,31 +581,50 @@ class _MemoryRow extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          Flexible(child: TicketDate(memory.date, size: 22)),
-                          const SizedBox(width: 10),
-                          TicketNumber(memoryNumber(data.memories, memory)),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        memory.title,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                          height: 1.35,
+                      // 題名は日付の右に並べる (2026-12-11。前は日付の下の行で、間に通し番号もあった)。
+                      // 文字を大きくして横に入らないときだけ、日付の下に置く
+                      if (MediaQuery.textScalerOf(context).scale(10) <= 13)
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            TicketDate(memory.date, size: 22),
+                            const SizedBox(width: 12),
+                            Expanded(child: title),
+                          ],
+                        )
+                      else ...[
+                        TicketDate(memory.date, size: 22),
+                        const SizedBox(height: 4),
+                        title,
+                      ],
+                      if (placeText != null) ...[
+                        const SizedBox(height: 4),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(top: 1),
+                              child: Icon(
+                                Icons.place_outlined,
+                                size: 16,
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                placeText,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                      if (placeText != null)
-                        Text(
-                          placeText,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
+                      ],
                     ],
                   ),
                 ),
