@@ -880,5 +880,33 @@
   "reachable": true,
   "terms_note": "未確認",
   "found_by": "claude"
+ },
+ {
+  "name": "赤坂サカス",
+  "genre": "shopping",
+  "url": "https://www.tbs.co.jp/sacas/",
+  "area": "港区",
+  "lat": 35.6724534,
+  "lng": 139.7352801,
+  "needs_browser": false,
+  "has_jsonld_event": false,
+  "robots_ok": true,
+  "reachable": true,
+  "terms_note": "未確認",
+  "found_by": "claude"
+ },
+ {
+  "name": "TBS赤坂ACTシアター",
+  "genre": "music",
+  "url": "https://www.tbs.co.jp/act/",
+  "area": "港区",
+  "lat": 35.6723363,
+  "lng": 139.7355878,
+  "needs_browser": false,
+  "has_jsonld_event": false,
+  "robots_ok": true,
+  "reachable": true,
+  "terms_note": "未確認",
+  "found_by": "claude"
  }
 ]
