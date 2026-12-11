@@ -79,3 +79,40 @@ List<Place> placesNearPhotos(
   );
   return [for (final s in scored.take(limit)) s.place];
 }
+
+/// 写真を撮った場所のまとまり。[center] はまとまりの最初の写真の位置、[count] は近くで撮った枚数。
+typedef PhotoSpot = ({PlaceLocation center, int count});
+
+/// 写真の位置を、[radius] メートル以内ごとにまとめる (撮った枚数の多い順)。位置のない写真は数えない。
+List<PhotoSpot> photoSpots(
+  Iterable<PhotoCandidate> photos, {
+  double radius = 150,
+}) {
+  final spots = <({PlaceLocation center, int count})>[];
+  for (final p in photos) {
+    final at = p.location;
+    if (at == null) continue;
+    final i = spots.indexWhere((s) => distanceMeters(s.center, at) <= radius);
+    if (i < 0) {
+      spots.add((center: at, count: 1));
+    } else {
+      spots[i] = (center: spots[i].center, count: spots[i].count + 1);
+    }
+  }
+  return spots..sort((a, b) => b.count.compareTo(a.count));
+}
+
+/// 行きたい場所のどれからも離れている (近くに保存した場所がない) 写真の場所。近くの施設を探して、新しい場所の候補にする。
+/// 枚数の多い順に [limit] か所まで。
+List<PhotoSpot> unsavedPhotoSpots(
+  Iterable<PhotoCandidate> photos,
+  Iterable<Place> places, {
+  int limit = 3,
+}) {
+  final saved = [for (final p in places) ?p.location];
+  return [
+    for (final s in photoSpots(photos))
+      if (!saved.any((at) => distanceMeters(s.center, at) <= visitedNearMeters))
+        s,
+  ].take(limit).toList();
+}

@@ -2141,4 +2141,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String makeMemoryNearbyAdd(String name) {
     return 'Add $name to places you went';
   }
+
+  @override
+  String makeMemoryNearbyAddNew(String name) {
+    return 'Save $name to your places and add it to places you went';
+  }
 }
