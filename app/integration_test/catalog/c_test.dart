@@ -74,6 +74,7 @@ void registerC(IntegrationTestWidgetsFlutterBinding b) {
   });
   catalogTest(b, 'C09', (c) async {
     await editPlan(c);
+    await c.tapKey('plan.more');
     await c.tapKey('plan.delete');
     await c.shot('C09');
   });

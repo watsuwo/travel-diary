@@ -38,7 +38,9 @@ void main() {
     await openTab(t, '行きたい');
     await t.tap(find.text('箱根 温泉'));
     await t.pumpAndSettle();
-    await t.tap(find.byTooltip('削除'));
+    await t.tap(find.byKey(const Key('place.more')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('place.delete')));
     await t.pumpAndSettle();
     return repo;
   }

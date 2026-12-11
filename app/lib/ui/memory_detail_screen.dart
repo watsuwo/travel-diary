@@ -10,13 +10,12 @@ import 'delete_actions.dart';
 import 'l10n.dart';
 import 'make_memory_screen.dart';
 import 'memory_photo.dart';
+import 'more_menu.dart';
 import 'photo_viewer_screen.dart';
 import 'place_detail_screen.dart';
 import 'section_heading.dart';
 import 'theme.dart';
 import 'ticket.dart';
-
-enum _MemoryAction { edit, delete }
 
 /// 思い出の詳細。右上から編集・削除する。
 class MemoryDetailScreen extends ConsumerWidget {
@@ -36,7 +35,6 @@ class MemoryDetailScreen extends ConsumerWidget {
       );
     }
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final places = [for (final id in memory.placeIds) ?data.placeById(id)];
     Future<void> addPhoto() async {
       final picked = await ref.read(photoPickerProvider)();
@@ -58,38 +56,19 @@ class MemoryDetailScreen extends ConsumerWidget {
           if (MediaQuery.sizeOf(context).width >= 360 &&
               MediaQuery.textScalerOf(context).scale(22) < 29)
             const WalkingPair(PairPose.camera, width: 80),
-          PopupMenuButton<_MemoryAction>(
-            key: const Key('memory.more'),
-            icon: const Icon(Icons.more_horiz),
-            onSelected: (action) async {
-              if (action == _MemoryAction.edit) {
-                await Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => MakeMemoryScreen(editing: memory),
-                  ),
-                );
-                return;
-              }
+          MoreMenu(
+            keyPrefix: 'memory',
+            onEdit: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => MakeMemoryScreen(editing: memory),
+              ),
+            ),
+            onDelete: () async {
               if (await confirmDeleteMemory(context, ref, memory) &&
                   context.mounted) {
                 Navigator.of(context).pop();
               }
             },
-            itemBuilder: (_) => [
-              PopupMenuItem(
-                key: const Key('memory.edit'),
-                value: _MemoryAction.edit,
-                child: Text(l.commonEditTooltip),
-              ),
-              PopupMenuItem(
-                key: const Key('memory.delete'),
-                value: _MemoryAction.delete,
-                child: Text(
-                  l.commonDeleteTooltip,
-                  style: TextStyle(color: scheme.error),
-                ),
-              ),
-            ],
           ),
         ],
       ),

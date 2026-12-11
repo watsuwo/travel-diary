@@ -18,6 +18,7 @@ import 'make_memory_screen.dart';
 import 'map_pick_screen.dart';
 import 'map_view.dart';
 import 'memory_detail_screen.dart';
+import 'more_menu.dart';
 import 'memory_photo.dart';
 import 'place_row.dart';
 import 'save_place_sheet.dart';
@@ -83,15 +84,10 @@ class PlaceDetailScreen extends ConsumerWidget {
           if (MediaQuery.sizeOf(context).width >= 360 &&
               MediaQuery.textScalerOf(context).scale(22) < 29)
             const WalkingPair(PairPose.search, width: 80),
-          IconButton(
-            tooltip: l.commonEditTooltip,
-            icon: const Icon(Icons.edit_outlined),
-            onPressed: () => showSavePlaceSheet(context, editing: place),
-          ),
-          IconButton(
-            tooltip: l.commonDeleteTooltip,
-            icon: const Icon(Icons.delete_outline),
-            onPressed: () async {
+          MoreMenu(
+            keyPrefix: 'place',
+            onEdit: () => showSavePlaceSheet(context, editing: place),
+            onDelete: () async {
               if (await confirmDeletePlace(context, ref, place) &&
                   context.mounted) {
                 Navigator.of(context).pop();

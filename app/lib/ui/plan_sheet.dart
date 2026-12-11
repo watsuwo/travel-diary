@@ -9,6 +9,7 @@ import 'diary_calendar.dart';
 import 'format.dart';
 import 'field_label.dart';
 import 'l10n.dart';
+import 'more_menu.dart';
 import 'pick_field.dart';
 import 'save_action.dart';
 import 'place_field.dart';
@@ -171,14 +172,9 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
                     ),
                   ),
                 ),
-                // 予定の削除は、カレンダーの行ではなくここから (場所の詳細と同じくごみ箱の印)
+                // 予定の削除は、カレンダーの行ではなくここから (思い出・行きたい場所の詳細と同じく「⋯」の中)
                 if (widget.editing case final plan?)
-                  IconButton(
-                    key: const Key('plan.delete'),
-                    tooltip: l.commonDeleteTooltip,
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () => _delete(plan),
-                  ),
+                  MoreMenu(keyPrefix: 'plan', onDelete: () => _delete(plan)),
                 IconButton(
                   key: const Key('plan.close'),
                   tooltip: l.commonCloseTooltip,
