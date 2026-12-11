@@ -578,5 +578,8 @@
   "planDateRange": "{start} – {end}",
   "planUntil": "Until {date}",
   "planRangeDone": "Use these dates",
-  "planRangeHint": "Tap another day to choose a range"
+  "planRangeHint": "Tap another day to choose a range",
+  "makeMemoryNearbyHeading": "Places near your photos",
+  "makeMemoryNearbyAdd": "Add {name} to places you went",
+  "makeMemoryNearbyAddNew": "Save {name} to your places and add it to places you went"
 }

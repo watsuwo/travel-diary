@@ -1,7 +1,5 @@
+import 'dart:async';
 import 'dart:io';
-
-import '../data/photo_picker.dart';
-
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show listEquals;
@@ -9,19 +7,22 @@ import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/nearby_places.dart';
 import '../data/photo_library.dart';
+import '../data/photo_picker.dart';
 import '../domain/models.dart';
 import '../domain/photo_candidates.dart';
+import '../domain/planning.dart';
 import '../state/app_controller.dart';
 import 'app_mark.dart';
 import 'confirm.dart';
 import 'diary_calendar.dart';
 import 'format.dart';
 import 'l10n.dart';
-import 'pick_field.dart';
-import 'save_action.dart';
 import 'memory_photo.dart';
+import 'pick_field.dart';
 import 'place_field.dart';
+import 'save_action.dart';
 import 'section_heading.dart';
 import 'theme.dart';
 
@@ -64,6 +65,9 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
   int _candidateRequest = 0;
   Future<PhotoAccess>? _requestingAccess;
   final _chosen = <String>{};
+
+  /// 写真を撮った近くの、行きたい場所にない施設 (押すと行きたい場所にも入る)。写真を読んだあとに探す。
+  List<NearbyPlace> _newNearby = const [];
   final _thumbs = <String, Future<Uint8List?>>{};
 
   PhotoLibrary get _library => ref.read(photoLibraryProvider);
@@ -109,6 +113,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
       setState(
         () => _candidates = rankCandidates(photos, near: place?.location),
       );
+      unawaited(_findNewNearby(photos, request));
     } finally {
       if (mounted && request == _candidateRequest) {
         _requestingAccess = null;
@@ -123,6 +128,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
     setState(() {
       _date = day;
       _candidates = null;
+      _newNearby = const [];
       _candidateRequest++;
       _loadingCandidates = false;
     });
@@ -238,6 +244,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
                 }),
               ),
               _candidateSection(context),
+              _nearbyPlaces(context),
             ],
             ...[
               SectionHeading(l.makeMemoryPhotosHeading),
@@ -329,6 +336,114 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  /// 行きたい場所から離れたところで撮った写真の近くの施設を探す (枚数の多い場所から 3 か所、それぞれ近い順に 2 つ、全部で 4 つまで)。
+  /// 1 つだけだと、近くの催しの名前 (「鎌倉まつり」) などが先に出て、行った施設が出ないことがあるため。
+  /// 同じ名前の場所がもう保存してあれば出さない (保存した場所は、位置で候補に出す)。
+  Future<void> _findNewNearby(List<PhotoCandidate> photos, int request) async {
+    final places =
+        ref.read(appControllerProvider).value?.places ?? const <Place>[];
+    final search = ref.read(nearbyPlaceSearchProvider);
+    final found = <NearbyPlace>[];
+    for (final spot in unsavedPhotoSpots(photos, places)) {
+      final near = await search(spot.center);
+      if (!mounted || request != _candidateRequest) return;
+      found.addAll(
+        near
+            .where(
+              (n) =>
+                  findSamePlace(places, name: n.name) == null &&
+                  !found.any((f) => f.name == n.name),
+            )
+            .take(2),
+      );
+      if (found.length >= 4) break;
+    }
+    if (found.isNotEmpty) setState(() => _newNearby = found.take(4).toList());
+  }
+
+  /// 行きたい場所にない施設を、行きたい場所に足してから行った場所に入れる (地図から選ぶときと同じ)。
+  Future<void> _addNewNearby(NearbyPlace n) async {
+    setState(() => _newNearby = [..._newNearby.where((x) => x != n)]);
+    final place = await ref
+        .read(appControllerProvider.notifier)
+        .addPlace(
+          name: n.name,
+          tag: n.tag,
+          address: n.address,
+          location: n.location,
+        );
+    if (mounted) setState(() => _placeIds = [..._placeIds, place.id]);
+  }
+
+  /// 写真を撮った近くにある行きたい場所 (行った場所の候補)。押すと行った場所に入り、札は消える。
+  /// 候補の写真を読んでから出す。近くの場所がなければ何も出さない (docs/DESIGN.md「08 思い出にする: 写真の場所から行った場所の候補」)。
+  Widget _nearbyPlaces(BuildContext context) {
+    final candidates = _candidates;
+    if (candidates == null || candidates.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final places = ref.watch(appControllerProvider).value?.places ?? const [];
+    final nearby = placesNearPhotos(
+      candidates,
+      places,
+      exclude: _placeIds.toSet(),
+    );
+    if (nearby.isEmpty && _newNearby.isEmpty) return const SizedBox.shrink();
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    return Padding(
+      key: const Key('memory.nearby'),
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l.makeMemoryNearbyHeading,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              for (final p in nearby)
+                Semantics(
+                  label: l.makeMemoryNearbyAdd(p.name),
+                  button: true,
+                  excludeSemantics: true,
+                  child: ActionChip(
+                    key: Key('memory.nearby.${p.id}'),
+                    avatar: const Icon(Icons.add, size: 18),
+                    label: Text(p.name),
+                    onPressed: () =>
+                        setState(() => _placeIds = [..._placeIds, p.id]),
+                  ),
+                ),
+              // 行きたい場所にない施設は、ピンに＋の印で見分ける (押すと行きたい場所にも入る)
+              for (final (i, n) in _newNearby.indexed)
+                Semantics(
+                  label: l.makeMemoryNearbyAddNew(n.name),
+                  button: true,
+                  excludeSemantics: true,
+                  child: ActionChip(
+                    key: Key('memory.nearbyNew.$i'),
+                    avatar: const Icon(
+                      Icons.add_location_alt_outlined,
+                      size: 18,
+                    ),
+                    label: Text(n.name),
+                    onPressed: () => _addNewNearby(n),
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }

@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:odekake_techo/data/nearby_places.dart';
 import 'package:odekake_techo/data/photo_library.dart';
 import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/domain/photo_candidates.dart';
@@ -78,6 +79,7 @@ void main() {
     WidgetTester t,
     FakePhotoLibrary library, {
     Plan? fromPlan,
+    NearbyPlaceSearch? nearbySearch,
   }) async {
     final repo = MemoryAppRepository(
       seededData(withPartner: true).copyWith(places: [place], plans: [plan]),
@@ -92,6 +94,7 @@ void main() {
           photoLibrary: library,
           photoRoot: tmp,
           now: DateTime(2024, 5, 6),
+          nearbySearch: nearbySearch,
         ),
       ),
     );
@@ -346,5 +349,155 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(const Key('memory.candidate.cafe')), findsNothing);
     expect(find.byKey(const Key('memory.chosen.cafe')), findsOneWidget);
+  });
+
+  testWidgets('写真を撮った近くの行きたい場所を札で出し、押すと行った場所に入る', (t) async {
+    final library = FakePhotoLibrary(photos: photos(), files: files());
+    // 朝の写真を撮った駅の近くの場所と、遠くの場所を足す (カフェは予定に入っているので出さない)
+    final station = Place(
+      updatedAt: DateTime(2024, 4, 2),
+      id: 'station',
+      name: '鎌倉駅',
+      tag: PlaceTag.sightseeing,
+      addedBy: 'me',
+      createdAt: DateTime(2024, 4, 2),
+      location: const PlaceLocation(35.3505, 139.5502),
+    );
+    final tokyo = Place(
+      updatedAt: DateTime(2024, 4, 2),
+      id: 'tokyo',
+      name: '東京タワー',
+      tag: PlaceTag.sightseeing,
+      addedBy: 'me',
+      createdAt: DateTime(2024, 4, 2),
+      location: const PlaceLocation(35.6586, 139.7454),
+    );
+    final repo = await open(t, library, fromPlan: plan);
+    await repo.addPlace(station);
+    await repo.addPlace(tokyo);
+    await t.pumpAndSettle();
+    // 写真を読む前は出さない
+    expect(find.byKey(const Key('memory.nearby')), findsNothing);
+
+    await t.tap(find.byKey(const Key('memory.candidates.show')));
+    await t.pumpAndSettle();
+    expect(find.text('写真を撮った近くの場所'), findsOneWidget);
+    expect(find.byKey(const Key('memory.nearby.station')), findsOneWidget);
+    expect(find.byKey(const Key('memory.nearby.tokyo')), findsNothing);
+    expect(find.byKey(const Key('memory.nearby.p1')), findsNothing);
+
+    await t.ensureVisible(find.byKey(const Key('memory.nearby.station')));
+    await t.tap(find.byKey(const Key('memory.nearby.station')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('memory.placeChip.station')), findsOneWidget);
+    // 入れた場所の札は消え、ほかになければ見出しごと出さない
+    expect(find.byKey(const Key('memory.nearby')), findsNothing);
+  });
+
+  test('placesNearPhotos: 300m 以内で撮った写真の多い順、同じなら近い順。選んである場所と位置のない場所は除く', () {
+    Place at(String id, PlaceLocation? loc) => Place(
+      updatedAt: DateTime(2024),
+      id: id,
+      name: id,
+      tag: PlaceTag.food,
+      addedBy: 'me',
+      createdAt: DateTime(2024),
+      location: loc,
+    );
+    final shots = [
+      PhotoCandidate(id: '1', takenAt: DateTime(2024), location: cafe),
+      PhotoCandidate(id: '2', takenAt: DateTime(2024), location: cafe),
+      PhotoCandidate(id: '3', takenAt: DateTime(2024), location: farAway),
+      PhotoCandidate(id: '4', takenAt: DateTime(2024)),
+    ];
+    final places = [
+      at('far', farAway),
+      at('cafe', cafe),
+      at('near500', nearCafe),
+      at('none', null),
+    ];
+    expect(placesNearPhotos(shots, places).map((p) => p.id), ['cafe', 'far']);
+    expect(
+      placesNearPhotos(shots, places, exclude: {'cafe'}).map((p) => p.id),
+      ['far'],
+    );
+    expect(placesNearPhotos(shots, places, limit: 1).map((p) => p.id), [
+      'cafe',
+    ]);
+    expect(placesNearPhotos(const [], places), isEmpty);
+  });
+
+  testWidgets('行きたい場所から離れて撮った写真は、近くの施設を探して出し、押すと行きたい場所にも入る', (t) async {
+    final library = FakePhotoLibrary(photos: photos(), files: files());
+    final asked = <PlaceLocation>[];
+    Future<List<NearbyPlace>> search(
+      PlaceLocation at, {
+      double radius = 100,
+    }) async {
+      asked.add(at);
+      return [
+        // もう保存してある名前は出さず、次に近いものを出す
+        (
+          name: '海辺のカフェ',
+          location: at,
+          address: '',
+          tag: PlaceTag.food,
+          distance: 10,
+        ),
+        (
+          name: '鶴岡八幡宮',
+          location: const PlaceLocation(35.3500, 139.5501),
+          address: '神奈川県鎌倉市雪ノ下',
+          tag: PlaceTag.sightseeing,
+          distance: 30,
+        ),
+      ];
+    }
+
+    final repo = await open(t, library, fromPlan: plan, nearbySearch: search);
+    await t.tap(find.byKey(const Key('memory.candidates.show')));
+    await t.pumpAndSettle();
+    // カフェの近く (500m。300m より外) と朝の駅で撮った写真の場所を探す。位置のない写真は数えない
+    expect(asked, unorderedEquals([nearCafe, farAway]));
+    expect(find.text('写真を撮った近くの場所'), findsOneWidget);
+    expect(find.text('鶴岡八幡宮'), findsOneWidget);
+    // 同じ名前は 1 つだけ (2 か所とも鶴岡八幡宮が見つかった)
+    expect(find.byKey(const Key('memory.nearbyNew.1')), findsNothing);
+
+    await t.ensureVisible(find.byKey(const Key('memory.nearbyNew.0')));
+    await t.tap(find.byKey(const Key('memory.nearbyNew.0')));
+    await t.pumpAndSettle();
+    final saved = repo.data!.places.singleWhere((p) => p.name == '鶴岡八幡宮');
+    expect(saved.tag, PlaceTag.sightseeing);
+    expect(saved.address, '神奈川県鎌倉市雪ノ下');
+    expect(find.byKey(Key('memory.placeChip.${saved.id}')), findsOneWidget);
+    expect(find.byKey(const Key('memory.nearbyNew.0')), findsNothing);
+  });
+
+  test('photoSpots・unsavedPhotoSpots: 写真の場所を 150m ごとにまとめ、行きたい場所から 300m より遠い場所だけを残す', () {
+    PhotoCandidate shot(String id, PlaceLocation? at) =>
+        PhotoCandidate(id: id, takenAt: DateTime(2024), location: at);
+    final shots = [
+      shot('1', farAway),
+      shot('2', cafe),
+      shot('3', const PlaceLocation(35.3071, 139.5501)),
+      shot('4', null),
+    ];
+    final spots = photoSpots(shots);
+    expect(spots.map((s) => s.count), [2, 1]);
+    expect(spots.first.center, cafe);
+    expect(unsavedPhotoSpots(shots, [place]).map((s) => s.center), [farAway]);
+    expect(unsavedPhotoSpots(shots, const []), hasLength(2));
+    expect(unsavedPhotoSpots(shots, const [], limit: 1), hasLength(1));
+  });
+
+  test('施設の種類を、行きたい場所のタグにする', () {
+    expect(tagForPoiCategory('MKPOICategoryCafe'), PlaceTag.food);
+    expect(tagForPoiCategory('MKPOICategoryStore'), PlaceTag.shop);
+    expect(tagForPoiCategory('MKPOICategoryMuseum'), PlaceTag.sightseeing);
+    expect(tagForPoiCategory('MKPOICategoryBeach'), PlaceTag.nature);
+    expect(tagForPoiCategory('MKPOICategoryHotel'), PlaceTag.trip);
+    expect(tagForPoiCategory('MKPOICategoryPublicTransport'), isNull);
+    expect(tagForPoiCategory(''), isNull);
   });
 }

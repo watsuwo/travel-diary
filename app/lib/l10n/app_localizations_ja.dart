@@ -2029,4 +2029,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get planRangeHint => '別の日も押すと、期間にできます';
+
+  @override
+  String get makeMemoryNearbyHeading => '写真を撮った近くの場所';
+
+  @override
+  String makeMemoryNearbyAdd(String name) {
+    return '$nameを行った場所に追加';
+  }
+
+  @override
+  String makeMemoryNearbyAddNew(String name) {
+    return '$nameを行きたい場所に保存して、行った場所に追加';
+  }
 }

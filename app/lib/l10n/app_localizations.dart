@@ -3512,6 +3512,24 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'別の日も押すと、期間にできます'**
   String get planRangeHint;
+
+  /// 思い出にする画面: その日の写真の位置の近くにある行きたい場所と施設 (押すと行った場所に入る) の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'写真を撮った近くの場所'**
+  String get makeMemoryNearbyHeading;
+
+  /// 思い出にする画面: 写真の近くの場所の札の読み上げ
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}を行った場所に追加'**
+  String makeMemoryNearbyAdd(String name);
+
+  /// 思い出にする画面: 写真の近くの、行きたい場所にない施設の札の読み上げ
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}を行きたい場所に保存して、行った場所に追加'**
+  String makeMemoryNearbyAddNew(String name);
 }
 
 class _AppLocalizationsDelegate
