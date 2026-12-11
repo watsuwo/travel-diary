@@ -2737,5 +2737,18 @@
   "planRangeHint": "別の日も押すと、期間にできます",
   "@planRangeHint": {
     "description": "予定の日付を選ぶシート: 1 日だけ選んでいるときの説明 (旅行など何日も続く予定のため)"
+  },
+  "makeMemoryNearbyHeading": "写真を撮った近くの行きたい場所",
+  "@makeMemoryNearbyHeading": {
+    "description": "思い出にする画面: その日の写真の位置の近くにある行きたい場所 (押すと行った場所に入る) の見出し"
+  },
+  "makeMemoryNearbyAdd": "{name}を行った場所に追加",
+  "@makeMemoryNearbyAdd": {
+    "description": "思い出にする画面: 写真の近くの場所の札の読み上げ",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -238,6 +238,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
                 }),
               ),
               _candidateSection(context),
+              _nearbyPlaces(context),
             ],
             ...[
               SectionHeading(l.makeMemoryPhotosHeading),
@@ -329,6 +330,59 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  /// 写真を撮った近くにある行きたい場所 (行った場所の候補)。押すと行った場所に入り、札は消える。
+  /// 候補の写真を読んでから出す。近くの場所がなければ何も出さない (docs/DESIGN.md「08 思い出にする: 写真の場所から行った場所の候補」)。
+  Widget _nearbyPlaces(BuildContext context) {
+    final candidates = _candidates;
+    if (candidates == null || candidates.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final places = ref.watch(appControllerProvider).value?.places ?? const [];
+    final nearby = placesNearPhotos(
+      candidates,
+      places,
+      exclude: _placeIds.toSet(),
+    );
+    if (nearby.isEmpty) return const SizedBox.shrink();
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    return Padding(
+      key: const Key('memory.nearby'),
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l.makeMemoryNearbyHeading,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              for (final p in nearby)
+                Semantics(
+                  label: l.makeMemoryNearbyAdd(p.name),
+                  button: true,
+                  excludeSemantics: true,
+                  child: ActionChip(
+                    key: Key('memory.nearby.${p.id}'),
+                    avatar: const Icon(Icons.add, size: 18),
+                    label: Text(p.name),
+                    onPressed: () =>
+                        setState(() => _placeIds = [..._placeIds, p.id]),
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }

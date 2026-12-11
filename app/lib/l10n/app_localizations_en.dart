@@ -2133,4 +2133,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planRangeHint => 'Tap another day to choose a range';
+
+  @override
+  String get makeMemoryNearbyHeading => 'Places near your photos';
+
+  @override
+  String makeMemoryNearbyAdd(String name) {
+    return 'Add $name to places you went';
+  }
 }

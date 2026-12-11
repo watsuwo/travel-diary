@@ -44,3 +44,38 @@ List<PhotoCandidate> rankCandidates(
     return a.takenAt.compareTo(b.takenAt);
   });
 }
+
+/// 写真を撮った近くとみなす距離 (メートル)。行った場所の候補に使う。
+/// 候補の並べ方 ([nearPlaceMeters]) より狭くする (街なかでは 1km 以内に行きたい場所がいくつもあり、行っていない場所まで出るため)。
+const visitedNearMeters = 300.0;
+
+/// 写真を撮った近くにある行きたい場所 (行った場所の候補)。[exclude] (もう選んである場所) と、位置のない場所は除く。
+/// 近くで撮った写真の多い順、同じなら近い順に [limit] 件まで。写真の位置は端末の外に送らない (ここで比べるだけ)。
+List<Place> placesNearPhotos(
+  Iterable<PhotoCandidate> photos,
+  Iterable<Place> places, {
+  Set<String> exclude = const {},
+  int limit = 3,
+}) {
+  final spots = [for (final p in photos) ?p.location];
+  if (spots.isEmpty) return const [];
+  final scored = <({Place place, int count, double nearest})>[];
+  for (final place in places) {
+    final at = place.location;
+    if (at == null || exclude.contains(place.id)) continue;
+    var count = 0;
+    var nearest = double.infinity;
+    for (final s in spots) {
+      final d = distanceMeters(s, at);
+      if (d <= visitedNearMeters) count++;
+      nearest = math.min(nearest, d);
+    }
+    if (count > 0) scored.add((place: place, count: count, nearest: nearest));
+  }
+  scored.sort(
+    (a, b) => a.count != b.count
+        ? b.count.compareTo(a.count)
+        : a.nearest.compareTo(b.nearest),
+  );
+  return [for (final s in scored.take(limit)) s.place];
+}

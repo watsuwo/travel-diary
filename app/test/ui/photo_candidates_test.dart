@@ -347,4 +347,80 @@ void main() {
     expect(find.byKey(const Key('memory.candidate.cafe')), findsNothing);
     expect(find.byKey(const Key('memory.chosen.cafe')), findsOneWidget);
   });
+
+  testWidgets('写真を撮った近くの行きたい場所を札で出し、押すと行った場所に入る', (t) async {
+    final library = FakePhotoLibrary(photos: photos(), files: files());
+    // 朝の写真を撮った駅の近くの場所と、遠くの場所を足す (カフェは予定に入っているので出さない)
+    final station = Place(
+      updatedAt: DateTime(2024, 4, 2),
+      id: 'station',
+      name: '鎌倉駅',
+      tag: PlaceTag.sightseeing,
+      addedBy: 'me',
+      createdAt: DateTime(2024, 4, 2),
+      location: const PlaceLocation(35.3505, 139.5502),
+    );
+    final tokyo = Place(
+      updatedAt: DateTime(2024, 4, 2),
+      id: 'tokyo',
+      name: '東京タワー',
+      tag: PlaceTag.sightseeing,
+      addedBy: 'me',
+      createdAt: DateTime(2024, 4, 2),
+      location: const PlaceLocation(35.6586, 139.7454),
+    );
+    final repo = await open(t, library, fromPlan: plan);
+    await repo.addPlace(station);
+    await repo.addPlace(tokyo);
+    await t.pumpAndSettle();
+    // 写真を読む前は出さない
+    expect(find.byKey(const Key('memory.nearby')), findsNothing);
+
+    await t.tap(find.byKey(const Key('memory.candidates.show')));
+    await t.pumpAndSettle();
+    expect(find.text('写真を撮った近くの行きたい場所'), findsOneWidget);
+    expect(find.byKey(const Key('memory.nearby.station')), findsOneWidget);
+    expect(find.byKey(const Key('memory.nearby.tokyo')), findsNothing);
+    expect(find.byKey(const Key('memory.nearby.p1')), findsNothing);
+
+    await t.ensureVisible(find.byKey(const Key('memory.nearby.station')));
+    await t.tap(find.byKey(const Key('memory.nearby.station')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('memory.placeChip.station')), findsOneWidget);
+    // 入れた場所の札は消え、ほかになければ見出しごと出さない
+    expect(find.byKey(const Key('memory.nearby')), findsNothing);
+  });
+
+  test('placesNearPhotos: 300m 以内で撮った写真の多い順、同じなら近い順。選んである場所と位置のない場所は除く', () {
+    Place at(String id, PlaceLocation? loc) => Place(
+      updatedAt: DateTime(2024),
+      id: id,
+      name: id,
+      tag: PlaceTag.food,
+      addedBy: 'me',
+      createdAt: DateTime(2024),
+      location: loc,
+    );
+    final shots = [
+      PhotoCandidate(id: '1', takenAt: DateTime(2024), location: cafe),
+      PhotoCandidate(id: '2', takenAt: DateTime(2024), location: cafe),
+      PhotoCandidate(id: '3', takenAt: DateTime(2024), location: farAway),
+      PhotoCandidate(id: '4', takenAt: DateTime(2024)),
+    ];
+    final places = [
+      at('far', farAway),
+      at('cafe', cafe),
+      at('near500', nearCafe),
+      at('none', null),
+    ];
+    expect(placesNearPhotos(shots, places).map((p) => p.id), ['cafe', 'far']);
+    expect(
+      placesNearPhotos(shots, places, exclude: {'cafe'}).map((p) => p.id),
+      ['far'],
+    );
+    expect(placesNearPhotos(shots, places, limit: 1).map((p) => p.id), [
+      'cafe',
+    ]);
+    expect(placesNearPhotos(const [], places), isEmpty);
+  });
 }
