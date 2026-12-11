@@ -6,7 +6,8 @@
 import { addDays } from '../schedule.js';
 
 /** イベントのジャンル。crawler (crawler/src/types.ts) と管理画面と同じ並び。 */
-export const GENRES = ['cafe', 'food', 'art', 'nature', 'shopping', 'workshop', 'music'] as const;
+// 2026-12-11 に stage (観劇)・festival (祭り・マルシェ)・sports (スポーツ観戦) を足した。
+export const GENRES = ['cafe', 'food', 'art', 'nature', 'shopping', 'workshop', 'music', 'stage', 'festival', 'sports'] as const;
 export type Genre = (typeof GENRES)[number];
 
 /** イベントを集めている都道府県。regionId は events・eventSources の regionId と同じ。 */
@@ -14,10 +15,20 @@ export const REGIONS: Record<string, { name: string; nameEn: string; timeZone: s
   tokyo: { name: '東京都', nameEn: 'Tokyo', timeZone: 'Asia/Tokyo' },
 };
 
-/** 今日から何日のうちに開くイベントを一覧に入れるか (アプリの「2週間」)。 */
-export const FEED_DAYS = 14;
-/** 一覧に入れる数の上限 (1 つの文書は 1MiB まで)。終わりが近いものから入れる。 */
-export const MAX_FEED_EVENTS = 300;
+/**
+ * 一覧に入れる月の数。今月・来月・再来月に開くもの (アプリの開催月の切り替え)。
+ * 2026-12-11 に「今日から 14 日」から延ばした (ライブ・観劇は数か月前に決めるため)。
+ */
+export const FEED_MONTHS = 3;
+/** 一覧に入れる数の上限 (1 つの文書は 1MiB まで。1 件は 1KB に届かない)。始まりが近いものから入れる。 */
+export const MAX_FEED_EVENTS = 600;
+
+/** 一覧に入れる最後の日 (再来月の末日)。 */
+export function feedLastDay(today: string): string {
+  const [y, m] = today.split('-').map(Number) as [number, number];
+  // Date.UTC の月は 0 から。m + FEED_MONTHS - 1 か月目の 0 日目 = その前の月の末日
+  return new Date(Date.UTC(y, m - 1 + FEED_MONTHS, 0)).toISOString().slice(0, 10);
+}
 
 /** 一覧の 1 件。アプリの EventFeedItem (app/lib/domain/events.dart) と同じ形。 */
 export interface FeedEvent {
@@ -77,15 +88,17 @@ export function feedEvent(id: string, e: Record<string, unknown>): Omit<FeedEven
 }
 
 /**
- * 一覧を作る。今日から [FEED_DAYS] 日のうちに開いていて、まだ終わっていないものを、終わりが近い順に [MAX_FEED_EVENTS] 件まで。
+ * 一覧を作る。今月から [FEED_MONTHS] か月のうちに開いていて、まだ終わっていないものを、
+ * 始まりが近い順 (始まっているものは今日として、終わりが近い順) に [MAX_FEED_EVENTS] 件まで。
  * [previous] は前の一覧 (はじめてなら null)。前からあったものは入った日を引き継ぎ、新しく入ったものは今日にする。
  */
 export function buildFeed(events: Omit<FeedEvent, 'addedOn'>[], previous: FeedEvent[] | null, today: string): FeedEvent[] {
-  const last = addDays(today, FEED_DAYS - 1);
+  const last = feedLastDay(today);
   const before = new Map((previous ?? []).map((e) => [e.id, e.addedOn]));
+  const from = (e: Pick<FeedEvent, 'startsOn'>) => (e.startsOn > today ? e.startsOn : today);
   return events
     .filter((e) => e.endsOn >= today && e.startsOn <= last && e.startsOn <= e.endsOn)
-    .sort((a, b) => a.endsOn.localeCompare(b.endsOn) || a.id.localeCompare(b.id))
+    .sort((a, b) => from(a).localeCompare(from(b)) || a.endsOn.localeCompare(b.endsOn) || a.id.localeCompare(b.id))
     .slice(0, MAX_FEED_EVENTS)
     .map((e) => ({ ...e, addedOn: before.has(e.id) ? (before.get(e.id) ?? null) : previous === null ? null : today }));
 }

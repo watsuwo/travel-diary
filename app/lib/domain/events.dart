@@ -8,13 +8,17 @@ import 'busy_days.dart';
 import 'models.dart';
 
 /// イベントのジャンル。名前 (name) はサーバーの GENRES (firebase/functions/src/events/feed.ts) と同じ。
-/// 並びは一覧の札に出す順。
+/// 並びは一覧の札に出す順。2026-12-11 に stage (観劇)・festival (祭り・マルシェ)・sports (スポーツ観戦) を足し、
+/// music を「ライブ・コンサート」にした。
 enum EventGenre {
   art,
+  stage,
+  music,
+  festival,
+  sports,
   nature,
   shopping,
   workshop,
-  music,
   cafe,
   food;
 
@@ -24,9 +28,9 @@ enum EventGenre {
   /// 行きたい場所に入れるときのタグ。
   PlaceTag get placeTag => switch (this) {
     cafe || food => PlaceTag.food,
-    shopping => PlaceTag.shop,
+    shopping || festival => PlaceTag.shop,
     nature => PlaceTag.nature,
-    art || workshop || music => PlaceTag.sightseeing,
+    art || stage || music || sports || workshop => PlaceTag.sightseeing,
   };
 }
 
@@ -99,6 +103,26 @@ class const EventItem({
   /// 1 日だけのイベントか (「12月12日(土)だけ」と出す)。
   bool get oneDay => startsOn == endsOn;
 
+  /// [today] にはまだ始まっていないか (行に会期の範囲「1月8日(金)〜1月30日(土)」を出す)。
+  bool notStartedBy(DateTime today) => startsOn.isAfter(dateOnly(today));
+
+  /// [month] (その月の 1 日) に、[today] より後で、1 日でも開いているか (休みの日だけではない)。
+  bool openInMonth(DateTime month, DateTime today) {
+    final t = dateOnly(today);
+    var d = DateTime(month.year, month.month);
+    final next = DateTime(month.year, month.month + 1);
+    if (d.isBefore(t)) d = t;
+    if (d.isBefore(startsOn)) d = startsOn;
+    for (
+      ;
+      d.isBefore(next) && !d.isAfter(endsOn);
+      d = DateTime(d.year, d.month, d.day + 1)
+    ) {
+      if (!closedDates.contains(d)) return true;
+    }
+    return false;
+  }
+
   /// 新着か (きのうか今日、一覧に入った)。
   bool isNewOn(DateTime today) {
     final added = addedOn;
@@ -163,42 +187,51 @@ List<DateTime> remainingWeekend(DateTime today) {
   ].where((d) => !d.isBefore(t)).toList();
 }
 
-/// 一覧の範囲。
-enum EventRange {
-  /// 今週末に開いているもの (はじめ)。
-  weekend,
+/// 一覧の開催月の数 (今月・来月・再来月)。サーバーの FEED_MONTHS と同じ。
+const eventMonthCount = 3;
 
-  /// 一覧のすべて (今日から 2 週間のうちに開くもの。サーバーの FEED_DAYS)。
-  twoWeeks,
-}
+/// 一覧の開催月の切り替え (各月の 1 日)。今月から [eventMonthCount] か月。
+List<DateTime> eventMonths(DateTime today) => [
+  for (var i = 0; i < eventMonthCount; i++)
+    DateTime(today.year, today.month + i),
+];
 
-/// 一覧に出す順と範囲。今週末で終わるもの → 新着 → 会期の終わりが近い順。
+/// 今週末 (残りの土日のどちらか) に開いているか。
+bool openThisWeekend(EventItem e, DateTime today) =>
+    remainingWeekend(today).any(e.openOn);
+
+/// 一覧に出す順と範囲。今週末に開いているもの → 新着 → 始まりが近い順 (始まっているものは終わりが近い順)。
+/// [month] (その月の 1 日) を渡すと、その月に開いているものだけ。今週末を先にするのは今月だけ。
 /// 今日より前に終わったものは出さない (一覧は毎時作り直すが、日をまたいだ直後に残っていることがある)。
 List<EventItem> eventsFor(
   Iterable<EventItem> events,
   DateTime today, {
-  EventRange range = EventRange.twoWeeks,
+  DateTime? month,
   EventGenre? genre,
 }) {
   final t = dateOnly(today);
-  final weekend = remainingWeekend(today);
-  final sat = weekendSaturday(today);
-  final sunday = DateTime(sat.year, sat.month, sat.day + 1);
-  int rank(EventItem e) => !e.endsOn.isAfter(sunday)
+  // 今週末を先にするのは今月 (と月を選ばないホーム) だけ。来月の一覧で、今週末も開いている長い展示を先頭にしない
+  final weekendFirst =
+      month == null || (month.year == t.year && month.month == t.month);
+  int rank(EventItem e) => weekendFirst && openThisWeekend(e, today)
       ? 0
       : e.isNewOn(today)
       ? 1
       : 2;
+  DateTime from(EventItem e) => e.startsOn.isAfter(t) ? e.startsOn : t;
   return [
     for (final e in events)
       if (!e.endsOn.isBefore(t) &&
           (genre == null || e.genre == genre) &&
-          (range == EventRange.twoWeeks || weekend.any(e.openOn)))
+          (month == null || e.openInMonth(month, today)))
         e,
   ]..sort(
     (a, b) => switch (rank(a).compareTo(rank(b))) {
-      0 => switch (a.endsOn.compareTo(b.endsOn)) {
-        0 => a.id.compareTo(b.id),
+      0 => switch (from(a).compareTo(from(b))) {
+        0 => switch (a.endsOn.compareTo(b.endsOn)) {
+          0 => a.id.compareTo(b.id),
+          final c => c,
+        },
         final c => c,
       },
       final c => c,
@@ -209,12 +242,9 @@ List<EventItem> eventsFor(
 /// ホームの節に出す数。
 const homeEventCount = 3;
 
-/// ホームの節に出すもの。今週末に開いているものを先に、足りなければ 2 週間のうちのもので埋める。
-List<EventItem> homeEvents(Iterable<EventItem> events, DateTime today) {
-  final weekend = eventsFor(events, today, range: EventRange.weekend);
-  final rest = eventsFor(events, today).where((e) => !weekend.contains(e));
-  return [...weekend, ...rest].take(homeEventCount).toList();
-}
+/// ホームの節に出すもの。今週末に開いているものを先に、足りなければ始まりが近いもので埋める (並びは [eventsFor])。
+List<EventItem> homeEvents(Iterable<EventItem> events, DateTime today) =>
+    eventsFor(events, today).take(homeEventCount).toList();
 
 /// 行きたい場所に入れたイベントの ID。
 Set<String> savedEventIds(Iterable<Place> places) => {
@@ -240,5 +270,6 @@ Place placeFromEvent(
   location: e.location,
   area: PlaceArea(prefecture: regionName, city: e.area ?? ''),
   eventId: e.id,
+  startsOn: e.startsOn,
   endsOn: e.endsOn,
 );

@@ -113,7 +113,7 @@ crawlRuns/{runId}                        巡回の記録
 
 | コレクション | 項目 | メモ |
 | --- | --- | --- |
-| `places` | `name`・`tag`(`food`・`shop`・`sightseeing`・`nature`・`trip` か null。任意で、ない・null はタグなし。2026-12-02 に「その他」(`other`)はやめた)・`addedBy`・`createdAt`・`updatedAt`・`url`・`address`・`lat`・`lng`・`area`(`{ prefecture, city }` か null。位置の都道府県・市区町村で、地域で絞り込むため。端末の住所検索で出して入れる。ルールは、null か、`prefecture` 1〜20 文字と `city` 0〜40 文字だけの map。2026-12-02)。イベントから入れた場所は `eventId`(1〜64 文字)と `endsOn`(会期の終わりの日付)も(なくてもよい。2026-12-10) | 行きたい場所の `memo`・`hearts` は、使わなくなったので 2026-12-02 にデータからも消した |
+| `places` | `name`・`tag`(`food`・`shop`・`sightseeing`・`nature`・`trip` か null。任意で、ない・null はタグなし。2026-12-02 に「その他」(`other`)はやめた)・`addedBy`・`createdAt`・`updatedAt`・`url`・`address`・`lat`・`lng`・`area`(`{ prefecture, city }` か null。位置の都道府県・市区町村で、地域で絞り込むため。端末の住所検索で出して入れる。ルールは、null か、`prefecture` 1〜20 文字と `city` 0〜40 文字だけの map。2026-12-02)。イベントから入れた場所は `eventId`(1〜64 文字)と `startsOn`・`endsOn`(会期の始まり・終わりの日付)も(なくてもよい。2026-12-10、`startsOn` は 2026-12-11。3 か月先のイベントも入れられるので、「この日行く」の候補を始まりからにする) | 行きたい場所の `memo`・`hearts` は、使わなくなったので 2026-12-02 にデータからも消した |
 | `plans` | `title`・`date`・`startTime`(開始時刻 `HH:mm`。なくてもよい)・`createdBy`・`createdAt`・`updatedAt`・`placeIds`(行く場所の並び、30 まで)・`address` | 予定の `memo`・前の形の `placeId` は 2026-12-02 に、週末の案の `stops`・`lat`・`lng`・`suggestionId` は 2026-12-10 に消した |
 | `memories` | `title`・`date`・`createdBy`・`createdAt`・`updatedAt`・`planId`・`placeIds`(行った場所の並び、30 まで)・`photos`(Storage のパスの並び、100 まで) | 前の形の `placeId`・ひとこと日記の `note` は 2026-12-02 に消した |
 | `specialDays` | `kind`(`birthday`・`other`)・`title`・`date`・`createdBy`・`createdAt`・`updatedAt`・`yearly` | 毎年の日と「◯周年」は表示のときに計算する |
@@ -125,7 +125,7 @@ crawlRuns/{runId}                        巡回の記録
 
 ### eventFeeds/{regionId}(都道府県ごとのイベントの一覧)
 
-関数 `buildEventFeeds` が 1 時間ごとに作り直す。`events` のうち、公開済みで中止・収集元から消えていない(`usableEvent`)、今日から 2 週間のうちに開くものを、アプリに見せてよい項目だけ写す。終わりが近いものから 300 件まで(1 つの文書は 1MiB まで)。
+関数 `buildEventFeeds` が 1 時間ごとに作り直す。`events` のうち、公開済みで中止・収集元から消えていない(`usableEvent`)、今月から 3 か月(今月・来月・再来月の末日まで)のうちに開くものを、アプリに見せてよい項目だけ写す。始まりが近いもの(始まっているものは終わりが近いもの)から 600 件まで(1 つの文書は 1MiB まで。1 件は 1KB に届かない)。2026-12-11 に「今日から 2 週間・300 件」から延ばした
 
 | 項目 | 型 | 意味 |
 | --- | --- | --- |

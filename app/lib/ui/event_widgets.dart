@@ -23,13 +23,25 @@ class EventRow extends ConsumerWidget {
     final today = ref.watch(clockProvider)();
     final e = event;
     final meta = [
-      eventPeriodLabel(l, e),
+      eventPeriodLabel(l, e, today),
       if (e.area case final area?)
         area
       else if (e.venueName.isNotEmpty)
         e.venueName,
     ].join(l.listSeparator);
     final isNew = e.isNewOn(today);
+    final weekend = openThisWeekend(e, today);
+    // 名前の横の札。「今 / 週末」と途中で折れないよう、文字の間を語結合子でつなぐ
+    List<InlineSpan> badge(String text, Color color) => [
+      const TextSpan(text: '  '),
+      TextSpan(
+        text: text.split('').join('\u2060'),
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: color,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    ];
     return InkWell(
       key: Key('event.${e.id}'),
       onTap: () => showEventSheet(context, event: e, feed: feed),
@@ -46,17 +58,9 @@ class EventRow extends ConsumerWidget {
                     TextSpan(
                       children: [
                         TextSpan(text: e.title),
-                        if (isNew) ...[
-                          const TextSpan(text: '  '),
-                          // 「新 / 着」と途中で折れないよう、文字の間を語結合子でつなぐ
-                          TextSpan(
-                            text: l.eventsNew.split('').join('\u2060'),
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: scheme.tertiary,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
+                        if (weekend)
+                          ...badge(l.eventsThisWeekend, scheme.primary),
+                        if (isNew) ...badge(l.eventsNew, scheme.tertiary),
                       ],
                     ),
                     maxLines: 2,

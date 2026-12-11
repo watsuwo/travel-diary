@@ -173,12 +173,17 @@ class PlaceRow extends StatelessWidget {
   }
 }
 
-/// イベントから入れた場所の会期 (「12月21日(日)まで」、過ぎたら「会期終了」)。会期のない場所は null。
+/// イベントから入れた場所の会期 (まだ始まっていなければ「1月8日(金)〜1月30日(土)」、始まっていれば「12月21日(日)まで」、
+/// 過ぎたら「会期終了」)。会期のない場所は null。
 String? placeEventPeriodText(AppLocalizations l, Place place, DateTime today) =>
-    switch (place.endsOn) {
-      null => null,
+    switch ((place.startsOn, place.endsOn)) {
+      (_, null) => null,
       _ when place.endedBy(today) => l.placeEventEnded,
-      final end => l.eventsUntil(formatDate(l, end)),
+      (final start?, final end?) when start.isAfter(dateOnly(today)) =>
+        start == end
+            ? l.eventsOnly(formatDate(l, start))
+            : l.eventsPeriodRange(formatDate(l, start), formatDate(l, end)),
+      (_, final end?) => l.eventsUntil(formatDate(l, end)),
     };
 
 /// 補足の 1 つ (小さな印と文字)。タグ・地域・予定・保存した人を、「・」でつながず印で分けて並べる。

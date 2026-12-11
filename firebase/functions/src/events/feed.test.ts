@@ -1,9 +1,9 @@
 // 都道府県のイベントの一覧の作り方 (feed.ts)。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildFeed, feedEvent, MAX_FEED_EVENTS, openThisWeekend, weekendSaturday, type FeedEvent } from './feed.js';
+import { buildFeed, feedEvent, feedLastDay, MAX_FEED_EVENTS, openThisWeekend, weekendSaturday, type FeedEvent } from './feed.js';
 
-// 2026-12-10 (木)。その週末は 12月12日(土)・13日(日)。2 週間は 12月23日まで
+// 2026-12-10 (木)。その週末は 12月12日(土)・13日(日)。一覧は 2027-02-28 (再来月の末日) まで
 const TODAY = '2026-12-10';
 
 const base = { title: '紙と光', genre: 'art', venueName: '汐見区立美術館', area: '江東区', startsOn: '2026-11-01', endsOn: '2026-12-21', closedDates: [] };
@@ -20,13 +20,27 @@ test('運営向けの項目は写さず、出してよい項目だけにする�
   assert.equal(feedEvent('e5', { ...base, genre: 'other' })!.genre, null);
 });
 
-test('今日から 2 週間のうちに開いていて、終わっていないものを、終わりが近い順に入れる', () => {
+test('一覧の終わりは再来月の末日。年をまたぎ、うるう年も数える', () => {
+  assert.equal(feedLastDay(TODAY), '2027-02-28');
+  assert.equal(feedLastDay('2027-12-31'), '2028-02-29');
+  assert.equal(feedLastDay('2026-01-31'), '2026-03-31');
+});
+
+test('今月から 3 か月のうちに開いていて、終わっていないものを、始まりが近い順 (始まっているものは終わりが近い順) に入れる', () => {
   const feed = buildFeed(
-    [item('later', { endsOn: '2027-01-31' }), item('ended', { endsOn: '2026-12-09' }), item('soon', { endsOn: '2026-12-13' }), item('future', { startsOn: '2026-12-24', endsOn: '2027-01-10' }), item('last', { startsOn: '2026-12-23', endsOn: '2026-12-23' })],
+    [
+      item('later', { endsOn: '2027-01-31' }),
+      item('ended', { endsOn: '2026-12-09' }),
+      item('soon', { endsOn: '2026-12-13' }),
+      item('jan', { startsOn: '2027-01-08', endsOn: '2027-01-30' }),
+      item('dec24', { startsOn: '2026-12-24', endsOn: '2026-12-24' }),
+      item('feb', { startsOn: '2027-02-28', endsOn: '2027-03-10' }),
+      item('march', { startsOn: '2027-03-01', endsOn: '2027-03-01' }),
+    ],
     [],
     TODAY,
   );
-  assert.deepEqual(feed.map((e) => e.id), ['soon', 'last', 'later']);
+  assert.deepEqual(feed.map((e) => e.id), ['soon', 'later', 'dec24', 'jan', 'feb']);
 });
 
 test('前からあったものは入った日を引き継ぎ、新しく入ったものは今日。はじめて作ったときは新着にしない', () => {
@@ -37,7 +51,7 @@ test('前からあったものは入った日を引き継ぎ、新しく入っ�
   assert.deepEqual(feed.map((e) => [e.id, e.addedOn]), [['a', '2026-12-05'], ['b', TODAY]]);
 });
 
-test('数の上限を超えたら、終わりが近いものから入れる', () => {
+test('数の上限を超えたら、始まりが近いものから入れる', () => {
   const many = Array.from({ length: MAX_FEED_EVENTS + 5 }, (_, i) => item(`e${String(i).padStart(3, '0')}`));
   assert.equal(buildFeed(many, [], TODAY).length, MAX_FEED_EVENTS);
 });
