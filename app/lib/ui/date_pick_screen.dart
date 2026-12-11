@@ -5,6 +5,7 @@ import '../domain/anniversary.dart' show daysUntil;
 import '../domain/models.dart';
 import '../domain/planning.dart';
 import '../state/app_controller.dart';
+import 'app_mark.dart';
 import 'diary_calendar.dart';
 import 'format.dart';
 import 'l10n.dart';
@@ -62,7 +63,7 @@ class DatePickScreen extends ConsumerWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l.datePickTitle)),
+      appBar: WaveAppBar(title: Text(l.datePickTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

@@ -65,6 +65,7 @@ h3 { font-size: 20px; line-height: 1.6; }
 #places:checked ~ .sample-places,#calendar:checked ~ .sample-calendar,#memories:checked ~ .sample-memories { display: grid; }
 .sample h3 { font-size: clamp(19px,2vw,26px); }
 .sample .text-link { margin-top: 10px; }
+.sample .text-link + .text-link { margin-left: 18px; }
 .sample > a { justify-self: center; border-radius: 36px; }
 .download { padding: 44px 16px; background: #d6f5ee; text-align: center; }
 .download svg { width: 112px; display: block; margin: auto; }
@@ -150,3 +151,71 @@ details p { color: var(--sub); font-size: 16px; padding: 0 18px 24px 0; }
 .guide-toc li { margin-block: 10px; }
 
 h1,h2 { text-wrap: balance; }
+
+/* 読み物のページ (使い方ガイド・プライバシーポリシー・サポート) */
+h1,h2,h3 { word-break: auto-phrase; }
+.page-hero { background: #d6f5ee; padding: 34px 0 54px; border-radius: 0 0 50% 50% / 0 0 42px 42px; }
+.page-hero-inner { width: min(760px,calc(100% - 40px)); margin-inline: auto; }
+.page-hero .breadcrumbs { margin-bottom: 26px; }
+.page-hero .breadcrumbs a { text-decoration-color: #46615f80; }
+.page-hero h1 { font-size: clamp(28px,3.2vw,40px); line-height: 1.6; width: fit-content; }
+.page-hero h1::after { content: ""; display: block; width: 4.5em; max-width: 60%; height: .16em; margin-top: .25em; background: #ffa9a9; border-radius: 50%; transform: rotate(-1.5deg); }
+.page-hero .guide-summary { color: var(--ink); margin-block: 20px 0; }
+.page-hero .updated { font-size: 14px; color: var(--sub); margin-top: 14px; }
+.doc { width: min(760px,calc(100% - 40px)); margin-inline: auto; padding-block: 8px 72px; }
+.guide { max-width: none; padding: 0; }
+.guide .guide-toc { background: #fff; margin-top: -26px; position: relative; box-shadow: 0 6px 0 #173e480d; }
+.guide figure { margin-top: 36px; }
+.guide figure img { border-radius: 18px; }
+/* 手順の番号 */
+.doc { counter-reset: step; }
+.doc > section[id^="section-"] { counter-increment: step; }
+.doc > section[id^="section-"] h2 { display: flex; gap: 14px; align-items: flex-start; }
+.doc > section[id^="section-"] h2::before { content: counter(step); flex: none; display: grid; place-items: center; width: 1.7em; height: 1.7em; margin-top: .1em; border-radius: 50%; background: #a4e7d7; font-size: .8em; font-weight: 800; }
+.app-cta { background: #fff4df; border-radius: 24px; padding: 30px 32px 34px; }
+.guide .related { border-top: 0; padding-top: 0; }
+.related ul,.guide-list { list-style: none; padding: 0; display: grid; gap: 12px; }
+.related li { margin: 0; }
+.related li a,.guide-list a { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 64px; padding: 14px 20px; background: #fff; border: 1px solid var(--line); border-radius: 16px; font-size: 16px; font-weight: 650; line-height: 1.7; text-decoration: none; }
+.related li a::after,.guide-list a::after { content: "→"; flex: none; }
+.related li a:hover,.guide-list a:hover { background: var(--ground); }
+.guide-list small { display: block; font-size: 14px; font-weight: 400; color: var(--sub); }
+.related > p { font-size: 14px; color: var(--sub); margin-top: 22px; }
+/* プライバシーポリシー・サポート */
+.doc h2 { font-size: 24px; line-height: 1.7; margin: 52px 0 16px; }
+.doc > section:not([id^="section-"]) { margin-top: 56px; }
+.doc > section:first-child { margin-top: 40px; }
+.doc > section.points { margin-top: -26px; }
+.doc > section > h2:first-child { margin-top: 0; }
+.doc .guide-list,.doc .related ul { padding-left: 0; }
+.doc p,.doc li { font-size: 16px; line-height: 2; }
+.doc p + p { margin-top: 14px; }
+.doc ul { padding-left: 1.3em; }
+.doc li + li { margin-top: 6px; }
+.points { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 26px 28px; margin-top: -26px; position: relative; }
+.points h2 { font-size: 18px; margin: 0 0 12px; }
+.points ul { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; }
+.points li { margin: 0; font-size: 15px; line-height: 1.8; }
+.points strong { display: block; font-size: 14px; color: var(--sub); }
+.info-list { margin: 0; border-top: 1px solid var(--line); }
+.info-list div { display: grid; grid-template-columns: 11em 1fr; gap: 6px 24px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.info-list dt { font-weight: 700; font-size: 16px; line-height: 2; }
+.info-list dd { font-size: 16px; line-height: 2; }
+.contact { background: #fff4df; border-radius: 24px; padding: 30px 32px; }
+.contact h2 { margin-top: 0; }
+.contact .button { margin-top: 20px; gap: 24px; }
+.doc .questions { margin-top: 8px; }
+.doc-en { padding: 28px 30px; background: #fff; border: 1px solid var(--line); border-radius: 20px; }
+.doc-en h2 { margin-top: 0; }
+.doc-en .updated { font-size: 14px; color: var(--sub); margin-bottom: 10px; }
+.doc a:not(.button) { text-decoration-color: #173e4880; }
+@media (max-width: 760px) {
+  .page-hero { padding: 24px 0 46px; border-radius: 0 0 50% 50% / 0 0 24px 24px; }
+  .page-hero h1 { font-size: clamp(25px,7vw,32px); }
+  .doc h2 { font-size: 21px; margin-top: 42px; }
+  .points { padding: 22px 20px; }
+  .points ul { grid-template-columns: 1fr; }
+  .info-list div { grid-template-columns: 1fr; gap: 2px; }
+  .app-cta,.contact,.doc-en { padding: 24px 20px 26px; border-radius: 18px; }
+  .related li a,.guide-list a { padding: 12px 16px; font-size: 15px; }
+}

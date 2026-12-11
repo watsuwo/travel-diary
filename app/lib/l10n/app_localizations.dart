@@ -3240,7 +3240,7 @@ abstract class AppLocalizations {
   /// イベントの行とシート: 行きたい場所に入れるボタン
   ///
   /// In ja, this message translates to:
-  /// **'行きたいに入れる'**
+  /// **'行きたい'**
   String get eventsSave;
 
   /// イベントを行きたい場所に入れたあとの知らせ

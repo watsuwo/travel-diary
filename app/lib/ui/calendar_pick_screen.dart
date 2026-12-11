@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/device_calendar_source.dart';
 import '../state/calendar_sync_controller.dart';
 import 'l10n.dart';
+import 'app_mark.dart';
 
 /// 空き日の提案に使う (予定ありの日を読む) 端末のカレンダーを選ぶ。
 /// はじめは、自分で書き込めるカレンダーを選んでおく (祝日・誕生日などは選ばない)。
@@ -48,7 +49,7 @@ class _CalendarPickScreenState extends ConsumerState<CalendarPickScreen> {
     final l = context.l10n;
     final calendars = _calendars;
     return Scaffold(
-      appBar: AppBar(title: Text(l.calendarPickTitle)),
+      appBar: WaveAppBar(title: Text(l.calendarPickTitle)),
       body: _failed
           ? Center(child: Text(l.calendarPickFailed))
           : calendars == null
@@ -56,7 +57,7 @@ class _CalendarPickScreenState extends ConsumerState<CalendarPickScreen> {
           : ListView(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                   child: Text(
                     l.calendarPickHint,
                     style: TextStyle(

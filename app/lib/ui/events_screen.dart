@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/events.dart';
 import '../state/app_controller.dart';
 import '../state/event_controller.dart';
+import 'app_mark.dart';
 import 'event_settings_screen.dart';
 import 'event_widgets.dart';
 import 'l10n.dart';
@@ -31,7 +32,7 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
       appControllerProvider.select((s) => s.value?.pair?.eventRegion),
     );
     return Scaffold(
-      appBar: AppBar(
+      appBar: WaveAppBar(
         title: Text(
           feed == null
               ? l.eventsTitle
