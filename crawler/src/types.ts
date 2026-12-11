@@ -7,6 +7,9 @@ export const GENRES = [
   'shopping',
   'workshop',
   'music',
+  'stage',
+  'festival',
+  'sports',
 ] as const;
 
 export type Genre = (typeof GENRES)[number];

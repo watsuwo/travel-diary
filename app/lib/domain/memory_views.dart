@@ -8,19 +8,6 @@ List<Memory> newestFirst(Iterable<Memory> memories) =>
       return byDate != 0 ? byDate : b.createdAt.compareTo(a.createdAt);
     });
 
-/// 思い出の通し番号 (切符の「No.12」)。作った順 (切符を発行した順) に 1, 2, 3… と数える。
-/// 行った日の順ではないので、前の日の思い出をあとから足したり、日付を直したりしても、ほかの番号は変わらない
-/// (2026-12-09。前は行った日の順で、あとから足すと番号がずれた)。消した思い出の番号は詰める。
-int memoryNumber(Iterable<Memory> memories, Memory memory) {
-  final ordered = [...memories]
-    ..sort((a, b) {
-      final byCreated = a.createdAt.compareTo(b.createdAt);
-      return byCreated != 0 ? byCreated : a.id.compareTo(b.id);
-    });
-  final i = ordered.indexWhere((m) => m.id == memory.id);
-  return i < 0 ? ordered.length + 1 : i + 1;
-}
-
 /// アルバムの写真。新しい思い出から、1 つの思い出の写真は残した順。写真のない思い出は出さない。
 List<({Memory memory, String path})> albumPhotos(Iterable<Memory> memories) => [
   for (final m in newestFirst(memories))

@@ -392,9 +392,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoryDeleteConfirm => '相手の思い出からも消え、元に戻せません。';
 
   @override
-  String memoryAuthor(String name) {
-    return '$nameが残した思い出';
-  }
+  String get memoryPhotoDeleteTitle => 'この写真を削除しますか？';
 
   @override
   String get memorySavePhotoTooltip => '写真を保存';
@@ -1181,9 +1179,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoryPlaceAdd => '場所を追加';
 
   @override
-  String memoryPlaceMore(String name, int count) {
-    return '$nameほか$countか所';
-  }
+  String get memoryPlaceSeparator => '、';
 
   @override
   String get memoryPlaceLabel => '行った場所';
@@ -1852,19 +1848,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoryTicketLabel => '行ったおでかけ';
 
   @override
-  String get ticketNumberPrefix => 'No.';
-
-  @override
-  String ticketNumber(int number) {
-    return 'No.$number';
-  }
-
-  @override
-  String ticketNumberSemantics(int number) {
-    return '$number件目の思い出';
-  }
-
-  @override
   String get eventsTitle => 'イベント';
 
   @override
@@ -1880,7 +1863,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get eventsIntroBody =>
-      '都道府県を選ぶと、展示やマルシェなどのイベントを毎日入れ替えて出します。気になったものは行きたい場所に入れられます。';
+      '都道府県を選ぶと、展示・観劇・ライブなどの3か月先までのイベントを、毎週入れ替えて出します。気になったものは行きたい場所に入れられます。';
 
   @override
   String get eventsIntroLater => 'あとで';
@@ -1906,6 +1889,15 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get eventsThisWeekend => '今週末';
+
+  @override
+  String get eventsEmptyMonth => 'この月のイベントは、まだ見つかっていません。一覧は毎週入れ替わります。';
+
+  @override
+  String get eventsMonthsLabel => '開催月';
+
+  @override
   String eventsOnly(String date) {
     return '$dateだけ';
   }
@@ -1914,17 +1906,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get eventsNew => '新着';
 
   @override
-  String get eventsRangeWeekend => '今週末';
-
-  @override
-  String get eventsRangeTwoWeeks => '2週間';
-
-  @override
-  String get eventsEmptyWeekend =>
-      '今週末に開いているイベントは見つかりませんでした。「2週間」に切り替えると、ほかのものも見られます。';
-
-  @override
-  String get eventsEmpty => 'いまは出せるイベントがありません。一覧は毎日入れ替わります。';
+  String get eventsEmpty => 'いまは出せるイベントがありません。一覧は毎週入れ替わります。';
 
   @override
   String get eventsLoadFailed => 'イベントを読み込めませんでした。通信できる場所で、もう一度試してください。';
@@ -1998,7 +1980,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get eventGenreWorkshop => '体験';
 
   @override
-  String get eventGenreMusic => '音楽・ライブ';
+  String get eventGenreMusic => 'ライブ・コンサート';
+
+  @override
+  String get eventGenreStage => '観劇';
+
+  @override
+  String get eventGenreFestival => '祭り・マルシェ';
+
+  @override
+  String get eventGenreSports => 'スポーツ観戦';
 
   @override
   String get eventGenreCafe => 'カフェ';
@@ -2021,5 +2012,5 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get howToEventsBody =>
-      '設定の「イベント」で都道府県を選ぶと、ホームにイベントが出ます。一覧は毎日入れ替わり、気になったものは行きたい場所に入れられます。';
+      '設定の「イベント」で都道府県を選ぶと、ホームにイベントが出ます。一覧は毎週入れ替わり、気になったものは行きたい場所に入れられます。';
 }

@@ -46,7 +46,23 @@ String formatRelative(AppLocalizations l, DateTime d, DateTime today) {
 String formatDateWithRelative(AppLocalizations l, DateTime d, DateTime today) =>
     l.dateWithRelative(formatDate(l, d), formatRelative(l, d, today));
 
-/// イベントの会期の短い表し方。1 日だけなら「12月12日(土)だけ」、ほかは「12月21日まで」。
-String eventPeriodLabel(AppLocalizations l, EventItem e) => e.oneDay
+/// イベントの会期の短い表し方。1 日だけなら「12月12日(土)だけ」、まだ始まっていなければ「1月8日(金)〜1月30日(土)」
+/// (先の月の一覧で、その月のいつまでかも分かるように)、始まっていれば「12月21日(月)まで」。
+String eventPeriodLabel(AppLocalizations l, EventItem e, DateTime today) =>
+    e.oneDay
     ? l.eventsOnly(formatDate(l, e.startsOn))
+    : e.notStartedBy(today)
+    ? l.eventsPeriodRange(formatDate(l, e.startsOn), formatDate(l, e.endsOn))
     : l.eventsUntil(formatDate(l, e.endsOn));
+
+/// 思い出の行った場所。名前を「、」でつないで全部出す (2026-12-11。前の「◯◯ほか2か所」は、
+/// 名前と「ほか」がくっついて読みにくく、残りの場所も分からなかった)。場所が 1 つで題名と同じなら出さない。
+String? memoryPlacesText(
+  AppLocalizations l,
+  List<String> names, {
+  required String title,
+}) => switch (names) {
+  [] => null,
+  [final only] when only == title => null,
+  _ => names.join(l.memoryPlaceSeparator),
+};

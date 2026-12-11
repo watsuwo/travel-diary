@@ -508,14 +508,9 @@
   "@memoryDeleteConfirm": {
     "description": "思い出を削除する確認の説明"
   },
-  "memoryAuthor": "{name}が残した思い出",
-  "@memoryAuthor": {
-    "description": "思い出を残した人",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
+  "memoryPhotoDeleteTitle": "この写真を削除しますか？",
+  "@memoryPhotoDeleteTitle": {
+    "description": "思い出の写真を大きく見る画面で、いま見ている 1 枚を削除する確認の見出し (説明は memoryDeleteConfirm)"
   },
   "memorySavePhotoTooltip": "写真を保存",
   "@memorySavePhotoTooltip": {
@@ -1556,17 +1551,9 @@
   "@memoryPlaceAdd": {
     "description": "思い出の行った場所: 選ぶ場所を足すボタン"
   },
-  "memoryPlaceMore": "{name}ほか{count}か所",
-  "@memoryPlaceMore": {
-    "description": "思い出の一覧: 行った場所が複数あるとき (先頭の場所の名前と、残りの数)",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
+  "memoryPlaceSeparator": "、",
+  "@memoryPlaceSeparator": {
+    "description": "思い出の一覧・カレンダー: 行った場所の名前をつなぐ区切り (江の島の水族館、鎌倉の大仏)"
   },
   "memoryPlaceLabel": "行った場所",
   "@memoryPlaceLabel": {
@@ -2491,28 +2478,6 @@
   "@memoryTicketLabel": {
     "description": "思い出の詳細の上の半券の、左上の小さな札 (ホームの「次のおでかけ」と対になる)"
   },
-  "ticketNumberPrefix": "No.",
-  "@ticketNumberPrefix": {
-    "description": "日付印の通し番号の頭 (No.6 の「No.」。数字は大きく別に出す)"
-  },
-  "ticketNumber": "No.{number}",
-  "@ticketNumber": {
-    "description": "思い出の切符の右上の通し番号。古い思い出から数える。数字は数字の書体",
-    "placeholders": {
-      "number": {
-        "type": "int"
-      }
-    }
-  },
-  "ticketNumberSemantics": "{number}件目の思い出",
-  "@ticketNumberSemantics": {
-    "description": "通し番号の読み上げ",
-    "placeholders": {
-      "number": {
-        "type": "int"
-      }
-    }
-  },
   "eventsTitle": "イベント",
   "@eventsTitle": {
     "description": "設定の「おでかけの計画」の行と、13 イベントの設定の見出し (用語集の「イベント」)"
@@ -2534,7 +2499,7 @@
   "@eventsIntroTitle": {
     "description": "ホームのイベントの節: 都道府県をまだ選んでいないときの見出し"
   },
-  "eventsIntroBody": "都道府県を選ぶと、展示やマルシェなどのイベントを毎日入れ替えて出します。気になったものは行きたい場所に入れられます。",
+  "eventsIntroBody": "都道府県を選ぶと、展示・観劇・ライブなどの3か月先までのイベントを、毎週入れ替えて出します。気になったものは行きたい場所に入れられます。",
   "@eventsIntroBody": {
     "description": "ホームのイベントの節: 都道府県をまだ選んでいないときの説明"
   },
@@ -2571,6 +2536,18 @@
       }
     }
   },
+  "eventsThisWeekend": "今週末",
+  "@eventsThisWeekend": {
+    "description": "イベントの行: 今週末 (残りの土日のどちらか) に開いているものに付ける札"
+  },
+  "eventsEmptyMonth": "この月のイベントは、まだ見つかっていません。一覧は毎週入れ替わります。",
+  "@eventsEmptyMonth": {
+    "description": "12 イベントの一覧: 選んだ月に 1 件もないとき"
+  },
+  "eventsMonthsLabel": "開催月",
+  "@eventsMonthsLabel": {
+    "description": "12 イベントの一覧: 開催月の切り替えの読み上げ"
+  },
   "eventsOnly": "{date}だけ",
   "@eventsOnly": {
     "description": "1 日だけのイベント (例: 12月12日(土)だけ)",
@@ -2584,19 +2561,7 @@
   "@eventsNew": {
     "description": "イベントの行: きのうか今日、一覧に入ったもの"
   },
-  "eventsRangeWeekend": "今週末",
-  "@eventsRangeWeekend": {
-    "description": "12 イベントの一覧: 今週末に開いているものだけにする切り替え"
-  },
-  "eventsRangeTwoWeeks": "2週間",
-  "@eventsRangeTwoWeeks": {
-    "description": "12 イベントの一覧: 2 週間のうちに開くものすべてにする切り替え"
-  },
-  "eventsEmptyWeekend": "今週末に開いているイベントは見つかりませんでした。「2週間」に切り替えると、ほかのものも見られます。",
-  "@eventsEmptyWeekend": {
-    "description": "12 イベントの一覧: 今週末に開いているものがないとき"
-  },
-  "eventsEmpty": "いまは出せるイベントがありません。一覧は毎日入れ替わります。",
+  "eventsEmpty": "いまは出せるイベントがありません。一覧は毎週入れ替わります。",
   "@eventsEmpty": {
     "description": "12 イベントの一覧: 1 件もないとき"
   },
@@ -2610,7 +2575,7 @@
   },
   "eventsPeriodRange": "{start}〜{end}",
   "@eventsPeriodRange": {
-    "description": "イベントのシート: 会期 (例: 11月1日(土)〜12月21日(日))",
+    "description": "イベントのシート・まだ始まっていないイベントの行: 会期 (例: 11月1日(土)〜12月21日(日))",
     "placeholders": {
       "start": {
         "type": "String"
@@ -2700,9 +2665,21 @@
   "@eventGenreWorkshop": {
     "description": "イベントのジャンル: 体験"
   },
-  "eventGenreMusic": "音楽・ライブ",
+  "eventGenreMusic": "ライブ・コンサート",
   "@eventGenreMusic": {
-    "description": "イベントのジャンル: 音楽・ライブ"
+    "description": "イベントのジャンル: ライブ・コンサート (2026-12-11 に「音楽・ライブ」から。劇場の公演は観劇)"
+  },
+  "eventGenreStage": "観劇",
+  "@eventGenreStage": {
+    "description": "イベントのジャンル: 観劇 (演劇・ミュージカル・バレエ・歌舞伎・能・落語など)"
+  },
+  "eventGenreFestival": "祭り・マルシェ",
+  "@eventGenreFestival": {
+    "description": "イベントのジャンル: 祭り・マルシェ (広場の催し・縁日・マーケット)"
+  },
+  "eventGenreSports": "スポーツ観戦",
+  "@eventGenreSports": {
+    "description": "イベントのジャンル: スポーツ観戦"
   },
   "eventGenreCafe": "カフェ",
   "@eventGenreCafe": {
@@ -2728,7 +2705,7 @@
   "@howToEventsTitle": {
     "description": "使い方: イベントの節の見出し"
   },
-  "howToEventsBody": "設定の「イベント」で都道府県を選ぶと、ホームにイベントが出ます。一覧は毎日入れ替わり、気になったものは行きたい場所に入れられます。",
+  "howToEventsBody": "設定の「イベント」で都道府県を選ぶと、ホームにイベントが出ます。一覧は毎週入れ替わり、気になったものは行きたい場所に入れられます。",
   "@howToEventsBody": {
     "description": "使い方: イベントの節の説明"
   }

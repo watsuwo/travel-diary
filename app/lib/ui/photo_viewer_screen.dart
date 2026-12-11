@@ -3,19 +3,22 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/photo_library.dart';
 import '../state/app_controller.dart';
+import 'confirm.dart';
 import 'l10n.dart';
 import 'memory_photo.dart';
 
 /// 思い出の写真を大きく見る。横にめくり、つまんで拡大でき、右上から端末の写真ライブラリに保存する。
+/// 見ている 1 枚を右上のごみ箱から消せる (2026-12-11。前は編集の画面を開かないと消せず、消し方が分からなかった)。
 class PhotoViewerScreen extends ConsumerStatefulWidget {
   const PhotoViewerScreen({
     super.key,
-    required this.photos,
+    required this.memoryId,
     this.initialIndex = 0,
     this.detailBuilder,
   });
 
-  final List<String> photos;
+  /// 写真の思い出。消したあとも今の写真を出すよう、思い出をその場で読む。
+  final String memoryId;
   final int initialIndex;
 
   /// アルバムから開いたときに、この写真が属する思い出へ移る。
@@ -29,6 +32,15 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen> {
   late final _controller = PageController(initialPage: widget.initialIndex);
   late var _index = widget.initialIndex;
   var _saving = false;
+  var _deleting = false;
+
+  List<String> get _photos =>
+      ref
+          .read(appControllerProvider)
+          .value
+          ?.memoryById(widget.memoryId)
+          ?.photos ??
+      const [];
 
   @override
   void dispose() {
@@ -43,9 +55,7 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen> {
     PhotoSaveResult result;
     try {
       // 手元になければ取ってくる (相手の写真)
-      final file = await ref
-          .read(photoStoreProvider)
-          .open(widget.photos[_index]);
+      final file = await ref.read(photoStoreProvider).open(_photos[_index]);
       result = await ref.read(photoLibraryProvider).saveImage(file.path);
     } on Object {
       result = PhotoSaveResult.failed;
@@ -65,10 +75,52 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen> {
       );
   }
 
+  /// 見ている 1 枚を、確かめてから消す。最後の 1 枚なら、画面を閉じる。
+  Future<void> _delete() async {
+    final l = context.l10n;
+    final memory = ref
+        .read(appControllerProvider)
+        .value
+        ?.memoryById(widget.memoryId);
+    if (memory == null || _index >= memory.photos.length) return;
+    final photo = memory.photos[_index];
+    if (!await confirmDelete(
+      context,
+      title: l.memoryPhotoDeleteTitle,
+      body: l.memoryDeleteConfirm,
+    )) {
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _deleting = true);
+    try {
+      await ref
+          .read(appControllerProvider.notifier)
+          .removeMemoryPhoto(memory, photo);
+    } finally {
+      if (mounted) setState(() => _deleting = false);
+    }
+    if (!mounted) return;
+    final left = memory.photos.length - 1;
+    if (left == 0) {
+      Navigator.of(context).pop();
+    } else if (_index >= left) {
+      setState(() => _index = left - 1);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final count = widget.photos.length;
+    final photos =
+        ref
+            .watch(appControllerProvider)
+            .value
+            ?.memoryById(widget.memoryId)
+            ?.photos ??
+        const <String>[];
+    final count = photos.length;
+    if (_index >= count && count > 0) _index = count - 1;
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
@@ -76,10 +128,12 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen> {
         foregroundColor: Colors.white,
         titleTextStyle: Theme.of(context).textTheme.titleLarge
             ?.copyWith(color: Colors.white),
-        title: Text(
-          l.memoryPhotoCounter(_index + 1, count),
-          key: const Key('photoViewer.counter'),
-        ),
+        title: count == 0
+            ? null
+            : Text(
+                l.memoryPhotoCounter(_index + 1, count),
+                key: const Key('photoViewer.counter'),
+              ),
         actions: [
           if (widget.detailBuilder case final detail?)
             IconButton(
@@ -93,7 +147,13 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen> {
             key: const Key('photoViewer.save'),
             tooltip: l.memorySavePhotoTooltip,
             icon: const Icon(Icons.download_outlined),
-            onPressed: _saving ? null : _save,
+            onPressed: _saving || count == 0 ? null : _save,
+          ),
+          IconButton(
+            key: const Key('photoViewer.delete'),
+            tooltip: l.commonDeleteTooltip,
+            icon: const Icon(Icons.delete_outline),
+            onPressed: _deleting || count == 0 ? null : _delete,
           ),
         ],
       ),
@@ -107,9 +167,7 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen> {
           label: l.memoryPhotoLabel(i + 1, count),
           child: InteractiveViewer(
             maxScale: 5,
-            child: Center(
-              child: MemoryPhoto(widget.photos[i], fit: BoxFit.contain),
-            ),
+            child: Center(child: MemoryPhoto(photos[i], fit: BoxFit.contain)),
           ),
         ),
       ),

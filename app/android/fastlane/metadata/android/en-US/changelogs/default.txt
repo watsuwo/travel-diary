@@ -1,2 +1,5 @@
-- Long-press a row in Places, a plan or memory in Calendar, or a memory in the list to delete it right there.
-- Headers on detail and other screens now use the same wave shape as the tabs.
+• Events now cover the next three months, and you can switch the list by month. Events open this weekend are marked "This weekend".
+• New event genres: Theater, Festivals & markets, and Sports. Events from theaters, live music venues and halls now appear too.
+• You can now delete individual photos from a memory in the full-screen photo view.
+• In the memory list, the title now sits next to the date, and all visited places are shown.
+• Memory numbers and the "Saved by" label have been removed.

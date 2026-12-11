@@ -717,11 +717,11 @@ abstract class AppLocalizations {
   /// **'相手の思い出からも消え、元に戻せません。'**
   String get memoryDeleteConfirm;
 
-  /// 思い出を残した人
+  /// 思い出の写真を大きく見る画面で、いま見ている 1 枚を削除する確認の見出し (説明は memoryDeleteConfirm)
   ///
   /// In ja, this message translates to:
-  /// **'{name}が残した思い出'**
-  String memoryAuthor(String name);
+  /// **'この写真を削除しますか？'**
+  String get memoryPhotoDeleteTitle;
 
   /// 写真を端末の写真ライブラリに保存するボタンのツールチップ (写真を大きく見る画面)
   ///
@@ -1995,11 +1995,11 @@ abstract class AppLocalizations {
   /// **'場所を追加'**
   String get memoryPlaceAdd;
 
-  /// 思い出の一覧: 行った場所が複数あるとき (先頭の場所の名前と、残りの数)
+  /// 思い出の一覧・カレンダー: 行った場所の名前をつなぐ区切り (江の島の水族館、鎌倉の大仏)
   ///
   /// In ja, this message translates to:
-  /// **'{name}ほか{count}か所'**
-  String memoryPlaceMore(String name, int count);
+  /// **'、'**
+  String get memoryPlaceSeparator;
 
   /// 思い出の編集の、行きたい場所から行った場所を選ぶ欄の名前。選ぶと思い出の地図に出る
   ///
@@ -3177,24 +3177,6 @@ abstract class AppLocalizations {
   /// **'行ったおでかけ'**
   String get memoryTicketLabel;
 
-  /// 日付印の通し番号の頭 (No.6 の「No.」。数字は大きく別に出す)
-  ///
-  /// In ja, this message translates to:
-  /// **'No.'**
-  String get ticketNumberPrefix;
-
-  /// 思い出の切符の右上の通し番号。古い思い出から数える。数字は数字の書体
-  ///
-  /// In ja, this message translates to:
-  /// **'No.{number}'**
-  String ticketNumber(int number);
-
-  /// 通し番号の読み上げ
-  ///
-  /// In ja, this message translates to:
-  /// **'{number}件目の思い出'**
-  String ticketNumberSemantics(int number);
-
   /// 設定の「おでかけの計画」の行と、13 イベントの設定の見出し (用語集の「イベント」)
   ///
   /// In ja, this message translates to:
@@ -3222,7 +3204,7 @@ abstract class AppLocalizations {
   /// ホームのイベントの節: 都道府県をまだ選んでいないときの説明
   ///
   /// In ja, this message translates to:
-  /// **'都道府県を選ぶと、展示やマルシェなどのイベントを毎日入れ替えて出します。気になったものは行きたい場所に入れられます。'**
+  /// **'都道府県を選ぶと、展示・観劇・ライブなどの3か月先までのイベントを、毎週入れ替えて出します。気になったものは行きたい場所に入れられます。'**
   String get eventsIntroBody;
 
   /// ホームのイベントの節: 閉じるボタン (7 日のあいだ出さない)
@@ -3267,6 +3249,24 @@ abstract class AppLocalizations {
   /// **'{date}まで'**
   String eventsUntil(String date);
 
+  /// イベントの行: 今週末 (残りの土日のどちらか) に開いているものに付ける札
+  ///
+  /// In ja, this message translates to:
+  /// **'今週末'**
+  String get eventsThisWeekend;
+
+  /// 12 イベントの一覧: 選んだ月に 1 件もないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'この月のイベントは、まだ見つかっていません。一覧は毎週入れ替わります。'**
+  String get eventsEmptyMonth;
+
+  /// 12 イベントの一覧: 開催月の切り替えの読み上げ
+  ///
+  /// In ja, this message translates to:
+  /// **'開催月'**
+  String get eventsMonthsLabel;
+
   /// 1 日だけのイベント (例: 12月12日(土)だけ)
   ///
   /// In ja, this message translates to:
@@ -3279,28 +3279,10 @@ abstract class AppLocalizations {
   /// **'新着'**
   String get eventsNew;
 
-  /// 12 イベントの一覧: 今週末に開いているものだけにする切り替え
-  ///
-  /// In ja, this message translates to:
-  /// **'今週末'**
-  String get eventsRangeWeekend;
-
-  /// 12 イベントの一覧: 2 週間のうちに開くものすべてにする切り替え
-  ///
-  /// In ja, this message translates to:
-  /// **'2週間'**
-  String get eventsRangeTwoWeeks;
-
-  /// 12 イベントの一覧: 今週末に開いているものがないとき
-  ///
-  /// In ja, this message translates to:
-  /// **'今週末に開いているイベントは見つかりませんでした。「2週間」に切り替えると、ほかのものも見られます。'**
-  String get eventsEmptyWeekend;
-
   /// 12 イベントの一覧: 1 件もないとき
   ///
   /// In ja, this message translates to:
-  /// **'いまは出せるイベントがありません。一覧は毎日入れ替わります。'**
+  /// **'いまは出せるイベントがありません。一覧は毎週入れ替わります。'**
   String get eventsEmpty;
 
   /// 12 イベントの一覧: 読み込めなかったとき
@@ -3315,7 +3297,7 @@ abstract class AppLocalizations {
   /// **'会期'**
   String get eventsPeriod;
 
-  /// イベントのシート: 会期 (例: 11月1日(土)〜12月21日(日))
+  /// イベントのシート・まだ始まっていないイベントの行: 会期 (例: 11月1日(土)〜12月21日(日))
   ///
   /// In ja, this message translates to:
   /// **'{start}〜{end}'**
@@ -3441,11 +3423,29 @@ abstract class AppLocalizations {
   /// **'体験'**
   String get eventGenreWorkshop;
 
-  /// イベントのジャンル: 音楽・ライブ
+  /// イベントのジャンル: ライブ・コンサート (2026-12-11 に「音楽・ライブ」から。劇場の公演は観劇)
   ///
   /// In ja, this message translates to:
-  /// **'音楽・ライブ'**
+  /// **'ライブ・コンサート'**
   String get eventGenreMusic;
+
+  /// イベントのジャンル: 観劇 (演劇・ミュージカル・バレエ・歌舞伎・能・落語など)
+  ///
+  /// In ja, this message translates to:
+  /// **'観劇'**
+  String get eventGenreStage;
+
+  /// イベントのジャンル: 祭り・マルシェ (広場の催し・縁日・マーケット)
+  ///
+  /// In ja, this message translates to:
+  /// **'祭り・マルシェ'**
+  String get eventGenreFestival;
+
+  /// イベントのジャンル: スポーツ観戦
+  ///
+  /// In ja, this message translates to:
+  /// **'スポーツ観戦'**
+  String get eventGenreSports;
 
   /// イベントのジャンル: カフェ
   ///
@@ -3486,7 +3486,7 @@ abstract class AppLocalizations {
   /// 使い方: イベントの節の説明
   ///
   /// In ja, this message translates to:
-  /// **'設定の「イベント」で都道府県を選ぶと、ホームにイベントが出ます。一覧は毎日入れ替わり、気になったものは行きたい場所に入れられます。'**
+  /// **'設定の「イベント」で都道府県を選ぶと、ホームにイベントが出ます。一覧は毎週入れ替わり、気になったものは行きたい場所に入れられます。'**
   String get howToEventsBody;
 }
 

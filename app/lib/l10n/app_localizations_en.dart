@@ -418,9 +418,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'It will also disappear for your partner. This can\'t be undone.';
 
   @override
-  String memoryAuthor(String name) {
-    return 'Saved by $name';
-  }
+  String get memoryPhotoDeleteTitle => 'Delete this photo?';
 
   @override
   String get memorySavePhotoTooltip => 'Save photo';
@@ -1257,9 +1255,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memoryPlaceAdd => 'Add a place';
 
   @override
-  String memoryPlaceMore(String name, int count) {
-    return '$name +$count more';
-  }
+  String get memoryPlaceSeparator => ', ';
 
   @override
   String get memoryPlaceLabel => 'Place';
@@ -1948,19 +1944,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memoryTicketLabel => 'Past outing';
 
   @override
-  String get ticketNumberPrefix => 'No.';
-
-  @override
-  String ticketNumber(int number) {
-    return 'No.$number';
-  }
-
-  @override
-  String ticketNumberSemantics(int number) {
-    return 'Memory number $number';
-  }
-
-  @override
   String get eventsTitle => 'Events';
 
   @override
@@ -1976,7 +1959,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventsIntroBody =>
-      'Pick a prefecture to see exhibitions, markets and other events, updated every day. Save the ones you like to your places.';
+      'Pick a prefecture to see exhibitions, shows, live music and other events for the next three months, updated every week. Save the ones you like to your places.';
 
   @override
   String get eventsIntroLater => 'Later';
@@ -2003,6 +1986,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get eventsThisWeekend => 'This weekend';
+
+  @override
+  String get eventsEmptyMonth =>
+      'No events found for this month yet. The list is updated every week.';
+
+  @override
+  String get eventsMonthsLabel => 'Month';
+
+  @override
   String eventsOnly(String date) {
     return '$date only';
   }
@@ -2011,18 +2004,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventsNew => 'New';
 
   @override
-  String get eventsRangeWeekend => 'This weekend';
-
-  @override
-  String get eventsRangeTwoWeeks => '2 weeks';
-
-  @override
-  String get eventsEmptyWeekend =>
-      'No events are open this weekend. Switch to \"2 weeks\" to see more.';
-
-  @override
   String get eventsEmpty =>
-      'No events right now. The list is updated every day.';
+      'No events right now. The list is updated every week.';
 
   @override
   String get eventsLoadFailed =>
@@ -2101,7 +2084,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventGenreWorkshop => 'Workshops';
 
   @override
-  String get eventGenreMusic => 'Music';
+  String get eventGenreMusic => 'Live music';
+
+  @override
+  String get eventGenreStage => 'Theater';
+
+  @override
+  String get eventGenreFestival => 'Festivals & markets';
+
+  @override
+  String get eventGenreSports => 'Sports';
 
   @override
   String get eventGenreCafe => 'Cafés';
@@ -2124,5 +2116,5 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get howToEventsBody =>
-      'Pick a prefecture in Settings > Events to see events on Home. The list is updated every day, and you can save the ones you like to your places.';
+      'Pick a prefecture in Settings > Events to see events on Home. The list is updated every week, and you can save the ones you like to your places.';
 }

@@ -86,7 +86,7 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('東京都のイベント'), findsOneWidget);
       // 今週末に開いているもの (e1) が先
-      expect(find.text('企画展 e1'), findsOneWidget);
+      expect(find.textContaining('企画展 e1'), findsOneWidget);
     });
 
     testWidgets('「行きたい」で行きたい場所になり、行には「入れました」。行きたいの一覧に会期が出る', (t) async {
@@ -107,7 +107,7 @@ void main() {
       );
 
       await openTab(t, '行きたい');
-      expect(find.text('企画展 e1'), findsOneWidget);
+      expect(find.textContaining('企画展 e1'), findsOneWidget);
       expect(find.byKey(Key('place.${place.id}.period')), findsOneWidget);
       expect(find.textContaining('5月26日'), findsOneWidget);
     });
@@ -139,28 +139,61 @@ void main() {
   });
 
   group('12 イベントの一覧', () {
-    testWidgets('はじめは今週末に開いているものだけ。「2週間」に切り替えると全部。ジャンルの札で絞れる', (t) async {
-      await open(t, region: 'tokyo');
+    testWidgets('はじめは今月。今週末に開いているものは先頭に「今週末」の札。月を切り替えるとその月のもの。ジャンルの札で絞れる', (
+      t,
+    ) async {
+      await open(
+        t,
+        region: 'tokyo',
+        feed: tokyoFeed([
+          testEvent(
+            'e2',
+            startsOn: DateTime(2024, 5, 18),
+            endsOn: DateTime(2024, 5, 19),
+            genre: EventGenre.music,
+          ),
+          testEvent('e1'),
+          testEvent(
+            'e3',
+            startsOn: DateTime(2024, 6, 8),
+            endsOn: DateTime(2024, 6, 9),
+            genre: EventGenre.stage,
+          ),
+        ]),
+      );
       await t.tap(find.byKey(const Key('home.events.all')));
       await t.pumpAndSettle();
       expect(find.byType(EventsScreen), findsOneWidget);
-      expect(find.text('企画展 e1'), findsOneWidget);
-      expect(find.text('企画展 e2'), findsNothing);
+      // 今月 (5月)・6月・7月
+      expect(find.text('5月'), findsOneWidget);
+      expect(find.text('7月'), findsOneWidget);
+      expect(find.textContaining('企画展 e1'), findsOneWidget);
+      expect(find.textContaining('企画展 e2'), findsOneWidget);
+      expect(find.textContaining('企画展 e3'), findsNothing);
+      // 今週末に開いている e1 が先で、「今週末」の札。まだ始まっていない e2 は会期の範囲
+      expect(
+        t.getTopLeft(find.textContaining('企画展 e1')).dy,
+        lessThan(t.getTopLeft(find.textContaining('企画展 e2')).dy),
+      );
+      expect(find.textContaining('今\u2060週\u2060末'), findsOneWidget);
+      expect(find.textContaining('5月18日(土)〜5月19日(日)'), findsOneWidget);
 
-      await t.tap(find.text('2週間'));
-      await t.pumpAndSettle();
-      expect(find.text('企画展 e2'), findsOneWidget);
       await t.tap(find.byKey(const Key('events.genre.music')));
       await t.pumpAndSettle();
-      expect(find.text('企画展 e1'), findsNothing);
-      expect(find.text('企画展 e2'), findsOneWidget);
+      expect(find.textContaining('企画展 e1'), findsNothing);
+      expect(find.textContaining('企画展 e2'), findsOneWidget);
+
+      await t.tap(find.text('6月'));
+      await t.pumpAndSettle();
+      expect(find.textContaining('企画展 e3'), findsOneWidget);
+      expect(find.textContaining('企画展 e2'), findsNothing);
     });
 
     testWidgets('行を押すと、会期・料金・会場と「公式ページを開く」「行きたい」のシート', (t) async {
       await open(t, region: 'tokyo');
       await t.tap(find.byKey(const Key('home.events.all')));
       await t.pumpAndSettle();
-      await t.tap(find.text('企画展 e1'));
+      await t.tap(find.textContaining('企画展 e1'));
       await t.pumpAndSettle();
       expect(find.text('会期'), findsOneWidget);
       expect(find.text('一般 1,200円'), findsOneWidget);
@@ -169,17 +202,21 @@ void main() {
       expect(find.widgetWithText(FilledButton, '行きたい'), findsOneWidget);
     });
 
-    testWidgets('今週末に開いているものがなければ、「2週間」への切り替えを勧める', (t) async {
+    testWidgets('選んだ月に 1 件もなければ、そう書く', (t) async {
       await open(
         t,
         region: 'tokyo',
         feed: tokyoFeed([testEvent('later', startsOn: DateTime(2024, 5, 11))]),
       );
-      // ホームは今週末のものがなくても、2 週間のうちのもので埋める
-      expect(find.text('企画展 later'), findsOneWidget);
+      // ホームは今週末のものがなくても、始まりが近いもので埋める
+      expect(find.textContaining('企画展 later'), findsOneWidget);
       await t.tap(find.byKey(const Key('home.events.all')));
       await t.pumpAndSettle();
+      expect(find.textContaining('企画展 later'), findsOneWidget);
+      await t.tap(find.text('6月'));
+      await t.pumpAndSettle();
       expect(find.byKey(const Key('events.none')), findsOneWidget);
+      expect(find.text('この月のイベントは、まだ見つかっていません。一覧は毎週入れ替わります。'), findsOneWidget);
     });
 
     testWidgets('木曜の夜の通知 (events) から開ける', (t) async {
@@ -258,13 +295,14 @@ void main() {
   });
 
   group('行きたいに入れたイベント', () {
-    Place fromEvent(String id, DateTime endsOn) => Place(
+    Place fromEvent(String id, DateTime endsOn, {DateTime? startsOn}) => Place(
       id: id,
       name: 'イベント $id',
       addedBy: 'me',
       createdAt: DateTime(2024, 4, 1),
       updatedAt: DateTime(2024, 4, 1),
       eventId: id,
+      startsOn: startsOn,
       endsOn: endsOn,
     );
 
@@ -312,6 +350,36 @@ void main() {
       expect(find.byKey(const Key('datePick.suggestion0')), findsOneWidget);
       expect(find.byKey(const Key('datePick.suggestion2')), findsOneWidget);
       expect(find.byKey(const Key('datePick.suggestion3')), findsNothing);
+    });
+
+    testWidgets('まだ始まっていないものは会期の範囲を出し、「この日行く」の候補は会期の始まりからの日だけ', (t) async {
+      await open(
+        t,
+        data: seededData(withPartner: true).copyWith(
+          // 5月1日(水) に見て、会期は 6月8日(土)〜6月30日(日)
+          places: [
+            fromEvent(
+              'june',
+              DateTime(2024, 6, 30),
+              startsOn: DateTime(2024, 6, 8),
+            ),
+          ],
+        ),
+      );
+      await openTab(t, '行きたい');
+      expect(find.textContaining('6月8日(土)〜6月30日(日)'), findsWidgets);
+      await t.tap(find.text('イベント june'));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('place.schedule')));
+      await t.pumpAndSettle();
+      // 候補の 1 つ目は会期の始まりの 6月8日(土)
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('datePick.suggestion0')),
+          matching: find.textContaining('6.8'),
+        ),
+        findsWidgets,
+      );
     });
   });
 }

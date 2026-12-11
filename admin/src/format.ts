@@ -8,7 +8,10 @@ export const genres: Record<string, string> = {
   nature: '自然・公園',
   shopping: '買い物',
   workshop: '体験',
-  music: '音楽・ライブ',
+  music: 'ライブ・コンサート',
+  stage: '観劇',
+  festival: '祭り・マルシェ',
+  sports: 'スポーツ観戦',
 };
 
 export const statuses: Record<Status, string> = { pending: '確認待ち', published: '公開', rejected: '外した' };

@@ -4,7 +4,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:odekake_techo/ui/app_mark.dart';
-import 'package:odekake_techo/ui/ticket.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/data/photo_library.dart';
 import 'package:odekake_techo/domain/memory_views.dart';
@@ -269,7 +268,9 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(MemoryDetailScreen), findsOneWidget);
     // 詳細の上端には写真、題名は写真の下。ヘッダーにはカメラのふたり。
-    expect(find.byType(TicketNumber), findsOneWidget);
+    // 通し番号と、だれが残したかは出さない (ふたりのものなので。2026-12-11)
+    expect(find.textContaining('No.'), findsNothing);
+    expect(find.textContaining('が残した思い出'), findsNothing);
     expect(
       t.widget<WalkingPair>(find.byType(WalkingPair)).pose,
       PairPose.camera,
@@ -330,6 +331,84 @@ void main() {
     // 知らせが閉じるまで進める (開いたまま終わると、あとからタイマーが落ちる)
     await t.pump(const Duration(seconds: 6));
     await t.pumpAndSettle();
+  });
+
+  testWidgets('大きく見る画面のごみ箱で、見ている 1 枚だけを消せる。最後の 1 枚を消すと閉じる', (t) async {
+    final root = Directory.systemTemp.createTempSync('photos');
+    addTearDown(() => root.deleteSync(recursive: true));
+    final repo = MemoryAppRepository(
+      seededData(withPartner: true)
+          .copyWith(places: places, memories: memories),
+    );
+    await open(t, repo: repo, photoRoot: root);
+    // アルバムの 3 枚目 (初めてのカフェの 2 枚目) から開く
+    await show(t, 'アルバム');
+    await t.tap(find.byKey(const Key('memories.album.2')));
+    await t.pumpAndSettle();
+    expect(find.text('2 / 2'), findsOneWidget);
+
+    // やめると消えない
+    await t.tap(find.byKey(const Key('photoViewer.delete')));
+    await t.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    await t.tap(find.text('やめる'));
+    await t.pumpAndSettle();
+    expect(repo.data!.memories.firstWhere((m) => m.id == 'm1').photos, [
+      'a1.jpg',
+      'a2.jpg',
+    ]);
+
+    // 2 枚目を消すと、1 枚目が残り「1 / 1」になる。題名と場所は変わらない
+    await t.tap(find.byKey(const Key('photoViewer.delete')));
+    await t.pumpAndSettle();
+    await t.runAsync(() async {
+      await t.tap(find.widgetWithText(OutlinedButton, '削除'));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await t.pumpAndSettle();
+    var m = repo.data!.memories.firstWhere((m) => m.id == 'm1');
+    expect(m.photos, ['a1.jpg']);
+    expect(m.title, '初めてのカフェ');
+    expect(m.placeIds, ['cafe']);
+    expect(find.text('1 / 1'), findsOneWidget);
+
+    // 最後の 1 枚を消すと、大きく見る画面を閉じる
+    await t.tap(find.byKey(const Key('photoViewer.delete')));
+    await t.pumpAndSettle();
+    await t.runAsync(() async {
+      await t.tap(find.widgetWithText(OutlinedButton, '削除'));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await t.pumpAndSettle();
+    m = repo.data!.memories.firstWhere((m) => m.id == 'm1');
+    expect(m.photos, isEmpty);
+    expect(find.byType(PhotoViewerScreen), findsNothing);
+  });
+
+  testWidgets('タイムラインは題名を日付の右に置き、行った場所は名前を「、」でつないで全部出す', (t) async {
+    await open(
+      t,
+      list: [
+        memory(
+          'multi',
+          '海の日',
+          DateTime(2024, 7, 15),
+          placeIds: ['cafe', 'aquarium', 'park'],
+        ),
+      ],
+    );
+    expect(find.text('海辺のカフェ、水族館、公園'), findsOneWidget);
+    expect(find.textContaining('ほか'), findsNothing);
+    // 題名は日付と同じ行
+    expect(
+      (t.getCenter(find.text('海の日')).dy - t.getCenter(find.text('7.15')).dy)
+          .abs(),
+      lessThan(8),
+    );
+    expect(
+      t.getTopLeft(find.text('海の日')).dx,
+      greaterThan(t.getTopRight(find.text('7.15')).dx),
+    );
   });
 
   testWidgets('写真が 1 枚なら、一覧にも 1 枚だけ出る', (t) async {
