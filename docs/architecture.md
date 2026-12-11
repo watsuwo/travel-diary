@@ -135,7 +135,7 @@ sequenceDiagram
   participant FS as Firestore
   actor Op as 運営
   participant FN as buildEventFeeds
-  GHA->>C: 毎日 3:17 daily
+  GHA->>C: 2 週に 1 回、木曜 3:17 daily
   C->>Site: 巡回 (robots.txt・1 秒に 1 回・内側のアドレスに行かない)
   alt 本文が前と同じ
     C->>FS: lastSeenAt だけ進める
@@ -144,12 +144,7 @@ sequenceDiagram
     C->>FS: events を確認待ちで足す・書き換える
   end
   Op->>FS: 管理画面で確かめて公開する
-  GHA->>C: 木曜 15:07 verify-thursday
-  C->>Site: 次の週末の公開済みを取り直す
-  C->>FS: 中止・会期の変更を書く
   FN->>FS: 毎時、出してよいイベントだけを eventFeeds に写す
-  GHA->>C: 土日 6:07 verify-weekend
-  C->>Site: 今日・明日に開く公開済みを取り直す
 ```
 
 ## 置き場所(ディレクトリ)
@@ -177,7 +172,7 @@ sequenceDiagram
 | `release.yml` | main への push | 両 OS をビルドしてテスト配信し、タグを付ける |
 | `promote.yml` | 手で動かす | テスト配信の版を審査・本番に出す |
 | `sync-dev.yml` | main への push | main に入った変更を dev に戻す |
-| `crawl-events.yml` | 毎日・木曜・土日(cron) | イベントの収集([event-collection.md](event-collection.md)) |
+| `crawl-events.yml` | 2 週に 1 回の木曜(cron。毎週起きて、奇数の週は休む) | イベントの収集([event-collection.md](event-collection.md)) |
 | `claude.yml`・`implement.yml` | PR・Issue のコメントの `@claude` | PR で Claude に頼む・Issue を実装して PR を作る |
 
 ## アプリの中の置き場所
