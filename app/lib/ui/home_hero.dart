@@ -114,7 +114,7 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          TicketLabel(l.homeJustWentHeading(formatDate(l, plan.date))),
+          TicketLabel(l.homeJustWentHeading(formatPlanDates(l, plan))),
           const SizedBox(height: 12),
           Text(
             plan.title,
@@ -163,11 +163,17 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
       // 読み上げは「場所、5月4日(土)・あと3日、10:00開始」とまとめて読む
       semanticLabel: [
         p.title,
-        formatDateWithRelative(l, p.date, today),
+        if (p.multiDay)
+          l.dateWithRelative(
+            formatPlanDates(l, p),
+            formatRelative(l, p.covers(today) ? today : p.date, today),
+          )
+        else
+          formatDateWithRelative(l, p.date, today),
         if (p.startTime case final time?) l.ticketStartsAt(time),
       ].join('、'),
       stubWidth: 96,
-      stub: ExcludeSemantics(child: TicketCountdown(daysUntil(p.date, today))),
+      stub: ExcludeSemantics(child: TicketCountdown(planDaysUntil(p, today))),
       child: ExcludeSemantics(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -192,6 +198,14 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: TicketDate(p.date),
+                  ),
+                // 何日も続く予定は「12月29日(火)まで」を添える
+                if (p.multiDay)
+                  Text(
+                    l.planUntil(formatDate(l, p.lastDay)),
+                    key: const Key('home.nextPlan.period'),
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(color: scheme.onSurfaceVariant),
                   ),
                 if (p.startTime case final time?)
                   Padding(
@@ -221,7 +235,7 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
     final scheme = theme.colorScheme;
     final data = ref.watch(appControllerProvider).requireValue;
     final today = ref.watch(clockProvider)();
-    final busy = {for (final p in data.plans) p.date, ...data.busyDays};
+    final busy = {for (final p in data.plans) ...p.days, ...data.busyDays};
     final day = suggestDates(today, busy, count: 1).firstOrNull;
     final places = suggestionPlaces(data, watchPlaceVisits(ref));
     final place = places.isEmpty ? null : places[_candidate % places.length];
@@ -424,7 +438,14 @@ class TodayQuestionCard extends StatelessWidget {
 
 /// 今後の予定の 1 つ (予定・記念日・誕生日)。
 /// [kind] は記念日・誕生日の種類 (「記念日」「誕生日」)。名前の下にローズの太字で出す (カレンダーの一覧と同じ)。予定は null。
-typedef UpcomingItem = ({Key key, String title, DateTime date, String? kind});
+/// [note] は名前の下に灰色で出す一言 (何日も続く予定の「12月29日(火)まで」)。
+typedef UpcomingItem = ({
+  Key key,
+  String title,
+  DateTime date,
+  String? kind,
+  String? note,
+});
 
 /// 今後の予定: 面に出した予定のほかの予定と、1 か月以内の記念日・誕生日を、日付の順に地の上に並べる。
 /// 行は左に日付 (12.19 と曜日)、真ん中に名前 (記念日は下に「記念日」)、右にあと何日。行のあいだは細い線。押すとカレンダーのその日。
@@ -460,7 +481,11 @@ class UpcomingCard extends ConsumerWidget {
                 ref.read(homeRequestProvider.notifier).showDay(it.date),
             // 読み上げは「名前、5月14日(火)・あと13日」とまとめて読む
             child: Semantics(
-              label: '${it.title}、${formatDateWithRelative(l, it.date, today)}',
+              label: [
+                it.title,
+                formatDateWithRelative(l, it.date, today),
+                ?it.note,
+              ].join('、'),
               excludeSemantics: true,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 56),
@@ -485,6 +510,13 @@ class UpcomingCard extends ConsumerWidget {
                                 height: 1.4,
                               ),
                             ),
+                            if (it.note case final note?)
+                              Text(
+                                note,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
                             if (it.kind case final kind?)
                               Text(
                                 kind,

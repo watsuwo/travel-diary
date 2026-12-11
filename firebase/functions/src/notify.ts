@@ -142,6 +142,8 @@ export interface MessageVars {
   memory?: string;
   /** yyyy-MM-dd。 */
   date?: string;
+  /** 何日も続く予定の最後の日 yyyy-MM-dd (planAdded。date と同じかなければ 1 日の予定)。 */
+  endDate?: string;
   /** 記念日の表示名 (「付き合って1年」「けんたの誕生日」など。アプリが計算したもの)。 */
   label?: string;
   /** 誕生日までの日数 (specialDaySoon)。 */
@@ -173,7 +175,12 @@ export function formatDay(ymd: string, lang: Lang): string {
 export function buildMessage(kind: NotificationKind, v: MessageVars, opts: { lang: Lang; hideContent: boolean }): Message {
   const { lang, hideContent: hide } = opts;
   const p = v.partner;
-  const day = v.date ? formatDay(v.date, lang) : '';
+  // 何日も続く予定は「12月27日(日)〜12月29日(火)」
+  const day = v.date
+    ? v.endDate && v.endDate !== v.date
+      ? `${formatDay(v.date, lang)}${lang === 'ja' ? '〜' : ' – '}${formatDay(v.endDate, lang)}`
+      : formatDay(v.date, lang)
+    : '';
   const ja = lang === 'ja';
   switch (kind) {
     case 'partnerJoined':

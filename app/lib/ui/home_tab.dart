@@ -65,12 +65,14 @@ class HomeTab extends ConsumerWidget {
         title: [?plan.startTime, plan.title].join('  '),
         date: plan.date,
         kind: null,
+        note: plan.multiDay ? l.planUntil(formatDate(l, plan.lastDay)) : null,
       ),
       UpcomingAnniversary(:final anniversary) => (
         key: const Key('home.nextAnniversary'),
         title: anniversaryLabel(l, anniversary),
         date: anniversary.date,
         kind: l.calendarLegendSpecial,
+        note: null,
       ),
       UpcomingSpecialDay(:final day, :final date) => (
         key: const Key('home.nextSpecialDay'),
@@ -79,6 +81,7 @@ class HomeTab extends ConsumerWidget {
         kind: day.kind == SpecialDayKind.birthday
             ? l.calendarBirthday
             : l.calendarLegendSpecial,
+        note: null,
       ),
     };
     final todayItems = [for (final u in view.today) item(u)];
@@ -143,7 +146,7 @@ class HomeTab extends ConsumerWidget {
               icon: Icons.add_a_photo_outlined,
               doLabel: l.homeMakeMemoryDo,
               title: l.homeMakeMemoryPrompt(plan.title),
-              subtitle: [formatDate(l, plan.date), ?plan.startTime].join(' '),
+              subtitle: [formatPlanDates(l, plan), ?plan.startTime].join(' '),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => MakeMemoryScreen(fromPlan: plan),

@@ -357,9 +357,36 @@ class const Plan({
   /// 行く場所 (行きたい場所の id、選んだ順)。1 回のおでかけで何か所も回れるので、複数持てる。
   final List<String> placeIds = const [],
   final String address = '',
+
+  /// 終わりの日 (旅行など何日も続く予定)。渡さなければ [date] の 1 日だけ。保存データには必ず書く。
+  final DateTime? endDate,
 }) {
   /// 最初の場所 (住所・写真の候補の位置に使う)。保存データには書かない。
   String? get firstPlaceId => placeIds.firstOrNull;
+
+  /// 予定の最後の日 (1 日の予定は [date])。
+  DateTime get lastDay => endDate ?? date;
+
+  /// 何日も続く予定か。
+  bool get multiDay => lastDay != date;
+
+  /// 何日間か (1 日の予定は 1)。
+  int get dayCount => planDayCount(date, lastDay);
+
+  /// 予定の日 (初日から最後の日まで)。
+  List<DateTime> get days => [
+    for (var i = 0; i < dayCount; i++)
+      DateTime(date.year, date.month, date.day + i),
+  ];
+
+  /// その日が予定の期間に入るか。
+  bool covers(DateTime day) {
+    final d = dateOnly(day);
+    return !d.isBefore(date) && !d.isAfter(lastDay);
+  }
+
+  /// その日より前に終わった予定か (最後の日が [today] より前)。
+  bool endedBefore(DateTime today) => lastDay.isBefore(dateOnly(today));
 
   Map<String, Object?> toJson() => {
     'id': id,
@@ -371,6 +398,7 @@ class const Plan({
     'placeIds': placeIds,
     'address': address,
     'startTime': ?startTime,
+    'endDate': ymd(lastDay),
   };
 
   factory fromJson(Map<String, Object?> j) => Plan(
@@ -386,8 +414,21 @@ class const Plan({
       final String t when isTimeOfDay(t) => t,
       _ => null,
     },
+    endDate: _parseYmd(j['endDate']! as String),
   );
 }
+
+/// 何日も続く予定の、いちばん長い日数 (firestore.rules の plans と同じ)。
+const maxPlanDays = 14;
+
+/// 初日から最後の日までの日数 (同じ日なら 1)。夏時間の端末でもずれないよう、UTC の日で数える。
+int planDayCount(DateTime first, DateTime last) =>
+    DateTime.utc(
+      last.year,
+      last.month,
+      last.day,
+    ).difference(DateTime.utc(first.year, first.month, first.day)).inDays +
+    1;
 
 /// 思い出。予定から作るか、単独で作る。
 class const Memory({

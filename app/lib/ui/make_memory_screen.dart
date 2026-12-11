@@ -80,9 +80,15 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
           _kept.length != (widget.editing?.photos.length ?? 0) ||
           _chosen.isNotEmpty);
 
+  /// 写真の候補を探す日。何日も続く予定から作るときは、日付が初日のままなら期間のどの日も探す。
+  List<DateTime> get _candidateDays => switch (widget.fromPlan) {
+    final plan? when plan.multiDay && _date == plan.date => plan.days,
+    _ => [_date],
+  };
+
   Future<void> _loadCandidates() async {
     final request = ++_candidateRequest;
-    final day = _date;
+    final days = _candidateDays;
     final library = _library;
     setState(() => _loadingCandidates = true);
     try {
@@ -93,7 +99,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
         setState(() => _denied = true);
         return;
       }
-      final photos = await library.photosOn(day);
+      final photos = [for (final day in days) ...await library.photosOn(day)];
       if (!mounted || request != _candidateRequest) return;
       final plan = widget.fromPlan!;
       final place = ref
@@ -222,7 +228,15 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
               onChanged: (ids) => setState(() => _placeIds = ids),
             ),
             if (_showCandidates) ...[
-              SectionHeading(l.diaryDatePhotosOn(formatDate(l, _date))),
+              SectionHeading(
+                l.diaryDatePhotosOn(switch (widget.fromPlan) {
+                  final plan? when _candidateDays.length > 1 => formatPlanDates(
+                    l,
+                    plan,
+                  ),
+                  _ => formatDate(l, _date),
+                }),
+              ),
               _candidateSection(context),
             ],
             ...[

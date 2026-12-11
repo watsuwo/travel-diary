@@ -114,7 +114,7 @@ crawlRuns/{runId}                        巡回の記録
 | コレクション | 項目 | メモ |
 | --- | --- | --- |
 | `places` | `name`・`tag`(`food`・`shop`・`sightseeing`・`nature`・`trip` か null。任意で、ない・null はタグなし。2026-12-02 に「その他」(`other`)はやめた)・`addedBy`・`createdAt`・`updatedAt`・`url`・`address`・`lat`・`lng`・`area`(`{ prefecture, city }` か null。位置の都道府県・市区町村で、地域で絞り込むため。端末の住所検索で出して入れる。ルールは、null か、`prefecture` 1〜20 文字と `city` 0〜40 文字だけの map。2026-12-02)。イベントから入れた場所は `eventId`(1〜64 文字)と `startsOn`・`endsOn`(会期の始まり・終わりの日付)も(なくてもよい。2026-12-10、`startsOn` は 2026-12-11。3 か月先のイベントも入れられるので、「この日行く」の候補を始まりからにする) | 行きたい場所の `memo`・`hearts` は、使わなくなったので 2026-12-02 にデータからも消した |
-| `plans` | `title`・`date`・`startTime`(開始時刻 `HH:mm`。なくてもよい)・`createdBy`・`createdAt`・`updatedAt`・`placeIds`(行く場所の並び、30 まで)・`address` | 予定の `memo`・前の形の `placeId` は 2026-12-02 に、週末の案の `stops`・`lat`・`lng`・`suggestionId` は 2026-12-10 に消した |
+| `plans` | `title`・`date`(初日)・`endDate`(最後の日。必ず書き、1 日の予定は `date` と同じ。`date` から 14 日目まで。2026-12-12)・`startTime`(開始時刻 `HH:mm`。なくてもよい)・`createdBy`・`createdAt`・`updatedAt`・`placeIds`(行く場所の並び、30 まで)・`address` | 予定の `memo`・前の形の `placeId` は 2026-12-02 に、週末の案の `stops`・`lat`・`lng`・`suggestionId` は 2026-12-10 に消した |
 | `memories` | `title`・`date`・`createdBy`・`createdAt`・`updatedAt`・`planId`・`placeIds`(行った場所の並び、30 まで)・`photos`(Storage のパスの並び、100 まで) | 前の形の `placeId`・ひとこと日記の `note` は 2026-12-02 に消した |
 | `specialDays` | `kind`(`birthday`・`other`)・`title`・`date`・`createdBy`・`createdAt`・`updatedAt`・`yearly` | 毎年の日と「◯周年」は表示のときに計算する |
 | `busy/{uid}` | `days`(日付の並び、400 まで)・`updatedAt` | 予定の名前・時刻は送らない |

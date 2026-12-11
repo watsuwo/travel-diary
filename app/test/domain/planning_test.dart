@@ -191,6 +191,7 @@ void main() {
         'id': 'p',
         'title': 't',
         'date': '2024-05-04',
+        'endDate': '2024-05-04',
         'createdAt': '2024-05-01T10:00:00.000',
         'updatedAt': '2024-05-01T10:00:00.000',
         'startTime': '9:30',
@@ -485,5 +486,62 @@ void main() {
         );
       }
     }
+  });
+
+  group('何日も続く予定', () {
+    Plan trip(DateTime date, DateTime end) => Plan(
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+      id: 'trip',
+      title: '京都旅行',
+      date: date,
+      endDate: end,
+      createdBy: 'a',
+      placeIds: ['kyoto'],
+    );
+    final p = trip(DateTime(2024, 4, 29), DateTime(2024, 5, 2));
+
+    test('期間の日・日数・含むか (月をまたいでも)', () {
+      expect(p.multiDay, isTrue);
+      expect(p.dayCount, 4);
+      expect(p.days, [
+        DateTime(2024, 4, 29),
+        DateTime(2024, 4, 30),
+        DateTime(2024, 5, 1),
+        DateTime(2024, 5, 2),
+      ]);
+      expect(p.covers(DateTime(2024, 5, 1, 23)), isTrue);
+      expect(p.covers(DateTime(2024, 5, 3)), isFalse);
+      expect(Plan.fromJson(p.toJson()).lastDay, DateTime(2024, 5, 2));
+      expect(planDayCount(DateTime(2024, 12, 25), DateTime(2025, 1, 7)), 14);
+    });
+
+    test('始まってから最後の日までは、次の予定・行く予定。最後の日が過ぎたら行った・思い出にする？', () {
+      final during = DateTime(2024, 5, 1);
+      expect(nextPlan([p], during)?.id, 'trip');
+      expect(planDaysUntil(p, during), 0);
+      expect(planDaysUntil(p, DateTime(2024, 4, 27)), 2);
+      expect(upcomingPlanAt([p], 'kyoto', during)?.id, 'trip');
+      expect(plansAwaitingMemory([p], [], during, skipped: {}), isEmpty);
+
+      final after = DateTime(2024, 5, 3);
+      expect(nextPlan([p], after), isNull);
+      expect(
+        plansAwaitingMemory([p], [], after, skipped: {}).single.id,
+        'trip',
+      );
+      expect(visitDates([p], [], 'kyoto', after, skipped: {}), [
+        DateTime(2024, 4, 29),
+      ]);
+      // 思い出にする？は、最後の日から 14 日まで
+      expect(
+        plansAwaitingMemory([p], [], DateTime(2024, 5, 16), skipped: {}),
+        hasLength(1),
+      );
+      expect(
+        plansAwaitingMemory([p], [], DateTime(2024, 5, 17), skipped: {}),
+        isEmpty,
+      );
+    });
   });
 }

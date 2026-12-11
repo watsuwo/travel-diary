@@ -31,7 +31,7 @@ Future<bool> confirmDeletePlace(
     title: l.placeDeleteTitle(place.name),
     body: switch (plans) {
       [] => l.placeDeleteConfirm,
-      [final only] => l.placeDeleteConfirmPlan(formatDate(l, only.date)),
+      [final only] => l.placeDeleteConfirmPlan(formatPlanDates(l, only)),
       _ => l.placeDeleteConfirmPlans(plans.length),
     },
   )) {

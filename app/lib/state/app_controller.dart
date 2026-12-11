@@ -425,6 +425,7 @@ class AppController extends AsyncNotifier<AppData> {
   Future<Plan> addPlan({
     required String title,
     required DateTime date,
+    DateTime? endDate,
     Place? fromPlace,
     List<Place>? places,
     String? startTime,
@@ -435,6 +436,7 @@ class AppController extends AsyncNotifier<AppData> {
       id: newId(),
       title: title,
       date: dateOnly(date),
+      endDate: dateOnly(endDate ?? date),
       startTime: startTime,
       createdBy: _data.uid,
       createdAt: now,
@@ -455,6 +457,7 @@ class AppController extends AsyncNotifier<AppData> {
     Plan plan, {
     required String title,
     required DateTime date,
+    DateTime? endDate,
     List<Place> places = const [],
     String? startTime,
   }) {
@@ -464,6 +467,7 @@ class AppController extends AsyncNotifier<AppData> {
       id: plan.id,
       title: title,
       date: dateOnly(date),
+      endDate: dateOnly(endDate ?? date),
       startTime: startTime,
       createdBy: plan.createdBy,
       createdAt: plan.createdAt,

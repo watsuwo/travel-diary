@@ -42,8 +42,12 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
   late final _initialDate = dateOnly(
     widget.editing?.date ?? widget.date ?? ref.read(clockProvider)(),
   );
+  late final _initialEnd = dateOnly(widget.editing?.lastDay ?? _initialDate);
   late final _title = TextEditingController(text: widget.editing?.title);
   late DateTime _date = _initialDate;
+
+  /// 最後の日 (1 日の予定は [_date] と同じ)。
+  late DateTime _end = _initialEnd;
   late String? _startTime = widget.editing?.startTime;
   late List<String> _placeIds = [...?widget.editing?.placeIds];
   var _saving = false;
@@ -52,6 +56,7 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
       !_saving &&
       (_title.text.trim() != (widget.editing?.title ?? '').trim() ||
           _date != _initialDate ||
+          _end != _initialEnd ||
           _startTime != widget.editing?.startTime ||
           !listEquals(_placeIds, widget.editing?.placeIds ?? const []));
 
@@ -63,18 +68,24 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
 
   Future<void> _pickDate() async {
     final today = ref.read(clockProvider)();
-    final picked = await pickDiaryDate(
+    final picked = await pickPlanDates(
       context,
       today: today,
       initial: _date,
+      initialEnd: _end,
       first: _date.isBefore(DateTime(today.year - 1))
           ? _date
           : DateTime(today.year - 1),
-      last: _date.isAfter(DateTime(today.year + 3))
-          ? _date
+      last: _end.isAfter(DateTime(today.year + 3))
+          ? _end
           : DateTime(today.year + 3),
     );
-    if (picked != null && mounted) setState(() => _date = dateOnly(picked));
+    if (picked case (final start, final end)? when mounted) {
+      setState(() {
+        _date = dateOnly(start);
+        _end = dateOnly(end);
+      });
+    }
   }
 
   Future<void> _pickTime() async {
@@ -94,6 +105,7 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
           plan,
           title: title,
           date: _date,
+          endDate: _end,
           places: places,
           startTime: _startTime,
         );
@@ -101,6 +113,7 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
         await controller.addPlan(
           title: title,
           date: _date,
+          endDate: _end,
           places: places,
           startTime: _startTime,
         );
@@ -192,12 +205,18 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
                     onChanged: (_) => setState(() {}),
                   ),
                   const SizedBox(height: 12),
-                  // 日付は、入力欄と同じ形の欄を押して選ぶ
+                  // 日付は、入力欄と同じ形の欄を押して選ぶ。何日も続く予定は「12月27日(日)〜12月29日(火)」
+                  // (日数まで入れると欄の中で折り返すので、日数は日付のシートで出す)
                   PickField(
                     key: const Key('plan.date'),
                     labelText: l.planDateLabel,
                     icon: Icons.calendar_month_outlined,
-                    value: formatDate(l, _date),
+                    value: _end == _date
+                        ? formatDate(l, _date)
+                        : l.planDateRange(
+                            formatDate(l, _date),
+                            formatDate(l, _end),
+                          ),
                     placeholder: '',
                     onTap: _pickDate,
                   ),

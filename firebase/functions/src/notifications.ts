@@ -128,7 +128,8 @@ export const notifyPlanAdded = onDocumentCreated({ document: 'pairs/{pairId}/pla
   if (!t) return;
   const lang = parseSettings((await db().doc(`users/${t.to}`).get()).get('notifications')).lang;
   const date = typeof plan.date === 'string' ? plan.date : undefined;
-  await deliver(t.to, 'planAdded', { partner: partnerName(pair?.names, plan.createdBy, lang), plan: String(plan.title ?? ''), date }, routeFor('planAdded', { date }));
+  const endDate = typeof plan.endDate === 'string' ? plan.endDate : undefined;
+  await deliver(t.to, 'planAdded', { partner: partnerName(pair?.names, plan.createdBy, lang), plan: String(plan.title ?? ''), date, endDate }, routeFor('planAdded', { date }));
 });
 
 /** 相手が思い出を残した。 */

@@ -3488,6 +3488,30 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'設定の「イベント」で都道府県を選ぶと、ホームにイベントが出ます。一覧は毎週入れ替わり、気になったものは行きたい場所に入れられます。'**
   String get howToEventsBody;
+
+  /// 何日も続く予定の日付 (例: 12月27日(日)〜12月29日(火))
+  ///
+  /// In ja, this message translates to:
+  /// **'{start}〜{end}'**
+  String planDateRange(String start, String end);
+
+  /// カレンダーの一覧の予定の行: 何日も続く予定の最後の日 (例: 12月29日(火)まで)
+  ///
+  /// In ja, this message translates to:
+  /// **'{date}まで'**
+  String planUntil(String date);
+
+  /// 予定の日付を選ぶシートで、2 日以上を選んだときの決定のボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'この期間にする'**
+  String get planRangeDone;
+
+  /// 予定の日付を選ぶシート: 1 日だけ選んでいるときの説明 (旅行など何日も続く予定のため)
+  ///
+  /// In ja, this message translates to:
+  /// **'別の日も押すと、期間にできます'**
+  String get planRangeHint;
 }
 
 class _AppLocalizationsDelegate

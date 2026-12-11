@@ -14,7 +14,7 @@ const justWentDays = 3;
 Plan? justWentPlan(List<Plan> awaiting, DateTime today) {
   final p = awaiting.firstOrNull;
   if (p == null) return null;
-  return dateOnly(today).difference(p.date).inDays <= justWentDays ? p : null;
+  return daysUntil(dateOnly(today), p.lastDay) <= justWentDays ? p : null;
 }
 
 /// 「これから」「今日」のカードの 1 行。
@@ -23,8 +23,10 @@ sealed class HomeUpcoming {
   final DateTime date;
 }
 
+/// 何日も続く予定で始まっているものは、今日の行に出す (日付を今日にする)。
 final class UpcomingPlan extends HomeUpcoming {
-  UpcomingPlan(this.plan) : super(plan.date);
+  UpcomingPlan(this.plan, DateTime today)
+    : super(plan.covers(today) ? dateOnly(today) : plan.date);
   final Plan plan;
 }
 
@@ -118,20 +120,20 @@ HomeView homeView(
     skipped: skipped,
   );
   // おでかけの直後 (3 日以内) は、面に「思い出にする」を出す。ほかはやることの行に
-  final nextIsToday = next != null && daysUntil(next.date, today) == 0;
+  final nextIsToday = next != null && next.covers(today);
   final justWent = nextIsToday ? null : justWentPlan(awaiting, today);
   final heroPlanId = justWent == null ? next?.id : null;
   final laterPlans =
       data.plans
-          .where((p) => !p.date.isBefore(dateOnly(today)) && p.id != heroPlanId)
+          .where((p) => !p.endedBefore(today) && p.id != heroPlanId)
           .toList()
         ..sort(comparePlans);
   final upcoming = <HomeUpcoming>[
     for (final p in [
-      ...laterPlans.where((p) => daysUntil(p.date, today) == 0),
+      ...laterPlans.where((p) => p.covers(today)),
       ...laterPlans.where((p) => daysUntil(p.date, today) > 0).take(3),
     ])
-      UpcomingPlan(p),
+      UpcomingPlan(p, today),
   ];
   final startedOn = pair?.startedOn;
   final anniversary = startedOn == null
