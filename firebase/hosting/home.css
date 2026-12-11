@@ -65,6 +65,7 @@ h3 { font-size: 20px; line-height: 1.6; }
 #places:checked ~ .sample-places,#calendar:checked ~ .sample-calendar,#memories:checked ~ .sample-memories { display: grid; }
 .sample h3 { font-size: clamp(19px,2vw,26px); }
 .sample .text-link { margin-top: 10px; }
+.sample .text-link + .text-link { margin-left: 18px; }
 .sample > a { justify-self: center; border-radius: 36px; }
 .download { padding: 44px 16px; background: #d6f5ee; text-align: center; }
 .download svg { width: 112px; display: block; margin: auto; }
