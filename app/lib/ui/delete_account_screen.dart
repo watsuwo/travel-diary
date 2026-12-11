@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'app_mark.dart';
 import 'consequence_card.dart';
 import 'settings_row.dart';
 
@@ -138,7 +139,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
         ),
     ];
     return Scaffold(
-      appBar: AppBar(title: Text(l.deleteAccountTitle)),
+      appBar: WaveAppBar(title: Text(l.deleteAccountTitle)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'l10n.dart';
+import 'app_mark.dart';
 import 'section_heading.dart';
 
 /// 設定 → 使い方。いつか (貯める) → これから (予定にする) → これまで (思い出に残す) の順に、
@@ -63,7 +64,7 @@ class HowToScreen extends StatelessWidget {
       ),
     );
     return Scaffold(
-      appBar: AppBar(title: Text(l.howToTitle)),
+      appBar: WaveAppBar(title: Text(l.howToTitle)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [

@@ -10,8 +10,9 @@ import '../domain/planning.dart';
 import '../state/app_controller.dart';
 import '../state/home_navigation.dart';
 import '../state/place_visits.dart';
-import 'confirm.dart';
+import 'app_mark.dart';
 import 'date_pick_screen.dart';
+import 'delete_actions.dart';
 import 'format.dart';
 import 'l10n.dart';
 import 'make_memory_screen.dart';
@@ -40,7 +41,7 @@ class PlaceDetailScreen extends ConsumerWidget {
     final l = context.l10n;
     if (place == null) {
       return Scaffold(
-        appBar: AppBar(),
+        appBar: WaveAppBar(title: Text(l.tabPlaces)),
         body: Center(child: Text(l.placeDeleted)),
       );
     }
@@ -76,8 +77,13 @@ class PlaceDetailScreen extends ConsumerWidget {
     final source = webUrl(place.url);
 
     return Scaffold(
-      appBar: AppBar(
+      // 見出しは、思い出の詳細と同じく、開いたタブの名前とふたり (前は題がなく、地の名前が見出しのすぐ下に詰まっていた。2026-12-11)
+      appBar: WaveAppBar(
+        title: Text(l.tabPlaces),
         actions: [
+          if (MediaQuery.sizeOf(context).width >= 360 &&
+              MediaQuery.textScalerOf(context).scale(22) < 29)
+            const WalkingPair(PairPose.search, width: 80),
           IconButton(
             tooltip: l.commonEditTooltip,
             icon: const Icon(Icons.edit_outlined),
@@ -87,34 +93,16 @@ class PlaceDetailScreen extends ConsumerWidget {
             tooltip: l.commonDeleteTooltip,
             icon: const Icon(Icons.delete_outline),
             onPressed: () async {
-              // 予定に入れていれば、予定は残ることも書く (場所と一緒に消えるのか分からないので)
-              final plans = [
-                for (final p in data.plans)
-                  if (p.placeIds.contains(place.id)) p,
-              ];
-              if (!await confirmDelete(
-                context,
-                title: l.placeDeleteTitle(place.name),
-                body: switch (plans) {
-                  [] => l.placeDeleteConfirm,
-                  [final only] => l.placeDeleteConfirmPlan(
-                    formatDate(l, only.date),
-                  ),
-                  _ => l.placeDeleteConfirmPlans(plans.length),
-                },
-              )) {
-                return;
+              if (await confirmDeletePlace(context, ref, place) &&
+                  context.mounted) {
+                Navigator.of(context).pop();
               }
-              await ref
-                  .read(appControllerProvider.notifier)
-                  .deletePlace(place.id);
-              if (context.mounted) Navigator.of(context).pop();
             },
           ),
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: [
           // 名前とタグ、だれがいつ保存したか (行の頭に丸いアイコンは置かない)
           Text(

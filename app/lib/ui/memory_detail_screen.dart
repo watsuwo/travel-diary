@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/memory_views.dart';
 import '../state/app_controller.dart';
 import 'app_mark.dart';
-import 'confirm.dart';
+import 'delete_actions.dart';
 import 'l10n.dart';
 import 'make_memory_screen.dart';
 import 'memory_photo.dart';
@@ -32,7 +32,7 @@ class MemoryDetailScreen extends ConsumerWidget {
     final l = context.l10n;
     if (memory == null) {
       return Scaffold(
-        appBar: AppBar(),
+        appBar: WaveAppBar(title: Text(l.tabMemories)),
         body: Center(child: Text(l.memoryDeleted)),
       );
     }
@@ -54,7 +54,7 @@ class MemoryDetailScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: WaveAppBar(
         title: Text(l.tabMemories),
         actions: [
           if (MediaQuery.sizeOf(context).width >= 360 &&
@@ -72,16 +72,10 @@ class MemoryDetailScreen extends ConsumerWidget {
                 );
                 return;
               }
-              final confirmed = await confirmDelete(
-                context,
-                title: l.memoryDeleteTitle(memory.title),
-                body: l.memoryDeleteConfirm,
-              );
-              if (!confirmed || !context.mounted) return;
-              await ref
-                  .read(appControllerProvider.notifier)
-                  .deleteMemory(memory.id);
-              if (context.mounted) Navigator.of(context).pop();
+              if (await confirmDeleteMemory(context, ref, memory) &&
+                  context.mounted) {
+                Navigator.of(context).pop();
+              }
             },
             itemBuilder: (_) => [
               PopupMenuItem(

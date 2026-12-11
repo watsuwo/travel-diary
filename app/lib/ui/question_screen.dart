@@ -267,7 +267,7 @@ class _AnswerScreenState extends ConsumerState<AnswerScreen> {
     return DiscardGuard(
       dirty: !_sending && _text.text.trim().isNotEmpty,
       child: Scaffold(
-        appBar: AppBar(
+        appBar: WaveAppBar(
           title: Text(l.questionTodayTitle),
           actions: [
             if (MediaQuery.sizeOf(context).width >= 360 &&
@@ -337,11 +337,11 @@ class QuestionHistoryScreen extends ConsumerWidget {
     final items = answeredQuestions(data);
     final partnerName = _partnerName(l, data);
     return Scaffold(
-      appBar: AppBar(title: Text(l.questionHistory)),
+      appBar: WaveAppBar(title: Text(l.questionHistory)),
       body: items.isEmpty
           ? Center(child: Text(l.questionHistoryEmpty))
           : ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
               itemCount: items.length,
               // 1 問ずつカードにのせず、地の上に細い線で区切る
               separatorBuilder: (_, _) => const Divider(height: 1),

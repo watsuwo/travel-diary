@@ -5,6 +5,7 @@ import '../data/event_service.dart';
 import '../state/app_controller.dart';
 import '../state/event_controller.dart';
 import 'l10n.dart';
+import 'app_mark.dart';
 import 'section_heading.dart';
 
 /// 13 イベントの設定。受け取る都道府県 (ペアで 1 つ) か、受け取らない (docs/DESIGN.md「イベント」)。
@@ -49,7 +50,7 @@ class _EventSettingsScreenState extends ConsumerState<EventSettingsScreen> {
       color: theme.colorScheme.onSurfaceVariant,
     );
     return Scaffold(
-      appBar: AppBar(title: Text(l.eventsTitle)),
+      appBar: WaveAppBar(title: Text(l.eventsTitle)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [
