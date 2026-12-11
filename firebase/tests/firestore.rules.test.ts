@@ -851,7 +851,8 @@ describe('firestore.rules', () => {
       await assertFails(db(ALICE).doc(`pairs/${PAIR}/places/ev2`).set(place(ALICE, { ...fromEvent, endsOn: '5月21日' })));
       await assertFails(db(ALICE).doc(`pairs/${PAIR}/places/ev2`).set(place(ALICE, { ...fromEvent, eventId: 'x'.repeat(101) })));
       await assertFails(db(ALICE).doc(`pairs/${PAIR}/places/ev2`).set(place(ALICE, { ...fromEvent, startsOn: '5月1日' })));
-      await assertFails(db(ALICE).doc(`pairs/${PAIR}/places/ev2`).set(place(ALICE, { ...fromEvent, startsAt: '2024-05-01' })), '決めた項目のほかは書けない');
+      // 決めた項目のほかは書けない
+      await assertFails(db(ALICE).doc(`pairs/${PAIR}/places/ev2`).set(place(ALICE, { ...fromEvent, startsAt: '2024-05-01' })));
     });
 
     it('やめた週末の案 (suggestions) は、ペアの人も読めない', async () => {
