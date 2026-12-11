@@ -561,7 +561,7 @@
  },
  {
   "name": "東京芸術劇場",
-  "genre": "music",
+  "genre": "stage",
   "url": "https://www.geigeki.jp/performance/",
   "area": "豊島区",
   "lat": 35.7296742,
@@ -827,7 +827,7 @@
  },
  {
   "name": "国立劇場",
-  "genre": "music",
+  "genre": "stage",
   "url": "https://www.ntj.jac.go.jp/",
   "area": "千代田区",
   "lat": 35.6815289,
@@ -841,7 +841,7 @@
  },
  {
   "name": "新国立劇場",
-  "genre": "music",
+  "genre": "stage",
   "url": "https://www.nntt.jac.go.jp/",
   "area": "新宿区",
   "lat": 35.6825317,
@@ -883,7 +883,7 @@
  },
  {
   "name": "赤坂サカス",
-  "genre": "shopping",
+  "genre": "festival",
   "url": "https://www.tbs.co.jp/sacas/",
   "area": "港区",
   "lat": 35.6724534,
@@ -897,7 +897,7 @@
  },
  {
   "name": "TBS赤坂ACTシアター",
-  "genre": "music",
+  "genre": "stage",
   "url": "https://www.tbs.co.jp/act/",
   "area": "港区",
   "lat": 35.6723363,
@@ -911,7 +911,7 @@
  },
  {
   "name": "日生劇場",
-  "genre": "music",
+  "genre": "stage",
   "url": "https://www.nissaytheatre.or.jp/schedule/",
   "area": "千代田区",
   "lat": 35.673259,
@@ -925,7 +925,7 @@
  },
  {
   "name": "新橋演舞場",
-  "genre": "music",
+  "genre": "stage",
   "url": "https://www.shochiku.co.jp/play/theater/enbujyo/",
   "area": "中央区",
   "lat": 35.6668155,
@@ -939,7 +939,7 @@
  },
  {
   "name": "明治座",
-  "genre": "music",
+  "genre": "stage",
   "url": "https://www.meijiza.co.jp/info/",
   "area": "中央区",
   "lat": 35.6878645,
@@ -953,7 +953,7 @@
  },
  {
   "name": "世田谷パブリックシアター",
-  "genre": "music",
+  "genre": "stage",
   "url": "https://setagaya-pt.jp/stage/",
   "area": "世田谷区",
   "lat": 35.6438871,
@@ -1107,7 +1107,7 @@
  },
  {
   "name": "国立能楽堂",
-  "genre": "music",
+  "genre": "stage",
   "url": "https://www.ntj.jac.go.jp/nou/",
   "area": "渋谷区",
   "lat": 35.680345,
@@ -1121,7 +1121,7 @@
  },
  {
   "name": "座・高円寺",
-  "genre": "music",
+  "genre": "stage",
   "url": "https://za-koenji.jp/",
   "area": "杉並区",
   "lat": 35.7059144,

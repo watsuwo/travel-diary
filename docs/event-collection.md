@@ -60,7 +60,7 @@ JavaScript で描くサイト(候補の `needs_browser` が `true` のもの。�
 - TBSチケット(`https://www.tbs.co.jp/event/`): TBS が主催・後援する催しの一覧だが、会場がばらばら(Bunkamura・東京建物 Brillia HALL・大阪など)。巡回先 1 件を施設 1 か所とみなす今の作りでは、会場の位置を正しく付けられない。会場ごとの位置を調べる仕組みを入れるまで見送る
 - `sacas.net`: 前の赤坂サカスの公式のドメインだが、2026-12-11 には別のサイト(賭けごと)に飛ばされた。TBS のサイトの中のページを使う
 
-同じ日に、ライブ・観劇の施設を 18 件足した(83 件)。劇場(日生劇場・新橋演舞場・明治座・世田谷パブリックシアター・座・高円寺・国立能楽堂)、コンサートホール(東京文化会館・すみだトリフォニーホール・浜離宮朝日ホール)、アリーナ・ドーム(有明アリーナ・東京ドーム・Kanadevia Hall)、ライブハウス(Zepp Haneda・Zepp DiverCity・Spotify O-WEST・Spotify O-Crest・duo MUSIC EXCHANGE・WWW)。どれも robots.txt が止めておらず、JavaScript なしで公演の日付と名前が読めることを確かめた。座標は OpenStreetMap(O-Crest は O-WEST と同じ建物なので同じ点)。ジャンルは、今の決まりにある劇場と同じ `music`。
+同じ日に、ライブ・観劇の施設を 18 件足した(83 件)。劇場(日生劇場・新橋演舞場・明治座・世田谷パブリックシアター・座・高円寺・国立能楽堂)、コンサートホール(東京文化会館・すみだトリフォニーホール・浜離宮朝日ホール)、アリーナ・ドーム(有明アリーナ・東京ドーム・Kanadevia Hall)、ライブハウス(Zepp Haneda・Zepp DiverCity・Spotify O-WEST・Spotify O-Crest・duo MUSIC EXCHANGE・WWW)。どれも robots.txt が止めておらず、JavaScript なしで公演の日付と名前が読めることを確かめた。座標は OpenStreetMap(O-Crest は O-WEST と同じ建物なので同じ点)。ジャンルは、劇場(もとからあった東京芸術劇場・新国立劇場・国立劇場も)を `stage`(観劇)、赤坂サカスを `festival`(祭り・マルシェ)、ホール・アリーナ・ライブハウスを `music` にした(巡回先のジャンルは、JSON-LD でジャンルが分からないときに使う。Gemini はイベントごとにジャンルを選ぶ)。
 
 調べて見送ったもの:
 
