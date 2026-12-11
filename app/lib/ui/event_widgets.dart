@@ -7,7 +7,7 @@ import '../state/app_controller.dart';
 import 'format.dart';
 import 'l10n.dart';
 
-/// イベントの 1 行 (docs/DESIGN.md「イベント」)。名前・会期と市区町村・新着、右に「行きたいに入れる」。
+/// イベントの 1 行 (docs/DESIGN.md「イベント」)。名前・会期と市区町村・新着、右に「行きたい」。
 /// 行を押すと、分かっていることのシートを開く。ホームの節と 12 イベントの一覧で使う。
 class EventRow extends ConsumerWidget {
   const EventRow({super.key, required this.event, required this.feed});
@@ -87,7 +87,7 @@ class EventRow extends ConsumerWidget {
   }
 }
 
-/// 「行きたいに入れる」。入れてあれば、ボタンの代わりに「入れました」。
+/// 「行きたい」。入れてあれば、ボタンの代わりに「入れました」。
 class EventSaveButton extends ConsumerStatefulWidget {
   const EventSaveButton({
     super.key,
@@ -165,7 +165,7 @@ class _EventSaveButtonState extends ConsumerState<EventSaveButton> {
   }
 }
 
-/// イベントのシート。会期・休みの日・時間・料金・予約・会場と、「公式ページを開く」「行きたいに入れる」。
+/// イベントのシート。会期・休みの日・時間・料金・予約・会場と、「公式ページを開く」「行きたい」。
 Future<void> showEventSheet(
   BuildContext context, {
   required EventItem event,

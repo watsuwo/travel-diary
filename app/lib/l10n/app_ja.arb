@@ -2546,7 +2546,7 @@
   "@eventsIntroStart": {
     "description": "ホームのイベントの節: 13 イベントの設定を開くボタン"
   },
-  "eventsSave": "行きたいに入れる",
+  "eventsSave": "行きたい",
   "@eventsSave": {
     "description": "イベントの行とシート: 行きたい場所に入れるボタン"
   },

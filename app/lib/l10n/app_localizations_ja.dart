@@ -1889,7 +1889,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get eventsIntroStart => 'はじめる';
 
   @override
-  String get eventsSave => '行きたいに入れる';
+  String get eventsSave => '行きたい';
 
   @override
   String get eventsSaved => '行きたいに入れました';

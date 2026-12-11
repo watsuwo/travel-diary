@@ -89,7 +89,7 @@ void main() {
       expect(find.text('企画展 e1'), findsOneWidget);
     });
 
-    testWidgets('「行きたいに入れる」で行きたい場所になり、行には「入れました」。行きたいの一覧に会期が出る', (t) async {
+    testWidgets('「行きたい」で行きたい場所になり、行には「入れました」。行きたいの一覧に会期が出る', (t) async {
       final (_, repo) = await open(t, region: 'tokyo');
       await t.tap(find.byKey(const Key('event.e1.save')));
       await t.pumpAndSettle();
@@ -156,7 +156,7 @@ void main() {
       expect(find.text('企画展 e2'), findsOneWidget);
     });
 
-    testWidgets('行を押すと、会期・料金・会場と「公式ページを開く」「行きたいに入れる」のシート', (t) async {
+    testWidgets('行を押すと、会期・料金・会場と「公式ページを開く」「行きたい」のシート', (t) async {
       await open(t, region: 'tokyo');
       await t.tap(find.byKey(const Key('home.events.all')));
       await t.pumpAndSettle();
@@ -166,7 +166,7 @@ void main() {
       expect(find.text('一般 1,200円'), findsOneWidget);
       expect(find.text('汐見区立美術館・江東区'), findsOneWidget);
       expect(find.byKey(const Key('eventSheet.official')), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, '行きたいに入れる'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, '行きたい'), findsOneWidget);
     });
 
     testWidgets('今週末に開いているものがなければ、「2週間」への切り替えを勧める', (t) async {
