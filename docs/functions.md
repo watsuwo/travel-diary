@@ -109,7 +109,7 @@ App Check は求めない(Web の管理画面は登録していない)。運営�
 
 | もの | どこで | すること |
 | --- | --- | --- |
-| イベントの収集(`crawler/`) | GitHub Actions(`crawl-events.yml`) | 毎日の巡回、木曜と土日の取り直し。くわしくは [event-collection.md](event-collection.md) |
+| イベントの収集(`crawler/`) | GitHub Actions(`crawl-events.yml`) | 2 週に 1 回の巡回(木曜と土日の取り直しは手で動かすときだけ)。くわしくは [event-collection.md](event-collection.md) |
 | 運営の管理画面(`admin/`、[consoles.md](consoles.md)) | 運営の手元のブラウザ | 呼び出し可能な関数 `adminConsole` だけを呼ぶ(運営かどうかは Authentication のカスタムクレーム `admin` で決める)。Firestore は直接読み書きしない |
 
 ## ペアの移り変わり
@@ -156,7 +156,7 @@ stateDiagram-v2
 | status | 意味 | 一覧に出すか |
 | --- | --- | --- |
 | `pending` | 確認待ち | 出さない |
-| `published` | 公開 | 出す。ただし中止になっていない・今日から 2 週間のうちに開く・収集元の巡回が 7 日のうちに成功してその巡回で見つかった(運営が直接登録したものは収集元を問わない)、のすべてを満たすもの(`buildFeed`・`usableEvent`) |
+| `published` | 公開 | 出す。ただし中止になっていない・今日から 2 週間のうちに開く・収集元の巡回が 30 日のうちに成功してその巡回で見つかった(運営が直接登録したものは収集元を問わない)、のすべてを満たすもの(`buildFeed`・`usableEvent`) |
 | `rejected` | 外した | 出さない |
 
 中止の告知(`cancelledAt`)は状態とは別に持つ。中止になったイベントは、公開のままでも一覧に出さない。一覧は毎時作り直すので、外した・中止にしたイベントは 1 時間のうちにアプリから消える(行きたいに入れた場所は残る)。

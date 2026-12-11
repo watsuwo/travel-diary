@@ -1,4 +1,4 @@
-import { FinishReason, GoogleGenAI } from '@google/genai';
+import { FinishReason, GoogleGenAI, ThinkingLevel } from '@google/genai';
 import { GENRES, type CandidateEvent, type Genre } from './types.ts';
 
 // 本文がこれより長いページは抽出しない。切り詰めると会期などを取りこぼすため、記録して運営に任せる。
@@ -125,6 +125,8 @@ export class EventExtractor {
         responseJsonSchema: OUTPUT_SCHEMA,
         maxOutputTokens: 16000,
         temperature: 0,
+        // 考える量は少なめ (出力の料金の多くが考える途中の分だった。書き写して形をそろえる仕事なので、深く考えなくてよい。2026-12-10)
+        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
       },
     });
 

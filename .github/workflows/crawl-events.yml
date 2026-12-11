@@ -1,5 +1,7 @@
 # イベントの収集 (crawler/)。仕組みは docs/event-collection.md。
-# cron は UTC。日本時間では、毎日 3:17、木曜 15:07 (20 時の「今週末のイベント」の知らせの前)、土日 6:07 (今日・明日に開くイベントの取り直し)。
+# 2 週に 1 回、木曜 3:17 (日本時間) に巡回する (Gemini の利用料を抑えるため。2026-12-10 に、毎日の巡回と木曜・土日の取り直しから替えた)。
+# cron は毎週 (UTC の水曜 18:17) 起き、1970-01-01 からの週の数が偶数の週だけ動く (cron だけでは 2 週おきを書けないため)。
+# 取り直し (verify-thursday・verify-weekend) は、手で動かすときだけ使う。
 # 本番の Firestore に書くので、main のコードで動かす (定期実行は既定のブランチ dev で起きるため、main を取り出す)。
 # リポジトリの変数 FIREBASE_PROJECT_ID がなければ何もしない。要るもの:
 #   secrets.FIREBASE_SERVICE_ACCOUNT_JSON  Firestore に書き、Vertex AI の Gemini を呼べるサービスアカウント (deploy-backend.yml と同じもの。ロール「Agent Platform ユーザー」が要る)
@@ -10,9 +12,7 @@ name: イベントの収集
 
 on:
   schedule:
-    - cron: '17 18 * * *'
-    - cron: '7 6 * * 4'
-    - cron: '7 21 * * 5,6'
+    - cron: '17 18 * * 3'
   workflow_dispatch:
     inputs:
       command:
@@ -41,30 +41,37 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: main
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 26
-          cache: npm
-          cache-dependency-path: crawler/package-lock.json
-      - run: npm ci
       - name: 実行するコマンドを決める
         id: command
         env:
           SCHEDULE: ${{ github.event.schedule }}
           INPUT: ${{ inputs.command }}
         run: |
+          run=true
           case "$SCHEDULE" in
-            '17 18 * * *') name=daily ;;
-            '7 6 * * 4') name=verify-thursday ;;
-            '7 21 * * 5,6') name=verify-weekend ;;
+            '17 18 * * 3')
+              name=daily
+              # 週の数が奇数の週は休む (2 週に 1 回)
+              if [ $(( $(date -u +%s) / 604800 % 2 )) -ne 0 ]; then run=false; fi ;;
             *) name="${INPUT:-daily}" ;;
           esac
           echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v7
+        if: steps.command.outputs.run == 'true'
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: crawler/package-lock.json
+      - run: npm ci
+        if: steps.command.outputs.run == 'true'
       # 認証情報に触れるので、タグではなくコミットに固定する
       - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        if: steps.command.outputs.run == 'true'
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
       - name: 収集する
+        if: steps.command.outputs.run == 'true'
         run: node src/main.ts "$COMMAND"
         env:
           COMMAND: ${{ steps.command.outputs.name }}
