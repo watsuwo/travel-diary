@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/photo_key.dart';
 import '../state/app_controller.dart';
 import 'l10n.dart';
+import 'app_mark.dart';
 
 /// 写真の鍵。写真は端末で暗号化してから上げるので、鍵がないと、相手の写真は開けず、自分の写真も相手に届かない。
 /// 鍵があれば見せてコピーでき、なければ (機種変更のあとなど) 入力して保存する。
@@ -50,7 +51,7 @@ class _PhotoKeyScreenState extends ConsumerState<PhotoKeyScreen> {
       color: theme.colorScheme.onSurfaceVariant,
     );
     return Scaffold(
-      appBar: AppBar(title: Text(l.photoKeyTitle)),
+      appBar: WaveAppBar(title: Text(l.photoKeyTitle)),
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [

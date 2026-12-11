@@ -341,6 +341,39 @@ class _PairPainter extends CustomPainter {
 }
 
 /// 波の下は透明にして、ライト・ダーク両方の画面の地をそのまま見せる。
+/// 押して開いた画面 (詳細・設定の中など) の見出し。タブの見出しと同じ、深い青緑の地の下端を波にする。
+/// 戻るボタンの後ろに白い太字の題、右に操作 (と、あればふたり)。
+/// 2026-12-11 に、真っ直ぐな見出し (AppBar) からそろえた。写真ビューアは黒の専用の見出しのまま。
+class WaveAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const WaveAppBar({super.key, this.title, this.actions});
+
+  final Widget? title;
+  final List<Widget>? actions;
+
+  /// 波の分だけ、題の行より下に余白を取る (タブの見出しと同じ)。
+  static const _wave = 10.0;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(TabHeading.height);
+
+  @override
+  Widget build(BuildContext context) => WavePanel(
+    child: Padding(
+      padding: const EdgeInsets.only(bottom: _wave),
+      child: AppBar(
+        toolbarHeight: TabHeading.height - _wave,
+        backgroundColor: Colors.transparent,
+        systemOverlayStyle: SystemUiOverlayStyle.light,
+        titleSpacing: 4,
+        titleTextStyle: Theme.of(context).textTheme.headlineSmall
+            ?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
+        title: title,
+        actions: actions,
+      ),
+    ),
+  );
+}
+
 class WavePanel extends StatelessWidget {
   const WavePanel({super.key, required this.child});
   final Widget child;

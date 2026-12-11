@@ -1,4 +1,5 @@
 // 削除の操作 (行きたい場所・予定・思い出・記念日)。確認で「やめる」なら残り、「削除」なら消える。
+// 一覧の行の長押しからも、同じ確認を出して消せる (2026-12-11)。
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/domain/models.dart';
@@ -161,5 +162,79 @@ void main() {
     await t.pumpAndSettle();
     expect(repo.data!.plans, isEmpty);
     expect(find.byKey(const Key('plan.delete')), findsNothing);
+  });
+
+  /// 一覧で [row] を長押しし、確認で [confirm] ならそれを押す。
+  Future<void> longPressDelete(
+    WidgetTester t,
+    Finder row, {
+    required bool confirm,
+  }) async {
+    await t.ensureVisible(row);
+    await t.pumpAndSettle();
+    await t.longPress(row);
+    await t.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    await t.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text(confirm ? '削除' : 'やめる'),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
+    await t.pumpAndSettle();
+  }
+
+  testWidgets('長押し: 行きたいの一覧の行から、確かめてから消せる', (t) async {
+    final repo = MemoryAppRepository(data());
+    await t.pumpWidget(testApp(testOverrides(repo: repo)));
+    await t.pumpAndSettle();
+    await openTab(t, '行きたい');
+    final row = find.text('鎌倉の大仏');
+    await longPressDelete(t, row, confirm: false);
+    expect(repo.data!.places, hasLength(1));
+    await longPressDelete(t, row, confirm: true);
+    expect(repo.data!.places, isEmpty);
+    // 詳細の画面は開かない
+    expect(find.byType(PlaceDetailScreen), findsNothing);
+  });
+
+  testWidgets('長押し: カレンダーの一覧の予定を、確かめてから消せる', (t) async {
+    final repo = MemoryAppRepository(data());
+    await t.pumpWidget(testApp(testOverrides(repo: repo)));
+    await t.pumpAndSettle();
+    await openTab(t, 'カレンダー');
+    final plan = find.byKey(const Key('calendar.plan.p1'));
+    await t.scrollUntilVisible(
+      plan,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(CalendarTab),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await longPressDelete(t, plan, confirm: true);
+    expect(repo.data!.plans, isEmpty);
+    // 編集のシートは開かない
+    expect(find.byKey(const Key('plan.delete')), findsNothing);
+  });
+
+  testWidgets('長押し: 思い出のタイムラインから、確かめてから消せる', (t) async {
+    final repo = MemoryAppRepository(data());
+    await t.pumpWidget(testApp(testOverrides(repo: repo)));
+    await t.pumpAndSettle();
+    await openTab(t, '思い出');
+    await longPressDelete(
+      t,
+      find.byKey(const Key('memories.ticket.m1')),
+      confirm: true,
+    );
+    expect(repo.data!.memories, isEmpty);
+    expect(find.byType(MemoryDetailScreen), findsNothing);
   });
 }

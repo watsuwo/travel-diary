@@ -21,6 +21,7 @@ import 'memory_photo.dart';
 import 'photo_viewer_screen.dart';
 import 'ticket.dart';
 import 'app_mark.dart';
+import 'delete_actions.dart';
 
 /// 09 思い出。タイムライン (月ごとの見出しを付けた新しい順)・アルバム (写真だけ)・地図 (行った場所) を切り替える。
 /// 見方は覚えず、開くたびにタイムラインから始める (docs/DESIGN.md の「09 思い出: タイムライン・アルバム・思い出マップ」)。
@@ -517,6 +518,10 @@ class _MemoryRow extends ConsumerWidget {
           TicketFace(
             key: Key('memories.ticket.${memory.id}'),
             onTap: open,
+            onLongPress: () {
+              longPressFeedback();
+              confirmDeleteMemory(context, ref, memory);
+            },
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
             semanticLabel: [
               memory.title,

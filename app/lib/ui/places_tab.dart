@@ -16,6 +16,7 @@ import 'place_filter_sheet.dart';
 import 'place_row.dart';
 import 'save_place_sheet.dart';
 import 'app_mark.dart';
+import 'delete_actions.dart';
 
 /// 04 行きたい。行きたい・行った・すべてを切り替え、名前・地域で探し、タグ・地域・保存した人で絞り込み、並べ替える
 /// (docs/DESIGN.md「04 行きたい: 探す・絞り込む・並べ替える」)。
@@ -359,6 +360,10 @@ class PlaceTile extends ConsumerWidget {
           builder: (_) => PlaceDetailScreen(placeId: place.id),
         ),
       ),
+      onLongPress: () {
+        longPressFeedback();
+        confirmDeletePlace(context, ref, place);
+      },
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'app_mark.dart';
 import 'settings_row.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -99,7 +100,7 @@ class _NotificationSettingsScreenState
     final partner =
         pair?.names[pair.partnerOf(data!.uid)] ?? l.placePartnerFallback;
     return Scaffold(
-      appBar: AppBar(title: Text(l.notificationsTitle)),
+      appBar: WaveAppBar(title: Text(l.notificationsTitle)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [

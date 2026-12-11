@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'app_mark.dart';
 import 'settings_row.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -37,10 +38,10 @@ class AccountScreen extends ConsumerWidget {
     final service = ref.watch(accountServiceProvider)!;
     final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l.accountTitle)),
+      appBar: WaveAppBar(title: Text(l.accountTitle)),
       // 設定と同じ形 (白いカード・左に丸いアイコン) にそろえる
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),

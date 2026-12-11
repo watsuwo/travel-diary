@@ -5,6 +5,7 @@ import '../data/place_search.dart';
 import '../domain/models.dart';
 import '../state/app_controller.dart';
 import 'l10n.dart';
+import 'app_mark.dart';
 import 'map_view.dart';
 
 /// 地図の画面で決めた結果。[location] が null なら「位置を削除」を選んだ。
@@ -93,7 +94,7 @@ class _MapPickScreenState extends ConsumerState<MapPickScreen> {
     ];
     final picked = _picked;
     return Scaffold(
-      appBar: AppBar(
+      appBar: WaveAppBar(
         title: Text(l.mapPickTitle),
         actions: [
           if (widget.initial != null)

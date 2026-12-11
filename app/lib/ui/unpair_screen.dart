@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/share_files.dart';
+import 'app_mark.dart';
 import 'consequence_card.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -68,13 +69,13 @@ class UnpairScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l.unpairTitle)),
+      appBar: WaveAppBar(title: Text(l.unpairTitle)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [
           SectionHeading(
             l.unpairIntro,
-            padding: const EdgeInsets.fromLTRB(4, 8, 4, 10),
+            padding: const EdgeInsets.fromLTRB(4, 16, 4, 10),
           ),
           ConsequenceCard(_consequences(l)),
         ],

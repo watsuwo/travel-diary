@@ -13,6 +13,7 @@ import '../data/photo_library.dart';
 import '../domain/models.dart';
 import '../domain/photo_candidates.dart';
 import '../state/app_controller.dart';
+import 'app_mark.dart';
 import 'confirm.dart';
 import 'diary_calendar.dart';
 import 'format.dart';
@@ -176,7 +177,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
     return DiscardGuard(
       dirty: _dirty,
       child: Scaffold(
-        appBar: AppBar(
+        appBar: WaveAppBar(
           title: Text(editing ? l.memoryEditTitle : l.makeMemoryTitle),
         ),
         body: ListView(

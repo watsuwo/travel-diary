@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:intl/intl.dart';
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'format.dart';
@@ -16,10 +17,14 @@ class TicketFace extends StatelessWidget {
     this.stubWidth = 92,
     this.padding = const EdgeInsets.fromLTRB(18, 16, 18, 16),
     this.onTap,
+    this.onLongPress,
     this.semanticLabel,
   });
 
   final Widget child;
+
+  /// 長押しで消す (確かめてから)。
+  final VoidCallback? onLongPress;
   final Widget? stub;
   final double stubWidth;
   final EdgeInsetsGeometry padding;
@@ -38,6 +43,7 @@ class TicketFace extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
+        onLongPress: onLongPress,
         child: stub == null
             ? Padding(padding: padding, child: child)
             : IntrinsicHeight(
@@ -71,6 +77,11 @@ class TicketFace extends StatelessWidget {
       button: onTap != null,
       // 中の部品の読み上げを消すと、中の InkWell の「押す」も消えるので、ここでも押せるようにする
       onTap: semanticLabel != null ? onTap : null,
+      // 長押しは読み上げでは届きにくいので、操作の一覧にも「削除」を出す
+      customSemanticsActions: {
+        CustomSemanticsAction(label: context.l10n.commonDeleteTooltip):
+            ?onLongPress,
+      },
       container: true,
       excludeSemantics: semanticLabel != null,
       child: body,

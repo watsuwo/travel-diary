@@ -1,4 +1,5 @@
 // 行きたい場所の 1 行の見た目。状態は呼ぶ側が求めて渡す (全体の状態や画面遷移を知らないので、どの一覧でも使える)。
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/models.dart';
@@ -27,6 +28,7 @@ class PlaceRow extends StatelessWidget {
     required this.today,
     this.savedBy,
     this.onTap,
+    this.onLongPress,
   });
 
   final Place place;
@@ -39,6 +41,9 @@ class PlaceRow extends StatelessWidget {
   final String? savedBy;
 
   final VoidCallback? onTap;
+
+  /// 長押しで消す (確かめてから)。
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -69,9 +74,15 @@ class PlaceRow extends StatelessWidget {
       label: semantics,
       button: onTap != null,
       onTap: onTap,
+      // 長押しは読み上げでは届きにくいので、操作の一覧にも「削除」を出す
+      customSemanticsActions: {
+        CustomSemanticsAction(label: context.l10n.commonDeleteTooltip):
+            ?onLongPress,
+      },
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
+        onLongPress: onLongPress,
         child: Container(
           constraints: const BoxConstraints(minHeight: 64),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),

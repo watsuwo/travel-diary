@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/anniversary.dart';
@@ -7,6 +8,7 @@ import '../domain/models.dart';
 import '../domain/planning.dart';
 import '../domain/special_days.dart';
 import '../state/app_controller.dart';
+import 'delete_actions.dart';
 import 'diary_calendar.dart';
 import 'format.dart';
 import 'l10n.dart';
@@ -254,8 +256,12 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
       key: Key('calendar.plan.${p.id}'),
       title: p.title,
       icon: place == null ? Icons.event_outlined : placeTagIcon(place.tag),
-      // 押すと編集のシートを開く (削除もそこから。行に「…」は置かない)
+      // 押すと編集のシートを開く。長押しで削除 (行に「…」は置かない)
       onTap: () => showPlanSheet(context, editing: p),
+      onLongPress: () {
+        longPressFeedback();
+        confirmDeletePlan(context, ref, p);
+      },
       subtitle: place?.area?.label ?? (p.address.isEmpty ? null : p.address),
       trailing: trailing,
     );
@@ -278,6 +284,10 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
           ? place.area?.label
           : place.name,
       onTap: () => _openMemory(context, m),
+      onLongPress: () {
+        longPressFeedback();
+        confirmDeleteMemory(context, ref, m);
+      },
       trailing: m.photos.isEmpty
           ? null
           : _MemoryThumb(memory: m, onTap: () => _openMemory(context, m)),
@@ -327,11 +337,15 @@ class _Entry extends StatelessWidget {
     this.special = false,
     this.subtitle,
     this.onTap,
+    this.onLongPress,
     this.trailing,
   });
 
   final String title;
   final IconData icon;
+
+  /// 長押しで消す (確かめてから)。
+  final VoidCallback? onLongPress;
 
   /// 記念日・誕生日の行 (ローズ)。
   final bool special;
@@ -404,10 +418,18 @@ class _Entry extends StatelessWidget {
       ),
     );
     if (onTap == null) return body;
-    return InkWell(
-      borderRadius: BorderRadius.circular(AppTheme.radius),
-      onTap: onTap,
-      child: body,
+    return Semantics(
+      // 長押しは読み上げでは届きにくいので、操作の一覧にも「削除」を出す
+      customSemanticsActions: {
+        CustomSemanticsAction(label: context.l10n.commonDeleteTooltip):
+            ?onLongPress,
+      },
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppTheme.radius),
+        onTap: onTap,
+        onLongPress: onLongPress,
+        child: body,
+      ),
     );
   }
 }
