@@ -2708,5 +2708,34 @@
   "howToEventsBody": "設定の「イベント」で都道府県を選ぶと、ホームにイベントが出ます。一覧は毎週入れ替わり、気になったものは行きたい場所に入れられます。",
   "@howToEventsBody": {
     "description": "使い方: イベントの節の説明"
+  },
+  "planDateRange": "{start}〜{end}",
+  "@planDateRange": {
+    "description": "何日も続く予定の日付 (例: 12月27日(日)〜12月29日(火))",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "planUntil": "{date}まで",
+  "@planUntil": {
+    "description": "カレンダーの一覧の予定の行: 何日も続く予定の最後の日 (例: 12月29日(火)まで)",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "planRangeDone": "この期間にする",
+  "@planRangeDone": {
+    "description": "予定の日付を選ぶシートで、2 日以上を選んだときの決定のボタン"
+  },
+  "planRangeHint": "別の日も押すと、期間にできます",
+  "@planRangeHint": {
+    "description": "予定の日付を選ぶシート: 1 日だけ選んでいるときの説明 (旅行など何日も続く予定のため)"
   }
 }

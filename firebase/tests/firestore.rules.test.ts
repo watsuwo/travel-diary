@@ -10,7 +10,7 @@ const place = (by: string, extra: Record<string, unknown> = {}) => ({
   name: 'カフェ', tag: 'food', addedBy: by, createdAt: now(), updatedAt: now(), url: '', address: '', lat: null, lng: null, ...extra,
 });
 const plan = (by: string, extra: Record<string, unknown> = {}) => ({
-  title: '水族館', date: '2024-05-04', createdBy: by, createdAt: now(), updatedAt: now(), placeIds: [], address: '', ...extra,
+  title: '水族館', date: '2024-05-04', endDate: '2024-05-04', createdBy: by, createdAt: now(), updatedAt: now(), placeIds: [], address: '', ...extra,
 });
 const memory = (by: string, extra: Record<string, unknown> = {}) => ({
   title: '水族館', date: '2024-05-04', createdBy: by, createdAt: now(), updatedAt: now(), planId: null, photos: [], ...extra,
@@ -544,7 +544,7 @@ describe('firestore.rules', () => {
       // lib/data/firestore_app_repository.dart の updatePlan・updateMemory と同じ項目 (直した時刻つき)
       const touch = () => ({ updatedAt: now() });
       await assertSucceeds(
-        ref(ALICE, 'plans', 'b').update({ title: '鎌倉', date: '2024-05-11', placeIds: ['p1'], address: '鎌倉', ...touch() }),
+        ref(ALICE, 'plans', 'b').update({ title: '鎌倉', date: '2024-05-11', endDate: '2024-05-11', placeIds: ['p1'], address: '鎌倉', ...touch() }),
       );
       await assertSucceeds(ref(ALICE, 'memories', 'b').update({ title: '鎌倉', date: '2024-05-11', placeIds: ['p1'], ...touch() }));
       // 開始時刻は "HH:mm" だけ。消すのは許す
@@ -636,6 +636,17 @@ describe('firestore.rules', () => {
       await assertFails(ref(ALICE, 'places', 'x').set(place(ALICE, { url: 'h'.repeat(2049) })));
       await assertFails(ref(ALICE, 'places', 'x').set(place(ALICE, { lat: '35.0' })));
       await assertFails(ref(ALICE, 'plans', 'x').set(plan(ALICE, { date: 'tomorrow' })));
+      // 最後の日 (endDate) は必ず要る。初日と同じか後で、14 日目まで (月をまたいでもよい)
+      await assertSucceeds(ref(ALICE, 'plans', 'trip').set(plan(ALICE, { date: '2024-12-27', endDate: '2024-12-29' })));
+      await assertSucceeds(ref(ALICE, 'plans', 'long').set(plan(ALICE, { date: '2024-12-25', endDate: '2025-01-07' })));
+      await assertFails(ref(ALICE, 'plans', 'x').set(plan(ALICE, { date: '2024-12-25', endDate: '2025-01-08' })));
+      await assertFails(ref(ALICE, 'plans', 'x').set(plan(ALICE, { date: '2024-05-04', endDate: '2024-05-03' })));
+      await assertFails(ref(ALICE, 'plans', 'x').set(plan(ALICE, { endDate: '5月4日' })));
+      await assertFails(ref(ALICE, 'plans', 'x').set(plan(ALICE, { endDate: null })));
+      const { endDate: _, ...noEnd } = plan(ALICE);
+      await assertFails(ref(ALICE, 'plans', 'x').set(noEnd));
+      // 初日だけを最後の日より後に直すことはできない
+      await assertFails(ref(ALICE, 'plans', 'trip').update({ date: '2024-12-30', updatedAt: now() }));
       await assertFails(ref(ALICE, 'memories', 'x').set(memory(ALICE, { photos: Array.from({ length: 101 }, (_, i) => `p${i}`) })));
       await assertFails(ref(ALICE, 'specialDays', 'x').set(specialDay(ALICE, { kind: 'admin' })));
     });

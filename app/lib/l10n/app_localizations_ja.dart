@@ -2013,4 +2013,20 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get howToEventsBody =>
       '設定の「イベント」で都道府県を選ぶと、ホームにイベントが出ます。一覧は毎週入れ替わり、気になったものは行きたい場所に入れられます。';
+
+  @override
+  String planDateRange(String start, String end) {
+    return '$start〜$end';
+  }
+
+  @override
+  String planUntil(String date) {
+    return '$dateまで';
+  }
+
+  @override
+  String get planRangeDone => 'この期間にする';
+
+  @override
+  String get planRangeHint => '別の日も押すと、期間にできます';
 }

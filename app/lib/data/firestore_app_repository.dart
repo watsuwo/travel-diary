@@ -473,6 +473,7 @@ class FirestoreAppRepository implements AppRepository {
     _pair.collection('plans').doc(plan.id).update({
       'title': plan.title,
       'date': ymd(plan.date),
+      'endDate': ymd(plan.lastDay),
       'placeIds': plan.placeIds,
       'address': plan.address,
       'updatedAt': FieldValue.serverTimestamp(),

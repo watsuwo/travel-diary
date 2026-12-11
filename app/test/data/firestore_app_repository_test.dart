@@ -138,6 +138,7 @@ void main() {
     await db.doc('pairs/pair/plans/p1').set({
       'title': '美術館',
       'date': '2024-05-04',
+      'endDate': '2024-05-04',
       'createdBy': 'bob',
       'createdAt': created,
       'updatedAt': created,
@@ -160,6 +161,7 @@ void main() {
         id: plan.id,
         title: '美術館めぐり',
         date: DateTime(2024, 5, 5),
+        endDate: DateTime(2024, 5, 7),
         createdBy: 'alice',
         placeIds: ['p9'],
       ),
@@ -181,6 +183,7 @@ void main() {
     final p = (await db.doc('pairs/pair/plans/p1').get()).data()!;
     expect(p['title'], '美術館めぐり');
     expect(p['date'], '2024-05-05');
+    expect(p['endDate'], '2024-05-07');
     expect(p['placeIds'], ['p9']);
     expect(p.containsKey('placeId'), isFalse);
     expect(p['createdBy'], 'bob');

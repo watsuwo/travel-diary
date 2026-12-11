@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../domain/anniversary.dart' show daysUntil;
 import '../domain/memory_views.dart';
 import '../domain/models.dart';
 import '../domain/place_preview.dart';
@@ -167,7 +166,7 @@ class PlaceDetailScreen extends ConsumerWidget {
                     contentPadding: EdgeInsets.zero,
                     leading: Icon(Icons.event_outlined, color: scheme.primary),
                     title: Text(
-                      l.placeStatusPlanned(formatDate(l, planned.date)),
+                      l.placeStatusPlanned(formatPlanDates(l, planned)),
                     ),
                     subtitle: planned.startTime == null
                         ? null
@@ -179,7 +178,7 @@ class PlaceDetailScreen extends ConsumerWidget {
                               weight: FontWeight.w500,
                             ),
                           ),
-                    trailing: DaysLeft(daysUntil(planned.date, today)),
+                    trailing: DaysLeft(planDaysUntil(planned, today)),
                   ),
                 if (planned != null && visited != null) const Divider(),
                 if (visited != null)

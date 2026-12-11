@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../domain/anniversary.dart';
 import '../domain/events.dart';
+import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
 
 /// 5月4日(土) / Sat, May 4
@@ -45,6 +46,11 @@ String formatRelative(AppLocalizations l, DateTime d, DateTime today) {
 /// 5月4日(土)・あと3日
 String formatDateWithRelative(AppLocalizations l, DateTime d, DateTime today) =>
     l.dateWithRelative(formatDate(l, d), formatRelative(l, d, today));
+
+/// 予定の日付。1 日なら「12月27日(日)」、何日も続くなら「12月27日(日)〜12月29日(火)」。
+String formatPlanDates(AppLocalizations l, Plan p) => p.multiDay
+    ? l.planDateRange(formatDate(l, p.date), formatDate(l, p.lastDay))
+    : formatDate(l, p.date);
 
 /// イベントの会期の短い表し方。1 日だけなら「12月12日(土)だけ」、まだ始まっていなければ「1月8日(金)〜1月30日(土)」
 /// (先の月の一覧で、その月のいつまでかも分かるように)、始まっていれば「12月21日(月)まで」。
