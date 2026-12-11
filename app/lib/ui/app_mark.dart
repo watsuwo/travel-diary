@@ -177,6 +177,10 @@ class _PairPainter extends CustomPainter {
       color,
       width,
     );
+
+    /// 持ち物に置いた手。
+    void hand(double x, double y, Color color) =>
+        c.drawCircle(Offset(x, y), 4.6, fill..color = color);
     void bean(double x, double y, Color color, bool left) {
       c.save();
       final walk = pose == PairPose.walk;
@@ -201,6 +205,24 @@ class _PairPainter extends CustomPainter {
             ),
           color,
           12,
+        );
+      }
+      // 体の横の小さな手 (体と同じ色)。物を持つ子は、手を持ち物に置く (下)。
+      // 歩くときは足と逆に振り、止まっているときはゆれに合わせて少し開く
+      final holds = switch (pose) {
+        PairPose.map => true,
+        PairPose.search || PairPose.camera => left,
+        _ => false,
+      };
+      for (final side in holds ? const <int>[] : const [-1, 1]) {
+        if (pose == PairPose.flag && left && side == -1) continue;
+        final a = .55 + .12 * breathe - (walk ? .45 * side * stride : 0);
+        stroke(
+          Path()
+            ..moveTo(side * 22.0, 37)
+            ..relativeLineTo(side * 12 * math.sin(a), 12 * math.cos(a)),
+          color,
+          8,
         );
       }
       c.drawPath(
@@ -275,6 +297,8 @@ class _PairPainter extends CustomPainter {
           4,
         );
         c.drawCircle(const Offset(104, 65), 5, fill..color = AppTheme.pink);
+        hand(38, 60, AppTheme.mint);
+        hand(121, 63, AppTheme.pink);
       case PairPose.search:
       case PairPose.camera:
         final search = pose == PairPose.search;
@@ -304,6 +328,8 @@ class _PairPainter extends CustomPainter {
         }
         line(79, y - 18, 5, -6, AppTheme.pink, 3);
         line(84, y - 13, 7, -3, AppTheme.pink, 3);
+        hand(31, y + 3, AppTheme.mint);
+        hand(77, y + 3, AppTheme.mint);
       case PairPose.flag:
         c.translate(12, 73);
         c.rotate(.14 * sway);
@@ -317,6 +343,7 @@ class _PairPainter extends CustomPainter {
             ..close(),
           fill..color = AppTheme.pink,
         );
+        hand(16.5, 50, AppTheme.mint);
       case PairPose.question:
         c.translate(77, 33);
         c.rotate(.18 * sway);

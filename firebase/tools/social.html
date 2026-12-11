@@ -1,0 +1,27 @@
+<!doctype html>
+<!--
+  紹介サイトの共有用の画像 (hosting/assets/social.png、1200×630) の原稿。サイトのトップと同じ見た目にする。
+  直したら、firebase/ で次を動かして画像を作り直す (macOS の Chrome を使う):
+    tools/make_social.sh
+-->
+<html lang="ja"><head><meta charset="utf-8">
+<style>
+  html,body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body { background: #d6f5ee; color: #173e48; font-family: 'Hiragino Sans','Yu Gothic',Meiryo,system-ui,sans-serif; display: flex; align-items: center; }
+  .copy { padding-left: 76px; width: 520px; flex: none; }
+  .brand { display: flex; align-items: center; gap: 14px; font-size: 28px; font-weight: 750; }
+  .brand img { border-radius: 10px; }
+  .eyebrow { margin: 44px 0 14px; font-size: 21px; font-weight: 700; color: #46615f; }
+  h1 { margin: 0; font-size: 70px; line-height: 1.3; letter-spacing: .02em; font-weight: 800; }
+  h1 span { display: block; width: fit-content; position: relative; }
+  h1 span:last-child::after { content: ""; position: absolute; bottom: -.08em; left: 0; width: 92%; height: .11em; background: #ffa9a9; border-radius: 50%; transform: rotate(-2deg); }
+  .coast { width: 580px; margin-left: 8px; border-radius: 50% 50% 46% 48%; }
+</style></head>
+<body>
+  <div class="copy">
+    <div class="brand"><img src="../hosting/assets/icon.svg" width="52" height="52" alt="">お出かけ手帳</div>
+    <p class="eyebrow">カップルのための予定・写真共有アプリ</p>
+    <h1><span>次の休み、</span><span>どこ行こう？</span></h1>
+  </div>
+  <img class="coast" src="../hosting/assets/coast.svg" width="580" height="363" alt="">
+</body></html>
