@@ -276,13 +276,12 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
       key: Key('calendar.memory.${m.id}'),
       title: m.title,
       icon: place == null ? Icons.photo_outlined : placeTagIcon(place.tag),
-      subtitle: place == null
-          ? null
-          : places.length > 1
-          ? l.memoryPlaceMore(place.name, places.length - 1)
-          : place.name == m.title
-          ? place.area?.label
-          : place.name,
+      // 場所が 1 つで題名と同じなら、代わりに地域を出す
+      subtitle:
+          memoryPlacesText(l, [
+            for (final p in places) p.name,
+          ], title: m.title) ??
+          place?.area?.label,
       onTap: () => _openMemory(context, m),
       onLongPress: () {
         longPressFeedback();

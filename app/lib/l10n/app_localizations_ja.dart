@@ -392,9 +392,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoryDeleteConfirm => '相手の思い出からも消え、元に戻せません。';
 
   @override
-  String memoryAuthor(String name) {
-    return '$nameが残した思い出';
-  }
+  String get memoryPhotoDeleteTitle => 'この写真を削除しますか？';
 
   @override
   String get memorySavePhotoTooltip => '写真を保存';
@@ -1181,9 +1179,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoryPlaceAdd => '場所を追加';
 
   @override
-  String memoryPlaceMore(String name, int count) {
-    return '$nameほか$countか所';
-  }
+  String get memoryPlaceSeparator => '、';
 
   @override
   String get memoryPlaceLabel => '行った場所';
@@ -1850,19 +1846,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get memoryTicketLabel => '行ったおでかけ';
-
-  @override
-  String get ticketNumberPrefix => 'No.';
-
-  @override
-  String ticketNumber(int number) {
-    return 'No.$number';
-  }
-
-  @override
-  String ticketNumberSemantics(int number) {
-    return '$number件目の思い出';
-  }
 
   @override
   String get eventsTitle => 'イベント';

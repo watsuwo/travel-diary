@@ -50,3 +50,15 @@ String formatDateWithRelative(AppLocalizations l, DateTime d, DateTime today) =>
 String eventPeriodLabel(AppLocalizations l, EventItem e) => e.oneDay
     ? l.eventsOnly(formatDate(l, e.startsOn))
     : l.eventsUntil(formatDate(l, e.endsOn));
+
+/// 思い出の行った場所。名前を「、」でつないで全部出す (2026-12-11。前の「◯◯ほか2か所」は、
+/// 名前と「ほか」がくっついて読みにくく、残りの場所も分からなかった)。場所が 1 つで題名と同じなら出さない。
+String? memoryPlacesText(
+  AppLocalizations l,
+  List<String> names, {
+  required String title,
+}) => switch (names) {
+  [] => null,
+  [final only] when only == title => null,
+  _ => names.join(l.memoryPlaceSeparator),
+};
