@@ -38,7 +38,7 @@ NICT のサイバー攻撃分析チーム (LETTICE) が 2026-10-13 に注意を�
 | 呼べる回数の記録 (`rateLimits/{key}`) | アプリからは読めず、書けず、消せない (消して数え直させない) | 「呼べる回数の記録 (rateLimits) は…」 |
 | イベントの一覧 (`eventFeeds/{regionId}`) | 書くのは Cloud Functions (`buildEventFeeds`) だけ。だれのものでもない公開の情報なので、ログインした人が読める。入れるのは公開済みで中止・収集元から消えていないイベントの、アプリに見せてよい項目だけ (取り出しの原文・収集元・運営の確認の記録は入れない)。公式ページの URL は http・https だけ | 「イベント (eventFeeds・ペアの都道府県・イベントから入れた行きたい場所)」 |
 | ペアの都道府県 (`pairs/{pairId}.eventRegion`) | ペアの人が書ける (相手が加わる前も)。消すか、英小文字・数字・`-` の 32 文字までで、`eventFeeds` に一覧がある都道府県だけ (知らない値を書いて、木曜の通知の問い合わせや一覧の読み込みを散らかさないように)。解除したペアでは変えられない | 同上 |
-| イベントから入れた行きたい場所 (`places` の `eventId`・`endsOn`) | ほかの項目と同じく 2 人が書ける。`eventId` は 1〜64 文字の文字列、`endsOn` は日付だけ (なくてもよい)。会期の終わりは表示と「この日行く」の範囲に使うだけで、守りには使わない | 同上 |
+| イベントから入れた行きたい場所 (`places` の `eventId`・`startsOn`・`endsOn`) | ほかの項目と同じく 2 人が書ける。`eventId` は 1〜64 文字の文字列、`startsOn`・`endsOn` は日付だけ (なくてもよい)。会期は表示と「この日行く」の範囲に使うだけで、守りには使わない | 同上 |
 | イベントの材料 (`spots`・`events`) | 書くのはサーバーだけ。アプリからは読めない (運営の確認前のイベントや、取り出しの原文を見せない) | 同上 |
 | やめた週末の案 (`suggestions`) | ルールから消したので、ペアの人も読み書きできない (2026-12-10) | 「やめた週末の案 (suggestions) は、ペアの人も読めない」 |
 | 収集の記録 (`eventSources`・`sourcePages`・`crawlRuns`) | アプリからは読めず書けない (巡回先を有効にして、運営が規約を確かめていないサイトを巡回させたり、自動で公開させたりできないように)。書くのは `crawler/` が GitHub Actions からサービスアカウントで ([event-collection.md](event-collection.md)) | 「収集の記録 (巡回先・巡回したページ・巡回の記録) は…」 |
@@ -83,7 +83,7 @@ NICT のサイバー攻撃分析チーム (LETTICE) が 2026-10-13 に注意を�
 | `trackNotificationZone` | Firestore の変化で動く (`users`) | 外から直接は呼べない。書くのは `meta/notificationZones` の時間帯の一覧だけ (IANA の時間帯の名前の一覧 (`Intl.supportedValuesOf`、600 ほど) にあるもので、一覧にまだないものだけを足す。表記の揺れ・`+05:30` のような時差の表記は断る。本人が書ける値なので、一覧を際限なく増やされないように。1000 個の上限も付ける)。`meta` はルールにないので、アプリからは読み書きできない |
 | `cleanUpMemoryPhotos` | Firestore の変化で動く (`memories`) | 外から直接は呼べない。消すのは、変わった思い出の置き場所 `pairs/{pairId}/memories/{memoryId}/` の下だけ。`photos` は相手も書ける値なので、ほかの思い出・ほかのペアのパスや `..` を含む名前は消さない (`memoryPhotos.test.ts`) |
 | `flushNotificationQueue`・`sendScheduledNotifications`・`purgeUnpairedPairs`・`sendWeekendEvents` | 時刻で動く (onSchedule) | Cloud Scheduler だけが呼ぶ。ペアは members から読む (`users/{uid}.pairId` は使わない)。`sendWeekendEvents` は、ペアの `eventRegion` (ペアの人が書ける値) で都道府県ごとに探し、送る中身はサーバーの一覧の件数と都道府県の名前だけ (ペアが書いた文字は通知に入れない) |
-| `buildEventFeeds` | 時刻で動く (onSchedule) | Cloud Scheduler だけが呼ぶ。読むのは運営が公開したイベントと巡回先だけで、アプリが書いた値は読まない。都道府県はコードに書いた一覧 (`REGIONS`) だけ。1 つの文書に 300 件まで |
+| `buildEventFeeds` | 時刻で動く (onSchedule) | Cloud Scheduler だけが呼ぶ。読むのは運営が公開したイベントと巡回先だけで、アプリが書いた値は読まない。都道府県はコードに書いた一覧 (`REGIONS`) だけ。1 つの文書に 600 件まで |
 
 時刻で動く関数は、だれかが作ったデータで全員の分が止まらないようにする (2026-11-28 のスキャンの指摘 F1〜F4・F12):
 

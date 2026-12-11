@@ -118,6 +118,9 @@ String eventGenreLabel(AppLocalizations l, EventGenre g) => switch (g) {
   EventGenre.shopping => l.eventGenreShopping,
   EventGenre.workshop => l.eventGenreWorkshop,
   EventGenre.music => l.eventGenreMusic,
+  EventGenre.stage => l.eventGenreStage,
+  EventGenre.festival => l.eventGenreFestival,
+  EventGenre.sports => l.eventGenreSports,
   EventGenre.cafe => l.eventGenreCafe,
   EventGenre.food => l.eventGenreFood,
 };

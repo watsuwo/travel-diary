@@ -72,23 +72,108 @@ void main() {
         endsOn: DateTime(2024, 5, 12),
       ),
     ];
-    expect(eventsFor(events, wed, range: EventRange.weekend).map((e) => e.id), [
+    expect(events.where((e) => openThisWeekend(e, wed)).map((e) => e.id), [
       'open',
     ]);
-    // 2 週間では全部。終わりが近い順 (同じ日なら ID の順)
-    expect(eventsFor(events, wed).map((e) => e.id), ['next', 'closed', 'open']);
   });
 
-  test('並びは、今週末で終わるもの → 新着 → 会期の終わりが近い順。終わったものは出さない', () {
+  test('開催月は今月から 3 か月。年をまたぐ', () {
+    expect(eventMonths(DateTime(2024, 11, 30)), [
+      DateTime(2024, 11),
+      DateTime(2024, 12),
+      DateTime(2025, 1),
+    ]);
+  });
+
+  test('月を選ぶと、その月に今日より後で 1 日でも開いているものだけ。休みの日だけの月には出さない', () {
     final events = [
-      testEvent('later', endsOn: DateTime(2024, 6, 30)),
+      testEvent('open'),
+      testEvent(
+        'next',
+        startsOn: DateTime(2024, 5, 11),
+        endsOn: DateTime(2024, 5, 12),
+      ),
+      testEvent(
+        'june',
+        startsOn: DateTime(2024, 6, 1),
+        endsOn: DateTime(2024, 6, 2),
+      ),
+      testEvent(
+        'closedInJune',
+        endsOn: DateTime(2024, 6, 1),
+        closedDates: {DateTime(2024, 6, 1)},
+      ),
+      testEvent(
+        'aprilOnly',
+        startsOn: DateTime(2024, 4, 1),
+        endsOn: DateTime(2024, 4, 30),
+      ),
+    ];
+    final may = DateTime(2024, 5);
+    final june = DateTime(2024, 6);
+    // 今月: 今週末に開いているもの → 始まりが近い順 (始まっているものは終わりが近い順)
+    expect(eventsFor(events, wed, month: may).map((e) => e.id), [
+      'open',
+      'closedInJune',
+      'next',
+    ]);
+    expect(eventsFor(events, wed, month: june).map((e) => e.id), ['june']);
+  });
+
+  test('今週末を先にするのは今月だけ。来月の一覧では、今週末も開いている長い展示を先にしない', () {
+    final events = [
+      testEvent('long', endsOn: DateTime(2024, 6, 30)),
+      testEvent(
+        'june1',
+        startsOn: DateTime(2024, 6, 1),
+        endsOn: DateTime(2024, 6, 1),
+        addedOn: DateTime(2024, 4, 20),
+      ),
+    ];
+    expect(eventsFor(events, wed, month: DateTime(2024, 6)).map((e) => e.id), [
+      'long',
+      'june1',
+    ]);
+    expect(
+      eventsFor(
+        [
+          ...events,
+          testEvent(
+            'juneNew',
+            startsOn: DateTime(2024, 6, 2),
+            endsOn: DateTime(2024, 6, 2),
+            addedOn: wed,
+          ),
+        ],
+        wed,
+        month: DateTime(2024, 6),
+      ).map((e) => e.id),
+      ['juneNew', 'long', 'june1'],
+    );
+  });
+
+  test('まだ始まっていないか', () {
+    final e = testEvent('e', startsOn: DateTime(2024, 5, 11));
+    expect(e.notStartedBy(wed), isTrue);
+    expect(e.notStartedBy(DateTime(2024, 5, 11, 9)), isFalse);
+  });
+
+  test('並びは、今週末に開いているもの → 新着 → 始まりが近い順 (始まっているものは終わりが近い順)。終わったものは出さない', () {
+    final events = [
+      testEvent(
+        'later',
+        startsOn: DateTime(2024, 5, 8),
+        endsOn: DateTime(2024, 6, 30),
+      ),
       testEvent(
         'new',
+        startsOn: DateTime(2024, 5, 10),
         endsOn: DateTime(2024, 7, 31),
         addedOn: DateTime(2024, 4, 30),
       ),
       testEvent(
         'stale',
+        startsOn: DateTime(2024, 5, 9),
         endsOn: DateTime(2024, 7, 31),
         addedOn: DateTime(2024, 4, 29),
       ),
@@ -102,9 +187,12 @@ void main() {
       'stale',
     ]);
     expect(eventsFor(events, wed, genre: EventGenre.music), isEmpty);
+    expect(EventGenre.tryParse('stage'), EventGenre.stage);
+    expect(EventGenre.festival.placeTag, PlaceTag.shop);
+    expect(EventGenre.sports.placeTag, PlaceTag.sightseeing);
   });
 
-  test('ホームには 3 件まで。今週末に開いているものが先で、足りなければ 2 週間のうちのもの', () {
+  test('ホームには 3 件まで。今週末に開いているものが先で、足りなければ始まりが近いもの', () {
     final events = [
       testEvent('next', startsOn: DateTime(2024, 5, 11)),
       testEvent('a'),
@@ -118,7 +206,7 @@ void main() {
     expect(homeEvents(events, wed).map((e) => e.id), ['b', 'a', 'c']);
   });
 
-  test('行きたい場所にすると、名前はイベント名、位置と地域は会場、保存元は公式ページ、会期の終わりとイベントの ID を持つ', () {
+  test('行きたい場所にすると、名前はイベント名、位置と地域は会場、保存元は公式ページ、会期の始まり・終わりとイベントの ID を持つ', () {
     final p = placeFromEvent(
       testEvent('e1', genre: EventGenre.music),
       regionName: '東京都',
@@ -132,7 +220,9 @@ void main() {
     expect(p.address, '汐見区立美術館');
     expect(p.area, const PlaceArea(prefecture: '東京都', city: '江東区'));
     expect(p.eventId, 'e1');
+    expect(p.startsOn, DateTime(2024, 4, 1));
     expect(p.endsOn, DateTime(2024, 5, 26));
+    expect(Place.fromJson(p.toJson()).startsOn, DateTime(2024, 4, 1));
     expect(savedEventIds([p]), {'e1'});
     // 会期の終わりの日のうちは、まだ終わっていない
     expect(p.endedBy(DateTime(2024, 5, 26, 23)), isFalse);

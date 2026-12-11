@@ -1,3 +1,2 @@
-- In Calendar, days with plans together are now light teal and anniversaries and birthdays light rose, so they're easier to tell apart.
-- Event periods in Places and memory numbers no longer use the anniversary color.
-- Fixed the "New" label on events sometimes breaking across lines.
+- Long-press a row in Places, a plan or memory in Calendar, or a memory in the list to delete it right there.
+- Headers on detail and other screens now use the same wave shape as the tabs.

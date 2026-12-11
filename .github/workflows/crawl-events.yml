@@ -1,6 +1,6 @@
 # イベントの収集 (crawler/)。仕組みは docs/event-collection.md。
-# 2 週に 1 回、木曜 3:17 (日本時間) に巡回する (Gemini の利用料を抑えるため。2026-12-10 に、毎日の巡回と木曜・土日の取り直しから替えた)。
-# cron は毎週 (UTC の水曜 18:17) 起き、1970-01-01 からの週の数が偶数の週だけ動く (cron だけでは 2 週おきを書けないため)。
+# 週に 1 回、木曜 3:17 (日本時間。UTC の水曜 18:17) に巡回する。2026-12-10 に毎日から 2 週に 1 回にし、
+# 2026-12-11 に、一覧を 3 か月分に延ばしたので (先の月の変更・中止を早く拾うため) 週に 1 回にした。
 # 取り直し (verify-thursday・verify-weekend) は、手で動かすときだけ使う。
 # 本番の Firestore に書くので、main のコードで動かす (定期実行は既定のブランチ dev で起きるため、main を取り出す)。
 # リポジトリの変数 FIREBASE_PROJECT_ID がなければ何もしない。要るもの:
@@ -49,10 +49,7 @@ jobs:
         run: |
           run=true
           case "$SCHEDULE" in
-            '17 18 * * 3')
-              name=daily
-              # 週の数が奇数の週は休む (2 週に 1 回)
-              if [ $(( $(date -u +%s) / 604800 % 2 )) -ne 0 ]; then run=false; fi ;;
+            '17 18 * * 3') name=daily ;;
             *) name="${INPUT:-daily}" ;;
           esac
           echo "name=$name" >> "$GITHUB_OUTPUT"
