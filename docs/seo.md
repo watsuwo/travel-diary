@@ -26,6 +26,7 @@
 - ホームにWebSite・WebPage・MobileApplication、ガイドにWebPage・BreadcrumbListのJSON-LD。内容と一致する事実だけを書く。未検証の価格やレビュー・星を足さない。アプリのリッチリザルト表示要件は満たしたと主張しない。
 - 実画面はWebP、画像のwidth/heightとaltを設定。本文はJavaScriptなしで取得でき、外部フォント・解析タグを使わない。画像等の単体予算は300KB未満。
 - 既存のCSPを維持する。構造化データは実行用のJavaScriptではない。
+- 共有したときの画像 (`og:image`、`assets/social.png`、1200×630) は、トップと同じ見出しと海辺のふたりの絵。原稿は `firebase/tools/social.html` で、絵や文言を直したら `firebase/tools/make_social.sh` で作り直す(2026-12-11。前はアプリの画面の写真で、もうない表示が写っていた)。
 - 存在しないURLは404を返す。全URLをホームへ書き換えるSPA設定はしない。
 
 ## 計測と定期確認
