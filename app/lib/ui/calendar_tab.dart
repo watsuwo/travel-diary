@@ -15,6 +15,7 @@ import 'l10n.dart';
 import 'make_memory_screen.dart';
 import 'memory_detail_screen.dart';
 import 'memory_photo.dart';
+import 'plan_detail_screen.dart';
 import 'plan_sheet.dart';
 import 'section_heading.dart';
 import 'theme.dart';
@@ -40,10 +41,13 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
 
   GlobalKey _dayKey(DateTime d) => _dayKeys.putIfAbsent(d, GlobalKey.new);
 
+  /// 何日も続く予定の 2 日目からの日 → その予定を出している一覧の日 (月の表で押したら、そこまで送る)。
+  var _entryDayOf = <DateTime, DateTime>{};
+
   void _select(DateTime d) {
     setState(() => _selected = d);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final target = _dayKeys[d]?.currentContext;
+      final target = (_dayKeys[d] ?? _dayKeys[_entryDayOf[d]])?.currentContext;
       if (target != null && target.mounted) {
         Scrollable.ensureVisible(
           target,
@@ -77,10 +81,26 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
     final today = dateOnly(ref.watch(clockProvider)());
     final pair = data.pair!;
     final l = context.l10n;
+    // 予定は、一覧では 1 か所 (初日。前の月から続く予定は、表示している月の 1 日) に出す。
+    // 月の表では、何日も続く予定の期間をどの日も塗り、塗りをつないで帯にする (docs/DESIGN.md「07 何日も続く予定」)
+    final monthStart = DateTime(_month.year, _month.month);
     final plansByDay = <DateTime, List<Plan>>{};
+    final planDays = <DateTime>{};
+    final planLinks = <DateTime>{};
+    final entryDayOf = <DateTime, DateTime>{};
     for (final p in data.plans) {
-      (plansByDay[p.date] ??= []).add(p);
+      final entry = p.date.isBefore(monthStart) && p.covers(monthStart)
+          ? monthStart
+          : p.date;
+      (plansByDay[entry] ??= []).add(p);
+      final days = p.days;
+      planDays.addAll(days);
+      for (final d in days) {
+        if (d != p.lastDay) planLinks.add(d);
+        if (d != entry) entryDayOf.putIfAbsent(d, () => entry);
+      }
     }
+    _entryDayOf = entryDayOf;
     // 同じ日は、開始時刻の順 (時刻のない予定は最後)
     for (final list in plansByDay.values) {
       list.sort(comparePlans);
@@ -162,7 +182,13 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
             today: today,
             selected: _selected,
             // 予定から作っていない思い出の日も、ふたりでおでかけした日として予定と同じに塗る
-            planDays: {...plansByDay.keys, ...memoriesByDay.keys},
+            planDays: {...planDays, ...memoriesByDay.keys},
+            // 丸の印は、予定の初日と思い出の日だけ
+            planStarts: {
+              for (final p in data.plans) p.date,
+              ...memoriesByDay.keys,
+            },
+            planLinks: planLinks,
             anniversaryDays: anniversaryDays.keys.toSet(),
             busyDays: data.busyDays,
             onSelect: _select,
@@ -256,13 +282,22 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
       key: Key('calendar.plan.${p.id}'),
       title: p.title,
       icon: place == null ? Icons.event_outlined : placeTagIcon(place.tag),
-      // 押すと編集のシートを開く。長押しで削除 (行に「…」は置かない)
-      onTap: () => showPlanSheet(context, editing: p),
+      // 押すと予定の詳細を開く (編集と削除はそこの「⋯」)。長押しで削除 (行に「…」は置かない)
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => PlanDetailScreen(planId: p.id)),
+      ),
       onLongPress: () {
         longPressFeedback();
         confirmDeletePlan(context, ref, p);
       },
-      subtitle: place?.area?.label ?? (p.address.isEmpty ? null : p.address),
+      // 何日も続く予定は、行き先の前に「12月29日(火)まで」
+      subtitle: switch ([
+        if (p.multiDay) l.planUntil(formatDate(l, p.lastDay)),
+        ?(place?.area?.label ?? (p.address.isEmpty ? null : p.address)),
+      ]) {
+        [] => null,
+        final parts => parts.join(l.listSeparator),
+      },
       trailing: trailing,
     );
   }

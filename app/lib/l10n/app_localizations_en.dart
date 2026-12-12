@@ -366,6 +366,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeOpenMap => 'Open in Maps';
 
   @override
+  String get placeRoute => 'Directions';
+
+  @override
+  String get planDetailPlaces => 'Places';
+
+  @override
+  String get planDeleted => 'This plan was deleted';
+
+  @override
   String get placeOpenSource => 'Open source link';
 
   @override
@@ -2117,4 +2126,33 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get howToEventsBody =>
       'Pick a prefecture in Settings > Events to see events on Home. The list is updated every week, and you can save the ones you like to your places.';
+
+  @override
+  String planDateRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String planUntil(String date) {
+    return 'Until $date';
+  }
+
+  @override
+  String get planRangeDone => 'Use these dates';
+
+  @override
+  String get planRangeHint => 'Tap another day to choose a range';
+
+  @override
+  String get makeMemoryNearbyHeading => 'Places near your photos';
+
+  @override
+  String makeMemoryNearbyAdd(String name) {
+    return 'Add $name to places you went';
+  }
+
+  @override
+  String makeMemoryNearbyAddNew(String name) {
+    return 'Save $name to your places and add it to places you went';
+  }
 }

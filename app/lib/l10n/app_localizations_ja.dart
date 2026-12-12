@@ -342,6 +342,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get placeOpenMap => '地図で見る';
 
   @override
+  String get placeRoute => '経路';
+
+  @override
+  String get planDetailPlaces => '行く場所';
+
+  @override
+  String get planDeleted => 'この予定は削除されました';
+
+  @override
   String get placeOpenSource => '保存元を開く';
 
   @override
@@ -2013,4 +2022,33 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get howToEventsBody =>
       '設定の「イベント」で都道府県を選ぶと、ホームにイベントが出ます。一覧は毎週入れ替わり、気になったものは行きたい場所に入れられます。';
+
+  @override
+  String planDateRange(String start, String end) {
+    return '$start〜$end';
+  }
+
+  @override
+  String planUntil(String date) {
+    return '$dateまで';
+  }
+
+  @override
+  String get planRangeDone => 'この期間にする';
+
+  @override
+  String get planRangeHint => '別の日も押すと、期間にできます';
+
+  @override
+  String get makeMemoryNearbyHeading => '写真を撮った近くの場所';
+
+  @override
+  String makeMemoryNearbyAdd(String name) {
+    return '$nameを行った場所に追加';
+  }
+
+  @override
+  String makeMemoryNearbyAddNew(String name) {
+    return '$nameを行きたい場所に保存して、行った場所に追加';
+  }
 }

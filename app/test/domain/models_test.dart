@@ -356,6 +356,7 @@ void main() {
     expect(
       Plan.fromJson({
         ...j,
+        'endDate': '2024-05-04',
         'placeIds': [1, 'b'],
       }).placeIds,
       ['b'],

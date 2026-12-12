@@ -1,5 +1,4 @@
-• Events now cover the next three months, and you can switch the list by month. Events open this weekend are marked "This weekend".
-• New event genres: Theater, Festivals & markets, and Sports. Events from theaters, live music venues and halls now appear too.
-• You can now delete individual photos from a memory in the full-screen photo view.
-• In the memory list, the title now sits next to the date, and all visited places are shown.
-• Memory numbers and the "Saved by" label have been removed.
+• Plans can now span several days, like a trip. When choosing the date, tap the first day and then the last day. The calendar shows the days joined together.
+• Tap a plan in the calendar to see the map and address of where you're going. "Directions" opens the route from where you are in your maps app.
+• Edit and Delete for memories, places, and plans are now together in the "⋯" menu at the top right.
+• The app icon and the two characters in the app now have small hands.

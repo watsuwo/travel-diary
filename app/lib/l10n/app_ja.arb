@@ -438,6 +438,18 @@
   "@placeOpenMap": {
     "description": "地図アプリで開くボタン"
   },
+  "placeRoute": "経路",
+  "@placeRoute": {
+    "description": "今いる場所からの道順を地図アプリで開くボタン"
+  },
+  "planDetailPlaces": "行く場所",
+  "@planDetailPlaces": {
+    "description": "予定の詳細の、行く場所の節の見出し"
+  },
+  "planDeleted": "この予定は削除されました",
+  "@planDeleted": {
+    "description": "開いている予定が削除されたとき"
+  },
   "placeOpenSource": "保存元を開く",
   "@placeOpenSource": {
     "description": "保存した URL を開くボタン"
@@ -2708,5 +2720,56 @@
   "howToEventsBody": "設定の「イベント」で都道府県を選ぶと、ホームにイベントが出ます。一覧は毎週入れ替わり、気になったものは行きたい場所に入れられます。",
   "@howToEventsBody": {
     "description": "使い方: イベントの節の説明"
+  },
+  "planDateRange": "{start}〜{end}",
+  "@planDateRange": {
+    "description": "何日も続く予定の日付 (例: 12月27日(日)〜12月29日(火))",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "planUntil": "{date}まで",
+  "@planUntil": {
+    "description": "カレンダーの一覧の予定の行: 何日も続く予定の最後の日 (例: 12月29日(火)まで)",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "planRangeDone": "この期間にする",
+  "@planRangeDone": {
+    "description": "予定の日付を選ぶシートで、2 日以上を選んだときの決定のボタン"
+  },
+  "planRangeHint": "別の日も押すと、期間にできます",
+  "@planRangeHint": {
+    "description": "予定の日付を選ぶシート: 1 日だけ選んでいるときの説明 (旅行など何日も続く予定のため)"
+  },
+  "makeMemoryNearbyHeading": "写真を撮った近くの場所",
+  "@makeMemoryNearbyHeading": {
+    "description": "思い出にする画面: その日の写真の位置の近くにある行きたい場所と施設 (押すと行った場所に入る) の見出し"
+  },
+  "makeMemoryNearbyAdd": "{name}を行った場所に追加",
+  "@makeMemoryNearbyAdd": {
+    "description": "思い出にする画面: 写真の近くの場所の札の読み上げ",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "makeMemoryNearbyAddNew": "{name}を行きたい場所に保存して、行った場所に追加",
+  "@makeMemoryNearbyAddNew": {
+    "description": "思い出にする画面: 写真の近くの、行きたい場所にない施設の札の読み上げ",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

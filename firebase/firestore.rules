@@ -72,6 +72,11 @@ service cloud.firestore {
       return v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
     }
 
+    // "YYYY-MM-DD" を、その日の 0 時 (UTC) の時刻にする (日数を比べるため)
+    function dayStamp(v) {
+      return timestamp.date(int(v[0:4]), int(v[5:7]), int(v[8:10]));
+    }
+
     // 項目がないか null か、日付
     function optDay(d, key) {
       return d.get(key, null) == null || day(d.get(key, null));
@@ -202,15 +207,19 @@ service cloud.firestore {
         allow delete: if writable();
       }
 
-      // 予定 { title, date, startTime, createdBy, createdAt, updatedAt, placeIds, address }。placeIds は行く場所 (複数)
+      // 予定 { title, date, endDate, startTime, createdBy, createdAt, updatedAt, placeIds, address }。placeIds は行く場所 (複数)。
+      // endDate は最後の日 (1 日の予定は date と同じ)。date から 14 日目まで (旅行など何日も続く予定)
       match /plans/{planId} {
         allow create, update: if writable() && author('createdBy') && stamped() &&
-          changedKeys().hasOnly(['title', 'date', 'createdBy', 'createdAt', 'updatedAt', 'placeIds', 'address', 'startTime']) &&
+          changedKeys().hasOnly(['title', 'date', 'endDate', 'createdBy', 'createdAt', 'updatedAt', 'placeIds', 'address', 'startTime']) &&
           // 開始時刻は "HH:mm" (なくてもよい)
           (!request.resource.data.keys().hasAny(['startTime']) || request.resource.data.startTime == null ||
             (request.resource.data.startTime is string && request.resource.data.startTime.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$'))) &&
           str(request.resource.data.get('title', ''), 1, 200) &&
           day(request.resource.data.get('date', '')) &&
+          day(request.resource.data.get('endDate', '')) &&
+          request.resource.data.endDate >= request.resource.data.date &&
+          dayStamp(request.resource.data.endDate) <= dayStamp(request.resource.data.date) + duration.value(13, 'd') &&
           request.resource.data.get('placeIds', []) is list &&
           request.resource.data.get('placeIds', []).size() <= 30 &&
           (request.resource.data.get('placeIds', []).size() == 0 || request.resource.data.placeIds[0] is string) &&

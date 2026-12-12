@@ -58,6 +58,10 @@ test('中身を出すときは名前を出し、出さないときは出さな�
   const v = { partner: 'けんた', place: '海辺のカフェ', plan: '水族館', memory: '水族館', date: '2024-05-04' };
   assert.deepEqual(buildMessage('placeSaved', v, ja), { title: 'けんたが行きたい場所を保存しました', body: '海辺のカフェ' });
   assert.deepEqual(buildMessage('planAdded', v, ja), { title: 'けんたが予定を入れました', body: '5月4日(土) 水族館' });
+  // 何日も続く予定は、初日から最後の日まで
+  assert.equal(buildMessage('planAdded', { ...v, endDate: '2024-05-06' }, ja).body, '5月4日(土)〜5月6日(月) 水族館');
+  assert.equal(buildMessage('planAdded', { ...v, endDate: '2024-05-06' }, { lang: 'en', hideContent: false }).body, 'Sat, May 4 – Mon, May 6 水族館');
+  assert.equal(buildMessage('planAdded', { ...v, endDate: '2024-05-04' }, ja).body, '5月4日(土) 水族館');
   for (const k of ['placeSaved', 'planAdded', 'memoryAdded', 'planTomorrow', 'makeMemory', 'specialDaySoon', 'specialDay', 'onThisDay'] as NotificationKind[]) {
     const m = buildMessage(k, { ...v, label: 'けんたの誕生日', days: 7 }, jaHidden);
     const text = m.title + m.body;

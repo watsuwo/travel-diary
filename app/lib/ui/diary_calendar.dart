@@ -16,23 +16,98 @@ Future<DateTime?> pickDiaryDate(
   required DateTime today,
   required DateTime first,
   required DateTime last,
+}) async => (await _pickDiary(
+  context,
+  initial: initial,
+  initialEnd: initial,
+  today: today,
+  first: first,
+  last: last,
+  range: false,
+))?.$1;
+
+/// 予定の日付を選ぶ。1 日だけでも、続けて別の日を押して何日も続く期間 ([maxPlanDays] 日まで) にもできる
+/// (docs/DESIGN.md「07 何日も続く予定」)。初日と最後の日を返す (1 日なら同じ日)。
+Future<(DateTime, DateTime)?> pickPlanDates(
+  BuildContext context, {
+  required DateTime initial,
+  required DateTime initialEnd,
+  required DateTime today,
+  required DateTime first,
+  required DateTime last,
+}) => _pickDiary(
+  context,
+  initial: initial,
+  initialEnd: initialEnd,
+  today: today,
+  first: first,
+  last: last,
+  range: true,
+);
+
+Future<(DateTime, DateTime)?> _pickDiary(
+  BuildContext context, {
+  required DateTime initial,
+  required DateTime initialEnd,
+  required DateTime today,
+  required DateTime first,
+  required DateTime last,
+  required bool range,
 }) {
   final lower = dateOnly(first);
   final upper = dateOnly(last);
-  var selected = dateOnly(initial);
-  if (selected.isBefore(lower)) selected = lower;
-  if (selected.isAfter(upper)) selected = upper;
+  DateTime clamp(DateTime d) {
+    final x = dateOnly(d);
+    return x.isBefore(lower)
+        ? lower
+        : x.isAfter(upper)
+        ? upper
+        : x;
+  }
+
+  var selected = clamp(initial);
+  var end = clamp(initialEnd);
+  if (end.isBefore(selected) ||
+      planDayCount(selected, end) > maxPlanDays ||
+      !range) {
+    end = selected;
+  }
+  // 押した日を選び、続けて別の日を押したら期間にする。期間を選んだあとに押したら、その日 1 日から選び直す。
+  // 開いたときに選んである日 (今日や、選んでいる日) からは期間にしない (行きたい日を押しただけで、今日からの期間になるので)
+  var extending = false;
   var month = DateTime(selected.year, selected.month);
   var choosingMonth = false;
   var wheelMonth = month;
-  return showModalBottomSheet<DateTime>(
+
+  void tap(DateTime d) {
+    if (!range || !extending || d == selected) {
+      selected = d;
+      end = d;
+      extending = true;
+      return;
+    }
+    final (a, b) = d.isBefore(selected) ? (d, selected) : (selected, d);
+    if (planDayCount(a, b) > maxPlanDays) {
+      // 長すぎる期間にはせず、押した日から選び直す
+      selected = d;
+      end = d;
+      return;
+    }
+    selected = a;
+    end = b;
+    extending = false;
+  }
+
+  return showModalBottomSheet<(DateTime, DateTime)>(
     context: context,
     isScrollControlled: true,
     builder: (context) => StatefulBuilder(
       builder: (context, setState) {
         final l = context.l10n;
+        final theme = Theme.of(context);
         final canChooseToday =
             !today.isBefore(lower) && !dateOnly(today).isAfter(upper);
+        final multi = end != selected;
         return SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
@@ -45,7 +120,7 @@ Future<DateTime?> pickDiaryDate(
                     Expanded(
                       child: Text(
                         l.planDateLabel,
-                        style: Theme.of(context).textTheme.titleLarge,
+                        style: theme.textTheme.titleLarge,
                       ),
                     ),
                     IconButton(
@@ -59,7 +134,7 @@ Future<DateTime?> pickDiaryDate(
                   // 月の表を、年月のホイールに切り替える (別のシートは重ねない)
                   Text(
                     l.diaryDateMonthSelect,
-                    style: Theme.of(context).textTheme.titleMedium,
+                    style: theme.textTheme.titleMedium,
                   ),
                   SizedBox(
                     height: 216,
@@ -99,7 +174,7 @@ Future<DateTime?> pickDiaryDate(
                     }),
                     onToday: canChooseToday
                         ? () => setState(() {
-                            selected = dateOnly(today);
+                            tap(dateOnly(today));
                             month = DateTime(today.year, today.month);
                           })
                         : null,
@@ -108,22 +183,44 @@ Future<DateTime?> pickDiaryDate(
                     month: month,
                     today: dateOnly(today),
                     selected: selected,
+                    rangeEnd: range ? end : null,
                     first: lower,
                     last: upper,
-                    onSelect: (d) => setState(() => selected = d),
+                    onSelect: (d) => setState(() => tap(d)),
                   ),
+                  // 予定のときは、選んでいる日 (期間) を言葉でも出す。1 日だけなら、期間にできることを添える
+                  if (range)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+                      child: Text(
+                        multi
+                            ? l.planDateRange(
+                                formatDate(l, selected),
+                                formatDate(l, end),
+                              )
+                            : l.planRangeHint,
+                        key: const Key('diary.date.range'),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: multi
+                              ? theme.colorScheme.onSurface
+                              : theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
                   const SizedBox(height: 12),
                   FilledButton(
                     key: const Key('diary.date.done'),
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
                     ),
+                    // 1 日だけのときは、選んだ日が見えている月でだけ決められる (別の月を見たまま決めないように)
                     onPressed:
-                        selected.year == month.year &&
-                            selected.month == month.month
-                        ? () => Navigator.pop(context, selected)
+                        multi ||
+                            (selected.year == month.year &&
+                                selected.month == month.month)
+                        ? () => Navigator.pop(context, (selected, end))
                         : null,
-                    child: Text(l.dateWheelDone),
+                    child: Text(multi ? l.planRangeDone : l.dateWheelDone),
                   ),
                 ],
               ],
@@ -239,7 +336,10 @@ class DiaryMonthGrid extends StatelessWidget {
     required this.month,
     required this.today,
     required this.selected,
+    this.rangeEnd,
     this.planDays = const {},
+    this.planStarts,
+    this.planLinks = const {},
     this.anniversaryDays = const {},
     this.busyDays = const {},
     required this.onSelect,
@@ -248,9 +348,20 @@ class DiaryMonthGrid extends StatelessWidget {
   final DateTime month;
   final DateTime today;
   final DateTime selected;
+
+  /// 期間を選んでいるときの最後の日 (予定の日付を選ぶシート)。[selected] からこの日までを選んだ色でつなぐ。
+  final DateTime? rangeEnd;
   final DateTime? first;
   final DateTime? last;
+
+  /// ふたりの予定 (と思い出) の日。何日も続く予定は、期間のどの日も入る。
   final Set<DateTime> planDays;
+
+  /// 予定の印 (丸) を付ける日。何日も続く予定は初日だけ。なければ [planDays] のどの日にも付ける。
+  final Set<DateTime>? planStarts;
+
+  /// 次の日と同じ予定でつながっている日 (何日も続く予定の、最後の日のほかの日)。塗りを右の日へつないで帯にする。
+  final Set<DateTime> planLinks;
 
   /// ふたりのどちらかに「予定あり」の日 (端末カレンダー。中身は出さない)。
   final Set<DateTime> busyDays;
@@ -344,9 +455,23 @@ class DiaryMonthGrid extends StatelessWidget {
         (first == null || !d.isBefore(first!)) &&
         (last == null || !d.isAfter(last!));
     final select = enabled ? () => onSelect(d) : null;
-    final isSelected = d == selected;
+    final end = rangeEnd;
+    final isSelected = end == null
+        ? d == selected
+        : !d.isBefore(selected) && !d.isAfter(end);
     final isToday = d == today;
     final hasPlan = planDays.contains(d);
+    final showPlanDot = hasPlan && (planStarts?.contains(d) ?? true);
+    // 何日も続く予定と、選んでいる期間は、となりの日へ塗りをつないで帯にする
+    final prev = DateTime(d.year, d.month, d.day - 1);
+    final (linkLeft, linkRight) = isSelected
+        ? end == null
+              ? (false, false)
+              : (d.isAfter(selected), d.isBefore(end))
+        : hasPlan
+        ? (planLinks.contains(prev), planLinks.contains(d))
+        : (false, false);
+    const radius = Radius.circular(AppTheme.radius);
     final hasAnniversary = anniversaryDays.contains(d);
     final isBusy = busyDays.contains(d);
     final holiday = holidays[d];
@@ -372,12 +497,20 @@ class DiaryMonthGrid extends StatelessWidget {
         onTap: select,
         child: Container(
           alignment: Alignment.center,
-          margin: const EdgeInsets.all(3),
+          margin: EdgeInsets.fromLTRB(
+            linkLeft ? 0 : 3,
+            3,
+            linkRight ? 0 : 3,
+            3,
+          ),
           // 選んだ日はミントに青緑の数字、今日は青緑の線で囲む。
           // 予定の日は薄い青緑、記念日の日は薄いローズで四角を塗り、数字を太くして下に印を付ける (予定は青緑の丸、記念日はローズのひし形)。
           // 前は予定の日だけ塗っていて、記念日と見た目の決まりがそろっていなかった (2026-12-10)
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppTheme.radius),
+            borderRadius: BorderRadius.horizontal(
+              left: linkLeft ? Radius.zero : radius,
+              right: linkRight ? Radius.zero : radius,
+            ),
             color: isSelected
                 ? scheme.secondaryContainer
                 : hasPlan
@@ -441,7 +574,7 @@ class DiaryMonthGrid extends StatelessWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (hasPlan)
+                    if (showPlanDot)
                       CalendarDot.plan(
                         isSelected
                             ? scheme.onSecondaryContainer
@@ -465,7 +598,7 @@ class DiaryMonthGrid extends StatelessWidget {
                   ],
                 ),
                 // 点がない日も高さをそろえる (日付の位置がずれないように)
-                if (!hasPlan && !hasAnniversary && !isBusy)
+                if (!showPlanDot && !hasAnniversary && !isBusy)
                   const SizedBox(height: CalendarDot.defaultSize),
               ],
             ),

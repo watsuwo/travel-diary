@@ -15,6 +15,8 @@
       <circle cx="25" cy="63" r="7" fill="#173e48"/><circle cx="138" cy="63" r="7" fill="#173e48"/>
     </g>
     <g id="friend" stroke="#173e48" stroke-linejoin="round">
+      <path d="M-42 12l-13.5 19.8M46 14l13.5 19.8" stroke-width="25" stroke-linecap="round" fill="none"/>
+      <path d="M-42 12l-13.5 19.8M46 14l13.5 19.8" stroke-width="16" stroke="currentColor" stroke-linecap="round" fill="none"/>
       <path d="M-21 39L-37 66l13 8M16 43l20 23 13-10" stroke-width="27" stroke-linecap="round" fill="none"/>
       <path d="M-21 39L-37 66l13 8M16 43l20 23 13-10" stroke-width="18" stroke="currentColor" stroke-linecap="round" fill="none"/>
       <path d="M-34 49C-82 21-31-67 11-57C59-48 83 38 34 50" stroke-width="4.5" fill="currentColor"/>

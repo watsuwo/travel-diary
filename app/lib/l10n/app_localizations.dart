@@ -639,6 +639,24 @@ abstract class AppLocalizations {
   /// **'地図で見る'**
   String get placeOpenMap;
 
+  /// 今いる場所からの道順を地図アプリで開くボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'経路'**
+  String get placeRoute;
+
+  /// 予定の詳細の、行く場所の節の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'行く場所'**
+  String get planDetailPlaces;
+
+  /// 開いている予定が削除されたとき
+  ///
+  /// In ja, this message translates to:
+  /// **'この予定は削除されました'**
+  String get planDeleted;
+
   /// 保存した URL を開くボタン
   ///
   /// In ja, this message translates to:
@@ -3488,6 +3506,48 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'設定の「イベント」で都道府県を選ぶと、ホームにイベントが出ます。一覧は毎週入れ替わり、気になったものは行きたい場所に入れられます。'**
   String get howToEventsBody;
+
+  /// 何日も続く予定の日付 (例: 12月27日(日)〜12月29日(火))
+  ///
+  /// In ja, this message translates to:
+  /// **'{start}〜{end}'**
+  String planDateRange(String start, String end);
+
+  /// カレンダーの一覧の予定の行: 何日も続く予定の最後の日 (例: 12月29日(火)まで)
+  ///
+  /// In ja, this message translates to:
+  /// **'{date}まで'**
+  String planUntil(String date);
+
+  /// 予定の日付を選ぶシートで、2 日以上を選んだときの決定のボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'この期間にする'**
+  String get planRangeDone;
+
+  /// 予定の日付を選ぶシート: 1 日だけ選んでいるときの説明 (旅行など何日も続く予定のため)
+  ///
+  /// In ja, this message translates to:
+  /// **'別の日も押すと、期間にできます'**
+  String get planRangeHint;
+
+  /// 思い出にする画面: その日の写真の位置の近くにある行きたい場所と施設 (押すと行った場所に入る) の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'写真を撮った近くの場所'**
+  String get makeMemoryNearbyHeading;
+
+  /// 思い出にする画面: 写真の近くの場所の札の読み上げ
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}を行った場所に追加'**
+  String makeMemoryNearbyAdd(String name);
+
+  /// 思い出にする画面: 写真の近くの、行きたい場所にない施設の札の読み上げ
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}を行きたい場所に保存して、行った場所に追加'**
+  String makeMemoryNearbyAddNew(String name);
 }
 
 class _AppLocalizationsDelegate

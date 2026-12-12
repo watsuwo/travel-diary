@@ -84,7 +84,7 @@ App Check は求めない(Web の管理画面は登録していない)。運営�
 | 関数 | きっかけ | すること |
 | --- | --- | --- |
 | `notifyPlaceSaved` | `places` ができた | 相手が行きたい場所を保存した(続けて保存したらまとめる) |
-| `notifyPlanAdded` | `plans` ができた | 相手が予定を入れた |
+| `notifyPlanAdded` | `plans` ができた | 相手が予定を入れた(何日も続く予定は「12月27日(日)〜12月29日(火)」と初日から最後の日まで) |
 | `notifyMemoryAdded` | `memories` ができた | 相手が思い出を残した |
 | `notifyPairChanged` | `pairs/{pairId}` が変わった | 相手が加わった・ペアが解除された |
 | `notifyQuestionAnswered` | `questions` が書かれた | 相手が答えた・ふたりの答えがそろった |
@@ -98,7 +98,7 @@ App Check は求めない(Web の管理画面は登録していない)。運営�
 | 関数 | いつ | すること |
 | --- | --- | --- |
 | `flushNotificationQueue` | 毎時 | 朝になった人に、夜のあいだにためた通知を送る |
-| `sendScheduledNotifications` | 毎時 | 各自の時間帯で 9 時・20 時になった人に、予定の前日・翌朝の「思い出にする？」・記念日・1 年前の今日・削除の予告を送る。1 年前の通知は写真の有無によらず思い出の詳細を案内する。全部のペアは読まない: `meta/notificationZones` から、いま 9 時・20 時の時間帯を選び、その時間帯の人(`users` の `notifications.timeZone`)と、その人が入っているペアだけを読む |
+| `sendScheduledNotifications` | 毎時 | 各自の時間帯で 9 時・20 時になった人に、予定の前日(何日も続く予定は初日の前日)・翌朝(何日も続く予定は最後の日の翌朝)の「思い出にする？」・記念日・1 年前の今日・削除の予告を送る。1 年前の通知は写真の有無によらず思い出の詳細を案内する。全部のペアは読まない: `meta/notificationZones` から、いま 9 時・20 時の時間帯を選び、その時間帯の人(`users` の `notifications.timeZone`)と、その人が入っているペアだけを読む |
 | `purgeUnpairedPairs` | 毎日 4 時(東京) | 解除から 30 日たったペアの、ペアの下と写真を消す(1 回に 100 ペアまで) |
 | `buildEventFeeds` | 毎時 30 分(東京) | 都道府県(`REGIONS`)ごとに、公開済みで使える(`usableEvent`)、今月から 3 か月のうちに開くイベントを、アプリに見せてよい項目だけ `eventFeeds/{regionId}` に書く。前の一覧から、一覧に初めて入った日(`addedOn`)を引き継ぐ。中身が変わらなければ書かない |
 | `sendWeekendEvents` | 木曜 20 時(東京) | 都道府県ごとに、一覧のうち今週末(残りの土日)に開いているイベントを数え、1 件以上なら、その都道府県を選んだペア(解除したペアは除く)の人に「今週末のイベント」(`weekendEvents`)を送る。通知の設定でオフにした人には送らない |

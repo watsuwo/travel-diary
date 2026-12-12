@@ -1,20 +1,25 @@
 // 予定・行きたい場所の並べ方と、空き日の提案。
+import 'anniversary.dart' show daysUntil;
 import 'models.dart';
 
 /// 行きたい場所の並び。新しく保存した順。
 List<Place> rankPlaces(Iterable<Place> places) =>
     [...places]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
-/// today 以降の、いちばん近い予定 (today を含む)。なければ null。
+/// today 以降の、いちばん近い予定 (today を含む。何日も続く予定は、最後の日までは続いている予定として含む)。なければ null。
 Plan? nextPlan(Iterable<Plan> plans, DateTime today) {
   final t = dateOnly(today);
   Plan? best;
   for (final p in plans) {
-    if (p.date.isBefore(t)) continue;
+    if (p.endedBefore(t)) continue;
     if (best == null || comparePlans(p, best) < 0) best = p;
   }
   return best;
 }
+
+/// 予定まであと何日か。何日も続く予定は、始まってから最後の日までは 0 (今日)。
+int planDaysUntil(Plan p, DateTime today) =>
+    p.covers(today) ? 0 : daysUntil(p.date, today);
 
 /// 予定の並び: 日付の順、同じ日は開始時刻の順 (時刻のない予定はその日の最後)。
 /// 日付も時刻も同じなら、作った時刻の古い順 (先に決めた予定が先)。
@@ -69,7 +74,7 @@ Map<String, PlaceVisit> placeVisits(
 
   for (final p in plans) {
     for (final id in p.placeIds.toSet()) {
-      if (!p.date.isBefore(t)) {
+      if (!p.endedBefore(t)) {
         final best = upcoming[id];
         if (best == null || comparePlans(p, best) < 0) upcoming[id] = p;
       } else if (!skipped.contains(p.id)) {
@@ -104,7 +109,7 @@ List<DateTime> visitDates(
       if (m.placeIds.contains(placeId)) dateOnly(m.date),
     for (final p in plans)
       if (p.placeIds.contains(placeId) &&
-          p.date.isBefore(t) &&
+          p.endedBefore(t) &&
           !skipped.contains(p.id))
         dateOnly(p.date),
   };
@@ -137,9 +142,9 @@ Plan? pastPlanAwaitingMemory(
   };
   Plan? best;
   for (final p in plans) {
-    if (!p.placeIds.contains(placeId) || !p.date.isBefore(t)) continue;
+    if (!p.placeIds.contains(placeId) || !p.endedBefore(t)) continue;
     if (done.contains(p.id) || skipped.contains(p.id)) continue;
-    if (memoryDays.contains(dateOnly(p.date))) continue;
+    if (p.days.any(memoryDays.contains)) continue;
     if (best == null || p.date.isAfter(best.date)) best = p;
   }
   return best;
@@ -205,6 +210,7 @@ List<DateTime> suggestDates(
 const makeMemoryPromptDays = 14;
 
 /// 予定のうち、終わったのにまだ思い出にしていないもの (新しい順)。ホームの「思い出にする？」に出す。
+/// 何日も続く予定は、最後の日が過ぎてから。日数も最後の日から数える。
 /// [makeMemoryPromptDays] より前の予定と、「行かなかった」を押した予定 ([skipped]) は出さない。
 List<Plan> plansAwaitingMemory(
   Iterable<Plan> plans,
@@ -217,12 +223,12 @@ List<Plan> plansAwaitingMemory(
   final done = {for (final m in memories) m.planId};
   return [
     for (final p in plans)
-      if (p.date.isBefore(t) &&
-          !p.date.isBefore(since) &&
+      if (p.endedBefore(t) &&
+          !p.lastDay.isBefore(since) &&
           !done.contains(p.id) &&
           !skipped.contains(p.id))
         p,
-  ]..sort((a, b) => b.date.compareTo(a.date));
+  ]..sort((a, b) => b.lastDay.compareTo(a.lastDay));
 }
 
 /// 懐かしむ思い出の、何前の今日か。

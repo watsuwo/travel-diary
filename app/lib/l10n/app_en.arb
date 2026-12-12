@@ -90,6 +90,9 @@
   "placeDeleteConfirmPlans": "It will also disappear from your partner's list. This can't be undone. The {count} plans with this place stay.",
   "placeAddressHeading": "Location",
   "placeOpenMap": "Open in Maps",
+  "placeRoute": "Directions",
+  "planDetailPlaces": "Places",
+  "planDeleted": "This plan was deleted",
   "placeOpenSource": "Open source link",
   "placeSchedule": "Go on this day",
   "datePickTitle": "When to go?",
@@ -574,5 +577,12 @@
   "notificationsCategoryWeekendEvents": "Events this weekend",
   "notificationsCategoryWeekendEventsDetail": "On Thursdays at 8 PM, tells you how many events are open this weekend.",
   "howToEventsTitle": "Events",
-  "howToEventsBody": "Pick a prefecture in Settings > Events to see events on Home. The list is updated every week, and you can save the ones you like to your places."
+  "howToEventsBody": "Pick a prefecture in Settings > Events to see events on Home. The list is updated every week, and you can save the ones you like to your places.",
+  "planDateRange": "{start} – {end}",
+  "planUntil": "Until {date}",
+  "planRangeDone": "Use these dates",
+  "planRangeHint": "Tap another day to choose a range",
+  "makeMemoryNearbyHeading": "Places near your photos",
+  "makeMemoryNearbyAdd": "Add {name} to places you went",
+  "makeMemoryNearbyAddNew": "Save {name} to your places and add it to places you went"
 }

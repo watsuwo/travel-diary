@@ -13,9 +13,15 @@ void registerC(IntegrationTestWidgetsFlutterBinding b) {
     await c.tapTooltip('次の月');
   }
 
-  Future<void> editPlan(Cat c) async {
+  Future<void> openPlan(Cat c) async {
     await december(c);
     await c.tapKey('calendar.plan.p1');
+  }
+
+  Future<void> editPlan(Cat c) async {
+    await openPlan(c);
+    await c.tapKey('planDetail.more');
+    await c.tapKey('planDetail.edit');
   }
 
   catalogTest(b, 'C01', (c) async {
@@ -73,9 +79,14 @@ void registerC(IntegrationTestWidgetsFlutterBinding b) {
     await c.shot('C08');
   });
   catalogTest(b, 'C09', (c) async {
-    await editPlan(c);
-    await c.tapKey('plan.delete');
+    await openPlan(c);
+    await c.tapKey('planDetail.more');
+    await c.tapKey('planDetail.delete');
     await c.shot('C09');
+  });
+  catalogTest(b, 'C14', (c) async {
+    await openPlan(c);
+    await c.shot('C14', wait: 2);
   });
   catalogTest(b, 'C10', (c) async {
     await december(c);

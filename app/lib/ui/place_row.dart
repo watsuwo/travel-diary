@@ -11,7 +11,7 @@ import 'list_filter_widgets.dart' show largeText;
 /// 予定か行った日の一言 (「5月11日(土)に行く予定」「4月20日(土)に行った」)。どちらもなければ null。
 String? placeStatusText(AppLocalizations l, PlaceVisit visit, DateTime today) {
   if (visit.upcoming case final plan?) {
-    return l.placeStatusPlanned(formatDate(l, plan.date));
+    return l.placeStatusPlanned(formatPlanDates(l, plan));
   }
   if (visit.lastVisit case final day?) {
     return l.placeStatusVisited(formatDateNear(l, day, today));

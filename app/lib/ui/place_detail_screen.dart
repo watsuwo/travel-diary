@@ -2,13 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../domain/anniversary.dart' show daysUntil;
+import '../data/map_links.dart';
 import '../domain/memory_views.dart';
 import '../domain/models.dart';
 import '../domain/place_preview.dart';
 import '../domain/planning.dart';
 import '../state/app_controller.dart';
-import '../state/home_navigation.dart';
 import '../state/place_visits.dart';
 import 'app_mark.dart';
 import 'date_pick_screen.dart';
@@ -19,7 +18,9 @@ import 'make_memory_screen.dart';
 import 'map_pick_screen.dart';
 import 'map_view.dart';
 import 'memory_detail_screen.dart';
+import 'more_menu.dart';
 import 'memory_photo.dart';
+import 'plan_detail_screen.dart';
 import 'place_row.dart';
 import 'save_place_sheet.dart';
 import 'section_heading.dart';
@@ -84,15 +85,10 @@ class PlaceDetailScreen extends ConsumerWidget {
           if (MediaQuery.sizeOf(context).width >= 360 &&
               MediaQuery.textScalerOf(context).scale(22) < 29)
             const WalkingPair(PairPose.search, width: 80),
-          IconButton(
-            tooltip: l.commonEditTooltip,
-            icon: const Icon(Icons.edit_outlined),
-            onPressed: () => showSavePlaceSheet(context, editing: place),
-          ),
-          IconButton(
-            tooltip: l.commonDeleteTooltip,
-            icon: const Icon(Icons.delete_outline),
-            onPressed: () async {
+          MoreMenu(
+            keyPrefix: 'place',
+            onEdit: () => showSavePlaceSheet(context, editing: place),
+            onDelete: () async {
               if (await confirmDeletePlace(context, ref, place) &&
                   context.mounted) {
                 Navigator.of(context).pop();
@@ -167,7 +163,7 @@ class PlaceDetailScreen extends ConsumerWidget {
                     contentPadding: EdgeInsets.zero,
                     leading: Icon(Icons.event_outlined, color: scheme.primary),
                     title: Text(
-                      l.placeStatusPlanned(formatDate(l, planned.date)),
+                      l.placeStatusPlanned(formatPlanDates(l, planned)),
                     ),
                     subtitle: planned.startTime == null
                         ? null
@@ -179,7 +175,7 @@ class PlaceDetailScreen extends ConsumerWidget {
                               weight: FontWeight.w500,
                             ),
                           ),
-                    trailing: DaysLeft(daysUntil(planned.date, today)),
+                    trailing: DaysLeft(planDaysUntil(planned, today)),
                   ),
                 if (planned != null && visited != null) const Divider(),
                 if (visited != null)
@@ -215,7 +211,7 @@ class PlaceDetailScreen extends ConsumerWidget {
           ],
           // 場所: 地図と住所。位置がなければ、地図で決めるよう案内する
           SectionHeading(l.placeAddressHeading),
-          _LocationCard(place: place),
+          PlaceLocationCard(place: place),
           // 保存元のページ (http・https の URL だけを開く。相手が書いた値なので、ほかのアプリを動かす URL は開かない)
           if (source != null) ...[
             SectionHeading(l.placeSourceHeading),
@@ -268,7 +264,7 @@ class PlaceDetailScreen extends ConsumerWidget {
                           ),
                         ),
                       )
-                    // 予定があれば、その日をカレンダーで開く (同じ場所に予定を重ねない)
+                    // 予定があれば、その予定の詳細を開く (同じ場所に予定を重ねない)
                     : FilledButton.icon(
                         key: const Key('place.viewPlan'),
                         style: FilledButton.styleFrom(
@@ -276,12 +272,12 @@ class PlaceDetailScreen extends ConsumerWidget {
                         ),
                         icon: const Icon(Icons.event),
                         label: Text(l.placeViewPlan),
-                        onPressed: () {
-                          Navigator.of(context).popUntil((r) => r.isFirst);
-                          ref
-                              .read(homeRequestProvider.notifier)
-                              .showDay(planned.date);
-                        },
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                PlanDetailScreen(planId: planned.id),
+                          ),
+                        ),
                       ),
               ),
             ),
@@ -289,22 +285,25 @@ class PlaceDetailScreen extends ConsumerWidget {
   }
 }
 
-/// 場所のカード。位置があれば地図と住所と「地図で見る」「位置を変更」、なければ案内と「地図で位置を決める」。
-class _LocationCard extends ConsumerWidget {
-  const _LocationCard({required this.place});
+/// 場所のカード。位置があれば地図と住所と「地図で見る」「経路」「位置を変更」、なければ案内と「地図で位置を決める」。
+/// 予定の詳細では [onOpenPlace] を渡し、上に名前 (押すと場所の詳細) を出して、「位置を変更」は出さない。
+class PlaceLocationCard extends ConsumerWidget {
+  const PlaceLocationCard({super.key, required this.place, this.onOpenPlace});
 
   final Place place;
+  final VoidCallback? onOpenPlace;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final theme = Theme.of(context);
     final location = place.location;
-    final mapQuery = location != null
-        ? '${location.lat},${location.lng}'
-        : place.address.isNotEmpty
-        ? '${place.name} ${place.address}'
-        : place.name;
+    final MapTarget target = (
+      name: place.name,
+      address: place.address,
+      location: location,
+    );
+    final openMap = ref.read(mapOpenerProvider);
     Future<void> pickLocation() async {
       final result = await pickLocationOnMap(
         context,
@@ -322,19 +321,23 @@ class _LocationCard extends ConsumerWidget {
           );
     }
 
-    void openMap() => launchUrl(
-      Uri.https('www.google.com', '/maps/search/', {
-        'api': '1',
-        'query': mapQuery,
-      }),
-      mode: LaunchMode.externalApplication,
-    );
-
     return Card(
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (onOpenPlace != null)
+            ListTile(
+              key: Key('placeCard.${place.id}'),
+              title: Text(
+                place.name,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: onOpenPlace,
+            ),
           if (location != null)
             SizedBox(
               height: 180,
@@ -368,22 +371,34 @@ class _LocationCard extends ConsumerWidget {
             child: Wrap(
               spacing: 4,
               children: [
-                TextButton.icon(
-                  key: const Key('place.pickLocation'),
-                  icon: const Icon(Icons.push_pin_outlined),
-                  label: Text(
-                    location == null
-                        ? l.placeSetLocation
-                        : l.placeChangeLocation,
+                if (onOpenPlace == null)
+                  TextButton.icon(
+                    key: const Key('place.pickLocation'),
+                    icon: const Icon(Icons.push_pin_outlined),
+                    label: Text(
+                      location == null
+                          ? l.placeSetLocation
+                          : l.placeChangeLocation,
+                    ),
+                    onPressed: pickLocation,
                   ),
-                  onPressed: pickLocation,
-                ),
                 TextButton.icon(
-                  key: const Key('place.openMap'),
+                  key: Key(
+                    '${onOpenPlace == null ? 'place' : 'placeCard.${place.id}'}.openMap',
+                  ),
                   icon: const Icon(Icons.map_outlined),
                   label: Text(l.placeOpenMap),
-                  onPressed: openMap,
+                  onPressed: () => openMap(target),
                 ),
+                if (canRoute(target))
+                  TextButton.icon(
+                    key: Key(
+                      '${onOpenPlace == null ? 'place' : 'placeCard.${place.id}'}.route',
+                    ),
+                    icon: const Icon(Icons.directions_outlined),
+                    label: Text(l.placeRoute),
+                    onPressed: () => openMap(target, route: true),
+                  ),
               ],
             ),
           ),
