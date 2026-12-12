@@ -93,11 +93,24 @@ void main() {
 
   testWidgets('行きたい場所: やめるなら残り、削除すると消えて詳細が閉じる', (t) async {
     final repo = await open(t, const PlaceDetailScreen(placeId: 'kamakura'));
-    await deleteVia(t, confirm: false);
+    // 思い出の詳細と同じく、右上の「⋯」から
+    await t.tap(find.byKey(const Key('place.more')));
+    await t.pumpAndSettle();
+    await deleteVia(
+      t,
+      confirm: false,
+      deleteAction: find.byKey(const Key('place.delete')),
+    );
     expect(repo.data!.places, hasLength(1));
     expect(find.byType(PlaceDetailScreen), findsOneWidget);
 
-    await deleteVia(t, confirm: true);
+    await t.tap(find.byKey(const Key('place.more')));
+    await t.pumpAndSettle();
+    await deleteVia(
+      t,
+      confirm: true,
+      deleteAction: find.byKey(const Key('place.delete')),
+    );
     expect(repo.data!.places, isEmpty);
     expect(find.byType(PlaceDetailScreen), findsNothing);
   });
@@ -139,7 +152,7 @@ void main() {
           )
           .first,
     );
-    // 予定を開き、編集のシートのごみ箱から消す (カレンダーの行に「…」は置かない)
+    // 予定を開き、編集のシートの「⋯」から消す (カレンダーの行には置かない)
     Future<void> openSheet() async {
       await t.ensureVisible(find.byKey(const Key('calendar.plan.p1')));
       await t.pumpAndSettle();
@@ -147,21 +160,27 @@ void main() {
       await t.pumpAndSettle();
     }
 
+    Future<void> tapDelete() async {
+      await t.tap(find.byKey(const Key('plan.more')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('plan.delete')));
+    }
+
     await openSheet();
-    await t.tap(find.byKey(const Key('plan.delete')));
+    await tapDelete();
     await t.pumpAndSettle();
     await t.tap(find.text('やめる'));
     await t.pumpAndSettle();
     expect(repo.data!.plans, hasLength(1));
     // やめたら、シートは開いたまま
-    expect(find.byKey(const Key('plan.delete')), findsOneWidget);
+    expect(find.byKey(const Key('plan.more')), findsOneWidget);
 
-    await t.tap(find.byKey(const Key('plan.delete')));
+    await tapDelete();
     await t.pumpAndSettle();
     await t.tap(find.widgetWithText(OutlinedButton, '削除'));
     await t.pumpAndSettle();
     expect(repo.data!.plans, isEmpty);
-    expect(find.byKey(const Key('plan.delete')), findsNothing);
+    expect(find.byKey(const Key('plan.more')), findsNothing);
   });
 
   /// 一覧で [row] を長押しし、確認で [confirm] ならそれを押す。
@@ -221,7 +240,7 @@ void main() {
     await longPressDelete(t, plan, confirm: true);
     expect(repo.data!.plans, isEmpty);
     // 編集のシートは開かない
-    expect(find.byKey(const Key('plan.delete')), findsNothing);
+    expect(find.byKey(const Key('plan.more')), findsNothing);
   });
 
   testWidgets('長押し: 思い出のタイムラインから、確かめてから消せる', (t) async {

@@ -220,12 +220,14 @@ void registerP(IntegrationTestWidgetsFlutterBinding b) {
   });
   catalogTest(b, 'P13', (c) async {
     await detail(c, '海辺のカフェ');
-    await c.tapTooltip('編集');
+    await c.tapKey('place.more');
+    await c.tapKey('place.edit');
     await c.shot('P13');
   });
   catalogTest(b, 'P14', (c) async {
     await detail(c, '海辺のカフェ');
-    await c.tapTooltip('削除');
+    await c.tapKey('place.more');
+    await c.tapKey('place.delete');
     await c.shot('P14');
   });
   catalogTest(b, 'P15', (c) async {
