@@ -69,7 +69,9 @@ final _png = base64Decode(
 
 void main() {
   group('予定', () {
-    testWidgets('カレンダーで予定を押すと編集のシートが開き、名前・行きたい場所を直せる (相手が作った予定も)', (t) async {
+    testWidgets('カレンダーで予定を押すと詳細が開き、「⋯」の編集から名前・行きたい場所を直せる (相手が作った予定も)', (
+      t,
+    ) async {
       final repo = MemoryAppRepository(data());
       await t.pumpWidget(testApp(testOverrides(repo: repo)));
       await t.pumpAndSettle();
@@ -88,6 +90,11 @@ void main() {
       await t.ensureVisible(find.byKey(const Key('calendar.plan.p1')));
       await t.pumpAndSettle();
       await t.tap(find.byKey(const Key('calendar.plan.p1')));
+      await t.pumpAndSettle();
+      // 予定の詳細が開き、右上の「⋯」→「編集」でシート
+      await t.tap(find.byKey(const Key('planDetail.more')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('planDetail.edit')));
       await t.pumpAndSettle();
       expect(find.text('予定の編集'), findsOneWidget);
 
@@ -165,6 +172,11 @@ void main() {
       await t.ensureVisible(find.byKey(Key('calendar.plan.${added.id}')));
       await t.pumpAndSettle();
       await t.tap(find.byKey(Key('calendar.plan.${added.id}')));
+      await t.pumpAndSettle();
+      // 予定の詳細が開き、右上の「⋯」→「編集」でシート
+      await t.tap(find.byKey(const Key('planDetail.more')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('planDetail.edit')));
       await t.pumpAndSettle();
       await t.tap(find.byKey(const Key('plan.time.clear')));
       await t.pump();

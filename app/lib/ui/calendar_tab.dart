@@ -15,6 +15,7 @@ import 'l10n.dart';
 import 'make_memory_screen.dart';
 import 'memory_detail_screen.dart';
 import 'memory_photo.dart';
+import 'plan_detail_screen.dart';
 import 'plan_sheet.dart';
 import 'section_heading.dart';
 import 'theme.dart';
@@ -281,8 +282,10 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
       key: Key('calendar.plan.${p.id}'),
       title: p.title,
       icon: place == null ? Icons.event_outlined : placeTagIcon(place.tag),
-      // 押すと編集のシートを開く。長押しで削除 (行に「…」は置かない)
-      onTap: () => showPlanSheet(context, editing: p),
+      // 押すと予定の詳細を開く (編集と削除はそこの「⋯」)。長押しで削除 (行に「…」は置かない)
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => PlanDetailScreen(planId: p.id)),
+      ),
       onLongPress: () {
         longPressFeedback();
         confirmDeletePlan(context, ref, p);

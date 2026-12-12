@@ -342,6 +342,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get placeOpenMap => '地図で見る';
 
   @override
+  String get placeRoute => '経路';
+
+  @override
+  String get planDetailPlaces => '行く場所';
+
+  @override
+  String get planDeleted => 'この予定は削除されました';
+
+  @override
   String get placeOpenSource => '保存元を開く';
 
   @override

@@ -1,10 +1,10 @@
 // 行きたい場所の、予定と思い出の状態 (docs/DESIGN.md「05 場所詳細」): 一覧と詳しい画面に出し、
-// 予定がある場所では「予定を見る」でカレンダーのその日を開く。予定に入れたあとは「元に戻す」で取り消せる。
+// 予定がある場所では「予定を見る」で予定の詳細を開く。予定に入れたあとは「元に戻す」で取り消せる。
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/data/hint_store.dart';
 import 'package:odekake_techo/domain/models.dart';
-import 'package:odekake_techo/ui/calendar_tab.dart';
+import 'package:odekake_techo/ui/plan_detail_screen.dart';
 import 'package:odekake_techo/ui/make_memory_screen.dart';
 
 import '../support/fakes.dart';
@@ -162,7 +162,7 @@ void main() {
     expect(find.text('水族館'), findsOneWidget);
   });
 
-  testWidgets('予定がある場所は「予定を見る」でカレンダーのその日を開く。「ほかの日にも行く」は出さない', (t) async {
+  testWidgets('予定がある場所は「予定を見る」で予定の詳細を開く。「ほかの日にも行く」は出さない', (t) async {
     await t.pumpWidget(
       testApp(testOverrides(repo: MemoryAppRepository(data()))),
     );
@@ -178,19 +178,8 @@ void main() {
 
     await t.tap(find.byKey(const Key('place.viewPlan')));
     await t.pumpAndSettle();
-    expect(find.byType(CalendarTab).hitTestable(), findsOneWidget);
-    // 予定の一覧は月の表の下にあるので、見えるところまで送る
-    await t.scrollUntilVisible(
-      find.byKey(const Key('calendar.plan.p1')),
-      200,
-      scrollable: find
-          .descendant(
-            of: find.byType(CalendarTab),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
-    expect(find.byKey(const Key('calendar.plan.p1')), findsOneWidget);
+    expect(find.byType(PlanDetailScreen), findsOneWidget);
+    expect(find.byKey(const Key('planDetail.title')), findsOneWidget);
   });
 
   testWidgets('行ったことがあり予定のない場所は「行った」と出し、「この日行く」は出さない (行ったのに「行く」は矛盾するので)', (

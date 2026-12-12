@@ -639,6 +639,24 @@ abstract class AppLocalizations {
   /// **'地図で見る'**
   String get placeOpenMap;
 
+  /// 今いる場所からの道順を地図アプリで開くボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'経路'**
+  String get placeRoute;
+
+  /// 予定の詳細の、行く場所の節の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'行く場所'**
+  String get planDetailPlaces;
+
+  /// 開いている予定が削除されたとき
+  ///
+  /// In ja, this message translates to:
+  /// **'この予定は削除されました'**
+  String get planDeleted;
+
   /// 保存した URL を開くボタン
   ///
   /// In ja, this message translates to:

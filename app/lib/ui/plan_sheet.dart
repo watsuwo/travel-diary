@@ -9,7 +9,6 @@ import 'diary_calendar.dart';
 import 'format.dart';
 import 'field_label.dart';
 import 'l10n.dart';
-import 'more_menu.dart';
 import 'pick_field.dart';
 import 'save_action.dart';
 import 'place_field.dart';
@@ -128,22 +127,6 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
     }
   }
 
-  Future<void> _delete(Plan plan) async {
-    final l = context.l10n;
-    final navigator = Navigator.of(context);
-    final controller = ref.read(appControllerProvider.notifier);
-    if (!await confirmDelete(
-      context,
-      title: l.calendarDeletePlanTitle(plan.title),
-      body: l.calendarDeletePlanConfirm,
-    )) {
-      return;
-    }
-    // 書きかけでも、消すなら閉じる (閉じる前の確認は出さない)
-    navigator.pop();
-    await controller.deletePlan(plan.id);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -172,9 +155,6 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
                     ),
                   ),
                 ),
-                // 予定の削除は、カレンダーの行ではなくここから (思い出・行きたい場所の詳細と同じく「⋯」の中)
-                if (widget.editing case final plan?)
-                  MoreMenu(keyPrefix: 'plan', onDelete: () => _delete(plan)),
                 IconButton(
                   key: const Key('plan.close'),
                   tooltip: l.commonCloseTooltip,
