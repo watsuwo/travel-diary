@@ -84,12 +84,52 @@ platform :ios do
     }
   end
 
+  # deliver は、編集中の版 (審査待ちも含む) の番号を、出したい番号に書き換える。審査に出ている版の番号を
+  # 書き換えると、中身は古いビルドのまま番号だけ変わってしまう (2026-12-11 に 1.14.2 の審査中に 1.16.0 を出して起きた)。
+  # deliver を呼ぶ前に App Store Connect の版を見て、書き換えると困るときは何も送らずに止める。
+  #   - 審査待ち・審査中・公開の処理中の版がある: その審査が終わるのを待つか、App Store Connect で取り下げてから実行し直す
+  #   - 出したい番号の版が、編集できない状態ですでにある: 新しいタグ (版名) で出す
+  private_lane :check_store_versions do |options|
+    version = options.fetch(:version)
+    Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from(hash: options.fetch(:api_key))
+    app = Spaceship::ConnectAPI::App.find(BUNDLE_ID) || UI.user_error!("App Store Connect に #{BUNDLE_ID} のアプリがない")
+    state = Spaceship::ConnectAPI::AppStoreVersion::AppVersionState
+    platform = Spaceship::ConnectAPI::Platform::IOS
+
+    in_flight = [
+      state::WAITING_FOR_REVIEW, state::IN_REVIEW, state::READY_FOR_REVIEW,
+      state::WAITING_FOR_EXPORT_COMPLIANCE, state::ACCEPTED,
+      state::PENDING_APPLE_RELEASE, state::PENDING_DEVELOPER_RELEASE, state::PROCESSING_FOR_DISTRIBUTION,
+    ]
+    busy = app.get_app_store_versions(filter: { appVersionState: in_flight.join(","), platform: platform }).first
+    if busy
+      UI.user_error!(
+        "App Store Connect の #{busy.version_string} が審査に出ている (#{busy.app_version_state})。" \
+        "#{version} を出すと、その版の番号が書き換わるので止めた。審査が終わるのを待つか、App Store Connect で取り下げてから実行し直す",
+      )
+    end
+
+    editable = [
+      state::PREPARE_FOR_SUBMISSION, state::DEVELOPER_REJECTED, state::REJECTED,
+      state::METADATA_REJECTED, state::INVALID_BINARY,
+    ]
+    used = app.get_app_store_versions(filter: { versionString: version, platform: platform })
+              .reject { |v| editable.include?(v.app_version_state) }.first
+    if used
+      UI.user_error!(
+        "App Store Connect に #{version} の版がすでにある (#{used.app_version_state})。同じ番号では出せないので、新しいタグ (版名) で出す",
+      )
+    end
+  end
+
   # TestFlight に上がっているビルドに、掲載の情報 (store_info) を付けて審査に出す。
   # 承認されたら自動で段階的リリース (7日) を始める。
   #   fastlane submit version:1.2.0 build_number:123
   lane :submit do |options|
+    info = store_info
+    check_store_versions(version: options.fetch(:version), api_key: info[:api_key])
     deliver(
-      **store_info,
+      **info,
       app_version: options.fetch(:version),
       build_number: options.fetch(:build_number).to_s,
       skip_binary_upload: true,
@@ -109,8 +149,10 @@ platform :ios do
   # 審査に出さずに、掲載の情報 (store_info) だけを App Store Connect に送る。
   #   fastlane metadata version:1.0.0
   lane :metadata do |options|
+    info = store_info
+    check_store_versions(version: options.fetch(:version), api_key: info[:api_key])
     deliver(
-      **store_info,
+      **info,
       app_version: options.fetch(:version),
       skip_binary_upload: true,
       skip_app_version_update: false,
