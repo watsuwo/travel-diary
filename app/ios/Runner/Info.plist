@@ -102,9 +102,9 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>思い出に残す写真を選ぶために使います。選んだ写真だけを保存します。</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>空き日の提案に使うため、予定のある日を読みます。共有するのは予定のある日付だけで、予定の名前や時間は送りません。</string>
+	<string>空き日の提案と予定の取り込みに使います。空き日の提案で共有するのは予定のある日付だけです。取り込みでは、選んだ予定の名前・日時・場所だけを、ふたりの予定に追加します。</string>
 	<key>NSCalendarsUsageDescription</key>
-	<string>空き日の提案に使うため、予定のある日を読みます。共有するのは予定のある日付だけで、予定の名前や時間は送りません。</string>
+	<string>空き日の提案と予定の取り込みに使います。空き日の提案で共有するのは予定のある日付だけです。取り込みでは、選んだ予定の名前・日時・場所だけを、ふたりの予定に追加します。</string>
 	<key>NSCameraUsageDescription</key>
 	<string>思い出に残す写真を撮るために使います。</string>
 	<!-- アプリは現在地を使わない (位置情報の許可を求める処理もない)。ただし地図 (google_maps_flutter の Google Maps SDK) が位置情報の API を参照していて、

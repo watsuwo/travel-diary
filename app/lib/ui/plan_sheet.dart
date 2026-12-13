@@ -12,6 +12,7 @@ import 'l10n.dart';
 import 'pick_field.dart';
 import 'save_action.dart';
 import 'place_field.dart';
+import 'plan_import_screen.dart';
 import 'time_pick_sheet.dart';
 
 /// 予定の追加・編集のシート (07 カレンダー)。名前・日付・行きたい場所 (なくてもよい) を入れる。
@@ -91,6 +92,19 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
   Future<void> _pickTime() async {
     final picked = await pickStartTime(context, _startTime);
     if (picked != null) setState(() => _startTime = picked);
+  }
+
+  /// 07 予定の取り込みを開く。取り込んだら、このシートも閉じて件数を知らせる (書きかけの名前は使わない)。
+  Future<void> _openImport() async {
+    final l = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final added = await Navigator.of(context)
+        .push<int>(MaterialPageRoute(builder: (_) => const PlanImportScreen()));
+    if (added == null || !mounted) return;
+    Navigator.of(context).pop();
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l.planImportDone(added))));
   }
 
   Future<void> _save() async {
@@ -239,6 +253,16 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
                         ? null
                         : _save,
                   ),
+                  // 追加のときだけ、ほかのカレンダーから取り込む入口 (07 予定の取り込み)
+                  if (!editing) ...[
+                    const SizedBox(height: 4),
+                    TextButton.icon(
+                      key: const Key('plan.import'),
+                      icon: const Icon(Icons.download_outlined),
+                      label: Text(l.planImportOpen),
+                      onPressed: _saving ? null : _openImport,
+                    ),
+                  ],
                 ],
               ),
             ),

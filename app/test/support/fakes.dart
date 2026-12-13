@@ -16,6 +16,7 @@ import 'package:odekake_techo/data/share_files.dart';
 import 'package:odekake_techo/data/app_lock_store.dart';
 import 'package:odekake_techo/data/app_repository.dart';
 import 'package:odekake_techo/data/authenticator.dart';
+import 'package:odekake_techo/data/calendar_file_picker.dart';
 import 'package:odekake_techo/data/calendar_sync_store.dart';
 import 'package:odekake_techo/data/device_calendar_source.dart';
 import 'package:odekake_techo/data/event_service.dart';
@@ -30,6 +31,7 @@ import 'package:odekake_techo/domain/busy_days.dart';
 import 'package:odekake_techo/domain/events.dart';
 import 'package:odekake_techo/data/photo_store.dart';
 import 'package:odekake_techo/domain/models.dart';
+import 'package:odekake_techo/domain/plan_import.dart';
 import 'package:odekake_techo/state/app_controller.dart';
 import 'package:odekake_techo/state/app_lock_controller.dart';
 import 'package:odekake_techo/ui/app.dart';
@@ -127,6 +129,7 @@ List<Override> testOverrides({
   FakeAuthenticator? authenticator,
   Directory? exportRoot,
   FakeCalendarSource? calendar,
+  FakeCalendarFilePicker? calendarFile,
   MemoryCalendarSyncStore? calendarSync,
   MemoryHintStore? hints,
   MemoryListSettingsStore? listSettings,
@@ -155,6 +158,9 @@ List<Override> testOverrides({
     () async => exportRoot ?? Directory.systemTemp.createTempSync('export'),
   ),
   calendarSourceProvider.overrideWithValue(calendar ?? FakeCalendarSource()),
+  calendarFilePickerProvider.overrideWithValue(
+    calendarFile ?? FakeCalendarFilePicker(),
+  ),
   calendarSyncStoreProvider.overrideWithValue(
     calendarSync ?? MemoryCalendarSyncStore(),
   ),
@@ -250,7 +256,9 @@ class FakeCalendarSource implements CalendarSource {
       DeviceCalendarInfo(id: 'holidays', name: '日本の祝日', readOnly: true),
     ],
     Map<String, List<CalendarSpan>>? events,
-  }) : events = events ?? {};
+    Map<String, List<ExternalEvent>>? importable,
+  }) : events = events ?? {},
+       importable = importable ?? {};
 
   /// 読む許可があるか。
   bool access;
@@ -264,8 +272,14 @@ class FakeCalendarSource implements CalendarSource {
   var requests = 0;
   var settingsOpened = 0;
 
+  /// カレンダーの id → 予定の取り込みに出す予定。
+  Map<String, List<ExternalEvent>> importable;
+
   /// spans を読んだときのカレンダー (読んだ順)。
   final read = <List<String>>[];
+
+  /// importEvents を読んだときのカレンダー (読んだ順)。
+  final importRead = <List<String>>[];
 
   @override
   Future<bool> hasAccess() async => access;
@@ -290,6 +304,34 @@ class FakeCalendarSource implements CalendarSource {
   }) async {
     read.add([...calendarIds]..sort());
     return [for (final id in calendarIds) ...?events[id]];
+  }
+
+  @override
+  Future<List<ExternalEvent>> importEvents(
+    DateTime from,
+    DateTime to, {
+    required List<String> calendarIds,
+  }) async {
+    importRead.add([...calendarIds]..sort());
+    return [for (final id in calendarIds) ...?importable[id]];
+  }
+}
+
+/// 選ぶファイルの中身を決めておける、予定の取り込みのファイル選び。[text] が null なら選ばなかったことにする。
+class FakeCalendarFilePicker implements CalendarFilePicker {
+  FakeCalendarFilePicker([this.text, this.error]);
+
+  String? text;
+
+  /// 投げる例外 (大きすぎるファイルなど)。
+  Exception? error;
+  var picks = 0;
+
+  @override
+  Future<String?> pick() async {
+    picks++;
+    if (error case final e?) throw e;
+    return text;
   }
 }
 

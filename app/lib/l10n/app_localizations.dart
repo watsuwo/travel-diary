@@ -3548,6 +3548,108 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{name}を行きたい場所に保存して、行った場所に追加'**
   String makeMemoryNearbyAddNew(String name);
+
+  /// 予定の追加のシートの下の文字のボタン。予定の取り込みの画面を開く
+  ///
+  /// In ja, this message translates to:
+  /// **'ほかのカレンダーから取り込み'**
+  String get planImportOpen;
+
+  /// 予定の取り込みの画面の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'予定の取り込み'**
+  String get planImportTitle;
+
+  /// 予定の取り込みの画面のはじめの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'選んだ予定だけを、ふたりの予定に追加します。選ばなかった予定は保存しません。'**
+  String get planImportIntro;
+
+  /// 取り込み元の選択肢: 端末のカレンダー
+  ///
+  /// In ja, this message translates to:
+  /// **'端末のカレンダー'**
+  String get planImportDevice;
+
+  /// 取り込み元の選択肢の説明: 端末のカレンダー
+  ///
+  /// In ja, this message translates to:
+  /// **'この端末のカレンダーの予定から選びます。'**
+  String get planImportDeviceHint;
+
+  /// 取り込み元の選択肢: .ics のファイル
+  ///
+  /// In ja, this message translates to:
+  /// **'カレンダーのファイル (.ics)'**
+  String get planImportFile;
+
+  /// 取り込み元の選択肢の説明: .ics のファイル
+  ///
+  /// In ja, this message translates to:
+  /// **'Google カレンダーやライフベアなどから書き出した .ics のファイルを読みます。'**
+  String get planImportFileHint;
+
+  /// 予定の取り込みの一覧の上のスイッチ
+  ///
+  /// In ja, this message translates to:
+  /// **'過ぎた予定も表示'**
+  String get planImportShowPast;
+
+  /// 予定の取り込みの一覧: 選べる予定をすべて選ぶボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて選択'**
+  String get planImportSelectAll;
+
+  /// 予定の取り込みの一覧: 選んだ予定をすべて外すボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'選択を解除'**
+  String get planImportSelectNone;
+
+  /// 予定の取り込みの一覧の下のボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}件を追加'**
+  String planImportSubmit(int count);
+
+  /// 予定を取り込んだあとの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'予定を{count}件追加しました'**
+  String planImportDone(int count);
+
+  /// 予定の取り込みの一覧に何もないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'取り込める予定がありません。'**
+  String get planImportEmpty;
+
+  /// 予定の取り込みの一覧: 同じ名前・同じ日の予定がもうあるときの札
+  ///
+  /// In ja, this message translates to:
+  /// **'追加済み'**
+  String get planImportAdded;
+
+  /// 予定の取り込みの一覧: 長すぎて予定にできないときの札
+  ///
+  /// In ja, this message translates to:
+  /// **'15日以上の予定は追加できません'**
+  String get planImportTooLong;
+
+  /// .ics のファイルを読めなかったとき
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルを読めませんでした。.ics のファイルを選んでください。'**
+  String get planImportFileFailed;
+
+  /// .ics のファイルが大きすぎるとき
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルが大きすぎます。10MBまでのファイルを選んでください。'**
+  String get planImportFileTooLarge;
 }
 
 class _AppLocalizationsDelegate

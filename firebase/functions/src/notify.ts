@@ -133,7 +133,7 @@ export interface MessageVars {
   /** 相手の呼び名。 */
   partner: string;
   place?: string;
-  /** 保存をまとめた件数 (placeSaved)・今週末に開いているイベントの数 (weekendEvents)。 */
+  /** 保存・予定をまとめた件数 (placeSaved・planAdded)・今週末に開いているイベントの数 (weekendEvents)。 */
   count?: number;
   /** 都道府県の名前 (weekendEvents)。 */
   region?: string;
@@ -198,10 +198,20 @@ export function buildMessage(kind: NotificationKind, v: MessageVars, opts: { lan
       if (hide) return { title: `${p} saved a place`, body: '' };
       return { title, body: n > 1 ? `${v.place} and more` : `${v.place}` };
     }
-    case 'planAdded':
-      return ja
-        ? { title: `${p}が予定を入れました`, body: hide ? '' : `${day} ${v.plan}` }
-        : { title: `${p} added a plan`, body: hide ? '' : `${day} ${v.plan}` };
+    case 'planAdded': {
+      // 予定の取り込みなどで続けて入れた予定は、1 つの通知にまとめる (最初の予定と件数)
+      const n = v.count ?? 1;
+      if (ja) {
+        if (hide) return { title: `${p}が予定を入れました`, body: '' };
+        return n > 1
+          ? { title: `${p}が予定を${n}件入れました`, body: `${day} ${v.plan}ほか` }
+          : { title: `${p}が予定を入れました`, body: `${day} ${v.plan}` };
+      }
+      if (hide) return { title: `${p} added a plan`, body: '' };
+      return n > 1
+        ? { title: `${p} added ${n} plans`, body: `${day} ${v.plan} and more` }
+        : { title: `${p} added a plan`, body: `${day} ${v.plan}` };
+    }
     case 'memoryAdded':
       return ja
         ? { title: `${p}が思い出を残しました`, body: hide ? '' : `${v.memory}` }
@@ -288,22 +298,34 @@ export function routeFor(kind: NotificationKind, ids: { placeId?: string; date?:
   }
 }
 
-/** 相手の保存を、この時間 (ミリ秒) のあいだは 1 つの通知にまとめる。 */
+/** 相手の保存・予定を、この時間 (ミリ秒) のあいだは 1 つの通知にまとめる。 */
 export const COALESCE_MS = 30 * 60 * 1000;
 
-/** まとめている保存の状態 (users/{uid}/notifyState/placeSaved)。 */
+/**
+ * まとめている保存・予定の状態 (users/{uid}/notifyState/placeSaved・planAdded)。
+ * firstPlace は最初の場所の名前 (予定のときは最初の予定の名前)。firstDate・firstEndDate は最初の予定の日 (予定のときだけ)。
+ */
 export interface CoalesceState {
   since: number;
   count: number;
   firstPlace: string;
+  firstDate?: string;
+  firstEndDate?: string;
 }
 
-/** 新しい保存を足したあとの状態。前の状態が古ければ (30 分より前)、数え直す。 */
-export function coalesce(prev: CoalesceState | undefined, place: string, now: number): CoalesceState {
+/** 新しい保存・予定を足したあとの状態。前の状態が古ければ (30 分より前)、数え直す。[day] は予定の日 (予定のときだけ)。 */
+export function coalesce(prev: CoalesceState | undefined, place: string, now: number, day: { date?: string; endDate?: string } = {}): CoalesceState {
   if (prev && now - prev.since < COALESCE_MS) {
-    return { since: prev.since, count: prev.count + 1, firstPlace: prev.firstPlace };
+    return { ...prev, count: prev.count + 1 };
   }
-  return { since: now, count: 1, firstPlace: place };
+  // Firestore に undefined は書けないので、ある値だけを入れる
+  return {
+    since: now,
+    count: 1,
+    firstPlace: place,
+    ...(day.date !== undefined ? { firstDate: day.date } : {}),
+    ...(day.endDate !== undefined ? { firstEndDate: day.endDate } : {}),
+  };
 }
 
 /** ペアの相手の uid。いなければ null。 */
@@ -321,7 +343,7 @@ export function partnerName(names: unknown, uid: string, lang: Lang): string {
 }
 
 /**
- * 夜のあいだにためた通知を、朝に送るときにまとめる。同じ種類は 1 つにし (保存は件数を足す)、新しい順に並べる。
+ * 夜のあいだにためた通知を、朝に送るときにまとめる。同じ種類は 1 つにし (保存と予定は件数を足す)、新しい順に並べる。
  */
 export interface QueuedNotification {
   kind: NotificationKind;
@@ -337,6 +359,10 @@ export function mergeQueued(items: QueuedNotification[]): QueuedNotification[] {
     if (prev && it.kind === 'placeSaved') {
       const count = (prev.vars.count ?? 1) + (it.vars.count ?? 1);
       byKind.set(it.kind, { ...it, vars: { ...prev.vars, count }, route: 'places' });
+    } else if (prev && it.kind === 'planAdded') {
+      // 最初の予定の名前と日を残し、行き先も最初の予定の日のカレンダー
+      const count = (prev.vars.count ?? 1) + (it.vars.count ?? 1);
+      byKind.set(it.kind, { ...it, vars: { ...prev.vars, count }, route: prev.route });
     } else {
       byKind.set(it.kind, it);
     }

@@ -19,6 +19,7 @@ import '../domain/export.dart';
 import '../domain/ids.dart';
 import '../domain/models.dart';
 import '../domain/photo_key.dart';
+import '../domain/plan_import.dart';
 import '../domain/special_days.dart';
 import '../domain/retention.dart';
 
@@ -449,6 +450,35 @@ class AppController extends AsyncNotifier<AppData> {
       (repo) => repo.addPlan(plan),
     );
     return plan;
+  }
+
+  /// 07 予定の取り込み: ほかのカレンダーの予定を、まとめて予定にする。場所の欄は住所に入れる (行きたい場所には結び付けない)。
+  /// 相手への通知は、サーバーで 30 分ごとに 1 つにまとめる (functions の notifyPlanAdded)。
+  Future<List<Plan>> importPlans(List<ExternalEvent> events) async {
+    if (events.isEmpty) return const [];
+    final now = _now();
+    final plans = [
+      for (final e in events)
+        Plan(
+          id: newId(),
+          title: e.title,
+          date: e.date,
+          endDate: e.lastDay,
+          startTime: e.startTime,
+          createdBy: _data.uid,
+          createdAt: now,
+          updatedAt: now,
+          address: e.location,
+        ),
+    ];
+    await _update((d) => d.copyWith(plans: [...d.plans, ...plans]), (
+      repo,
+    ) async {
+      for (final p in plans) {
+        await repo.addPlan(p);
+      }
+    });
+    return plans;
   }
 
   /// 予定の編集・カレンダーの追加: 名前・日・行きたい場所を変える。

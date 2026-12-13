@@ -43,7 +43,7 @@ erDiagram
 ```text
 users/{uid}                              本人の情報 { pairId, notifications }
 ├─ devices/{fid}                         通知を受け取る端末
-├─ notifyState/placeSaved                相手の保存をまとめている状態 (関数だけ)
+├─ notifyState/{placeSaved,planAdded}    相手の保存・予定をまとめている状態 (関数だけ)
 └─ notifyQueue/{種類}                    夜のあいだにためた通知 (関数だけ)
 pairs/{pairId}                           ペア (英小文字と数字 20 文字)
 ├─ places/{placeId}                      行きたい場所

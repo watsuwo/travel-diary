@@ -2051,4 +2051,60 @@ class AppLocalizationsJa extends AppLocalizations {
   String makeMemoryNearbyAddNew(String name) {
     return '$nameを行きたい場所に保存して、行った場所に追加';
   }
+
+  @override
+  String get planImportOpen => 'ほかのカレンダーから取り込み';
+
+  @override
+  String get planImportTitle => '予定の取り込み';
+
+  @override
+  String get planImportIntro => '選んだ予定だけを、ふたりの予定に追加します。選ばなかった予定は保存しません。';
+
+  @override
+  String get planImportDevice => '端末のカレンダー';
+
+  @override
+  String get planImportDeviceHint => 'この端末のカレンダーの予定から選びます。';
+
+  @override
+  String get planImportFile => 'カレンダーのファイル (.ics)';
+
+  @override
+  String get planImportFileHint =>
+      'Google カレンダーやライフベアなどから書き出した .ics のファイルを読みます。';
+
+  @override
+  String get planImportShowPast => '過ぎた予定も表示';
+
+  @override
+  String get planImportSelectAll => 'すべて選択';
+
+  @override
+  String get planImportSelectNone => '選択を解除';
+
+  @override
+  String planImportSubmit(int count) {
+    return '$count件を追加';
+  }
+
+  @override
+  String planImportDone(int count) {
+    return '予定を$count件追加しました';
+  }
+
+  @override
+  String get planImportEmpty => '取り込める予定がありません。';
+
+  @override
+  String get planImportAdded => '追加済み';
+
+  @override
+  String get planImportTooLong => '15日以上の予定は追加できません';
+
+  @override
+  String get planImportFileFailed => 'ファイルを読めませんでした。.ics のファイルを選んでください。';
+
+  @override
+  String get planImportFileTooLarge => 'ファイルが大きすぎます。10MBまでのファイルを選んでください。';
 }

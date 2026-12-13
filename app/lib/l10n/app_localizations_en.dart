@@ -2155,4 +2155,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String makeMemoryNearbyAddNew(String name) {
     return 'Save $name to your places and add it to places you went';
   }
+
+  @override
+  String get planImportOpen => 'Import from another calendar';
+
+  @override
+  String get planImportTitle => 'Import plans';
+
+  @override
+  String get planImportIntro =>
+      'Only the events you choose are added to your plans. Events you don\'t choose aren\'t saved.';
+
+  @override
+  String get planImportDevice => 'Calendar on this device';
+
+  @override
+  String get planImportDeviceHint =>
+      'Choose from the events in this device\'s calendars.';
+
+  @override
+  String get planImportFile => 'Calendar file (.ics)';
+
+  @override
+  String get planImportFileHint =>
+      'Reads an .ics file exported from Google Calendar, Lifebear, or other apps.';
+
+  @override
+  String get planImportShowPast => 'Show past events';
+
+  @override
+  String get planImportSelectAll => 'Select all';
+
+  @override
+  String get planImportSelectNone => 'Deselect all';
+
+  @override
+  String planImportSubmit(int count) {
+    return 'Add $count';
+  }
+
+  @override
+  String planImportDone(int count) {
+    return 'Added $count plans';
+  }
+
+  @override
+  String get planImportEmpty => 'There are no events to import.';
+
+  @override
+  String get planImportAdded => 'Already added';
+
+  @override
+  String get planImportTooLong => 'Plans of 15 days or more can\'t be added';
+
+  @override
+  String get planImportFileFailed =>
+      'Couldn\'t read the file. Choose an .ics file.';
+
+  @override
+  String get planImportFileTooLarge =>
+      'The file is too large. Choose a file of 10 MB or less.';
 }
