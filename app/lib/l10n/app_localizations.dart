@@ -3698,6 +3698,96 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'端末のカレンダーと同期しています。元のカレンダーで直すと、この予定も変わります。'**
   String get planSyncDetailNote;
+
+  /// 思い出の詳細: 写真を選び始めるボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'選択'**
+  String get memoryPhotosSelect;
+
+  /// 写真を選んでいるときの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}枚を選択'**
+  String memoryPhotosSelectedCount(int count);
+
+  /// 写真を選んでいるとき、全部を選ぶボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'すべて選択'**
+  String get memoryPhotosSelectAll;
+
+  /// 写真を全部選んでいるとき、全部を外すボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'選択を解除'**
+  String get memoryPhotosDeselectAll;
+
+  /// 写真を選んでいるときの左上の ×
+  ///
+  /// In ja, this message translates to:
+  /// **'選択をやめる'**
+  String get memoryPhotosEndSelectTooltip;
+
+  /// 写真を選んでいるときの下のバー: 端末に保存
+  ///
+  /// In ja, this message translates to:
+  /// **'保存'**
+  String get memoryPhotosSave;
+
+  /// 写真を選んでいるときの下のバー: 共有シートで送る
+  ///
+  /// In ja, this message translates to:
+  /// **'共有'**
+  String get memoryPhotosShare;
+
+  /// 思い出の詳細の「⋯」: 写真を全部端末に保存
+  ///
+  /// In ja, this message translates to:
+  /// **'写真をすべて保存'**
+  String get memorySaveAllPhotos;
+
+  /// 写真を大きく見る画面の右上: 見ている 1 枚を共有
+  ///
+  /// In ja, this message translates to:
+  /// **'写真を共有'**
+  String get memorySharePhotoTooltip;
+
+  /// 写真をまとめて保存しているときの進み具合
+  ///
+  /// In ja, this message translates to:
+  /// **'保存中 {done} / {count}'**
+  String memoryPhotosSaving(int done, int count);
+
+  /// 写真を共有する前に取ってきているときの進み具合
+  ///
+  /// In ja, this message translates to:
+  /// **'準備中 {done} / {count}'**
+  String memoryPhotosPreparing(int done, int count);
+
+  /// 写真をまとめて保存し終えた知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}枚を保存しました'**
+  String memoryPhotosSavedCount(int count);
+
+  /// 写真をまとめて保存し、一部が保存できなかった知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'{saved}枚を保存しました。{failed}枚は保存できませんでした。'**
+  String memoryPhotosSavedPartly(int saved, int failed);
+
+  /// 共有する写真を 1 枚も取ってこられなかった
+  ///
+  /// In ja, this message translates to:
+  /// **'写真を開けませんでした。通信できる場所で、もう一度試してください。'**
+  String get memoryPhotosOpenFailed;
+
+  /// 選んだ写真を削除する確認の見出し (説明は memoryDeleteConfirm)
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}枚の写真を削除しますか？'**
+  String memoryPhotosDeleteTitle(int count);
 }
 
 class _AppLocalizationsDelegate

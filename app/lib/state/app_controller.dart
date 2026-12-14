@@ -680,16 +680,21 @@ class AppController extends AsyncNotifier<AppData> {
       );
 
   /// 思い出の写真を 1 枚消す (大きく見る画面から)。ほかの項目と写真は変えない。
-  Future<void> removeMemoryPhoto(Memory memory, String photo) => updateMemory(
-    memory,
-    title: memory.title,
-    date: memory.date,
-    placeIds: memory.placeIds,
-    keepPhotos: [
-      for (final p in memory.photos)
-        if (p != photo) p,
-    ],
-  );
+  Future<void> removeMemoryPhoto(Memory memory, String photo) =>
+      removeMemoryPhotos(memory, {photo});
+
+  /// 思い出の写真を何枚か消す (詳細で選んで)。ほかの項目と写真は変えない。
+  Future<void> removeMemoryPhotos(Memory memory, Set<String> photos) =>
+      updateMemory(
+        memory,
+        title: memory.title,
+        date: memory.date,
+        placeIds: memory.placeIds,
+        keepPhotos: [
+          for (final p in memory.photos)
+            if (!photos.contains(p)) p,
+        ],
+      );
 
   Future<void> updateMemory(
     Memory memory, {
