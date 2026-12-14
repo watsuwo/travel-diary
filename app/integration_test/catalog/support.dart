@@ -682,12 +682,20 @@ class Cat {
 }
 
 /// 1 つの ID を撮るテストを登録する。
+/// 撮る画面の ID (`--dart-define=CATALOG_ONLY=H01,P01`)。空なら全部撮る。
+const _only = String.fromEnvironment('CATALOG_ONLY');
+final _onlyIds = {
+  for (final id in _only.split(','))
+    if (id.trim().isNotEmpty) id.trim(),
+};
+
 void catalogTest(
   IntegrationTestWidgetsFlutterBinding binding,
   String id,
   Future<void> Function(Cat c) body, {
   bool dark = false,
 }) {
+  if (_onlyIds.isNotEmpty && !_onlyIds.contains(id)) return;
   testWidgets(id, (t) async {
     final c = Cat(t, binding);
     if (dark) c.dark();
