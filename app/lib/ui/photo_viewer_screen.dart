@@ -161,12 +161,9 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen> {
               icon: Icon(Icons.adaptive.share),
               onPressed: count == 0
                   ? null
-                  : () => shareMemoryPhotos(
-                      context,
-                      ref,
-                      [photos[_index]],
-                      origin: originOf(button),
-                    ),
+                  : () => shareMemoryPhotos(context, ref, [
+                      photos[_index],
+                    ], origin: originOf(button)),
             ),
           ),
           IconButton(
