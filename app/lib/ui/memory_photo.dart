@@ -10,10 +10,18 @@ import 'l10n.dart';
 /// 思い出の写真 (保存したパス) を表示する。手元になければ取ってくる (Firebase につないだ版)。
 /// 開けなければ代わりの絵を出す。
 class MemoryPhoto extends ConsumerStatefulWidget {
-  const MemoryPhoto(this.path, {super.key, this.fit = BoxFit.cover});
+  const MemoryPhoto(
+    this.path, {
+    super.key,
+    this.fit = BoxFit.cover,
+    this.cacheWidth,
+  });
 
   final String path;
   final BoxFit fit;
+
+  /// 縮めて読み込む幅 (画素)。一覧の小さな 1 枚に使う。null ならもとの大きさ。
+  final int? cacheWidth;
 
   @override
   ConsumerState<MemoryPhoto> createState() => _MemoryPhotoState();
@@ -42,6 +50,7 @@ class _MemoryPhotoState extends ConsumerState<MemoryPhoto> {
         AsyncSnapshot(hasData: true, :final data?) => Image.file(
           data,
           fit: widget.fit,
+          cacheWidth: widget.cacheWidth,
           errorBuilder: (context, _, _) => placeholder,
         ),
         // 鍵がこの端末にないときは、壊れた絵ではなく鍵の絵を出す (設定の「写真の鍵」で入れる)

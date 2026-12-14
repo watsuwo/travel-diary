@@ -77,15 +77,22 @@ class MemoryDetailScreen extends ConsumerWidget {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),
-            child: ListView(
-              padding: const EdgeInsets.only(bottom: 32),
-              children: [
+            child: CustomScrollView(
+              slivers: [
                 if (memory.photos.isNotEmpty)
-                  _Photos(memory.photos, memoryId: memory.id),
-                Padding(
+                  SliverToBoxAdapter(
+                    child: AspectRatio(
+                      aspectRatio: 16 / 10,
+                      child: _PhotoTile(
+                        photos: memory.photos,
+                        memoryId: memory.id,
+                        index: 0,
+                      ),
+                    ),
+                  ),
+                SliverPadding(
                   padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                  sliver: SliverList.list(
                     children: [
                       TicketDate(memory.date, size: 23, withYear: true),
                       const SizedBox(height: 8),
@@ -126,9 +133,37 @@ class MemoryDetailScreen extends ConsumerWidget {
                           label: Text(l.memoriesAddPhotoTooltip),
                           onPressed: addPhoto,
                         ),
+                      if (memory.photos.length > 1)
+                        SectionHeading(
+                          l.memoriesPhotoCount(memory.photos.length),
+                          padding: const EdgeInsets.fromLTRB(0, 28, 0, 8),
+                        ),
                     ],
                   ),
                 ),
+                // 2 枚目からは、縦にスクロールする 3 列の一覧 (2026-12-14。前は横にめくる帯で、
+                // 枚数が多いと端まで送るのが大変だった)。見えるところだけ読み込む
+                if (memory.photos.length > 1)
+                  SliverPadding(
+                    key: const Key('memory.photos'),
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    sliver: SliverGrid.builder(
+                      gridDelegate:
+                          const SliverGridDelegateWithMaxCrossAxisExtent(
+                            maxCrossAxisExtent: 160,
+                            mainAxisSpacing: 4,
+                            crossAxisSpacing: 4,
+                          ),
+                      itemCount: memory.photos.length - 1,
+                      itemBuilder: (_, i) => _PhotoTile(
+                        photos: memory.photos,
+                        memoryId: memory.id,
+                        index: i + 1,
+                        thumbnail: true,
+                      ),
+                    ),
+                  ),
+                const SliverToBoxAdapter(child: SizedBox(height: 32)),
               ],
             ),
           ),
@@ -216,51 +251,48 @@ class _AddPhotoFrame extends StatelessWidget {
   }
 }
 
-/// 最初の写真は見開き、続きは横にめくれるサムネイルで表示する。
-class _Photos extends StatelessWidget {
-  const _Photos(this.photos, {required this.memoryId});
+/// 思い出の写真の 1 枚。押すと大きく見る画面を開く。
+class _PhotoTile extends StatelessWidget {
+  const _PhotoTile({
+    required this.photos,
+    required this.memoryId,
+    required this.index,
+    this.thumbnail = false,
+  });
 
   final List<String> photos;
   final String memoryId;
+  final int index;
+
+  /// 一覧の小さな 1 枚。角を丸め、縮めて読み込む。
+  final bool thumbnail;
 
   @override
-  Widget build(BuildContext context) {
-    Widget photo(int index) => Semantics(
-      button: true,
-      image: true,
-      label: context.l10n.memoryPhotoLabel(index + 1, photos.length),
-      child: ClipRRect(
-        borderRadius: index == 0 ? BorderRadius.zero : BorderRadius.circular(8),
-        child: InkWell(
-          key: Key('memory.photo.$index'),
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) =>
-                  PhotoViewerScreen(memoryId: memoryId, initialIndex: index),
-            ),
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    image: true,
+    label: context.l10n.memoryPhotoLabel(index + 1, photos.length),
+    child: ClipRRect(
+      borderRadius: thumbnail ? BorderRadius.circular(6) : BorderRadius.zero,
+      child: InkWell(
+        key: Key('memory.photo.$index'),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) =>
+                PhotoViewerScreen(memoryId: memoryId, initialIndex: index),
           ),
-          child: ExcludeSemantics(child: MemoryPhoto(photos[index])),
+        ),
+        child: ExcludeSemantics(
+          child: MemoryPhoto(
+            photos[index],
+            cacheWidth: thumbnail ? _thumbnailCacheWidth(context) : null,
+          ),
         ),
       ),
-    );
-    return Column(
-      key: const Key('memory.photos'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AspectRatio(aspectRatio: 16 / 10, child: photo(0)),
-        if (photos.length > 1) ...[
-          const SizedBox(height: 8),
-          SizedBox(
-            height: 84,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: photos.length - 1,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
-              itemBuilder: (_, i) => SizedBox(width: 108, child: photo(i + 1)),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
+    ),
+  );
 }
+
+/// 一覧の 1 枚を読み込む幅 (画素)。もとの大きさのまま並べると、枚数が多いときにメモリーを使いすぎる。
+int _thumbnailCacheWidth(BuildContext context) =>
+    (160 * MediaQuery.devicePixelRatioOf(context)).ceil();

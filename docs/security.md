@@ -68,6 +68,7 @@ NICT のサイバー攻撃分析チーム (LETTICE) が 2026-10-13 に注意を�
 - 解除したペアには上げられない
 - アプリからは消せない (2026-12-03)。消すのは Cloud Functions だけ: 思い出から外した・消したあとの `cleanUpMemoryPhotos` (思い出の変更がルールを通ってサーバーに届いたあとなので、解除したあとは思い出を変えられず、写真も消えない。30 日のあいだに書き出す前に、相手に写真を消されない)、解除から 30 日後の `purgeUnpairedPairs`、`deleteAccount`。前はアプリが Storage を直接消していて、思い出の変更が断られても写真だけ消えることがあった
 - テストは `firebase/tests/storage.rules.test.ts`
+- Storage のルールから Firestore を読む (`firestore.get`) には、Storage のサービスエージェント (`service-<プロジェクト番号>@gcp-sa-firebasestorage.iam.gserviceaccount.com`) に `roles/firebaserules.firestoreServiceAgent` が要る (下の「利用者がすること」)。ないとルールの評価がすべてエラーになり、写真を上げることも取ることもできない。エミュレーターでは要らないので、テストでは気づけない (2026-12-14 に、これがなくて写真が 1 枚も上がっていなかった)
 
 ### Cloud Functions (公開している関数の一覧)
 
@@ -133,7 +134,14 @@ Cloud Functions とアプリのどちらも、シェル (`child_process`)・`eva
 3. **匿名のログインを止める**: アプリは 2026-11-30 から Apple・Google のログインだけを使う (docs/DESIGN.md「00 ログイン」)。Authentication の「匿名」を無効にして、使い捨てのアカウントをいくらでも作って回数の上限をすり抜ける総当たりを防ぐ。Google・Apple のアカウントも作れはするので、IP ごとの上限 (`joinPair`) と、同じ IP からの新規作成の上限 (Authentication の設定) はそのまま確かめる
 4. **`rateLimits` に TTL を設定する**: Firestore の TTL ポリシーで、コレクション `rateLimits` の `expiresAt` を有効にする (古い記録を自動で消す)
 5. **運営の印を付ける人を絞る**: `admin` のクレームは、運営の Google のアカウント (2 段階認証をオンにしたもの) にだけ付ける。外した人は `setAdmin.js --remove` で外す ([consoles.md](consoles.md) の「運営を足す」)
-6. **ログを見返す**: Cloud Logging と Firestore の監査ログ (データアクセスのログ) を、**2026 年 8 月以降**について確かめる
+6. **Storage のルールが Firestore を読めるようにする**: Storage のサービスエージェントに `roles/firebaserules.firestoreServiceAgent` を付ける (コンソールでルールを初めて公開したときに聞かれる。CLI でデプロイすると聞かれない)
+   ```
+   gcloud projects add-iam-policy-binding odekake-techo \
+     --member=serviceAccount:service-77091809642@gcp-sa-firebasestorage.iam.gserviceaccount.com \
+     --role=roles/firebaserules.firestoreServiceAgent
+   ```
+   付いているかは、Cloud Monitoring の `firebasestorage.googleapis.com/rules/evaluation_count` で、`result` が `ERROR` ばかりでないかで確かめる
+7. **ログを見返す**: Cloud Logging と Firestore の監査ログ (データアクセスのログ) を、**2026 年 8 月以降**について確かめる
    - 同じ uid・IP からの `joinPair` の大量の失敗 (`not-found`)
    - `fetchPlacePreview` の大量の呼び出しや、公開されていない宛先を断った警告
    - ペアの外の uid からの読み取りの拒否 (`PERMISSION_DENIED`) が続いているもの (ID を書き換えて試している跡)

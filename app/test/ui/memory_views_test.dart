@@ -276,10 +276,15 @@ void main() {
       PairPose.camera,
     );
     expect(
-      t.getBottomLeft(find.byKey(const Key('memory.photos'))).dy,
+      t.getBottomLeft(find.byKey(const Key('memory.photo.0'))).dy,
       lessThan(t.getTopLeft(find.text('初めてのカフェ')).dy),
     );
-    // 2 枚とも一覧に出ている
+    // 2 枚目からは、題名と行った場所の下に、枚数の見出しと縦の一覧で出る
+    expect(find.text('写真2枚'), findsOneWidget);
+    expect(
+      t.getTopLeft(find.byKey(const Key('memory.photo.1'))).dy,
+      greaterThan(t.getBottomLeft(find.text('海辺のカフェ').last).dy),
+    );
     expect(find.byKey(const Key('memory.photo.0')), findsOneWidget);
     expect(find.byKey(const Key('memory.photo.1')), findsOneWidget);
     expect(find.bySemanticsLabel('写真(2枚中1枚目)'), findsOneWidget);
