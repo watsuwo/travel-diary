@@ -2051,4 +2051,88 @@ class AppLocalizationsJa extends AppLocalizations {
   String makeMemoryNearbyAddNew(String name) {
     return '$nameを行きたい場所に保存して、行った場所に追加';
   }
+
+  @override
+  String get planImportOpen => 'ほかのカレンダーから取り込み';
+
+  @override
+  String get planImportTitle => '予定の取り込み';
+
+  @override
+  String get planImportIntro => '選んだ予定だけを、ふたりの予定に追加します。選ばなかった予定は保存しません。';
+
+  @override
+  String get planImportDevice => '端末のカレンダー';
+
+  @override
+  String get planImportDeviceHint => 'この端末のカレンダーの予定から選びます。';
+
+  @override
+  String get planImportFile => 'カレンダーのファイル (.ics)';
+
+  @override
+  String get planImportFileHint =>
+      'Google カレンダーやライフベアなどから書き出した .ics のファイルを読みます。';
+
+  @override
+  String get planImportShowPast => '過ぎた予定も表示';
+
+  @override
+  String get planImportSelectAll => 'すべて選択';
+
+  @override
+  String get planImportSelectNone => '選択を解除';
+
+  @override
+  String planImportSubmit(int count) {
+    return '$count件を追加';
+  }
+
+  @override
+  String planImportDone(int count) {
+    return '予定を$count件追加しました';
+  }
+
+  @override
+  String get planImportEmpty => '取り込める予定がありません。';
+
+  @override
+  String get planImportAdded => '追加済み';
+
+  @override
+  String get planImportTooLong => '15日以上の予定は追加できません';
+
+  @override
+  String get planImportFileFailed => 'ファイルを読めませんでした。.ics のファイルを選んでください。';
+
+  @override
+  String get planImportFileTooLarge => 'ファイルが大きすぎます。10MBまでのファイルを選んでください。';
+
+  @override
+  String get planSyncTitle => '予定の同期';
+
+  @override
+  String get planSyncOff => 'オフ';
+
+  @override
+  String planSyncCount(int count) {
+    return '$countつのカレンダー';
+  }
+
+  @override
+  String get planSyncIntro =>
+      '選んだカレンダーの予定を、ふたりの予定に写します。元のカレンダーで追加・変更・削除すると、アプリを開いたときにふたりの予定も変わります。アプリで直しても、元のカレンダーは変わりません。';
+
+  @override
+  String get planSyncHeading => '同期するカレンダー';
+
+  @override
+  String get planSyncGoogleHint =>
+      'Google カレンダーは、端末の設定で Google のアカウントを追加すると選べます。';
+
+  @override
+  String get planSyncDenied => 'カレンダーへのアクセスが許可されていません。端末の設定で許可すると、カレンダーを選べます。';
+
+  @override
+  String get planSyncDetailNote => '端末のカレンダーと同期しています。元のカレンダーで直すと、この予定も変わります。';
 }

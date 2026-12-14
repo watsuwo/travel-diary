@@ -49,7 +49,12 @@ void main() {
     await t.pumpAndSettle();
 
     final tile = find.byKey(const Key('settings.appLock'));
-    await t.ensureVisible(tile);
+    // 設定の下のほうの行は、スクロールするまで作られない
+    await t.scrollUntilVisible(
+      tile,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await t.pumpAndSettle();
     await t.tap(tile);
     await t.pumpAndSettle();
@@ -87,7 +92,12 @@ void main() {
     await openTab(t, '設定');
     await t.pumpAndSettle();
     final tile = find.byKey(const Key('settings.appLock'));
-    await t.ensureVisible(tile);
+    // 設定の下のほうの行は、スクロールするまで作られない
+    await t.scrollUntilVisible(
+      tile,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await t.pumpAndSettle();
     await t.tap(tile);
     await t.pumpAndSettle();

@@ -19,6 +19,7 @@ import '../domain/export.dart';
 import '../domain/ids.dart';
 import '../domain/models.dart';
 import '../domain/photo_key.dart';
+import '../domain/plan_import.dart';
 import '../domain/special_days.dart';
 import '../domain/retention.dart';
 
@@ -449,6 +450,96 @@ class AppController extends AsyncNotifier<AppData> {
       (repo) => repo.addPlan(plan),
     );
     return plan;
+  }
+
+  /// 07 予定の取り込み: ほかのカレンダーの予定を、まとめて予定にする。場所の欄は住所に入れる (行きたい場所には結び付けない)。
+  /// 相手への通知は、サーバーで 30 分ごとに 1 つにまとめる (functions の notifyPlanAdded)。
+  Future<List<Plan>> importPlans(List<ExternalEvent> events) async {
+    if (events.isEmpty) return const [];
+    final now = _now();
+    final plans = [
+      for (final e in events)
+        Plan(
+          id: newId(),
+          title: e.title,
+          date: e.date,
+          endDate: e.lastDay,
+          startTime: e.startTime,
+          createdBy: _data.uid,
+          createdAt: now,
+          updatedAt: now,
+          address: e.location,
+        ),
+    ];
+    await _update((d) => d.copyWith(plans: [...d.plans, ...plans]), (
+      repo,
+    ) async {
+      for (final p in plans) {
+        await repo.addPlan(p);
+      }
+    });
+    return plans;
+  }
+
+  /// 07 予定の同期: 元のカレンダーに合わせて、予定を足す・直す・消す。足した予定を [adds] と同じ順で返す。
+  /// 直すのは写す項目 (名前・日付・時刻・住所) だけで、行きたい場所と作った人はそのまま。
+  Future<List<Plan>> applyPlanSync({
+    required List<ExternalEvent> adds,
+    required List<(Plan, ExternalEvent)> updates,
+    required List<String> deletes,
+  }) async {
+    final now = _now();
+    final added = [
+      for (final e in adds)
+        Plan(
+          id: newId(),
+          title: e.title,
+          date: e.date,
+          endDate: e.lastDay,
+          startTime: e.startTime,
+          createdBy: _data.uid,
+          createdAt: now,
+          updatedAt: now,
+          address: e.location,
+        ),
+    ];
+    final updated = {
+      for (final (p, e) in updates)
+        p.id: Plan(
+          id: p.id,
+          title: e.title,
+          date: e.date,
+          endDate: e.lastDay,
+          startTime: e.startTime,
+          createdBy: p.createdBy,
+          createdAt: p.createdAt,
+          updatedAt: now,
+          placeIds: p.placeIds,
+          address: e.location,
+        ),
+    };
+    final gone = deletes.toSet();
+    await _update(
+      (d) => d.copyWith(
+        plans: [
+          for (final p in d.plans)
+            if (!gone.contains(p.id)) updated[p.id] ?? p,
+          ...added,
+        ],
+      ),
+      (repo) async {
+        for (final p in added) {
+          await repo.addPlan(p);
+        }
+        for (final p in updated.values) {
+          await repo.updatePlan(p);
+        }
+        for (final id in gone) {
+          await repo.deletePlan(id);
+        }
+      },
+    );
+    return added;
   }
 
   /// 予定の編集・カレンダーの追加: 名前・日・行きたい場所を変える。

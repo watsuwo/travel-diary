@@ -58,6 +58,8 @@ dependencies:
   cryptography: ^2.9.0
   cryptography_flutter: ^2.3.4
   flutter_secure_storage: ^11.2.0
+  # 予定の取り込みで .ics のファイルを選ぶ (docs/DESIGN.md「07 予定の取り込み」)
+  file_selector: ^1.1.0
 
 dev_dependencies:
   flutter_test:
