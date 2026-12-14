@@ -481,6 +481,67 @@ class AppController extends AsyncNotifier<AppData> {
     return plans;
   }
 
+  /// 07 予定の同期: 元のカレンダーに合わせて、予定を足す・直す・消す。足した予定を [adds] と同じ順で返す。
+  /// 直すのは写す項目 (名前・日付・時刻・住所) だけで、行きたい場所と作った人はそのまま。
+  Future<List<Plan>> applyPlanSync({
+    required List<ExternalEvent> adds,
+    required List<(Plan, ExternalEvent)> updates,
+    required List<String> deletes,
+  }) async {
+    final now = _now();
+    final added = [
+      for (final e in adds)
+        Plan(
+          id: newId(),
+          title: e.title,
+          date: e.date,
+          endDate: e.lastDay,
+          startTime: e.startTime,
+          createdBy: _data.uid,
+          createdAt: now,
+          updatedAt: now,
+          address: e.location,
+        ),
+    ];
+    final updated = {
+      for (final (p, e) in updates)
+        p.id: Plan(
+          id: p.id,
+          title: e.title,
+          date: e.date,
+          endDate: e.lastDay,
+          startTime: e.startTime,
+          createdBy: p.createdBy,
+          createdAt: p.createdAt,
+          updatedAt: now,
+          placeIds: p.placeIds,
+          address: e.location,
+        ),
+    };
+    final gone = deletes.toSet();
+    await _update(
+      (d) => d.copyWith(
+        plans: [
+          for (final p in d.plans)
+            if (!gone.contains(p.id)) updated[p.id] ?? p,
+          ...added,
+        ],
+      ),
+      (repo) async {
+        for (final p in added) {
+          await repo.addPlan(p);
+        }
+        for (final p in updated.values) {
+          await repo.updatePlan(p);
+        }
+        for (final id in gone) {
+          await repo.deletePlan(id);
+        }
+      },
+    );
+    return added;
+  }
+
   /// 予定の編集・カレンダーの追加: 名前・日・行きたい場所を変える。
   /// 最初の行きたい場所を選び直したら、住所はその場所のものにする。
   Future<void> updatePlan(

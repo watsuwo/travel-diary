@@ -2849,5 +2849,42 @@
   "planImportFileTooLarge": "ファイルが大きすぎます。10MBまでのファイルを選んでください。",
   "@planImportFileTooLarge": {
     "description": ".ics のファイルが大きすぎるとき"
+  },
+  "planSyncTitle": "予定の同期",
+  "@planSyncTitle": {
+    "description": "設定の行と、予定の同期の画面の見出し"
+  },
+  "planSyncOff": "オフ",
+  "@planSyncOff": {
+    "description": "設定の予定の同期の行: 同期していないとき"
+  },
+  "planSyncCount": "{count}つのカレンダー",
+  "@planSyncCount": {
+    "description": "設定の予定の同期の行: 同期しているカレンダーの数",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planSyncIntro": "選んだカレンダーの予定を、ふたりの予定に写します。元のカレンダーで追加・変更・削除すると、アプリを開いたときにふたりの予定も変わります。アプリで直しても、元のカレンダーは変わりません。",
+  "@planSyncIntro": {
+    "description": "予定の同期の画面のはじめの説明"
+  },
+  "planSyncHeading": "同期するカレンダー",
+  "@planSyncHeading": {
+    "description": "予定の同期の画面: カレンダーの一覧の見出し"
+  },
+  "planSyncGoogleHint": "Google カレンダーは、端末の設定で Google のアカウントを追加すると選べます。",
+  "@planSyncGoogleHint": {
+    "description": "予定の同期の画面: 一覧の下の説明"
+  },
+  "planSyncDenied": "カレンダーへのアクセスが許可されていません。端末の設定で許可すると、カレンダーを選べます。",
+  "@planSyncDenied": {
+    "description": "予定の同期の画面: 許可がないとき"
+  },
+  "planSyncDetailNote": "端末のカレンダーと同期しています。元のカレンダーで直すと、この予定も変わります。",
+  "@planSyncDetailNote": {
+    "description": "予定の詳細: 同期している予定のとき (同期した端末だけ)"
   }
 }

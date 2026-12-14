@@ -9,6 +9,7 @@ import '../data/device_calendar_source.dart';
 import '../state/app_controller.dart';
 import '../state/app_lock_controller.dart';
 import '../state/calendar_sync_controller.dart';
+import '../state/plan_sync_controller.dart';
 import 'account_screen.dart';
 import 'anniversary_dialog.dart';
 import 'birthday_pick.dart';
@@ -22,6 +23,7 @@ import 'l10n.dart';
 import 'section_heading.dart';
 import 'notification_settings_screen.dart';
 import 'photo_key_screen.dart';
+import 'plan_sync_screen.dart';
 import 'text_input_dialog.dart';
 import 'unpair_screen.dart';
 import '../data/event_service.dart';
@@ -163,6 +165,7 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ),
               const _CalendarSyncTile(),
+              const _PlanSyncTile(),
             ]),
           ],
           // 通知とロック
@@ -313,6 +316,28 @@ class _CalendarSyncTile extends ConsumerWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// 予定の同期 (07 予定の同期)。選んだカレンダーの数か「オフ」を出し、押すと選ぶ画面。この端末だけの設定。
+class _PlanSyncTile extends ConsumerWidget {
+  const _PlanSyncTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final count = ref.watch(
+      planSyncProvider.select((s) => s.calendarIds.length),
+    );
+    return SettingsRow(
+      key: const Key('settings.planSync'),
+      icon: Icons.sync,
+      title: l.planSyncTitle,
+      subtitle: count == 0 ? l.planSyncOff : l.planSyncCount(count),
+      onTap: () => Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => const PlanSyncScreen())),
     );
   }
 }

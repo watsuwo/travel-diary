@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'data/app_lock_store.dart';
 import 'data/app_repository.dart';
 import 'data/calendar_sync_store.dart';
+import 'data/plan_sync_store.dart';
 import 'data/hint_store.dart';
 import 'data/list_settings_store.dart';
 import 'data/notification_settings_store.dart';
@@ -41,6 +42,8 @@ Future<void> main() async {
     appLockStoreProvider.overrideWithValue(LocalAppLockStore(prefs)),
     // 端末カレンダーの読み取りの設定も端末ごと
     calendarSyncStoreProvider.overrideWithValue(LocalCalendarSyncStore(prefs)),
+    // 予定の同期の設定と、写した予定の記録も端末ごと (サーバーには送らない)
+    planSyncStoreProvider.overrideWithValue(LocalPlanSyncStore(prefs)),
     // 閉じた案内の記録も端末ごと
     hintStoreProvider.overrideWithValue(LocalHintStore(prefs)),
     // 一覧の並べ替えも端末ごと

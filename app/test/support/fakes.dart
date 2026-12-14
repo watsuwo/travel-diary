@@ -18,6 +18,7 @@ import 'package:odekake_techo/data/app_repository.dart';
 import 'package:odekake_techo/data/authenticator.dart';
 import 'package:odekake_techo/data/calendar_file_picker.dart';
 import 'package:odekake_techo/data/calendar_sync_store.dart';
+import 'package:odekake_techo/data/plan_sync_store.dart';
 import 'package:odekake_techo/data/device_calendar_source.dart';
 import 'package:odekake_techo/data/event_service.dart';
 import 'package:odekake_techo/data/hint_store.dart';
@@ -131,6 +132,7 @@ List<Override> testOverrides({
   FakeCalendarSource? calendar,
   FakeCalendarFilePicker? calendarFile,
   MemoryCalendarSyncStore? calendarSync,
+  MemoryPlanSyncStore? planSync,
   MemoryHintStore? hints,
   MemoryListSettingsStore? listSettings,
   List<List<String>>? shared,
@@ -164,6 +166,7 @@ List<Override> testOverrides({
   calendarSyncStoreProvider.overrideWithValue(
     calendarSync ?? MemoryCalendarSyncStore(),
   ),
+  planSyncStoreProvider.overrideWithValue(planSync ?? MemoryPlanSyncStore()),
   hintStoreProvider.overrideWithValue(hints ?? MemoryHintStore()),
   listSettingsStoreProvider.overrideWithValue(
     listSettings ?? MemoryListSettingsStore(),

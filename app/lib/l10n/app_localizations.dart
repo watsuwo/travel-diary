@@ -3650,6 +3650,54 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'ファイルが大きすぎます。10MBまでのファイルを選んでください。'**
   String get planImportFileTooLarge;
+
+  /// 設定の行と、予定の同期の画面の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'予定の同期'**
+  String get planSyncTitle;
+
+  /// 設定の予定の同期の行: 同期していないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'オフ'**
+  String get planSyncOff;
+
+  /// 設定の予定の同期の行: 同期しているカレンダーの数
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}つのカレンダー'**
+  String planSyncCount(int count);
+
+  /// 予定の同期の画面のはじめの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'選んだカレンダーの予定を、ふたりの予定に写します。元のカレンダーで追加・変更・削除すると、アプリを開いたときにふたりの予定も変わります。アプリで直しても、元のカレンダーは変わりません。'**
+  String get planSyncIntro;
+
+  /// 予定の同期の画面: カレンダーの一覧の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'同期するカレンダー'**
+  String get planSyncHeading;
+
+  /// 予定の同期の画面: 一覧の下の説明
+  ///
+  /// In ja, this message translates to:
+  /// **'Google カレンダーは、端末の設定で Google のアカウントを追加すると選べます。'**
+  String get planSyncGoogleHint;
+
+  /// 予定の同期の画面: 許可がないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'カレンダーへのアクセスが許可されていません。端末の設定で許可すると、カレンダーを選べます。'**
+  String get planSyncDenied;
+
+  /// 予定の詳細: 同期している予定のとき (同期した端末だけ)
+  ///
+  /// In ja, this message translates to:
+  /// **'端末のカレンダーと同期しています。元のカレンダーで直すと、この予定も変わります。'**
+  String get planSyncDetailNote;
 }
 
 class _AppLocalizationsDelegate

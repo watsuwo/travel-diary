@@ -26,6 +26,9 @@ class const ExternalEvent({
 
   /// 場所 (カレンダーの「場所」の欄。住所のことも、店の名前のこともある)。
   final String location = '',
+
+  /// 端末のカレンダーの id (予定の同期で、どのカレンダーの予定かを見分ける)。.ics の予定は空。
+  final String calendarId = '',
 }) {
   /// 何日の予定か (1 日の予定は 1)。
   int get dayCount => planDayCount(date, lastDay);
@@ -39,6 +42,7 @@ class const ExternalEvent({
     required DateTime end,
     required bool allDay,
     String location = '',
+    String calendarId = '',
   }) {
     final first = dateOnly(start);
     // 終わりの 1 秒前の日が最後の日。終わりが開始より前・同じなら 1 日の予定
@@ -52,6 +56,7 @@ class const ExternalEvent({
       lastDay: last.isBefore(first) ? first : last,
       startTime: allDay ? null : _hhmm(start),
       location: _clip(_oneLine(location), maxPlanAddressLength),
+      calendarId: calendarId,
     );
   }
 }

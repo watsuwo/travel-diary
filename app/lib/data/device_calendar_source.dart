@@ -115,6 +115,7 @@ class DeviceCalendarSource implements CalendarSource {
             end: e.isAllDay ? _floating(e.endDate) : e.endDate,
             allDay: e.isAllDay,
             location: e.location ?? '',
+            calendarId: e.calendarId,
           ),
     ];
   }

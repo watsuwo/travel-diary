@@ -2107,4 +2107,32 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get planImportFileTooLarge => 'ファイルが大きすぎます。10MBまでのファイルを選んでください。';
+
+  @override
+  String get planSyncTitle => '予定の同期';
+
+  @override
+  String get planSyncOff => 'オフ';
+
+  @override
+  String planSyncCount(int count) {
+    return '$countつのカレンダー';
+  }
+
+  @override
+  String get planSyncIntro =>
+      '選んだカレンダーの予定を、ふたりの予定に写します。元のカレンダーで追加・変更・削除すると、アプリを開いたときにふたりの予定も変わります。アプリで直しても、元のカレンダーは変わりません。';
+
+  @override
+  String get planSyncHeading => '同期するカレンダー';
+
+  @override
+  String get planSyncGoogleHint =>
+      'Google カレンダーは、端末の設定で Google のアカウントを追加すると選べます。';
+
+  @override
+  String get planSyncDenied => 'カレンダーへのアクセスが許可されていません。端末の設定で許可すると、カレンダーを選べます。';
+
+  @override
+  String get planSyncDetailNote => '端末のカレンダーと同期しています。元のカレンダーで直すと、この予定も変わります。';
 }

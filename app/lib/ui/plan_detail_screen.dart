@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/map_links.dart';
 import '../state/app_controller.dart';
+import '../state/plan_sync_controller.dart';
 import 'app_mark.dart';
 import 'delete_actions.dart';
 import 'format.dart';
@@ -79,6 +80,28 @@ class PlanDetailScreen extends ConsumerWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
+            // 端末のカレンダーから写している予定 (写した端末だけで分かる。07 予定の同期)
+            if (ref.watch(
+              planSyncProvider.select((s) => s.isSynced(plan.id)),
+            )) ...[
+              const SizedBox(height: 8),
+              Row(
+                key: const Key('planDetail.synced'),
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.sync, size: 18, color: scheme.onSurfaceVariant),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      l.planSyncDetailNote,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
             if (places.isNotEmpty) ...[
               SectionHeading(l.planDetailPlaces),
               for (final place in places) ...[

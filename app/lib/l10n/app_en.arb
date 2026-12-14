@@ -601,5 +601,13 @@
   "planImportAdded": "Already added",
   "planImportTooLong": "Plans of 15 days or more can't be added",
   "planImportFileFailed": "Couldn't read the file. Choose an .ics file.",
-  "planImportFileTooLarge": "The file is too large. Choose a file of 10 MB or less."
+  "planImportFileTooLarge": "The file is too large. Choose a file of 10 MB or less.",
+  "planSyncTitle": "Sync plans",
+  "planSyncOff": "Off",
+  "planSyncCount": "{count, plural, =1{1 calendar} other{{count} calendars}}",
+  "planSyncIntro": "Events in the calendars you choose are copied to your plans. When you add, change, or delete them in the original calendar, your plans update the next time you open the app. Changes in this app don't affect the original calendar.",
+  "planSyncHeading": "Calendars to sync",
+  "planSyncGoogleHint": "To sync Google Calendar, add your Google account in your device's settings.",
+  "planSyncDenied": "Calendar access isn't allowed. Allow it in Settings to choose calendars.",
+  "planSyncDetailNote": "Synced with your device's calendar. Changes in the original calendar update this plan."
 }

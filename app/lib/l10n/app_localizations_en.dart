@@ -2215,4 +2215,40 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get planImportFileTooLarge =>
       'The file is too large. Choose a file of 10 MB or less.';
+
+  @override
+  String get planSyncTitle => 'Sync plans';
+
+  @override
+  String get planSyncOff => 'Off';
+
+  @override
+  String planSyncCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count calendars',
+      one: '1 calendar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planSyncIntro =>
+      'Events in the calendars you choose are copied to your plans. When you add, change, or delete them in the original calendar, your plans update the next time you open the app. Changes in this app don\'t affect the original calendar.';
+
+  @override
+  String get planSyncHeading => 'Calendars to sync';
+
+  @override
+  String get planSyncGoogleHint =>
+      'To sync Google Calendar, add your Google account in your device\'s settings.';
+
+  @override
+  String get planSyncDenied =>
+      'Calendar access isn\'t allowed. Allow it in Settings to choose calendars.';
+
+  @override
+  String get planSyncDetailNote =>
+      'Synced with your device\'s calendar. Changes in the original calendar update this plan.';
 }
