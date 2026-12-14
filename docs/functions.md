@@ -84,7 +84,7 @@ App Check は求めない(Web の管理画面は登録していない)。運営�
 | 関数 | きっかけ | すること |
 | --- | --- | --- |
 | `notifyPlaceSaved` | `places` ができた | 相手が行きたい場所を保存した(続けて保存したらまとめる) |
-| `notifyPlanAdded` | `plans` ができた | 相手が予定を入れた(何日も続く予定は「12月27日(日)〜12月29日(火)」と初日から最後の日まで) |
+| `notifyPlanAdded` | `plans` ができた | 相手が予定を入れた(何日も続く予定は「12月27日(日)〜12月29日(火)」と初日から最後の日まで)。30 分のあいだの予定は `users/{uid}/notifyState/planAdded` で数え、1 つの通知を差し替える(予定の取り込みで何件も入れたとき) |
 | `notifyMemoryAdded` | `memories` ができた | 相手が思い出を残した |
 | `notifyPairChanged` | `pairs/{pairId}` が変わった | 相手が加わった・ペアが解除された |
 | `notifyQuestionAnswered` | `questions` が書かれた | 相手が答えた・ふたりの答えがそろった |

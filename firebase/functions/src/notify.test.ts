@@ -112,6 +112,22 @@ test('30 分のあいだの保存はまとめ、過ぎたら数え直す', () =>
   assert.deepEqual(coalesce(b, '水族館', COALESCE_MS), { since: COALESCE_MS, count: 1, firstPlace: '水族館' });
 });
 
+test('続けて入れた予定はまとめ、最初の予定の名前と日を残す', () => {
+  const a = coalesce(undefined, '水族館', 0, { date: '2024-05-04', endDate: '2024-05-04' });
+  const b = coalesce(a, '映画', 1000, { date: '2024-05-11', endDate: '2024-05-11' });
+  assert.deepEqual(b, { since: 0, count: 2, firstPlace: '水族館', firstDate: '2024-05-04', firstEndDate: '2024-05-04' });
+  // 日がなければ項目を書かない (Firestore に undefined は書けない)
+  assert.deepEqual(Object.keys(coalesce(undefined, '水族館', 0, {})).sort(), ['count', 'firstPlace', 'since']);
+});
+
+test('まとめた予定の通知は件数を出し、中身を出さない設定では名前も件数も出さない', () => {
+  const v = { partner: 'けんた', plan: '水族館', date: '2024-05-04', count: 3 };
+  assert.deepEqual(buildMessage('planAdded', v, ja), { title: 'けんたが予定を3件入れました', body: '5月4日(土) 水族館ほか' });
+  assert.deepEqual(buildMessage('planAdded', v, { lang: 'en', hideContent: false }), { title: 'けんた added 3 plans', body: 'Sat, May 4 水族館 and more' });
+  assert.deepEqual(buildMessage('planAdded', v, jaHidden), { title: 'けんたが予定を入れました', body: '' });
+  assert.deepEqual(buildMessage('planAdded', { ...v, count: 1 }, ja), { title: 'けんたが予定を入れました', body: '5月4日(土) 水族館' });
+});
+
 test('相手と相手の名前', () => {
   assert.equal(partnerOf(['a', 'b'], 'a'), 'b');
   assert.equal(partnerOf(['a'], 'a'), null);
@@ -132,6 +148,17 @@ test('夜にためた通知は、種類ごとに 1 つにし、保存は件数�
   assert.equal(merged[0].vars.count, 3);
   assert.equal(merged[0].vars.place, 'カフェ');
   assert.equal(merged[0].route, 'places');
+});
+
+test('夜にためた予定は件数を足し、最初の予定の日を開く', () => {
+  const merged = mergeQueued([
+    { kind: 'planAdded', vars: { partner: 'さき', plan: '水族館', date: '2024-05-04', count: 2 }, route: 'calendar:2024-05-04', at: 1 },
+    { kind: 'planAdded', vars: { partner: 'さき', plan: '映画', date: '2024-05-11', count: 1 }, route: 'calendar:2024-05-11', at: 2 },
+  ]);
+  assert.equal(merged.length, 1);
+  assert.equal(merged[0].vars.count, 3);
+  assert.equal(merged[0].vars.plan, '水族館');
+  assert.equal(merged[0].route, 'calendar:2024-05-04');
 });
 
 

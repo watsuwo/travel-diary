@@ -1,4 +1,3 @@
-• Plans can now span several days, like a trip. When choosing the date, tap the first day and then the last day. The calendar shows the days joined together.
-• Tap a plan in the calendar to see the map and address of where you're going. "Directions" opens the route from where you are in your maps app.
-• Edit and Delete for memories, places, and plans are now together in the "⋯" menu at the top right.
-• The app icon and the two characters in the app now have small hands.
+• Import plans from other calendars. Tap "Import from another calendar" when adding a plan, then choose events from your device's calendars or an .ics file from Google Calendar, Lifebear, and more.
+• "Sync plans" in Settings keeps the calendars you choose in sync. Changes there update your plans the next time you open the app. For Google Calendar, add your Google account in your device's settings.
+• When many plans are added at once, your partner gets one notification.

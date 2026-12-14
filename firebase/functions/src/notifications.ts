@@ -3,7 +3,7 @@
 // 使う文書 (サーバーだけが読み書きする。firestore.rules にないのでアプリからは読めない):
 //   users/{uid}.notifications          受け取る人の設定 (言語・時間帯・中身を出すか・種類ごとのオン・オフ)。アプリが書く
 //   users/{uid}/devices/{fid}          通知を受け取る端末 (Firebase のインストール ID)。アプリが書く (本人だけ)
-//   users/{uid}/notifyState/placeSaved 相手の保存をまとめている状態
+//   users/{uid}/notifyState/{kind}     相手の保存 (placeSaved)・予定 (planAdded) をまとめている状態
 //   users/{uid}/notifyQueue/{id}       夜のあいだにためた通知。毎時の flushNotificationQueue が朝に送る
 import { getApps, initializeApp } from 'firebase-admin/app';
 import { getFirestore, type DocumentData, type DocumentReference } from 'firebase-admin/firestore';
@@ -56,8 +56,8 @@ export async function sendNow(uid: string, kind: NotificationKind, vars: Message
   const fids = devices.docs.map((d) => d.id);
   if (fids.length === 0) return;
   const { title, body } = buildMessage(kind, vars, { lang: settings.lang, hideContent: settings.hideContent });
-  // 保存は 1 つの通知を差し替えて件数を増やす (Android は tag、iOS は apns-collapse-id)
-  const tag = kind === 'placeSaved' ? 'placeSaved' : undefined;
+  // 保存と予定は 1 つの通知を差し替えて件数を増やす (Android は tag、iOS は apns-collapse-id)
+  const tag = kind === 'placeSaved' || kind === 'planAdded' ? kind : undefined;
   const res = await getMessaging().sendEachForMulticast({
     fids,
     notification: body === '' ? { title } : { title, body },
@@ -119,17 +119,35 @@ export const notifyPlaceSaved = onDocumentCreated({ document: 'pairs/{pairId}/pl
   await deliver(t.to, 'placeSaved', vars, routeFor('placeSaved', { placeId: event.params.placeId, count: state.count }));
 });
 
-/** 相手が予定を入れた。 */
+/**
+ * 相手が予定を入れた。30 分のあいだの予定 (予定の取り込みでまとめて入れたものなど) は、1 つの通知にまとめる
+ * (最初の予定の名前と日、件数)。
+ */
 export const notifyPlanAdded = onDocumentCreated({ document: 'pairs/{pairId}/plans/{planId}', region }, async (event) => {
   const plan = event.data?.data();
   const pair = await pairOf(event.params.pairId);
   if (!plan || !pairAllows(pair, 'planAdded')) return;
   const t = creationTarget(plan.createdBy, pair?.members, 'planAdded');
   if (!t) return;
-  const lang = parseSettings((await db().doc(`users/${t.to}`).get()).get('notifications')).lang;
+  const fs = db();
+  const stateRef = fs.doc(`users/${t.to}/notifyState/planAdded`);
+  const title = String(plan.title ?? '');
   const date = typeof plan.date === 'string' ? plan.date : undefined;
   const endDate = typeof plan.endDate === 'string' ? plan.endDate : undefined;
-  await deliver(t.to, 'planAdded', { partner: partnerName(pair?.names, plan.createdBy, lang), plan: String(plan.title ?? ''), date, endDate }, routeFor('planAdded', { date }));
+  const state = await fs.runTransaction(async (tx) => {
+    const next = coalesce((await tx.get(stateRef)).data() as CoalesceState | undefined, title, Date.now(), { date, endDate });
+    tx.set(stateRef, next);
+    return next;
+  });
+  const lang = parseSettings((await fs.doc(`users/${t.to}`).get()).get('notifications')).lang;
+  const vars: MessageVars = {
+    partner: partnerName(pair?.names, plan.createdBy, lang),
+    plan: state.firstPlace,
+    date: state.firstDate,
+    endDate: state.firstEndDate,
+    count: state.count,
+  };
+  await deliver(t.to, 'planAdded', vars, routeFor('planAdded', { date: state.firstDate }));
 });
 
 /** 相手が思い出を残した。 */

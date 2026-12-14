@@ -2771,5 +2771,120 @@
         "type": "String"
       }
     }
+  },
+  "planImportOpen": "ほかのカレンダーから取り込み",
+  "@planImportOpen": {
+    "description": "予定の追加のシートの下の文字のボタン。予定の取り込みの画面を開く"
+  },
+  "planImportTitle": "予定の取り込み",
+  "@planImportTitle": {
+    "description": "予定の取り込みの画面の見出し"
+  },
+  "planImportIntro": "選んだ予定だけを、ふたりの予定に追加します。選ばなかった予定は保存しません。",
+  "@planImportIntro": {
+    "description": "予定の取り込みの画面のはじめの説明"
+  },
+  "planImportDevice": "端末のカレンダー",
+  "@planImportDevice": {
+    "description": "取り込み元の選択肢: 端末のカレンダー"
+  },
+  "planImportDeviceHint": "この端末のカレンダーの予定から選びます。",
+  "@planImportDeviceHint": {
+    "description": "取り込み元の選択肢の説明: 端末のカレンダー"
+  },
+  "planImportFile": "カレンダーのファイル (.ics)",
+  "@planImportFile": {
+    "description": "取り込み元の選択肢: .ics のファイル"
+  },
+  "planImportFileHint": "Google カレンダーやライフベアなどから書き出した .ics のファイルを読みます。",
+  "@planImportFileHint": {
+    "description": "取り込み元の選択肢の説明: .ics のファイル"
+  },
+  "planImportShowPast": "過ぎた予定も表示",
+  "@planImportShowPast": {
+    "description": "予定の取り込みの一覧の上のスイッチ"
+  },
+  "planImportSelectAll": "すべて選択",
+  "@planImportSelectAll": {
+    "description": "予定の取り込みの一覧: 選べる予定をすべて選ぶボタン"
+  },
+  "planImportSelectNone": "選択を解除",
+  "@planImportSelectNone": {
+    "description": "予定の取り込みの一覧: 選んだ予定をすべて外すボタン"
+  },
+  "planImportSubmit": "{count}件を追加",
+  "@planImportSubmit": {
+    "description": "予定の取り込みの一覧の下のボタン",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planImportDone": "予定を{count}件追加しました",
+  "@planImportDone": {
+    "description": "予定を取り込んだあとの知らせ",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planImportEmpty": "取り込める予定がありません。",
+  "@planImportEmpty": {
+    "description": "予定の取り込みの一覧に何もないとき"
+  },
+  "planImportAdded": "追加済み",
+  "@planImportAdded": {
+    "description": "予定の取り込みの一覧: 同じ名前・同じ日の予定がもうあるときの札"
+  },
+  "planImportTooLong": "15日以上の予定は追加できません",
+  "@planImportTooLong": {
+    "description": "予定の取り込みの一覧: 長すぎて予定にできないときの札"
+  },
+  "planImportFileFailed": "ファイルを読めませんでした。.ics のファイルを選んでください。",
+  "@planImportFileFailed": {
+    "description": ".ics のファイルを読めなかったとき"
+  },
+  "planImportFileTooLarge": "ファイルが大きすぎます。10MBまでのファイルを選んでください。",
+  "@planImportFileTooLarge": {
+    "description": ".ics のファイルが大きすぎるとき"
+  },
+  "planSyncTitle": "予定の同期",
+  "@planSyncTitle": {
+    "description": "設定の行と、予定の同期の画面の見出し"
+  },
+  "planSyncOff": "オフ",
+  "@planSyncOff": {
+    "description": "設定の予定の同期の行: 同期していないとき"
+  },
+  "planSyncCount": "{count}つのカレンダー",
+  "@planSyncCount": {
+    "description": "設定の予定の同期の行: 同期しているカレンダーの数",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planSyncIntro": "選んだカレンダーの予定を、ふたりの予定に写します。元のカレンダーで追加・変更・削除すると、アプリを開いたときにふたりの予定も変わります。アプリで直しても、元のカレンダーは変わりません。",
+  "@planSyncIntro": {
+    "description": "予定の同期の画面のはじめの説明"
+  },
+  "planSyncHeading": "同期するカレンダー",
+  "@planSyncHeading": {
+    "description": "予定の同期の画面: カレンダーの一覧の見出し"
+  },
+  "planSyncGoogleHint": "Google カレンダーは、端末の設定で Google のアカウントを追加すると選べます。",
+  "@planSyncGoogleHint": {
+    "description": "予定の同期の画面: 一覧の下の説明"
+  },
+  "planSyncDenied": "カレンダーへのアクセスが許可されていません。端末の設定で許可すると、カレンダーを選べます。",
+  "@planSyncDenied": {
+    "description": "予定の同期の画面: 許可がないとき"
+  },
+  "planSyncDetailNote": "端末のカレンダーと同期しています。元のカレンダーで直すと、この予定も変わります。",
+  "@planSyncDetailNote": {
+    "description": "予定の詳細: 同期している予定のとき (同期した端末だけ)"
   }
 }
