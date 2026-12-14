@@ -24,7 +24,7 @@ SHOT_DIR=<出力先> flutter drive -d <UDID> \
   --driver=test_driver/integration_test.dart --target=integration_test/catalog/all_test.dart
 ```
 
-`<出力先>/<ID>.png` が書き出される。一部だけなら `--target=integration_test/catalog/p_test.dart` のように分けて指定する。
+`<出力先>/<ID>.png` が書き出される。一部だけなら `--target=integration_test/catalog/p_test.dart` のように分けて指定するか、`--dart-define=CATALOG_ONLY=H01,P01` で ID を指定する (指定した ID だけを撮る)。
 全部で約 11 分 (ビルドは別。初回は SwiftPM の取得でさらに数分から十数分)。
 
 ストアのスクリーンショットは、撮ったフォルダを渡して作る。Python 3 と Pillow、Google Chrome を使う。Chrome の場所が macOS の標準と違う場合は環境変数 `CHROME` に実行ファイルのパスを指定する。
