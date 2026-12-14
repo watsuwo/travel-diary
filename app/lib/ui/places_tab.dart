@@ -17,6 +17,7 @@ import 'place_row.dart';
 import 'save_place_sheet.dart';
 import 'app_mark.dart';
 import 'delete_actions.dart';
+import 'pull_to_refresh.dart';
 
 /// 04 行きたい。行きたい・行った・すべてを切り替え、名前・地域で探し、タグ・地域・保存した人で絞り込み、並べ替える
 /// (docs/DESIGN.md「04 行きたい: 探す・絞り込む・並べ替える」)。
@@ -310,24 +311,28 @@ class _PlacesTabState extends ConsumerState<PlacesTab> {
                     onList: () => setState(() => _showMap = false),
                   )
                 // 一覧の余白も行のタップ領域に含める
-                : ListView.separated(
-                    // 条件や並びを変えたら、一覧を先頭から見せる (前の位置のままだと、先頭の場所が上で切れる)
-                    key: ValueKey((
-                      status,
-                      sort,
-                      _search.text,
-                      _filter.tags,
-                      _filter.untagged,
-                      _filter.areas,
-                      _filter.addedBy,
-                    )),
-                    padding: const EdgeInsets.only(bottom: 96),
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
-                    itemCount: selected.length,
-                    separatorBuilder: (_, _) =>
-                        const Divider(height: 1, indent: 20, endIndent: 20),
-                    itemBuilder: (context, i) => PlaceTile(place: selected[i]),
+                : PullToRefresh(
+                    child: ListView.separated(
+                      physics: refreshPhysics,
+                      // 条件や並びを変えたら、一覧を先頭から見せる (前の位置のままだと、先頭の場所が上で切れる)
+                      key: ValueKey((
+                        status,
+                        sort,
+                        _search.text,
+                        _filter.tags,
+                        _filter.untagged,
+                        _filter.areas,
+                        _filter.addedBy,
+                      )),
+                      padding: const EdgeInsets.only(bottom: 96),
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      itemCount: selected.length,
+                      separatorBuilder: (_, _) =>
+                          const Divider(height: 1, indent: 20, endIndent: 20),
+                      itemBuilder: (context, i) =>
+                          PlaceTile(place: selected[i]),
+                    ),
                   ),
           ),
         ],

@@ -675,5 +675,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "refreshOffline": "You're offline. Updates will appear when you're back online."
 }

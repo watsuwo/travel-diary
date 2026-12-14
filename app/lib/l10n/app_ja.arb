@@ -2985,5 +2985,9 @@
         "type": "int"
       }
     }
+  },
+  "refreshOffline": "通信できません。つながると、自動で最新になります。",
+  "@refreshOffline": {
+    "description": "画面を引っ張って更新したとき、サーバーに届かなかった"
   }
 }

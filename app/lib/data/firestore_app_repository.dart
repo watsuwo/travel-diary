@@ -145,6 +145,20 @@ class FirestoreAppRepository implements AppRepository {
   @override
   bool get canJoinByCode => true;
 
+  /// ペアの文書を、手元の写しではなくサーバーから読んでみる。8 秒で届かなければ、届かないとみなす。
+  @override
+  Future<bool> reachServer() async {
+    if (_pairId == null) return true;
+    try {
+      await _pair
+          .get(const GetOptions(source: Source.server))
+          .timeout(const Duration(seconds: 8));
+      return true;
+    } on Object {
+      return false;
+    }
+  }
+
   @override
   Stream<AppData> watch() {
     final out = StreamController<AppData>();

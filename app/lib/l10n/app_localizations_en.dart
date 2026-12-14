@@ -2327,4 +2327,8 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get refreshOffline =>
+      'You\'re offline. Updates will appear when you\'re back online.';
 }

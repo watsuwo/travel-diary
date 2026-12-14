@@ -3788,6 +3788,12 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{count}枚の写真を削除しますか？'**
   String memoryPhotosDeleteTitle(int count);
+
+  /// 画面を引っ張って更新したとき、サーバーに届かなかった
+  ///
+  /// In ja, this message translates to:
+  /// **'通信できません。つながると、自動で最新になります。'**
+  String get refreshOffline;
 }
 
 class _AppLocalizationsDelegate

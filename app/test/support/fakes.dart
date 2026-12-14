@@ -50,6 +50,12 @@ class MemoryAppRepository extends WholeAppRepository {
   @override
   bool get canJoinByCode => joinPairCall != null;
 
+  /// サーバーに届くか ([reachServer] の答え)。届かない場合を試すときは false にする。
+  bool reachable = true;
+
+  @override
+  Future<bool> reachServer() async => reachable;
+
   @override
   Future<void> joinPair({required String code, required String myName}) =>
       joinPairCall == null
@@ -140,6 +146,7 @@ List<Override> testOverrides({
   FakeNotificationService? notifications,
   FakePhotoLibrary? photoLibrary,
   MemoryPhotoKeyStore? photoKeys,
+  PhotoStore? photoStore,
   MapViewBuilder? mapView,
   FakeEventService? events,
   PlaceSearch? placeSearch,
@@ -150,7 +157,10 @@ List<Override> testOverrides({
   appRepositoryProvider.overrideWithValue(repo),
   photoKeyStoreProvider.overrideWithValue(photoKeys ?? MemoryPhotoKeyStore()),
   photoStoreProvider.overrideWithValue(
-    LocalPhotoStore(photoRoot ?? Directory.systemTemp.createTempSync('photos')),
+    photoStore ??
+        LocalPhotoStore(
+          photoRoot ?? Directory.systemTemp.createTempSync('photos'),
+        ),
   ),
   clockProvider.overrideWithValue(clock ?? () => now ?? fixedToday),
   photoPickerProvider.overrideWithValue(() async => pickedPhotos),

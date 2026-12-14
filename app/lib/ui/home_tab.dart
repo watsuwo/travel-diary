@@ -32,6 +32,7 @@ import 'ticket.dart';
 import 'unpair_screen.dart';
 import 'app_mark.dart';
 import 'events_section.dart';
+import 'pull_to_refresh.dart';
 
 /// 02 ホーム (docs/DESIGN.md「02 ホーム: 見た目」)。いちばん上はおでかけの状態で主役を変え (次のおでかけは切符)、
 /// その下に今日の質問 (答えるまで)・これから・やること・相手の新着・あの日のこと。
@@ -255,77 +256,80 @@ class HomeTab extends ConsumerWidget {
         ),
     ];
     return Scaffold(
-      body: ListView(
-        padding: const EdgeInsets.only(bottom: 24),
-        children: [
-          if (showHeader)
-            WavePanel(
-              child: SafeArea(
-                bottom: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 18, 4),
-                  child: Column(
-                    children: [
-                      Text(
-                        l.appTitle,
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(color: Colors.white),
-                      ),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: showDate
-                                  ? ExcludeSemantics(
-                                      child: Padding(
-                                        padding: const EdgeInsets.only(
-                                          bottom: 12,
-                                        ),
-                                        child: TicketDate(
-                                          date,
-                                          size: 50,
-                                          highlight: true,
-                                        ),
-                                      ),
-                                    )
-                                  : Text(
-                                      leadingToday
-                                          ? formatDate(l, today)
-                                          : l.homeSuggestHeading,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .headlineSmall
-                                          ?.copyWith(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.w800,
+      body: PullToRefresh(
+        child: ListView(
+          physics: refreshPhysics,
+          padding: const EdgeInsets.only(bottom: 24),
+          children: [
+            if (showHeader)
+              WavePanel(
+                child: SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 18, 4),
+                    child: Column(
+                      children: [
+                        Text(
+                          l.appTitle,
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(color: Colors.white),
+                        ),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: showDate
+                                    ? ExcludeSemantics(
+                                        child: Padding(
+                                          padding: const EdgeInsets.only(
+                                            bottom: 12,
                                           ),
-                                    ),
+                                          child: TicketDate(
+                                            date,
+                                            size: 50,
+                                            highlight: true,
+                                          ),
+                                        ),
+                                      )
+                                    : Text(
+                                        leadingToday
+                                            ? formatDate(l, today)
+                                            : l.homeSuggestHeading,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .headlineSmall
+                                            ?.copyWith(
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.w800,
+                                            ),
+                                      ),
+                              ),
                             ),
-                          ),
-                          WalkingPair(
-                            justWent != null
-                                ? PairPose.camera
-                                : next != null || leadingToday
-                                ? PairPose.walk
-                                : PairPose.map,
-                            width: (MediaQuery.sizeOf(context).width * .32)
-                                .clamp(76.0, 136.0),
-                          ),
-                        ],
-                      ),
-                    ],
+                            WalkingPair(
+                              justWent != null
+                                  ? PairPose.camera
+                                  : next != null || leadingToday
+                                  ? PairPose.walk
+                                  : PairPose.map,
+                              width: (MediaQuery.sizeOf(context).width * .32)
+                                  .clamp(76.0, 136.0),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          SizedBox(height: showHeader ? 10 : 4),
-          for (final item in content)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: item,
-            ),
-        ],
+            SizedBox(height: showHeader ? 10 : 4),
+            for (final item in content)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: item,
+              ),
+          ],
+        ),
       ),
     );
   }

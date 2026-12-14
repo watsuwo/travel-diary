@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/photo_store.dart';
 import '../state/app_controller.dart';
+import '../state/refresh.dart';
 import 'l10n.dart';
 
 /// 思い出の写真 (保存したパス) を表示する。手元になければ取ってくる (Firebase につないだ版)。
@@ -30,7 +31,21 @@ class MemoryPhoto extends ConsumerStatefulWidget {
 class _MemoryPhotoState extends ConsumerState<MemoryPhoto> {
   late Future<File> _file = _open();
 
-  Future<File> _open() => ref.read(photoStoreProvider).open(widget.path);
+  /// 開けなかったか (引っ張って更新したときに、これだけを取り直す)。
+  var _failed = false;
+  late int _retry = ref.read(photoRetryProvider);
+
+  Future<File> _open() {
+    _failed = false;
+    final file = ref.read(photoStoreProvider).open(widget.path);
+    file.then(
+      (_) {},
+      onError: (Object _) {
+        _failed = true;
+      },
+    );
+    return file;
+  }
 
   @override
   void didUpdateWidget(MemoryPhoto old) {
@@ -40,6 +55,11 @@ class _MemoryPhotoState extends ConsumerState<MemoryPhoto> {
 
   @override
   Widget build(BuildContext context) {
+    final retry = ref.watch(photoRetryProvider);
+    if (retry != _retry) {
+      _retry = retry;
+      if (_failed) _file = _open();
+    }
     final placeholder = ColoredBox(
       color: Theme.of(context).colorScheme.surfaceContainerHighest,
       child: const Center(child: Icon(Icons.broken_image_outlined)),

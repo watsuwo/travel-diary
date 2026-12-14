@@ -20,6 +20,10 @@ abstract interface class AppRepository {
   /// 招待コードでの参加 ([joinPair]) ができるか。サーバーにつないでいない版ではできない。
   bool get canJoinByCode;
 
+  /// サーバーに届くか (画面を引っ張って更新したとき、届かなければ知らせる)。
+  /// サーバーにつないでいない版は、いつも true。
+  Future<bool> reachServer();
+
   /// 自分だけが入ったペアを作る。
   Future<void> createPair(Pair pair);
 
@@ -164,6 +168,9 @@ abstract class WholeAppRepository implements AppRepository {
 
   @override
   bool get canJoinByCode => false;
+
+  @override
+  Future<bool> reachServer() async => true;
 
   @override
   Future<void> joinPair({required String code, required String myName}) =>

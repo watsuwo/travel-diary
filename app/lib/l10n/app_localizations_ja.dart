@@ -2192,4 +2192,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String memoryPhotosDeleteTitle(int count) {
     return '$count枚の写真を削除しますか？';
   }
+
+  @override
+  String get refreshOffline => '通信できません。つながると、自動で最新になります。';
 }
