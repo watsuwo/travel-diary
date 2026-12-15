@@ -2331,4 +2331,30 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get refreshOffline =>
       'You\'re offline. Updates will appear when you\'re back online.';
+
+  @override
+  String memoryPhotosFull(int max) {
+    return 'A memory can have up to $max photos.';
+  }
+
+  @override
+  String memoryPhotosTrimmed(int max, int count) {
+    return 'A memory can have up to $max photos. Added $count.';
+  }
+
+  @override
+  String memoryPhotosSending(int done, int total) {
+    return 'Sending photos $done / $total';
+  }
+
+  @override
+  String memoryPhotosStalled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos haven\'t been sent yet',
+      one: '1 photo hasn\'t been sent yet',
+    );
+    return '$_temp0. They\'ll be sent when you\'re online.';
+  }
 }

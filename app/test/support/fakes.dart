@@ -147,6 +147,7 @@ List<Override> testOverrides({
   FakePhotoLibrary? photoLibrary,
   MemoryPhotoKeyStore? photoKeys,
   PhotoStore? photoStore,
+  List<int?>? pickLimits,
   MapViewBuilder? mapView,
   FakeEventService? events,
   PlaceSearch? placeSearch,
@@ -163,7 +164,11 @@ List<Override> testOverrides({
         ),
   ),
   clockProvider.overrideWithValue(clock ?? () => now ?? fixedToday),
-  photoPickerProvider.overrideWithValue(() async => pickedPhotos),
+  // 上限を守らない選ぶ画面 (Android の古いもの) と同じく、渡された上限は記録するだけ
+  photoPickerProvider.overrideWithValue(({int? limit}) async {
+    pickLimits?.add(limit);
+    return pickedPhotos;
+  }),
   appLockStoreProvider.overrideWithValue(lockStore ?? MemoryAppLockStore()),
   authenticatorProvider.overrideWithValue(authenticator ?? FakeAuthenticator()),
   exportDirectoryProvider.overrideWithValue(

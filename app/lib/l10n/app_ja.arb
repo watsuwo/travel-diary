@@ -2989,5 +2989,47 @@
   "refreshOffline": "通信できません。つながると、自動で最新になります。",
   "@refreshOffline": {
     "description": "画面を引っ張って更新したとき、サーバーに届かなかった"
+  },
+  "memoryPhotosFull": "写真は1つの思い出に{max}枚までです。",
+  "@memoryPhotosFull": {
+    "description": "思い出の写真が上限に達していて、もう足せないときの知らせ",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryPhotosTrimmed": "写真は1つの思い出に{max}枚までです。{count}枚を追加しました。",
+  "@memoryPhotosTrimmed": {
+    "description": "選んだ写真が多すぎて、上限までだけ足したときの知らせ",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryPhotosSending": "写真を送っています {done} / {total}",
+  "@memoryPhotosSending": {
+    "description": "思い出の写真を送っている進み具合 (送った枚数 / 送る枚数)",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryPhotosStalled": "送れていない写真が{count}枚あります。つながると送ります。",
+  "@memoryPhotosStalled": {
+    "description": "思い出の写真の一部を、まだ送れていないときの説明",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

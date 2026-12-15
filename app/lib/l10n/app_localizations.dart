@@ -3794,6 +3794,30 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'通信できません。つながると、自動で最新になります。'**
   String get refreshOffline;
+
+  /// 思い出の写真が上限に達していて、もう足せないときの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'写真は1つの思い出に{max}枚までです。'**
+  String memoryPhotosFull(int max);
+
+  /// 選んだ写真が多すぎて、上限までだけ足したときの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'写真は1つの思い出に{max}枚までです。{count}枚を追加しました。'**
+  String memoryPhotosTrimmed(int max, int count);
+
+  /// 思い出の写真を送っている進み具合 (送った枚数 / 送る枚数)
+  ///
+  /// In ja, this message translates to:
+  /// **'写真を送っています {done} / {total}'**
+  String memoryPhotosSending(int done, int total);
+
+  /// 思い出の写真の一部を、まだ送れていないときの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'送れていない写真が{count}枚あります。つながると送ります。'**
+  String memoryPhotosStalled(int count);
 }
 
 class _AppLocalizationsDelegate
