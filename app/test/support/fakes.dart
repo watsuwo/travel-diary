@@ -422,12 +422,19 @@ class FakePhotoLibrary implements PhotoLibrary {
 
   /// 保存を頼まれた写真のパス。
   final saved = <String>[];
+
+  /// 保存を頼まれた写真の日時 ([saved] と同じ順)。
+  final savedAt = <DateTime?>[];
   PhotoSaveResult saveResult = PhotoSaveResult.saved;
 
+  /// 保存の結果を写真のパスで決める (なければ [saveResult])。
+  PhotoSaveResult Function(String path)? resultFor;
+
   @override
-  Future<PhotoSaveResult> saveImage(String path) async {
+  Future<PhotoSaveResult> saveImage(String path, {DateTime? takenAt}) async {
     saved.add(path);
-    return saveResult;
+    savedAt.add(takenAt);
+    return resultFor?.call(path) ?? saveResult;
   }
 }
 

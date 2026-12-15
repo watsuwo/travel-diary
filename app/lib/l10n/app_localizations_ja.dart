@@ -2135,4 +2135,61 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get planSyncDetailNote => '端末のカレンダーと同期しています。元のカレンダーで直すと、この予定も変わります。';
+
+  @override
+  String get memoryPhotosSelect => '選択';
+
+  @override
+  String memoryPhotosSelectedCount(int count) {
+    return '$count枚を選択';
+  }
+
+  @override
+  String get memoryPhotosSelectAll => 'すべて選択';
+
+  @override
+  String get memoryPhotosDeselectAll => '選択を解除';
+
+  @override
+  String get memoryPhotosEndSelectTooltip => '選択をやめる';
+
+  @override
+  String get memoryPhotosSave => '保存';
+
+  @override
+  String get memoryPhotosShare => '共有';
+
+  @override
+  String get memorySaveAllPhotos => '写真をすべて保存';
+
+  @override
+  String get memorySharePhotoTooltip => '写真を共有';
+
+  @override
+  String memoryPhotosSaving(int done, int count) {
+    return '保存中 $done / $count';
+  }
+
+  @override
+  String memoryPhotosPreparing(int done, int count) {
+    return '準備中 $done / $count';
+  }
+
+  @override
+  String memoryPhotosSavedCount(int count) {
+    return '$count枚を保存しました';
+  }
+
+  @override
+  String memoryPhotosSavedPartly(int saved, int failed) {
+    return '$saved枚を保存しました。$failed枚は保存できませんでした。';
+  }
+
+  @override
+  String get memoryPhotosOpenFailed => '写真を開けませんでした。通信できる場所で、もう一度試してください。';
+
+  @override
+  String memoryPhotosDeleteTitle(int count) {
+    return '$count枚の写真を削除しますか？';
+  }
 }

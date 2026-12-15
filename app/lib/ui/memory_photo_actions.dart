@@ -1,0 +1,193 @@
+// 思い出の写真を、まとめて端末に保存する・共有する (docs/DESIGN.md「09 思い出の写真: まとめて保存・共有・削除」)。
+// 相手の写真は手元にないので取ってくる。時間がかかるので、進み具合と「やめる」をダイアログで出す。
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../data/photo_library.dart';
+import '../data/share_files.dart';
+import '../domain/models.dart';
+import '../state/app_controller.dart';
+import 'l10n.dart';
+
+/// 端末に保存する写真の日時。思い出の日の正午から、思い出の中の順に 1 秒ずつずらす
+/// (カメラロールで、おでかけの日の写真として、残した順に並ぶように)。
+DateTime memoryPhotoTakenAt(Memory memory, String photo) {
+  final index = memory.photos.indexOf(photo);
+  final d = memory.date;
+  return DateTime(d.year, d.month, d.day, 12, 0, index < 0 ? 0 : index);
+}
+
+/// [photos] を端末の写真ライブラリに保存し、結果をスナックバーで知らせる。
+Future<void> saveMemoryPhotos(
+  BuildContext context,
+  WidgetRef ref,
+  Memory memory,
+  List<String> photos,
+) async {
+  if (photos.isEmpty) return;
+  final l = context.l10n;
+  final messenger = ScaffoldMessenger.of(context);
+  final store = ref.read(photoStoreProvider);
+  final library = ref.read(photoLibraryProvider);
+  var saved = 0;
+  var failed = 0;
+  var denied = false;
+  await _withProgress(
+    context,
+    total: photos.length,
+    label: l.memoryPhotosSaving,
+    run: (progress) async {
+      for (final photo in photos) {
+        if (progress.cancelled) break;
+        PhotoSaveResult result;
+        try {
+          final file = await store.open(photo);
+          result = await library.saveImage(
+            file.path,
+            takenAt: memoryPhotoTakenAt(memory, photo),
+          );
+        } on Object {
+          result = PhotoSaveResult.failed;
+        }
+        switch (result) {
+          case PhotoSaveResult.saved:
+            saved++;
+          case PhotoSaveResult.failed:
+            failed++;
+          case PhotoSaveResult.denied:
+            // 許されていなければ、残りも保存できないので止める
+            denied = true;
+        }
+        if (denied) break;
+        progress.done.value++;
+      }
+    },
+  );
+  messenger
+    ..removeCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(switch ((denied, saved, failed)) {
+          (true, _, _) => l.memoryPhotoSaveDenied,
+          (_, 0, > 0) => l.memoryPhotoSaveFailed,
+          (_, _, > 0) => l.memoryPhotosSavedPartly(saved, failed),
+          (_, 1, _) when photos.length == 1 => l.memoryPhotoSaved,
+          _ => l.memoryPhotosSavedCount(saved),
+        }),
+      ),
+    );
+}
+
+/// [photos] を OS の共有シートで渡す。手元にない写真は先に取ってくる。
+/// [origin] は iPad で共有シートを出す位置。
+Future<void> shareMemoryPhotos(
+  BuildContext context,
+  WidgetRef ref,
+  List<String> photos, {
+  Rect? origin,
+}) async {
+  if (photos.isEmpty) return;
+  final l = context.l10n;
+  final messenger = ScaffoldMessenger.of(context);
+  final store = ref.read(photoStoreProvider);
+  final paths = <String>[];
+  var cancelled = false;
+  await _withProgress(
+    context,
+    total: photos.length,
+    label: l.memoryPhotosPreparing,
+    run: (progress) async {
+      for (final photo in photos) {
+        if (progress.cancelled) break;
+        try {
+          paths.add((await store.open(photo)).path);
+        } on Object {
+          // 取ってこられなかった写真は飛ばし、ほかを渡す
+        }
+        progress.done.value++;
+      }
+      cancelled = progress.cancelled;
+    },
+  );
+  if (cancelled) return;
+  if (paths.isEmpty) {
+    messenger
+      ..removeCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l.memoryPhotosOpenFailed)));
+    return;
+  }
+  await ref.read(shareFilesProvider)(paths, origin);
+}
+
+/// 押したボタンの位置 (iPad で共有シートを出す位置)。
+Rect? originOf(BuildContext context) {
+  final box = context.findRenderObject();
+  if (box is! RenderBox || !box.hasSize) return null;
+  return box.localToGlobal(Offset.zero) & box.size;
+}
+
+class _Progress {
+  final done = ValueNotifier(0);
+  var cancelled = false;
+}
+
+/// 1 枚ずつ進む処理のあいだ、進み具合と「やめる」をダイアログで出す。
+/// 1 枚だけなら、すぐ終わるのでダイアログは出さない。
+Future<void> _withProgress(
+  BuildContext context, {
+  required int total,
+  required String Function(int done, int total) label,
+  required Future<void> Function(_Progress progress) run,
+}) async {
+  final progress = _Progress();
+  if (total <= 1) {
+    await run(progress);
+    return;
+  }
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final l = context.l10n;
+  var open = true;
+  unawaited(
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          key: const Key('memoryPhotos.progress'),
+          content: ValueListenableBuilder(
+            valueListenable: progress.done,
+            builder: (context, done, _) => Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(label(done, total)),
+                const SizedBox(height: 16),
+                LinearProgressIndicator(value: done / total),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              key: const Key('memoryPhotos.progress.cancel'),
+              onPressed: () {
+                progress.cancelled = true;
+                open = false;
+                Navigator.of(context).pop();
+              },
+              child: Text(l.commonCancel),
+            ),
+          ],
+        ),
+      ),
+    ).whenComplete(() => open = false),
+  );
+  try {
+    await run(progress);
+  } finally {
+    // (done は消さない。閉じる途中のダイアログがまだ見ている)
+    if (open) navigator.pop();
+  }
+}

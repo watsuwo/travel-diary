@@ -6,6 +6,7 @@ import '../state/app_controller.dart';
 import 'confirm.dart';
 import 'l10n.dart';
 import 'memory_photo.dart';
+import 'memory_photo_actions.dart';
 
 /// 思い出の写真を大きく見る。横にめくり、つまんで拡大でき、右上から端末の写真ライブラリに保存する。
 /// 見ている 1 枚を右上のごみ箱から消せる (2026-12-11。前は編集の画面を開かないと消せず、消し方が分からなかった)。
@@ -55,8 +56,18 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen> {
     PhotoSaveResult result;
     try {
       // 手元になければ取ってくる (相手の写真)
-      final file = await ref.read(photoStoreProvider).open(_photos[_index]);
-      result = await ref.read(photoLibraryProvider).saveImage(file.path);
+      final photo = _photos[_index];
+      final file = await ref.read(photoStoreProvider).open(photo);
+      final memory = ref
+          .read(appControllerProvider)
+          .value
+          ?.memoryById(widget.memoryId);
+      result = await ref
+          .read(photoLibraryProvider)
+          .saveImage(
+            file.path,
+            takenAt: memory == null ? null : memoryPhotoTakenAt(memory, photo),
+          );
     } on Object {
       result = PhotoSaveResult.failed;
     }
@@ -143,6 +154,18 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen> {
               onPressed: () => Navigator.of(context)
                   .pushReplacement(MaterialPageRoute<void>(builder: detail)),
             ),
+          Builder(
+            builder: (button) => IconButton(
+              key: const Key('photoViewer.share'),
+              tooltip: l.memorySharePhotoTooltip,
+              icon: Icon(Icons.adaptive.share),
+              onPressed: count == 0
+                  ? null
+                  : () => shareMemoryPhotos(context, ref, [
+                      photos[_index],
+                    ], origin: originOf(button)),
+            ),
+          ),
           IconButton(
             key: const Key('photoViewer.save'),
             tooltip: l.memorySavePhotoTooltip,
