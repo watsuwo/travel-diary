@@ -28,6 +28,9 @@ enum NotificationCategory {
 }
 
 class const NotificationSettings({
+  /// 通知を受け取るか (この端末で。オフならサーバーに登録しない)。
+  final bool enabled = true,
+
   /// 種類ごとのオン・オフ。書いていない種類はオン。
   final Map<NotificationCategory, bool> categories = const {},
 
@@ -41,11 +44,13 @@ class const NotificationSettings({
   bool isOn(NotificationCategory c) => categories[c] ?? true;
 
   NotificationSettings copyWith({
+    bool? enabled,
     Map<NotificationCategory, bool>? categories,
     bool? showContent,
     int? promptDismissals,
     DateTime? promptDismissedAt,
   }) => NotificationSettings(
+    enabled: enabled ?? this.enabled,
     categories: categories ?? this.categories,
     showContent: showContent ?? this.showContent,
     promptDismissals: promptDismissals ?? this.promptDismissals,
@@ -88,6 +93,7 @@ class LocalNotificationSettingsStore(final SharedPreferences _prefs)
   NotificationSettings load() {
     final at = _prefs.getInt('${prefix}promptDismissedAt');
     return NotificationSettings(
+      enabled: _prefs.getBool('${prefix}enabled') ?? true,
       categories: {
         for (final c in NotificationCategory.values)
           c: ?_prefs.getBool('${prefix}category.${c.name}'),
@@ -102,6 +108,7 @@ class LocalNotificationSettingsStore(final SharedPreferences _prefs)
 
   @override
   Future<void> save(NotificationSettings s) async {
+    await _prefs.setBool('${prefix}enabled', s.enabled);
     for (final MapEntry(:key, :value) in s.categories.entries) {
       await _prefs.setBool('${prefix}category.${key.name}', value);
     }

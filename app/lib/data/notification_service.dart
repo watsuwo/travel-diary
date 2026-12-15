@@ -38,6 +38,9 @@ abstract interface class NotificationService {
     Map<String, Object?> Function(String timeZone) settings,
   );
 
+  /// この端末の登録を消す (通知を受け取るをオフにしたとき)。ほかに登録した端末がなければ、サーバーの通知の設定も消す。
+  Future<void> unregister();
+
   /// 押された通知の行き先 (home・place:{id} など。notify.ts の routeFor)。起動のきっかけになったものも流す。
   Stream<String> get openedRoutes;
 }
@@ -58,6 +61,9 @@ class NoNotificationService implements NotificationService {
   Future<void> register(
     Map<String, Object?> Function(String timeZone) settings,
   ) async {}
+
+  @override
+  Future<void> unregister() async {}
 
   @override
   Stream<String> get openedRoutes => const Stream.empty();
@@ -129,6 +135,26 @@ class FirebaseNotificationService implements NotificationService {
     } on Object catch (e) {
       // iOS で APNs の設定がまだのときなど。通知が届かないだけなので、ほかは止めない
       debugPrint('通知の登録に失敗した: $e');
+    }
+  }
+
+  @override
+  Future<void> unregister() async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) return;
+    final devices = _db.collection('users/$uid/devices');
+    try {
+      final fid = await _installations.getId();
+      await devices.doc(fid).delete();
+      await _messaging.unregister();
+      // ほかの端末がなければ、通知の設定も消す (時刻で送る通知は、この設定の時間帯で人を選ぶ)
+      if ((await devices.limit(1).get()).docs.isEmpty) {
+        await _db.doc('users/$uid').set({
+          'notifications': FieldValue.delete(),
+        }, SetOptions(merge: true));
+      }
+    } on Object catch (e) {
+      debugPrint('通知の登録を消せなかった: $e');
     }
   }
 

@@ -1134,6 +1134,14 @@
   "@notificationsShowContent": {
     "description": "通知の設定: 通知に場所や予定の名前を出すスイッチ"
   },
+  "notificationsEnabled": "通知を受け取る",
+  "@notificationsEnabled": {
+    "description": "設定の「通知」のいちばん上のスイッチ。オフにすると、この端末に通知が届かなくなる"
+  },
+  "notificationsEnabledDetail": "オフにすると、この端末の登録を消し、通知が届かなくなります。",
+  "@notificationsEnabledDetail": {
+    "description": "「通知を受け取る」のスイッチの下の説明。登録 = 通知の届け先として、この端末をサーバーに書いておくこと"
+  },
   "notificationsShowContentDetail": "オフにすると、場所・予定・思い出の名前を出さずに通知します。アプリロックがオンのときも、名前は出しません。",
   "@notificationsShowContentDetail": {
     "description": "通知の設定: 中身を出すスイッチの説明"

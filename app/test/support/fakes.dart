@@ -387,6 +387,12 @@ class FakeNotificationService implements NotificationService {
     Map<String, Object?> Function(String timeZone) settings,
   ) async => registered.add(settings('Asia/Tokyo'));
 
+  /// unregister を呼んだ回数 (通知を受け取るをオフにした)。
+  var unregistered = 0;
+
+  @override
+  Future<void> unregister() async => unregistered++;
+
   @override
   Stream<String> get openedRoutes => _opened.stream;
 }

@@ -1503,6 +1503,18 @@ abstract class AppLocalizations {
   /// **'通知に中身を出す'**
   String get notificationsShowContent;
 
+  /// 設定の「通知」のいちばん上のスイッチ。オフにすると、この端末に通知が届かなくなる
+  ///
+  /// In ja, this message translates to:
+  /// **'通知を受け取る'**
+  String get notificationsEnabled;
+
+  /// 「通知を受け取る」のスイッチの下の説明。登録 = 通知の届け先として、この端末をサーバーに書いておくこと
+  ///
+  /// In ja, this message translates to:
+  /// **'オフにすると、この端末の登録を消し、通知が届かなくなります。'**
+  String get notificationsEnabledDetail;
+
   /// 通知の設定: 中身を出すスイッチの説明
   ///
   /// In ja, this message translates to:

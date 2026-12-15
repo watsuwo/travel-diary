@@ -193,6 +193,95 @@ void main() {
       expect(categories['questions'], isTrue);
     });
 
+    testWidgets('通知を受け取るをオフにすると、登録を消し、種類を押せなくし、起動しても登録しない', (t) async {
+      final service = FakeNotificationService(
+        current: NotificationPermission.granted,
+      );
+      final store = MemoryNotificationSettingsStore();
+      await t.pumpWidget(
+        testApp(
+          testOverrides(
+            repo: MemoryAppRepository(seededData(withPartner: true)),
+            notifications: service,
+            notificationSettings: store,
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      await openNotificationSettings(t);
+      final before = service.registered.length;
+
+      await t.tap(find.byKey(const Key('notifications.enabled')));
+      await t.pumpAndSettle();
+      expect(store.settings.enabled, isFalse);
+      expect(service.unregistered, 1);
+      // 種類のスイッチは押せない (押しても変わらず、サーバーにも写さない)
+      final partner = find.byKey(const Key('notifications.category.partner'));
+      await t.tap(partner);
+      await t.pumpAndSettle();
+      expect(store.settings.isOn(NotificationCategory.partner), isTrue);
+      expect(
+        t
+            .widget<Switch>(
+              find.descendant(of: partner, matching: find.byType(Switch)),
+            )
+            .onChanged,
+        isNull,
+      );
+      expect(service.registered.length, before);
+
+      // 開き直しても登録しない
+      await t.pumpWidget(const SizedBox());
+      await t.pumpWidget(
+        testApp(
+          testOverrides(
+            repo: MemoryAppRepository(seededData(withPartner: true)),
+            notifications: service,
+            notificationSettings: store,
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(service.registered.length, before);
+
+      // オンに戻すと、登録し直す
+      await openNotificationSettings(t);
+      await t.tap(find.byKey(const Key('notifications.enabled')));
+      await t.pumpAndSettle();
+      expect(store.settings.enabled, isTrue);
+      expect(service.registered.length, before + 1);
+    });
+
+    testWidgets('オフのあいだは、ホームの「通知をオンにする？」を出さない。オンに戻すと許可を聞く', (t) async {
+      final service = FakeNotificationService();
+      final store = MemoryNotificationSettingsStore(
+        const NotificationSettings(enabled: false),
+      );
+      await t.pumpWidget(
+        testApp(
+          testOverrides(
+            repo: MemoryAppRepository(seededData(withPartner: true)),
+            notifications: service,
+            notificationSettings: store,
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(find.byKey(prompt), findsNothing);
+      expect(service.registered, isEmpty);
+
+      await openNotificationSettings(t);
+      // オフのあいだは、許可の案内も出さない
+      expect(
+        find.byKey(const Key('notifications.notDetermined')),
+        findsNothing,
+      );
+      await t.tap(find.byKey(const Key('notifications.enabled')));
+      await t.pumpAndSettle();
+      expect(service.requests, 1);
+      expect(service.registered, hasLength(1));
+    });
+
     testWidgets('中身を出さないにすると、サーバーには中身を出さないと写す', (t) async {
       final service = FakeNotificationService(
         current: NotificationPermission.granted,
