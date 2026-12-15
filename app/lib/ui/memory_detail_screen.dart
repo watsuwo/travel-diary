@@ -20,7 +20,8 @@ import 'theme.dart';
 import 'ticket.dart';
 import 'pull_to_refresh.dart';
 
-/// 思い出の詳細。右上から編集・削除する。写真は選んで、まとめて保存・共有・削除できる。
+/// 思い出の詳細。写真の足す・選ぶ・端末に保存・共有・削除はここでする (編集の画面では写真を変えない)。
+/// 右上の「選択」で写真を選び、下のバーでまとめて操作する。「⋯」は思い出の編集・削除だけ。
 class MemoryDetailScreen extends ConsumerStatefulWidget {
   const MemoryDetailScreen({super.key, required this.memoryId});
 
@@ -51,8 +52,15 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
   ];
 
   Future<void> _save(Memory memory, List<String> photos) async {
-    await saveMemoryPhotos(context, ref, memory, photos);
-    if (mounted) _endSelect();
+    final saved = await saveMemoryPhotos(context, ref, memory, photos);
+    if (!mounted) return;
+    // やめた・保存できなかった写真は選んだままにして、もう一度押せば続きから保存できるようにする
+    final rest = {...?_selected}.difference(saved);
+    if (rest.isEmpty) {
+      _endSelect();
+    } else {
+      setState(() => _selected = rest);
+    }
   }
 
   Future<void> _share(List<String> photos, Rect? origin) async {
@@ -65,7 +73,7 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
     if (!await confirmDelete(
       context,
       title: l.memoryPhotosDeleteTitle(photos.length),
-      body: l.memoryDeleteConfirm,
+      body: l.memoryPhotosDeleteBody,
     )) {
       return;
     }
@@ -126,7 +134,7 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
                 ),
               ),
         // 長押しで、その写真を選んだ状態で選び始める
-        onLongPress: selecting || memory.photos.length < 2
+        onLongPress: selecting
             ? null
             : () => setState(() => _selected = {photo}),
       );
@@ -163,16 +171,19 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
               if (MediaQuery.sizeOf(context).width >= 360 &&
                   MediaQuery.textScalerOf(context).scale(22) < 29)
                 const WalkingPair(PairPose.camera, width: 80),
+              // 写真を選ぶ入口は、いつも見える右上に置く (iOS の写真・Google フォトと同じ)
+              if (memory.photos.isNotEmpty)
+                TextButton(
+                  key: const Key('memory.select'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size(48, 48),
+                  ),
+                  onPressed: () => setState(() => _selected = {}),
+                  child: Text(l.memoryPhotosSelect),
+                ),
               MoreMenu(
                 keyPrefix: 'memory',
-                items: [
-                  if (memory.photos.isNotEmpty)
-                    (
-                      key: const Key('memory.saveAll'),
-                      label: l.memorySaveAllPhotos,
-                      onTap: () => _save(memory, memory.photos),
-                    ),
-                ],
                 onEdit: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => MakeMemoryScreen(editing: memory),
@@ -215,113 +226,112 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
                 child: CustomScrollView(
                   physics: refreshPhysics,
                   slivers: [
-                    if (memory.photos.isNotEmpty)
-                      SliverToBoxAdapter(
-                        child: AspectRatio(
-                          aspectRatio: 16 / 10,
-                          child: tile(0),
-                        ),
-                      ),
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-                      sliver: SliverList.list(
-                        children: [
-                          TicketDate(memory.date, size: 23, withYear: true),
-                          const SizedBox(height: 8),
-                          Text(
-                            memory.title,
-                            style: theme.textTheme.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          if (places.isNotEmpty) ...[
-                            SectionHeading(
-                              l.memoryPlaceHeading,
-                              padding: const EdgeInsets.fromLTRB(0, 20, 0, 4),
-                            ),
-                            for (final place in places)
-                              _PlaceRow(
-                                key: Key('memory.place.${place.id}'),
-                                name: place.name,
-                                onTap: () => Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) =>
-                                        PlaceDetailScreen(placeId: place.id),
-                                  ),
-                                ),
-                              ),
-                          ],
-                          if (!selecting) ...[
-                            const SizedBox(height: 22),
-                            if (memory.photos.isEmpty)
-                              _AddPhotoFrame(onTap: addPhoto)
-                            else
-                              OutlinedButton.icon(
-                                key: const Key('memory.addPhoto'),
-                                style: OutlinedButton.styleFrom(
-                                  minimumSize: const Size(0, 48),
-                                  shape: const StadiumBorder(),
-                                ),
-                                icon: const Icon(Icons.add_a_photo_outlined),
-                                label: Text(l.memoriesAddPhotoTooltip),
-                                onPressed: addPhoto,
-                              ),
-                            PhotoUploadProgressBar(
-                              memoryId: memory.id,
-                              padding: const EdgeInsets.only(top: 12),
-                            ),
-                          ],
-                          if (memory.photos.length > 1)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 20),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: SectionHeading(
-                                      l.memoriesPhotoCount(
-                                        memory.photos.length,
-                                      ),
-                                      padding: const EdgeInsets.fromLTRB(
-                                        0,
-                                        8,
-                                        0,
-                                        8,
-                                      ),
-                                    ),
-                                  ),
-                                  if (!selecting)
-                                    TextButton(
-                                      key: const Key('memory.select'),
-                                      style: TextButton.styleFrom(
-                                        minimumSize: const Size(48, 48),
-                                      ),
-                                      onPressed: () =>
-                                          setState(() => _selected = {}),
-                                      child: Text(l.memoryPhotosSelect),
-                                    ),
-                                ],
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    // 2 枚目からは、縦にスクロールする 3 列の一覧 (2026-12-14。前は横にめくる帯で、
-                    // 枚数が多いと端まで送るのが大変だった)。見えるところだけ読み込む
-                    if (memory.photos.length > 1)
+                    // 選んでいるときは、写真だけを同じ大きさの一覧に並べる (上の大きな 1 枚も同じ一覧に入れ、
+                    // 「すべて選択」で何が選ばれるかが見て分かるように。題や行った場所は隠す)
+                    if (selecting)
                       SliverPadding(
                         key: const Key('memory.photos'),
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
                         sliver: SliverGrid.builder(
-                          gridDelegate:
-                              const SliverGridDelegateWithMaxCrossAxisExtent(
-                                maxCrossAxisExtent: 160,
-                                mainAxisSpacing: 4,
-                                crossAxisSpacing: 4,
+                          gridDelegate: _grid,
+                          itemCount: memory.photos.length,
+                          itemBuilder: (_, i) => tile(i, thumbnail: true),
+                        ),
+                      )
+                    else ...[
+                      if (memory.photos.isNotEmpty)
+                        SliverToBoxAdapter(
+                          child: AspectRatio(
+                            aspectRatio: 16 / 10,
+                            child: tile(0),
+                          ),
+                        ),
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                        sliver: SliverList.list(
+                          children: [
+                            TicketDate(memory.date, size: 23, withYear: true),
+                            const SizedBox(height: 8),
+                            Text(
+                              memory.title,
+                              style: theme.textTheme.headlineSmall?.copyWith(
+                                fontWeight: FontWeight.w800,
                               ),
-                          itemCount: memory.photos.length - 1,
-                          itemBuilder: (_, i) => tile(i + 1, thumbnail: true),
+                            ),
+                            if (places.isNotEmpty) ...[
+                              SectionHeading(
+                                l.memoryPlaceHeading,
+                                padding: const EdgeInsets.fromLTRB(0, 20, 0, 4),
+                              ),
+                              for (final place in places)
+                                _PlaceRow(
+                                  key: Key('memory.place.${place.id}'),
+                                  name: place.name,
+                                  onTap: () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) =>
+                                          PlaceDetailScreen(placeId: place.id),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                            ...[
+                              const SizedBox(height: 22),
+                              if (memory.photos.isEmpty)
+                                _AddPhotoFrame(onTap: addPhoto)
+                              else
+                                OutlinedButton.icon(
+                                  key: const Key('memory.addPhoto'),
+                                  style: OutlinedButton.styleFrom(
+                                    minimumSize: const Size(0, 48),
+                                    shape: const StadiumBorder(),
+                                  ),
+                                  icon: const Icon(Icons.add_a_photo_outlined),
+                                  label: Text(l.memoriesAddPhotoTooltip),
+                                  onPressed: addPhoto,
+                                ),
+                              PhotoUploadProgressBar(
+                                memoryId: memory.id,
+                                padding: const EdgeInsets.only(top: 12),
+                              ),
+                            ],
+                            if (memory.photos.length > 1)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 20),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: SectionHeading(
+                                        l.memoriesPhotoCount(
+                                          memory.photos.length,
+                                        ),
+                                        padding: const EdgeInsets.fromLTRB(
+                                          0,
+                                          8,
+                                          0,
+                                          8,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
                         ),
                       ),
+                      // 2 枚目からは、縦にスクロールする 3 列の一覧 (2026-12-14。前は横にめくる帯で、
+                      // 枚数が多いと端まで送るのが大変だった)。見えるところだけ読み込む
+                      if (memory.photos.length > 1)
+                        SliverPadding(
+                          key: const Key('memory.photos'),
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          sliver: SliverGrid.builder(
+                            gridDelegate: _grid,
+                            itemCount: memory.photos.length - 1,
+                            itemBuilder: (_, i) => tile(i + 1, thumbnail: true),
+                          ),
+                        ),
+                    ],
                     const SliverToBoxAdapter(child: SizedBox(height: 32)),
                   ],
                 ),
@@ -565,6 +575,13 @@ class _PhotoTile extends StatelessWidget {
     );
   }
 }
+
+/// 写真の 3 列の一覧の並べ方。
+const _grid = SliverGridDelegateWithMaxCrossAxisExtent(
+  maxCrossAxisExtent: 160,
+  mainAxisSpacing: 4,
+  crossAxisSpacing: 4,
+);
 
 /// 一覧の 1 枚を読み込む幅 (画素)。もとの大きさのまま並べると、枚数が多いときにメモリーを使いすぎる。
 int _thumbnailCacheWidth(BuildContext context) =>

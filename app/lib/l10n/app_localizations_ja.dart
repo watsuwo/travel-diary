@@ -404,10 +404,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoryPhotoDeleteTitle => 'この写真を削除しますか？';
 
   @override
-  String get memorySavePhotoTooltip => '写真を保存';
+  String get memorySavePhotoTooltip => '端末に保存';
 
   @override
-  String get memoryPhotoSaved => '写真を保存しました';
+  String memoryPhotoSaved(String date) {
+    return '$dateの写真として、端末に保存しました';
+  }
 
   @override
   String get memoryPhotoSaveDenied => '写真を保存できませんでした。端末の設定で、写真への追加を許可してください。';
@@ -2160,13 +2162,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoryPhotosEndSelectTooltip => '選択をやめる';
 
   @override
-  String get memoryPhotosSave => '保存';
+  String get memoryPhotosSave => '端末に保存';
 
   @override
   String get memoryPhotosShare => '共有';
-
-  @override
-  String get memorySaveAllPhotos => '写真をすべて保存';
 
   @override
   String get memorySharePhotoTooltip => '写真を共有';
@@ -2182,13 +2181,13 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String memoryPhotosSavedCount(int count) {
-    return '$count枚を保存しました';
+  String memoryPhotosSavedCount(String date, int count) {
+    return '$dateの写真として、$count枚を端末に保存しました';
   }
 
   @override
   String memoryPhotosSavedPartly(int saved, int failed) {
-    return '$saved枚を保存しました。$failed枚は保存できませんでした。';
+    return '$saved枚を端末に保存しました。$failed枚は保存できませんでした。';
   }
 
   @override
@@ -2197,6 +2196,14 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String memoryPhotosDeleteTitle(int count) {
     return '$count枚の写真を削除しますか？';
+  }
+
+  @override
+  String get memoryPhotosDeleteBody => 'ふたりの思い出から消え、元に戻せません。端末に保存した写真は残ります。';
+
+  @override
+  String memoryPhotosShareSkipped(int count) {
+    return '$count枚は開けなかったため、共有していません。';
   }
 
   @override

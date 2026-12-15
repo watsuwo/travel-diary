@@ -744,14 +744,14 @@ abstract class AppLocalizations {
   /// 写真を端末の写真ライブラリに保存するボタンのツールチップ (写真を大きく見る画面)
   ///
   /// In ja, this message translates to:
-  /// **'写真を保存'**
+  /// **'端末に保存'**
   String get memorySavePhotoTooltip;
 
-  /// 写真を保存できたときの知らせ
+  /// 1 枚を端末の写真に保存した知らせ。{date} は思い出の日付 (「12月6日(土)」)。写真のアプリでは、この日の写真として並ぶ
   ///
   /// In ja, this message translates to:
-  /// **'写真を保存しました'**
-  String get memoryPhotoSaved;
+  /// **'{date}の写真として、端末に保存しました'**
+  String memoryPhotoSaved(String date);
 
   /// 写真の保存が許可されていないときの知らせ
   ///
@@ -3744,7 +3744,7 @@ abstract class AppLocalizations {
   /// 写真を選んでいるときの下のバー: 端末に保存
   ///
   /// In ja, this message translates to:
-  /// **'保存'**
+  /// **'端末に保存'**
   String get memoryPhotosSave;
 
   /// 写真を選んでいるときの下のバー: 共有シートで送る
@@ -3752,12 +3752,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'共有'**
   String get memoryPhotosShare;
-
-  /// 思い出の詳細の「⋯」: 写真を全部端末に保存
-  ///
-  /// In ja, this message translates to:
-  /// **'写真をすべて保存'**
-  String get memorySaveAllPhotos;
 
   /// 写真を大きく見る画面の右上: 見ている 1 枚を共有
   ///
@@ -3777,16 +3771,16 @@ abstract class AppLocalizations {
   /// **'準備中 {done} / {count}'**
   String memoryPhotosPreparing(int done, int count);
 
-  /// 写真をまとめて保存し終えた知らせ
+  /// 写真をまとめて端末に保存し終えた知らせ。{date} は思い出の日付
   ///
   /// In ja, this message translates to:
-  /// **'{count}枚を保存しました'**
-  String memoryPhotosSavedCount(int count);
+  /// **'{date}の写真として、{count}枚を端末に保存しました'**
+  String memoryPhotosSavedCount(String date, int count);
 
   /// 写真をまとめて保存し、一部が保存できなかった知らせ
   ///
   /// In ja, this message translates to:
-  /// **'{saved}枚を保存しました。{failed}枚は保存できませんでした。'**
+  /// **'{saved}枚を端末に保存しました。{failed}枚は保存できませんでした。'**
   String memoryPhotosSavedPartly(int saved, int failed);
 
   /// 共有する写真を 1 枚も取ってこられなかった
@@ -3800,6 +3794,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{count}枚の写真を削除しますか？'**
   String memoryPhotosDeleteTitle(int count);
+
+  /// 思い出の写真を削除する確認の説明 (1 枚でも何枚でも同じ)
+  ///
+  /// In ja, this message translates to:
+  /// **'ふたりの思い出から消え、元に戻せません。端末に保存した写真は残ります。'**
+  String get memoryPhotosDeleteBody;
+
+  /// 共有するとき、取ってこられなかった写真を飛ばした知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}枚は開けなかったため、共有していません。'**
+  String memoryPhotosShareSkipped(int count);
 
   /// 引っ張って更新が終わったときに、VoiceOver・TalkBack で読み上げる (画面には出さない)
   ///

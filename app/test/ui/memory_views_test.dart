@@ -332,7 +332,8 @@ void main() {
     });
     await t.pumpAndSettle();
     expect(library.saved, hasLength(1));
-    expect(find.text('写真を保存しました'), findsOneWidget);
+    // 写真のアプリでは思い出の日の写真として並ぶので、どの日として保存したかを伝える
+    expect(find.textContaining('の写真として、端末に保存しました'), findsOneWidget);
 
     library.saveResult = PhotoSaveResult.denied;
     await t.runAsync(() async {
@@ -767,7 +768,7 @@ void main() {
         DateTime(2024, 4, 6, 12),
         DateTime(2024, 4, 6, 12, 0, 1),
       ]);
-      expect(find.text('2枚を保存しました'), findsOneWidget);
+      expect(find.text('4月6日(土)の写真として、2枚を端末に保存しました'), findsOneWidget);
       expect(find.byKey(const Key('memory.select')), findsOneWidget);
       expect(find.byKey(const Key('memory.selectBar')), findsNothing);
     });
@@ -825,33 +826,44 @@ void main() {
       expect(find.byKey(const Key('memory.selectBar')), findsNothing);
     });
 
-    testWidgets('「⋯」の「写真をすべて保存」。保存できなかった写真があれば、その枚数も伝える', (t) async {
+    testWidgets('全部を保存するときも「選択」→「すべて選択」。保存できなかった写真は選んだままにする', (t) async {
       final library = FakePhotoLibrary()
         ..resultFor = (path) => path.endsWith('a2.jpg')
             ? PhotoSaveResult.failed
             : PhotoSaveResult.saved;
       await open(t, library: library);
       await openDetail(t);
-
+      // 「⋯」には、もう「写真をすべて保存」はない (思い出の編集・削除だけ)
       await t.tap(find.byKey(const Key('memory.more')));
       await t.pumpAndSettle();
-      await t.tap(find.byKey(const Key('memory.saveAll')));
+      expect(find.byKey(const Key('memory.saveAll')), findsNothing);
+      await t.tapAt(Offset.zero);
+      await t.pumpAndSettle();
+
+      await t.tap(find.byKey(const Key('memory.select')));
+      await t.pumpAndSettle();
+      // 選んでいるあいだは、上の大きな 1 枚も同じ一覧に並べ、題は隠す
+      expect(find.text('初めてのカフェ'), findsNothing);
+      await t.tap(find.text('すべて選択'));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('memory.selected.save')));
       await settle(t);
       expect(library.saved, hasLength(2));
-      expect(find.text('1枚を保存しました。2枚は保存できませんでした。'), findsNothing);
-      expect(find.text('1枚を保存しました。1枚は保存できませんでした。'), findsOneWidget);
+      expect(find.text('1枚を端末に保存しました。1枚は保存できませんでした。'), findsOneWidget);
+      // 保存できなかった 1 枚は選んだまま。もう一度押せば、その 1 枚だけを試せる
+      expect(find.text('1枚を選択'), findsOneWidget);
+      expect(find.byKey(const Key('memory.photo.1.check')), findsOneWidget);
 
-      // 写真への追加が許されていなければ、そこで止めて案内する
+      // 写真への追加が許されていなければ、そこで止めて案内する (選んだまま)
       library
         ..resultFor = null
         ..saveResult = PhotoSaveResult.denied
         ..saved.clear();
-      await t.tap(find.byKey(const Key('memory.more')));
-      await t.pumpAndSettle();
-      await t.tap(find.byKey(const Key('memory.saveAll')));
+      await t.tap(find.byKey(const Key('memory.selected.save')));
       await settle(t);
       expect(library.saved, hasLength(1));
       expect(find.textContaining('写真への追加を許可'), findsOneWidget);
+      expect(find.text('1枚を選択'), findsOneWidget);
     });
 
     testWidgets('大きく見る画面から、見ている 1 枚を共有できる', (t) async {

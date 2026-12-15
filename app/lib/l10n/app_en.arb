@@ -114,8 +114,8 @@
   "memoryDeleteTitle": "Delete the memory \"{title}\" and its photos?",
   "memoryDeleteConfirm": "It will also disappear for your partner. This can't be undone.",
   "memoryPhotoDeleteTitle": "Delete this photo?",
-  "memorySavePhotoTooltip": "Save photo",
-  "memoryPhotoSaved": "Photo saved",
+  "memorySavePhotoTooltip": "Save to device",
+  "memoryPhotoSaved": "Saved to your device as a photo from {date}",
   "memoryPhotoSaveDenied": "Couldn't save the photo. Allow adding photos in your device settings.",
   "memoryPhotoSaveFailed": "Couldn't save the photo. Please try again.",
   "memoryPhotoCounter": "{index} / {count}",
@@ -624,9 +624,8 @@
   "memoryPhotosSelectAll": "Select all",
   "memoryPhotosDeselectAll": "Deselect all",
   "memoryPhotosEndSelectTooltip": "Stop selecting",
-  "memoryPhotosSave": "Save",
+  "memoryPhotosSave": "Save to device",
   "memoryPhotosShare": "Share",
-  "memorySaveAllPhotos": "Save all photos",
   "memorySharePhotoTooltip": "Share photo",
   "memoryPhotosSaving": "Saving {done} / {count}",
   "@memoryPhotosSaving": {
@@ -650,7 +649,7 @@
       }
     }
   },
-  "memoryPhotosSavedCount": "{count, plural, =1{Saved 1 photo} other{Saved {count} photos}}",
+  "memoryPhotosSavedCount": "{count, plural, =1{Saved 1 photo to your device as from {date}} other{Saved {count} photos to your device as from {date}}}",
   "@memoryPhotosSavedCount": {
     "placeholders": {
       "count": {
@@ -658,7 +657,7 @@
       }
     }
   },
-  "memoryPhotosSavedPartly": "Saved {saved}. {failed} couldn't be saved.",
+  "memoryPhotosSavedPartly": "Saved {saved} to your device. {failed} couldn't be saved.",
   "@memoryPhotosSavedPartly": {
     "placeholders": {
       "saved": {
@@ -678,6 +677,8 @@
       }
     }
   },
+  "memoryPhotosDeleteBody": "They'll be removed from your shared memory and can't be restored. Photos saved to your device stay.",
+  "memoryPhotosShareSkipped": "{count, plural, =1{1 photo couldn't be opened and wasn't shared.} other{{count} photos couldn't be opened and weren't shared.}}",
   "refreshDone": "Updated",
   "refreshOffline": "You're offline. Updates will appear when you're back online.",
   "memoryPhotosFull": "A memory can have up to {max} photos.",
