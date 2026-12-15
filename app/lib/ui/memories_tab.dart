@@ -1,7 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../data/photo_picker.dart';
-
 import 'package:material_ui/material_ui.dart';
 
 import '../data/list_settings_store.dart';
@@ -12,6 +10,8 @@ import '../state/app_controller.dart';
 import 'empty_guide.dart';
 import 'format.dart';
 import 'l10n.dart';
+import 'photo_upload_progress.dart';
+import 'memory_photo_actions.dart';
 import 'list_filter_widgets.dart';
 import 'section_heading.dart';
 import 'make_memory_screen.dart' show MakeMemoryScreen;
@@ -492,8 +492,12 @@ class _MemoryRow extends ConsumerWidget {
   final Memory memory;
 
   /// 写真を選んで、そのまま足す (編集の画面を開かない)。
-  Future<void> _addPhotos(WidgetRef ref) async {
-    final picked = await ref.read(photoPickerProvider)();
+  Future<void> _addPhotos(BuildContext context, WidgetRef ref) async {
+    final picked = await pickMemoryPhotos(
+      context,
+      ref,
+      current: memory.photos.length,
+    );
     if (picked.isEmpty) return;
     await ref
         .read(appControllerProvider.notifier)
@@ -635,6 +639,10 @@ class _MemoryRow extends ConsumerWidget {
                           ],
                         ),
                       ],
+                      PhotoUploadProgressBar(
+                        memoryId: memory.id,
+                        padding: const EdgeInsets.only(top: 8),
+                      ),
                     ],
                   ),
                 ),
@@ -651,7 +659,7 @@ class _MemoryRow extends ConsumerWidget {
               tooltip: l.memoriesAddPhotoTooltip,
               color: scheme.primary,
               icon: const Icon(Icons.add_a_photo_outlined),
-              onPressed: () => _addPhotos(ref),
+              onPressed: () => _addPhotos(context, ref),
             ),
           ),
         ],

@@ -2,10 +2,12 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:odekake_techo/ui/app_mark.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/data/photo_library.dart';
+import 'package:odekake_techo/data/photo_store.dart';
 import 'package:odekake_techo/domain/memory_views.dart';
 import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/ui/memory_detail_screen.dart';
@@ -75,6 +77,8 @@ void main() {
     Directory? photoRoot,
     List<String> pickedPhotos = const [],
     List<List<String>>? shared,
+    List<int?>? pickLimits,
+    PhotoStore? photoStore,
   }) async {
     t.view.physicalSize = const Size(390, 844) * 3;
     t.view.devicePixelRatio = 3;
@@ -86,6 +90,8 @@ void main() {
           photoRoot: photoRoot,
           pickedPhotos: pickedPhotos,
           shared: shared,
+          pickLimits: pickLimits,
+          photoStore: photoStore,
           repo:
               repo ??
               MemoryAppRepository(
@@ -524,6 +530,123 @@ void main() {
     expect(m.placeIds, ['aquarium']);
   });
 
+  group('写真は 1 つの思い出に 100 枚まで (ルールで断られて、足した写真が消えないように)', () {
+    Future<MemoryAppRepository> openPenguin(
+      WidgetTester t, {
+      required int photos,
+      required int picking,
+      required List<int?> limits,
+    }) async {
+      final dir = Directory.systemTemp.createTempSync('picked');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final png = base64Decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+      );
+      final picked = [
+        for (var i = 0; i < picking; i++)
+          (File('${dir.path}/new$i.png')..writeAsBytesSync(png)).path,
+      ];
+      final root = Directory.systemTemp.createTempSync('photos');
+      addTearDown(() => root.deleteSync(recursive: true));
+      final repo = MemoryAppRepository(
+        seededData(withPartner: true).copyWith(
+          places: places,
+          memories: [
+            memory(
+              'm3',
+              'ペンギン',
+              DateTime(2024, 4, 20),
+              photos: [for (var i = 0; i < photos; i++) 'old$i.jpg'],
+            ),
+          ],
+        ),
+      );
+      await open(
+        t,
+        repo: repo,
+        photoRoot: root,
+        pickedPhotos: picked,
+        pickLimits: limits,
+      );
+      await t.tap(find.text('ペンギン'));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('memory.addPhoto')));
+      return repo;
+    }
+
+    int photosOf(MemoryAppRepository repo) =>
+        repo.data!.memories.single.photos.length;
+
+    testWidgets('残りの枚数までしか選ばせず、選ぶ画面が守らなくても残りまでにして知らせる', (t) async {
+      final limits = <int?>[];
+      final repo = await openPenguin(t, photos: 98, picking: 5, limits: limits);
+      for (var i = 0; i < 100 && photosOf(repo) == 98; i++) {
+        await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await t.pump();
+      }
+      await t.pump();
+      expect(limits, [2]);
+      expect(photosOf(repo), maxMemoryPhotos);
+      expect(find.text('写真は1つの思い出に100枚までです。2枚を追加しました。'), findsOneWidget);
+    });
+
+    testWidgets('100 枚あれば、選ぶ画面を開かずに知らせる', (t) async {
+      final limits = <int?>[];
+      final repo = await openPenguin(
+        t,
+        photos: 100,
+        picking: 1,
+        limits: limits,
+      );
+      await t.pump();
+      expect(limits, isEmpty);
+      expect(photosOf(repo), 100);
+      expect(find.text('写真は1つの思い出に100枚までです。'), findsOneWidget);
+    });
+  });
+
+  testWidgets('写真を送っているあいだは、詳細とタイムラインに進み具合を出す。送り終わったら消す', (t) async {
+    final root = Directory.systemTemp.createTempSync('photos');
+    addTearDown(() => root.deleteSync(recursive: true));
+    final store = _UploadingStore(root);
+    await open(t, photoStore: store);
+    store.progress.value = {'m3': const PhotoUploadProgress(done: 2, total: 5)};
+    await t.pump();
+    await t.ensureVisible(find.text('ペンギン'));
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('memories.ticket.m3')),
+        matching: find.text('写真を送っています 2 / 5'),
+      ),
+      findsOneWidget,
+    );
+    // ほかの思い出には出さない
+    expect(find.byKey(const Key('photoUpload.m1')), findsNothing);
+
+    await t.tap(find.text('ペンギン'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('photoUpload.m3')), findsOneWidget);
+    expect(
+      t
+          .widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator))
+          .value,
+      0.4,
+    );
+
+    store.progress.value = {
+      'm3': const PhotoUploadProgress(done: 2, total: 5, stalled: true),
+    };
+    await t.pump();
+    expect(find.text('送れていない写真が3枚あります。つながると送ります。'), findsOneWidget);
+
+    store.progress.value = const {};
+    await t.pump();
+    expect(find.byKey(const Key('photoUpload.m3')), findsNothing);
+    expect(find.byKey(const Key('photoUpload.m3.stalled')), findsNothing);
+  });
+
   testWidgets('思い出が 2 年以上にまたがるときは、年で絞り込める。どの見方にも効く', (t) async {
     await open(
       t,
@@ -737,4 +860,14 @@ void main() {
       expect(shared.single.map((p) => p.split('/').last), ['a2.jpg']);
     });
   });
+}
+
+/// 送っている進み具合を、テストから決められる写真の置き場所。
+class _UploadingStore extends LocalPhotoStore {
+  _UploadingStore(super.root);
+
+  final progress = ValueNotifier<Map<String, PhotoUploadProgress>>(const {});
+
+  @override
+  ValueListenable<Map<String, PhotoUploadProgress>> get uploads => progress;
 }

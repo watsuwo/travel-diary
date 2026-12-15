@@ -227,5 +227,43 @@ void main() {
       await s.retryUploads();
       expect(storage.objects, isEmpty);
     });
+    test('思い出ごとに、送った枚数と送る枚数を出す。送れなかったら止まっていると出し、送り終わったら消す', () async {
+      final s = store(root, MemoryPhotoKeyStore({'p1': key}));
+      final seen = <Map<String, PhotoUploadProgress>>[];
+      s.uploads.addListener(() => seen.add(s.uploads.value));
+      final sources = [
+        for (var i = 0; i < 3; i++)
+          (File(
+            p.join(root.path, 'picked$i.jpg'),
+          )..writeAsBytesSync(plain)).path,
+      ];
+      storage.failures = 1 << 30;
+      await s.import(pairId: 'p1', memoryId: 'm1', sources: sources);
+      await s.retryUploads();
+      expect(s.uploads.value, {
+        'm1': const PhotoUploadProgress(done: 0, total: 3, stalled: true),
+      });
+
+      storage.failures = 0;
+      seen.clear();
+      await s.retryUploads();
+      expect(s.uploads.value, isEmpty);
+      expect(seen, [
+        {'m1': const PhotoUploadProgress(done: 0, total: 3)},
+        {'m1': const PhotoUploadProgress(done: 1, total: 3)},
+        {'m1': const PhotoUploadProgress(done: 2, total: 3)},
+        <String, PhotoUploadProgress>{},
+      ]);
+
+      // 次に足したときは 0 から数える
+      storage.failures = 1 << 30;
+      await s.import(
+        pairId: 'p1',
+        memoryId: 'm1',
+        sources: sources.take(1).toList(),
+      );
+      await s.retryUploads();
+      expect(s.uploads.value['m1']?.total, 1);
+    });
   });
 }

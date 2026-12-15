@@ -6,10 +6,35 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/photo_library.dart';
+import '../data/photo_picker.dart';
 import '../data/share_files.dart';
 import '../domain/models.dart';
 import '../state/app_controller.dart';
 import 'l10n.dart';
+
+/// 思い出に足す写真を選ぶ。選べるのは [maxMemoryPhotos] から [current] (いまの枚数) を引いた残りまで
+/// (docs/DESIGN.md「09 思い出の写真: 100 枚まで・送っている進み具合」)。
+/// 残りがなければ選ぶ画面を開かずに知らせ、選ぶ画面が上限を守らなかったら残りまでに切り詰めて知らせる。
+Future<List<String>> pickMemoryPhotos(
+  BuildContext context,
+  WidgetRef ref, {
+  required int current,
+}) async {
+  final l = context.l10n;
+  final messenger = ScaffoldMessenger.of(context);
+  void tell(String text) => messenger
+    ..removeCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(text)));
+  final room = maxMemoryPhotos - current;
+  if (room <= 0) {
+    tell(l.memoryPhotosFull(maxMemoryPhotos));
+    return const [];
+  }
+  final picked = await ref.read(photoPickerProvider)(limit: room);
+  if (picked.length <= room) return picked;
+  tell(l.memoryPhotosTrimmed(maxMemoryPhotos, room));
+  return picked.take(room).toList();
+}
 
 /// 端末に保存する写真の日時。思い出の日の正午から、思い出の中の順に 1 秒ずつずらす
 /// (カメラロールで、おでかけの日の写真として、残した順に並ぶように)。

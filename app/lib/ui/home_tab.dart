@@ -1,7 +1,5 @@
 import 'package:flutter/services.dart';
 
-import '../data/photo_picker.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -21,6 +19,7 @@ import 'birthday_pick.dart';
 import 'format.dart';
 import 'home_hero.dart';
 import 'l10n.dart';
+import 'memory_photo_actions.dart';
 import 'make_memory_screen.dart';
 import 'memory_detail_screen.dart';
 import 'memory_photo.dart';
@@ -171,7 +170,11 @@ class HomeTab extends ConsumerWidget {
                 pair.names[m.createdBy] ?? l.placePartnerFallback,
               ),
               onTap: () async {
-                final picked = await ref.read(photoPickerProvider)();
+                final picked = await pickMemoryPhotos(
+                  context,
+                  ref,
+                  current: m.photos.length,
+                );
                 if (picked.isEmpty) return;
                 await ref
                     .read(appControllerProvider.notifier)
