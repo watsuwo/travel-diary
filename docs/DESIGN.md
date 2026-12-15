@@ -1507,6 +1507,7 @@ flowchart LR
 
 - 何をだれにどの文で送るかは `firebase/functions/src/notify.ts`(テストは `notify.test.ts`)、送るのは `notifications.ts`。時刻で送るものの決まりは `schedule.ts`(記念日・1年前の今日の数え方はアプリと同じ。テストは `schedule.test.ts`)、送るのは `scheduledNotifications.ts`。アプリは `lib/data/notification_service.dart`・`lib/state/notification_controller.dart`
 - 端末は Firebase のインストール ID(FID)で登録する(`users/{uid}/devices/{fid}`)。トークンでの登録は firebase_messaging で非推奨になった
+- 登録が済んだら、FID を読んで端末を書き直す(2026-12-15)。登録が新しくできたときの知らせ(`onRegistered`)だけを待っていて、前に登録が済んでいる端末では知らせが来ず、どの端末も書かれていなかった(通知がどこにも届いていなかった)。送る関数は、端末がないときと、送れなかった理由の種類もログに残す
 - 押したときの行き先は `data.route`(`home`・`places`・`place:{id}`・`calendar:{yyyy-MM-dd}`・`memory:{id}`・`makeMemory:{planId}`・`events`)。アプリは `lib/domain/notification_route.dart` で読む。知らない行き先はホームを開く
 - iOS で届けるには、人の手で次の 2 つが要る(コードでは済まない)
   - Apple Developer で App ID に Push Notifications を有効にする

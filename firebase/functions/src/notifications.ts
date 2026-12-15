@@ -54,7 +54,11 @@ export async function sendNow(uid: string, kind: NotificationKind, vars: Message
   const settings = parseSettings(settingsRaw ?? (await fs.doc(`users/${uid}`).get()).get('notifications'));
   const devices = await fs.collection(`users/${uid}/devices`).limit(MAX_DEVICES).get();
   const fids = devices.docs.map((d) => d.id);
-  if (fids.length === 0) return;
+  if (fids.length === 0) {
+    // 端末が登録されていない (通知を許可していない・登録に失敗した)。届かない理由を追えるよう残す
+    logger.info('通知を送る端末がない', { kind });
+    return;
+  }
   const { title, body } = buildMessage(kind, vars, { lang: settings.lang, hideContent: settings.hideContent });
   // 保存と予定は 1 つの通知を差し替えて件数を増やす (Android は tag、iOS は apns-collapse-id)
   const tag = kind === 'placeSaved' || kind === 'planAdded' ? kind : undefined;
@@ -72,7 +76,9 @@ export async function sendNow(uid: string, kind: NotificationKind, vars: Message
     ),
   );
   // 中身 (場所の名前など) はログに出さない
-  logger.info('通知を送った', { kind, sent: res.successCount, failed: res.failureCount });
+  // 送れなかった理由 (APNs の鍵がない・端末が使えなくなったなど) を、種類だけ残す
+  const errors = [...new Set(res.responses.flatMap((r) => (!r.success && r.error ? [r.error.code] : [])))];
+  logger.info('通知を送った', { kind, sent: res.successCount, failed: res.failureCount, ...(errors.length > 0 ? { errors } : {}) });
 }
 
 /** 設定でオフなら送らず、夜なら朝まで待たせ、そうでなければすぐ送る。 */

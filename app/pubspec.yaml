@@ -50,6 +50,8 @@ dependencies:
   # プッシュ通知。iOS の Firebase SDK の版 (firebase_storage 14.1.0 などと同じ 13.2.0) をそろえるため、版を固定する。
   # ほかの Firebase のパッケージを上げるときに、いっしょに上げる
   firebase_messaging: 17.1.0
+  # 通知を受け取る端末の ID (Firebase のインストール ID)。firebase_messaging 17.1.0 と同じ日に出た版に固定する
+  firebase_app_installations: 0.5.2
   flutter_timezone: ^5.1.1
   photo_manager: ^3.12.0
   firebase_app_check: 0.5.2
