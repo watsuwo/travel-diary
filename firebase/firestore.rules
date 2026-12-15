@@ -100,7 +100,10 @@ service cloud.firestore {
           !('pairId' in request.resource.data) ||
           (request.resource.data.pairId is string &&
             request.auth.uid in getAfter(/databases/$(database)/documents/pairs/$(request.resource.data.pairId)).data.members)) &&
-        (!changedKeys().hasAny(['notifications']) || request.resource.data.notifications is map);
+        // notifications は消してもよい (通知を受け取るをオフにしたとき)
+        (!changedKeys().hasAny(['notifications']) ||
+          !('notifications' in request.resource.data) ||
+          request.resource.data.notifications is map);
 
       // 通知を受け取る端末 { platform, updatedAt }。文書の id は Firebase のインストール ID (FID)。本人だけ。
       // 通知のまとめの状態 (notifyState)・夜のあいだにためた通知 (notifyQueue) は Cloud Functions だけが使うので、ここに書かない (読めも書けもしない)

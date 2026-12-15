@@ -244,6 +244,8 @@
   "notificationsCategoryQuestions": "Today's question",
   "notificationsCategoryOnThisDay": "A year ago today",
   "notificationsShowContent": "Show details in notifications",
+  "notificationsEnabled": "Receive notifications",
+  "notificationsEnabledDetail": "When off, this device's registration is removed and no notifications arrive.",
   "notificationsShowContentDetail": "When off, notifications don't include place or plan names. They're never shown while app lock is on.",
   "notificationPromptTitle": "Get notified when {name} saves a place?",
   "notificationPromptBody": "We'll let you know when places, plans or memories are added. Nothing at night; it's sent together in the morning.",

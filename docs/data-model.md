@@ -94,7 +94,7 @@ crawlRuns/{runId}                        巡回の記録
 | 項目 | 型 | 意味 | 書く |
 | --- | --- | --- | --- |
 | `pairId` | 文字列 | 入っているペア。自分が members にいるペアだけ書ける。関数はこれを信じず、`members` で探す | アプリ・`joinPair` |
-| `notifications` | map | 通知の設定 `{ lang, timeZone, hideContent, categories: { 種類: bool } }` | アプリ |
+| `notifications` | map | 通知の設定 `{ lang, timeZone, hideContent, categories: { 種類: bool } }`。「通知を受け取る」をオフにして、ほかに登録した端末がなければ消す | アプリ |
 
 `devices/{fid}`: `platform`(`ios`・`android`)・`updatedAt`。文書の ID は Firebase のインストール ID。1 人 10 台まで送る。
 

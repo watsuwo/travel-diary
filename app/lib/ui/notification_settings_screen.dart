@@ -93,6 +93,7 @@ class _NotificationSettingsScreenState
   Widget build(BuildContext context) {
     final state = ref.watch(notificationsProvider);
     final ctrl = ref.read(notificationsProvider.notifier);
+    final enabled = state.settings.enabled;
     final l = context.l10n;
     // 相手の呼び名 (まだ加わっていなければ「相手」)
     final data = ref.watch(appControllerProvider).value;
@@ -104,7 +105,25 @@ class _NotificationSettingsScreenState
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [
-          if (state.permission == NotificationPermission.denied)
+          // いちばん上に、通知をまとめてオン・オフするスイッチ。オフなら、この端末の登録を消す
+          Padding(
+            padding: const EdgeInsets.only(top: 8, bottom: 4),
+            child: SettingsGroup([
+              SettingsRow(
+                key: const Key('notifications.enabled'),
+                icon: Icons.notifications_none,
+                title: l.notificationsEnabled,
+                subtitle: l.notificationsEnabledDetail,
+                onTap: () => ctrl.setEnabled(on: !enabled),
+                trailing: Switch(
+                  value: enabled,
+                  onChanged: (on) => ctrl.setEnabled(on: on),
+                ),
+              ),
+            ]),
+          ),
+          // 許可の案内は、通知を受け取るときだけ
+          if (enabled && state.permission == NotificationPermission.denied)
             _Banner(
               key: const Key('notifications.denied'),
               text: l.notificationsDenied,
@@ -112,7 +131,8 @@ class _NotificationSettingsScreenState
               // 端末の設定のこのアプリの画面 (通知のスイッチもここにある)
               onPressed: () => ref.read(calendarSourceProvider).openSettings(),
             )
-          else if (state.permission == NotificationPermission.notDetermined)
+          else if (enabled &&
+              state.permission == NotificationPermission.notDetermined)
             _Banner(
               key: const Key('notifications.notDetermined'),
               text: l.notificationsNotDetermined,
@@ -125,20 +145,27 @@ class _NotificationSettingsScreenState
             l.notificationsKindsHeading,
             padding: const EdgeInsets.fromLTRB(4, 8, 4, 10),
           ),
-          SettingsGroup([
-            for (final c in NotificationCategory.values)
-              SettingsRow(
-                key: Key('notifications.category.${c.name}'),
-                icon: _icon(c),
-                title: _label(l, c, partner),
-                subtitle: _detail(l, c, partner),
-                onTap: () => ctrl.setCategory(c, on: !state.settings.isOn(c)),
-                trailing: Switch(
-                  value: state.settings.isOn(c),
-                  onChanged: (on) => ctrl.setCategory(c, on: on),
+          _Dim(
+            enabled: enabled,
+            child: SettingsGroup([
+              for (final c in NotificationCategory.values)
+                SettingsRow(
+                  key: Key('notifications.category.${c.name}'),
+                  icon: _icon(c),
+                  title: _label(l, c, partner),
+                  subtitle: _detail(l, c, partner),
+                  onTap: enabled
+                      ? () => ctrl.setCategory(c, on: !state.settings.isOn(c))
+                      : null,
+                  trailing: Switch(
+                    value: state.settings.isOn(c),
+                    onChanged: enabled
+                        ? (on) => ctrl.setCategory(c, on: on)
+                        : null,
+                  ),
                 ),
-              ),
-          ]),
+            ]),
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
             child: Text(
@@ -149,23 +176,42 @@ class _NotificationSettingsScreenState
             ),
           ),
           SectionHeading(l.notificationsStyleHeading),
-          SettingsGroup([
-            SettingsRow(
-              key: const Key('notifications.showContent'),
-              icon: Icons.visibility_outlined,
-              title: l.notificationsShowContent,
-              subtitle: l.notificationsShowContentDetail,
-              onTap: () => ctrl.setShowContent(on: !state.settings.showContent),
-              trailing: Switch(
-                value: state.settings.showContent,
-                onChanged: (on) => ctrl.setShowContent(on: on),
+          _Dim(
+            enabled: enabled,
+            child: SettingsGroup([
+              SettingsRow(
+                key: const Key('notifications.showContent'),
+                icon: Icons.visibility_outlined,
+                title: l.notificationsShowContent,
+                subtitle: l.notificationsShowContentDetail,
+                onTap: enabled
+                    ? () => ctrl.setShowContent(on: !state.settings.showContent)
+                    : null,
+                trailing: Switch(
+                  value: state.settings.showContent,
+                  onChanged: enabled
+                      ? (on) => ctrl.setShowContent(on: on)
+                      : null,
+                ),
               ),
-            ),
-          ]),
+            ]),
+          ),
         ],
       ),
     );
   }
+}
+
+/// 通知を受け取るがオフのあいだ、種類のスイッチを薄くする (押せないことが分かるように)。
+class _Dim extends StatelessWidget {
+  const _Dim({required this.enabled, required this.child});
+
+  final bool enabled;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      Opacity(opacity: enabled ? 1 : 0.5, child: child);
 }
 
 /// 通知がまだ届かないときの案内。設定と同じ形の行 (ベルのアイコン・説明・右に塗りのボタン) を、切符の面の色の面にのせる。

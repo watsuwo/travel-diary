@@ -64,6 +64,17 @@ class NotificationController extends Notifier<NotificationState> {
     state.settings.copyWith(categories: {...state.settings.categories, c: on}),
   );
 
+  /// 通知を受け取るかを切り替える。オフならこの端末の登録を消し、オンなら (許可をまだ聞いていなければ聞いて) 登録し直す。
+  Future<void> setEnabled({required bool on}) async {
+    await _save(state.settings.copyWith(enabled: on), sync: false);
+    if (!on) return _service.unregister();
+    if (state.permission == NotificationPermission.notDetermined) {
+      await requestPermission();
+    } else {
+      await _sync();
+    }
+  }
+
   Future<void> setShowContent({required bool on}) =>
       _save(state.settings.copyWith(showContent: on));
 
@@ -80,6 +91,7 @@ class NotificationController extends Notifier<NotificationState> {
   /// 「あとで」で閉じたら 7 日は出さず、2 回閉じたらもう出さない。
   bool shouldShowPrompt({required bool pairComplete}) {
     if (!pairComplete ||
+        !state.settings.enabled ||
         state.permission != NotificationPermission.notDetermined) {
       return false;
     }
@@ -97,11 +109,15 @@ class NotificationController extends Notifier<NotificationState> {
     if (sync) await _sync();
   }
 
-  Future<void> _sync() => _service.register(
-    (timeZone) => state.settings.toServer(
-      lang: _lang,
-      timeZone: timeZone,
-      appLock: ref.read(appLockProvider).enabled,
-    ),
-  );
+  /// サーバーに登録する。通知を受け取るをオフにしていれば何もしない。
+  Future<void> _sync() async {
+    if (!state.settings.enabled) return;
+    await _service.register(
+      (timeZone) => state.settings.toServer(
+        lang: _lang,
+        timeZone: timeZone,
+        appLock: ref.read(appLockProvider).enabled,
+      ),
+    );
+  }
 }

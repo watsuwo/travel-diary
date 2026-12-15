@@ -500,6 +500,15 @@ describe('firestore.rules', () => {
       await assertSucceeds(db(ALICE).doc(`users/${ALICE}`).set({ notifications: { lang: 'ja', hideContent: true } }, { merge: true }));
       await assertFails(db(BOB).doc(`users/${ALICE}`).get());
     });
+
+    it('通知を受け取るをオフにしたら、本人は通知の設定と端末を消せる。相手は消せない', async () => {
+      await assertSucceeds(db(ALICE).doc(`users/${ALICE}`).set({ notifications: { lang: 'ja' } }, { merge: true }));
+      await assertSucceeds(db(ALICE).doc(`users/${ALICE}/devices/fid1`).set({ platform: 'ios', updatedAt: now() }));
+      await assertFails(db(BOB).doc(`users/${ALICE}`).set({ notifications: firebase.firestore.FieldValue.delete() }, { merge: true }));
+      await assertFails(db(BOB).doc(`users/${ALICE}/devices/fid1`).delete());
+      await assertSucceeds(db(ALICE).doc(`users/${ALICE}/devices/fid1`).delete());
+      await assertSucceeds(db(ALICE).doc(`users/${ALICE}`).set({ notifications: firebase.firestore.FieldValue.delete() }, { merge: true }));
+    });
   });
 
   // アプリを通さず、Firestore に直接書かれたとき (App-to-Backend 攻撃。docs/security.md)。

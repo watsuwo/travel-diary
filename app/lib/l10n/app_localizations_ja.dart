@@ -881,6 +881,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get notificationsShowContent => '通知に中身を出す';
 
   @override
+  String get notificationsEnabled => '通知を受け取る';
+
+  @override
+  String get notificationsEnabledDetail => 'オフにすると、この端末の登録を消し、通知が届かなくなります。';
+
+  @override
   String get notificationsShowContentDetail =>
       'オフにすると、場所・予定・思い出の名前を出さずに通知します。アプリロックがオンのときも、名前は出しません。';
 
