@@ -9,7 +9,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/nearby_places.dart';
 import '../data/photo_library.dart';
-import '../data/photo_picker.dart';
 import '../domain/models.dart';
 import '../domain/photo_candidates.dart';
 import '../domain/planning.dart';
@@ -19,6 +18,7 @@ import 'confirm.dart';
 import 'diary_calendar.dart';
 import 'format.dart';
 import 'l10n.dart';
+import 'memory_photo_actions.dart';
 import 'memory_photo.dart';
 import 'pick_field.dart';
 import 'place_field.dart';
@@ -141,8 +141,12 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
     super.dispose();
   }
 
+  /// いま思い出に入る写真の枚数 (残す・候補から選んだ・足した)。[maxMemoryPhotos] まで。
+  int get _photoCount => _kept.length + _chosen.length + _photos.length;
+
   Future<void> _pickPhotos() async {
-    final picked = await ref.read(photoPickerProvider)();
+    final picked = await pickMemoryPhotos(context, ref, current: _photoCount);
+    if (!mounted) return;
     setState(() => _photos.addAll(picked));
   }
 
@@ -627,9 +631,19 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
     if (add == true && mounted && !_chosen.contains(id)) _toggle(id);
   }
 
-  void _toggle(String id) => setState(
-    () => _chosen.contains(id) ? _chosen.remove(id) : _chosen.add(id),
-  );
+  void _toggle(String id) {
+    if (!_chosen.contains(id) && _photoCount >= maxMemoryPhotos) {
+      ScaffoldMessenger.of(context)
+        ..removeCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(context.l10n.memoryPhotosFull(maxMemoryPhotos)),
+          ),
+        );
+      return;
+    }
+    setState(() => _chosen.contains(id) ? _chosen.remove(id) : _chosen.add(id));
+  }
 }
 
 /// 残す写真の 1 枚 (96 の四角)。右上の「×」で外す。

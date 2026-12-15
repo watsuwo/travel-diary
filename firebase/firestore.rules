@@ -238,7 +238,7 @@ service cloud.firestore {
           request.resource.data.get('placeIds', []).size() <= 30 &&
           (request.resource.data.get('placeIds', []).size() == 0 || request.resource.data.placeIds[0] is string) &&
           request.resource.data.get('photos', []) is list &&
-          request.resource.data.get('photos', []).size() <= 100;
+          request.resource.data.get('photos', []).size() <= 500;
         allow delete: if writable();
       }
 

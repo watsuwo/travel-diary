@@ -13,7 +13,37 @@ import '../domain/ids.dart';
 import 'photo_cipher.dart';
 import 'photo_key_store.dart';
 
+/// 1 つの思い出の、送っている写真の進み具合。送り終わった写真は [done]、送る写真の全部は [total]。
+/// 思い出に写真を足すたびに [total] が増え、送り終わる (まだ送っていない写真がなくなる) と 0 からやり直す。
+class const PhotoUploadProgress({
+  required final int done,
+  required final int total,
+
+  /// 最後に送ろうとしたとき送れなかった (圏外・鍵がないなど)。次の機会 (起動・アプリに戻る・引っ張る) に送り直す。
+  final bool stalled = false,
+}) {
+  /// まだ送っていない枚数。
+  int get remaining => total - done;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PhotoUploadProgress &&
+      other.done == done &&
+      other.total == total &&
+      other.stalled == stalled;
+
+  @override
+  int get hashCode => Object.hash(done, total, stalled);
+
+  @override
+  String toString() =>
+      'PhotoUploadProgress($done / $total${stalled ? ', stalled' : ''})';
+}
+
 abstract interface class PhotoStore {
+  /// 思い出ごとの、送っている写真の進み具合 (思い出の ID → 進み具合)。送る写真がない思い出は入らない。
+  ValueListenable<Map<String, PhotoUploadProgress>> get uploads;
+
   /// [sources] (選んだ写真のパス) を写し、思い出に保存するパスを返す。
   /// 名前は写真ごとのランダムな ID にする (ふたりが同時に足しても、同じ名前で上書きし合わないように)。
   Future<List<String>> import({
@@ -54,6 +84,13 @@ class LocalPhotoStore(
   /// アプリのフォルダ (getApplicationDocumentsDirectory)。
   final Directory root,
 ) implements PhotoStore {
+  /// 端末の中だけに置くので、送るものはない。
+  @override
+  ValueListenable<Map<String, PhotoUploadProgress>> get uploads => _noUploads;
+  static final _noUploads = ValueNotifier<Map<String, PhotoUploadProgress>>(
+    const {},
+  );
+
   @override
   Future<List<String>> import({
     required String pairId,
@@ -189,12 +226,15 @@ class FirebasePhotoStore implements PhotoStore {
   File get _queueFile => File(p.join(root.path, 'photo_uploads.json'));
 
   Future<Set<String>> _readQueue() async {
+    Set<String> paths;
     try {
       final raw = jsonDecode(await _queueFile.readAsString());
-      return {if (raw is List) ...raw.whereType<String>()};
+      paths = {if (raw is List) ...raw.whereType<String>()};
     } on Object {
-      return {}; // まだない・壊れている
+      paths = {}; // まだない・壊れている
     }
+    _setQueued(paths);
+    return paths;
   }
 
   Future<void> _writeQueue(Set<String> paths) async {
@@ -202,6 +242,52 @@ class FirebasePhotoStore implements PhotoStore {
     final temp = File('${_queueFile.path}.part');
     await temp.writeAsString(jsonEncode([...paths]), flush: true);
     await temp.rename(_queueFile.path);
+    _setQueued(paths);
+  }
+
+  // 送っている進み具合 (docs/DESIGN.md「09 思い出の写真: 500 枚まで・送っている進み具合」)。
+  // まだ送っていない枚数は記録 (photo_uploads.json) から数え、送り終わった枚数は思い出ごとにここで数える。
+  final _uploads = ValueNotifier<Map<String, PhotoUploadProgress>>(const {});
+
+  @override
+  ValueListenable<Map<String, PhotoUploadProgress>> get uploads => _uploads;
+
+  /// 記録にある (まだ送っていない) パス。記録を読み書きするたびに写す。
+  Set<String> _queued = const {};
+
+  /// 思い出の ID → この回 (送るものがなくなるまで) に送り終わった枚数。
+  final _sent = <String, int>{};
+
+  /// 最後に送ろうとして送れなかった写真のある思い出。
+  final _stalled = <String>{};
+
+  static String? _memoryOf(String path) =>
+      isStoragePhotoPath(path) ? path.split('/')[3] : null;
+
+  void _setQueued(Set<String> paths) {
+    _queued = paths;
+    _publishUploads();
+  }
+
+  void _publishUploads() {
+    final pending = <String, int>{};
+    for (final path in _queued) {
+      if (_memoryOf(path) case final memoryId?) {
+        pending.update(memoryId, (n) => n + 1, ifAbsent: () => 1);
+      }
+    }
+    // 送るものがなくなった思い出は、次に足したときに 0 から数える
+    _sent.removeWhere((id, _) => !pending.containsKey(id));
+    _stalled.removeWhere((id) => !pending.containsKey(id));
+    final next = {
+      for (final MapEntry(key: id, value: left) in pending.entries)
+        id: PhotoUploadProgress(
+          done: _sent[id] ?? 0,
+          total: (_sent[id] ?? 0) + left,
+          stalled: _stalled.contains(id),
+        ),
+    };
+    if (!mapEquals(next, _uploads.value)) _uploads.value = next;
   }
 
   /// 記録を読み書きする処理を 1 つずつ走らせる (同時に書き換えて、記録をなくさないように)。
@@ -251,6 +337,8 @@ class FirebasePhotoStore implements PhotoStore {
 
   @override
   Future<void> retryUploads() async {
+    // 送り直しているあいだは「送っています」に戻す
+    _stalled.clear();
     final paths = await _locked(_readQueue);
     await Future.wait([
       for (final path in paths) _uploading[path] ??= _uploadOnce(path),
@@ -273,11 +361,20 @@ class FirebasePhotoStore implements PhotoStore {
       await _dequeue((q) => q == path);
       return;
     }
+    final memoryId = _memoryOf(path)!;
     try {
       await _upload(path.split('/')[1], path, local);
-      await _dequeue((q) => q == path);
+      // 送った枚数と記録を一緒に変える (同時に送っている写真の分と、数えずれないように)
+      await _locked(() async {
+        final q = await _readQueue();
+        if (!q.contains(path)) return; // 送っているあいだに思い出から外した
+        _sent.update(memoryId, (n) => n + 1, ifAbsent: () => 1);
+        await _writeQueue({...q}..remove(path));
+      });
     } on Object catch (e, s) {
       // 記録に残し、次の機会 (起動・アプリに戻る・鍵を入れる) に上げ直す
+      _stalled.add(memoryId);
+      _publishUploads();
       _onError(e, s);
     }
   }

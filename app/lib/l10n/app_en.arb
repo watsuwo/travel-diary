@@ -676,5 +676,15 @@
       }
     }
   },
-  "refreshOffline": "You're offline. Updates will appear when you're back online."
+  "refreshOffline": "You're offline. Updates will appear when you're back online.",
+  "memoryPhotosFull": "A memory can have up to {max} photos.",
+  "memoryPhotosTrimmed": "A memory can have up to {max} photos. Added {count}.",
+  "memoryPhotosSending": "Sending photos {done} / {total}",
+  "memoryPhotosStalled": "{count, plural, =1{1 photo hasn't been sent yet} other{{count} photos haven't been sent yet}}. They'll be sent when you're online.",
+  "planAddedBy": "Added by {name}",
+  "planDetailMemory": "Memory",
+  "planDetailMakeMemoryTitle": "Make it a memory?",
+  "planDetailMakeMemoryBody": "Keep the day's photos as a memory for the two of you.",
+  "planDetailSkipped": "You didn't go",
+  "planDetailAddPlace": "Add a place"
 }

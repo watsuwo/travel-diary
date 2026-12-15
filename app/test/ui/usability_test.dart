@@ -59,20 +59,47 @@ void main() {
     expect(find.byKey(const Key('home.hero')), findsOneWidget);
   });
 
-  testWidgets('ホームの次のおでかけを押すと、カレンダーのその日が開く', (t) async {
+  testWidgets('ホームの次のおでかけと今後の予定の行は予定の詳細を、記念日の行はカレンダーのその日を開く', (t) async {
     usePhone(t);
     final repo = MemoryAppRepository(
-      seededData().copyWith(plans: [plan('水族館', DateTime(2024, 6, 8))]),
+      seededData().copyWith(
+        plans: [
+          plan('水族館', DateTime(2024, 6, 8)),
+          plan('花火', DateTime(2024, 7, 20)),
+        ],
+      ),
     );
     await t.pumpWidget(testApp(testOverrides(repo: repo)));
     await t.pumpAndSettle();
+    final ids = {for (final p in repo.data!.plans) p.title: p.id};
 
     await t.tap(find.byKey(const Key('home.nextPlan')));
     await t.pumpAndSettle();
-    // 翌月の 6/8 が選ばれ、その日の予定が下に出る
-    expect(find.text('2024年6月'), findsOneWidget);
-    expect(find.byKey(const Key('calendar.entry.2024-06-08')), findsOneWidget);
-    expect(find.text('水族館'), findsOneWidget);
+    expect(find.byKey(const Key('planDetail.title')), findsOneWidget);
+    expect(find.text('水族館'), findsWidgets);
+    Navigator.of(t.element(find.byKey(const Key('planDetail.title')))).pop();
+    await t.pumpAndSettle();
+
+    final row = find.byKey(Key('home.upcoming.${ids['花火']}'));
+    await t.scrollUntilVisible(
+      row,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await t.tap(row);
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('planDetail.title')), findsOneWidget);
+    expect(find.text('花火'), findsWidgets);
+    Navigator.of(t.element(find.byKey(const Key('planDetail.title')))).pop();
+    await t.pumpAndSettle();
+
+    // 記念日の行は、今までどおりカレンダーのその日 (4/1 に付き合い始めたので、今日 5/1 が 1 か月)
+    final anniversary = find.byKey(const Key('home.nextAnniversary'));
+    await t.ensureVisible(anniversary);
+    await t.tap(anniversary);
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('planDetail.title')), findsNothing);
+    expect(find.text('2024年5月'), findsOneWidget);
   });
 
   testWidgets('タグで絞り込んで 1 件もないときは、そう書き、条件を外せる', (t) async {

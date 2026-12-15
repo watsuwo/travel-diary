@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_app_installations/firebase_app_installations.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -67,11 +68,13 @@ class FirebaseNotificationService implements NotificationService {
     required this._messaging,
     required this._db,
     required this._auth,
+    required this._installations,
   });
 
   final FirebaseMessaging _messaging;
   final FirebaseFirestore _db;
   final FirebaseAuth _auth;
+  final FirebaseInstallations _installations;
   StreamSubscription<String>? _registered;
 
   static NotificationPermission _from(AuthorizationStatus s) => switch (s) {
@@ -120,6 +123,9 @@ class FirebaseNotificationService implements NotificationService {
         (fid) => _saveDevice(uid, fid),
       );
       await _messaging.register();
+      // 前に登録が済んでいる端末では、onRegistered が来ないことがある (iOS は、登録が新しくできたときだけ知らせる)。
+      // そのままだと端末がサーバーに書かれず、通知がどこにも届かない。登録が済んだら、ID を読んで書き直す
+      await _saveDevice(uid, await _installations.getId());
     } on Object catch (e) {
       // iOS で APNs の設定がまだのときなど。通知が届かないだけなので、ほかは止めない
       debugPrint('通知の登録に失敗した: $e');

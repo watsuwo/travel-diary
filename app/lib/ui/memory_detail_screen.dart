@@ -1,7 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../data/photo_picker.dart';
-
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/models.dart';
@@ -13,6 +11,7 @@ import 'l10n.dart';
 import 'make_memory_screen.dart';
 import 'memory_photo.dart';
 import 'memory_photo_actions.dart';
+import 'photo_upload_progress.dart';
 import 'more_menu.dart';
 import 'photo_viewer_screen.dart';
 import 'place_detail_screen.dart';
@@ -93,7 +92,11 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
     final selected = _selected?.intersection(memory.photos.toSet());
     final selecting = selected != null;
     Future<void> addPhoto() async {
-      final picked = await ref.read(photoPickerProvider)();
+      final picked = await pickMemoryPhotos(
+        context,
+        ref,
+        current: memory.photos.length,
+      );
       if (picked.isEmpty || !context.mounted) return;
       final current = ref
           .read(appControllerProvider)
@@ -263,6 +266,10 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
                                 label: Text(l.memoriesAddPhotoTooltip),
                                 onPressed: addPhoto,
                               ),
+                            PhotoUploadProgressBar(
+                              memoryId: memory.id,
+                              padding: const EdgeInsets.only(top: 12),
+                            ),
                           ],
                           if (memory.photos.length > 1)
                             Padding(

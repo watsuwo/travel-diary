@@ -15,6 +15,7 @@ Plan plan({
   String address = '',
   String? startTime = '10:00',
   DateTime? endDate,
+  String createdBy = 'me',
 }) => Plan(
   createdAt: DateTime(2024),
   updatedAt: DateTime(2024),
@@ -22,38 +23,43 @@ Plan plan({
   title: '鎌倉の大仏',
   date: DateTime(2024, 5, 11),
   endDate: endDate,
-  createdBy: 'me',
+  createdBy: createdBy,
   startTime: startTime,
   placeIds: placeIds,
   address: address,
 );
 
-AppData data(Plan p) => seededData(withPartner: true).copyWith(
-  places: [
-    Place(
-      updatedAt: DateTime(2024, 4, 1),
-      id: 'daibutsu',
-      name: '高徳院',
-      address: '神奈川県鎌倉市',
-      location: kamakura,
-      addedBy: 'me',
-      createdAt: DateTime(2024, 4, 1),
-    ),
-  ],
-  plans: [p],
-);
+AppData data(Plan p, {List<Memory> memories = const []}) =>
+    seededData(withPartner: true).copyWith(
+      memories: memories,
+      places: [
+        Place(
+          updatedAt: DateTime(2024, 4, 1),
+          id: 'daibutsu',
+          name: '高徳院',
+          address: '神奈川県鎌倉市',
+          location: kamakura,
+          addedBy: 'me',
+          createdAt: DateTime(2024, 4, 1),
+        ),
+      ],
+      plans: [p],
+    );
 
 void main() {
   Future<MemoryAppRepository> open(
     WidgetTester t,
     Plan p, {
     List<({MapTarget target, bool route})>? opened,
+    List<Memory> memories = const [],
+    DateTime? now,
   }) async {
-    final repo = MemoryAppRepository(data(p));
+    final repo = MemoryAppRepository(data(p, memories: memories));
     await t.pumpWidget(
       testApp(
         testOverrides(
           repo: repo,
+          now: now,
           openedMaps: opened,
           mapView: (_) => const SizedBox.expand(),
         ),
@@ -73,7 +79,7 @@ void main() {
 
   testWidgets('日付と時刻・題・行く場所が並び、場所の名前を押すと場所の詳細', (t) async {
     await open(t, plan());
-    expect(find.text('5月11日(土)  10:00'), findsOneWidget);
+    expect(find.text('5月11日(土)  10:00・あと10日'), findsOneWidget);
     expect(find.text('鎌倉の大仏'), findsOneWidget);
     expect(find.text('行く場所'), findsOneWidget);
     expect(find.text('神奈川県鎌倉市'), findsOneWidget);
@@ -87,7 +93,7 @@ void main() {
 
   testWidgets('何日も続く予定は、初日から最後の日まで', (t) async {
     await open(t, plan(startTime: null, endDate: DateTime(2024, 5, 13)));
-    expect(find.text('5月11日(土)〜5月13日(月)'), findsOneWidget);
+    expect(find.text('5月11日(土)〜5月13日(月)・あと10日'), findsOneWidget);
   });
 
   testWidgets('「地図で見る」「経路」で、場所の位置を地図のアプリで開く', (t) async {
@@ -114,9 +120,87 @@ void main() {
     expect(opened.single.route, isTrue);
   });
 
-  testWidgets('場所も住所もなければ、行く場所の節は出さない', (t) async {
+  testWidgets('場所も住所もなければ、「行く場所を追加」で編集のシートを開く', (t) async {
     await open(t, plan(placeIds: []));
-    expect(find.text('行く場所'), findsNothing);
+    expect(find.text('行く場所'), findsOneWidget);
+    await t.tap(find.byKey(const Key('planDetail.addPlace')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('plan.save')), findsOneWidget);
+  });
+
+  testWidgets('だれが入れたかを出す (自分か、相手の名前)', (t) async {
+    await open(t, plan());
+    expect(find.text('自分が追加'), findsOneWidget);
+  });
+
+  testWidgets('相手が入れた予定は、相手の名前', (t) async {
+    await open(t, plan(createdBy: 'you'));
+    expect(find.text('けんたが追加'), findsOneWidget);
+  });
+
+  group('予定の前と後 (docs/DESIGN.md「予定の詳細で、前と後にすること」)', () {
+    final after = DateTime(2024, 5, 20, 10);
+
+    testWidgets('予定の前は、思い出にするカードを出さない', (t) async {
+      await open(t, plan());
+      expect(find.byKey(const Key('planDetail.makeMemoryCard')), findsNothing);
+    });
+
+    testWidgets('何日も続く予定のあいだは「今日」。始まっていれば思い出にできる', (t) async {
+      await open(
+        t,
+        plan(endDate: DateTime(2024, 5, 13)),
+        now: DateTime(2024, 5, 12, 9),
+      );
+      expect(find.textContaining('・今日'), findsOneWidget);
+      expect(
+        find.byKey(const Key('planDetail.makeMemoryCard')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('終わったら「思い出にする？」。押すと、その予定から思い出を作る画面', (t) async {
+      await open(t, plan(), now: after);
+      expect(find.textContaining('9日前'), findsOneWidget);
+      await t.tap(find.byKey(const Key('planDetail.makeMemory')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('memory.title')), findsOneWidget);
+      expect(find.text('鎌倉の大仏'), findsWidgets);
+    });
+
+    testWidgets('「行かなかった」を押すと、カードの代わりに「行かなかった予定」と、あとから思い出にするボタン', (t) async {
+      await open(t, plan(), now: after);
+      await t.tap(find.byKey(const Key('planDetail.skipMemory')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('planDetail.makeMemoryCard')), findsNothing);
+      expect(find.text('行かなかった予定'), findsOneWidget);
+      expect(find.byKey(const Key('planDetail.makeMemory')), findsOneWidget);
+    });
+
+    testWidgets('思い出にしたら、その思い出を出し、押すと思い出の詳細', (t) async {
+      await open(
+        t,
+        plan(),
+        now: after,
+        memories: [
+          Memory(
+            id: 'm1',
+            title: '大仏さま',
+            date: DateTime(2024, 5, 11),
+            createdBy: 'you',
+            createdAt: DateTime(2024, 5, 12),
+            updatedAt: DateTime(2024, 5, 12),
+            planId: 'p1',
+          ),
+        ],
+      );
+      expect(find.byKey(const Key('planDetail.makeMemoryCard')), findsNothing);
+      expect(find.text('思い出'), findsOneWidget);
+      await t.tap(find.byKey(const Key('planDetail.memory.m1')));
+      await t.pumpAndSettle();
+      expect(find.text('大仏さま'), findsOneWidget);
+      expect(find.byKey(const Key('memory.addPhoto')), findsOneWidget);
+    });
   });
 
   testWidgets('「⋯」の編集でシートが開き、直すと詳細にも出る', (t) async {

@@ -100,8 +100,11 @@ test('文面に「さん」と「マッチ」を使わない (docs/glossary.md)'
 test('押した先: 1 件なら場所、まとめたら一覧', () => {
   assert.equal(routeFor('placeSaved', { placeId: 'p1' }), 'place:p1');
   assert.equal(routeFor('placeSaved', { placeId: 'p1', count: 2 }), 'places');
+  assert.equal(routeFor('planAdded', { date: '2024-05-04', planId: 'plan1' }), 'plan:plan1');
+  assert.equal(routeFor('planAdded', { date: '2024-05-04', planId: 'plan1', count: 2 }), 'calendar:2024-05-04');
   assert.equal(routeFor('planAdded', { date: '2024-05-04' }), 'calendar:2024-05-04');
-  assert.equal(routeFor('makeMemory', { planId: 'plan1' }), 'makeMemory:plan1');
+  assert.equal(routeFor('planTomorrow', { date: '2024-05-04', planId: 'plan1' }), 'plan:plan1');
+  assert.equal(routeFor('makeMemory', { planId: 'plan1' }), 'plan:plan1');
   assert.equal(routeFor('unpaired', {}), 'home');
 });
 
@@ -140,7 +143,7 @@ test('相手と相手の名前', () => {
 test('夜にためた通知は、種類ごとに 1 つにし、保存は件数を足す', () => {
   const merged = mergeQueued([
     { kind: 'placeSaved', vars: { partner: 'さき', place: 'カフェ', count: 1 }, route: 'place:p1', at: 1 },
-    { kind: 'planAdded', vars: { partner: 'さき', plan: '水族館', date: '2024-05-04' }, route: 'calendar:2024-05-04', at: 2 },
+    { kind: 'planAdded', vars: { partner: 'さき', plan: '水族館', date: '2024-05-04' }, route: 'plan:plan1', at: 2 },
     { kind: 'placeSaved', vars: { partner: 'さき', place: 'パン屋', count: 2 }, route: 'places', at: 3 },
   ]);
   assert.equal(merged.length, 2);
@@ -153,7 +156,7 @@ test('夜にためた通知は、種類ごとに 1 つにし、保存は件数�
 test('夜にためた予定は件数を足し、最初の予定の日を開く', () => {
   const merged = mergeQueued([
     { kind: 'planAdded', vars: { partner: 'さき', plan: '水族館', date: '2024-05-04', count: 2 }, route: 'calendar:2024-05-04', at: 1 },
-    { kind: 'planAdded', vars: { partner: 'さき', plan: '映画', date: '2024-05-11', count: 1 }, route: 'calendar:2024-05-11', at: 2 },
+    { kind: 'planAdded', vars: { partner: 'さき', plan: '映画', date: '2024-05-11', count: 1 }, route: 'plan:plan2', at: 2 },
   ]);
   assert.equal(merged.length, 1);
   assert.equal(merged[0].vars.count, 3);

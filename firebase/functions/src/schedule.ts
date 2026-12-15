@@ -179,7 +179,7 @@ export function scheduledFor(
       .filter((p) => p.date === tomorrow)
       .sort((a, b) => (a.startTime ?? '99:99').localeCompare(b.startTime ?? '99:99') || (a.title < b.title ? -1 : 1))[0];
     return plan
-      ? [{ kind: 'planTomorrow', vars: { partner: partnerName, plan: plan.title, date: plan.date, ...(plan.startTime ? { time: plan.startTime } : {}) }, route: routeFor('planTomorrow', { date: plan.date }) }]
+      ? [{ kind: 'planTomorrow', vars: { partner: partnerName, plan: plan.title, date: plan.date, ...(plan.startTime ? { time: plan.startTime } : {}) }, route: routeFor('planTomorrow', { date: plan.date, planId: plan.id }) }]
       : [];
   }
   if (hour !== MORNING_HOUR) return [];

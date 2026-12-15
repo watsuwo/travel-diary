@@ -1,5 +1,6 @@
-• Select photos in a memory to save, share, or delete them together. Tap "Select" above the photos, or long-press a photo.
-• "Save all photos" is now in the memory's menu. Saved photos appear on the day of your outing in your photo library.
-• Share a photo from the full-screen view.
-• Memory photos now scroll vertically in a grid.
-• Pull down on Home, Calendar, Places, Memories and more to refresh. Photos that failed to load are loaded again.
+- New plan details: days left, who added it, and make a memory after the day.
+- Home's next outing, upcoming plans and plan notifications open plan details.
+- Add up to 500 photos to a memory.
+- See upload progress; offline photos are sent once you're back online.
+- Fixed adding photos to an existing memory sometimes failing.
+- Fixed notifications not being delivered.

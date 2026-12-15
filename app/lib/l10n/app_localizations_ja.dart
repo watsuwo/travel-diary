@@ -2195,4 +2195,44 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get refreshOffline => '通信できません。つながると、自動で最新になります。';
+
+  @override
+  String memoryPhotosFull(int max) {
+    return '写真は1つの思い出に$max枚までです。';
+  }
+
+  @override
+  String memoryPhotosTrimmed(int max, int count) {
+    return '写真は1つの思い出に$max枚までです。$count枚を追加しました。';
+  }
+
+  @override
+  String memoryPhotosSending(int done, int total) {
+    return '写真を送っています $done / $total';
+  }
+
+  @override
+  String memoryPhotosStalled(int count) {
+    return '送れていない写真が$count枚あります。つながると送ります。';
+  }
+
+  @override
+  String planAddedBy(String name) {
+    return '$nameが追加';
+  }
+
+  @override
+  String get planDetailMemory => '思い出';
+
+  @override
+  String get planDetailMakeMemoryTitle => '思い出にする？';
+
+  @override
+  String get planDetailMakeMemoryBody => 'その日の写真を、ふたりの思い出に残せます。';
+
+  @override
+  String get planDetailSkipped => '行かなかった予定';
+
+  @override
+  String get planDetailAddPlace => '行く場所を追加';
 }
