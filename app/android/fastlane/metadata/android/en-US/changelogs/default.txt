@@ -1,4 +1,6 @@
-- You can now add up to 500 photos to a memory.
-- While photos are uploading, you can see how many have been sent. When you're offline, the app shows how many are waiting and sends them once you're back online.
-- Fixed an issue where adding photos to an existing memory could fail.
-- Fixed an issue where notifications were not delivered.
+- New plan details: days left, who added it, and make a memory after the day.
+- Home's next outing, upcoming plans and plan notifications open plan details.
+- Add up to 500 photos to a memory.
+- See upload progress; offline photos are sent once you're back online.
+- Fixed adding photos to an existing memory sometimes failing.
+- Fixed notifications not being delivered.
