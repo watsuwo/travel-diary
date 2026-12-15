@@ -1,6 +1,1 @@
-- New plan details: days left, who added it, and make a memory after the day.
-- Home's next outing, upcoming plans and plan notifications open plan details.
-- Add up to 500 photos to a memory.
-- See upload progress; offline photos are sent once you're back online.
-- Fixed adding photos to an existing memory sometimes failing.
-- Fixed notifications not being delivered.
+- Added "Receive notifications" to Notifications in Settings. When off, this device no longer receives notifications.
