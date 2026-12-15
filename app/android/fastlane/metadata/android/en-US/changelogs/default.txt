@@ -1,3 +1,5 @@
-• Import plans from other calendars. Tap "Import from another calendar" when adding a plan, then choose events from your device's calendars or an .ics file from Google Calendar, Lifebear, and more.
-• "Sync plans" in Settings keeps the calendars you choose in sync. Changes there update your plans the next time you open the app. For Google Calendar, add your Google account in your device's settings.
-• When many plans are added at once, your partner gets one notification.
+• Select photos in a memory to save, share, or delete them together. Tap "Select" above the photos, or long-press a photo.
+• "Save all photos" is now in the memory's menu. Saved photos appear on the day of your outing in your photo library.
+• Share a photo from the full-screen view.
+• Memory photos now scroll vertically in a grid.
+• Pull down on Home, Calendar, Places, Memories and more to refresh. Photos that failed to load are loaded again.

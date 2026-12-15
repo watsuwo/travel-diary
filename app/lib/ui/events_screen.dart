@@ -8,6 +8,7 @@ import '../state/event_controller.dart';
 import 'app_mark.dart';
 import 'event_settings_screen.dart';
 import 'event_widgets.dart';
+import 'pull_to_refresh.dart';
 import 'l10n.dart';
 
 /// 12 イベントの一覧 (docs/DESIGN.md「イベント」)。上で開催月 (今月・来月・再来月) を切り替え、ジャンルの札で絞る。
@@ -87,67 +88,71 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
     final shown = genre == null
         ? all
         : all.where((e) => e.genre == genre).toList();
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-      children: [
-        Semantics(
-          label: l.eventsMonthsLabel,
-          container: true,
-          child: SegmentedButton<int>(
-            key: const Key('events.months'),
-            showSelectedIcon: false,
-            segments: [
-              for (final (i, m) in months.indexed)
-                ButtonSegment(
-                  value: i,
-                  label: Text(
-                    DateFormat.MMM(l.localeName).format(m),
-                    key: Key('events.month.$i'),
+    return PullToRefresh(
+      child: ListView(
+        physics: refreshPhysics,
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        children: [
+          Semantics(
+            label: l.eventsMonthsLabel,
+            container: true,
+            child: SegmentedButton<int>(
+              key: const Key('events.months'),
+              showSelectedIcon: false,
+              segments: [
+                for (final (i, m) in months.indexed)
+                  ButtonSegment(
+                    value: i,
+                    label: Text(
+                      DateFormat.MMM(l.localeName).format(m),
+                      key: Key('events.month.$i'),
+                    ),
                   ),
-                ),
-            ],
-            selected: {months.indexOf(month)},
-            onSelectionChanged: (v) => setState(() => _monthIndex = v.first),
-          ),
-        ),
-        if (genres.length > 1) ...[
-          const SizedBox(height: 8),
-          // 札が多いので、折り返さず横にすべらせる 1 行にする (画面の端まで出す)
-          SingleChildScrollView(
-            key: const Key('events.genres'),
-            scrollDirection: Axis.horizontal,
-            clipBehavior: Clip.none,
-            child: Row(
-              children: [
-                for (final (i, g) in genres.indexed) ...[
-                  if (i > 0) const SizedBox(width: 8),
-                  FilterChip(
-                    key: Key('events.genre.${g.name}'),
-                    label: Text(eventGenreLabel(l, g)),
-                    selected: genre == g,
-                    onSelected: (on) => setState(() => _genre = on ? g : null),
-                  ),
-                ],
               ],
+              selected: {months.indexOf(month)},
+              onSelectionChanged: (v) => setState(() => _monthIndex = v.first),
             ),
           ),
-        ],
-        const SizedBox(height: 8),
-        if (shown.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 32),
-            child: Text(
-              l.eventsEmptyMonth,
-              key: const Key('events.none'),
-              textAlign: TextAlign.center,
+          if (genres.length > 1) ...[
+            const SizedBox(height: 8),
+            // 札が多いので、折り返さず横にすべらせる 1 行にする (画面の端まで出す)
+            SingleChildScrollView(
+              key: const Key('events.genres'),
+              scrollDirection: Axis.horizontal,
+              clipBehavior: Clip.none,
+              child: Row(
+                children: [
+                  for (final (i, g) in genres.indexed) ...[
+                    if (i > 0) const SizedBox(width: 8),
+                    FilterChip(
+                      key: Key('events.genre.${g.name}'),
+                      label: Text(eventGenreLabel(l, g)),
+                      selected: genre == g,
+                      onSelected: (on) =>
+                          setState(() => _genre = on ? g : null),
+                    ),
+                  ],
+                ],
+              ),
             ),
-          )
-        else
-          for (final (i, e) in shown.indexed) ...[
-            if (i > 0) const Divider(height: 1),
-            EventRow(event: e, feed: feed),
           ],
-      ],
+          const SizedBox(height: 8),
+          if (shown.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 32),
+              child: Text(
+                l.eventsEmptyMonth,
+                key: const Key('events.none'),
+                textAlign: TextAlign.center,
+              ),
+            )
+          else
+            for (final (i, e) in shown.indexed) ...[
+              if (i > 0) const Divider(height: 1),
+              EventRow(event: e, feed: feed),
+            ],
+        ],
+      ),
     );
   }
 }

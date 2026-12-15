@@ -609,5 +609,72 @@
   "planSyncHeading": "Calendars to sync",
   "planSyncGoogleHint": "To sync Google Calendar, add your Google account in your device's settings.",
   "planSyncDenied": "Calendar access isn't allowed. Allow it in Settings to choose calendars.",
-  "planSyncDetailNote": "Synced with your device's calendar. Changes in the original calendar update this plan."
+  "planSyncDetailNote": "Synced with your device's calendar. Changes in the original calendar update this plan.",
+  "memoryPhotosSelect": "Select",
+  "memoryPhotosSelectedCount": "{count, plural, =1{1 selected} other{{count} selected}}",
+  "@memoryPhotosSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryPhotosSelectAll": "Select all",
+  "memoryPhotosDeselectAll": "Deselect all",
+  "memoryPhotosEndSelectTooltip": "Stop selecting",
+  "memoryPhotosSave": "Save",
+  "memoryPhotosShare": "Share",
+  "memorySaveAllPhotos": "Save all photos",
+  "memorySharePhotoTooltip": "Share photo",
+  "memoryPhotosSaving": "Saving {done} / {count}",
+  "@memoryPhotosSaving": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryPhotosPreparing": "Preparing {done} / {count}",
+  "@memoryPhotosPreparing": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryPhotosSavedCount": "{count, plural, =1{Saved 1 photo} other{Saved {count} photos}}",
+  "@memoryPhotosSavedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryPhotosSavedPartly": "Saved {saved}. {failed} couldn't be saved.",
+  "@memoryPhotosSavedPartly": {
+    "placeholders": {
+      "saved": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryPhotosOpenFailed": "Couldn't open the photos. Connect to the internet and try again.",
+  "memoryPhotosDeleteTitle": "{count, plural, =1{Delete 1 photo?} other{Delete {count} photos?}}",
+  "@memoryPhotosDeleteTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "refreshOffline": "You're offline. Updates will appear when you're back online."
 }

@@ -20,6 +20,7 @@ import 'plan_sheet.dart';
 import 'section_heading.dart';
 import 'theme.dart';
 import 'ticket.dart';
+import 'pull_to_refresh.dart';
 
 /// 07 カレンダー。ふたりの予定と記念日を月の表に出し、その月の予定 (と予定から作っていない思い出) と記念日を、分けて下に並べる。
 /// 今後の予定はホームに出るので、下の一覧は主に「その月に何をしたか」を振り返るのに使う (docs/DESIGN.md「07 カレンダーの一覧」)。
@@ -160,90 +161,94 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
       16.0,
     );
     return Scaffold(
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(side, 0, side, 88),
-        children: [
-          // 月の表はカードにのせず、地の上にそのまま置く
-          DiaryMonthHeader(
-            month: _month,
-            onMonth: (month) => setState(() {
-              _month = month;
-              _selected = month.year == today.year && month.month == today.month
-                  ? today
-                  : month;
-            }),
-            onToday: () => setState(() {
-              _month = DateTime(today.year, today.month);
-              _selected = today;
-            }),
-          ),
-          DiaryMonthGrid(
-            month: _month,
-            today: today,
-            selected: _selected,
-            // 予定から作っていない思い出の日も、ふたりでおでかけした日として予定と同じに塗る
-            planDays: {...planDays, ...memoriesByDay.keys},
-            // 丸の印は、予定の初日と思い出の日だけ
-            planStarts: {
-              for (final p in data.plans) p.date,
-              ...memoriesByDay.keys,
-            },
-            planLinks: planLinks,
-            anniversaryDays: anniversaryDays.keys.toSet(),
-            busyDays: data.busyDays,
-            onSelect: _select,
-          ),
-          _Legend(showBusy: data.busy.isNotEmpty),
-          // 表示している月の予定と思い出を、日付順で並べる。今後の予定はホームに出るので、
-          // ここは主に「その月に何をしたか」を振り返るのに使う (2026-12-10)
-          SectionHeading(l.calendarMonthPlans(formatMonth(l, _month))),
-          if (outingDays.isEmpty)
-            Text(
-              l.calendarNoPlans,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            )
-          else
-            const Divider(),
-          for (final d in outingDays)
-            _DayEntries(
-              // 月の表で日を押したら、その日の予定まで送る
-              key: _dayKey(d),
-              keyPrefix: 'calendar.entry',
-              day: d,
-              holiday: holidayOn(d),
-              children: [
-                for (final p in plansByDay[d] ?? const <Plan>[])
-                  _planTile(context, data, p, today, memoryOfPlan[p.id]),
-                for (final m in memoriesByDay[d] ?? const <Memory>[])
-                  _memoryTile(context, data, m),
-              ],
+      body: PullToRefresh(
+        child: ListView(
+          physics: refreshPhysics,
+          padding: EdgeInsets.fromLTRB(side, 0, side, 88),
+          children: [
+            // 月の表はカードにのせず、地の上にそのまま置く
+            DiaryMonthHeader(
+              month: _month,
+              onMonth: (month) => setState(() {
+                _month = month;
+                _selected =
+                    month.year == today.year && month.month == today.month
+                    ? today
+                    : month;
+              }),
+              onToday: () => setState(() {
+                _month = DateTime(today.year, today.month);
+                _selected = today;
+              }),
             ),
-          // その月の記念日 (付き合った日からの記念日・誕生日など)。なければ節ごと出さない
-          if (specialDays.isNotEmpty) ...[
-            SectionHeading(l.calendarMonthSpecials(formatMonth(l, _month))),
-            const Divider(),
-            for (final d in specialDays)
+            DiaryMonthGrid(
+              month: _month,
+              today: today,
+              selected: _selected,
+              // 予定から作っていない思い出の日も、ふたりでおでかけした日として予定と同じに塗る
+              planDays: {...planDays, ...memoriesByDay.keys},
+              // 丸の印は、予定の初日と思い出の日だけ
+              planStarts: {
+                for (final p in data.plans) p.date,
+                ...memoriesByDay.keys,
+              },
+              planLinks: planLinks,
+              anniversaryDays: anniversaryDays.keys.toSet(),
+              busyDays: data.busyDays,
+              onSelect: _select,
+            ),
+            _Legend(showBusy: data.busy.isNotEmpty),
+            // 表示している月の予定と思い出を、日付順で並べる。今後の予定はホームに出るので、
+            // ここは主に「その月に何をしたか」を振り返るのに使う (2026-12-10)
+            SectionHeading(l.calendarMonthPlans(formatMonth(l, _month))),
+            if (outingDays.isEmpty)
+              Text(
+                l.calendarNoPlans,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              )
+            else
+              const Divider(),
+            for (final d in outingDays)
               _DayEntries(
-                // 予定のない日は、記念日の行まで送る
-                key: outingDays.contains(d) ? null : _dayKey(d),
-                keyPrefix: 'calendar.special',
+                // 月の表で日を押したら、その日の予定まで送る
+                key: _dayKey(d),
+                keyPrefix: 'calendar.entry',
                 day: d,
                 holiday: holidayOn(d),
                 children: [
-                  for (final s in anniversaryDays[d]!)
-                    _Entry(
-                      title: s.label,
-                      icon: s.birthday
-                          ? Icons.cake_outlined
-                          : Icons.flag_outlined,
-                      special: true,
-                    ),
+                  for (final p in plansByDay[d] ?? const <Plan>[])
+                    _planTile(context, data, p, today, memoryOfPlan[p.id]),
+                  for (final m in memoriesByDay[d] ?? const <Memory>[])
+                    _memoryTile(context, data, m),
                 ],
               ),
+            // その月の記念日 (付き合った日からの記念日・誕生日など)。なければ節ごと出さない
+            if (specialDays.isNotEmpty) ...[
+              SectionHeading(l.calendarMonthSpecials(formatMonth(l, _month))),
+              const Divider(),
+              for (final d in specialDays)
+                _DayEntries(
+                  // 予定のない日は、記念日の行まで送る
+                  key: outingDays.contains(d) ? null : _dayKey(d),
+                  keyPrefix: 'calendar.special',
+                  day: d,
+                  holiday: holidayOn(d),
+                  children: [
+                    for (final s in anniversaryDays[d]!)
+                      _Entry(
+                        title: s.label,
+                        icon: s.birthday
+                            ? Icons.cake_outlined
+                            : Icons.flag_outlined,
+                        special: true,
+                      ),
+                  ],
+                ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

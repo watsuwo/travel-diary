@@ -39,7 +39,8 @@ abstract interface class PhotoLibrary {
   Future<void> openSettings();
 
   /// 写真のファイルを、端末の写真ライブラリに保存する。
-  Future<PhotoSaveResult> saveImage(String path);
+  /// [takenAt] を写真の日時にする (保存した日の写真として、今日の写真のあいだに並ばないように)。
+  Future<PhotoSaveResult> saveImage(String path, {DateTime? takenAt});
 }
 
 /// 写真の保存の結果。
@@ -107,7 +108,7 @@ class DevicePhotoLibrary implements PhotoLibrary {
   Future<void> openSettings() => PhotoManager.openSetting();
 
   @override
-  Future<PhotoSaveResult> saveImage(String path) async {
+  Future<PhotoSaveResult> saveImage(String path, {DateTime? takenAt}) async {
     final access = await PhotoManager.requestPermissionExtend(
       requestOption: const PermissionRequestOption(
         iosAccessLevel: IosAccessLevel.addOnly,
@@ -120,6 +121,7 @@ class DevicePhotoLibrary implements PhotoLibrary {
       await PhotoManager.editor.saveImageWithPath(
         path,
         title: p.basename(path),
+        creationDate: takenAt,
       );
       return PhotoSaveResult.saved;
     } on Object {

@@ -22,6 +22,7 @@ import 'photo_viewer_screen.dart';
 import 'ticket.dart';
 import 'app_mark.dart';
 import 'delete_actions.dart';
+import 'pull_to_refresh.dart';
 
 /// 09 思い出。タイムライン (月ごとの見出しを付けた新しい順)・アルバム (写真だけ)・地図 (行った場所) を切り替える。
 /// 見方は覚えず、開くたびにタイムラインから始める (docs/DESIGN.md の「09 思い出: タイムライン・アルバム・思い出マップ」)。
@@ -293,10 +294,13 @@ class _Timeline extends StatelessWidget {
       }
       children.add(_MemoryRow(memory: m));
     }
-    return ListView(
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.only(bottom: 88),
-      children: children,
+    return PullToRefresh(
+      child: ListView(
+        physics: refreshPhysics,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsets.only(bottom: 88),
+        children: children,
+      ),
     );
   }
 }
@@ -332,43 +336,49 @@ class _Album extends StatelessWidget {
         onClear: onShowList,
       );
     }
-    return GridView.builder(
-      key: const Key('memories.album'),
-      padding: const EdgeInsets.fromLTRB(2, 0, 2, 88),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        mainAxisSpacing: 2,
-        crossAxisSpacing: 2,
-      ),
-      itemCount: photos.length,
-      itemBuilder: (context, i) {
-        final (:memory, :index, :path) = photos[i];
-        void openPhoto() => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => PhotoViewerScreen(
-              memoryId: memory.id,
-              initialIndex: index,
-              detailBuilder: (_) => MemoryDetailScreen(memoryId: memory.id),
+    return PullToRefresh(
+      child: GridView.builder(
+        physics: refreshPhysics,
+        key: const Key('memories.album'),
+        padding: const EdgeInsets.fromLTRB(2, 0, 2, 88),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 3,
+          mainAxisSpacing: 2,
+          crossAxisSpacing: 2,
+        ),
+        itemCount: photos.length,
+        itemBuilder: (context, i) {
+          final (:memory, :index, :path) = photos[i];
+          void openPhoto() => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => PhotoViewerScreen(
+                memoryId: memory.id,
+                initialIndex: index,
+                detailBuilder: (_) => MemoryDetailScreen(memoryId: memory.id),
+              ),
             ),
-          ),
-        );
-        // 写真だけでは何か分からないので、思い出の題と日付を読む
-        return Semantics(
-          label: [
-            l.memoriesAlbumPhotoLabel(memory.title, formatDate(l, memory.date)),
-            if (memory.photos.length > 1)
-              l.memoryPhotoLabel(index + 1, memory.photos.length),
-          ].join(l.listSeparator),
-          button: true,
-          excludeSemantics: true,
-          onTap: openPhoto,
-          child: InkWell(
-            key: Key('memories.album.$i'),
+          );
+          // 写真だけでは何か分からないので、思い出の題と日付を読む
+          return Semantics(
+            label: [
+              l.memoriesAlbumPhotoLabel(
+                memory.title,
+                formatDate(l, memory.date),
+              ),
+              if (memory.photos.length > 1)
+                l.memoryPhotoLabel(index + 1, memory.photos.length),
+            ].join(l.listSeparator),
+            button: true,
+            excludeSemantics: true,
             onTap: openPhoto,
-            child: MemoryPhoto(path),
-          ),
-        );
-      },
+            child: InkWell(
+              key: Key('memories.album.$i'),
+              onTap: openPhoto,
+              child: MemoryPhoto(path),
+            ),
+          );
+        },
+      ),
     );
   }
 }

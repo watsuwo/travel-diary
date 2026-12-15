@@ -2886,5 +2886,108 @@
   "planSyncDetailNote": "端末のカレンダーと同期しています。元のカレンダーで直すと、この予定も変わります。",
   "@planSyncDetailNote": {
     "description": "予定の詳細: 同期している予定のとき (同期した端末だけ)"
+  },
+  "memoryPhotosSelect": "選択",
+  "@memoryPhotosSelect": {
+    "description": "思い出の詳細: 写真を選び始めるボタン"
+  },
+  "memoryPhotosSelectedCount": "{count}枚を選択",
+  "@memoryPhotosSelectedCount": {
+    "description": "写真を選んでいるときの見出し",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryPhotosSelectAll": "すべて選択",
+  "@memoryPhotosSelectAll": {
+    "description": "写真を選んでいるとき、全部を選ぶボタン"
+  },
+  "memoryPhotosDeselectAll": "選択を解除",
+  "@memoryPhotosDeselectAll": {
+    "description": "写真を全部選んでいるとき、全部を外すボタン"
+  },
+  "memoryPhotosEndSelectTooltip": "選択をやめる",
+  "@memoryPhotosEndSelectTooltip": {
+    "description": "写真を選んでいるときの左上の ×"
+  },
+  "memoryPhotosSave": "保存",
+  "@memoryPhotosSave": {
+    "description": "写真を選んでいるときの下のバー: 端末に保存"
+  },
+  "memoryPhotosShare": "共有",
+  "@memoryPhotosShare": {
+    "description": "写真を選んでいるときの下のバー: 共有シートで送る"
+  },
+  "memorySaveAllPhotos": "写真をすべて保存",
+  "@memorySaveAllPhotos": {
+    "description": "思い出の詳細の「⋯」: 写真を全部端末に保存"
+  },
+  "memorySharePhotoTooltip": "写真を共有",
+  "@memorySharePhotoTooltip": {
+    "description": "写真を大きく見る画面の右上: 見ている 1 枚を共有"
+  },
+  "memoryPhotosSaving": "保存中 {done} / {count}",
+  "@memoryPhotosSaving": {
+    "description": "写真をまとめて保存しているときの進み具合",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryPhotosPreparing": "準備中 {done} / {count}",
+  "@memoryPhotosPreparing": {
+    "description": "写真を共有する前に取ってきているときの進み具合",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryPhotosSavedCount": "{count}枚を保存しました",
+  "@memoryPhotosSavedCount": {
+    "description": "写真をまとめて保存し終えた知らせ",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryPhotosSavedPartly": "{saved}枚を保存しました。{failed}枚は保存できませんでした。",
+  "@memoryPhotosSavedPartly": {
+    "description": "写真をまとめて保存し、一部が保存できなかった知らせ",
+    "placeholders": {
+      "saved": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryPhotosOpenFailed": "写真を開けませんでした。通信できる場所で、もう一度試してください。",
+  "@memoryPhotosOpenFailed": {
+    "description": "共有する写真を 1 枚も取ってこられなかった"
+  },
+  "memoryPhotosDeleteTitle": "{count}枚の写真を削除しますか？",
+  "@memoryPhotosDeleteTitle": {
+    "description": "選んだ写真を削除する確認の見出し (説明は memoryDeleteConfirm)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "refreshOffline": "通信できません。つながると、自動で最新になります。",
+  "@refreshOffline": {
+    "description": "画面を引っ張って更新したとき、サーバーに届かなかった"
   }
 }

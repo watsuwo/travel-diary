@@ -74,6 +74,7 @@ void main() {
     MemoryAppRepository? repo,
     Directory? photoRoot,
     List<String> pickedPhotos = const [],
+    List<List<String>>? shared,
   }) async {
     t.view.physicalSize = const Size(390, 844) * 3;
     t.view.devicePixelRatio = 3;
@@ -84,6 +85,7 @@ void main() {
           photoLibrary: library,
           photoRoot: photoRoot,
           pickedPhotos: pickedPhotos,
+          shared: shared,
           repo:
               repo ??
               MemoryAppRepository(
@@ -276,10 +278,15 @@ void main() {
       PairPose.camera,
     );
     expect(
-      t.getBottomLeft(find.byKey(const Key('memory.photos'))).dy,
+      t.getBottomLeft(find.byKey(const Key('memory.photo.0'))).dy,
       lessThan(t.getTopLeft(find.text('初めてのカフェ')).dy),
     );
-    // 2 枚とも一覧に出ている
+    // 2 枚目からは、題名と行った場所の下に、枚数の見出しと縦の一覧で出る
+    expect(find.text('写真2枚'), findsOneWidget);
+    expect(
+      t.getTopLeft(find.byKey(const Key('memory.photo.1'))).dy,
+      greaterThan(t.getBottomLeft(find.text('海辺のカフェ').last).dy),
+    );
     expect(find.byKey(const Key('memory.photo.0')), findsOneWidget);
     expect(find.byKey(const Key('memory.photo.1')), findsOneWidget);
     expect(find.bySemanticsLabel('写真(2枚中1枚目)'), findsOneWidget);
@@ -577,5 +584,157 @@ void main() {
   testWidgets('思い出が 1 年分だけなら、年の絞り込みは出さない', (t) async {
     await open(t, list: [memory('a', '今年', DateTime(2024, 5, 4))]);
     expect(find.byKey(const Key('memories.years')), findsNothing);
+  });
+
+  group('思い出の写真をまとめて保存・共有・削除する', () {
+    Future<void> openDetail(WidgetTester t) async {
+      await t.ensureVisible(find.text('初めてのカフェ'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('初めてのカフェ'));
+      await t.pumpAndSettle();
+      expect(find.byType(MemoryDetailScreen), findsOneWidget);
+    }
+
+    /// 保存や共有が終わるまで (写真を 1 枚ずつ開いて渡す) 待つ。
+    Future<void> settle(WidgetTester t) async {
+      for (var i = 0; i < 5; i++) {
+        await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await t.pump();
+      }
+      await t.pumpAndSettle();
+    }
+
+    testWidgets('「選択」で選んだ写真を、思い出の日付で端末に保存する。終わると選ぶのをやめる', (t) async {
+      final library = FakePhotoLibrary();
+      await open(t, library: library);
+      await openDetail(t);
+
+      await t.tap(find.byKey(const Key('memory.select')));
+      await t.pumpAndSettle();
+      expect(find.text('0枚を選択'), findsOneWidget);
+      // 選んでいるあいだは「写真を足す」を出さない。何も選んでいなければ押せない
+      expect(find.byKey(const Key('memory.addPhoto')), findsNothing);
+      expect(
+        t
+            .widget<TextButton>(find.byKey(const Key('memory.selected.save')))
+            .onPressed,
+        isNull,
+      );
+
+      // 押しても大きく見る画面は開かず、選ぶだけ
+      await t.tap(find.byKey(const Key('memory.photo.1')));
+      await t.tap(find.byKey(const Key('memory.photo.0')));
+      await t.pumpAndSettle();
+      expect(find.byType(PhotoViewerScreen), findsNothing);
+      expect(find.text('2枚を選択'), findsOneWidget);
+      expect(find.byKey(const Key('memory.photo.0.check')), findsOneWidget);
+
+      await t.tap(find.byKey(const Key('memory.selected.save')));
+      await settle(t);
+      // 思い出の中の順に、思い出の日の正午から 1 秒ずつずらして保存する
+      expect(library.saved.map((p) => p.split('/').last), ['a1.jpg', 'a2.jpg']);
+      expect(library.savedAt, [
+        DateTime(2024, 4, 6, 12),
+        DateTime(2024, 4, 6, 12, 0, 1),
+      ]);
+      expect(find.text('2枚を保存しました'), findsOneWidget);
+      expect(find.byKey(const Key('memory.select')), findsOneWidget);
+      expect(find.byKey(const Key('memory.selectBar')), findsNothing);
+    });
+
+    testWidgets('長押しで選び始め、「すべて選択」してから共有する。× でやめられる', (t) async {
+      final shared = <List<String>>[];
+      await open(t, shared: shared);
+      await openDetail(t);
+
+      await t.longPress(find.byKey(const Key('memory.photo.1')));
+      await t.pumpAndSettle();
+      expect(find.text('1枚を選択'), findsOneWidget);
+      await t.tap(find.text('すべて選択'));
+      await t.pumpAndSettle();
+      expect(find.text('2枚を選択'), findsOneWidget);
+      expect(find.text('選択を解除'), findsOneWidget);
+
+      await t.tap(find.byKey(const Key('memory.selected.share')));
+      await settle(t);
+      expect(shared, hasLength(1));
+      expect(shared.single.map((p) => p.split('/').last), ['a1.jpg', 'a2.jpg']);
+
+      await t.longPress(find.byKey(const Key('memory.photo.0')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('memory.endSelect')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('memory.selectBar')), findsNothing);
+    });
+
+    testWidgets('選んだ写真を、確かめてから削除する。ほかの写真と項目は変わらない', (t) async {
+      final root = Directory.systemTemp.createTempSync('photos');
+      addTearDown(() => root.deleteSync(recursive: true));
+      final repo = MemoryAppRepository(
+        seededData(withPartner: true)
+            .copyWith(places: places, memories: memories),
+      );
+      await open(t, repo: repo, photoRoot: root);
+      await openDetail(t);
+
+      await t.longPress(find.byKey(const Key('memory.photo.1')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('memory.selected.delete')));
+      await t.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.textContaining('1枚の写真を'), findsOneWidget);
+      await t.runAsync(() async {
+        await t.tap(find.widgetWithText(OutlinedButton, '削除'));
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      });
+      await t.pumpAndSettle();
+      final m = repo.data!.memories.firstWhere((m) => m.id == 'm1');
+      expect(m.photos, ['a1.jpg']);
+      expect(m.title, '初めてのカフェ');
+      expect(m.placeIds, ['cafe']);
+      expect(find.byKey(const Key('memory.selectBar')), findsNothing);
+    });
+
+    testWidgets('「⋯」の「写真をすべて保存」。保存できなかった写真があれば、その枚数も伝える', (t) async {
+      final library = FakePhotoLibrary()
+        ..resultFor = (path) => path.endsWith('a2.jpg')
+            ? PhotoSaveResult.failed
+            : PhotoSaveResult.saved;
+      await open(t, library: library);
+      await openDetail(t);
+
+      await t.tap(find.byKey(const Key('memory.more')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('memory.saveAll')));
+      await settle(t);
+      expect(library.saved, hasLength(2));
+      expect(find.text('1枚を保存しました。2枚は保存できませんでした。'), findsNothing);
+      expect(find.text('1枚を保存しました。1枚は保存できませんでした。'), findsOneWidget);
+
+      // 写真への追加が許されていなければ、そこで止めて案内する
+      library
+        ..resultFor = null
+        ..saveResult = PhotoSaveResult.denied
+        ..saved.clear();
+      await t.tap(find.byKey(const Key('memory.more')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('memory.saveAll')));
+      await settle(t);
+      expect(library.saved, hasLength(1));
+      expect(find.textContaining('写真への追加を許可'), findsOneWidget);
+    });
+
+    testWidgets('大きく見る画面から、見ている 1 枚を共有できる', (t) async {
+      final shared = <List<String>>[];
+      await open(t, shared: shared);
+      await openDetail(t);
+      await t.tap(find.byKey(const Key('memory.photo.1')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('photoViewer.share')));
+      await settle(t);
+      expect(shared.single.map((p) => p.split('/').last), ['a2.jpg']);
+    });
   });
 }

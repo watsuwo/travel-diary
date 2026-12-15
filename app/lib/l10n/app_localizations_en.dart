@@ -2251,4 +2251,84 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get planSyncDetailNote =>
       'Synced with your device\'s calendar. Changes in the original calendar update this plan.';
+
+  @override
+  String get memoryPhotosSelect => 'Select';
+
+  @override
+  String memoryPhotosSelectedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selected',
+      one: '1 selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryPhotosSelectAll => 'Select all';
+
+  @override
+  String get memoryPhotosDeselectAll => 'Deselect all';
+
+  @override
+  String get memoryPhotosEndSelectTooltip => 'Stop selecting';
+
+  @override
+  String get memoryPhotosSave => 'Save';
+
+  @override
+  String get memoryPhotosShare => 'Share';
+
+  @override
+  String get memorySaveAllPhotos => 'Save all photos';
+
+  @override
+  String get memorySharePhotoTooltip => 'Share photo';
+
+  @override
+  String memoryPhotosSaving(int done, int count) {
+    return 'Saving $done / $count';
+  }
+
+  @override
+  String memoryPhotosPreparing(int done, int count) {
+    return 'Preparing $done / $count';
+  }
+
+  @override
+  String memoryPhotosSavedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Saved $count photos',
+      one: 'Saved 1 photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String memoryPhotosSavedPartly(int saved, int failed) {
+    return 'Saved $saved. $failed couldn\'t be saved.';
+  }
+
+  @override
+  String get memoryPhotosOpenFailed =>
+      'Couldn\'t open the photos. Connect to the internet and try again.';
+
+  @override
+  String memoryPhotosDeleteTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count photos?',
+      one: 'Delete 1 photo?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get refreshOffline =>
+      'You\'re offline. Updates will appear when you\'re back online.';
 }
