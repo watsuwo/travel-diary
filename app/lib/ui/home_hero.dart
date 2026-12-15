@@ -14,6 +14,7 @@ import 'format.dart';
 import 'confirm.dart';
 import 'l10n.dart';
 import 'make_memory_screen.dart';
+import 'plan_detail_screen.dart';
 import 'question_screen.dart';
 import 'section_heading.dart';
 import 'theme.dart';
@@ -152,14 +153,16 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
     );
   }
 
-  /// A. 予定がある: 次のおでかけの切符。左に札・場所・日付、右の半券にあと何日。押すとカレンダーのその日。
+  /// A. 予定がある: 次のおでかけの切符。左に札・場所・日付、右の半券にあと何日。押すと予定の詳細 (道順・場所・思い出にする)。
   Widget _planned(BuildContext context, Plan p) {
     final l = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final today = ref.watch(clockProvider)();
     return TicketFace(
       key: const Key('home.nextPlan'),
-      onTap: () => ref.read(homeRequestProvider.notifier).showDay(p.date),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => PlanDetailScreen(planId: p.id)),
+      ),
       // 読み上げは「場所、5月4日(土)・あと3日、10:00開始」とまとめて読む
       semanticLabel: [
         p.title,
@@ -439,16 +442,19 @@ class TodayQuestionCard extends StatelessWidget {
 /// 今後の予定の 1 つ (予定・記念日・誕生日)。
 /// [kind] は記念日・誕生日の種類 (「記念日」「誕生日」)。名前の下にローズの太字で出す (カレンダーの一覧と同じ)。予定は null。
 /// [note] は名前の下に灰色で出す一言 (何日も続く予定の「12月29日(火)まで」)。
+/// [planId] は予定の ID。押すと予定の詳細を開く。記念日・誕生日は null で、押すとカレンダーのその日。
 typedef UpcomingItem = ({
   Key key,
   String title,
   DateTime date,
   String? kind,
   String? note,
+  String? planId,
 });
 
 /// 今後の予定: 面に出した予定のほかの予定と、1 か月以内の記念日・誕生日を、日付の順に地の上に並べる。
-/// 行は左に日付 (12.19 と曜日)、真ん中に名前 (記念日は下に「記念日」)、右にあと何日。行のあいだは細い線。押すとカレンダーのその日。
+/// 行は左に日付 (12.19 と曜日)、真ん中に名前 (記念日は下に「記念日」)、右にあと何日。行のあいだは細い線。
+/// 予定の行は押すと予定の詳細、記念日・誕生日の行はカレンダーのその日。
 class UpcomingCard extends ConsumerWidget {
   const UpcomingCard({
     super.key,
@@ -477,8 +483,14 @@ class UpcomingCard extends ConsumerWidget {
         for (final it in items) ...[
           InkWell(
             key: it.key,
-            onTap: () =>
-                ref.read(homeRequestProvider.notifier).showDay(it.date),
+            onTap: () => switch (it.planId) {
+              final id? => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => PlanDetailScreen(planId: id),
+                ),
+              ),
+              null => ref.read(homeRequestProvider.notifier).showDay(it.date),
+            },
             // 読み上げは「名前、5月14日(火)・あと13日」とまとめて読む
             child: Semantics(
               label: [

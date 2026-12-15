@@ -153,7 +153,7 @@ export const notifyPlanAdded = onDocumentCreated({ document: 'pairs/{pairId}/pla
     endDate: state.firstEndDate,
     count: state.count,
   };
-  await deliver(t.to, 'planAdded', vars, routeFor('planAdded', { date: state.firstDate }));
+  await deliver(t.to, 'planAdded', vars, routeFor('planAdded', { date: state.firstDate, planId: event.params.planId, count: state.count }));
 });
 
 /** 相手が思い出を残した。 */

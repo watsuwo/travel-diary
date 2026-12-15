@@ -66,6 +66,7 @@ class HomeTab extends ConsumerWidget {
         date: plan.date,
         kind: null,
         note: plan.multiDay ? l.planUntil(formatDate(l, plan.lastDay)) : null,
+        planId: plan.id,
       ),
       UpcomingAnniversary(:final anniversary) => (
         key: const Key('home.nextAnniversary'),
@@ -73,6 +74,7 @@ class HomeTab extends ConsumerWidget {
         date: anniversary.date,
         kind: l.calendarLegendSpecial,
         note: null,
+        planId: null,
       ),
       UpcomingSpecialDay(:final day, :final date) => (
         key: const Key('home.nextSpecialDay'),
@@ -82,6 +84,7 @@ class HomeTab extends ConsumerWidget {
             ? l.calendarBirthday
             : l.calendarLegendSpecial,
         note: null,
+        planId: null,
       ),
     };
     final todayItems = [for (final u in view.today) item(u)];

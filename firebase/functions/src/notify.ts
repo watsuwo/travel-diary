@@ -281,12 +281,15 @@ export function routeFor(kind: NotificationKind, ids: { placeId?: string; date?:
       return (ids.count ?? 1) > 1 || !ids.placeId ? 'places' : `place:${ids.placeId}`;
     case 'planAdded':
     case 'planTomorrow':
+      // 1 件なら予定の詳細。まとめた通知は、最初の予定の日のカレンダー
+      if (ids.planId && (ids.count ?? 1) <= 1) return `plan:${ids.planId}`;
       return ids.date ? `calendar:${ids.date}` : 'home';
     case 'memoryAdded':
     case 'onThisDay':
       return ids.memoryId ? `memory:${ids.memoryId}` : 'home';
     case 'makeMemory':
-      return ids.planId ? `makeMemory:${ids.planId}` : 'home';
+      // 予定の詳細で思い出にする。相手がもう作っていれば、その思い出が出る
+      return ids.planId ? `plan:${ids.planId}` : 'home';
     case 'partnerAnswered':
       return 'answer';
     case 'deletionSoon':
@@ -360,9 +363,9 @@ export function mergeQueued(items: QueuedNotification[]): QueuedNotification[] {
       const count = (prev.vars.count ?? 1) + (it.vars.count ?? 1);
       byKind.set(it.kind, { ...it, vars: { ...prev.vars, count }, route: 'places' });
     } else if (prev && it.kind === 'planAdded') {
-      // 最初の予定の名前と日を残し、行き先も最初の予定の日のカレンダー
+      // 最初の予定の名前と日を残し、行き先は最初の予定の日のカレンダー (何件もあるので、1 つの予定の詳細にはしない)
       const count = (prev.vars.count ?? 1) + (it.vars.count ?? 1);
-      byKind.set(it.kind, { ...it, vars: { ...prev.vars, count }, route: prev.route });
+      byKind.set(it.kind, { ...it, vars: { ...prev.vars, count }, route: routeFor('planAdded', { date: prev.vars.date, count }) });
     } else {
       byKind.set(it.kind, it);
     }
