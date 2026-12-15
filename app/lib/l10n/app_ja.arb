@@ -3031,5 +3031,34 @@
         "type": "int"
       }
     }
+  },
+  "planAddedBy": "{name}が追加",
+  "@planAddedBy": {
+    "description": "予定の詳細: だれが予定を入れたか (名前か「自分」)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planDetailMemory": "思い出",
+  "@planDetailMemory": {
+    "description": "予定の詳細: この予定から作った思い出の見出し"
+  },
+  "planDetailMakeMemoryTitle": "思い出にする？",
+  "@planDetailMakeMemoryTitle": {
+    "description": "予定の詳細: 予定が始まったあとの、思い出にするカードの見出し"
+  },
+  "planDetailMakeMemoryBody": "その日の写真を、ふたりの思い出に残せます。",
+  "@planDetailMakeMemoryBody": {
+    "description": "予定の詳細: 思い出にするカードの説明"
+  },
+  "planDetailSkipped": "行かなかった予定",
+  "@planDetailSkipped": {
+    "description": "予定の詳細: 「行かなかった」を押した予定であること"
+  },
+  "planDetailAddPlace": "行く場所を追加",
+  "@planDetailAddPlace": {
+    "description": "予定の詳細: 行く場所も住所もない予定に、行く場所を足すボタン"
   }
 }

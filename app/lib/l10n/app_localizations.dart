@@ -3818,6 +3818,42 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'送れていない写真が{count}枚あります。つながると送ります。'**
   String memoryPhotosStalled(int count);
+
+  /// 予定の詳細: だれが予定を入れたか (名前か「自分」)
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}が追加'**
+  String planAddedBy(String name);
+
+  /// 予定の詳細: この予定から作った思い出の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'思い出'**
+  String get planDetailMemory;
+
+  /// 予定の詳細: 予定が始まったあとの、思い出にするカードの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'思い出にする？'**
+  String get planDetailMakeMemoryTitle;
+
+  /// 予定の詳細: 思い出にするカードの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'その日の写真を、ふたりの思い出に残せます。'**
+  String get planDetailMakeMemoryBody;
+
+  /// 予定の詳細: 「行かなかった」を押した予定であること
+  ///
+  /// In ja, this message translates to:
+  /// **'行かなかった予定'**
+  String get planDetailSkipped;
+
+  /// 予定の詳細: 行く場所も住所もない予定に、行く場所を足すボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'行く場所を追加'**
+  String get planDetailAddPlace;
 }
 
 class _AppLocalizationsDelegate
