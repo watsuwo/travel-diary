@@ -941,6 +941,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsShowContent => 'Show details in notifications';
 
   @override
+  String get notificationsEnabled => 'Receive notifications';
+
+  @override
+  String get notificationsEnabledDetail =>
+      'When off, this device\'s registration is removed and no notifications arrive.';
+
+  @override
   String get notificationsShowContentDetail =>
       'When off, notifications don\'t include place or plan names. They\'re never shown while app lock is on.';
 
