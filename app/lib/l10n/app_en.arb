@@ -678,6 +678,7 @@
       }
     }
   },
+  "refreshDone": "Updated",
   "refreshOffline": "You're offline. Updates will appear when you're back online.",
   "memoryPhotosFull": "A memory can have up to {max} photos.",
   "memoryPhotosTrimmed": "A memory can have up to {max} photos. Added {count}.",

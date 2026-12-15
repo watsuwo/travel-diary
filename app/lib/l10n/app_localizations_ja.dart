@@ -2200,6 +2200,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get refreshDone => '更新しました';
+
+  @override
   String get refreshOffline => '通信できません。つながると、自動で最新になります。';
 
   @override

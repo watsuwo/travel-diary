@@ -3801,6 +3801,12 @@ abstract class AppLocalizations {
   /// **'{count}枚の写真を削除しますか？'**
   String memoryPhotosDeleteTitle(int count);
 
+  /// 引っ張って更新が終わったときに、VoiceOver・TalkBack で読み上げる (画面には出さない)
+  ///
+  /// In ja, this message translates to:
+  /// **'更新しました'**
+  String get refreshDone;
+
   /// 画面を引っ張って更新したとき、サーバーに届かなかった
   ///
   /// In ja, this message translates to:
