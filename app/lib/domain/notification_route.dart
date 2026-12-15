@@ -18,7 +18,7 @@ sealed class NotificationRoute {
         null => const HomeRoute(),
       },
       'memory' when arg.isNotEmpty => MemoryRoute(arg),
-      'makeMemory' when arg.isNotEmpty => MakeMemoryRoute(arg),
+      'plan' when arg.isNotEmpty => PlanRoute(arg),
       'events' => const EventsRoute(),
       _ => const HomeRoute(),
     };
@@ -40,8 +40,8 @@ class const CalendarRoute(final DateTime day) extends NotificationRoute;
 /// 思い出の詳細。
 class const MemoryRoute(final String memoryId) extends NotificationRoute;
 
-/// 予定を思い出にする画面。
-class const MakeMemoryRoute(final String planId) extends NotificationRoute;
+/// 予定の詳細 (明日の予定・相手が入れた予定・思い出にする？の通知から)。
+class const PlanRoute(final String planId) extends NotificationRoute;
 
 /// 12 イベントの一覧 (木曜の夜の「今週末のイベント」の通知から)。
 class const EventsRoute() extends NotificationRoute;

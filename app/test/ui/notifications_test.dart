@@ -7,6 +7,7 @@ import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/domain/notification_route.dart';
 import 'package:odekake_techo/ui/memory_detail_screen.dart';
 import 'package:odekake_techo/ui/place_detail_screen.dart';
+import 'package:odekake_techo/ui/plan_detail_screen.dart';
 
 import '../support/fakes.dart';
 import 'flow_test.dart' show openTab;
@@ -323,7 +324,7 @@ void main() {
       return service;
     }
 
-    testWidgets('場所・思い出は詳細を、予定はカレンダーのその日を開く', (t) async {
+    testWidgets('場所・思い出・予定は詳細を、まとめた予定はカレンダーのその日を開く', (t) async {
       final service = await start(t);
 
       service.open('place:p1');
@@ -336,8 +337,16 @@ void main() {
       expect(find.byType(PlaceDetailScreen), findsNothing);
       expect(find.byType(MemoryDetailScreen), findsOneWidget);
 
+      final planId = data.plans.single.id;
+      service.open('plan:$planId');
+      await t.pumpAndSettle();
+      expect(find.byType(MemoryDetailScreen), findsNothing);
+      expect(find.byType(PlanDetailScreen), findsOneWidget);
+      expect(find.text('水族館'), findsWidgets);
+
       service.open('calendar:2024-06-08');
       await t.pumpAndSettle();
+      expect(find.byType(PlanDetailScreen), findsNothing);
       expect(find.text('2024年6月'), findsOneWidget);
       expect(
         find.byKey(const Key('calendar.entry.2024-06-08')),
@@ -370,11 +379,18 @@ void main() {
       isA<CalendarRoute>().having((r) => r.day, 'day', DateTime(2024, 5, 4)),
     );
     expect(
-      NotificationRoute.parse('makeMemory:plan1'),
-      isA<MakeMemoryRoute>().having((r) => r.planId, 'planId', 'plan1'),
+      NotificationRoute.parse('plan:plan1'),
+      isA<PlanRoute>().having((r) => r.planId, 'planId', 'plan1'),
     );
     // 形の違うもの・知らないものはホーム
-    for (final r in ['calendar:2024-02-30', 'place:', 'x', '', 'memory']) {
+    for (final r in [
+      'calendar:2024-02-30',
+      'place:',
+      'plan:',
+      'x',
+      '',
+      'memory',
+    ]) {
       expect(NotificationRoute.parse(r), isA<HomeRoute>(), reason: r);
     }
   });

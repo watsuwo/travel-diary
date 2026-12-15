@@ -87,7 +87,7 @@ const at = (hour: number, today: string) => ({ hour, today, lang: 'ja' as const,
 test('予定の前日の 20 時に、明日の予定を知らせる', () => {
   const p = pair({ plans: [{ id: 'p1', title: '水族館', date: '2024-05-04' }] });
   assert.deepEqual(scheduledFor('a', p, at(20, '2024-05-03')), [
-    { kind: 'planTomorrow', vars: { partner: 'けんた', plan: '水族館', date: '2024-05-04' }, route: 'calendar:2024-05-04' },
+    { kind: 'planTomorrow', vars: { partner: 'けんた', plan: '水族館', date: '2024-05-04' }, route: 'plan:p1' },
   ]);
   assert.deepEqual(scheduledFor('a', p, at(19, '2024-05-03')), []);
   assert.deepEqual(scheduledFor('a', p, at(20, '2024-05-04')), []);
@@ -113,13 +113,13 @@ test('何日も続く予定は、前日 20 時の知らせは初日の前日だ�
   assert.deepEqual(scheduledFor('a', pair({ plans }), at(20, '2024-05-03')), []);
   // 旅行の途中 (2 日目の朝) には聞かない
   assert.deepEqual(scheduledFor('a', pair({ plans }), at(9, '2024-05-04')), []);
-  assert.equal(scheduledFor('a', pair({ plans }), at(9, '2024-05-06'))[0]?.route, 'makeMemory:trip');
+  assert.equal(scheduledFor('a', pair({ plans }), at(9, '2024-05-06'))[0]?.route, 'plan:trip');
 });
 
 test('予定の翌朝 9 時に、まだ思い出にしていなければ「思い出にする？」', () => {
   const plans = [{ id: 'p1', title: '水族館', date: '2024-05-04' }];
   assert.equal(scheduledFor('a', pair({ plans }), at(9, '2024-05-05'))[0]?.kind, 'makeMemory');
-  assert.equal(scheduledFor('a', pair({ plans }), at(9, '2024-05-05'))[0]?.route, 'makeMemory:p1');
+  assert.equal(scheduledFor('a', pair({ plans }), at(9, '2024-05-05'))[0]?.route, 'plan:p1');
   const done = pair({ plans, memories: [{ id: 'm1', title: '水族館', date: '2024-05-04', planId: 'p1' }] });
   assert.deepEqual(scheduledFor('a', done, at(9, '2024-05-05')), []);
 });

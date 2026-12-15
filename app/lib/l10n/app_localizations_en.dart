@@ -2357,4 +2357,25 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0. They\'ll be sent when you\'re online.';
   }
+
+  @override
+  String planAddedBy(String name) {
+    return 'Added by $name';
+  }
+
+  @override
+  String get planDetailMemory => 'Memory';
+
+  @override
+  String get planDetailMakeMemoryTitle => 'Make it a memory?';
+
+  @override
+  String get planDetailMakeMemoryBody =>
+      'Keep the day\'s photos as a memory for the two of you.';
+
+  @override
+  String get planDetailSkipped => 'You didn\'t go';
+
+  @override
+  String get planDetailAddPlace => 'Add a place';
 }

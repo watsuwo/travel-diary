@@ -20,6 +20,7 @@ import 'make_memory_screen.dart';
 import 'memory_detail_screen.dart';
 import 'memories_tab.dart';
 import 'place_detail_screen.dart';
+import 'plan_detail_screen.dart';
 import 'places_tab.dart';
 import 'save_place_sheet.dart';
 import 'settings_screen.dart';
@@ -135,10 +136,9 @@ class HomeShellState extends ConsumerState<HomeShell> {
       case MemoryRoute(:final memoryId):
         select(3);
         push(MemoryDetailScreen(memoryId: memoryId));
-      case MakeMemoryRoute(:final planId):
-        final plan = ref.read(appControllerProvider).value?.planById(planId);
-        select(0);
-        if (plan != null) push(MakeMemoryScreen(fromPlan: plan));
+      case PlanRoute(:final planId):
+        select(1);
+        push(PlanDetailScreen(planId: planId));
       case EventsRoute():
         select(0);
         push(const EventsScreen());
