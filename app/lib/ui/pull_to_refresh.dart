@@ -15,9 +15,18 @@ import 'l10n.dart';
 /// - 一瞬で終わっても、印は [minRefreshDuration] は出しておく
 /// - うまくいけば読み上げだけ。サーバーに届かなければ、知らせを出して強めに振動する
 class PullToRefresh extends ConsumerStatefulWidget {
-  const PullToRefresh({super.key, required this.child, this.enabled = true});
+  const PullToRefresh({
+    super.key,
+    required this.child,
+    this.enabled = true,
+    this.onDark = false,
+  });
 
   final Widget child;
+
+  /// 一覧のいちばん上が暗い面 (ホームの波の帯) なら true。iPhone のくるくるを明るい色にする
+  /// (灰色のままだと、紺の帯に溶けて見えない)。Android の丸い印は白い円にのるので変えない。
+  final bool onDark;
 
   /// false なら引っ張れない (写真を選んでいるときなど)。
   final bool enabled;
@@ -90,8 +99,13 @@ class _PullToRefreshState extends ConsumerState<PullToRefresh> {
   @override
   Widget build(BuildContext context) {
     if (!widget.enabled) return widget.child;
+    final cupertino = switch (Theme.of(context).platform) {
+      TargetPlatform.iOS || TargetPlatform.macOS => true,
+      _ => false,
+    };
     return RefreshIndicator.adaptive(
       key: const Key('pullToRefresh'),
+      color: widget.onDark && cupertino ? Colors.white : null,
       onRefresh: _refresh,
       child: NotificationListener<ScrollNotification>(
         onNotification: _onScroll,
