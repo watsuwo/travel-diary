@@ -13,7 +13,7 @@ import '../state/app_controller.dart';
 import 'l10n.dart';
 
 /// 思い出に足す写真を選ぶ。選べるのは [maxMemoryPhotos] から [current] (いまの枚数) を引いた残りまで
-/// (docs/DESIGN.md「09 思い出の写真: 100 枚まで・送っている進み具合」)。
+/// (docs/DESIGN.md「09 思い出の写真: 500 枚まで・送っている進み具合」)。
 /// 残りがなければ選ぶ画面を開かずに知らせ、選ぶ画面が上限を守らなかったら残りまでに切り詰めて知らせる。
 Future<List<String>> pickMemoryPhotos(
   BuildContext context,

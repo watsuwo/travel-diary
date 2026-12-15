@@ -432,7 +432,7 @@ int planDayCount(DateTime first, DateTime last) =>
 
 /// 1 つの思い出に置ける写真の枚数の上限 (firestore.rules の memories と同じ)。
 /// 超えると書き込みがまるごと断られるので、写真を選ぶところで残りの枚数までにする。
-const maxMemoryPhotos = 100;
+const maxMemoryPhotos = 500;
 
 /// 思い出。予定から作るか、単独で作る。
 class const Memory({

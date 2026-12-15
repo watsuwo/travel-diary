@@ -115,7 +115,7 @@ crawlRuns/{runId}                        巡回の記録
 | --- | --- | --- |
 | `places` | `name`・`tag`(`food`・`shop`・`sightseeing`・`nature`・`trip` か null。任意で、ない・null はタグなし。2026-12-02 に「その他」(`other`)はやめた)・`addedBy`・`createdAt`・`updatedAt`・`url`・`address`・`lat`・`lng`・`area`(`{ prefecture, city }` か null。位置の都道府県・市区町村で、地域で絞り込むため。端末の住所検索で出して入れる。ルールは、null か、`prefecture` 1〜20 文字と `city` 0〜40 文字だけの map。2026-12-02)。イベントから入れた場所は `eventId`(1〜64 文字)と `startsOn`・`endsOn`(会期の始まり・終わりの日付)も(なくてもよい。2026-12-10、`startsOn` は 2026-12-11。3 か月先のイベントも入れられるので、「この日行く」の候補を始まりからにする) | 行きたい場所の `memo`・`hearts` は、使わなくなったので 2026-12-02 にデータからも消した |
 | `plans` | `title`・`date`(初日)・`endDate`(最後の日。必ず書き、1 日の予定は `date` と同じ。`date` から 14 日目まで。2026-12-12)・`startTime`(開始時刻 `HH:mm`。なくてもよい)・`createdBy`・`createdAt`・`updatedAt`・`placeIds`(行く場所の並び、30 まで)・`address` | 予定の `memo`・前の形の `placeId` は 2026-12-02 に、週末の案の `stops`・`lat`・`lng`・`suggestionId` は 2026-12-10 に消した |
-| `memories` | `title`・`date`・`createdBy`・`createdAt`・`updatedAt`・`planId`・`placeIds`(行った場所の並び、30 まで)・`photos`(Storage のパスの並び、100 まで) | 前の形の `placeId`・ひとこと日記の `note` は 2026-12-02 に消した |
+| `memories` | `title`・`date`・`createdBy`・`createdAt`・`updatedAt`・`planId`・`placeIds`(行った場所の並び、30 まで)・`photos`(Storage のパスの並び、500 まで。2026-12-15 に 100 から増やした) | 前の形の `placeId`・ひとこと日記の `note` は 2026-12-02 に消した |
 | `specialDays` | `kind`(`birthday`・`other`)・`title`・`date`・`createdBy`・`createdAt`・`updatedAt`・`yearly` | 毎年の日と「◯周年」は表示のときに計算する |
 | `busy/{uid}` | `days`(日付の並び、400 まで)・`updatedAt` | 予定の名前・時刻は送らない |
 | `answers/{questionId}_{uid}` | `questionId`・`uid`・`text`(200 文字まで)・`answeredAt` | 書き直せない・消せない |
@@ -174,7 +174,7 @@ pairs/{pairId}/memories/{memoryId}/{ファイル}   思い出の写真
 - ファイルの名前は写真ごとのランダムな ID(英数字 20 文字 + 小文字の拡張子)。2026-12-03 までは 1 から数えた番号で、ふたりが同時に足すと同じ名前で上書きし合えた。パスの形は `app/lib/data/photo_store.dart` の `storagePhotoPath`
 - アプリは端末で縮小し、暗号化してから上げる。端末のフォルダには、もとの写真を置く
 - 上げる写真は、上げる前に端末に記録する(アプリのフォルダの `photo_uploads.json`)。圏外・アプリを閉じた・鍵がないなどで上げられなかったものは、起動したとき・アプリに戻ったとき・鍵を入れたときに上げ直す。上がったもの、上がる前に思い出から外したものは記録から外す
-- `memories.photos` は 100 枚まで(ルール)。超える書き込みはまるごと断られるので、アプリは写真を選ぶところで残りの枚数までにする(`maxMemoryPhotos`。2026-12-15)
+- `memories.photos` は 500 枚まで(ルール。1 枚のパスは 70 バイトほどで、500 枚でも文書の上限 1MiB に遠い)。超える書き込みはまるごと断られるので、アプリは写真を選ぶところで残りの枚数までにする(`maxMemoryPhotos`。2026-12-15)
 - `memories.photos` は、編集で足した・外した写真だけを書く(`arrayUnion`・`arrayRemove`)。並び全体を書き直すと、相手が同時に足した写真を消してしまうため
 
 ## データの寿命

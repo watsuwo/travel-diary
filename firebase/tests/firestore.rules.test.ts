@@ -647,7 +647,9 @@ describe('firestore.rules', () => {
       await assertFails(ref(ALICE, 'plans', 'x').set(noEnd));
       // 初日だけを最後の日より後に直すことはできない
       await assertFails(ref(ALICE, 'plans', 'trip').update({ date: '2024-12-30', updatedAt: now() }));
-      await assertFails(ref(ALICE, 'memories', 'x').set(memory(ALICE, { photos: Array.from({ length: 101 }, (_, i) => `p${i}`) })));
+      // 写真は 500 枚まで (2026-12-15 に 100 から増やした)
+      await assertSucceeds(ref(ALICE, 'memories', 'x500').set(memory(ALICE, { photos: Array.from({ length: 500 }, (_, i) => `p${i}`) })));
+      await assertFails(ref(ALICE, 'memories', 'x').set(memory(ALICE, { photos: Array.from({ length: 501 }, (_, i) => `p${i}`) })));
       await assertFails(ref(ALICE, 'specialDays', 'x').set(specialDay(ALICE, { kind: 'admin' })));
     });
 

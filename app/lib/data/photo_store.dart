@@ -245,7 +245,7 @@ class FirebasePhotoStore implements PhotoStore {
     _setQueued(paths);
   }
 
-  // 送っている進み具合 (docs/DESIGN.md「09 思い出の写真: 100 枚まで・送っている進み具合」)。
+  // 送っている進み具合 (docs/DESIGN.md「09 思い出の写真: 500 枚まで・送っている進み具合」)。
   // まだ送っていない枚数は記録 (photo_uploads.json) から数え、送り終わった枚数は思い出ごとにここで数える。
   final _uploads = ValueNotifier<Map<String, PhotoUploadProgress>>(const {});
 

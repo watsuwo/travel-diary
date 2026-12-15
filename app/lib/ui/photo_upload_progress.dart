@@ -1,4 +1,4 @@
-// 思い出の写真を送っている進み具合 (docs/DESIGN.md「09 思い出の写真: 100 枚まで・送っている進み具合」)。
+// 思い出の写真を送っている進み具合 (docs/DESIGN.md「09 思い出の写真: 500 枚まで・送っている進み具合」)。
 // 送る写真がなければ何も出さない。
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';

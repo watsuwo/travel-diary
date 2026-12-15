@@ -530,7 +530,7 @@ void main() {
     expect(m.placeIds, ['aquarium']);
   });
 
-  group('写真は 1 つの思い出に 100 枚まで (ルールで断られて、足した写真が消えないように)', () {
+  group('写真は 1 つの思い出に 500 枚まで (ルールで断られて、足した写真が消えないように)', () {
     Future<MemoryAppRepository> openPenguin(
       WidgetTester t, {
       required int photos,
@@ -579,8 +579,8 @@ void main() {
 
     testWidgets('残りの枚数までしか選ばせず、選ぶ画面が守らなくても残りまでにして知らせる', (t) async {
       final limits = <int?>[];
-      final repo = await openPenguin(t, photos: 98, picking: 5, limits: limits);
-      for (var i = 0; i < 100 && photosOf(repo) == 98; i++) {
+      final repo = await openPenguin(t, photos: 498, picking: 5, limits: limits);
+      for (var i = 0; i < 100 && photosOf(repo) == 498; i++) {
         await t.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 50)),
         );
@@ -589,21 +589,21 @@ void main() {
       await t.pump();
       expect(limits, [2]);
       expect(photosOf(repo), maxMemoryPhotos);
-      expect(find.text('写真は1つの思い出に100枚までです。2枚を追加しました。'), findsOneWidget);
+      expect(find.text('写真は1つの思い出に500枚までです。2枚を追加しました。'), findsOneWidget);
     });
 
-    testWidgets('100 枚あれば、選ぶ画面を開かずに知らせる', (t) async {
+    testWidgets('500 枚あれば、選ぶ画面を開かずに知らせる', (t) async {
       final limits = <int?>[];
       final repo = await openPenguin(
         t,
-        photos: 100,
+        photos: 500,
         picking: 1,
         limits: limits,
       );
       await t.pump();
       expect(limits, isEmpty);
-      expect(photosOf(repo), 100);
-      expect(find.text('写真は1つの思い出に100枚までです。'), findsOneWidget);
+      expect(photosOf(repo), 500);
+      expect(find.text('写真は1つの思い出に500枚までです。'), findsOneWidget);
     });
   });
 
