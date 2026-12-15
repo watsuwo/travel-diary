@@ -579,7 +579,12 @@ void main() {
 
     testWidgets('残りの枚数までしか選ばせず、選ぶ画面が守らなくても残りまでにして知らせる', (t) async {
       final limits = <int?>[];
-      final repo = await openPenguin(t, photos: 498, picking: 5, limits: limits);
+      final repo = await openPenguin(
+        t,
+        photos: 498,
+        picking: 5,
+        limits: limits,
+      );
       for (var i = 0; i < 100 && photosOf(repo) == 498; i++) {
         await t.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 50)),
