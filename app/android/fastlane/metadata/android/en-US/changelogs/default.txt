@@ -1,5 +1,4 @@
-• Select photos in a memory to save, share, or delete them together. Tap "Select" above the photos, or long-press a photo.
-• "Save all photos" is now in the memory's menu. Saved photos appear on the day of your outing in your photo library.
-• Share a photo from the full-screen view.
-• Memory photos now scroll vertically in a grid.
-• Pull down on Home, Calendar, Places, Memories and more to refresh. Photos that failed to load are loaded again.
+- You can now add up to 500 photos to a memory.
+- While photos are uploading, you can see how many have been sent. When you're offline, the app shows how many are waiting and sends them once you're back online.
+- Fixed an issue where adding photos to an existing memory could fail.
+- Fixed an issue where notifications were not delivered.
