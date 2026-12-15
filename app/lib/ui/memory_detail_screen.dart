@@ -154,6 +154,13 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
             actions: [
               TextButton(
                 key: const Key('memory.selectAll'),
+                // 濃い見出しの上なので、文字は見出しと同じ白にする (前は地の色と同じで見えなかった)
+                style: TextButton.styleFrom(
+                  foregroundColor:
+                      Theme.of(context).appBarTheme.foregroundColor ??
+                      Colors.white,
+                  minimumSize: const Size(48, 48),
+                ),
                 onPressed: () => setState(
                   () => _selected = allSelected ? {} : memory.photos.toSet(),
                 ),
