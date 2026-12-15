@@ -3711,12 +3711,6 @@ abstract class AppLocalizations {
   /// **'端末のカレンダーと同期しています。元のカレンダーで直すと、この予定も変わります。'**
   String get planSyncDetailNote;
 
-  /// 思い出の詳細: 写真を選び始めるボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'選択'**
-  String get memoryPhotosSelect;
-
   /// 写真を選んでいるときの見出し
   ///
   /// In ja, this message translates to:
@@ -3878,6 +3872,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'行く場所を追加'**
   String get planDetailAddPlace;
+
+  /// 思い出の写真を選んでいるときの、下のバーの主なボタン。選んだ枚数を端末の写真ライブラリに保存する
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}枚を端末に保存'**
+  String memoryPhotosSaveCount(int count);
+
+  /// 思い出の写真を選んでいるときに、一覧の上に出す説明
+  ///
+  /// In ja, this message translates to:
+  /// **'写真を押すと、選んだり外したりできます。'**
+  String get memoryPhotosSelectHint;
 }
 
 class _AppLocalizationsDelegate

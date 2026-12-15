@@ -2900,10 +2900,6 @@
   "@planSyncDetailNote": {
     "description": "予定の詳細: 同期している予定のとき (同期した端末だけ)"
   },
-  "memoryPhotosSelect": "選択",
-  "@memoryPhotosSelect": {
-    "description": "思い出の詳細: 写真を選び始めるボタン"
-  },
   "memoryPhotosSelectedCount": "{count}枚を選択",
   "@memoryPhotosSelectedCount": {
     "description": "写真を選んでいるときの見出し",
@@ -3089,5 +3085,18 @@
   "planDetailAddPlace": "行く場所を追加",
   "@planDetailAddPlace": {
     "description": "予定の詳細: 行く場所も住所もない予定に、行く場所を足すボタン"
+  },
+  "memoryPhotosSaveCount": "{count}枚を端末に保存",
+  "@memoryPhotosSaveCount": {
+    "description": "思い出の写真を選んでいるときの、下のバーの主なボタン。選んだ枚数を端末の写真ライブラリに保存する",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryPhotosSelectHint": "写真を押すと、選んだり外したりできます。",
+  "@memoryPhotosSelectHint": {
+    "description": "思い出の写真を選んでいるときに、一覧の上に出す説明"
   }
 }

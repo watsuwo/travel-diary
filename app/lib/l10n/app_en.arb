@@ -612,7 +612,6 @@
   "planSyncGoogleHint": "To sync Google Calendar, add your Google account in your device's settings.",
   "planSyncDenied": "Calendar access isn't allowed. Allow it in Settings to choose calendars.",
   "planSyncDetailNote": "Synced with your device's calendar. Changes in the original calendar update this plan.",
-  "memoryPhotosSelect": "Select",
   "memoryPhotosSelectedCount": "{count, plural, =1{1 selected} other{{count} selected}}",
   "@memoryPhotosSelectedCount": {
     "placeholders": {
@@ -690,5 +689,7 @@
   "planDetailMakeMemoryTitle": "Make it a memory?",
   "planDetailMakeMemoryBody": "Keep the day's photos as a memory for the two of you.",
   "planDetailSkipped": "You didn't go",
-  "planDetailAddPlace": "Add a place"
+  "planDetailAddPlace": "Add a place",
+  "memoryPhotosSaveCount": "{count, plural, =1{Save 1 photo to device} other{Save {count} photos to device}}",
+  "memoryPhotosSelectHint": "Tap a photo to select or deselect it."
 }

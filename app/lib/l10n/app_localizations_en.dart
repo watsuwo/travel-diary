@@ -2262,9 +2262,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Synced with your device\'s calendar. Changes in the original calendar update this plan.';
 
   @override
-  String get memoryPhotosSelect => 'Select';
-
-  @override
   String memoryPhotosSelectedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2402,4 +2399,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planDetailAddPlace => 'Add a place';
+
+  @override
+  String memoryPhotosSaveCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Save $count photos to device',
+      one: 'Save 1 photo to device',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryPhotosSelectHint => 'Tap a photo to select or deselect it.';
 }

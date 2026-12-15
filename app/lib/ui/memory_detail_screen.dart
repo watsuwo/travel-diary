@@ -171,17 +171,6 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
               if (MediaQuery.sizeOf(context).width >= 360 &&
                   MediaQuery.textScalerOf(context).scale(22) < 29)
                 const WalkingPair(PairPose.camera, width: 80),
-              // 写真を選ぶ入口は、いつも見える右上に置く (iOS の写真・Google フォトと同じ)
-              if (memory.photos.isNotEmpty)
-                TextButton(
-                  key: const Key('memory.select'),
-                  style: TextButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    minimumSize: const Size(48, 48),
-                  ),
-                  onPressed: () => setState(() => _selected = {}),
-                  child: Text(l.memoryPhotosSelect),
-                ),
               MoreMenu(
                 keyPrefix: 'memory',
                 onEdit: () => Navigator.of(context).push(
@@ -210,7 +199,7 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
         appBar: appBar,
         bottomNavigationBar: selecting
             ? _SelectionBar(
-                enabled: chosen.isNotEmpty,
+                count: chosen.length,
                 onSave: () => _save(memory, chosen),
                 onShare: (origin) => _share(chosen, origin),
                 onDelete: () => _delete(memory, chosen),
@@ -228,7 +217,18 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
                   slivers: [
                     // 選んでいるときは、写真だけを同じ大きさの一覧に並べる (上の大きな 1 枚も同じ一覧に入れ、
                     // 「すべて選択」で何が選ばれるかが見て分かるように。題や行った場所は隠す)
-                    if (selecting)
+                    if (selecting) ...[
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                          child: Text(
+                            l.memoryPhotosSelectHint,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ),
                       SliverPadding(
                         key: const Key('memory.photos'),
                         padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
@@ -237,8 +237,8 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
                           itemCount: memory.photos.length,
                           itemBuilder: (_, i) => tile(i, thumbnail: true),
                         ),
-                      )
-                    else ...[
+                      ),
+                    ] else ...[
                       if (memory.photos.isNotEmpty)
                         SliverToBoxAdapter(
                           child: AspectRatio(
@@ -280,15 +280,44 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
                               if (memory.photos.isEmpty)
                                 _AddPhotoFrame(onTap: addPhoto)
                               else
-                                OutlinedButton.icon(
-                                  key: const Key('memory.addPhoto'),
-                                  style: OutlinedButton.styleFrom(
-                                    minimumSize: const Size(0, 48),
-                                    shape: const StadiumBorder(),
-                                  ),
-                                  icon: const Icon(Icons.add_a_photo_outlined),
-                                  label: Text(l.memoriesAddPhotoTooltip),
-                                  onPressed: addPhoto,
+                                // 写真の 2 つの操作を、動詞のボタンで並べる (2026-12-16。前は右上の「選択」で、
+                                // 押すと何ができるか分からなかった)。「端末に保存」は全部を選んだ状態で始め、
+                                // 要らない写真だけ外す (いちばん多いのは、全部を保存したいとき)
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: OutlinedButton.icon(
+                                        key: const Key('memory.addPhoto'),
+                                        style: OutlinedButton.styleFrom(
+                                          minimumSize: const Size(0, 48),
+                                          shape: const StadiumBorder(),
+                                        ),
+                                        icon: const Icon(
+                                          Icons.add_a_photo_outlined,
+                                        ),
+                                        label: Text(l.memoriesAddPhotoTooltip),
+                                        onPressed: addPhoto,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: OutlinedButton.icon(
+                                        key: const Key('memory.savePhotos'),
+                                        style: OutlinedButton.styleFrom(
+                                          minimumSize: const Size(0, 48),
+                                          shape: const StadiumBorder(),
+                                        ),
+                                        icon: const Icon(
+                                          Icons.download_outlined,
+                                        ),
+                                        label: Text(l.memoryPhotosSave),
+                                        onPressed: () => setState(
+                                          () =>
+                                              _selected = memory.photos.toSet(),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               PhotoUploadProgressBar(
                                 memoryId: memory.id,
@@ -344,16 +373,17 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
   }
 }
 
-/// 写真を選んでいるときの下のバー。保存・共有・削除。何も選んでいなければ押せない。
+/// 写真を選んでいるときの下のバー。主な操作の「N枚を端末に保存」を大きく、共有と削除はアイコンで
+/// 右に置く (削除は右端に離す)。何も選んでいなければ押せない。
 class _SelectionBar extends StatelessWidget {
   const _SelectionBar({
-    required this.enabled,
+    required this.count,
     required this.onSave,
     required this.onShare,
     required this.onDelete,
   });
 
-  final bool enabled;
+  final int count;
   final VoidCallback onSave;
   final void Function(Rect? origin) onShare;
   final VoidCallback onDelete;
@@ -362,54 +392,50 @@ class _SelectionBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    Widget action({
-      required Key key,
-      required IconData icon,
-      required String label,
-      required VoidCallback onPressed,
-      Color? color,
-    }) => Expanded(
-      child: TextButton(
-        key: key,
-        style: TextButton.styleFrom(
-          foregroundColor: color,
-          minimumSize: const Size(0, 56),
-        ),
-        onPressed: enabled ? onPressed : null,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [Icon(icon), const SizedBox(height: 2), Text(label)],
-        ),
-      ),
-    );
+    final enabled = count > 0;
     return Material(
       color: scheme.surfaceContainer,
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
           child: Row(
             children: [
-              action(
-                key: const Key('memory.selected.save'),
-                icon: Icons.download_outlined,
-                label: l.memoryPhotosSave,
-                onPressed: onSave,
-              ),
-              Builder(
-                builder: (button) => action(
-                  key: const Key('memory.selected.share'),
-                  icon: Icons.adaptive.share,
-                  label: l.memoryPhotosShare,
-                  onPressed: () => onShare(originOf(button)),
+              Expanded(
+                child: FilledButton.icon(
+                  key: const Key('memory.selected.save'),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 52),
+                    shape: const StadiumBorder(),
+                  ),
+                  icon: const Icon(Icons.download_outlined),
+                  label: Text(
+                    enabled
+                        ? l.memoryPhotosSaveCount(count)
+                        : l.memoryPhotosSave,
+                  ),
+                  onPressed: enabled ? onSave : null,
                 ),
               ),
-              action(
+              const SizedBox(width: 8),
+              Builder(
+                builder: (button) => IconButton(
+                  key: const Key('memory.selected.share'),
+                  tooltip: l.memoryPhotosShare,
+                  style: IconButton.styleFrom(minimumSize: const Size(52, 52)),
+                  icon: Icon(Icons.adaptive.share),
+                  onPressed: enabled ? () => onShare(originOf(button)) : null,
+                ),
+              ),
+              IconButton(
                 key: const Key('memory.selected.delete'),
-                icon: Icons.delete_outline,
-                label: l.commonDeleteTooltip,
-                onPressed: onDelete,
-                color: scheme.error,
+                tooltip: l.commonDeleteTooltip,
+                style: IconButton.styleFrom(
+                  foregroundColor: scheme.error,
+                  minimumSize: const Size(52, 52),
+                ),
+                icon: const Icon(Icons.delete_outline),
+                onPressed: enabled ? onDelete : null,
               ),
             ],
           ),

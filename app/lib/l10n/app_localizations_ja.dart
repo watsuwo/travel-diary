@@ -2145,9 +2145,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get planSyncDetailNote => '端末のカレンダーと同期しています。元のカレンダーで直すと、この予定も変わります。';
 
   @override
-  String get memoryPhotosSelect => '選択';
-
-  @override
   String memoryPhotosSelectedCount(int count) {
     return '$count枚を選択';
   }
@@ -2251,4 +2248,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get planDetailAddPlace => '行く場所を追加';
+
+  @override
+  String memoryPhotosSaveCount(int count) {
+    return '$count枚を端末に保存';
+  }
+
+  @override
+  String get memoryPhotosSelectHint => '写真を押すと、選んだり外したりできます。';
 }
