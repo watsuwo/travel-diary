@@ -2994,6 +2994,10 @@
       }
     }
   },
+  "refreshDone": "更新しました",
+  "@refreshDone": {
+    "description": "引っ張って更新が終わったときに、VoiceOver・TalkBack で読み上げる (画面には出さない)"
+  },
   "refreshOffline": "通信できません。つながると、自動で最新になります。",
   "@refreshOffline": {
     "description": "画面を引っ張って更新したとき、サーバーに届かなかった"

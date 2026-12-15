@@ -2336,6 +2336,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get refreshDone => 'Updated';
+
+  @override
   String get refreshOffline =>
       'You\'re offline. Updates will appear when you\'re back online.';
 

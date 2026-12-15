@@ -263,6 +263,7 @@ class HomeTab extends ConsumerWidget {
     ];
     return Scaffold(
       body: PullToRefresh(
+        onDark: showHeader,
         child: ListView(
           physics: refreshPhysics,
           padding: const EdgeInsets.only(bottom: 24),

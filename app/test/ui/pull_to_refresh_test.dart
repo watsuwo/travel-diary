@@ -2,6 +2,9 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoActivityIndicator;
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/data/calendar_sync_store.dart';
@@ -113,5 +116,88 @@ void main() {
     final after = store.opened;
     await pull(t);
     expect(store.opened, after);
+  });
+
+  testWidgets('iPhone: 離せば更新される位置で軽く振動し、iOS のくるくるを少なくとも 0.8 秒出し、終わったら読み上げる', (
+    t,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    final haptics = <Object?>[];
+    final announced = <Object?>[];
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'HapticFeedback.vibrate') {
+          haptics.add(call.arguments);
+        }
+        return null;
+      },
+    );
+    t.binding.defaultBinaryMessenger.setMockDecodedMessageHandler<Object?>(
+      SystemChannels.accessibility,
+      (message) async {
+        announced.add(((message! as Map)['data'] as Map)['message']);
+        return null;
+      },
+    );
+    try {
+      final repo = MemoryAppRepository(seededData(withPartner: true));
+      await t.pumpWidget(testApp(testOverrides(repo: repo)));
+      await t.pumpAndSettle();
+      final list = find.byKey(const Key('pullToRefresh')).first;
+
+      // 少しだけ引いて戻すと、振動もせず、更新もしない
+      final short = await t.startGesture(t.getCenter(list));
+      await short.moveBy(const Offset(0, 40));
+      await t.pump();
+      await short.up();
+      await t.pumpAndSettle();
+      expect(haptics, isEmpty);
+
+      // 離せば更新される位置まで引くと、軽く振動する (1 回だけ)
+      final g = await t.startGesture(t.getCenter(list));
+      for (var i = 0; i < 10; i++) {
+        await g.moveBy(const Offset(0, 40));
+        await t.pump();
+      }
+      expect(haptics, ['HapticFeedbackType.lightImpact']);
+      await g.up();
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 100));
+      expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
+      // サーバーにはすぐ届くが、0.8 秒たつまでは印を出しておく
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await t.pump(const Duration(milliseconds: 500));
+      expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
+      await t.pump(const Duration(milliseconds: 400));
+      await t.pumpAndSettle();
+      expect(find.byType(CupertinoActivityIndicator), findsNothing);
+      expect(announced, contains('更新しました'));
+      expect(haptics, ['HapticFeedbackType.lightImpact']);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
+
+  testWidgets('サーバーに届かなければ、知らせを出して強めに振動する', (t) async {
+    final haptics = <Object?>[];
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'HapticFeedback.vibrate') {
+          haptics.add(call.arguments);
+        }
+        return null;
+      },
+    );
+    final repo = MemoryAppRepository(seededData(withPartner: true))
+      ..reachable = false;
+    await t.pumpWidget(testApp(testOverrides(repo: repo)));
+    await t.pumpAndSettle();
+    await pull(t);
+    expect(find.text('通信できません。つながると、自動で最新になります。'), findsOneWidget);
+    expect(haptics, contains('HapticFeedbackType.heavyImpact'));
   });
 }
