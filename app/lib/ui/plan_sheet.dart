@@ -17,6 +17,7 @@ import 'time_pick_sheet.dart';
 
 /// 予定の追加・編集のシート (07 カレンダー)。名前・日付・行きたい場所 (なくてもよい) を入れる。
 /// [editing] がなければ [date] の日で新しく足す。行きたい場所を選んで名前が空なら、場所の名前を入れる。
+/// いちばん上で、ふたりの予定か自分の個人の予定かを選ぶ (個人の予定は行きたい場所を付けない。07 個人の予定)。
 Future<void> showPlanSheet(
   BuildContext context, {
   Plan? editing,
@@ -51,6 +52,8 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
   late DateTime _end = _initialEnd;
   late String? _startTime = widget.editing?.startTime;
   late List<String> _placeIds = [...?widget.editing?.placeIds];
+  late final _initialPersonal = widget.editing?.personal ?? false;
+  late bool _personal = _initialPersonal;
   var _saving = false;
 
   bool get _dirty =>
@@ -59,6 +62,7 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
           _date != _initialDate ||
           _end != _initialEnd ||
           _startTime != widget.editing?.startTime ||
+          _personal != _initialPersonal ||
           !listEquals(_placeIds, widget.editing?.placeIds ?? const []));
 
   @override
@@ -111,7 +115,9 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
     setState(() => _saving = true);
     final controller = ref.read(appControllerProvider.notifier);
     final data = ref.read(appControllerProvider).value;
-    final places = [for (final id in _placeIds) ?data?.placeById(id)];
+    final places = _personal
+        ? const <Place>[]
+        : [for (final id in _placeIds) ?data?.placeById(id)];
     final title = _title.text.trim();
     final saved = await trySave(context, () async {
       if (widget.editing case final plan?) {
@@ -122,6 +128,7 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
           endDate: _end,
           places: places,
           startTime: _startTime,
+          personal: _personal,
         );
       } else {
         await controller.addPlan(
@@ -130,6 +137,7 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
           endDate: _end,
           places: places,
           startTime: _startTime,
+          personal: _personal,
         );
       }
     });
@@ -183,6 +191,43 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const SizedBox(height: 8),
+                  // ふたりの予定か、自分の個人の予定か (個人の予定も相手に見える。直せるのは自分だけ)
+                  SegmentedButton<bool>(
+                    key: const Key('plan.owner'),
+                    showSelectedIcon: false,
+                    segments: [
+                      ButtonSegment(
+                        value: false,
+                        icon: const Icon(Icons.people_outline),
+                        label: Text(
+                          l.planOwnerPair,
+                          key: const Key('plan.owner.pair'),
+                        ),
+                      ),
+                      ButtonSegment(
+                        value: true,
+                        icon: const Icon(Icons.person_outline),
+                        label: Text(
+                          l.planOwnerMe,
+                          key: const Key('plan.owner.me'),
+                        ),
+                      ),
+                    ],
+                    selected: {_personal},
+                    onSelectionChanged: (v) =>
+                        setState(() => _personal = v.first),
+                  ),
+                  if (_personal) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      l.planPersonalHint,
+                      key: const Key('plan.personalHint'),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 12),
                   TextField(
                     key: const Key('plan.title'),
                     controller: _title,
@@ -228,23 +273,26 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
                             onPressed: () => setState(() => _startTime = null),
                           ),
                   ),
-                  const SizedBox(height: 12),
-                  PlacesField(
-                    keyPrefix: 'plan',
-                    label: l.planPlaceLabel,
-                    value: _placeIds,
-                    onChanged: (ids) => setState(() {
-                      _placeIds = ids;
-                      // 名前がまだなければ、最初の場所の名前を入れる
-                      final first = ref
-                          .read(appControllerProvider)
-                          .value
-                          ?.placeById(ids.firstOrNull);
-                      if (first != null && _title.text.trim().isEmpty) {
-                        _title.text = first.name;
-                      }
-                    }),
-                  ),
+                  // 個人の予定は、行きたい場所を付けない (おでかけではないので「行った」に数えない)
+                  if (!_personal) ...[
+                    const SizedBox(height: 12),
+                    PlacesField(
+                      keyPrefix: 'plan',
+                      label: l.planPlaceLabel,
+                      value: _placeIds,
+                      onChanged: (ids) => setState(() {
+                        _placeIds = ids;
+                        // 名前がまだなければ、最初の場所の名前を入れる
+                        final first = ref
+                            .read(appControllerProvider)
+                            .value
+                            ?.placeById(ids.firstOrNull);
+                        if (first != null && _title.text.trim().isEmpty) {
+                          _title.text = first.name;
+                        }
+                      }),
+                    ),
+                  ],
                   const SizedBox(height: 20),
                   FormSaveButton(
                     key: const Key('plan.save'),

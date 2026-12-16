@@ -112,7 +112,8 @@ HomeView homeView(
   required bool birthdayPromptDismissed,
 }) {
   final pair = data.pair;
-  final next = nextPlan(data.plans, today);
+  // 面に出すのは、ふたりの予定 (おでかけ) だけ。個人の予定は「今後の予定」の行に出す
+  final next = nextPlan(outings(data.plans), today);
   final awaiting = plansAwaitingMemory(
     data.plans,
     data.memories,

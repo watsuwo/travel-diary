@@ -3139,5 +3139,30 @@
   "memoryPhotosAddedView": "見る",
   "@memoryPhotosAddedView": {
     "description": "写真を足した知らせのボタン。押すと思い出の詳細を開く"
+  },
+  "planOwnerPair": "ふたりの予定",
+  "@planOwnerPair": {
+    "description": "予定のシート: ふたりの予定にする切り替え"
+  },
+  "planOwnerMe": "自分の予定",
+  "@planOwnerMe": {
+    "description": "予定のシート: 自分の個人の予定にする切り替え"
+  },
+  "planPersonalHint": "相手のカレンダーにも出ます。直したり削除したりできるのは自分だけです。",
+  "@planPersonalHint": {
+    "description": "予定のシート: 自分の予定を選んだときの説明"
+  },
+  "planPersonalOf": "{name}の予定",
+  "@planPersonalOf": {
+    "description": "カレンダーの一覧・ホーム・予定の詳細: だれの個人の予定か。name は相手の呼び名か「自分」",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarLegendPersonal": "個人の予定",
+  "@calendarLegendPersonal": {
+    "description": "カレンダーの点の凡例と読み上げ: どちらかの個人の予定がある日"
   }
 }

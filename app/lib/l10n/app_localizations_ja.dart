@@ -2274,4 +2274,21 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get memoryPhotosAddedView => '見る';
+
+  @override
+  String get planOwnerPair => 'ふたりの予定';
+
+  @override
+  String get planOwnerMe => '自分の予定';
+
+  @override
+  String get planPersonalHint => '相手のカレンダーにも出ます。直したり削除したりできるのは自分だけです。';
+
+  @override
+  String planPersonalOf(String name) {
+    return '$nameの予定';
+  }
+
+  @override
+  String get calendarLegendPersonal => '個人の予定';
 }

@@ -89,6 +89,8 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
     final plansByDay = <DateTime, List<Plan>>{};
     final planDays = <DateTime>{};
     final planLinks = <DateTime>{};
+    // 個人の予定の日は、塗らずに灰色の輪だけ (07 個人の予定)
+    final personalDays = <DateTime>{};
     final entryDayOf = <DateTime, DateTime>{};
     for (final p in data.plans) {
       final entry = p.date.isBefore(monthStart) && p.covers(monthStart)
@@ -96,9 +98,13 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
           : p.date;
       (plansByDay[entry] ??= []).add(p);
       final days = p.days;
-      planDays.addAll(days);
+      if (p.personal) {
+        personalDays.addAll(days);
+      } else {
+        planDays.addAll(days);
+      }
       for (final d in days) {
-        if (d != p.lastDay) planLinks.add(d);
+        if (d != p.lastDay && !p.personal) planLinks.add(d);
         if (d != entry) entryDayOf.putIfAbsent(d, () => entry);
       }
     }
@@ -193,11 +199,12 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
               planDays: {...planDays, ...memoriesByDay.keys},
               // 丸の印は、予定の初日と思い出の日だけ
               planStarts: {
-                for (final p in data.plans) p.date,
+                for (final p in outings(data.plans)) p.date,
                 ...memoriesByDay.keys,
               },
               planLinks: planLinks,
               anniversaryDays: anniversaryDays.keys.toSet(),
+              personalDays: personalDays,
               onSelect: _select,
             ),
             const _Legend(),
@@ -268,7 +275,9 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
   ) {
     final l = context.l10n;
     final place = p.placeIds.isEmpty ? null : data.placeById(p.placeIds.first);
-    final past = p.date.isBefore(today.add(const Duration(days: 1)));
+    // 個人の予定は思い出にしない
+    final past =
+        !p.personal && p.date.isBefore(today.add(const Duration(days: 1)));
     final trailing = memory != null
         ? _MemoryThumb(
             key: Key('calendar.planMemory.${p.id}'),
@@ -289,17 +298,26 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
     return _Entry(
       key: Key('calendar.plan.${p.id}'),
       title: p.title,
-      icon: place == null ? Icons.event_outlined : placeTagIcon(place.tag),
+      icon: p.personal
+          ? Icons.person_outline
+          : place == null
+          ? Icons.event_outlined
+          : placeTagIcon(place.tag),
+      personal: p.personal,
       // 押すと予定の詳細を開く (編集と削除はそこの「⋯」)。長押しで削除 (行に「…」は置かない)
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (_) => PlanDetailScreen(planId: p.id)),
       ),
-      onLongPress: () {
-        longPressFeedback();
-        confirmDeletePlan(context, ref, p);
-      },
-      // 何日も続く予定は、行き先の前に「12月29日(火)まで」
+      // 相手の個人の予定は消せない (持ち主だけ)
+      onLongPress: p.editableBy(data.uid)
+          ? () {
+              longPressFeedback();
+              confirmDeletePlan(context, ref, p);
+            }
+          : null,
+      // 個人の予定は、だれの予定かを先に。何日も続く予定は、行き先の前に「12月29日(火)まで」
       subtitle: switch ([
+        ?personalPlanLabel(l, data, p),
         if (p.multiDay) l.planUntil(formatDate(l, p.lastDay)),
         ?(place?.area?.label ?? (p.address.isEmpty ? null : p.address)),
       ]) {
@@ -377,6 +395,7 @@ class _Entry extends StatelessWidget {
     required this.title,
     required this.icon,
     this.special = false,
+    this.personal = false,
     this.subtitle,
     this.onTap,
     this.onLongPress,
@@ -391,6 +410,9 @@ class _Entry extends StatelessWidget {
 
   /// 記念日・誕生日の行 (ローズ)。
   final bool special;
+
+  /// 個人の予定の行 (灰色)。
+  final bool personal;
   final String? subtitle;
   final VoidCallback? onTap;
 
@@ -407,7 +429,7 @@ class _Entry extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
           children: [
-            IconTile(icon: icon, special: special),
+            IconTile(icon: icon, special: special, muted: personal),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -640,6 +662,13 @@ class _Legend extends StatelessWidget {
                 CalendarDot.special(scheme.tertiary, size: size),
               ),
               l.calendarLegendSpecial,
+            ),
+            item(
+              swatch(
+                Colors.transparent,
+                CalendarDot.personal(scheme.onSurfaceVariant, size: size),
+              ),
+              l.calendarLegendPersonal,
             ),
           ],
         ),

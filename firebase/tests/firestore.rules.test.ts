@@ -547,6 +547,44 @@ describe('firestore.rules', () => {
       await assertSucceeds(ref(ALICE, 'places', 'b').update({ name: '直した', updatedAt: now() }));
     });
 
+    it('個人の予定 (owner) は相手も読めるが、作る・直す・消すのは持ち主だけ', async () => {
+      const FV = firebase.firestore.FieldValue;
+      const touch = () => ({ updatedAt: now() });
+      // 自分の個人の予定は作れる。相手の個人の予定としては作れない
+      await assertSucceeds(ref(ALICE, 'plans', 'mine').set(plan(ALICE, { owner: ALICE })));
+      await assertFails(ref(ALICE, 'plans', 'x').set(plan(ALICE, { owner: BOB })));
+      await assertFails(ref(ALICE, 'plans', 'x').set(plan(ALICE, { owner: '' })));
+      // 個人の予定には行きたい場所を付けない (おでかけに数えない)
+      await assertFails(ref(ALICE, 'plans', 'x').set(plan(ALICE, { owner: ALICE, placeIds: ['p1'] })));
+      await assertFails(ref(ALICE, 'plans', 'mine').update({ placeIds: ['p1'], ...touch() }));
+      // 相手も読める
+      await assertSucceeds(ref(BOB, 'plans', 'mine').get());
+      // 相手は直せない・消せない・ふたりの予定に戻せない
+      await assertFails(ref(BOB, 'plans', 'mine').update({ title: '直した', ...touch() }));
+      await assertFails(ref(BOB, 'plans', 'mine').update({ owner: FV.delete(), ...touch() }));
+      await assertFails(ref(BOB, 'plans', 'mine').update({ owner: BOB, ...touch() }));
+      await assertFails(ref(BOB, 'plans', 'mine').delete());
+      // 持ち主は直せる。ふたりの予定に戻すこともできる (lib/data/firestore_app_repository.dart の updatePlan と同じ項目)
+      await assertSucceeds(
+        ref(ALICE, 'plans', 'mine').update({
+          title: '歯医者',
+          date: '2024-05-11',
+          endDate: '2024-05-11',
+          placeIds: [],
+          address: '',
+          startTime: FV.delete(),
+          owner: ALICE,
+          ...touch(),
+        }),
+      );
+      await assertSucceeds(ref(ALICE, 'plans', 'mine').update({ owner: FV.delete(), ...touch() }));
+      // ふたりの予定は、どちらも自分の個人の予定にできる (相手の個人の予定にはできない)
+      await assertFails(ref(ALICE, 'plans', 'mine').update({ owner: BOB, ...touch() }));
+      await assertSucceeds(ref(BOB, 'plans', 'mine').update({ owner: BOB, ...touch() }));
+      // 持ち主は消せる
+      await assertSucceeds(ref(BOB, 'plans', 'mine').delete());
+    });
+
     it('相手が作った予定・思い出も、アプリと同じ形で直せる (作った人は変えられない)', async () => {
       await assertSucceeds(ref(BOB, 'plans', 'b').set(plan(BOB)));
       await assertSucceeds(ref(BOB, 'memories', 'b').set(memory(BOB)));

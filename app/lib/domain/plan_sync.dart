@@ -85,6 +85,7 @@ Plan mergeSyncedChanges(Plan plan, String previous, ExternalEvent e) {
     placeIds: plan.placeIds,
     address: location ? e.location : plan.address,
     skipped: plan.skipped,
+    owner: plan.owner,
   );
 }
 

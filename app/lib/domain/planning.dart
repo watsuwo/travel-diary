@@ -6,6 +6,9 @@ import 'models.dart';
 List<Place> rankPlaces(Iterable<Place> places) =>
     [...places]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
+/// ふたりの予定 (おでかけ) だけ。個人の予定は、次のおでかけ・思い出にする？に数えない。
+Iterable<Plan> outings(Iterable<Plan> plans) => plans.where((p) => !p.personal);
+
 /// today 以降の、いちばん近い予定 (today を含む。何日も続く予定は、最後の日までは続いている予定として含む)。なければ null。
 Plan? nextPlan(Iterable<Plan> plans, DateTime today) {
   final t = dateOnly(today);
@@ -166,7 +169,7 @@ Place? findSamePlace(
 }
 
 /// 予定の候補日。today の翌日から、週末 (土日) で予定が入っていない日を count 個。
-/// busy は、ふたりの予定がある日。
+/// busy は、予定がある日 (ふたりの予定と、どちらかの個人の予定)。
 /// 週末だけで見つからなければ (searchDays 日先まで探して)、平日も含めて埋める。
 /// [from] があれば、その日から (イベントの会期の始まり。明日より後のときだけ効く)。
 /// [until] があれば、その日まで (イベントの会期の終わり)。
@@ -211,7 +214,7 @@ const makeMemoryPromptDays = 14;
 
 /// 予定のうち、終わったのにまだ思い出にしていないもの (新しい順)。ホームの「思い出にする？」に出す。
 /// 何日も続く予定は、最後の日が過ぎてから。日数も最後の日から数える。
-/// [makeMemoryPromptDays] より前の予定と、「行かなかった」を押した予定 ([skipped]) は出さない。
+/// [makeMemoryPromptDays] より前の予定と、「行かなかった」を押した予定 ([skipped])、個人の予定は出さない。
 List<Plan> plansAwaitingMemory(
   Iterable<Plan> plans,
   Iterable<Memory> memories,
@@ -222,7 +225,7 @@ List<Plan> plansAwaitingMemory(
   final since = DateTime(t.year, t.month, t.day - makeMemoryPromptDays);
   final done = {for (final m in memories) m.planId};
   return [
-    for (final p in plans)
+    for (final p in outings(plans))
       if (p.endedBefore(t) &&
           !p.lastDay.isBefore(since) &&
           !done.contains(p.id) &&

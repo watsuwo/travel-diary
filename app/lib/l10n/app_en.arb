@@ -738,5 +738,10 @@
         "type": "int"
       }
     }
-  }
+  },
+  "planOwnerPair": "Shared plan",
+  "planOwnerMe": "My plan",
+  "planPersonalHint": "Your partner can see it on the calendar too. Only you can edit or delete it.",
+  "planPersonalOf": "{name}'s plan",
+  "calendarLegendPersonal": "Personal plan"
 }

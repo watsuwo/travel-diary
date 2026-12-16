@@ -210,11 +210,19 @@ service cloud.firestore {
         allow delete: if writable();
       }
 
-      // 予定 { title, date, endDate, startTime, createdBy, createdAt, updatedAt, placeIds, address, skipped }。placeIds は行く場所 (複数)。
+      // 予定 { title, date, endDate, startTime, createdBy, createdAt, updatedAt, placeIds, address, skipped, owner }。placeIds は行く場所 (複数)。
       // endDate は最後の日 (1 日の予定は date と同じ)。date から 14 日目まで (旅行など何日も続く予定)
+      // owner は個人の予定の持ち主 (2026-12-17)。ないものはふたりの予定。個人の予定も相手は読めるが、
+      // 作る・直す・消すのは持ち主だけ (相手の予定にしたり、相手の個人の予定を書き換えたりできないように)。行きたい場所は付けない
       match /plans/{planId} {
+        function ownedByMeOrShared(data) {
+          return !('owner' in data) || data.owner == request.auth.uid;
+        }
         allow create, update: if writable() && author('createdBy') && stamped() &&
-          changedKeys().hasOnly(['title', 'date', 'endDate', 'createdBy', 'createdAt', 'updatedAt', 'placeIds', 'address', 'startTime', 'skipped']) &&
+          changedKeys().hasOnly(['title', 'date', 'endDate', 'createdBy', 'createdAt', 'updatedAt', 'placeIds', 'address', 'startTime', 'skipped', 'owner']) &&
+          (resource == null || ownedByMeOrShared(resource.data)) &&
+          ownedByMeOrShared(request.resource.data) &&
+          (!('owner' in request.resource.data) || request.resource.data.get('placeIds', []).size() == 0) &&
           // 「行かなかった」は true だけ (取り消すときは項目ごと消す)。2026-12-16
           request.resource.data.get('skipped', true) == true &&
           // 開始時刻は "HH:mm" (なくてもよい)
@@ -229,7 +237,7 @@ service cloud.firestore {
           request.resource.data.get('placeIds', []).size() <= 30 &&
           (request.resource.data.get('placeIds', []).size() == 0 || request.resource.data.placeIds[0] is string) &&
           optStr(request.resource.data, 'address', 300);
-        allow delete: if writable();
+        allow delete: if writable() && (resource == null || ownedByMeOrShared(resource.data));
       }
 
       // 思い出 { title, date, endDate, createdBy, createdAt, updatedAt, planId, placeIds, photos }
