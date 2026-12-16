@@ -65,11 +65,7 @@ class PlaceRow extends StatelessWidget {
       if (savedBy case final name?) l.placeSavedBy(name),
     ].join(l.listSeparator);
     final period = placeEventPeriodText(l, place, today);
-    final details = [
-      if (place.tag case final tag?) placeTagLabel(l, tag),
-      if (place.area case final area?) area.label,
-      if (savedBy case final name?) l.placeSavedBy(name),
-    ];
+    final meta = small?.copyWith(fontSize: 13);
     return Semantics(
       label: semantics,
       button: onTap != null,
@@ -87,7 +83,13 @@ class PlaceRow extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 64),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // タグのアイコン。一覧を流し見たとき、種類が形で分かる
+              Padding(
+                padding: const EdgeInsets.only(top: 2, right: 14),
+                child: PlaceTagTile(tag: place.tag),
+              ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -102,18 +104,35 @@ class PlaceRow extends StatelessWidget {
                         height: 1.35,
                       ),
                     ),
-                    if (details.isNotEmpty) ...[
-                      const SizedBox(height: 5),
+                    if (place.tag != null ||
+                        place.area != null ||
+                        savedBy != null) ...[
+                      const SizedBox(height: 6),
                       Wrap(
-                        spacing: 12,
-                        runSpacing: 3,
+                        spacing: 10,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          for (final detail in details)
-                            Text(
-                              detail,
-                              maxLines: lines,
-                              overflow: TextOverflow.ellipsis,
-                              style: small?.copyWith(fontSize: 13),
+                          if (place.tag case final tag?)
+                            PlaceTagBadge(
+                              key: Key('place.${place.id}.tag'),
+                              label: placeTagLabel(l, tag),
+                            ),
+                          if (place.area case final area?)
+                            PlaceMeta(
+                              icon: Icons.place_outlined,
+                              text: area.label,
+                              lines: lines,
+                              style: meta,
+                              iconColor: scheme.onSurfaceVariant,
+                            ),
+                          if (savedBy case final name?)
+                            PlaceMeta(
+                              icon: Icons.person_outline,
+                              text: l.placeSavedBy(name),
+                              lines: lines,
+                              style: meta,
+                              iconColor: scheme.onSurfaceVariant,
                             ),
                         ],
                       ),
@@ -159,10 +178,13 @@ class PlaceRow extends StatelessWidget {
               ),
               if (onTap != null) ...[
                 const SizedBox(width: 8),
-                Icon(
-                  Icons.chevron_right,
-                  size: 20,
-                  color: scheme.onSurfaceVariant,
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Icon(
+                    Icons.chevron_right,
+                    size: 20,
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ],
@@ -223,4 +245,56 @@ class PlaceMeta extends StatelessWidget {
       ),
     ],
   );
+}
+
+/// 行きたい場所のタグのアイコンを、薄い青緑の角丸の四角に入れたもの。タグがなければピン。
+class PlaceTagTile extends StatelessWidget {
+  const PlaceTagTile({super.key, required this.tag, this.size = 40});
+
+  final PlaceTag? tag;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return ExcludeSemantics(
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: scheme.primaryContainer,
+          borderRadius: BorderRadius.circular(size * 0.3),
+        ),
+        child: Icon(placeTagIcon(tag), size: size * 0.5, color: scheme.primary),
+      ),
+    );
+  }
+}
+
+/// タグの名前の小さな札。押せない (絞り込みは「絞り込み」から)。
+class PlaceTagBadge extends StatelessWidget {
+  const PlaceTagBadge({super.key, required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        label,
+        style: theme.textTheme.labelSmall?.copyWith(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: scheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
 }
