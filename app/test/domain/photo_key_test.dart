@@ -27,4 +27,22 @@ void main() {
     expect(parseInviteToken('ABC'), isNull);
     expect(parseInviteToken('${code}X'), isNull);
   });
+
+  test('招待のメッセージをまるごと貼っても、中の合言葉を読む', () {
+    final code = newInviteCode();
+    final key = newPhotoKey();
+    final token = formatInviteToken(code, key);
+    final ja = parseInviteToken(
+      '「お出かけ手帳」で、行きたい場所をいっしょに貯めて。招待コード (写真の鍵つき): $token',
+    )!;
+    expect(ja.code, code);
+    expect(ja.key, key);
+    // 英語のメッセージ (英字の言葉があっても混ぜない)・前後に改行
+    final en = parseInviteToken('Join me on Odekake!\nInvite code: $token\n')!;
+    expect((en.code, en.key), (code, key));
+    // 招待コードだけのメッセージ
+    final only = parseInviteToken('コード: ${formatInviteCode(code)} です')!;
+    expect((only.code, only.key), (code, null));
+    expect(parseInviteToken('よろしくね'), isNull);
+  });
 }
