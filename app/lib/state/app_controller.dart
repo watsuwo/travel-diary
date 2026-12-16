@@ -656,7 +656,6 @@ class AppController extends AsyncNotifier<AppData> {
       createdAt: now,
       updatedAt: now,
       planId: fromPlan?.id,
-      // 選んだ行きたい場所。選ばなければ、予定の元の場所
       // 画面が予定の場所を初めから入れる。全部外したら、外したまま (行かなかった)
       placeIds: placeIds,
       photos: photos,
