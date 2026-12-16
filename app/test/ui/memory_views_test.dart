@@ -735,9 +735,7 @@ void main() {
       await t.pumpAndSettle();
     }
 
-    testWidgets('「端末に保存」は全部を選んで始め、外した写真を除いて、思い出の日付で保存する。終わると選ぶのをやめる', (
-      t,
-    ) async {
+    testWidgets('「端末に保存」は何も選ばずに始め、選んだ写真を思い出の日付で保存する。終わると選ぶのをやめる', (t) async {
       final library = FakePhotoLibrary();
       await open(t, library: library);
       await openDetail(t);
@@ -747,18 +745,19 @@ void main() {
       await t.ensureVisible(find.byKey(const Key('memory.savePhotos')));
       await t.tap(find.byKey(const Key('memory.savePhotos')));
       await t.pumpAndSettle();
-      expect(find.text('2枚を選択'), findsOneWidget);
-      expect(find.text('2枚を端末に保存'), findsOneWidget);
+      expect(find.text('0枚を選択'), findsOneWidget);
+      expect(find.byKey(const Key('memory.photo.0.check')), findsNothing);
       expect(find.text('写真を押すと、選んだり外したりできます。'), findsOneWidget);
       // 選んでいるあいだは「写真を足す」を出さない
       expect(find.byKey(const Key('memory.addPhoto')), findsNothing);
 
-      // 押しても大きく見る画面は開かず、外すだけ
+      // 押しても大きく見る画面は開かず、選ぶだけ。もう一度押すと外す
       await t.tap(find.byKey(const Key('memory.photo.1')));
       await t.pumpAndSettle();
       expect(find.byType(PhotoViewerScreen), findsNothing);
       expect(find.text('1枚を端末に保存'), findsOneWidget);
-      await t.tap(find.byKey(const Key('memory.photo.0')));
+      expect(find.byKey(const Key('memory.photo.1.check')), findsOneWidget);
+      await t.tap(find.byKey(const Key('memory.photo.1')));
       await t.pumpAndSettle();
       // 何も選んでいなければ押せない
       expect(
@@ -857,6 +856,8 @@ void main() {
       await t.pumpAndSettle();
       // 選んでいるあいだは、上の大きな 1 枚も同じ一覧に並べ、題は隠す
       expect(find.text('初めてのカフェ'), findsNothing);
+      await t.tap(find.text('すべて選択'));
+      await t.pumpAndSettle();
       await t.tap(find.byKey(const Key('memory.selected.save')));
       await settle(t);
       expect(library.saved, hasLength(2));

@@ -1,6 +1,2 @@
-・Save a multi-day trip as one memory. Memories from a plan take its dates and suggest photos from those days.
-・"Didn't go" on a plan now shows for your partner too, and the "Make a memory?" notification is skipped.
-・Your birthday is now optional when you start.
-・Join by pasting the whole invite message.
-・Clearer memory photo actions and a visible pull-to-refresh.
-・Fixed where notifications open and other issues.
+・When saving memory photos to your device, nothing is selected at first. Tap the photos you want, or tap "Select all".
+・The mark on selected photos is now easier to see on top of photos.
