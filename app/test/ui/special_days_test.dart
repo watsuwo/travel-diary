@@ -5,7 +5,7 @@ import 'package:odekake_techo/data/hint_store.dart';
 import 'package:odekake_techo/domain/models.dart';
 
 import '../support/fakes.dart';
-import 'calendar_sync_test.dart' show openSettings, tapTile;
+import '../support/settings.dart';
 import 'flow_test.dart' show openTab;
 
 AppData withBirthdays(List<SpecialDay> days) =>

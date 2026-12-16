@@ -480,25 +480,6 @@ void main() {
       expect(now().specialDays, isEmpty);
     });
 
-    test('「予定あり」の日: 自分の分を書き、書き直し、null で消す。相手の分には触れない', () async {
-      await db.doc('pairs/pair/busy/bob').set({
-        'days': ['2024-05-04'],
-      });
-      await r.setBusyDays({DateTime(2024, 5, 11), DateTime(2024, 5, 5)});
-      await pumpEventQueue();
-      expect(now().busy['alice'], {
-        DateTime(2024, 5, 5),
-        DateTime(2024, 5, 11),
-      });
-      await r.setBusyDays({DateTime(2024, 5, 12)});
-      await pumpEventQueue();
-      expect(now().busy['alice'], {DateTime(2024, 5, 12)});
-      await r.setBusyDays(null);
-      await pumpEventQueue();
-      expect(now().busy.containsKey('alice'), isFalse);
-      expect(now().busy['bob'], {DateTime(2024, 5, 4)});
-    });
-
     test('ペア: 呼び名と付き合った日は、その項目だけを直す', () async {
       await db.doc('pairs/pair').update({
         'names': {'alice': 'さき', 'bob': 'けんた'},

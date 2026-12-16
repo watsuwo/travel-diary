@@ -341,7 +341,6 @@ class DiaryMonthGrid extends StatelessWidget {
     this.planStarts,
     this.planLinks = const {},
     this.anniversaryDays = const {},
-    this.busyDays = const {},
     required this.onSelect,
   });
 
@@ -363,8 +362,6 @@ class DiaryMonthGrid extends StatelessWidget {
   /// 次の日と同じ予定でつながっている日 (何日も続く予定の、最後の日のほかの日)。塗りを右の日へつないで帯にする。
   final Set<DateTime> planLinks;
 
-  /// ふたりのどちらかに「予定あり」の日 (端末カレンダー。中身は出さない)。
-  final Set<DateTime> busyDays;
   final Set<DateTime> anniversaryDays;
   final ValueChanged<DateTime> onSelect;
 
@@ -473,7 +470,6 @@ class DiaryMonthGrid extends StatelessWidget {
         : (false, false);
     const radius = Radius.circular(AppTheme.radius);
     final hasAnniversary = anniversaryDays.contains(d);
-    final isBusy = busyDays.contains(d);
     final holiday = holidays[d];
     // 読み上げでは、点の意味を言葉で読む (「5月4日(土)、今日、ふたりの予定」)
     final label = [
@@ -482,7 +478,6 @@ class DiaryMonthGrid extends StatelessWidget {
       if (holiday != null) l.calendarHolidayLine(holidayName(l, holiday)),
       if (hasPlan) l.calendarLegendPlan,
       if (hasAnniversary) l.calendarLegendSpecial,
-      if (isBusy) l.calendarLegendBusy,
     ].join(l.listSeparator);
     return Semantics(
       label: label,
@@ -588,17 +583,10 @@ class DiaryMonthGrid extends StatelessWidget {
                             ? scheme.onSecondaryContainer
                             : null,
                       ),
-                    if (isBusy)
-                      CalendarDot.busy(
-                        isSelected
-                            ? scheme.onSecondaryContainer
-                            : scheme.outline,
-                        key: Key('calendar.busy.${ymd(d)}'),
-                      ),
                   ],
                 ),
                 // 点がない日も高さをそろえる (日付の位置がずれないように)
-                if (!showPlanDot && !hasAnniversary && !isBusy)
+                if (!showPlanDot && !hasAnniversary)
                   const SizedBox(height: CalendarDot.defaultSize),
               ],
             ),
@@ -609,7 +597,7 @@ class DiaryMonthGrid extends StatelessWidget {
   }
 }
 
-/// カレンダーの印。ふたりの予定は青緑の丸、記念日・誕生日はローズのひし形、個人の「予定あり」は灰色の輪
+/// カレンダーの印。ふたりの予定は青緑の丸、記念日・誕生日はローズのひし形
 /// (色だけで見分けなくてよいよう、形も変える。選んだ日は印がどれもミントの上の濃い青緑になるので、形で見分ける)。
 /// 月の表・凡例・月の一覧・ホームの「今後の予定」で同じ印を使う (2026-12-10。前は予定の日だけ四角を薄く塗り、
 /// 凡例も予定だけ面のある四角・記念日は点で、ちぐはぐだった)。
@@ -623,9 +611,6 @@ class CalendarDot extends StatelessWidget {
     this.outline,
     this.size = defaultSize,
   }) : _shape = _DotShape.diamond;
-  const CalendarDot.busy(this.color, {super.key, this.size = defaultSize})
-    : _shape = _DotShape.ring,
-      outline = null;
 
   /// 月の表の印の大きさ。
   static const defaultSize = 6.0;
@@ -646,14 +631,6 @@ class CalendarDot extends StatelessWidget {
         width: box,
         height: box,
         decoration: BoxDecoration(shape: BoxShape.circle, color: color),
-      ),
-      _DotShape.ring => Container(
-        width: box,
-        height: box,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: color, width: 1.2),
-        ),
       ),
       // ひし形は、同じ面積の丸より小さく見えるので、少し大きくする
       _DotShape.diamond => Transform.rotate(
@@ -679,4 +656,4 @@ class CalendarDot extends StatelessWidget {
   }
 }
 
-enum _DotShape { circle, diamond, ring }
+enum _DotShape { circle, diamond }

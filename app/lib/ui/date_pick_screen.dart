@@ -54,8 +54,8 @@ class DatePickScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(appControllerProvider).requireValue;
     final today = ref.watch(clockProvider)();
-    // ふたりの予定と、ふたりそれぞれの「予定あり」(端末カレンダー) の日を除く
-    final busy = {for (final p in data.plans) ...p.days, ...data.busyDays};
+    // ふたりの予定の日を除く
+    final busy = {for (final p in data.plans) ...p.days};
     // イベントから入れた場所は、会期の始まりから終わりまでの日だけ
     final suggestions = suggestDates(
       today,
@@ -87,14 +87,6 @@ class DatePickScreen extends ConsumerWidget {
             ),
           const SizedBox(height: 16),
           Text(l.datePickFreeDays, style: theme.textTheme.titleMedium),
-          if (data.busy.isNotEmpty)
-            Text(
-              l.datePickUsesCalendars,
-              key: const Key('datePick.usesCalendars'),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
           const SizedBox(height: 8),
           for (final (i, d) in suggestions.indexed)
             _DayTile(

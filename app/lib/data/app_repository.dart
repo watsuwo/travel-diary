@@ -87,10 +87,6 @@ abstract interface class AppRepository {
   /// ペアのデータそのものは消さない (サーバーの分は解除から 30 日後に Cloud Functions が消す)。
   Future<void> leavePair();
 
-  /// 自分の「予定あり」の日 (端末カレンダーから作ったもの) を置き換える。null なら消す (読み取りをオフにした)。
-  /// 相手の分には触らない。
-  Future<void> setBusyDays(Set<DateTime>? days);
-
   /// 今日の質問に答える。答えと「だれがいつ答えたか」をいっしょに書く。答えは書き直せない。
   Future<void> answerQuestion(Answer answer);
 }
@@ -312,17 +308,6 @@ abstract class WholeAppRepository implements AppRepository {
   /// 端末の中のデータは、この端末にしかないので、ここで行きたい場所・予定・思い出ごと消す。uid は残す。
   @override
   Future<void> leavePair() => _mutate((d) => AppData(uid: d.uid));
-
-  @override
-  Future<void> setBusyDays(Set<DateTime>? days) => _mutate(
-    (d) => d.copyWith(
-      busy: {
-        for (final e in d.busy.entries)
-          if (e.key != d.uid) e.key: e.value,
-        d.uid: ?days,
-      },
-    ),
-  );
 
   @override
   Future<void> answerQuestion(Answer answer) => _mutate(

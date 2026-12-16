@@ -1,4 +1,4 @@
-・When you add or delete photos in a memory, a bar at the bottom now shows the progress. Photos that haven't been sent yet are marked.
-・If you're offline, the app tells you the photos will be sent automatically once you're back online.
-・Places now show an icon and a label for each type, plus the area and who saved it.
-・Upcoming, To do, events, place details and past questions also show icons so they're easier to tell apart.
+・Removed the "Use calendar events to suggest free days" setting. Suggested dates now come from weekends without plans for the two of you.
+・Sync plans: fixed an issue where changing an event in your calendar also undid titles you edited in the app and "Didn't go" marks.
+・Sync plans: plans with places or memories now stay in the app even if the event is deleted from your calendar.
+・Fixed an issue where synced plans could disappear while your calendar was still loading.

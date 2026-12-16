@@ -245,7 +245,7 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
     final scheme = theme.colorScheme;
     final data = ref.watch(appControllerProvider).requireValue;
     final today = ref.watch(clockProvider)();
-    final busy = {for (final p in data.plans) ...p.days, ...data.busyDays};
+    final busy = {for (final p in data.plans) ...p.days};
     final day = suggestDates(today, busy, count: 1).firstOrNull;
     final places = suggestionPlaces(data, watchPlaceVisits(ref), day: day);
     final place = places.isEmpty ? null : places[_candidate % places.length];

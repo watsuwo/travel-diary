@@ -5,15 +5,12 @@ import 'settings_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/account_service.dart';
-import '../data/device_calendar_source.dart';
 import '../state/app_controller.dart';
 import '../state/app_lock_controller.dart';
-import '../state/calendar_sync_controller.dart';
 import '../state/plan_sync_controller.dart';
 import 'account_screen.dart';
 import 'anniversary_dialog.dart';
 import 'birthday_pick.dart';
-import 'calendar_pick_screen.dart';
 import 'format.dart';
 import '../data/notification_service.dart';
 import '../state/notification_controller.dart';
@@ -164,7 +161,6 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-              const _CalendarSyncTile(),
               const _PlanSyncTile(),
             ]),
           ],
@@ -260,62 +256,6 @@ class _NotificationsTile extends ConsumerWidget {
           builder: (_) => const NotificationSettingsScreen(),
         ),
       ),
-    );
-  }
-}
-
-/// 端末カレンダーの読み取りのオン・オフと、読むカレンダー。この端末だけの設定。
-/// オンにすると、予定のある日 (日付だけ) を相手と共有し、ふたりの空き日の提案に使う。
-class _CalendarSyncTile extends ConsumerWidget {
-  const _CalendarSyncTile();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final enabled = ref.watch(calendarSyncProvider.select((s) => s.enabled));
-    final l = context.l10n;
-    Future<void> toggle(bool on) async {
-      final sync = ref.read(calendarSyncProvider.notifier);
-      if (!on) {
-        await sync.disable();
-        return;
-      }
-      if (await sync.enable() || !context.mounted) return;
-      // 許可を断られた (前に断っていた)。端末の設定で許可してもらう
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l.calendarSyncDenied),
-          action: SnackBarAction(
-            label: l.calendarSyncOpenSettings,
-            onPressed: () => ref.read(calendarSourceProvider).openSettings(),
-          ),
-        ),
-      );
-    }
-
-    return Column(
-      children: [
-        SettingsRow(
-          key: const Key('settings.calendarSync'),
-          icon: Icons.calendar_month_outlined,
-          title: l.calendarSyncTitle,
-          subtitle: l.calendarSyncSubtitle,
-          onTap: () => toggle(!enabled),
-          trailing: Switch(value: enabled, onChanged: toggle),
-        ),
-        if (enabled) ...[
-          const Divider(height: 1, indent: 68),
-          SettingsRow(
-            key: const Key('settings.calendarPick'),
-            icon: Icons.checklist,
-            title: l.calendarPickTitle,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const CalendarPickScreen(),
-              ),
-            ),
-          ),
-        ],
-      ],
     );
   }
 }

@@ -266,7 +266,9 @@ service cloud.firestore {
 
 
       // 端末カレンダーから作った「予定あり」の日 { days: ["2024-05-04", …], updatedAt }。文書の id は uid。
-      // 相手も読める (空き日の提案に使う) が、書けるのは本人の分だけ。日付以外の項目は書けない
+      // 相手も読める (空き日の提案に使っていた) が、書けるのは本人の分だけ。日付以外の項目は書けない。
+      // 2026-12-16 にアプリから外した (1.23.0 の次の版)。1.23.0 までのアプリはペアのデータといっしょに読み続ける (読めないとアプリ全体が
+      // 読み込みのエラーになる) ので、ふたりが新しい版にしてから、本番の文書とこのルールを消す (docs/data-model.md)
       match /busy/{uid} {
         allow write: if request.auth != null && request.auth.uid == uid &&
           isMember(pairId) && !isUnpaired(pairData(pairId)) &&

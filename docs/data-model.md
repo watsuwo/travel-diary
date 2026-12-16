@@ -23,7 +23,7 @@ erDiagram
   pairs ||--o{ plans : "予定"
   pairs ||--o{ memories : "思い出"
   pairs ||--o{ specialDays : "記念日・誕生日"
-  pairs ||--o{ busy : "予定ありの日 (人ごと)"
+  pairs ||--o{ busy : "予定ありの日 (やめた。消す前)"
   pairs ||--o{ answers : "質問の答え"
   pairs ||--o{ questions : "だれが答えたか"
   plans }o--o{ places : "placeIds"
@@ -50,7 +50,7 @@ pairs/{pairId}                           ペア (英小文字と数字 20 文字
 ├─ plans/{planId}                        予定
 ├─ memories/{memoryId}                   思い出
 ├─ specialDays/{dayId}                   記念日・誕生日
-├─ busy/{uid}                            端末カレンダーの「予定あり」の日
+├─ busy/{uid}                            端末カレンダーの「予定あり」の日 (2026-12-16 にやめた。下の「やめた busy」)
 ├─ answers/{questionId}_{uid}            今日の質問の答え
 └─ questions/{questionId}                だれがいつ答えたか
 invites/{code}                           招待コード → ペア
@@ -74,7 +74,7 @@ crawlRuns/{runId}                        巡回の記録
 | `users/{uid}/notifyState`・`notifyQueue` | — | — | 読み書き | — |
 | `pairs/{pairId}` | 2 人 | 作る(自分だけのペア)・呼び名・付き合った日・解除・招待コードの発行し直し | 加える(`members`)・読む(`eventRegion` で探す)・消す | — |
 | `places`・`plans`・`memories`・`specialDays` | 2 人 | 2 人(解除したあとは書けない) | 読む・消す | — |
-| `busy/{uid}` | 2 人 | 本人の分だけ | 読む・消す | — |
+| `busy/{uid}` (やめた) | 2 人 | 本人の分だけ (1.23.0 までのアプリだけが書く) | 読む・消す | — |
 | `answers` | 自分の答えと、自分も答えた質問の相手の答え | 自分の答えを作るだけ | 消す | — |
 | `questions` | 2 人 | 自分が答えたことだけ | 消す | — |
 | `invites/{code}` | — | 作る・古いコードを消す | 読む・消す | — |
@@ -117,7 +117,7 @@ crawlRuns/{runId}                        巡回の記録
 | `plans` | `title`・`date`(初日)・`endDate`(最後の日。必ず書き、1 日の予定は `date` と同じ。`date` から 14 日目まで。2026-12-12)・`startTime`(開始時刻 `HH:mm`。なくてもよい)・`createdBy`・`createdAt`・`updatedAt`・`placeIds`(行く場所の並び、30 まで)・`address`・`skipped`(「行かなかった」。true だけを書き、取り消すときは消す。ふたりで共有し、行った日に数えず「思い出にする？」も聞かない。2026-12-16) | 予定の `memo`・前の形の `placeId` は 2026-12-02 に、週末の案の `stops`・`lat`・`lng`・`suggestionId` は 2026-12-10 に消した |
 | `memories` | `title`・`date`・`endDate`(最後の日。1 日の思い出は `date` と同じ。`date` から 14 日目まで。2026-12-16 に足し、それまでの思い出には移行で `date` と同じ日を書いた。古い版のアプリは書かないので、ルールではまだなくてもよい)・`createdBy`・`createdAt`・`updatedAt`・`planId`・`placeIds`(行った場所の並び、30 まで)・`photos`(Storage のパスの並び、500 まで。2026-12-15 に 100 から増やした) | 前の形の `placeId`・ひとこと日記の `note` は 2026-12-02 に消した |
 | `specialDays` | `kind`(`birthday`・`other`)・`title`・`date`・`createdBy`・`createdAt`・`updatedAt`・`yearly` | 毎年の日と「◯周年」は表示のときに計算する |
-| `busy/{uid}` | `days`(日付の並び、400 まで)・`updatedAt` | 予定の名前・時刻は送らない |
+| `busy/{uid}` | `days`(日付の並び、400 まで)・`updatedAt` | 予定の名前・時刻は送らない。2026-12-16 にアプリから外した(下の「やめた busy」) |
 | `answers/{questionId}_{uid}` | `questionId`・`uid`・`text`(200 文字まで)・`answeredAt` | 書き直せない・消せない |
 | `questions/{questionId}` | `answeredOn`(`uid → 日付`) | 自分の答えと同じ書き込みでだけ |
 
@@ -196,5 +196,15 @@ flowchart LR
 | 通知の端末 | 送れなくなった端末(トークンが無効)を見つけたとき | 通知の関数 |
 | 夜にためた通知 | 朝に送ったとき | `flushNotificationQueue` |
 | 呼べる回数の記録 | 窓が過ぎたら要らない(`expiresAt`)。消すのは Firestore の TTL の設定([security.md](security.md) の「利用者がすること」) | Firestore |
-| `busy/{uid}` | 端末カレンダーの読み取りを止めたとき | アプリ |
+| `busy/{uid}` | 1.23.0 までのアプリで端末カレンダーの読み取りを止めたとき・アカウントを消したとき。残りは下の「やめた busy」の手順で消す | アプリ・`deleteAccount` |
 | 収集の記録・イベント | まだ消していない(終わったイベントも残る) | — |
+
+## やめた busy (2026-12-16)
+
+端末カレンダーの「予定あり」の日 (`pairs/{pairId}/busy/{uid}`) は、1.23.0 の次の版でアプリから外した。新しいアプリは読みも書きもしない。
+
+1.23.0 までのアプリは、ペアのデータといっしょに `busy` を購読している。ルールで読めなくすると、古いアプリはペアのデータ全体が読み込みのエラーになる。そのため、次の順で片づける。
+
+1. 新しい版を出し、ふたりが更新する (ここまでは、ルールと `deleteAccount` の片づけを残す)
+2. 本番の `busy` の文書を書き出してバックアップを取り、消す (本番への書き込みなので、実行の前に確かめる)
+3. `firestore.rules` の `match /busy/{uid}` と、ペアの下で読めるコレクションの `busy`、`deleteAccount` の `busy` の片づけ、それぞれのテストを消し、この節も消す
