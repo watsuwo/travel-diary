@@ -6,15 +6,16 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:odekake_techo/data/account_service.dart';
 import 'package:odekake_techo/data/hint_store.dart';
+import 'package:odekake_techo/data/photo_store.dart';
 import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/domain/photo_candidates.dart';
 import 'package:odekake_techo/ui/map_view.dart';
@@ -462,6 +463,7 @@ class Cat {
     FakeAuthenticator? authenticator,
     List<String> pickedPhotos = const [],
     List<Override> overrides = const [],
+    PhotoStore Function(Directory root)? photoStore,
   }) async {
     repo = repository ?? MemoryAppRepository(data);
     final root = data != null && photos ? await makePhotos(data) : null;
@@ -469,6 +471,7 @@ class Cat {
       repo: repo,
       now: catalogNow,
       photoRoot: root,
+      photoStore: root != null ? photoStore?.call(root) : null,
       calendar: calendar,
       notifications: notifications,
       photoLibrary: photoLibrary,
@@ -701,4 +704,18 @@ void catalogTest(
     if (dark) c.dark();
     await body(c);
   }, timeout: const Timeout(Duration(minutes: 3)));
+}
+
+/// 写真を送っている途中を見せる置き場所 (送る進み具合を、撮る側で決める)。
+class CatalogUploadingStore extends LocalPhotoStore {
+  CatalogUploadingStore(super.root);
+
+  final progress = ValueNotifier<Map<String, PhotoUploadProgress>>(const {});
+  final pending = ValueNotifier<Map<String, double?>>(const {});
+
+  @override
+  ValueListenable<Map<String, PhotoUploadProgress>> get uploads => progress;
+
+  @override
+  ValueListenable<Map<String, double?>> get pendingPhotos => pending;
 }

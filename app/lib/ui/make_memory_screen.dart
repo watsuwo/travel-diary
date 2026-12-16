@@ -161,10 +161,18 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
   /// いま思い出に入る写真の枚数 (候補から選んだ・足した)。[maxMemoryPhotos] まで。
   int get _photoCount => _chosen.length + _photos.length;
 
+  /// 写真を選んで縮めているあいだ (選ぶ画面が閉じてから、写真が並ぶまで)。並びの最後に回る丸の枠を出す。
+  var _picking = false;
+
   Future<void> _pickPhotos() async {
-    final picked = await pickMemoryPhotos(context, ref, current: _photoCount);
-    if (!mounted) return;
-    setState(() => _photos.addAll(picked));
+    setState(() => _picking = true);
+    try {
+      final picked = await pickMemoryPhotos(context, ref, current: _photoCount);
+      if (!mounted) return;
+      setState(() => _photos.addAll(picked));
+    } finally {
+      if (mounted) setState(() => _picking = false);
+    }
   }
 
   Future<void> _save() async {
@@ -300,6 +308,25 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
                       onRemove: () => setState(() => _photos.removeAt(i)),
                       child: Image.file(File(path), fit: BoxFit.cover),
                     ),
+                  if (_picking)
+                    Semantics(
+                      label: l.memoryPhotosImporting,
+                      liveRegion: true,
+                      child: Container(
+                        key: const Key('memory.photosImporting'),
+                        width: 96,
+                        height: 96,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.surfaceContainer,
+                          borderRadius: BorderRadius.circular(AppTheme.radius),
+                        ),
+                        child: const SizedBox.square(
+                          dimension: 24,
+                          child: CircularProgressIndicator(strokeWidth: 2.5),
+                        ),
+                      ),
+                    ),
                   // 写真がまだなければ横いっぱいに「写真を選ぶ」と書き、あれば並びの最後に小さく置く
                   SizedBox(
                     width: _photos.isEmpty && _chosen.isEmpty
@@ -325,7 +352,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
                             ),
                           ),
                         ),
-                        onPressed: _pickPhotos,
+                        onPressed: _picking ? null : _pickPhotos,
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [

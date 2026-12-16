@@ -691,5 +691,58 @@
   "planDetailSkipped": "You didn't go",
   "planDetailAddPlace": "Add a place",
   "memoryPhotosSaveCount": "{count, plural, =1{Save 1 photo to device} other{Save {count} photos to device}}",
-  "memoryPhotosSelectHint": "Tap a photo to select or deselect it."
+  "memoryPhotosSelectHint": "Tap a photo to select or deselect it.",
+  "memoryPhotosImporting": "Preparing photos",
+  "memoryPhotosSent": "{count, plural, =1{Sent 1 photo} other{Sent {count} photos}}",
+  "memoryPhotosDeleting": "{count, plural, =1{Deleting 1 photo} other{Deleting {count} photos}}",
+  "memoryPhotosDeleted": "{count, plural, =1{Deleted 1 photo} other{Deleted {count} photos}}",
+  "memoryPhotosDeleteStalled": "{count, plural, =1{Deleted 1 photo} other{Deleted {count} photos}}. They'll be removed from your partner's device when you're online.",
+  "memoryPhotoUnsent": "{label}, sending",
+  "memoryPhotosAdded": "{count, plural, =1{Added 1 photo to \"{title}\"} other{Added {count} photos to \"{title}\"}}",
+  "memoryPhotosAddedView": "View",
+  "@memoryPhotosAdded": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@memoryPhotoUnsent": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "@memoryPhotosSent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@memoryPhotosDeleting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@memoryPhotosDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@memoryPhotosDeleteStalled": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

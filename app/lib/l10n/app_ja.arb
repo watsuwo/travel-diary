@@ -3098,5 +3098,70 @@
   "memoryPhotosSelectHint": "写真を押すと、選んだり外したりできます。",
   "@memoryPhotosSelectHint": {
     "description": "思い出の写真を選んでいるときに、一覧の上に出す説明"
+  },
+  "memoryPhotosImporting": "写真を準備しています",
+  "@memoryPhotosImporting": {
+    "description": "選んだ写真を縮めて思い出に入れているあいだ (写真がまだ並んでいない)"
+  },
+  "memoryPhotosSent": "{count}枚を送りました",
+  "@memoryPhotosSent": {
+    "description": "足した写真を全部送り終わったときの知らせ (3 秒で消える)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryPhotosDeleting": "{count}枚を削除しています",
+  "@memoryPhotosDeleting": {
+    "description": "消した写真のことを、サーバーに伝えているあいだ",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryPhotosDeleted": "{count}枚を削除しました",
+  "@memoryPhotosDeleted": {
+    "description": "消した写真のことが、サーバーに届いたときの知らせ (3 秒で消える)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryPhotosDeleteStalled": "{count}枚を削除しました。つながると、相手の端末からも消えます。",
+  "@memoryPhotosDeleteStalled": {
+    "description": "消したことが、しばらくサーバーに届かないとき (圏外など)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryPhotoUnsent": "{label}、送っています",
+  "@memoryPhotoUnsent": {
+    "description": "まだ相手に届いていない写真の読み上げ。label は「写真 3/30」など",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "memoryPhotosAdded": "「{title}」に{count}枚を追加しました",
+  "@memoryPhotosAdded": {
+    "description": "ホームから思い出に写真を足したときの知らせ",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryPhotosAddedView": "見る",
+  "@memoryPhotosAddedView": {
+    "description": "写真を足した知らせのボタン。押すと思い出の詳細を開く"
   }
 }

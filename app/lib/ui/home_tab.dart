@@ -12,6 +12,7 @@ import '../domain/planning.dart';
 import '../data/hint_store.dart';
 import '../domain/home_view.dart';
 import '../state/app_controller.dart';
+import '../state/photo_activity.dart';
 import '../state/home.dart';
 import '../state/notification_controller.dart';
 import 'birthday_pick.dart';
@@ -173,17 +174,35 @@ class HomeTab extends ConsumerWidget {
               subtitle: l.homeAddPhotosShort(
                 pair.names[m.createdBy] ?? l.placePartnerFallback,
               ),
+              // 写真を準備しているあいだは、行の印を回す
+              busy:
+                  ref.watch(
+                    photoActivityProvider.select((a) => a[m.id]?.kind),
+                  ) ==
+                  PhotoActivityKind.preparing,
               onTap: () async {
-                final picked = await pickMemoryPhotos(
-                  context,
-                  ref,
-                  current: m.photos.length,
-                );
-                if (picked.isEmpty) return;
-                await ref
-                    .read(appControllerProvider.notifier)
-                    .addMemoryPhotos(m, picked);
+                final messenger = ScaffoldMessenger.of(context);
+                final l = context.l10n;
+                final added = await addPhotosToMemory(context, ref, m.id);
+                if (added == 0) return;
                 await hints.dismiss(addPhotosHint(m.id));
+                // 行は消えるので、どこに足したかと、送っている様子を見に行く入口を出す
+                messenger
+                  ..removeCurrentSnackBar()
+                  ..showSnackBar(
+                    SnackBar(
+                      key: Key('home.photosAdded.${m.id}'),
+                      content: Text(l.memoryPhotosAdded(m.title, added)),
+                      action: SnackBarAction(
+                        label: l.memoryPhotosAddedView,
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => MemoryDetailScreen(memoryId: m.id),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
               },
               action: (
                 key: Key('home.addPhotos.close.${m.id}'),
@@ -462,9 +481,13 @@ class _TodoRow extends StatelessWidget {
     this.subtitle,
     this.action,
     this.tapKey,
+    this.busy = false,
   });
 
   final IconData icon;
+
+  /// 押したあと、時間のかかる処理をしているあいだ (印を回す)。
+  final bool busy;
   final String title;
   final String? subtitle;
 
@@ -491,7 +514,18 @@ class _TodoRow extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Icon(icon, size: 22, color: scheme.onSurfaceVariant),
+              child: busy
+                  ? SizedBox.square(
+                      dimension: 22,
+                      child: Padding(
+                        padding: const EdgeInsets.all(2),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    )
+                  : Icon(icon, size: 22, color: scheme.onSurfaceVariant),
             ),
             const SizedBox(width: 14),
             Expanded(

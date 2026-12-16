@@ -685,15 +685,20 @@ class AppController extends AsyncNotifier<AppData> {
   /// 写真は、残すもの [keepPhotos] (null なら今のまま全部) と、足すもの [addPhotoSources] で決める。
   /// 外した写真は手元から消す (Storage のものは、変更がサーバーに届いたあとで Cloud Functions が消す)。
   /// 思い出に写真を足す (一覧からのワンタップ)。ほかの項目は変えない。
-  Future<void> addMemoryPhotos(Memory memory, List<String> sources) =>
-      updateMemory(
-        memory,
-        title: memory.title,
-        date: memory.date,
-        placeIds: memory.placeIds,
-        addPhotoSources: sources,
-        photosOnly: true,
-      );
+  /// [onLocal] は、写真が手元の思い出に並んだとき (サーバーに届くのを待つ前) に呼ぶ。
+  Future<void> addMemoryPhotos(
+    Memory memory,
+    List<String> sources, {
+    VoidCallback? onLocal,
+  }) => updateMemory(
+    memory,
+    title: memory.title,
+    date: memory.date,
+    placeIds: memory.placeIds,
+    addPhotoSources: sources,
+    photosOnly: true,
+    onLocal: onLocal,
+  );
 
   /// 思い出の写真を 1 枚消す (大きく見る画面から)。ほかの項目と写真は変えない。
   Future<void> removeMemoryPhoto(Memory memory, String photo) =>
@@ -722,6 +727,7 @@ class AppController extends AsyncNotifier<AppData> {
     List<String>? keepPhotos,
     List<String> addPhotoSources = const [],
     bool photosOnly = false,
+    VoidCallback? onLocal,
   }) async {
     final keep = keepPhotos ?? memory.photos;
     final removed = [
@@ -761,7 +767,8 @@ class AppController extends AsyncNotifier<AppData> {
             ...added,
           ], updatedAt: next.updatedAt)
         : next;
-    await _update(
+    // (_update は手元の値をすぐ変えてから、サーバーへの書き込みを待つ)
+    final write = _update(
       (d) => d.copyWith(
         memories: [
           for (final m in d.memories) m.id == memory.id ? apply(m) : m,
@@ -774,6 +781,8 @@ class AppController extends AsyncNotifier<AppData> {
         photosOnly: photosOnly,
       ),
     );
+    onLocal?.call();
+    await write;
     if (removed.isNotEmpty) {
       await ref
           .read(photoStoreProvider)

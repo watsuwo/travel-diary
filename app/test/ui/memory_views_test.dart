@@ -11,6 +11,7 @@ import 'package:odekake_techo/data/photo_store.dart';
 import 'package:odekake_techo/domain/memory_views.dart';
 import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/ui/memory_detail_screen.dart';
+import 'package:odekake_techo/ui/photo_upload_progress.dart';
 import 'package:odekake_techo/ui/photo_viewer_screen.dart';
 
 import '../support/fakes.dart';
@@ -648,10 +649,63 @@ void main() {
     expect(find.text('送れていない写真が3枚あります。つながると送ります。'), findsOneWidget);
 
     store.progress.value = const {};
-    await t.pump();
+    await t.pumpAndSettle();
     expect(find.byKey(const Key('photoUpload.m3')), findsNothing);
     expect(find.byKey(const Key('photoUpload.m3.stalled')), findsNothing);
   });
+
+  testWidgets(
+    '詳細では、送っている進み具合を下に固定したバーに出す。届いていない写真には印を付け、送り終わったら「送りました」を 3 秒出す',
+    (t) async {
+      final root = Directory.systemTemp.createTempSync('photos');
+      addTearDown(() => root.deleteSync(recursive: true));
+      final store = _UploadingStore(root);
+      await open(t, photoStore: store);
+      await t.ensureVisible(find.text('初めてのカフェ'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('初めてのカフェ'));
+      await t.pumpAndSettle();
+      const photo = 'a2.jpg';
+      store.progress.value = {
+        'm1': const PhotoUploadProgress(done: 1, total: 2, sending: 0.5),
+      };
+      store.pending.value = {photo: 0.5};
+      await t.pumpAndSettle();
+      // スクロールしても隠れないよう、画面の下 (Scaffold の下のバー) に出す
+      final bar = find.byKey(const Key('photoUpload.m1'));
+      expect(
+        find.descendant(of: find.byType(PhotoActivityBar), matching: bar),
+        findsOneWidget,
+      );
+      expect(find.text('写真を送っています 1 / 2'), findsOneWidget);
+      // 線は枚数ではなく、送ったデータの量で伸ばす
+      expect(
+        t
+            .widget<LinearProgressIndicator>(
+              find.descendant(
+                of: bar,
+                matching: find.byType(LinearProgressIndicator),
+              ),
+            )
+            .value,
+        0.75,
+      );
+      expect(find.byKey(const Key('photoUnsent.$photo')), findsOneWidget);
+
+      // 全部届いたら「2枚を送りました」にし、印を消す。3 秒で消える
+      store.pending.value = const {};
+      store.progress.value = {
+        'm1': const PhotoUploadProgress(done: 2, total: 2),
+      };
+      store.progress.value = const {};
+      await t.pumpAndSettle();
+      expect(find.text('2枚を送りました'), findsOneWidget);
+      expect(find.byKey(const Key('photoUnsent.$photo')), findsNothing);
+      await t.pump(const Duration(seconds: 3));
+      await t.pumpAndSettle();
+      expect(find.text('2枚を送りました'), findsNothing);
+    },
+  );
 
   testWidgets('思い出が 2 年以上にまたがるときは、年で絞り込める。どの見方にも効く', (t) async {
     await open(
@@ -829,12 +883,20 @@ void main() {
         await t.tap(find.widgetWithText(OutlinedButton, '削除'));
         await Future<void>.delayed(const Duration(milliseconds: 100));
       });
+      await t.pump();
+      // サーバーを待たずに選ぶのをやめ、下のバーで知らせる。一瞬で終わっても 0.8 秒は出す
+      expect(find.byKey(const Key('memory.selectBar')), findsNothing);
+      expect(find.text('1枚を削除しています'), findsOneWidget);
+      await t.pump(const Duration(milliseconds: 800));
       await t.pumpAndSettle();
+      expect(find.text('1枚を削除しました'), findsOneWidget);
+      await t.pump(const Duration(seconds: 3));
+      await t.pumpAndSettle();
+      expect(find.text('1枚を削除しました'), findsNothing);
       final m = repo.data!.memories.firstWhere((m) => m.id == 'm1');
       expect(m.photos, ['a1.jpg']);
       expect(m.title, '初めてのカフェ');
       expect(m.placeIds, ['cafe']);
-      expect(find.byKey(const Key('memory.selectBar')), findsNothing);
     });
 
     testWidgets('全部を保存するときも「端末に保存」から。保存できなかった写真は選んだままにする', (t) async {
@@ -896,7 +958,11 @@ class _UploadingStore extends LocalPhotoStore {
   _UploadingStore(super.root);
 
   final progress = ValueNotifier<Map<String, PhotoUploadProgress>>(const {});
+  final pending = ValueNotifier<Map<String, double?>>(const {});
 
   @override
   ValueListenable<Map<String, PhotoUploadProgress>> get uploads => progress;
+
+  @override
+  ValueListenable<Map<String, double?>> get pendingPhotos => pending;
 }

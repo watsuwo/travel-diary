@@ -252,8 +252,11 @@ void main() {
         {'m1': const PhotoUploadProgress(done: 0, total: 3)},
         {'m1': const PhotoUploadProgress(done: 1, total: 3)},
         {'m1': const PhotoUploadProgress(done: 2, total: 3)},
+        // 送り終わったことを 1 回だけ知らせてから消す
+        {'m1': const PhotoUploadProgress(done: 3, total: 3)},
         <String, PhotoUploadProgress>{},
       ]);
+      expect(s.pendingPhotos.value, isEmpty);
 
       // 次に足したときは 0 から数える
       storage.failures = 1 << 30;
