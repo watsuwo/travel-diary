@@ -58,7 +58,7 @@ void main() {
     );
   });
 
-  testWidgets('削除がしばらく届かなければ「つながると」にし、届いたら「削除しました」を 3 秒出す', (t) async {
+  testWidgets('削除がしばらく届かなければ「インターネットにつながったら」にし、届いたら「削除しました」を 3 秒出す', (t) async {
     final write = Completer<void>();
     final done = c
         .read(photoActivityProvider.notifier)

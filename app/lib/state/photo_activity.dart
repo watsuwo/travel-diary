@@ -16,7 +16,7 @@ enum PhotoActivityKind {
   /// 写真を送っている。
   sending,
 
-  /// 送れていない写真がある (圏外など)。つながると送る。
+  /// 送れていない写真がある (圏外など)。インターネットにつながったら送る。
   stalled,
 
   /// 消したことを、サーバーに伝えている。
@@ -66,7 +66,7 @@ const photoActivityDoneDuration = Duration(seconds: 3);
 /// 「削除しています」を出しておく短い時間 (一瞬で終わっても、何かが起きたと目で見えるように)。
 const photoActivityMinBusy = Duration(milliseconds: 800);
 
-/// サーバーに届かないまま、この時間がたったら「つながると、相手の端末からも消えます。」にする。
+/// サーバーに届かないまま、この時間がたったら「インターネットにつながったら、相手の端末からも消えます。」にする。
 const photoActivityDeleteStall = Duration(seconds: 5);
 
 final photoActivityProvider =

@@ -3810,7 +3810,7 @@ abstract class AppLocalizations {
   /// 画面を引っ張って更新したとき、サーバーに届かなかった
   ///
   /// In ja, this message translates to:
-  /// **'通信できません。つながると、自動で最新になります。'**
+  /// **'インターネットにつながっていません。つながったら、自動で最新になります。'**
   String get refreshOffline;
 
   /// 思い出の写真が上限に達していて、もう足せないときの知らせ
@@ -3834,7 +3834,7 @@ abstract class AppLocalizations {
   /// 思い出の写真の一部を、まだ送れていないときの説明
   ///
   /// In ja, this message translates to:
-  /// **'送れていない写真が{count}枚あります。つながると送ります。'**
+  /// **'インターネットにつながっていないため、{count}枚の写真をまだ送れていません。つながったら、自動で送ります。'**
   String memoryPhotosStalled(int count);
 
   /// 予定の詳細: だれが予定を入れたか (名前か「自分」)
@@ -3912,7 +3912,7 @@ abstract class AppLocalizations {
   /// 消したことが、しばらくサーバーに届かないとき (圏外など)
   ///
   /// In ja, this message translates to:
-  /// **'{count}枚を削除しました。つながると、相手の端末からも消えます。'**
+  /// **'{count}枚を削除しました。インターネットにつながったら、相手の端末からも消えます。'**
   String memoryPhotosDeleteStalled(int count);
 
   /// まだ相手に届いていない写真の読み上げ。label は「写真 3/30」など

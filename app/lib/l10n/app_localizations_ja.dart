@@ -2207,7 +2207,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get refreshDone => '更新しました';
 
   @override
-  String get refreshOffline => '通信できません。つながると、自動で最新になります。';
+  String get refreshOffline => 'インターネットにつながっていません。つながったら、自動で最新になります。';
 
   @override
   String memoryPhotosFull(int max) {
@@ -2226,7 +2226,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String memoryPhotosStalled(int count) {
-    return '送れていない写真が$count枚あります。つながると送ります。';
+    return 'インターネットにつながっていないため、$count枚の写真をまだ送れていません。つながったら、自動で送ります。';
   }
 
   @override
@@ -2277,7 +2277,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String memoryPhotosDeleteStalled(int count) {
-    return '$count枚を削除しました。つながると、相手の端末からも消えます。';
+    return '$count枚を削除しました。インターネットにつながったら、相手の端末からも消えます。';
   }
 
   @override

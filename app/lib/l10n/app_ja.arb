@@ -3011,7 +3011,7 @@
   "@refreshDone": {
     "description": "引っ張って更新が終わったときに、VoiceOver・TalkBack で読み上げる (画面には出さない)"
   },
-  "refreshOffline": "通信できません。つながると、自動で最新になります。",
+  "refreshOffline": "インターネットにつながっていません。つながったら、自動で最新になります。",
   "@refreshOffline": {
     "description": "画面を引っ張って更新したとき、サーバーに届かなかった"
   },
@@ -3048,7 +3048,7 @@
       }
     }
   },
-  "memoryPhotosStalled": "送れていない写真が{count}枚あります。つながると送ります。",
+  "memoryPhotosStalled": "インターネットにつながっていないため、{count}枚の写真をまだ送れていません。つながったら、自動で送ります。",
   "@memoryPhotosStalled": {
     "description": "思い出の写真の一部を、まだ送れていないときの説明",
     "placeholders": {
@@ -3130,7 +3130,7 @@
       }
     }
   },
-  "memoryPhotosDeleteStalled": "{count}枚を削除しました。つながると、相手の端末からも消えます。",
+  "memoryPhotosDeleteStalled": "{count}枚を削除しました。インターネットにつながったら、相手の端末からも消えます。",
   "@memoryPhotosDeleteStalled": {
     "description": "消したことが、しばらくサーバーに届かないとき (圏外など)",
     "placeholders": {

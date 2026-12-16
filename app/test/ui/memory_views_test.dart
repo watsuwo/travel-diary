@@ -646,7 +646,10 @@ void main() {
       'm3': const PhotoUploadProgress(done: 2, total: 5, stalled: true),
     };
     await t.pump();
-    expect(find.text('送れていない写真が3枚あります。つながると送ります。'), findsOneWidget);
+    expect(
+      find.text('インターネットにつながっていないため、3枚の写真をまだ送れていません。つながったら、自動で送ります。'),
+      findsOneWidget,
+    );
 
     store.progress.value = const {};
     await t.pumpAndSettle();
