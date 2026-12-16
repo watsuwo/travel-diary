@@ -27,18 +27,15 @@ void main() {
     List<Memory> memories = const [],
   }) async {
     final repo = MemoryAppRepository(
-      seededData(
-        withPartner: true,
-      ).copyWith(plans: plans, memories: memories),
+      seededData(withPartner: true).copyWith(plans: plans, memories: memories),
     );
     t.view.physicalSize = const Size(390, 844) * 3;
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
     await t.pumpWidget(testApp(testOverrides(repo: repo)));
     await t.pumpAndSettle();
-    Navigator.of(
-      t.element(find.byKey(const Key('home.hero'))),
-    ).push(MaterialPageRoute<void>(builder: (_) => screen()));
+    Navigator.of(t.element(find.byKey(const Key('home.hero'))))
+        .push(MaterialPageRoute<void>(builder: (_) => screen()));
     await t.pumpAndSettle();
     return repo;
   }
