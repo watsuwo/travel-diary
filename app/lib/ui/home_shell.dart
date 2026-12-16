@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/notification_service.dart';
 import '../data/share_receiver.dart';
 import '../domain/notification_route.dart';
+import '../domain/questions.dart';
 import '../state/app_controller.dart';
 import '../state/home_navigation.dart';
 import '../state/calendar_sync_controller.dart';
@@ -21,6 +22,7 @@ import 'memory_detail_screen.dart';
 import 'memories_tab.dart';
 import 'place_detail_screen.dart';
 import 'plan_detail_screen.dart';
+import 'question_screen.dart';
 import 'places_tab.dart';
 import 'save_place_sheet.dart';
 import 'settings_screen.dart';
@@ -142,6 +144,24 @@ class HomeShellState extends ConsumerState<HomeShell> {
       case EventsRoute():
         select(0);
         push(const EventsScreen());
+      case AnswerRoute():
+        select(0);
+        final data = ref.read(appControllerProvider).value;
+        final today = data == null
+            ? null
+            : todayQuestion(data, ref.read(clockProvider)());
+        // まだ答えていなければ答える画面。答えていれば (通知のあとで答えた)、これまでの質問
+        switch (today?.stage) {
+          case QuestionStage.open || QuestionStage.partnerAnswered:
+            push(AnswerScreen(question: today!.question));
+          case QuestionStage.revealed:
+            push(const QuestionHistoryScreen());
+          case QuestionStage.waitingPartner || null:
+            break;
+        }
+      case QuestionsRoute():
+        select(0);
+        push(const QuestionHistoryScreen());
     }
   }
 

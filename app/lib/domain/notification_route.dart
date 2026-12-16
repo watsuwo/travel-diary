@@ -20,6 +20,8 @@ sealed class NotificationRoute {
       'memory' when arg.isNotEmpty => MemoryRoute(arg),
       'plan' when arg.isNotEmpty => PlanRoute(arg),
       'events' => const EventsRoute(),
+      'answer' => const AnswerRoute(),
+      'questions' => const QuestionsRoute(),
       _ => const HomeRoute(),
     };
   }
@@ -45,3 +47,9 @@ class const PlanRoute(final String planId) extends NotificationRoute;
 
 /// 12 イベントの一覧 (木曜の夜の「今週末のイベント」の通知から)。
 class const EventsRoute() extends NotificationRoute;
+
+/// 今日の質問に答える (相手が答えた、の通知から)。もう答えていれば、これまでの質問。
+class const AnswerRoute() extends NotificationRoute;
+
+/// 11 これまでの質問 (答え合わせができた、の通知から。いちばん上がその質問)。
+class const QuestionsRoute() extends NotificationRoute;
