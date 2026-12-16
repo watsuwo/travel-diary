@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../data/hint_store.dart';
 import '../data/map_links.dart';
 import '../domain/models.dart';
 import '../state/app_controller.dart';
@@ -157,8 +156,8 @@ class PlanDetailScreen extends ConsumerWidget {
               _MakeMemoryCard(
                 onMake: makeMemory,
                 onSkip: () => ref
-                    .read(dismissedHintsProvider.notifier)
-                    .dismiss(skipMemoryHint(plan.id)),
+                    .read(appControllerProvider.notifier)
+                    .setPlanSkipped(plan.id),
               ),
             ],
             // 端末のカレンダーから写している予定 (写した端末だけで分かる。07 予定の同期)

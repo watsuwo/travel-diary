@@ -654,6 +654,11 @@ describe('firestore.rules', () => {
       await assertFails(ref(ALICE, 'plans', 'x').set(plan(ALICE, { endDate: null })));
       const { endDate: _, ...noEnd } = plan(ALICE);
       await assertFails(ref(ALICE, 'plans', 'x').set(noEnd));
+      // 「行かなかった」は true だけ。取り消すときは項目を消す (相手の予定でも押せる)
+      await assertSucceeds(ref(ALICE, 'plans', 'trip').update({ skipped: true, updatedAt: now() }));
+      await assertSucceeds(ref(ALICE, 'plans', 'trip').update({ skipped: firebase.firestore.FieldValue.delete(), updatedAt: now() }));
+      await assertFails(ref(ALICE, 'plans', 'trip').update({ skipped: false, updatedAt: now() }));
+      await assertFails(ref(ALICE, 'plans', 'trip').update({ skipped: 'yes', updatedAt: now() }));
       // 初日だけを最後の日より後に直すことはできない
       await assertFails(ref(ALICE, 'plans', 'trip').update({ date: '2024-12-30', updatedAt: now() }));
       // 思い出も最後の日を持てる。予定と同じく初日と同じか後で、14 日目まで

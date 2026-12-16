@@ -210,11 +210,13 @@ service cloud.firestore {
         allow delete: if writable();
       }
 
-      // 予定 { title, date, endDate, startTime, createdBy, createdAt, updatedAt, placeIds, address }。placeIds は行く場所 (複数)。
+      // 予定 { title, date, endDate, startTime, createdBy, createdAt, updatedAt, placeIds, address, skipped }。placeIds は行く場所 (複数)。
       // endDate は最後の日 (1 日の予定は date と同じ)。date から 14 日目まで (旅行など何日も続く予定)
       match /plans/{planId} {
         allow create, update: if writable() && author('createdBy') && stamped() &&
-          changedKeys().hasOnly(['title', 'date', 'endDate', 'createdBy', 'createdAt', 'updatedAt', 'placeIds', 'address', 'startTime']) &&
+          changedKeys().hasOnly(['title', 'date', 'endDate', 'createdBy', 'createdAt', 'updatedAt', 'placeIds', 'address', 'startTime', 'skipped']) &&
+          // 「行かなかった」は true だけ (取り消すときは項目ごと消す)。2026-12-16
+          request.resource.data.get('skipped', true) == true &&
           // 開始時刻は "HH:mm" (なくてもよい)
           (!request.resource.data.keys().hasAny(['startTime']) || request.resource.data.startTime == null ||
             (request.resource.data.startTime is string && request.resource.data.startTime.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$'))) &&

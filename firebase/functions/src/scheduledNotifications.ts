@@ -122,6 +122,7 @@ async function sendForPair(p: QueryDocumentSnapshot, due: Due[], now: Date, send
       date: String(x.get('date') ?? ''),
       endDate: String(x.get('endDate') ?? ''),
       startTime: typeof x.get('startTime') === 'string' ? (x.get('startTime') as string) : null,
+      skipped: x.get('skipped') === true,
     })),
     memories: memories.docs.map((x) => ({
       id: x.id,

@@ -367,7 +367,26 @@ class const Plan({
 
   /// 終わりの日 (旅行など何日も続く予定)。渡さなければ [date] の 1 日だけ。保存データには必ず書く。
   final DateTime? endDate,
+
+  /// 「行かなかった」(中止になった・行かなかった予定)。ふたりで共有する (2026-12-16。前は押した端末だけの記録)。
+  /// 行った日に数えず、「思い出にする？」も出さない。行かなかったときだけ書く。
+  final bool skipped = false,
 }) {
+  /// 「行かなかった」を [value] にした予定。
+  Plan withSkipped(bool value) => Plan(
+    id: id,
+    title: title,
+    date: date,
+    endDate: endDate,
+    startTime: startTime,
+    createdBy: createdBy,
+    createdAt: createdAt,
+    updatedAt: updatedAt,
+    placeIds: placeIds,
+    address: address,
+    skipped: value,
+  );
+
   /// 最初の場所 (住所・写真の候補の位置に使う)。保存データには書かない。
   String? get firstPlaceId => placeIds.firstOrNull;
 
@@ -406,6 +425,7 @@ class const Plan({
     'address': address,
     'startTime': ?startTime,
     'endDate': ymd(lastDay),
+    if (skipped) 'skipped': true,
   };
 
   factory fromJson(Map<String, Object?> j) => Plan(
@@ -422,6 +442,7 @@ class const Plan({
       _ => null,
     },
     endDate: _parseYmd(j['endDate']! as String),
+    skipped: j['skipped'] == true,
   );
 }
 

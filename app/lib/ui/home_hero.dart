@@ -2,7 +2,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../data/hint_store.dart';
 import '../domain/anniversary.dart';
 import '../domain/models.dart';
 import '../domain/planning.dart';
@@ -150,8 +149,8 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
                 key: Key('home.skipMemory.${plan.id}'),
                 label: l.homeMakeMemorySkip,
                 onPressed: () => ref
-                    .read(dismissedHintsProvider.notifier)
-                    .dismiss(skipMemoryHint(plan.id)),
+                    .read(appControllerProvider.notifier)
+                    .setPlanSkipped(plan.id),
               ),
             ],
           ),

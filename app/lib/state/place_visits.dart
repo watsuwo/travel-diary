@@ -1,5 +1,5 @@
 // 行きたい場所に「行った」か・次の予定はいつか。どの画面もここの値を使う (画面ごとに求めると、ずれる)。
-// 「行かなかった」を押した予定は、端末ごとの記録 (閉じた案内) から求める。
+// 「行かなかった」を押した予定は、予定の skipped (ふたりで共有) から求める。
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/hint_store.dart';
@@ -7,20 +7,38 @@ import '../domain/models.dart';
 import '../domain/planning.dart';
 import 'app_controller.dart';
 
-/// 「行かなかった」を押した予定の、閉じた案内の名前。変えると、押した記録が消える。
+/// 2026-12-16 より前に「行かなかった」を押した予定の、閉じた案内の名前 (押した端末だけの記録)。
+/// 今は予定の skipped に書く。前の記録は [skippedPlanIdsProvider] が見つけたら予定に書き写す (記録は消さない)。
 String skipMemoryHint(String planId) => 'skipMemory.$planId';
 
-/// 「行かなかった」を押した予定の ID。アプリを起動し直しても、端末の記録から読む。
+/// 「行かなかった」の予定の ID (ふたりで共有する予定の skipped)。
 final skippedPlanIdsProvider = Provider<Set<String>>((ref) {
-  // 押したらすぐ出し直す (閉じた案内の一覧は、この起動で閉じた分だけを持つ)
   ref.watch(dismissedHintsProvider);
   final plans =
       ref.watch(appControllerProvider.select((s) => s.value?.plans)) ??
       const [];
   final hints = ref.read(dismissedHintsProvider.notifier);
+  // 前の版でこの端末だけに記録した分を、予定に書き写す (相手にも分かるように)
+  final local = [
+    for (final p in plans)
+      if (!p.skipped && hints.isDismissed(skipMemoryHint(p.id))) p.id,
+  ];
+  if (local.isNotEmpty) {
+    Future.microtask(() async {
+      final controller = ref.read(appControllerProvider.notifier);
+      for (final id in local) {
+        try {
+          await controller.setPlanSkipped(id);
+        } on Object {
+          // 書けなければ次に開いたときにまた書く。それまではこの端末の記録で出す
+        }
+      }
+    });
+  }
   return {
     for (final p in plans)
-      if (hints.isDismissed(skipMemoryHint(p.id))) p.id,
+      if (p.skipped) p.id,
+    ...local,
   };
 });
 

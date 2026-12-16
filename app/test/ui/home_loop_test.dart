@@ -33,9 +33,32 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(const Key('home.justWent')), findsNothing);
     expect(find.byKey(const Key('home.makeMemory.p')), findsNothing);
-    expect(hints.dismissed, contains('skipMemory.p'));
+    // 端末の記録ではなく予定に書く (相手の端末にも出す)
+    expect(hints.dismissed, isNot(contains('skipMemory.p')));
     // 予定は消さない
-    expect(repo.data!.plans, hasLength(1));
+    expect(repo.data!.plans.single.skipped, isTrue);
+  });
+
+  testWidgets('前の版でこの端末だけに記録した「行かなかった」は、予定に書き写す', (t) async {
+    final hints = MemoryHintStore()..dismissed.add('skipMemory.p');
+    final repo = MemoryAppRepository(
+      seededData(withPartner: true).copyWith(
+        plans: [
+          Plan(
+            createdAt: DateTime(2024),
+            updatedAt: DateTime(2024),
+            id: 'p',
+            title: '水族館',
+            date: DateTime(2024, 4, 28),
+            createdBy: 'me',
+          ),
+        ],
+      ),
+    );
+    await t.pumpWidget(testApp(testOverrides(repo: repo, hints: hints)));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('home.justWent')), findsNothing);
+    expect(repo.data!.plans.single.skipped, isTrue);
   });
 
   testWidgets('相手が残した思い出には「あなたの写真も足す？」を出し、閉じたら出さない', (t) async {
