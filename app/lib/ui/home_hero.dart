@@ -2,7 +2,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../data/hint_store.dart';
 import '../domain/anniversary.dart';
 import '../domain/models.dart';
 import '../domain/planning.dart';
@@ -21,13 +20,20 @@ import 'theme.dart';
 import 'ticket.dart';
 
 /// 予定がないときの候補にする行きたい場所。これからの予定がなく、まだ行っていない場所を、新しく保存した順に。
-List<Place> suggestionPlaces(AppData data, Map<String, PlaceVisit> visits) =>
-    rankPlaces(
-      data.places.where((p) {
-        final v = visits[p.id] ?? PlaceVisit.none;
-        return v.upcoming == null && v.lastVisit == null;
-      }),
-    );
+/// [day] (候補の空いている日) があれば、その日が会期の外のイベントは出さない (2026-12-16。前は会期を見ずに
+/// 「この日行く」で予定を入れ、相手にも通知していた。場所の詳細から選ぶ日は、もとから会期の中だけ)。
+List<Place> suggestionPlaces(
+  AppData data,
+  Map<String, PlaceVisit> visits, {
+  DateTime? day,
+}) => rankPlaces(
+  data.places.where((p) {
+    final v = visits[p.id] ?? PlaceVisit.none;
+    return v.upcoming == null &&
+        v.lastVisit == null &&
+        (day == null || p.openOn(day));
+  }),
+);
 
 /// ホームのいちばん上。おでかけの状態で、主役を 1 つにする:
 /// 終わった直後は予定の面に「思い出にする」、予定があれば次のおでかけの切符 (半券にあと何日)、
@@ -143,8 +149,8 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
                 key: Key('home.skipMemory.${plan.id}'),
                 label: l.homeMakeMemorySkip,
                 onPressed: () => ref
-                    .read(dismissedHintsProvider.notifier)
-                    .dismiss(skipMemoryHint(plan.id)),
+                    .read(appControllerProvider.notifier)
+                    .setPlanSkipped(plan.id),
               ),
             ],
           ),
@@ -240,7 +246,7 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
     final today = ref.watch(clockProvider)();
     final busy = {for (final p in data.plans) ...p.days, ...data.busyDays};
     final day = suggestDates(today, busy, count: 1).firstOrNull;
-    final places = suggestionPlaces(data, watchPlaceVisits(ref));
+    final places = suggestionPlaces(data, watchPlaceVisits(ref), day: day);
     final place = places.isEmpty ? null : places[_candidate % places.length];
 
     Future<void> schedule(Place place, DateTime day) async {

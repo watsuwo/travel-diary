@@ -4,12 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import '../data/photo_library.dart';
 import '../state/app_controller.dart';
 import 'confirm.dart';
+import 'format.dart';
 import 'l10n.dart';
 import 'memory_photo.dart';
 import 'memory_photo_actions.dart';
 
-/// 思い出の写真を大きく見る。横にめくり、つまんで拡大でき、右上から端末の写真ライブラリに保存する。
-/// 見ている 1 枚を右上のごみ箱から消せる (2026-12-11。前は編集の画面を開かないと消せず、消し方が分からなかった)。
+/// 思い出の写真を大きく見る。横にめくり、つまんで拡大できる。見ている 1 枚の操作 (端末に保存・共有・削除) は
+/// 下のバーに置く (iOS の写真と同じ。指が届きやすく、削除は左右の端に離して押しまちがえにくくする)。
 class PhotoViewerScreen extends ConsumerStatefulWidget {
   const PhotoViewerScreen({
     super.key,
@@ -73,12 +74,17 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen> {
     }
     if (!mounted) return;
     setState(() => _saving = false);
+    final memory = ref
+        .read(appControllerProvider)
+        .value
+        ?.memoryById(widget.memoryId);
+    final date = memory == null ? '' : formatMemoryDates(l, memory);
     messenger
       ..removeCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           content: Text(switch (result) {
-            PhotoSaveResult.saved => l.memoryPhotoSaved,
+            PhotoSaveResult.saved => l.memoryPhotoSaved(date),
             PhotoSaveResult.denied => l.memoryPhotoSaveDenied,
             PhotoSaveResult.failed => l.memoryPhotoSaveFailed,
           }),
@@ -98,7 +104,7 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen> {
     if (!await confirmDelete(
       context,
       title: l.memoryPhotoDeleteTitle,
-      body: l.memoryDeleteConfirm,
+      body: l.memoryPhotosDeleteBody,
     )) {
       return;
     }
@@ -154,32 +160,52 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen> {
               onPressed: () => Navigator.of(context)
                   .pushReplacement(MaterialPageRoute<void>(builder: detail)),
             ),
-          Builder(
-            builder: (button) => IconButton(
-              key: const Key('photoViewer.share'),
-              tooltip: l.memorySharePhotoTooltip,
-              icon: Icon(Icons.adaptive.share),
-              onPressed: count == 0
-                  ? null
-                  : () => shareMemoryPhotos(context, ref, [
-                      photos[_index],
-                    ], origin: originOf(button)),
-            ),
-          ),
-          IconButton(
-            key: const Key('photoViewer.save'),
-            tooltip: l.memorySavePhotoTooltip,
-            icon: const Icon(Icons.download_outlined),
-            onPressed: _saving || count == 0 ? null : _save,
-          ),
-          IconButton(
-            key: const Key('photoViewer.delete'),
-            tooltip: l.commonDeleteTooltip,
-            icon: const Icon(Icons.delete_outline),
-            onPressed: _deleting || count == 0 ? null : _delete,
-          ),
         ],
       ),
+      bottomNavigationBar: count == 0
+          ? null
+          : SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                child: IconButtonTheme(
+                  data: IconButtonThemeData(
+                    style: IconButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size(56, 56),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Builder(
+                        builder: (button) => IconButton(
+                          key: const Key('photoViewer.share'),
+                          tooltip: l.memorySharePhotoTooltip,
+                          icon: Icon(Icons.adaptive.share),
+                          onPressed: () => shareMemoryPhotos(context, ref, [
+                            photos[_index],
+                          ], origin: originOf(button)),
+                        ),
+                      ),
+                      const Spacer(),
+                      IconButton(
+                        key: const Key('photoViewer.save'),
+                        tooltip: l.memorySavePhotoTooltip,
+                        icon: const Icon(Icons.download_outlined),
+                        onPressed: _saving ? null : _save,
+                      ),
+                      const Spacer(),
+                      IconButton(
+                        key: const Key('photoViewer.delete'),
+                        tooltip: l.commonDeleteTooltip,
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: _deleting ? null : _delete,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
       body: PageView.builder(
         key: const Key('photoViewer.pages'),
         controller: _controller,

@@ -148,6 +148,8 @@ export interface MessageVars {
   label?: string;
   /** 誕生日までの日数 (specialDaySoon)。 */
   days?: number;
+  /** 何年前の思い出か (onThisDay。1 以上。なければ 1)。 */
+  years?: number;
   /** 予定の開始時刻 "HH:mm" (planTomorrow。なければ日付だけ)。 */
   time?: string;
 }
@@ -170,7 +172,7 @@ export function formatDay(ymd: string, lang: Lang): string {
 
 /**
  * 通知の題と本文。hideContent なら、場所・予定・思い出の名前を出さない文にする。
- * 答え合わせの答えの文は、どの種類にも入れない (vars にも持たない)。
+ * お互いの答えの文は、どの種類にも入れない (vars にも持たない)。
  */
 export function buildMessage(kind: NotificationKind, v: MessageVars, opts: { lang: Lang; hideContent: boolean }): Message {
   const { lang, hideContent: hide } = opts;
@@ -222,8 +224,8 @@ export function buildMessage(kind: NotificationKind, v: MessageVars, opts: { lan
         : { title: `${p} answered today's question`, body: `Answer it to see ${p}'s answer.` };
     case 'revealed':
       return ja
-        ? { title: '答え合わせができます', body: `${p}も今日の質問に答えました。` }
-        : { title: 'Time to compare answers', body: `${p} answered today's question too.` };
+        ? { title: 'お互いの答えを見られます', body: `${p}も今日の質問に答えました。` }
+        : { title: 'You can see both answers', body: `${p} answered today's question too.` };
     case 'unpaired':
       return ja
         ? { title: 'ペアが解除されました', body: '30日間は、自分の投稿を書き出せます。' }
@@ -252,10 +254,14 @@ export function buildMessage(kind: NotificationKind, v: MessageVars, opts: { lan
       return ja
         ? { title: hide ? '今日は記念日です' : `今日は${v.label}です`, body: hide || !v.days ? '' : `付き合って${v.days}日目` }
         : { title: hide ? 'Today is a special day' : `Today: ${v.label}`, body: hide || !v.days ? '' : `Day ${v.days} together` };
-    case 'onThisDay':
+    case 'onThisDay': {
+      // 2 年以上前の思い出は、その年数で言う (2026-12-16。前はいつも「1年前」と書いていた)
+      const n = Math.max(1, v.years ?? 1);
+      const ago = n === 1 ? 'A year ago' : `${n} years ago`;
       return ja
-        ? { title: hide ? '1年前の今日の思い出があります' : `1年前の今日は「${v.memory}」の日でした`, body: hide ? '' : 'その日の思い出を見返せます。' }
-        : { title: hide ? 'You have a memory from a year ago' : `A year ago today: ${v.memory}`, body: hide ? '' : 'Look back on that day together.' };
+        ? { title: hide ? `${n}年前の今日の思い出があります` : `${n}年前の今日は「${v.memory}」の日でした`, body: hide ? '' : 'その日の思い出を見返せます。' }
+        : { title: hide ? `You have a memory from ${ago.toLowerCase()}` : `${ago} today: ${v.memory}`, body: hide ? '' : 'Look back on that day together.' };
+    }
     case 'weekendEvents': {
       // 都道府県とイベントの数だけ (ペアのものは含まないので、中身を出さない人にもそのまま)
       const n = v.count ?? 0;
@@ -291,7 +297,11 @@ export function routeFor(kind: NotificationKind, ids: { placeId?: string; date?:
       // 予定の詳細で思い出にする。相手がもう作っていれば、その思い出が出る
       return ids.planId ? `plan:${ids.planId}` : 'home';
     case 'partnerAnswered':
+      // 今日の質問に答える画面 (もう答えていれば、アプリがこれまでの質問を開く)
       return 'answer';
+    case 'revealed':
+      // お互いの答え。これまでの質問の、いちばん上に出る
+      return 'questions';
     case 'deletionSoon':
       return 'export';
     case 'weekendEvents':

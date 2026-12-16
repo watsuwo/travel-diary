@@ -1,1 +1,6 @@
-- Added "Receive notifications" to Notifications in Settings. When off, this device no longer receives notifications.
+・Save a multi-day trip as one memory. Memories from a plan take its dates and suggest photos from those days.
+・"Didn't go" on a plan now shows for your partner too, and the "Make a memory?" notification is skipped.
+・Your birthday is now optional when you start.
+・Join by pasting the whole invite message.
+・Clearer memory photo actions and a visible pull-to-refresh.
+・Fixed where notifications open and other issues.

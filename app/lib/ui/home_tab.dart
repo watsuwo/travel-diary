@@ -14,7 +14,6 @@ import '../domain/home_view.dart';
 import '../state/app_controller.dart';
 import '../state/home.dart';
 import '../state/notification_controller.dart';
-import '../state/place_visits.dart';
 import 'birthday_pick.dart';
 import 'format.dart';
 import 'home_hero.dart';
@@ -159,7 +158,9 @@ class HomeTab extends ConsumerWidget {
               action: (
                 key: Key('home.skipMemory.${plan.id}'),
                 label: l.homeMakeMemorySkip,
-                onPressed: () => hints.dismiss(skipMemoryHint(plan.id)),
+                onPressed: () => ref
+                    .read(appControllerProvider.notifier)
+                    .setPlanSkipped(plan.id),
               ),
             ),
           for (final m in forPhotos)
@@ -252,7 +253,7 @@ class HomeTab extends ConsumerWidget {
             label: l.homeFromMemories,
           ),
       ],
-      // 今日の質問は、答えたあと (相手を待つ・答え合わせ) は急がないので、いちばん下に置く
+      // 今日の質問は、答えたあと (相手を待つ・お互いの答え) は急がないので、いちばん下に置く
       if (question != null && !askMe) QuestionCard(today: question),
       // 用意した質問を全部答え終えたら、カードの代わりに「これまでの質問」だけを置く
       if (question == null && pair.isComplete && view.hasAnswered)
@@ -263,6 +264,7 @@ class HomeTab extends ConsumerWidget {
     ];
     return Scaffold(
       body: PullToRefresh(
+        onDark: showHeader,
         child: ListView(
           physics: refreshPhysics,
           padding: const EdgeInsets.only(bottom: 24),

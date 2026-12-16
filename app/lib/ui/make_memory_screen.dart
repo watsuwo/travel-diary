@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/nearby_places.dart';
 import '../data/photo_library.dart';
+import '../domain/ids.dart';
 import '../domain/models.dart';
 import '../domain/photo_candidates.dart';
 import '../domain/planning.dart';
@@ -19,7 +20,6 @@ import 'diary_calendar.dart';
 import 'format.dart';
 import 'l10n.dart';
 import 'memory_photo_actions.dart';
-import 'memory_photo.dart';
 import 'pick_field.dart';
 import 'place_field.dart';
 import 'save_action.dart';
@@ -28,7 +28,8 @@ import 'theme.dart';
 
 /// 08 思い出にする。写真は自動で上げず、本人が選んだものだけを残す。
 /// 予定から思い出にするときは、その日の写真を候補に並べる (iOS だけ。docs/DESIGN.md の「08 思い出にする: その日の写真の候補」)。
-/// [editing] を渡すと思い出の編集になり、名前・日・行った場所・ひとこと日記だけを直す (写真は変えない)。
+/// [editing] を渡すと思い出の編集になり、名前・日付・行った場所だけを直す。写真は思い出の詳細で足し・消す
+/// (2026-12-16。前は編集でも写真を外せ、消し方が詳細と 2 通りあった)。
 /// 書きかけで閉じようとしたら、閉じてよいか聞く。
 class MakeMemoryScreen extends ConsumerStatefulWidget {
   const MakeMemoryScreen({super.key, this.fromPlan, this.editing});
@@ -47,15 +48,22 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
       widget.editing?.date ??
       widget.fromPlan?.date ??
       dateOnly(ref.read(clockProvider)());
+
+  /// 最後の日。予定から作るなら予定の最後の日 (旅行の途中で作るなら今日まで)。
+  late final _initialEnd = () {
+    if (widget.editing case final m?) return m.lastDay;
+    final today = dateOnly(ref.read(clockProvider)());
+    final end = widget.fromPlan?.lastDay ?? _initialDate;
+    if (end.isAfter(today) && !_initialDate.isAfter(today)) return today;
+    return end;
+  }();
   late final _initialPlaceIds =
       widget.editing?.placeIds ?? [...?widget.fromPlan?.placeIds];
   late final _title = TextEditingController(text: _initialTitle);
   late DateTime _date = _initialDate;
+  late DateTime _end = _initialEnd;
   late List<String> _placeIds = [..._initialPlaceIds];
   final _photos = <String>[];
-
-  /// 編集のとき、残している今の写真 (外すと減る)。
-  late final _kept = [...?widget.editing?.photos];
   var _saving = false;
 
   /// その日の写真の候補。まだ見ていなければ null。
@@ -68,6 +76,9 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
 
   /// 写真を撮った近くの、行きたい場所にない施設 (押すと行きたい場所にも入る)。写真を読んだあとに探す。
   List<NearbyPlace> _newNearby = const [];
+
+  /// 地図や近くの施設から足し、まだ保存していない場所 (ID から)。
+  final _drafts = <String, Place>{};
   final _thumbs = <String, Future<Uint8List?>>{};
 
   PhotoLibrary get _library => ref.read(photoLibraryProvider);
@@ -79,16 +90,16 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
       !_saving &&
       (_title.text.trim() != _initialTitle.trim() ||
           _date != _initialDate ||
+          _end != _initialEnd ||
           !listEquals(_placeIds, _initialPlaceIds) ||
           _photos.isNotEmpty ||
-          _kept.length != (widget.editing?.photos.length ?? 0) ||
           _chosen.isNotEmpty);
 
-  /// 写真の候補を探す日。何日も続く予定から作るときは、日付が初日のままなら期間のどの日も探す。
-  List<DateTime> get _candidateDays => switch (widget.fromPlan) {
-    final plan? when plan.multiDay && _date == plan.date => plan.days,
-    _ => [_date],
-  };
+  /// 写真の候補を探す日 (思い出の初日から最後の日まで)。
+  List<DateTime> get _candidateDays => [
+    for (var i = 0; i < planDayCount(_date, _end); i++)
+      DateTime(_date.year, _date.month, _date.day + i),
+  ];
 
   Future<void> _loadCandidates() async {
     final request = ++_candidateRequest;
@@ -122,11 +133,12 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
     }
   }
 
-  void _changeDate(DateTime day) {
-    if (day == _date) return;
+  void _changeDates(DateTime day, DateTime end) {
+    if (day == _date && end == _end) return;
     final reload = _loadingCandidates || _candidates != null;
     setState(() {
       _date = day;
+      _end = end;
       _candidates = null;
       _newNearby = const [];
       _candidateRequest++;
@@ -135,14 +147,19 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
     if (reload) _loadCandidates();
   }
 
+  /// 写真の候補の見出しに出す日付。1 日なら「12月27日(日)」、何日もなら「12月27日(日)〜12月29日(火)」。
+  String _datesLabel(AppLocalizations l) => _end == _date
+      ? formatDate(l, _date)
+      : l.planDateRange(formatDate(l, _date), formatDate(l, _end));
+
   @override
   void dispose() {
     _title.dispose();
     super.dispose();
   }
 
-  /// いま思い出に入る写真の枚数 (残す・候補から選んだ・足した)。[maxMemoryPhotos] まで。
-  int get _photoCount => _kept.length + _chosen.length + _photos.length;
+  /// いま思い出に入る写真の枚数 (候補から選んだ・足した)。[maxMemoryPhotos] まで。
+  int get _photoCount => _chosen.length + _photos.length;
 
   Future<void> _pickPhotos() async {
     final picked = await pickMemoryPhotos(context, ref, current: _photoCount);
@@ -155,14 +172,26 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
     final controller = ref.read(appControllerProvider.notifier);
     // 写真をアプリのフォルダに写すところで失敗し得る (空きがない・もとの写真が消えたなど)
     final saved = await trySave(context, () async {
+      // 地図や近くの施設から足した場所は、ここで行きたい場所に入れる (外したものは入れない)
+      for (final id in _placeIds) {
+        if (_drafts[id] case final p?) {
+          await controller.addPlace(
+            id: p.id,
+            name: p.name,
+            tag: p.tag,
+            address: p.address,
+            location: p.location,
+          );
+          _drafts.remove(id);
+        }
+      }
       if (widget.editing case final memory?) {
         await controller.updateMemory(
           memory,
           title: _title.text.trim(),
           date: _date,
+          endDate: _end,
           placeIds: _placeIds,
-          keepPhotos: _kept,
-          addPhotoSources: _photos,
         );
         return;
       }
@@ -173,6 +202,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
       await controller.addMemory(
         title: _title.text.trim(),
         date: _date,
+        endDate: _end,
         fromPlan: widget.fromPlan,
         placeIds: _placeIds,
         photoSources: [...chosen, ..._photos],
@@ -210,58 +240,55 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 12),
-            // 日付は、入力欄と同じ形の欄を押して選ぶ
+            // 日付は、入力欄と同じ形の欄を押して選ぶ。予定と同じく、初日と最後の日を選べる (2 回目に押した日が最後の日)
             PickField(
               key: const Key('memory.date'),
               labelText: l.planDateLabel,
               icon: Icons.event,
-              value: formatDateWithYear(l, _date),
+              value: _end == _date
+                  ? formatDateWithYear(l, _date)
+                  : l.planDateRange(
+                      formatDateWithYear(l, _date),
+                      formatDate(l, _end),
+                    ),
               placeholder: '',
               onTap: () async {
                 final today = ref.read(clockProvider)();
-                final picked = await pickDiaryDate(
+                final picked = await pickPlanDates(
                   context,
                   today: today,
                   initial: _date,
+                  initialEnd: _end,
                   first: DateTime(1950),
-                  last: today,
+                  last: _end.isAfter(today) ? _end : today,
                 );
-                if (picked != null && mounted) _changeDate(picked);
+                if (picked case (final start, final end)? when mounted) {
+                  _changeDates(dateOnly(start), dateOnly(end));
+                }
               },
             ),
             const SizedBox(height: 12),
             // 行きたい場所から選ぶと、思い出の地図に出る
             PlacesField(
-              fromMap: true,
+              onAddFromMap: (name, location) =>
+                  _draft(name: name, location: location),
+              drafts: _drafts,
               label: l.memoryPlaceLabel,
               value: _placeIds,
               onChanged: (ids) => setState(() => _placeIds = ids),
             ),
             if (_showCandidates) ...[
-              SectionHeading(
-                l.diaryDatePhotosOn(switch (widget.fromPlan) {
-                  final plan? when _candidateDays.length > 1 => formatPlanDates(
-                    l,
-                    plan,
-                  ),
-                  _ => formatDate(l, _date),
-                }),
-              ),
+              SectionHeading(l.diaryDatePhotosOn(_datesLabel(l))),
               _candidateSection(context),
               _nearbyPlaces(context),
             ],
-            ...[
+            // 写真は作るときだけ選ぶ。編集では変えない (詳細でする)
+            if (!editing) ...[
               SectionHeading(l.makeMemoryPhotosHeading),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  for (final (i, path) in _kept.indexed)
-                    _RemovablePhoto(
-                      key: Key('memory.keptPhoto.$i'),
-                      onRemove: () => setState(() => _kept.removeAt(i)),
-                      child: MemoryPhoto(path),
-                    ),
                   for (final id in _chosen)
                     _RemovablePhoto(
                       key: Key('memory.chosen.$id'),
@@ -275,7 +302,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
                     ),
                   // 写真がまだなければ横いっぱいに「写真を選ぶ」と書き、あれば並びの最後に小さく置く
                   SizedBox(
-                    width: _kept.isEmpty && _photos.isEmpty && _chosen.isEmpty
+                    width: _photos.isEmpty && _chosen.isEmpty
                         ? double.infinity
                         : 96,
                     height: 96,
@@ -305,9 +332,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
                             const Icon(Icons.add_a_photo_outlined),
                             const SizedBox(height: 6),
                             Text(
-                              _kept.isEmpty &&
-                                      _photos.isEmpty &&
-                                      _chosen.isEmpty
+                              _photos.isEmpty && _chosen.isEmpty
                                   ? l.makeMemoryPickPhotos
                                   : l.makeMemoryAddMore,
                               textAlign: TextAlign.center,
@@ -369,18 +394,41 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
     if (found.isNotEmpty) setState(() => _newNearby = found.take(4).toList());
   }
 
-  /// 行きたい場所にない施設を、行きたい場所に足してから行った場所に入れる (地図から選ぶときと同じ)。
-  Future<void> _addNewNearby(NearbyPlace n) async {
-    setState(() => _newNearby = [..._newNearby.where((x) => x != n)]);
-    final place = await ref
-        .read(appControllerProvider.notifier)
-        .addPlace(
-          name: n.name,
-          tag: n.tag,
-          address: n.address,
-          location: n.location,
-        );
-    if (mounted) setState(() => _placeIds = [..._placeIds, place.id]);
+  /// 行きたい場所にない施設を、行った場所に入れる (地図から選ぶときと同じく、保存するときに行きたい場所にも入る)。
+  void _addNewNearby(NearbyPlace n) {
+    setState(() {
+      _newNearby = [..._newNearby.where((x) => x != n)];
+      final id = _draft(
+        name: n.name,
+        tag: n.tag,
+        address: n.address,
+        location: n.location,
+      );
+      _placeIds = [..._placeIds, id];
+    });
+  }
+
+  /// まだ保存しない場所を作り、その ID を返す。思い出を保存するときに、行った場所に残っているものだけを
+  /// 行きたい場所に入れる (やめたら何も残らない・相手に通知しない)。
+  String _draft({
+    required String name,
+    required PlaceLocation location,
+    PlaceTag? tag,
+    String address = '',
+  }) {
+    final now = ref.read(clockProvider)();
+    final place = Place(
+      id: newId(),
+      name: name,
+      tag: tag,
+      addedBy: ref.read(appControllerProvider).requireValue.uid,
+      createdAt: now,
+      updatedAt: now,
+      address: address,
+      location: location,
+    );
+    _drafts[place.id] = place;
+    return place.id;
   }
 
   /// 写真を撮った近くにある行きたい場所 (行った場所の候補)。押すと行った場所に入り、札は消える。

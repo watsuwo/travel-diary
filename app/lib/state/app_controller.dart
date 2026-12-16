@@ -189,7 +189,7 @@ class AppController extends AsyncNotifier<AppData> {
   /// 自分の誕生日を、はじめに記念日として登録する。付き合った日は、はじめは入れない (設定であとから入れる)。
   Future<void> createPair({
     required String myName,
-    required DateTime birthday,
+    DateTime? birthday,
     DateTime? startedOn,
   }) async {
     final pair = Pair(
@@ -206,7 +206,8 @@ class AppController extends AsyncNotifier<AppData> {
       (d) => d.copyWith(pair: pair),
       (repo) => repo.createPair(pair),
     );
-    await _addMyBirthday(myName, birthday);
+    // 誕生日はなくてもよい (2026-12-16。あとからホームのすすめ・設定で登録できる)
+    if (birthday != null) await _addMyBirthday(myName, birthday);
   }
 
   Future<void> _addMyBirthday(String name, DateTime birthday) => _addSpecialDay(
@@ -246,7 +247,7 @@ class AppController extends AsyncNotifier<AppData> {
   Future<void> joinPair({
     required String code,
     required String myName,
-    required DateTime birthday,
+    DateTime? birthday,
   }) async {
     final token = parseInviteToken(code);
     if (token == null) {
@@ -315,6 +316,7 @@ class AppController extends AsyncNotifier<AppData> {
 
   /// 03 保存シート: 行きたい場所を足す。保存した人のハートを付けておく。
   Future<Place> addPlace({
+    String? id,
     required String name,
     PlaceTag? tag,
     String url = '',
@@ -323,7 +325,7 @@ class AppController extends AsyncNotifier<AppData> {
   }) async {
     final now = _now();
     final place = Place(
-      id: newId(),
+      id: id ?? newId(),
       name: name,
       tag: tag,
       addedBy: _data.uid,
@@ -565,6 +567,7 @@ class AppController extends AsyncNotifier<AppData> {
       updatedAt: _now(),
       placeIds: [for (final p in places) p.id],
       address: placeChanged ? (place?.address ?? '') : plan.address,
+      skipped: plan.skipped,
     );
     return _update(
       (d) => d.copyWith(
@@ -573,6 +576,16 @@ class AppController extends AsyncNotifier<AppData> {
       (repo) => repo.updatePlan(next),
     );
   }
+
+  /// 予定を「行かなかった」にする (取り消すなら false)。ふたりの端末に同じく出る。
+  Future<void> setPlanSkipped(String planId, {bool skipped = true}) => _update(
+    (d) => d.copyWith(
+      plans: [
+        for (final p in d.plans) p.id == planId ? p.withSkipped(skipped) : p,
+      ],
+    ),
+    (repo) => repo.setPlanSkipped(planId, skipped),
+  );
 
   Future<void> deletePlan(String planId) => _update(
     (d) => d.copyWith(plans: [...d.plans.where((p) => p.id != planId)]),
@@ -632,6 +645,7 @@ class AppController extends AsyncNotifier<AppData> {
   Future<Memory> addMemory({
     required String title,
     required DateTime date,
+    DateTime? endDate,
     Plan? fromPlan,
     List<String> placeIds = const [],
     List<String> photoSources = const [],
@@ -651,12 +665,13 @@ class AppController extends AsyncNotifier<AppData> {
       id: id,
       title: title,
       date: dateOnly(date),
+      endDate: dateOnly(endDate ?? date),
       createdBy: _data.uid,
       createdAt: now,
       updatedAt: now,
       planId: fromPlan?.id,
-      // 選んだ行きたい場所。選ばなければ、予定の元の場所
-      placeIds: placeIds.isNotEmpty ? placeIds : [...?fromPlan?.placeIds],
+      // 画面が予定の場所を初めから入れる。全部外したら、外したまま (行かなかった)
+      placeIds: placeIds,
       photos: photos,
     );
     await _update(
@@ -677,6 +692,7 @@ class AppController extends AsyncNotifier<AppData> {
         date: memory.date,
         placeIds: memory.placeIds,
         addPhotoSources: sources,
+        photosOnly: true,
       );
 
   /// 思い出の写真を 1 枚消す (大きく見る画面から)。ほかの項目と写真は変えない。
@@ -694,15 +710,18 @@ class AppController extends AsyncNotifier<AppData> {
           for (final p in memory.photos)
             if (!photos.contains(p)) p,
         ],
+        photosOnly: true,
       );
 
   Future<void> updateMemory(
     Memory memory, {
     required String title,
     required DateTime date,
+    DateTime? endDate,
     required List<String> placeIds,
     List<String>? keepPhotos,
     List<String> addPhotoSources = const [],
+    bool photosOnly = false,
   }) async {
     final keep = keepPhotos ?? memory.photos;
     final removed = [
@@ -722,6 +741,11 @@ class AppController extends AsyncNotifier<AppData> {
       id: memory.id,
       title: title,
       date: dateOnly(date),
+      // 渡さなければ、日を動かした分だけ最後の日も動かす (日数はそのまま)
+      endDate: dateOnly(
+        endDate ??
+            DateTime(date.year, date.month, date.day + memory.dayCount - 1),
+      ),
       createdBy: memory.createdBy,
       createdAt: memory.createdAt,
       updatedAt: _now(),
@@ -729,12 +753,26 @@ class AppController extends AsyncNotifier<AppData> {
       placeIds: placeIds,
       photos: [...keep, ...added],
     );
+    // 写真だけのときは、手元の今の思い出 (相手が直した名前など) に写真の増減だけを当てる
+    Memory apply(Memory m) => photosOnly
+        ? m.withPhotos([
+            for (final p in m.photos)
+              if (!removed.contains(p)) p,
+            ...added,
+          ], updatedAt: next.updatedAt)
+        : next;
     await _update(
       (d) => d.copyWith(
-        memories: [for (final m in d.memories) m.id == memory.id ? next : m],
+        memories: [
+          for (final m in d.memories) m.id == memory.id ? apply(m) : m,
+        ],
       ),
-      (repo) =>
-          repo.updateMemory(next, addedPhotos: added, removedPhotos: removed),
+      (repo) => repo.updateMemory(
+        next,
+        addedPhotos: added,
+        removedPhotos: removed,
+        photosOnly: photosOnly,
+      ),
     );
     if (removed.isNotEmpty) {
       await ref
@@ -775,7 +813,7 @@ class AppController extends AsyncNotifier<AppData> {
     );
   }
 
-  /// 答え合わせの質問に答える。答えは書き直せない (docs/DESIGN.md「答え合わせの質問」)。
+  /// 今日の質問に答える。答えは書き直せない (docs/DESIGN.md「今日の質問」)。
   Future<void> answerQuestion(String questionId, String text) {
     final answer = Answer(
       questionId: questionId,
@@ -800,7 +838,7 @@ class AppController extends AsyncNotifier<AppData> {
 
   /// 自分の投稿 (JSON と思い出の写真) を一時フォルダに書き出す。共有シートに渡す。
   /// 写真が手元になければ取ってくる (つないだ版で相手の端末から移ったときなど)。
-  /// [questionText] は答え合わせの質問の文 (端末の言語のもの)。書き出す答えに添える。
+  /// [questionText] は今日の質問の文 (端末の言語のもの)。書き出す答えに添える。
   Future<ExportResult> exportMyPosts({
     String Function(String questionId)? questionText,
   }) async {

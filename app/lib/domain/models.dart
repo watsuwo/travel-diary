@@ -217,6 +217,13 @@ class const Place({
   bool endedBy(DateTime today) =>
       endsOn != null && endsOn!.isBefore(dateOnly(today));
 
+  /// [day] が会期の中か。会期のない場所は、いつでも中。
+  bool openOn(DateTime day) {
+    final d = dateOnly(day);
+    return (startsOn == null || !d.isBefore(startsOn!)) &&
+        (endsOn == null || !d.isAfter(endsOn!));
+  }
+
   Place copyWith({
     String? name,
     PlaceTag? tag,
@@ -360,7 +367,26 @@ class const Plan({
 
   /// 終わりの日 (旅行など何日も続く予定)。渡さなければ [date] の 1 日だけ。保存データには必ず書く。
   final DateTime? endDate,
+
+  /// 「行かなかった」(中止になった・行かなかった予定)。ふたりで共有する (2026-12-16。前は押した端末だけの記録)。
+  /// 行った日に数えず、「思い出にする？」も出さない。行かなかったときだけ書く。
+  final bool skipped = false,
 }) {
+  /// 「行かなかった」を [value] にした予定。
+  Plan withSkipped(bool value) => Plan(
+    id: id,
+    title: title,
+    date: date,
+    endDate: endDate,
+    startTime: startTime,
+    createdBy: createdBy,
+    createdAt: createdAt,
+    updatedAt: updatedAt,
+    placeIds: placeIds,
+    address: address,
+    skipped: value,
+  );
+
   /// 最初の場所 (住所・写真の候補の位置に使う)。保存データには書かない。
   String? get firstPlaceId => placeIds.firstOrNull;
 
@@ -399,6 +425,7 @@ class const Plan({
     'address': address,
     'startTime': ?startTime,
     'endDate': ymd(lastDay),
+    if (skipped) 'skipped': true,
   };
 
   factory fromJson(Map<String, Object?> j) => Plan(
@@ -415,6 +442,7 @@ class const Plan({
       _ => null,
     },
     endDate: _parseYmd(j['endDate']! as String),
+    skipped: j['skipped'] == true,
   );
 }
 
@@ -451,7 +479,46 @@ class const Memory({
 
   /// 写真。アプリのフォルダからの相対パス (iOS は更新でコンテナのパスが変わるので、絶対パスを持たない)。
   final List<String> photos = const [],
+
+  /// 最後の日 (旅行など何日も続いたお出かけ)。渡さなければ [date] の 1 日だけ。保存データには必ず書く
+  /// (2026-12-16 に足した。それより前の思い出は、移行で date と同じ日を書いた)。
+  final DateTime? endDate,
 }) {
+  /// 思い出の最後の日 (1 日の思い出は [date])。
+  DateTime get lastDay => endDate ?? date;
+
+  /// 何日も続いたお出かけか。
+  bool get multiDay => lastDay != date;
+
+  /// 何日間か (1 日の思い出は 1)。
+  int get dayCount => planDayCount(date, lastDay);
+
+  /// 思い出の日 (初日から最後の日まで)。
+  List<DateTime> get days => [
+    for (var i = 0; i < dayCount; i++)
+      DateTime(date.year, date.month, date.day + i),
+  ];
+
+  /// その日が思い出の期間に入るか。
+  bool covers(DateTime day) {
+    final d = dateOnly(day);
+    return !d.isBefore(date) && !d.isAfter(lastDay);
+  }
+
+  /// 写真だけを替えた思い出。
+  Memory withPhotos(List<String> photos, {DateTime? updatedAt}) => Memory(
+    id: id,
+    title: title,
+    date: date,
+    endDate: endDate,
+    createdBy: createdBy,
+    createdAt: createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    planId: planId,
+    placeIds: placeIds,
+    photos: photos,
+  );
+
   Map<String, Object?> toJson() => {
     'id': id,
     'title': title,
@@ -462,6 +529,7 @@ class const Memory({
     'planId': planId,
     'placeIds': placeIds,
     'photos': photos,
+    'endDate': ymd(lastDay),
   };
 
   factory fromJson(Map<String, Object?> j) => Memory(
@@ -474,10 +542,15 @@ class const Memory({
     planId: j['planId'] as String?,
     placeIds: _strings(j['placeIds']),
     photos: _strings(j['photos']),
+    // 古い版のアプリが作った思い出には、まだないことがある (1 日の思い出として読む)
+    endDate: switch (j['endDate']) {
+      final String d => _parseYmd(d),
+      _ => null,
+    },
   );
 }
 
-/// 答え合わせの質問への答え (domain/questions.dart)。書き直しはしない
+/// 今日の質問への答え (domain/questions.dart)。書き直しはしない
 /// (相手に見せたあとで書き換えられないように。firestore.rules も書き直しを拒む)。
 class const Answer({
   required final String questionId,
@@ -593,10 +666,10 @@ class const AppData({
   /// 日付だけで、予定の中身は持たない (docs/PRODUCT.md「カレンダーの作り方」)。
   final Map<String, Set<DateTime>> busy = const {},
 
-  /// 答え合わせの質問の答え。自分の答えと、自分も答えたあとで見られるようになった相手の答え。
+  /// 今日の質問の答え。自分の答えと、自分も答えたあとで見られるようになった相手の答え。
   final List<Answer> answers = const [],
 
-  /// 答え合わせの質問に、だれがいつ答えたか (質問の ID → uid → 答えた日)。答えの中身は持たない。
+  /// 今日の質問に、だれがいつ答えたか (質問の ID → uid → 答えた日)。答えの中身は持たない。
   /// 相手も読めるので、「相手はもう答えました」を出せる。
   final Map<String, Map<String, DateTime>> questionProgress = const {},
 }) {

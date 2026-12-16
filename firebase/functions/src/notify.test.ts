@@ -62,6 +62,10 @@ test('中身を出すときは名前を出し、出さないときは出さな�
   assert.equal(buildMessage('planAdded', { ...v, endDate: '2024-05-06' }, ja).body, '5月4日(土)〜5月6日(月) 水族館');
   assert.equal(buildMessage('planAdded', { ...v, endDate: '2024-05-06' }, { lang: 'en', hideContent: false }).body, 'Sat, May 4 – Mon, May 6 水族館');
   assert.equal(buildMessage('planAdded', { ...v, endDate: '2024-05-04' }, ja).body, '5月4日(土) 水族館');
+  // 何年前かは、その年数で言う
+  assert.equal(buildMessage('onThisDay', { ...v, memory: '花火大会', years: 1 }, ja).title, '1年前の今日は「花火大会」の日でした');
+  assert.equal(buildMessage('onThisDay', { ...v, memory: '花火大会', years: 3 }, ja).title, '3年前の今日は「花火大会」の日でした');
+  assert.equal(buildMessage('onThisDay', { ...v, memory: '花火大会', years: 3 }, { lang: 'en', hideContent: false }).title, '3 years ago today: 花火大会');
   for (const k of ['placeSaved', 'planAdded', 'memoryAdded', 'planTomorrow', 'makeMemory', 'specialDaySoon', 'specialDay', 'onThisDay'] as NotificationKind[]) {
     const m = buildMessage(k, { ...v, label: 'けんたの誕生日', days: 7 }, jaHidden);
     const text = m.title + m.body;
@@ -99,6 +103,8 @@ test('文面に「さん」と「マッチ」を使わない (docs/glossary.md)'
 
 test('押した先: 1 件なら場所、まとめたら一覧', () => {
   assert.equal(routeFor('placeSaved', { placeId: 'p1' }), 'place:p1');
+  assert.equal(routeFor('partnerAnswered', {}), 'answer');
+  assert.equal(routeFor('revealed', {}), 'questions');
   assert.equal(routeFor('placeSaved', { placeId: 'p1', count: 2 }), 'places');
   assert.equal(routeFor('planAdded', { date: '2024-05-04', planId: 'plan1' }), 'plan:plan1');
   assert.equal(routeFor('planAdded', { date: '2024-05-04', planId: 'plan1', count: 2 }), 'calendar:2024-05-04');
@@ -173,7 +179,7 @@ test('相手が加わったら作った人に、解除されたら解除され�
   assert.deepEqual(pairTargets({ members: ['a', 'b'], unpairedAt: 1, unpairedBy: 'a' }, { members: ['a', 'b'], unpairedAt: 1, unpairedBy: 'a' }), []);
 });
 
-test('質問: 先に答えたら相手に「答えました」、あとから答えたら先の人に「答え合わせ」', () => {
+test('質問: 先に答えたら相手に「答えました」、あとから答えたら先の人に「お互いの答え」', () => {
   assert.deepEqual(questionTargets(undefined, { a: '2024-05-01' }, ['a', 'b']), [{ to: 'b', kind: 'partnerAnswered' }]);
   assert.deepEqual(questionTargets({ a: '2024-05-01' }, { a: '2024-05-01', b: '2024-05-02' }, ['a', 'b']), [{ to: 'a', kind: 'revealed' }]);
   assert.deepEqual(questionTargets({ a: '2024-05-01' }, { a: '2024-05-01' }, ['a', 'b']), []);

@@ -210,11 +210,13 @@ service cloud.firestore {
         allow delete: if writable();
       }
 
-      // 予定 { title, date, endDate, startTime, createdBy, createdAt, updatedAt, placeIds, address }。placeIds は行く場所 (複数)。
+      // 予定 { title, date, endDate, startTime, createdBy, createdAt, updatedAt, placeIds, address, skipped }。placeIds は行く場所 (複数)。
       // endDate は最後の日 (1 日の予定は date と同じ)。date から 14 日目まで (旅行など何日も続く予定)
       match /plans/{planId} {
         allow create, update: if writable() && author('createdBy') && stamped() &&
-          changedKeys().hasOnly(['title', 'date', 'endDate', 'createdBy', 'createdAt', 'updatedAt', 'placeIds', 'address', 'startTime']) &&
+          changedKeys().hasOnly(['title', 'date', 'endDate', 'createdBy', 'createdAt', 'updatedAt', 'placeIds', 'address', 'startTime', 'skipped']) &&
+          // 「行かなかった」は true だけ (取り消すときは項目ごと消す)。2026-12-16
+          request.resource.data.get('skipped', true) == true &&
           // 開始時刻は "HH:mm" (なくてもよい)
           (!request.resource.data.keys().hasAny(['startTime']) || request.resource.data.startTime == null ||
             (request.resource.data.startTime is string && request.resource.data.startTime.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$'))) &&
@@ -230,12 +232,18 @@ service cloud.firestore {
         allow delete: if writable();
       }
 
-      // 思い出 { title, date, createdBy, createdAt, updatedAt, planId, placeIds, photos }
+      // 思い出 { title, date, endDate, createdBy, createdAt, updatedAt, planId, placeIds, photos }
+      // endDate は最後の日 (1 日の思い出は date と同じ)。予定と同じく date から 14 日目まで。
+      // 2026-12-16 に足した。古い版のアプリは書かないので、ないものはまだ許す (全員が新しい版になったら必須にする)
       match /memories/{memoryId} {
         allow create, update: if writable() && author('createdBy') && stamped() &&
-          changedKeys().hasOnly(['title', 'date', 'createdBy', 'createdAt', 'updatedAt', 'planId', 'placeIds', 'photos']) &&
+          changedKeys().hasOnly(['title', 'date', 'endDate', 'createdBy', 'createdAt', 'updatedAt', 'planId', 'placeIds', 'photos']) &&
           str(request.resource.data.get('title', ''), 1, 200) &&
           day(request.resource.data.get('date', '')) &&
+          (request.resource.data.get('endDate', null) == null || (
+            day(request.resource.data.endDate) &&
+            request.resource.data.endDate >= request.resource.data.date &&
+            dayStamp(request.resource.data.endDate) <= dayStamp(request.resource.data.date) + duration.value(13, 'd'))) &&
           optStr(request.resource.data, 'planId', 100) &&
           request.resource.data.get('placeIds', []) is list &&
           request.resource.data.get('placeIds', []).size() <= 30 &&

@@ -48,12 +48,13 @@ List<NewsItem> partnerNews(AppData data, DateTime now) {
           tag: p.tag,
         ),
     for (final m in data.memories)
-      if (m.createdBy == partner && recent(m.date))
+      // 思い出の日ではなく、残した日で新着にする (去年の旅行を今日残しても出るように。2026-12-16)
+      if (m.createdBy == partner && recent(m.createdAt))
         NewsItem(
           kind: NewsKind.memory,
           id: m.id,
           title: m.title,
-          at: m.date,
+          at: m.createdAt,
           photo: m.photos.firstOrNull,
         ),
   ]..sort((a, b) => b.at.compareTo(a.at));

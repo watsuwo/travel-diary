@@ -51,6 +51,9 @@ abstract interface class AppRepository {
   /// 予定の名前・日・行きたい場所・住所を書き換える。
   Future<void> updatePlan(Plan plan);
 
+  /// 予定の「行かなかった」だけを書く (ほかの項目は変えない)。
+  Future<void> setPlanSkipped(String planId, bool skipped);
+
   Future<void> deletePlan(String planId);
 
   /// 付き合った日のほかの記念日 (誕生日など) を足す。
@@ -65,10 +68,13 @@ abstract interface class AppRepository {
 
   /// 思い出の名前・日・行った場所を書き換え、写真を [addedPhotos] だけ足して [removedPhotos] だけ外す。
   /// 写真は並び全体を書き直さない (ふたりが同時に足し外ししても、相手の分を消さないように)。作った人は変えない。
+  /// [photosOnly] なら名前・日・行った場所は書かない (写真を足す・消すだけのとき。相手が同じころに直した
+  /// 名前を、手元の古い名前で戻さないように)。
   Future<void> updateMemory(
     Memory memory, {
     List<String> addedPhotos = const [],
     List<String> removedPhotos = const [],
+    bool photosOnly = false,
   });
 
   Future<void> deleteMemory(String memoryId);
@@ -85,7 +91,7 @@ abstract interface class AppRepository {
   /// 相手の分には触らない。
   Future<void> setBusyDays(Set<DateTime>? days);
 
-  /// 答え合わせの質問に答える。答えと「だれがいつ答えたか」をいっしょに書く。答えは書き直せない。
+  /// 今日の質問に答える。答えと「だれがいつ答えたか」をいっしょに書く。答えは書き直せない。
   Future<void> answerQuestion(Answer answer);
 }
 
@@ -225,6 +231,15 @@ abstract class WholeAppRepository implements AppRepository {
       _mutate((d) => d.copyWith(plans: [...d.plans, plan]));
 
   @override
+  Future<void> setPlanSkipped(String planId, bool skipped) => _mutate(
+    (d) => d.copyWith(
+      plans: [
+        for (final p in d.plans) p.id == planId ? p.withSkipped(skipped) : p,
+      ],
+    ),
+  );
+
+  @override
   Future<void> updatePlan(Plan plan) => _mutate(
     (d) => d.copyWith(
       plans: [for (final p in d.plans) p.id == plan.id ? plan : p],
@@ -263,9 +278,22 @@ abstract class WholeAppRepository implements AppRepository {
     Memory memory, {
     List<String> addedPhotos = const [],
     List<String> removedPhotos = const [],
+    bool photosOnly = false,
   }) => _mutate(
     (d) => d.copyWith(
-      memories: [for (final m in d.memories) m.id == memory.id ? memory : m],
+      memories: [
+        for (final m in d.memories)
+          if (m.id != memory.id)
+            m
+          else if (photosOnly)
+            m.withPhotos([
+              for (final p in m.photos)
+                if (!removedPhotos.contains(p)) p,
+              ...addedPhotos.where((p) => !m.photos.contains(p)),
+            ], updatedAt: memory.updatedAt)
+          else
+            memory,
+      ],
     ),
   );
 

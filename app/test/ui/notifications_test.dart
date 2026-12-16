@@ -8,6 +8,7 @@ import 'package:odekake_techo/domain/notification_route.dart';
 import 'package:odekake_techo/ui/memory_detail_screen.dart';
 import 'package:odekake_techo/ui/place_detail_screen.dart';
 import 'package:odekake_techo/ui/plan_detail_screen.dart';
+import 'package:odekake_techo/ui/question_screen.dart';
 
 import '../support/fakes.dart';
 import 'flow_test.dart' show openTab;
@@ -443,6 +444,19 @@ void main() {
       );
     });
 
+    testWidgets('相手が答えた通知は答える画面を、答え合わせの通知はこれまでの質問を開く', (t) async {
+      final service = await start(t);
+      // まだ答えていないので、今日の質問に答える画面 (前はホームに戻るだけで、質問は下のほうにあった)
+      service.open('answer');
+      await t.pumpAndSettle();
+      expect(find.byType(AnswerScreen), findsOneWidget);
+
+      service.open('questions');
+      await t.pumpAndSettle();
+      expect(find.byType(AnswerScreen), findsNothing);
+      expect(find.byType(QuestionHistoryScreen), findsOneWidget);
+    });
+
     testWidgets('一覧は行きたいのタブを、読めない行き先はホームを開く', (t) async {
       final service = await start(t);
       int selected() =>
@@ -471,6 +485,8 @@ void main() {
       NotificationRoute.parse('plan:plan1'),
       isA<PlanRoute>().having((r) => r.planId, 'planId', 'plan1'),
     );
+    expect(NotificationRoute.parse('answer'), isA<AnswerRoute>());
+    expect(NotificationRoute.parse('questions'), isA<QuestionsRoute>());
     // 形の違うもの・知らないものはホーム
     for (final r in [
       'calendar:2024-02-30',

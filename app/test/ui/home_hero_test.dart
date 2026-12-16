@@ -64,6 +64,46 @@ void main() {
     expect(repo.data!.plans, isEmpty);
   });
 
+  testWidgets('空いている日が会期の外のイベントは、候補に出さない (その場で予定に入れてしまうため)', (t) async {
+    Place event(String id, String name, DateTime from, DateTime until) => Place(
+      updatedAt: DateTime(2024, 4, 25),
+      id: id,
+      name: name,
+      tag: PlaceTag.sightseeing,
+      addedBy: 'you',
+      createdAt: DateTime(2024, 4, 25),
+      eventId: 'e-$id',
+      startsOn: from,
+      endsOn: until,
+    );
+    final repo = MemoryAppRepository(
+      seededData(withPartner: true).copyWith(
+        places: [
+          place('cafe', '海辺のカフェ', 'me', 1),
+          // 空いている日 (5/4) より後に始まる・前に終わる
+          event('later', '夏祭り', DateTime(2024, 7, 1), DateTime(2024, 7, 3)),
+          event('over', '春の市', DateTime(2024, 4, 1), DateTime(2024, 5, 3)),
+          // 会期の中
+          event('now', '花の展示', DateTime(2024, 5, 1), DateTime(2024, 5, 6)),
+        ],
+      ),
+    );
+    await t.pumpWidget(testApp(testOverrides(repo: repo)));
+    await t.pumpAndSettle();
+
+    final shown = <String>{};
+    for (var i = 0; i < 3; i++) {
+      for (final id in ['cafe', 'later', 'over', 'now']) {
+        if (find.byKey(Key('home.suggest.place.$id')).evaluate().isNotEmpty) {
+          shown.add(id);
+        }
+      }
+      await t.tap(find.byKey(const Key('home.suggest.another')));
+      await t.pumpAndSettle();
+    }
+    expect(shown, {'cafe', 'now'});
+  });
+
   testWidgets('行きたい場所がなければ、保存するよう案内する', (t) async {
     await t.pumpWidget(
       testApp(

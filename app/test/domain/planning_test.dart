@@ -228,14 +228,15 @@ void main() {
   });
 
   group('懐かしむ', () {
-    Memory m(String id, DateTime d, {String by = 'a'}) => Memory(
-      createdAt: DateTime(2024),
-      updatedAt: DateTime(2024),
-      id: id,
-      title: id,
-      date: d,
-      createdBy: by,
-    );
+    Memory m(String id, DateTime d, {String by = 'a', DateTime? createdAt}) =>
+        Memory(
+          createdAt: createdAt ?? d,
+          updatedAt: DateTime(2024),
+          id: id,
+          title: id,
+          date: d,
+          createdBy: by,
+        );
 
     test('1 か月前・半年前・n 年前の同じ日の思い出を、近い順に出す', () {
       final r = lookBackMemories([
@@ -281,12 +282,19 @@ void main() {
           m('theirs', DateTime(2024, 5, 3), by: 'b'),
           m('old', DateTime(2024, 4, 1), by: 'b'),
           m('closed', DateTime(2024, 5, 2), by: 'b'),
+          // 去年の旅行を昨日残した。思い出の日ではなく、残した日で数える
+          m(
+            'lastYear',
+            DateTime(2023, 8, 10),
+            by: 'b',
+            createdAt: DateTime(2024, 5, 3, 21),
+          ),
         ],
         'a',
         today,
         dismissed: {'closed'},
       );
-      expect(r.map((e) => e.id), ['theirs']);
+      expect(r.map((e) => e.id), ['lastYear', 'theirs']);
     });
   });
 

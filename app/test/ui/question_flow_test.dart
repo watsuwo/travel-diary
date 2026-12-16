@@ -1,4 +1,4 @@
-// 答え合わせの質問 (docs/DESIGN.md「答え合わせの質問」) を画面で通す。
+// 今日の質問 (docs/DESIGN.md「今日の質問」) を画面で通す。
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/domain/models.dart';
@@ -45,7 +45,7 @@ void main() {
     expect(repo.data!.questionProgress['q001'], {'me': DateTime(2024, 5, 1)});
   });
 
-  testWidgets('相手が先に答えていたら、答えると答え合わせになり、相手の答えを行きたいに入れられる', (t) async {
+  testWidgets('相手が先に答えていたら、答えるとお互いの答えが並び、相手の答えを行きたいに入れられる', (t) async {
     final repo = MemoryAppRepository(
       seededData(withPartner: true).copyWith(
         questionProgress: {
@@ -70,7 +70,7 @@ void main() {
     expect(find.text('白浜'), findsNothing);
 
     await _answer(t, 'おばあちゃんちの近くの川');
-    expect(find.text('今日の答え合わせ'), findsOneWidget);
+    expect(find.text('お互いの答え'), findsOneWidget);
     expect(find.text('おばあちゃんちの近くの川'), findsOneWidget);
     expect(find.text('白浜'), findsOneWidget);
     // 自分の答えには、呼び名でなく「自分」と付ける
@@ -92,7 +92,7 @@ void main() {
     expect(repo.data!.places.single.name, '白浜');
   });
 
-  testWidgets('これまでの質問に、答え合わせが済んだ質問とふたりの答えが出る', (t) async {
+  testWidgets('これまでの質問に、ふたりとも答えた質問とふたりの答えが出る', (t) async {
     Answer a(String q, String uid, String text) => Answer(
       questionId: q,
       uid: uid,

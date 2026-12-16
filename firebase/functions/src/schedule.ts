@@ -139,7 +139,8 @@ export interface PairSnapshot {
   startedOn: string | null;
   unpairedAt: Date | null;
   /** endDate は何日も続く予定の最後の日 (1 日の予定は date と同じ)。 */
-  plans: { id: string; title: string; date: string; endDate?: string; startTime?: string | null }[];
+  /** skipped は「行かなかった」を押した予定 (思い出にする？を聞かない)。 */
+  plans: { id: string; title: string; date: string; endDate?: string; startTime?: string | null; skipped?: boolean }[];
   memories: { id: string; title: string; date: string; planId?: string | null }[];
   specialDays: SpecialDayDoc[];
 }
@@ -209,14 +210,15 @@ export function scheduledFor(
   // 昨日終わった予定で、まだ思い出にしていないもの (何日も続く予定は、最後の日の翌日)
   const yesterday = addDays(today, -1);
   const remembered = new Set(pair.memories.map((m) => m.planId).filter((p): p is string => typeof p === 'string'));
-  const plan = pair.plans.find((p) => (p.endDate || p.date) === yesterday && !remembered.has(p.id));
+  const plan = pair.plans.find((p) => (p.endDate || p.date) === yesterday && !remembered.has(p.id) && !p.skipped);
   if (plan) {
     return [{ kind: 'makeMemory', vars: { partner: partnerName, plan: plan.title }, route: routeFor('makeMemory', { planId: plan.id }) }];
   }
 
   const memory = onThisDay(pair.memories, today);
   if (memory) {
-    return [{ kind: 'onThisDay', vars: { partner: partnerName, memory: memory.title }, route: routeFor('onThisDay', { memoryId: memory.id }) }];
+    const years = Number(today.slice(0, 4)) - Number(memory.date.slice(0, 4));
+    return [{ kind: 'onThisDay', vars: { partner: partnerName, memory: memory.title, years }, route: routeFor('onThisDay', { memoryId: memory.id }) }];
   }
   return [];
 }

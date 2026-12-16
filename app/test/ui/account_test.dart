@@ -113,7 +113,7 @@ void main() {
     expect(repo.watches, 0);
   });
 
-  testWidgets('ログインで受け取った名前を入れた状態で出し、誕生日を入れるまではじめられない', (t) async {
+  testWidgets('ログインで受け取った名前を入れた状態で出し、誕生日は入れなくてもはじめられる', (t) async {
     final repo = MemoryAppRepository(const AppData(uid: 'saki'));
     await t.pumpWidget(
       testApp(overrides(repo, FakeAccountService(displayName: 'さき'))),
@@ -129,19 +129,16 @@ void main() {
     );
     expect(find.byKey(const Key('pairing.startedOn')), findsNothing);
     final start = find.byKey(const Key('pairing.start'));
-    expect(t.widget<ButtonStyleButton>(start).onPressed, isNull);
-
-    await t.ensureVisible(find.byKey(const Key('pairing.birthday')));
-    await t.tap(find.byKey(const Key('pairing.birthday')));
-    await t.pumpAndSettle();
-    await chooseWheelDate(t);
+    // 誕生日はなくてもよい (あとからホームのすすめ・設定で登録できる)
+    expect(t.widget<ButtonStyleButton>(start).onPressed, isNotNull);
+    await t.ensureVisible(start);
     await t.tap(start);
     await t.pumpAndSettle();
 
     final pair = repo.data!.pair!;
     expect(pair.names['saki'], 'さき');
     expect(pair.startedOn, isNull);
-    expect(repo.data!.specialDays.single.kind, SpecialDayKind.birthday);
+    expect(repo.data!.specialDays, isEmpty);
     // 付き合った日を入れていないので、ホームに付き合った日の記念日は出ない
     // 使い方を見てから、ホームに進む
     await t.tap(find.byKey(const Key('intro.start')));

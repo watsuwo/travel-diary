@@ -430,10 +430,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memoryPhotoDeleteTitle => 'Delete this photo?';
 
   @override
-  String get memorySavePhotoTooltip => 'Save photo';
+  String get memorySavePhotoTooltip => 'Save to device';
 
   @override
-  String get memoryPhotoSaved => 'Photo saved';
+  String memoryPhotoSaved(String date) {
+    return 'Saved to your device as a photo from $date';
+  }
 
   @override
   String get memoryPhotoSaveDenied =>
@@ -859,7 +861,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get questionTodayTitle => 'Today\'s question';
 
   @override
-  String get questionRevealedTitle => 'Today\'s answers';
+  String get questionRevealedTitle => 'Both answers';
 
   @override
   String get questionAnswer => 'Answer';
@@ -1660,7 +1662,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notificationsCategoryQuestionsDetail(String name) {
-    return 'When $name answers today\'s question, and when you can compare answers.';
+    return 'When $name answers today\'s question.';
   }
 
   @override
@@ -2260,9 +2262,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Synced with your device\'s calendar. Changes in the original calendar update this plan.';
 
   @override
-  String get memoryPhotosSelect => 'Select';
-
-  @override
   String memoryPhotosSelectedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2283,13 +2282,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memoryPhotosEndSelectTooltip => 'Stop selecting';
 
   @override
-  String get memoryPhotosSave => 'Save';
+  String get memoryPhotosSave => 'Save to device';
 
   @override
   String get memoryPhotosShare => 'Share';
-
-  @override
-  String get memorySaveAllPhotos => 'Save all photos';
 
   @override
   String get memorySharePhotoTooltip => 'Share photo';
@@ -2305,19 +2301,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String memoryPhotosSavedCount(int count) {
+  String memoryPhotosSavedCount(String date, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Saved $count photos',
-      one: 'Saved 1 photo',
+      other: 'Saved $count photos to your device as from $date',
+      one: 'Saved 1 photo to your device as from $date',
     );
     return '$_temp0';
   }
 
   @override
   String memoryPhotosSavedPartly(int saved, int failed) {
-    return 'Saved $saved. $failed couldn\'t be saved.';
+    return 'Saved $saved to your device. $failed couldn\'t be saved.';
   }
 
   @override
@@ -2334,6 +2330,24 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get memoryPhotosDeleteBody =>
+      'They\'ll be removed from your shared memory and can\'t be restored. Photos saved to your device stay.';
+
+  @override
+  String memoryPhotosShareSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos couldn\'t be opened and weren\'t shared.',
+      one: '1 photo couldn\'t be opened and wasn\'t shared.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get refreshDone => 'Updated';
 
   @override
   String get refreshOffline =>
@@ -2385,4 +2399,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planDetailAddPlace => 'Add a place';
+
+  @override
+  String memoryPhotosSaveCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Save $count photos to device',
+      one: 'Save 1 photo to device',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryPhotosSelectHint => 'Tap a photo to select or deselect it.';
 }

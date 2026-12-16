@@ -5,6 +5,7 @@ import '../data/account_service.dart';
 import '../data/app_repository.dart';
 import '../state/app_controller.dart';
 import 'app_mark.dart';
+import 'field_label.dart';
 import 'format.dart';
 import 'intro_screen.dart';
 import 'date_wheel_sheet.dart';
@@ -44,9 +45,7 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
   String get _myName => _name.text.trim();
 
   bool get _ready =>
-      _myName.isNotEmpty &&
-      _birthday != null &&
-      (!_joining || _code.text.trim().isNotEmpty);
+      _myName.isNotEmpty && (!_joining || _code.text.trim().isNotEmpty);
 
   Future<void> _pickBirthday() async {
     final now = ref.read(clockProvider)();
@@ -68,7 +67,7 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
     ref.read(introPendingProvider.notifier).show();
     await ref
         .read(appControllerProvider.notifier)
-        .createPair(myName: _myName, birthday: _birthday!);
+        .createPair(myName: _myName, birthday: _birthday);
     if (mounted) setState(() => _saving = false);
   }
 
@@ -93,7 +92,7 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
       await controller.joinPair(
         code: code,
         myName: _myName,
-        birthday: _birthday!,
+        birthday: _birthday,
       );
     } on PairJoinException catch (e) {
       ref.read(introPendingProvider.notifier).done();
@@ -134,10 +133,11 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
         onChanged: (_) => setState(() {}),
       ),
       const SizedBox(height: 16),
-      // 日付は押して選ぶ。予定の日付と同じ形 (左にアイコン・右に ⌄)
+      // 日付は押して選ぶ。予定の日付と同じ形 (左にアイコン・右に ⌄)。
+      // なくてもよい (2026-12-16。前は必須で、招待された人が場所を見る前に止まった)
       PickField(
         key: const Key('pairing.birthday'),
-        labelText: l.pairingBirthdayLabel,
+        label: optionalLabel(context, l.pairingBirthdayLabel),
         icon: Icons.cake_outlined,
         value: _birthday == null ? null : formatDateWithYear(l, _birthday!),
         placeholder: l.pairingPickBirthday,

@@ -10,6 +10,7 @@ import '../data/photo_picker.dart';
 import '../data/share_files.dart';
 import '../domain/models.dart';
 import '../state/app_controller.dart';
+import 'format.dart';
 import 'l10n.dart';
 
 /// 思い出に足す写真を選ぶ。選べるのは [maxMemoryPhotos] から [current] (いまの枚数) を引いた残りまで
@@ -44,19 +45,20 @@ DateTime memoryPhotoTakenAt(Memory memory, String photo) {
   return DateTime(d.year, d.month, d.day, 12, 0, index < 0 ? 0 : index);
 }
 
-/// [photos] を端末の写真ライブラリに保存し、結果をスナックバーで知らせる。
-Future<void> saveMemoryPhotos(
+/// [photos] を端末の写真ライブラリに保存し、結果をスナックバーで知らせる。保存できた写真を返す
+/// (やめた・保存できなかった写真は、選んだままにして、もう一度試せるようにするため)。
+Future<Set<String>> saveMemoryPhotos(
   BuildContext context,
   WidgetRef ref,
   Memory memory,
   List<String> photos,
 ) async {
-  if (photos.isEmpty) return;
+  if (photos.isEmpty) return const {};
   final l = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
   final store = ref.read(photoStoreProvider);
   final library = ref.read(photoLibraryProvider);
-  var saved = 0;
+  final done = <String>{};
   var failed = 0;
   var denied = false;
   await _withProgress(
@@ -78,7 +80,7 @@ Future<void> saveMemoryPhotos(
         }
         switch (result) {
           case PhotoSaveResult.saved:
-            saved++;
+            done.add(photo);
           case PhotoSaveResult.failed:
             failed++;
           case PhotoSaveResult.denied:
@@ -90,6 +92,9 @@ Future<void> saveMemoryPhotos(
       }
     },
   );
+  // 写真のアプリでは思い出の日の写真として並ぶので、どの日として保存したかを伝える (今日の写真を探しても見つからない)
+  final date = formatDate(l, memory.date);
+  final saved = done.length;
   messenger
     ..removeCurrentSnackBar()
     ..showSnackBar(
@@ -98,11 +103,12 @@ Future<void> saveMemoryPhotos(
           (true, _, _) => l.memoryPhotoSaveDenied,
           (_, 0, > 0) => l.memoryPhotoSaveFailed,
           (_, _, > 0) => l.memoryPhotosSavedPartly(saved, failed),
-          (_, 1, _) when photos.length == 1 => l.memoryPhotoSaved,
-          _ => l.memoryPhotosSavedCount(saved),
+          (_, 1, _) when photos.length == 1 => l.memoryPhotoSaved(date),
+          _ => l.memoryPhotosSavedCount(date, saved),
         }),
       ),
     );
+  return done;
 }
 
 /// [photos] を OS の共有シートで渡す。手元にない写真は先に取ってくる。
@@ -144,6 +150,15 @@ Future<void> shareMemoryPhotos(
     return;
   }
   await ref.read(shareFilesProvider)(paths, origin);
+  // 取ってこられずに飛ばした写真があれば、黙って減らさずに伝える
+  final skipped = photos.length - paths.length;
+  if (skipped > 0) {
+    messenger
+      ..removeCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(l.memoryPhotosShareSkipped(skipped))),
+      );
+  }
 }
 
 /// 押したボタンの位置 (iPad で共有シートを出す位置)。

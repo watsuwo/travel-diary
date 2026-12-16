@@ -35,15 +35,28 @@ String formatInviteToken(String code, String key) =>
     '${formatInviteCode(code)}-${formatPhotoKey(key)}';
 
 /// 招待の合言葉を、招待コードと写真の鍵に分ける。招待コードだけ (10 文字) でもよく、そのときは鍵は null。
-/// 長さが合わなければ null。
+/// 招待のメッセージをまるごと貼っても、中の合言葉 (5 文字ずつ「-」で区切った形) を探して読む
+/// (2026-12-16。前は合言葉だけを貼らないと読めなかった)。見つからなければ null。
 ({String code, String? key})? parseInviteToken(String input) {
-  final text = normalizeInviteCode(input);
-  if (text.length == inviteCodeLength) return (code: text, key: null);
-  if (text.length == inviteCodeLength + photoKeyLength) {
-    return (
-      code: text.substring(0, inviteCodeLength),
-      key: text.substring(inviteCodeLength),
-    );
+  ({String code, String? key})? split(String text) {
+    if (text.length == inviteCodeLength) return (code: text, key: null);
+    if (text.length == inviteCodeLength + photoKeyLength) {
+      return (
+        code: text.substring(0, inviteCodeLength),
+        key: text.substring(inviteCodeLength),
+      );
+    }
+    return null;
+  }
+
+  if (split(normalizeInviteCode(input)) case final token?) return token;
+  // メッセージの中の合言葉。鍵つき (7 区切り) を先に探し、なければ招待コードだけ (2 区切り)
+  const c = '[$inviteCodeChars]';
+  for (final groups in [7, 2]) {
+    final found = RegExp(
+      '(?<![A-Z0-9])$c{5}(?:[-ー－]$c{5}){${groups - 1}}(?![A-Z0-9])',
+    ).firstMatch(input.toUpperCase());
+    if (found != null) return split(normalizeInviteCode(found[0]!));
   }
   return null;
 }

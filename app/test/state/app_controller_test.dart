@@ -411,6 +411,40 @@ void main() {
       expect(repo.data!.plans, hasLength(1));
     });
 
+    test('予定から作る思い出で行った場所を全部外したら、外したまま (予定の場所に戻さない)', () async {
+      final (_, ctrl, repo) = await make(seededData());
+      final cafe = await ctrl.addPlace(name: 'カフェ');
+      final plan = await ctrl.addPlan(
+        title: '散歩',
+        date: DateTime(2024, 4, 20),
+        fromPlace: cafe,
+      );
+      expect(plan.placeIds, [cafe.id]);
+      await ctrl.addMemory(
+        title: '散歩',
+        date: DateTime(2024, 4, 20),
+        fromPlan: plan,
+      );
+      expect(repo.data!.memories.single.placeIds, isEmpty);
+    });
+
+    test('写真を消すだけなら、手元の古い思い出の名前で書き戻さない', () async {
+      final (_, ctrl, repo) = await make(seededData());
+      final stale = await ctrl.addMemory(
+        title: '古い名前',
+        date: DateTime(2024, 4, 20),
+      );
+      // 相手が名前を直したあと、こちらは古い思い出のまま写真を消す
+      await ctrl.updateMemory(
+        stale,
+        title: '相手が直した名前',
+        date: stale.date,
+        placeIds: const [],
+      );
+      await ctrl.removeMemoryPhotos(stale, const {});
+      expect(repo.data!.memories.single.title, '相手が直した名前');
+    });
+
     test('自分の誕生日: なければ登録し、あれば日付を直す。呼び名を変えると誕生日の名前もそろう', () async {
       final (_, ctrl, repo) = await make(seededData(withPartner: true));
       await ctrl.setMyBirthday(DateTime(1995, 8, 1, 9));

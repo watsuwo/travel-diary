@@ -744,14 +744,14 @@ abstract class AppLocalizations {
   /// 写真を端末の写真ライブラリに保存するボタンのツールチップ (写真を大きく見る画面)
   ///
   /// In ja, this message translates to:
-  /// **'写真を保存'**
+  /// **'端末に保存'**
   String get memorySavePhotoTooltip;
 
-  /// 写真を保存できたときの知らせ
+  /// 1 枚を端末の写真に保存した知らせ。{date} は思い出の日付 (「12月6日(土)」)。写真のアプリでは、この日の写真として並ぶ
   ///
   /// In ja, this message translates to:
-  /// **'写真を保存しました'**
-  String get memoryPhotoSaved;
+  /// **'{date}の写真として、端末に保存しました'**
+  String memoryPhotoSaved(String date);
 
   /// 写真の保存が許可されていないときの知らせ
   ///
@@ -1347,7 +1347,7 @@ abstract class AppLocalizations {
   /// **'あとで'**
   String get homeBirthdayPromptLater;
 
-  /// 答え合わせの質問の文。id は質問の ID (domain/questions.dart)。質問を足したら、ここにも足す
+  /// 今日の質問の文。id は質問の ID (domain/questions.dart)。質問を足したら、ここにも足す
   ///
   /// In ja, this message translates to:
   /// **'{id, select, q001{子どもの頃の旅行で、いちばん覚えている場所は？} q002{休みの日の理想の朝ごはんは？} q003{もう一度行きたいお店は？} q004{旅先で必ずすることは？} q005{いつか泊まってみたい宿は？} q006{雨の日に行きたくなる場所は？} q007{最後の晩ごはんを選ぶなら？} q008{好きな季節と、その季節にしたいことは？} q009{地元でいちばん好きな場所は？} q010{ひとりの休日は、どう過ごす？} q011{苦手な食べ物と、その理由は？} q012{一度は行ってみたい国や町は？} q013{学生の頃によく行った場所は？} q014{おでかけの日は、何時に起きる？} q015{旅行は計画する派？ 行ってから決める派？} q016{好きなおやつは？} q017{最近行って、よかった場所は？} q018{少し遠くても食べに行きたいものは？} q019{子どもの頃の夢は？} q020{疲れたときに行きたい場所は？} q021{これまででいちばん楽しかったおでかけは？} q022{夏になったら行きたい場所は？} q023{ドライブや散歩で通りたい道は？} q024{家でいちばん落ち着く場所は？} q025{景色がきれいだと思った場所は？} q026{人にすすめたい本や映画は？} q027{誕生日にしてみたいことは？} q028{冬になったら行きたい場所は？} q029{子どもの頃に好きだった食べ物は？} q030{いっしょに行きたいけど、まだ言っていない場所は？} other{}}'**
@@ -1362,7 +1362,7 @@ abstract class AppLocalizations {
   /// ふたりとも答えた日の、ホームのカードの見出し
   ///
   /// In ja, this message translates to:
-  /// **'今日の答え合わせ'**
+  /// **'お互いの答え'**
   String get questionRevealedTitle;
 
   /// 質問に答えるボタン
@@ -1383,13 +1383,13 @@ abstract class AppLocalizations {
   /// **'{name}の答えを待っています'**
   String questionWaitingPartner(String name);
 
-  /// 答え合わせのカードの、次の質問がいつ出るかの案内
+  /// お互いの答えのカードの、次の質問がいつ出るかの案内
   ///
   /// In ja, this message translates to:
   /// **'次の質問は明日'**
   String get questionNextTomorrow;
 
-  /// 答え合わせが済んだ質問の一覧へ進むボタンと、その画面の見出し
+  /// ふたりとも答えた質問の一覧へ進むボタンと、その画面の見出し
   ///
   /// In ja, this message translates to:
   /// **'これまでの質問'**
@@ -1398,7 +1398,7 @@ abstract class AppLocalizations {
   /// これまでの質問が空のとき
   ///
   /// In ja, this message translates to:
-  /// **'答え合わせした質問は、まだありません。'**
+  /// **'ふたりとも答えた質問は、まだありません。'**
   String get questionHistoryEmpty;
 
   /// 相手の答えを行きたい場所として保存するボタン
@@ -1485,7 +1485,7 @@ abstract class AppLocalizations {
   /// **'記念日・誕生日'**
   String get notificationsCategorySpecialDays;
 
-  /// 通知の種類: 相手が今日の質問に答えた・答え合わせができた
+  /// 通知の種類: 相手が今日の質問に答えた・お互いの答えを見られるようになった
   ///
   /// In ja, this message translates to:
   /// **'今日の質問'**
@@ -2652,7 +2652,7 @@ abstract class AppLocalizations {
   /// 設定の通知
   ///
   /// In ja, this message translates to:
-  /// **'{name}が今日の質問に答えたときと、答え合わせができたときに知らせます。'**
+  /// **'{name}が今日の質問に答えたときに知らせます。'**
   String notificationsCategoryQuestionsDetail(String name);
 
   /// 設定の通知
@@ -3711,12 +3711,6 @@ abstract class AppLocalizations {
   /// **'端末のカレンダーと同期しています。元のカレンダーで直すと、この予定も変わります。'**
   String get planSyncDetailNote;
 
-  /// 思い出の詳細: 写真を選び始めるボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'選択'**
-  String get memoryPhotosSelect;
-
   /// 写真を選んでいるときの見出し
   ///
   /// In ja, this message translates to:
@@ -3744,7 +3738,7 @@ abstract class AppLocalizations {
   /// 写真を選んでいるときの下のバー: 端末に保存
   ///
   /// In ja, this message translates to:
-  /// **'保存'**
+  /// **'端末に保存'**
   String get memoryPhotosSave;
 
   /// 写真を選んでいるときの下のバー: 共有シートで送る
@@ -3752,12 +3746,6 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'共有'**
   String get memoryPhotosShare;
-
-  /// 思い出の詳細の「⋯」: 写真を全部端末に保存
-  ///
-  /// In ja, this message translates to:
-  /// **'写真をすべて保存'**
-  String get memorySaveAllPhotos;
 
   /// 写真を大きく見る画面の右上: 見ている 1 枚を共有
   ///
@@ -3777,16 +3765,16 @@ abstract class AppLocalizations {
   /// **'準備中 {done} / {count}'**
   String memoryPhotosPreparing(int done, int count);
 
-  /// 写真をまとめて保存し終えた知らせ
+  /// 写真をまとめて端末に保存し終えた知らせ。{date} は思い出の日付
   ///
   /// In ja, this message translates to:
-  /// **'{count}枚を保存しました'**
-  String memoryPhotosSavedCount(int count);
+  /// **'{date}の写真として、{count}枚を端末に保存しました'**
+  String memoryPhotosSavedCount(String date, int count);
 
   /// 写真をまとめて保存し、一部が保存できなかった知らせ
   ///
   /// In ja, this message translates to:
-  /// **'{saved}枚を保存しました。{failed}枚は保存できませんでした。'**
+  /// **'{saved}枚を端末に保存しました。{failed}枚は保存できませんでした。'**
   String memoryPhotosSavedPartly(int saved, int failed);
 
   /// 共有する写真を 1 枚も取ってこられなかった
@@ -3800,6 +3788,24 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{count}枚の写真を削除しますか？'**
   String memoryPhotosDeleteTitle(int count);
+
+  /// 思い出の写真を削除する確認の説明 (1 枚でも何枚でも同じ)
+  ///
+  /// In ja, this message translates to:
+  /// **'ふたりの思い出から消え、元に戻せません。端末に保存した写真は残ります。'**
+  String get memoryPhotosDeleteBody;
+
+  /// 共有するとき、取ってこられなかった写真を飛ばした知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}枚は開けなかったため、共有していません。'**
+  String memoryPhotosShareSkipped(int count);
+
+  /// 引っ張って更新が終わったときに、VoiceOver・TalkBack で読み上げる (画面には出さない)
+  ///
+  /// In ja, this message translates to:
+  /// **'更新しました'**
+  String get refreshDone;
 
   /// 画面を引っ張って更新したとき、サーバーに届かなかった
   ///
@@ -3866,6 +3872,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'行く場所を追加'**
   String get planDetailAddPlace;
+
+  /// 思い出の写真を選んでいるときの、下のバーの主なボタン。選んだ枚数を端末の写真ライブラリに保存する
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}枚を端末に保存'**
+  String memoryPhotosSaveCount(int count);
+
+  /// 思い出の写真を選んでいるときに、一覧の上に出す説明
+  ///
+  /// In ja, this message translates to:
+  /// **'写真を押すと、選んだり外したりできます。'**
+  String get memoryPhotosSelectHint;
 }
 
 class _AppLocalizationsDelegate

@@ -52,6 +52,19 @@ String formatPlanDates(AppLocalizations l, Plan p) => p.multiDay
     ? l.planDateRange(formatDate(l, p.date), formatDate(l, p.lastDay))
     : formatDate(l, p.date);
 
+/// 思い出の日付。1 日なら「12月27日(日)」、何日も続いたなら「12月27日(日)〜12月29日(火)」。
+/// [withYear] なら初日に年を付ける (2024年12月27日(金)〜12月29日(日))。
+String formatMemoryDates(
+  AppLocalizations l,
+  Memory m, {
+  bool withYear = false,
+}) {
+  final first = withYear
+      ? formatDateWithYear(l, m.date)
+      : formatDate(l, m.date);
+  return m.multiDay ? l.planDateRange(first, formatDate(l, m.lastDay)) : first;
+}
+
 /// イベントの会期の短い表し方。1 日だけなら「12月12日(土)だけ」、まだ始まっていなければ「1月8日(金)〜1月30日(土)」
 /// (先の月の一覧で、その月のいつまでかも分かるように)、始まっていれば「12月21日(月)まで」。
 String eventPeriodLabel(AppLocalizations l, EventItem e, DateTime today) =>
