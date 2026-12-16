@@ -6,7 +6,8 @@ import '../domain/planning.dart';
 import '../state/app_controller.dart';
 import '../state/place_visits.dart';
 import 'field_label.dart';
-import 'place_row.dart' show placeStatusText;
+import 'icon_tile.dart';
+import 'place_row.dart' show PlaceTagBadge, PlaceTagTile, placeStatusText;
 import 'l10n.dart';
 import 'text_input_dialog.dart';
 import 'map_pick_screen.dart';
@@ -181,16 +182,16 @@ class _PlacePickSheetState extends ConsumerState<_PlacePickSheet> {
         if (data.placeById(id) != null) id,
     ];
 
-    // タグと、予定か行った日は、「・」でつながず行を分ける
+    // 予定か行った日 (タグは頭のアイコンと札で出す)
     List<String> details(Place p) => [
-      if (p.tag != null) placeTagLabel(l, p.tag!),
       ?placeStatusText(l, visits[p.id] ?? PlaceVisit.none, today),
     ];
 
     Widget row({
       required Key key,
-      IconData? icon,
+      required Widget leading,
       required String title,
+      String? tag,
       List<String> subtitles = const [],
       required Widget trailing,
       required VoidCallback onTap,
@@ -202,11 +203,9 @@ class _PlacePickSheetState extends ConsumerState<_PlacePickSheet> {
         padding: const EdgeInsets.fromLTRB(4, 12, 4, 12),
         child: Row(
           children: [
-            // 印は丸の面で囲まない (地図から選ぶ行だけに置く)
-            if (icon != null) ...[
-              Icon(icon, size: 22, color: scheme.primary),
-              const SizedBox(width: 12),
-            ],
+            // 頭のアイコンは、行きたい場所の一覧と同じ角丸の四角 (2026-12-16)
+            leading,
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -220,6 +219,10 @@ class _PlacePickSheetState extends ConsumerState<_PlacePickSheet> {
                       color: accent ? scheme.primary : null,
                     ),
                   ),
+                  if (tag != null) ...[
+                    const SizedBox(height: 4),
+                    PlaceTagBadge(label: tag),
+                  ],
                   // 空の文字は出さない (空の行が残ると、名前が上に寄って、行の真ん中に来ない)
                   for (final subtitle in subtitles)
                     Text(
@@ -244,7 +247,7 @@ class _PlacePickSheetState extends ConsumerState<_PlacePickSheet> {
       if (widget.fromMap)
         row(
           key: const Key('place.pick.map'),
-          icon: Icons.add_location_alt_outlined,
+          leading: const IconTile(icon: Icons.add_location_alt_outlined),
           title: l.memoryPlaceFromMap,
           subtitles: [l.memoryPlaceFromMapHint],
           accent: true,
@@ -254,7 +257,9 @@ class _PlacePickSheetState extends ConsumerState<_PlacePickSheet> {
       for (final p in shown)
         row(
           key: Key('place.pick.${p.id}'),
+          leading: PlaceTagTile(tag: p.tag),
           title: p.name,
+          tag: p.tag == null ? null : placeTagLabel(l, p.tag!),
           subtitles: details(p),
           trailing: Icon(
             ids.contains(p.id)

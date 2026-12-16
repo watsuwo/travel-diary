@@ -18,6 +18,7 @@ import '../state/notification_controller.dart';
 import 'birthday_pick.dart';
 import 'format.dart';
 import 'home_hero.dart';
+import 'icon_tile.dart';
 import 'l10n.dart';
 import 'memory_photo_actions.dart';
 import 'make_memory_screen.dart';
@@ -67,6 +68,11 @@ class HomeTab extends ConsumerWidget {
         kind: null,
         note: plan.multiDay ? l.planUntil(formatDate(l, plan.lastDay)) : null,
         planId: plan.id,
+        icon: switch (plan.placeIds.firstOrNull) {
+          final id? => placeTagIcon(data.placeById(id)?.tag),
+          null => Icons.event_outlined,
+        },
+        special: false,
       ),
       UpcomingAnniversary(:final anniversary) => (
         key: const Key('home.nextAnniversary'),
@@ -75,6 +81,8 @@ class HomeTab extends ConsumerWidget {
         kind: l.calendarLegendSpecial,
         note: null,
         planId: null,
+        icon: Icons.flag_outlined,
+        special: true,
       ),
       UpcomingSpecialDay(:final day, :final date) => (
         key: const Key('home.nextSpecialDay'),
@@ -85,6 +93,10 @@ class HomeTab extends ConsumerWidget {
             : l.calendarLegendSpecial,
         note: null,
         planId: null,
+        icon: day.kind == SpecialDayKind.birthday
+            ? Icons.cake_outlined
+            : Icons.flag_outlined,
+        special: true,
       ),
     };
     final todayItems = [for (final u in view.today) item(u)];
@@ -512,22 +524,23 @@ class _TodoRow extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: busy
-                  ? SizedBox.square(
-                      dimension: 22,
-                      child: Padding(
-                        padding: const EdgeInsets.all(2),
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    )
-                  : Icon(icon, size: 22, color: scheme.onSurfaceVariant),
-            ),
-            const SizedBox(width: 14),
+            // 頭のアイコンは、ほかの一覧と同じ角丸の四角。写真を読み込んでいるあいだは、四角の中で回す
+            busy
+                ? Container(
+                    width: 36,
+                    height: 36,
+                    padding: const EdgeInsets.all(9),
+                    decoration: BoxDecoration(
+                      color: scheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(AppTheme.radius),
+                    ),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: scheme.primary,
+                    ),
+                  )
+                : IconTile(icon: icon),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -557,11 +570,14 @@ class _TodoRow extends StatelessWidget {
                     spacing: 4,
                     runSpacing: 4,
                     children: [
+                      // 行がいくつも並ぶので、ボタンは細い線で軽くする (名前を先に読めるように)
                       OutlinedButton(
                         key: tapKey,
                         onPressed: onTap,
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size(0, 44),
+                          padding: const EdgeInsets.symmetric(horizontal: 18),
+                          side: BorderSide(color: scheme.outline),
                         ),
                         child: Text(doLabel),
                       ),

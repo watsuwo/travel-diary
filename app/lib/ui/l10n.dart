@@ -112,6 +112,21 @@ String pairJoinErrorMessage(AppLocalizations l, PairJoinError e) => switch (e) {
 };
 
 /// イベントのジャンルの表示名。
+/// イベントのジャンルのアイコン (一覧の頭のアイコン)。ジャンルがなければ催しの印。
+IconData eventGenreIcon(EventGenre? g) => switch (g) {
+  EventGenre.art => Icons.palette_outlined,
+  EventGenre.stage => Icons.theater_comedy_outlined,
+  EventGenre.music => Icons.music_note_outlined,
+  EventGenre.festival => Icons.celebration_outlined,
+  EventGenre.sports => Icons.directions_run,
+  EventGenre.nature => Icons.park_outlined,
+  EventGenre.shopping => Icons.shopping_bag_outlined,
+  EventGenre.workshop => Icons.brush_outlined,
+  EventGenre.cafe => Icons.local_cafe_outlined,
+  EventGenre.food => Icons.restaurant,
+  null => Icons.local_activity_outlined,
+};
+
 String eventGenreLabel(AppLocalizations l, EventGenre g) => switch (g) {
   EventGenre.art => l.eventGenreArt,
   EventGenre.nature => l.eventGenreNature,

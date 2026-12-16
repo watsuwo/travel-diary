@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/models.dart';
 import '../domain/planning.dart';
 import 'format.dart';
+import 'icon_tile.dart';
 import 'l10n.dart';
 import 'list_filter_widgets.dart' show largeText;
 
@@ -87,7 +88,7 @@ class PlaceRow extends StatelessWidget {
             children: [
               // タグのアイコン。一覧を流し見たとき、種類が形で分かる
               Padding(
-                padding: const EdgeInsets.only(top: 2, right: 14),
+                padding: const EdgeInsets.only(top: 2, right: 12),
                 child: PlaceTagTile(tag: place.tag),
               ),
               Expanded(
@@ -247,28 +248,14 @@ class PlaceMeta extends StatelessWidget {
   );
 }
 
-/// 行きたい場所のタグのアイコンを、薄い青緑の角丸の四角に入れたもの。タグがなければピン。
+/// 行きたい場所のタグのアイコン (タグがなければピン)。ほかの一覧の頭のアイコンと同じ形。
 class PlaceTagTile extends StatelessWidget {
-  const PlaceTagTile({super.key, required this.tag, this.size = 40});
+  const PlaceTagTile({super.key, required this.tag});
 
   final PlaceTag? tag;
-  final double size;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return ExcludeSemantics(
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: scheme.primaryContainer,
-          borderRadius: BorderRadius.circular(size * 0.3),
-        ),
-        child: Icon(placeTagIcon(tag), size: size * 0.5, color: scheme.primary),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => IconTile(icon: placeTagIcon(tag));
 }
 
 /// タグの名前の小さな札。押せない (絞り込みは「絞り込み」から)。
