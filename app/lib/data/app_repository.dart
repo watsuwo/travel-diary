@@ -85,7 +85,7 @@ abstract interface class AppRepository {
   /// 相手の分には触らない。
   Future<void> setBusyDays(Set<DateTime>? days);
 
-  /// 答え合わせの質問に答える。答えと「だれがいつ答えたか」をいっしょに書く。答えは書き直せない。
+  /// 今日の質問に答える。答えと「だれがいつ答えたか」をいっしょに書く。答えは書き直せない。
   Future<void> answerQuestion(Answer answer);
 }
 

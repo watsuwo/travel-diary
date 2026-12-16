@@ -1347,7 +1347,7 @@ abstract class AppLocalizations {
   /// **'あとで'**
   String get homeBirthdayPromptLater;
 
-  /// 答え合わせの質問の文。id は質問の ID (domain/questions.dart)。質問を足したら、ここにも足す
+  /// 今日の質問の文。id は質問の ID (domain/questions.dart)。質問を足したら、ここにも足す
   ///
   /// In ja, this message translates to:
   /// **'{id, select, q001{子どもの頃の旅行で、いちばん覚えている場所は？} q002{休みの日の理想の朝ごはんは？} q003{もう一度行きたいお店は？} q004{旅先で必ずすることは？} q005{いつか泊まってみたい宿は？} q006{雨の日に行きたくなる場所は？} q007{最後の晩ごはんを選ぶなら？} q008{好きな季節と、その季節にしたいことは？} q009{地元でいちばん好きな場所は？} q010{ひとりの休日は、どう過ごす？} q011{苦手な食べ物と、その理由は？} q012{一度は行ってみたい国や町は？} q013{学生の頃によく行った場所は？} q014{おでかけの日は、何時に起きる？} q015{旅行は計画する派？ 行ってから決める派？} q016{好きなおやつは？} q017{最近行って、よかった場所は？} q018{少し遠くても食べに行きたいものは？} q019{子どもの頃の夢は？} q020{疲れたときに行きたい場所は？} q021{これまででいちばん楽しかったおでかけは？} q022{夏になったら行きたい場所は？} q023{ドライブや散歩で通りたい道は？} q024{家でいちばん落ち着く場所は？} q025{景色がきれいだと思った場所は？} q026{人にすすめたい本や映画は？} q027{誕生日にしてみたいことは？} q028{冬になったら行きたい場所は？} q029{子どもの頃に好きだった食べ物は？} q030{いっしょに行きたいけど、まだ言っていない場所は？} other{}}'**
@@ -1362,7 +1362,7 @@ abstract class AppLocalizations {
   /// ふたりとも答えた日の、ホームのカードの見出し
   ///
   /// In ja, this message translates to:
-  /// **'今日の答え合わせ'**
+  /// **'お互いの答え'**
   String get questionRevealedTitle;
 
   /// 質問に答えるボタン
@@ -1383,13 +1383,13 @@ abstract class AppLocalizations {
   /// **'{name}の答えを待っています'**
   String questionWaitingPartner(String name);
 
-  /// 答え合わせのカードの、次の質問がいつ出るかの案内
+  /// お互いの答えのカードの、次の質問がいつ出るかの案内
   ///
   /// In ja, this message translates to:
   /// **'次の質問は明日'**
   String get questionNextTomorrow;
 
-  /// 答え合わせが済んだ質問の一覧へ進むボタンと、その画面の見出し
+  /// ふたりとも答えた質問の一覧へ進むボタンと、その画面の見出し
   ///
   /// In ja, this message translates to:
   /// **'これまでの質問'**
@@ -1398,7 +1398,7 @@ abstract class AppLocalizations {
   /// これまでの質問が空のとき
   ///
   /// In ja, this message translates to:
-  /// **'答え合わせした質問は、まだありません。'**
+  /// **'ふたりとも答えた質問は、まだありません。'**
   String get questionHistoryEmpty;
 
   /// 相手の答えを行きたい場所として保存するボタン
@@ -1485,7 +1485,7 @@ abstract class AppLocalizations {
   /// **'記念日・誕生日'**
   String get notificationsCategorySpecialDays;
 
-  /// 通知の種類: 相手が今日の質問に答えた・答え合わせができた
+  /// 通知の種類: 相手が今日の質問に答えた・お互いの答えを見られるようになった
   ///
   /// In ja, this message translates to:
   /// **'今日の質問'**
@@ -2652,7 +2652,7 @@ abstract class AppLocalizations {
   /// 設定の通知
   ///
   /// In ja, this message translates to:
-  /// **'{name}が今日の質問に答えたときと、答え合わせができたときに知らせます。'**
+  /// **'{name}が今日の質問に答えたときに知らせます。'**
   String notificationsCategoryQuestionsDetail(String name);
 
   /// 設定の通知

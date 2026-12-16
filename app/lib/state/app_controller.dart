@@ -776,7 +776,7 @@ class AppController extends AsyncNotifier<AppData> {
     );
   }
 
-  /// 答え合わせの質問に答える。答えは書き直せない (docs/DESIGN.md「答え合わせの質問」)。
+  /// 今日の質問に答える。答えは書き直せない (docs/DESIGN.md「今日の質問」)。
   Future<void> answerQuestion(String questionId, String text) {
     final answer = Answer(
       questionId: questionId,
@@ -801,7 +801,7 @@ class AppController extends AsyncNotifier<AppData> {
 
   /// 自分の投稿 (JSON と思い出の写真) を一時フォルダに書き出す。共有シートに渡す。
   /// 写真が手元になければ取ってくる (つないだ版で相手の端末から移ったときなど)。
-  /// [questionText] は答え合わせの質問の文 (端末の言語のもの)。書き出す答えに添える。
+  /// [questionText] は今日の質問の文 (端末の言語のもの)。書き出す答えに添える。
   Future<ExportResult> exportMyPosts({
     String Function(String questionId)? questionText,
   }) async {

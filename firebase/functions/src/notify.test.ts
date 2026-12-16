@@ -175,7 +175,7 @@ test('相手が加わったら作った人に、解除されたら解除され�
   assert.deepEqual(pairTargets({ members: ['a', 'b'], unpairedAt: 1, unpairedBy: 'a' }, { members: ['a', 'b'], unpairedAt: 1, unpairedBy: 'a' }), []);
 });
 
-test('質問: 先に答えたら相手に「答えました」、あとから答えたら先の人に「答え合わせ」', () => {
+test('質問: 先に答えたら相手に「答えました」、あとから答えたら先の人に「お互いの答え」', () => {
   assert.deepEqual(questionTargets(undefined, { a: '2024-05-01' }, ['a', 'b']), [{ to: 'b', kind: 'partnerAnswered' }]);
   assert.deepEqual(questionTargets({ a: '2024-05-01' }, { a: '2024-05-01', b: '2024-05-02' }, ['a', 'b']), [{ to: 'a', kind: 'revealed' }]);
   assert.deepEqual(questionTargets({ a: '2024-05-01' }, { a: '2024-05-01' }, ['a', 'b']), []);

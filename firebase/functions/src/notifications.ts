@@ -183,7 +183,7 @@ export const notifyPairChanged = onDocumentUpdated({ document: 'pairs/{pairId}',
   }
 });
 
-/** 相手が今日の質問に答えた・答え合わせができた。答えの文は読まない (questions には日付しかない)。 */
+/** 相手が今日の質問に答えた・お互いの答えを見られるようになった。答えの文は読まない (questions には日付しかない)。 */
 export const notifyQuestionAnswered = onDocumentWritten({ document: 'pairs/{pairId}/questions/{questionId}', region }, async (event) => {
   const before = event.data?.before.data();
   const after = event.data?.after.data();

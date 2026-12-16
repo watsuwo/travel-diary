@@ -252,7 +252,7 @@ class HomeTab extends ConsumerWidget {
             label: l.homeFromMemories,
           ),
       ],
-      // 今日の質問は、答えたあと (相手を待つ・答え合わせ) は急がないので、いちばん下に置く
+      // 今日の質問は、答えたあと (相手を待つ・お互いの答え) は急がないので、いちばん下に置く
       if (question != null && !askMe) QuestionCard(today: question),
       // 用意した質問を全部答え終えたら、カードの代わりに「これまでの質問」だけを置く
       if (question == null && pair.isComplete && view.hasAnswered)

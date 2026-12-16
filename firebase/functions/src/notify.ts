@@ -170,7 +170,7 @@ export function formatDay(ymd: string, lang: Lang): string {
 
 /**
  * 通知の題と本文。hideContent なら、場所・予定・思い出の名前を出さない文にする。
- * 答え合わせの答えの文は、どの種類にも入れない (vars にも持たない)。
+ * お互いの答えの文は、どの種類にも入れない (vars にも持たない)。
  */
 export function buildMessage(kind: NotificationKind, v: MessageVars, opts: { lang: Lang; hideContent: boolean }): Message {
   const { lang, hideContent: hide } = opts;
@@ -222,8 +222,8 @@ export function buildMessage(kind: NotificationKind, v: MessageVars, opts: { lan
         : { title: `${p} answered today's question`, body: `Answer it to see ${p}'s answer.` };
     case 'revealed':
       return ja
-        ? { title: '答え合わせができます', body: `${p}も今日の質問に答えました。` }
-        : { title: 'Time to compare answers', body: `${p} answered today's question too.` };
+        ? { title: 'お互いの答えを見られます', body: `${p}も今日の質問に答えました。` }
+        : { title: 'You can see both answers', body: `${p} answered today's question too.` };
     case 'unpaired':
       return ja
         ? { title: 'ペアが解除されました', body: '30日間は、自分の投稿を書き出せます。' }

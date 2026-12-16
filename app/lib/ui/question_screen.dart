@@ -23,7 +23,7 @@ class QuestionSection extends StatelessWidget {
     required this.children,
   });
 
-  /// 小さな見出し (「今日の質問」「今日の答え合わせ」)。
+  /// 小さな見出し (「今日の質問」「お互いの答え」)。
   final String label;
   final List<Widget> children;
 
@@ -74,7 +74,7 @@ class AnswerQuestionButton extends StatelessWidget {
   );
 }
 
-/// 02 ホームの「今日の質問」の節 (docs/DESIGN.md「答え合わせの質問」の 4 つの状態)。
+/// 02 ホームの「今日の質問」の節 (docs/DESIGN.md「今日の質問」の 4 つの状態)。
 class QuestionCard extends ConsumerWidget {
   const QuestionCard({super.key, required this.today});
 
@@ -325,7 +325,7 @@ class _AnswerScreenState extends ConsumerState<AnswerScreen> {
   }
 }
 
-/// 11 これまでの質問。答え合わせが済んだ質問とふたりの答えを、新しい順に並べる。
+/// 11 これまでの質問。ふたりとも答えた質問とふたりの答えを、新しい順に並べる。
 class QuestionHistoryScreen extends ConsumerWidget {
   const QuestionHistoryScreen({super.key});
 

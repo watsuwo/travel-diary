@@ -51,7 +51,7 @@ pairs/{pairId}                           ペア (英小文字と数字 20 文字
 ├─ memories/{memoryId}                   思い出
 ├─ specialDays/{dayId}                   記念日・誕生日
 ├─ busy/{uid}                            端末カレンダーの「予定あり」の日
-├─ answers/{questionId}_{uid}            答え合わせの質問の答え
+├─ answers/{questionId}_{uid}            今日の質問の答え
 └─ questions/{questionId}                だれがいつ答えたか
 invites/{code}                           招待コード → ペア
 rateLimits/{uid_… か ip_…}               呼べる回数の記録 (関数だけ)

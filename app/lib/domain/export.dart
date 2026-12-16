@@ -17,7 +17,7 @@ class const OwnPostsExport({
 
 /// 自分が作った行きたい場所・予定・思い出 (と思い出の写真) を書き出す形にする。
 /// 行きたい場所のハートも、自分の分だけを残す (相手が何にハートしたかは相手の情報なので)。
-/// 答え合わせの質問も、自分の答えだけ。[questionText] があれば質問の文を添える。
+/// 今日の質問も、自分の答えだけ。[questionText] があれば質問の文を添える。
 OwnPostsExport buildOwnPostsExport(
   AppData data,
   DateTime now, {

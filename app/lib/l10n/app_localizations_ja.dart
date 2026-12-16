@@ -803,7 +803,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get questionTodayTitle => '今日の質問';
 
   @override
-  String get questionRevealedTitle => '今日の答え合わせ';
+  String get questionRevealedTitle => 'お互いの答え';
 
   @override
   String get questionAnswer => '答える';
@@ -825,7 +825,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get questionHistory => 'これまでの質問';
 
   @override
-  String get questionHistoryEmpty => '答え合わせした質問は、まだありません。';
+  String get questionHistoryEmpty => 'ふたりとも答えた質問は、まだありません。';
 
   @override
   String get questionAddToPlaces => '行きたい場所に保存';
@@ -1569,7 +1569,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String notificationsCategoryQuestionsDetail(String name) {
-    return '$nameが今日の質問に答えたときと、答え合わせができたときに知らせます。';
+    return '$nameが今日の質問に答えたときに知らせます。';
   }
 
   @override
