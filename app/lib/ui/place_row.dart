@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/models.dart';
 import '../domain/planning.dart';
 import 'format.dart';
+import 'icon_tile.dart';
 import 'l10n.dart';
 import 'list_filter_widgets.dart' show largeText;
 
@@ -87,7 +88,7 @@ class PlaceRow extends StatelessWidget {
             children: [
               // タグのアイコン。一覧を流し見たとき、種類が形で分かる
               Padding(
-                padding: const EdgeInsets.only(top: 2, right: 14),
+                padding: const EdgeInsets.only(top: 2, right: 12),
                 child: PlaceTagTile(tag: place.tag),
               ),
               Expanded(
@@ -227,48 +228,46 @@ class PlaceMeta extends StatelessWidget {
   final Color iconColor;
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Padding(
-        padding: const EdgeInsets.only(top: 2, right: 4),
-        child: ExcludeSemantics(child: Icon(icon, size: 14, color: iconColor)),
-      ),
-      Flexible(
-        child: Text(
-          text,
-          maxLines: lines,
-          overflow: TextOverflow.ellipsis,
-          style: style,
-        ),
-      ),
-    ],
-  );
-}
-
-/// 行きたい場所のタグのアイコンを、薄い青緑の角丸の四角に入れたもの。タグがなければピン。
-class PlaceTagTile extends StatelessWidget {
-  const PlaceTagTile({super.key, required this.tag, this.size = 40});
-
-  final PlaceTag? tag;
-  final double size;
-
-  @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return ExcludeSemantics(
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: scheme.primaryContainer,
-          borderRadius: BorderRadius.circular(size * 0.3),
+    // 印は 1 行目の真ん中にそろえる。上の余白を決め打ちにすると、行の高さが違う文字 (本文は 1.6) でずれる
+    final scaler = MediaQuery.textScalerOf(context);
+    final fontSize = style?.fontSize ?? 12;
+    final line = scaler.scale(fontSize) * (style?.height ?? 1.4);
+    final iconSize = scaler.scale(fontSize + 2);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.only(
+            top: ((line - iconSize) / 2).clamp(0, double.infinity),
+            right: 4,
+          ),
+          child: ExcludeSemantics(
+            child: Icon(icon, size: iconSize, color: iconColor),
+          ),
         ),
-        child: Icon(placeTagIcon(tag), size: size * 0.5, color: scheme.primary),
-      ),
+        Flexible(
+          child: Text(
+            text,
+            maxLines: lines,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
+        ),
+      ],
     );
   }
+}
+
+/// 行きたい場所のタグのアイコン (タグがなければピン)。ほかの一覧の頭のアイコンと同じ形。
+class PlaceTagTile extends StatelessWidget {
+  const PlaceTagTile({super.key, required this.tag});
+
+  final PlaceTag? tag;
+
+  @override
+  Widget build(BuildContext context) => IconTile(icon: placeTagIcon(tag));
 }
 
 /// タグの名前の小さな札。押せない (絞り込みは「絞り込み」から)。

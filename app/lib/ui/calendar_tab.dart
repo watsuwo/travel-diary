@@ -10,6 +10,7 @@ import '../domain/special_days.dart';
 import '../state/app_controller.dart';
 import 'delete_actions.dart';
 import 'diary_calendar.dart';
+import 'icon_tile.dart';
 import 'format.dart';
 import 'l10n.dart';
 import 'make_memory_screen.dart';
@@ -401,24 +402,13 @@ class _Entry extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final color = special ? scheme.tertiary : scheme.primary;
     final body = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 56),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
           children: [
-            ExcludeSemantics(
-              child: Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: diaryDayFill(scheme, special: special),
-                  borderRadius: BorderRadius.circular(AppTheme.radius),
-                ),
-                child: Icon(icon, size: 20, color: color),
-              ),
-            ),
+            IconTile(icon: icon, special: special),
             const SizedBox(width: 10),
             Expanded(
               child: Column(

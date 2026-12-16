@@ -192,28 +192,48 @@ class AnswerRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final add = addToPlaces;
+    final scheme = theme.colorScheme;
+    final initial = name.characters.isEmpty ? '' : name.characters.first;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            // 名前の欄の幅は、文字の大きさに合わせて広げる (大きくすると名前が「け…」と切れないように)
-            width: MediaQuery.textScalerOf(context).scale(72),
-            child: Text(
-              name,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w500,
+          // 呼び名の頭の 1 文字を丸に入れ、だれの答えかを形で分ける (前は名前の文字だけで、答えと見分けにくかった)
+          ExcludeSemantics(
+            child: Container(
+              width: 32,
+              height: 32,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: scheme.primaryContainer,
               ),
-              overflow: TextOverflow.ellipsis,
+              child: Text(
+                initial,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: scheme.onPrimaryContainer,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
           ),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(text),
-                if (add != null && add.isNotEmpty)
+                Text(
+                  name,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(text, style: theme.textTheme.bodyLarge),
+                if (add != null && add.isNotEmpty) ...[
+                  const SizedBox(height: 6),
                   OutlinedButton.icon(
                     key: const Key('question.addToPlaces'),
                     icon: const Icon(Icons.add_location_alt_outlined),
@@ -221,6 +241,7 @@ class AnswerRow extends StatelessWidget {
                     onPressed: () =>
                         showSavePlaceSheet(context, initialName: add),
                   ),
+                ],
               ],
             ),
           ),

@@ -11,6 +11,7 @@ import '../state/home_navigation.dart';
 import '../state/place_visits.dart';
 import 'format.dart';
 import 'confirm.dart';
+import 'icon_tile.dart';
 import 'l10n.dart';
 import 'make_memory_screen.dart';
 import 'plan_detail_screen.dart';
@@ -449,6 +450,8 @@ class TodayQuestionCard extends StatelessWidget {
 /// [kind] は記念日・誕生日の種類 (「記念日」「誕生日」)。名前の下にローズの太字で出す (カレンダーの一覧と同じ)。予定は null。
 /// [note] は名前の下に灰色で出す一言 (何日も続く予定の「12月29日(火)まで」)。
 /// [planId] は予定の ID。押すと予定の詳細を開く。記念日・誕生日は null で、押すとカレンダーのその日。
+/// [icon] は頭のアイコン (予定は行き先のタグ、記念日は旗、誕生日はケーキ。カレンダーの一覧と同じ)。
+/// [special] は記念日・誕生日 (アイコンの地をローズにする)。
 typedef UpcomingItem = ({
   Key key,
   String title,
@@ -456,6 +459,8 @@ typedef UpcomingItem = ({
   String? kind,
   String? note,
   String? planId,
+  IconData icon,
+  bool special,
 });
 
 /// 今後の予定: 面に出した予定のほかの予定と、1 か月以内の記念日・誕生日を、日付の順に地の上に並べる。
@@ -512,7 +517,10 @@ class UpcomingCard extends ConsumerWidget {
                   child: Row(
                     children: [
                       ListDate(it.date),
-                      const SizedBox(width: 14),
+                      const SizedBox(width: 10),
+                      // 頭のアイコン (カレンダーの一覧と同じ形)。種類が形と色で分かる
+                      IconTile(icon: it.icon, special: it.special),
+                      const SizedBox(width: 10),
                       // 記念日・誕生日は、名前の下にローズの太字で種類を出して予定と見分ける (カレンダーの一覧と同じ)
                       Expanded(
                         child: Column(
