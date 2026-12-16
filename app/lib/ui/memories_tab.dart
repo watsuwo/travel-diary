@@ -494,17 +494,9 @@ class _MemoryRow extends ConsumerWidget {
   final Memory memory;
 
   /// 写真を選んで、そのまま足す (編集の画面を開かない)。
-  Future<void> _addPhotos(BuildContext context, WidgetRef ref) async {
-    final picked = await pickMemoryPhotos(
-      context,
-      ref,
-      current: memory.photos.length,
-    );
-    if (picked.isEmpty) return;
-    await ref
-        .read(appControllerProvider.notifier)
-        .addMemoryPhotos(memory, picked);
-  }
+  /// 準備しているあいだと送っているあいだは、切符の中に進み具合を出す。
+  Future<void> _addPhotos(BuildContext context, WidgetRef ref) =>
+      addPhotosToMemory(context, ref, memory.id);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

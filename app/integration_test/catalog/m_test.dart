@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:odekake_techo/ui/app_mark.dart';
 
+import 'package:material_ui/material_ui.dart' show Key, OutlinedButton;
+import 'package:odekake_techo/data/photo_store.dart';
 import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/ui/map_view.dart';
 
@@ -164,6 +166,64 @@ void registerM(IntegrationTestWidgetsFlutterBinding b) {
     await c.tapKey('memory.photo.2');
     await c.shot('M36');
   }, dark: true);
+  // 写真を足す・消すときの進み具合 (下に固定したバーと、届いていない写真の印)
+  Future<CatalogUploadingStore> uploading(Cat c) async {
+    late CatalogUploadingStore store;
+    await c.start(
+      data: catalogData(),
+      photoStore: (root) => store = CatalogUploadingStore(root),
+    );
+    await c.tapTab('思い出');
+    return store;
+  }
+
+  catalogTest(b, 'M37', (c) async {
+    final store = await uploading(c);
+    await c.tap(find.text('江の島の水族館'));
+    store.progress.value = {
+      'm1': const PhotoUploadProgress(done: 1, total: 3, sending: 0.6),
+    };
+    store.pending.value = {'photos/m1/2.png': 0.6, 'photos/m1/3.png': null};
+    await c.tapKey('memory.savePhotos');
+    await c.tapKey('memory.endSelect');
+    await c.scrollToEnd();
+    await c.shot('M37');
+  });
+  catalogTest(b, 'M38', (c) async {
+    final store = await uploading(c);
+    await c.tap(find.text('江の島の水族館'));
+    store.progress.value = {
+      'm1': const PhotoUploadProgress(done: 1, total: 3, stalled: true),
+    };
+    store.pending.value = {'photos/m1/2.png': null, 'photos/m1/3.png': null};
+    await c.shot('M38');
+  }, dark: true);
+  catalogTest(b, 'M39', (c) async {
+    final store = await uploading(c);
+    await c.tap(find.text('江の島の水族館'));
+    store.progress.value = {'m1': const PhotoUploadProgress(done: 2, total: 3)};
+    await c.settle();
+    store.progress.value = {'m1': const PhotoUploadProgress(done: 3, total: 3)};
+    store.progress.value = const {};
+    await c.shot('M39');
+  });
+  catalogTest(b, 'M40', (c) async {
+    final store = await uploading(c);
+    store.progress.value = {
+      'm1': const PhotoUploadProgress(done: 1, total: 3, sending: 0.6),
+    };
+    await c.scrollTo(find.byKey(const Key('photoUpload.m1')), alignment: 0.5);
+    await c.shot('M40');
+  });
+  catalogTest(b, 'M41', (c) async {
+    await open(c, '江の島の水族館');
+    await c.t.longPress(find.byKey(const Key('memory.photo.1')));
+    await c.settle();
+    await c.tapKey('memory.selected.delete');
+    await c.tap(find.widgetWithText(OutlinedButton, '削除'), settleAfter: false);
+    await c.t.pump(const Duration(milliseconds: 900));
+    await c.shot('M41');
+  });
   catalogTest(b, 'M13', (c) async {
     await open(c, '江の島の水族館');
     await c.tapKey('memory.more');

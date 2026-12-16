@@ -12,11 +12,13 @@ import '../domain/planning.dart';
 import '../data/hint_store.dart';
 import '../domain/home_view.dart';
 import '../state/app_controller.dart';
+import '../state/photo_activity.dart';
 import '../state/home.dart';
 import '../state/notification_controller.dart';
 import 'birthday_pick.dart';
 import 'format.dart';
 import 'home_hero.dart';
+import 'icon_tile.dart';
 import 'l10n.dart';
 import 'memory_photo_actions.dart';
 import 'make_memory_screen.dart';
@@ -66,6 +68,11 @@ class HomeTab extends ConsumerWidget {
         kind: null,
         note: plan.multiDay ? l.planUntil(formatDate(l, plan.lastDay)) : null,
         planId: plan.id,
+        icon: switch (plan.placeIds.firstOrNull) {
+          final id? => placeTagIcon(data.placeById(id)?.tag),
+          null => Icons.event_outlined,
+        },
+        special: false,
       ),
       UpcomingAnniversary(:final anniversary) => (
         key: const Key('home.nextAnniversary'),
@@ -74,6 +81,8 @@ class HomeTab extends ConsumerWidget {
         kind: l.calendarLegendSpecial,
         note: null,
         planId: null,
+        icon: Icons.flag_outlined,
+        special: true,
       ),
       UpcomingSpecialDay(:final day, :final date) => (
         key: const Key('home.nextSpecialDay'),
@@ -84,6 +93,10 @@ class HomeTab extends ConsumerWidget {
             : l.calendarLegendSpecial,
         note: null,
         planId: null,
+        icon: day.kind == SpecialDayKind.birthday
+            ? Icons.cake_outlined
+            : Icons.flag_outlined,
+        special: true,
       ),
     };
     final todayItems = [for (final u in view.today) item(u)];
@@ -173,17 +186,35 @@ class HomeTab extends ConsumerWidget {
               subtitle: l.homeAddPhotosShort(
                 pair.names[m.createdBy] ?? l.placePartnerFallback,
               ),
+              // 写真を準備しているあいだは、行の印を回す
+              busy:
+                  ref.watch(
+                    photoActivityProvider.select((a) => a[m.id]?.kind),
+                  ) ==
+                  PhotoActivityKind.preparing,
               onTap: () async {
-                final picked = await pickMemoryPhotos(
-                  context,
-                  ref,
-                  current: m.photos.length,
-                );
-                if (picked.isEmpty) return;
-                await ref
-                    .read(appControllerProvider.notifier)
-                    .addMemoryPhotos(m, picked);
+                final messenger = ScaffoldMessenger.of(context);
+                final l = context.l10n;
+                final added = await addPhotosToMemory(context, ref, m.id);
+                if (added == 0) return;
                 await hints.dismiss(addPhotosHint(m.id));
+                // 行は消えるので、どこに足したかと、送っている様子を見に行く入口を出す
+                messenger
+                  ..removeCurrentSnackBar()
+                  ..showSnackBar(
+                    SnackBar(
+                      key: Key('home.photosAdded.${m.id}'),
+                      content: Text(l.memoryPhotosAdded(m.title, added)),
+                      action: SnackBarAction(
+                        label: l.memoryPhotosAddedView,
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => MemoryDetailScreen(memoryId: m.id),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
               },
               action: (
                 key: Key('home.addPhotos.close.${m.id}'),
@@ -462,9 +493,13 @@ class _TodoRow extends StatelessWidget {
     this.subtitle,
     this.action,
     this.tapKey,
+    this.busy = false,
   });
 
   final IconData icon;
+
+  /// 押したあと、時間のかかる処理をしているあいだ (印を回す)。
+  final bool busy;
   final String title;
   final String? subtitle;
 
@@ -489,11 +524,23 @@ class _TodoRow extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Icon(icon, size: 22, color: scheme.onSurfaceVariant),
-            ),
-            const SizedBox(width: 14),
+            // 頭のアイコンは、ほかの一覧と同じ角丸の四角。写真を読み込んでいるあいだは、四角の中で回す
+            busy
+                ? Container(
+                    width: 36,
+                    height: 36,
+                    padding: const EdgeInsets.all(9),
+                    decoration: BoxDecoration(
+                      color: scheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(AppTheme.radius),
+                    ),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: scheme.primary,
+                    ),
+                  )
+                : IconTile(icon: icon),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -523,11 +570,14 @@ class _TodoRow extends StatelessWidget {
                     spacing: 4,
                     runSpacing: 4,
                     children: [
+                      // 行がいくつも並ぶので、ボタンは細い線で軽くする (名前を先に読めるように)
                       OutlinedButton(
                         key: tapKey,
                         onPressed: onTap,
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size(0, 44),
+                          padding: const EdgeInsets.symmetric(horizontal: 18),
+                          side: BorderSide(color: scheme.outline),
                         ),
                         child: Text(doLabel),
                       ),

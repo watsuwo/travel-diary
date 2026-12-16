@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/models.dart';
 import '../domain/planning.dart';
 import 'format.dart';
+import 'icon_tile.dart';
 import 'l10n.dart';
 import 'list_filter_widgets.dart' show largeText;
 
@@ -65,11 +66,7 @@ class PlaceRow extends StatelessWidget {
       if (savedBy case final name?) l.placeSavedBy(name),
     ].join(l.listSeparator);
     final period = placeEventPeriodText(l, place, today);
-    final details = [
-      if (place.tag case final tag?) placeTagLabel(l, tag),
-      if (place.area case final area?) area.label,
-      if (savedBy case final name?) l.placeSavedBy(name),
-    ];
+    final meta = small?.copyWith(fontSize: 13);
     return Semantics(
       label: semantics,
       button: onTap != null,
@@ -87,7 +84,13 @@ class PlaceRow extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 64),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // タグのアイコン。一覧を流し見たとき、種類が形で分かる
+              Padding(
+                padding: const EdgeInsets.only(top: 2, right: 12),
+                child: PlaceTagTile(tag: place.tag),
+              ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -102,18 +105,35 @@ class PlaceRow extends StatelessWidget {
                         height: 1.35,
                       ),
                     ),
-                    if (details.isNotEmpty) ...[
-                      const SizedBox(height: 5),
+                    if (place.tag != null ||
+                        place.area != null ||
+                        savedBy != null) ...[
+                      const SizedBox(height: 6),
                       Wrap(
-                        spacing: 12,
-                        runSpacing: 3,
+                        spacing: 10,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          for (final detail in details)
-                            Text(
-                              detail,
-                              maxLines: lines,
-                              overflow: TextOverflow.ellipsis,
-                              style: small?.copyWith(fontSize: 13),
+                          if (place.tag case final tag?)
+                            PlaceTagBadge(
+                              key: Key('place.${place.id}.tag'),
+                              label: placeTagLabel(l, tag),
+                            ),
+                          if (place.area case final area?)
+                            PlaceMeta(
+                              icon: Icons.place_outlined,
+                              text: area.label,
+                              lines: lines,
+                              style: meta,
+                              iconColor: scheme.onSurfaceVariant,
+                            ),
+                          if (savedBy case final name?)
+                            PlaceMeta(
+                              icon: Icons.person_outline,
+                              text: l.placeSavedBy(name),
+                              lines: lines,
+                              style: meta,
+                              iconColor: scheme.onSurfaceVariant,
                             ),
                         ],
                       ),
@@ -159,10 +179,13 @@ class PlaceRow extends StatelessWidget {
               ),
               if (onTap != null) ...[
                 const SizedBox(width: 8),
-                Icon(
-                  Icons.chevron_right,
-                  size: 20,
-                  color: scheme.onSurfaceVariant,
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Icon(
+                    Icons.chevron_right,
+                    size: 20,
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ],
@@ -205,22 +228,72 @@ class PlaceMeta extends StatelessWidget {
   final Color iconColor;
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Padding(
-        padding: const EdgeInsets.only(top: 2, right: 4),
-        child: ExcludeSemantics(child: Icon(icon, size: 14, color: iconColor)),
+  Widget build(BuildContext context) {
+    // 印は 1 行目の真ん中にそろえる。上の余白を決め打ちにすると、行の高さが違う文字 (本文は 1.6) でずれる
+    final scaler = MediaQuery.textScalerOf(context);
+    final fontSize = style?.fontSize ?? 12;
+    final line = scaler.scale(fontSize) * (style?.height ?? 1.4);
+    final iconSize = scaler.scale(fontSize + 2);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.only(
+            top: ((line - iconSize) / 2).clamp(0, double.infinity),
+            right: 4,
+          ),
+          child: ExcludeSemantics(
+            child: Icon(icon, size: iconSize, color: iconColor),
+          ),
+        ),
+        Flexible(
+          child: Text(
+            text,
+            maxLines: lines,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// 行きたい場所のタグのアイコン (タグがなければピン)。ほかの一覧の頭のアイコンと同じ形。
+class PlaceTagTile extends StatelessWidget {
+  const PlaceTagTile({super.key, required this.tag});
+
+  final PlaceTag? tag;
+
+  @override
+  Widget build(BuildContext context) => IconTile(icon: placeTagIcon(tag));
+}
+
+/// タグの名前の小さな札。押せない (絞り込みは「絞り込み」から)。
+class PlaceTagBadge extends StatelessWidget {
+  const PlaceTagBadge({super.key, required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(6),
       ),
-      Flexible(
-        child: Text(
-          text,
-          maxLines: lines,
-          overflow: TextOverflow.ellipsis,
-          style: style,
+      child: Text(
+        label,
+        style: theme.textTheme.labelSmall?.copyWith(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: scheme.onSurfaceVariant,
         ),
       ),
-    ],
-  );
+    );
+  }
 }

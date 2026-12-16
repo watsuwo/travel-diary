@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/models.dart';
 import '../state/app_controller.dart';
+import '../state/photo_activity.dart';
 import 'app_mark.dart';
 import 'confirm.dart';
 import 'delete_actions.dart';
@@ -78,10 +79,14 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
     )) {
       return;
     }
-    await ref
+    // 手元ではすぐ消えるので、サーバーを待たずに選ぶのをやめる。届いたかは下のバーで知らせる
+    final write = ref
         .read(appControllerProvider.notifier)
         .removeMemoryPhotos(memory, photos.toSet());
-    if (mounted) _endSelect();
+    _endSelect();
+    await ref
+        .read(photoActivityProvider.notifier)
+        .trackDelete(memory.id, photos.length, write);
   }
 
   @override
@@ -100,26 +105,12 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
     // 消えた写真 (相手が消した・ここで消した) は、選んだものから外す
     final selected = _selected?.intersection(memory.photos.toSet());
     final selecting = selected != null;
-    Future<void> addPhoto() async {
-      final picked = await pickMemoryPhotos(
-        context,
-        ref,
-        current: memory.photos.length,
-      );
-      if (picked.isEmpty || !context.mounted) return;
-      final current = ref
-          .read(appControllerProvider)
-          .value
-          ?.memoryById(memoryId);
-      if (current == null) return;
-      await ref
-          .read(appControllerProvider.notifier)
-          .addMemoryPhotos(current, picked);
-    }
+    Future<void> addPhoto() => addPhotosToMemory(context, ref, memoryId);
 
     Widget tile(int index, {bool thumbnail = false}) {
       final photo = memory.photos[index];
       return _PhotoTile(
+        memoryId: memory.id,
         photos: memory.photos,
         index: index,
         thumbnail: thumbnail,
@@ -212,7 +203,8 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
                 onShare: (origin) => _share(chosen, origin),
                 onDelete: () => _delete(memory, chosen),
               )
-            : null,
+            // 写真を足す・消すときの進み具合 (スクロールしても隠れないよう、下に固定する)
+            : PhotoActivityBar(memoryId: memory.id),
         body: SafeArea(
           top: false,
           child: Center(
@@ -335,10 +327,6 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
                                     ),
                                   ],
                                 ),
-                              PhotoUploadProgressBar(
-                                memoryId: memory.id,
-                                padding: const EdgeInsets.only(top: 12),
-                              ),
                             ],
                             if (memory.photos.length > 1)
                               Padding(
@@ -540,8 +528,9 @@ class _AddPhotoFrame extends StatelessWidget {
 }
 
 /// 思い出の写真の 1 枚。選んでいるときは、押すと選ぶ・外す。
-class _PhotoTile extends StatelessWidget {
+class _PhotoTile extends ConsumerWidget {
   const _PhotoTile({
+    required this.memoryId,
     required this.photos,
     required this.index,
     required this.onTap,
@@ -550,6 +539,7 @@ class _PhotoTile extends StatelessWidget {
     this.selected,
   });
 
+  final String memoryId;
   final List<String> photos;
   final int index;
   final VoidCallback onTap;
@@ -562,13 +552,22 @@ class _PhotoTile extends StatelessWidget {
   final bool? selected;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final selected = this.selected;
-    return Semantics(
-      button: true,
-      image: true,
-      selected: selected,
-      label: context.l10n.memoryPhotoLabel(index + 1, photos.length),
+    final path = photos[index];
+    final label = context.l10n.memoryPhotoLabel(index + 1, photos.length);
+    return ValueListenableBuilder(
+      valueListenable: ref.watch(photoStoreProvider).pendingPhotos,
+      // まだ相手に届いていない写真は、読み上げに「送っています」を添える
+      builder: (context, pending, child) => Semantics(
+        button: true,
+        image: true,
+        selected: selected,
+        label: pending.containsKey(path)
+            ? context.l10n.memoryPhotoUnsent(label)
+            : label,
+        child: child,
+      ),
       child: ClipRRect(
         borderRadius: thumbnail ? BorderRadius.circular(6) : BorderRadius.zero,
         child: Stack(
@@ -592,6 +591,13 @@ class _PhotoTile extends StatelessWidget {
                   ),
                 ),
               ),
+            Positioned(
+              right: 6,
+              bottom: 6,
+              child: ExcludeSemantics(
+                child: PhotoUnsentBadge(path: path, memoryId: memoryId),
+              ),
+            ),
             Material(
               type: MaterialType.transparency,
               child: InkWell(

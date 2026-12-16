@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/data/place_search.dart';
 import 'package:odekake_techo/domain/models.dart';
+import 'package:odekake_techo/ui/place_row.dart';
 import 'package:odekake_techo/ui/places_tab.dart';
 import 'package:odekake_techo/ui/ticket.dart';
 
@@ -162,7 +163,7 @@ void main() {
     expect(find.text('地図で位置を決める'), findsOneWidget);
   });
 
-  testWidgets('一覧の行は、頭に色の付いた丸のアイコンを置かず、タグは名前で補足に出す', (t) async {
+  testWidgets('一覧の行は、頭にタグのアイコンを角丸の四角で置き (丸にしない)、タグの名前は札で出す', (t) async {
     final repo = MemoryAppRepository(
       seededData().copyWith(places: [place('a', '喫茶 ふたり')]),
     );
@@ -175,10 +176,19 @@ void main() {
       findsNothing,
     );
     expect(
-      find.descendant(of: row, matching: find.byIcon(Icons.restaurant)),
-      findsNothing,
+      find.descendant(
+        of: find.descendant(of: row, matching: find.byType(PlaceTagTile)),
+        matching: find.byIcon(Icons.restaurant),
+      ),
+      findsOneWidget,
     );
-    expect(find.descendant(of: row, matching: find.text('ご飯')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.descendant(of: row, matching: find.byType(PlaceTagBadge)),
+        matching: find.text('ご飯'),
+      ),
+      findsOneWidget,
+    );
     // 仕切り線だけで区切り、行全体を押せるようにする
     expect(find.ancestor(of: row, matching: find.byType(Card)), findsNothing);
     expect(

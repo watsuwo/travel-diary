@@ -21,19 +21,27 @@ class const PhotoUploadProgress({
 
   /// 最後に送ろうとしたとき送れなかった (圏外・鍵がないなど)。次の機会 (起動・アプリに戻る・引っ張る) に送り直す。
   final bool stalled = false,
+
+  /// 送っている途中の写真の、送り終わった割合の和 (1 枚の半分なら 0.5)。線を枚数ではなくデータの量で伸ばすため。
+  final double sending = 0,
 }) {
-  /// まだ送っていない枚数。
+  /// まだ送っていない枚数。0 なら送り終わった (送った枚数は [done])。
   int get remaining => total - done;
+
+  /// 線の進み具合 (0〜1)。送っている途中の写真の分も入れる。
+  double get fraction =>
+      total <= 0 ? 1 : ((done + sending) / total).clamp(0.0, 1.0);
 
   @override
   bool operator ==(Object other) =>
       other is PhotoUploadProgress &&
       other.done == done &&
       other.total == total &&
-      other.stalled == stalled;
+      other.stalled == stalled &&
+      other.sending == sending;
 
   @override
-  int get hashCode => Object.hash(done, total, stalled);
+  int get hashCode => Object.hash(done, total, stalled, sending);
 
   @override
   String toString() =>
@@ -42,7 +50,11 @@ class const PhotoUploadProgress({
 
 abstract interface class PhotoStore {
   /// 思い出ごとの、送っている写真の進み具合 (思い出の ID → 進み具合)。送る写真がない思い出は入らない。
+  /// 送り終わったときは、1 回だけ [PhotoUploadProgress.remaining] が 0 のもの (送った枚数) を出してから消す。
   ValueListenable<Map<String, PhotoUploadProgress>> get uploads;
+
+  /// まだ送っていない写真 (パス → 送っている途中なら送り終わった割合、待っているなら null)。
+  ValueListenable<Map<String, double?>> get pendingPhotos;
 
   /// [sources] (選んだ写真のパス) を写し、思い出に保存するパスを返す。
   /// 名前は写真ごとのランダムな ID にする (ふたりが同時に足しても、同じ名前で上書きし合わないように)。
@@ -90,6 +102,10 @@ class LocalPhotoStore(
   static final _noUploads = ValueNotifier<Map<String, PhotoUploadProgress>>(
     const {},
   );
+
+  @override
+  ValueListenable<Map<String, double?>> get pendingPhotos => _noPending;
+  static final _noPending = ValueNotifier<Map<String, double?>>(const {});
 
   @override
   Future<List<String>> import({
@@ -261,6 +277,14 @@ class FirebasePhotoStore implements PhotoStore {
   /// 最後に送ろうとして送れなかった写真のある思い出。
   final _stalled = <String>{};
 
+  /// 送っている途中の写真 (パス → 送り終わった割合)。
+  final _inFlight = <String, double>{};
+
+  final _pending = ValueNotifier<Map<String, double?>>(const {});
+
+  @override
+  ValueListenable<Map<String, double?>> get pendingPhotos => _pending;
+
   static String? _memoryOf(String path) =>
       isStoragePhotoPath(path) ? path.split('/')[3] : null;
 
@@ -271,23 +295,43 @@ class FirebasePhotoStore implements PhotoStore {
 
   void _publishUploads() {
     final pending = <String, int>{};
+    final sending = <String, double>{};
     for (final path in _queued) {
       if (_memoryOf(path) case final memoryId?) {
         pending.update(memoryId, (n) => n + 1, ifAbsent: () => 1);
+        if (_inFlight[path] case final f?) {
+          sending.update(memoryId, (n) => n + f, ifAbsent: () => f);
+        }
       }
     }
-    // 送るものがなくなった思い出は、次に足したときに 0 から数える
+    // 送り終わった思い出は、送った枚数を 1 回だけ出す (「30枚を送りました」のため)。次に足したときは 0 から数える
+    final finished = {
+      for (final MapEntry(key: id, value: n) in _sent.entries)
+        if (!pending.containsKey(id) && n > 0) id: n,
+    };
     _sent.removeWhere((id, _) => !pending.containsKey(id));
     _stalled.removeWhere((id) => !pending.containsKey(id));
     final next = {
+      for (final MapEntry(key: id, value: n) in finished.entries)
+        id: PhotoUploadProgress(done: n, total: n),
       for (final MapEntry(key: id, value: left) in pending.entries)
         id: PhotoUploadProgress(
           done: _sent[id] ?? 0,
           total: (_sent[id] ?? 0) + left,
           stalled: _stalled.contains(id),
+          sending: sending[id] ?? 0,
         ),
     };
     if (!mapEquals(next, _uploads.value)) _uploads.value = next;
+    // 送り終わった知らせは 1 回だけ。聞いている側に届けたら、すぐ消す
+    if (finished.isNotEmpty) {
+      _uploads.value = {
+        for (final e in next.entries)
+          if (!finished.containsKey(e.key)) e.key: e.value,
+      };
+    }
+    final paths = {for (final path in _queued) path: _inFlight[path]};
+    if (!mapEquals(paths, _pending.value)) _pending.value = paths;
   }
 
   /// 記録を読み書きする処理を 1 つずつ走らせる (同時に書き換えて、記録をなくさないように)。
@@ -383,14 +427,35 @@ class FirebasePhotoStore implements PhotoStore {
   Future<void> _upload(String pairId, String path, File local) async {
     final key = await _keys.read(pairId);
     if (key == null) throw PhotoKeyMissingException(pairId);
-    final data = await PhotoCipher(key)
-        .encrypt(await local.readAsBytes(), path: path);
-    await _storage
-        .ref(path)
-        .putData(
-          data,
-          SettableMetadata(contentType: encryptedPhotoContentType),
-        );
+    _inFlight[path] = 0;
+    _publishUploads();
+    try {
+      final data = await PhotoCipher(key)
+          .encrypt(await local.readAsBytes(), path: path);
+      final task = _storage
+          .ref(path)
+          .putData(
+            data,
+            SettableMetadata(contentType: encryptedPhotoContentType),
+          );
+      StreamSubscription<TaskSnapshot>? progress;
+      try {
+        progress = task.snapshotEvents.listen((s) {
+          if (s.totalBytes <= 0 || !_inFlight.containsKey(path)) return;
+          _inFlight[path] = (s.bytesTransferred / s.totalBytes).clamp(0, 1);
+          _publishUploads();
+        }, onError: (Object _) {});
+      } on Object {
+        // 進み具合を出せない (テストの偽物など)。送るのは続ける
+      }
+      try {
+        await task;
+      } finally {
+        await progress?.cancel();
+      }
+    } finally {
+      _inFlight.remove(path);
+    }
   }
 
   @override

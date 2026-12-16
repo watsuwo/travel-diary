@@ -100,30 +100,34 @@ class PlaceDetailScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: [
-          // 名前とタグ、だれがいつ保存したか (行の頭に丸いアイコンは置かない)
-          Text(
-            place.name,
-            key: const Key('place.name'),
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
+          // 名前とタグ、だれがいつ保存したか。頭のアイコンとタグの札は、一覧の行と同じ形にする
+          // (一覧から開いたとき、同じ場所だと分かるように)
+          Row(
+            children: [
+              PlaceTagTile(tag: place.tag),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  place.name,
+                  key: const Key('place.name'),
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 4),
-          // タグと保存した人は「・」でつながず、印で分けて並べる (一覧の行と同じ)
+          const SizedBox(height: 8),
+          // タグは札、会期と保存した人は印で分けて並べる (一覧の行と同じ)
           Wrap(
-            spacing: 16,
-            runSpacing: 4,
+            spacing: 12,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               if (place.tag case final tag?)
-                PlaceMeta(
-                  // 種類ごとのアイコンは行の頭に並んで目立つので使わず、どのタグも同じ札の印にする
-                  icon: Icons.sell_outlined,
-                  text: placeTagLabel(l, tag),
-                  lines: 2,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                  iconColor: scheme.onSurfaceVariant,
+                PlaceTagBadge(
+                  key: const Key('place.tag'),
+                  label: placeTagLabel(l, tag),
                 ),
               if (placeEventPeriodText(l, place, today) case final period?)
                 PlaceMeta(

@@ -5,7 +5,9 @@ import 'package:url_launcher/url_launcher.dart';
 import '../domain/events.dart';
 import '../state/app_controller.dart';
 import 'format.dart';
+import 'icon_tile.dart';
 import 'l10n.dart';
+import 'place_row.dart' show PlaceMeta;
 
 /// イベントの 1 行 (docs/DESIGN.md「イベント」)。名前・会期と市区町村・新着、右に「行きたい」。
 /// 行を押すと、分かっていることのシートを開く。ホームの節と 12 イベントの一覧で使う。
@@ -22,13 +24,10 @@ class EventRow extends ConsumerWidget {
     final scheme = theme.colorScheme;
     final today = ref.watch(clockProvider)();
     final e = event;
-    final meta = [
-      eventPeriodLabel(l, e, today),
-      if (e.area case final area?)
-        area
-      else if (e.venueName.isNotEmpty)
-        e.venueName,
-    ].join(l.listSeparator);
+    final where = e.area ?? (e.venueName.isEmpty ? null : e.venueName);
+    final metaStyle = theme.textTheme.bodySmall?.copyWith(
+      color: scheme.onSurfaceVariant,
+    );
     final isNew = e.isNewOn(today);
     final weekend = openThisWeekend(e, today);
     // 名前の横の札。「今 / 週末」と途中で折れないよう、文字の間を語結合子でつなぐ
@@ -50,6 +49,9 @@ class EventRow extends ConsumerWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            // ジャンルのアイコン (行きたい場所・予定の一覧と同じ形)
+            IconTile(icon: eventGenreIcon(e.genre)),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -70,14 +72,28 @@ class EventRow extends ConsumerWidget {
                       height: 1.35,
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    meta,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
+                  const SizedBox(height: 4),
+                  // 会期はチケット、場所はピンの印で分ける (「・」でつながない)
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 2,
+                    children: [
+                      PlaceMeta(
+                        icon: Icons.local_activity_outlined,
+                        text: eventPeriodLabel(l, e, today),
+                        lines: 1,
+                        style: metaStyle,
+                        iconColor: scheme.onSurfaceVariant,
+                      ),
+                      if (where != null)
+                        PlaceMeta(
+                          icon: Icons.place_outlined,
+                          text: where,
+                          lines: 1,
+                          style: metaStyle,
+                          iconColor: scheme.onSurfaceVariant,
+                        ),
+                    ],
                   ),
                 ],
               ),
@@ -160,11 +176,18 @@ class _EventSaveButtonState extends ConsumerState<EventSaveButton> {
             onPressed: onPressed,
             child: Text(l.eventsSave),
           )
-        : OutlinedButton(
+        // 一覧の行では、どの行にも並ぶので軽くする (細い線・ハートの印)。名前と会期を先に読めるように
+        : OutlinedButton.icon(
             key: key,
-            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(0, 44),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              side: BorderSide(color: scheme.outline),
+              visualDensity: VisualDensity.compact,
+            ),
+            icon: const Icon(Icons.favorite_border, size: 18),
             onPressed: onPressed,
-            child: Text(l.eventsSave),
+            label: Text(l.eventsSave),
           );
   }
 }
