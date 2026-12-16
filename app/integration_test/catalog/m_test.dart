@@ -144,6 +144,26 @@ void registerM(IntegrationTestWidgetsFlutterBinding b) {
     await open(c, '雨の日の映画');
     await c.shot('M21');
   });
+  // 写真を選んで端末に保存する。「端末に保存」は何も選ばずに始める
+  catalogTest(b, 'M34', (c) async {
+    await open(c, '江の島の水族館');
+    await c.tapKey('memory.savePhotos');
+    await c.shot('M34');
+  });
+  catalogTest(b, 'M35', (c) async {
+    await open(c, '江の島の水族館');
+    await c.tapKey('memory.savePhotos');
+    await c.tapKey('memory.photo.0');
+    await c.tapKey('memory.photo.2');
+    await c.shot('M35');
+  });
+  catalogTest(b, 'M36', (c) async {
+    await open(c, '江の島の水族館');
+    await c.tapKey('memory.savePhotos');
+    await c.tapKey('memory.photo.0');
+    await c.tapKey('memory.photo.2');
+    await c.shot('M36');
+  }, dark: true);
   catalogTest(b, 'M13', (c) async {
     await open(c, '江の島の水族館');
     await c.tapKey('memory.more');

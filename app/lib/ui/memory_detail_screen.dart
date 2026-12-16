@@ -328,10 +328,9 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
                                           Icons.download_outlined,
                                         ),
                                         label: Text(l.memoryPhotosSave),
-                                        onPressed: () => setState(
-                                          () =>
-                                              _selected = memory.photos.toSet(),
-                                        ),
+                                        // 何も選ばずに始め、保存したい写真を押して選ぶ
+                                        onPressed: () =>
+                                            setState(() => _selected = {}),
                                       ),
                                     ),
                                   ],
@@ -564,7 +563,6 @@ class _PhotoTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final selected = this.selected;
     return Semantics(
       button: true,
@@ -582,26 +580,16 @@ class _PhotoTile extends StatelessWidget {
                 cacheWidth: thumbnail ? _thumbnailCacheWidth(context) : null,
               ),
             ),
-            if (selected == true) const ColoredBox(color: Color(0x4D000000)),
+            if (selected == true) const ColoredBox(color: Color(0x33000000)),
             if (selected != null)
               Positioned(
                 top: 6,
                 right: 6,
                 child: ExcludeSemantics(
-                  child: selected
-                      ? Icon(
-                          Icons.check_circle,
-                          key: Key('memory.photo.$index.check'),
-                          color: scheme.primary,
-                          shadows: const [
-                            Shadow(color: Colors.white, blurRadius: 2),
-                          ],
-                        )
-                      : const Icon(
-                          Icons.radio_button_unchecked,
-                          color: Colors.white,
-                          shadows: [Shadow(blurRadius: 3)],
-                        ),
+                  child: _SelectMark(
+                    selected: selected,
+                    key: selected ? Key('memory.photo.$index.check') : null,
+                  ),
                 ),
               ),
             Material(
@@ -615,6 +603,32 @@ class _PhotoTile extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// 写真を選んでいるときの右上の丸。選んだ写真はミントの地に濃い青緑のチェック
+/// (DESIGN.md の「選択中の面・文字」)。写真の上でも見えるよう白い縁と影を付ける。
+class _SelectMark extends StatelessWidget {
+  const _SelectMark({required this.selected, super.key});
+
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: 24,
+      height: 24,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: selected ? scheme.secondaryContainer : const Color(0x33000000),
+        border: Border.all(color: Colors.white, width: 2),
+        boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 3)],
+      ),
+      child: selected
+          ? Icon(Icons.check, size: 16, color: scheme.onSecondaryContainer)
+          : null,
     );
   }
 }
