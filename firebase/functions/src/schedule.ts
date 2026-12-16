@@ -216,7 +216,8 @@ export function scheduledFor(
 
   const memory = onThisDay(pair.memories, today);
   if (memory) {
-    return [{ kind: 'onThisDay', vars: { partner: partnerName, memory: memory.title }, route: routeFor('onThisDay', { memoryId: memory.id }) }];
+    const years = Number(today.slice(0, 4)) - Number(memory.date.slice(0, 4));
+    return [{ kind: 'onThisDay', vars: { partner: partnerName, memory: memory.title, years }, route: routeFor('onThisDay', { memoryId: memory.id }) }];
   }
   return [];
 }

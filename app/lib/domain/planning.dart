@@ -275,7 +275,8 @@ Memory? memoryOfTheDay(Iterable<Memory> memories, DateTime today) {
   return old[dayNumber % old.length];
 }
 
-/// 「あなたの写真も足す？」: 相手がこの 2 週間に残した思い出 (新しい順)。[dismissed] は出さない。
+/// 「あなたの写真も足す？」: 相手がこの 2 週間に残した思い出 (残した順で新しいものから)。[dismissed] は出さない。
+/// 思い出の日ではなく残した日で数える (長い旅行を帰ってから残しても、すぐ出なくならないように。2026-12-16)。
 List<Memory> partnerMemoriesForPhotos(
   Iterable<Memory> memories,
   String me,
@@ -287,11 +288,10 @@ List<Memory> partnerMemoriesForPhotos(
   return [
     for (final m in memories)
       if (m.createdBy != me &&
-          !m.date.isBefore(since) &&
-          !m.date.isAfter(t) &&
+          !dateOnly(m.createdAt).isBefore(since) &&
           !dismissed.contains(m.id))
         m,
-  ]..sort((a, b) => b.date.compareTo(a.date));
+  ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 }
 
 /// 「1年前の今日」: ちょうど n 年前の同じ月日の思い出 (新しい年から)。2/29 の思い出は、うるう年でない年は 2/28 に出す。

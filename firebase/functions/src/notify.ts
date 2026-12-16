@@ -148,6 +148,8 @@ export interface MessageVars {
   label?: string;
   /** 誕生日までの日数 (specialDaySoon)。 */
   days?: number;
+  /** 何年前の思い出か (onThisDay。1 以上。なければ 1)。 */
+  years?: number;
   /** 予定の開始時刻 "HH:mm" (planTomorrow。なければ日付だけ)。 */
   time?: string;
 }
@@ -252,10 +254,14 @@ export function buildMessage(kind: NotificationKind, v: MessageVars, opts: { lan
       return ja
         ? { title: hide ? '今日は記念日です' : `今日は${v.label}です`, body: hide || !v.days ? '' : `付き合って${v.days}日目` }
         : { title: hide ? 'Today is a special day' : `Today: ${v.label}`, body: hide || !v.days ? '' : `Day ${v.days} together` };
-    case 'onThisDay':
+    case 'onThisDay': {
+      // 2 年以上前の思い出は、その年数で言う (2026-12-16。前はいつも「1年前」と書いていた)
+      const n = Math.max(1, v.years ?? 1);
+      const ago = n === 1 ? 'A year ago' : `${n} years ago`;
       return ja
-        ? { title: hide ? '1年前の今日の思い出があります' : `1年前の今日は「${v.memory}」の日でした`, body: hide ? '' : 'その日の思い出を見返せます。' }
-        : { title: hide ? 'You have a memory from a year ago' : `A year ago today: ${v.memory}`, body: hide ? '' : 'Look back on that day together.' };
+        ? { title: hide ? `${n}年前の今日の思い出があります` : `${n}年前の今日は「${v.memory}」の日でした`, body: hide ? '' : 'その日の思い出を見返せます。' }
+        : { title: hide ? `You have a memory from ${ago.toLowerCase()}` : `${ago} today: ${v.memory}`, body: hide ? '' : 'Look back on that day together.' };
+    }
     case 'weekendEvents': {
       // 都道府県とイベントの数だけ (ペアのものは含まないので、中身を出さない人にもそのまま)
       const n = v.count ?? 0;
