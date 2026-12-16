@@ -634,6 +634,7 @@ class AppController extends AsyncNotifier<AppData> {
   Future<Memory> addMemory({
     required String title,
     required DateTime date,
+    DateTime? endDate,
     Plan? fromPlan,
     List<String> placeIds = const [],
     List<String> photoSources = const [],
@@ -653,6 +654,7 @@ class AppController extends AsyncNotifier<AppData> {
       id: id,
       title: title,
       date: dateOnly(date),
+      endDate: dateOnly(endDate ?? date),
       createdBy: _data.uid,
       createdAt: now,
       updatedAt: now,
@@ -704,6 +706,7 @@ class AppController extends AsyncNotifier<AppData> {
     Memory memory, {
     required String title,
     required DateTime date,
+    DateTime? endDate,
     required List<String> placeIds,
     List<String>? keepPhotos,
     List<String> addPhotoSources = const [],
@@ -727,6 +730,11 @@ class AppController extends AsyncNotifier<AppData> {
       id: memory.id,
       title: title,
       date: dateOnly(date),
+      // 渡さなければ、日を動かした分だけ最後の日も動かす (日数はそのまま)
+      endDate: dateOnly(
+        endDate ??
+            DateTime(date.year, date.month, date.day + memory.dayCount - 1),
+      ),
       createdBy: memory.createdBy,
       createdAt: memory.createdAt,
       updatedAt: _now(),

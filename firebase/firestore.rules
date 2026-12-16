@@ -230,12 +230,18 @@ service cloud.firestore {
         allow delete: if writable();
       }
 
-      // 思い出 { title, date, createdBy, createdAt, updatedAt, planId, placeIds, photos }
+      // 思い出 { title, date, endDate, createdBy, createdAt, updatedAt, planId, placeIds, photos }
+      // endDate は最後の日 (1 日の思い出は date と同じ)。予定と同じく date から 14 日目まで。
+      // 2026-12-16 に足した。古い版のアプリは書かないので、ないものはまだ許す (全員が新しい版になったら必須にする)
       match /memories/{memoryId} {
         allow create, update: if writable() && author('createdBy') && stamped() &&
-          changedKeys().hasOnly(['title', 'date', 'createdBy', 'createdAt', 'updatedAt', 'planId', 'placeIds', 'photos']) &&
+          changedKeys().hasOnly(['title', 'date', 'endDate', 'createdBy', 'createdAt', 'updatedAt', 'planId', 'placeIds', 'photos']) &&
           str(request.resource.data.get('title', ''), 1, 200) &&
           day(request.resource.data.get('date', '')) &&
+          (request.resource.data.get('endDate', null) == null || (
+            day(request.resource.data.endDate) &&
+            request.resource.data.endDate >= request.resource.data.date &&
+            dayStamp(request.resource.data.endDate) <= dayStamp(request.resource.data.date) + duration.value(13, 'd'))) &&
           optStr(request.resource.data, 'planId', 100) &&
           request.resource.data.get('placeIds', []) is list &&
           request.resource.data.get('placeIds', []).size() <= 30 &&

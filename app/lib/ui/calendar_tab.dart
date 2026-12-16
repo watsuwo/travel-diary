@@ -144,7 +144,10 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
     final memoriesByDay = <DateTime, List<Memory>>{};
     for (final m in data.memories) {
       if (m.planId != null && planIds.contains(m.planId)) continue;
-      (memoriesByDay[m.date] ??= []).add(m);
+      // 何日も続いたお出かけは、どの日にも出す (予定と同じ)
+      for (final d in m.days) {
+        (memoriesByDay[d] ??= []).add(m);
+      }
     }
     final outingDays = {
       for (final d in plansByDay.keys)

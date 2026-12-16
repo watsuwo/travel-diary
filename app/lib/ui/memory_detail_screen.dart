@@ -7,6 +7,7 @@ import '../state/app_controller.dart';
 import 'app_mark.dart';
 import 'confirm.dart';
 import 'delete_actions.dart';
+import 'format.dart';
 import 'l10n.dart';
 import 'make_memory_screen.dart';
 import 'memory_photo.dart';
@@ -258,6 +259,15 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
                         sliver: SliverList.list(
                           children: [
                             TicketDate(memory.date, size: 23, withYear: true),
+                            // 何日も続いたお出かけは「12月29日(火)まで」を添える
+                            if (memory.multiDay)
+                              Text(
+                                l.planUntil(formatDate(l, memory.lastDay)),
+                                key: const Key('memory.period'),
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
                             const SizedBox(height: 8),
                             Text(
                               memory.title,

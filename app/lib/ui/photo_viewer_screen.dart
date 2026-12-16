@@ -78,7 +78,7 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen> {
         .read(appControllerProvider)
         .value
         ?.memoryById(widget.memoryId);
-    final date = memory == null ? '' : formatDate(l, memory.date);
+    final date = memory == null ? '' : formatMemoryDates(l, memory);
     messenger
       ..removeCurrentSnackBar()
       ..showSnackBar(

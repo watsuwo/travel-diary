@@ -546,6 +546,7 @@ class FirestoreAppRepository implements AppRepository {
         if (!photosOnly) ...{
           'title': memory.title,
           'date': ymd(memory.date),
+          'endDate': ymd(memory.lastDay),
           'placeIds': memory.placeIds,
         },
         if (addedPhotos.isNotEmpty)
