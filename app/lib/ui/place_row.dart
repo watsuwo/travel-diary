@@ -228,24 +228,36 @@ class PlaceMeta extends StatelessWidget {
   final Color iconColor;
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Padding(
-        padding: const EdgeInsets.only(top: 2, right: 4),
-        child: ExcludeSemantics(child: Icon(icon, size: 14, color: iconColor)),
-      ),
-      Flexible(
-        child: Text(
-          text,
-          maxLines: lines,
-          overflow: TextOverflow.ellipsis,
-          style: style,
+  Widget build(BuildContext context) {
+    // 印は 1 行目の真ん中にそろえる。上の余白を決め打ちにすると、行の高さが違う文字 (本文は 1.6) でずれる
+    final scaler = MediaQuery.textScalerOf(context);
+    final fontSize = style?.fontSize ?? 12;
+    final line = scaler.scale(fontSize) * (style?.height ?? 1.4);
+    final iconSize = scaler.scale(fontSize + 2);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.only(
+            top: ((line - iconSize) / 2).clamp(0, double.infinity),
+            right: 4,
+          ),
+          child: ExcludeSemantics(
+            child: Icon(icon, size: iconSize, color: iconColor),
+          ),
         ),
-      ),
-    ],
-  );
+        Flexible(
+          child: Text(
+            text,
+            maxLines: lines,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// 行きたい場所のタグのアイコン (タグがなければピン)。ほかの一覧の頭のアイコンと同じ形。
