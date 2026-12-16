@@ -861,7 +861,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get questionTodayTitle => 'Today\'s question';
 
   @override
-  String get questionRevealedTitle => 'Today\'s answers';
+  String get questionRevealedTitle => 'Both answers';
 
   @override
   String get questionAnswer => 'Answer';
@@ -1662,7 +1662,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notificationsCategoryQuestionsDetail(String name) {
-    return 'When $name answers today\'s question, and when you can compare answers.';
+    return 'When $name answers today\'s question.';
   }
 
   @override

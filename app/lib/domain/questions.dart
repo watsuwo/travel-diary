@@ -1,4 +1,4 @@
-// 答え合わせの質問 (docs/DESIGN.md「答え合わせの質問」)。
+// 今日の質問 (docs/DESIGN.md「今日の質問」)。
 // アプリが 1 日に 1 問まで質問を出し、ふたりとも答えたら相手の答えが見られる。
 // 次の質問は、ふたりが答え終えた翌日に出す (答えていない質問がたまらないように)。
 import 'models.dart';
@@ -48,7 +48,7 @@ const questions = <Question>[
   Question('q030', place: true),
 ];
 
-/// 答え合わせの文書の ID。1 つの質問に 1 人 1 つ。
+/// 答えの文書の ID。1 つの質問に 1 人 1 つ。
 String answerDocId(String questionId, String uid) => '${questionId}_$uid';
 
 /// 今日のカードの状態。
@@ -62,7 +62,7 @@ enum QuestionStage {
   /// 自分は答えた。相手を待っている。
   waitingPartner,
 
-  /// 今日ふたりとも答え終えた (答え合わせ)。次の質問は明日。
+  /// 今日ふたりとも答え終えた (お互いの答え)。次の質問は明日。
   revealed,
 }
 
@@ -78,7 +78,7 @@ DateTime? _completedOn(Map<String, DateTime>? answered, String a, String b) {
 /// 今日ホームに出す質問。出さないとき (相手が未参加・解除した・全部答え終えた) は null。
 ///
 /// 一覧の順に、ふたりとも答えていない最初の質問を出す。ただし、ひとつ前の質問を
-/// ふたりが答え終えた日が今日なら、次の質問は出さずに、その答え合わせを出す。
+/// ふたりが答え終えた日が今日なら、次の質問は出さずに、そのお互いの答えを出す。
 TodayQuestion? todayQuestion(AppData data, DateTime today) {
   final pair = data.pair;
   if (pair == null || !pair.isComplete || pair.isUnpaired) return null;
@@ -121,7 +121,7 @@ Answer? answerOf(AppData data, String questionId, String uid) {
   return null;
 }
 
-/// 答え合わせが済んだ質問。
+/// ふたりとも答えた質問。
 class const AnsweredQuestion({
   required final Question question,
   required final DateTime completedOn,

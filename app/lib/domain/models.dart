@@ -484,7 +484,7 @@ class const Memory({
   );
 }
 
-/// 答え合わせの質問への答え (domain/questions.dart)。書き直しはしない
+/// 今日の質問への答え (domain/questions.dart)。書き直しはしない
 /// (相手に見せたあとで書き換えられないように。firestore.rules も書き直しを拒む)。
 class const Answer({
   required final String questionId,
@@ -600,10 +600,10 @@ class const AppData({
   /// 日付だけで、予定の中身は持たない (docs/PRODUCT.md「カレンダーの作り方」)。
   final Map<String, Set<DateTime>> busy = const {},
 
-  /// 答え合わせの質問の答え。自分の答えと、自分も答えたあとで見られるようになった相手の答え。
+  /// 今日の質問の答え。自分の答えと、自分も答えたあとで見られるようになった相手の答え。
   final List<Answer> answers = const [],
 
-  /// 答え合わせの質問に、だれがいつ答えたか (質問の ID → uid → 答えた日)。答えの中身は持たない。
+  /// 今日の質問に、だれがいつ答えたか (質問の ID → uid → 答えた日)。答えの中身は持たない。
   /// 相手も読めるので、「相手はもう答えました」を出せる。
   final Map<String, Map<String, DateTime>> questionProgress = const {},
 }) {

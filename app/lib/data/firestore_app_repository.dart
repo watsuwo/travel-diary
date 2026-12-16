@@ -7,7 +7,7 @@
 //   pairs/{pairId}/plans/{id}       Plan.toJson() から id を除いたもの
 //   pairs/{pairId}/memories/{id}    Memory.toJson() から id を除いたもの (photos は Storage のパス)
 //   pairs/{pairId}/busy/{uid}       { days, updatedAt }            「予定あり」の日。本人だけが書ける
-//   pairs/{pairId}/answers/{questionId}_{uid}  Answer.toJson()      答え合わせの質問の答え。書き直せない。
+//   pairs/{pairId}/answers/{questionId}_{uid}  Answer.toJson()      今日の質問の答え。書き直せない。
 //                                   相手の答えは、自分が同じ質問に答えたあとだけ読める
 //   pairs/{pairId}/questions/{questionId}  { answeredOn: { uid: 'yyyy-MM-dd' } }  だれがいつ答えたか (中身は入れない)
 //   pairs/{pairId}/specialDays/{id} SpecialDay.toJson() から id を除いたもの (誕生日などの記念日)
@@ -359,7 +359,7 @@ class FirestoreAppRepository implements AppRepository {
           emit();
         }, onError: out.addError),
       )
-      // 答え合わせの質問に、だれがいつ答えたか。文書の id は質問の ID
+      // 今日の質問に、だれがいつ答えたか。文書の id は質問の ID
       ..add(
         pairRef.collection('questions').snapshots().listen((q) {
           progress = {

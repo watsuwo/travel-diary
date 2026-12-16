@@ -67,7 +67,7 @@ void main() {
       );
     });
 
-    test('ふたりが答え終えた日は答え合わせを出し、次の質問は翌日に出す', () {
+    test('ふたりが答え終えた日はお互いの答えを出し、次の質問は翌日に出す', () {
       final data = _data(
         progress: {
           'q001': {'me': DateTime(2024, 4, 30), 'you': DateTime(2024, 5, 1)},
@@ -116,7 +116,7 @@ void main() {
       expect(t.stage, QuestionStage.partnerAnswered);
     });
 
-    test('全部答え終えたら、答え終えた日だけ答え合わせを出し、そのあとは出さない', () {
+    test('全部答え終えたら、答え終えた日だけお互いの答えを出し、そのあとは出さない', () {
       final all = {
         for (final q in questions)
           q.id: {'me': DateTime(2024, 5, 1), 'you': DateTime(2024, 5, 1)},
