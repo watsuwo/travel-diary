@@ -14,7 +14,6 @@ import '../domain/home_view.dart';
 import '../state/app_controller.dart';
 import '../state/home.dart';
 import '../state/notification_controller.dart';
-import '../state/place_visits.dart';
 import 'birthday_pick.dart';
 import 'format.dart';
 import 'home_hero.dart';
@@ -159,7 +158,9 @@ class HomeTab extends ConsumerWidget {
               action: (
                 key: Key('home.skipMemory.${plan.id}'),
                 label: l.homeMakeMemorySkip,
-                onPressed: () => hints.dismiss(skipMemoryHint(plan.id)),
+                onPressed: () => ref
+                    .read(appControllerProvider.notifier)
+                    .setPlanSkipped(plan.id),
               ),
             ),
           for (final m in forPhotos)

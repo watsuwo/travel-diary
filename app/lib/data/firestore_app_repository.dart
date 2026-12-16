@@ -496,6 +496,15 @@ class FirestoreAppRepository implements AppRepository {
     }),
   );
 
+  /// 行かなかったときは true を書き、取り消したら項目ごと消す。
+  @override
+  Future<void> setPlanSkipped(String planId, bool skipped) => _fire(
+    _pair.collection('plans').doc(planId).update({
+      'skipped': skipped ? true : FieldValue.delete(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    }),
+  );
+
   @override
   Future<void> deletePlan(String planId) =>
       _fire(_pair.collection('plans').doc(planId).delete());

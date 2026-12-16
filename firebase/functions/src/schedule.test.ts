@@ -122,6 +122,9 @@ test('予定の翌朝 9 時に、まだ思い出にしていなければ「思�
   assert.equal(scheduledFor('a', pair({ plans }), at(9, '2024-05-05'))[0]?.route, 'plan:p1');
   const done = pair({ plans, memories: [{ id: 'm1', title: '水族館', date: '2024-05-04', planId: 'p1' }] });
   assert.deepEqual(scheduledFor('a', done, at(9, '2024-05-05')), []);
+  // 「行かなかった」を押した予定は聞かない (相手が押していても)
+  const skipped = pair({ plans: [{ ...plans[0], skipped: true }] });
+  assert.deepEqual(scheduledFor('a', skipped, at(9, '2024-05-05')), []);
 });
 
 test('付き合った日を入れていなければ、付き合った日からの記念日は送らない (誕生日などは送る)', () => {

@@ -51,6 +51,9 @@ abstract interface class AppRepository {
   /// 予定の名前・日・行きたい場所・住所を書き換える。
   Future<void> updatePlan(Plan plan);
 
+  /// 予定の「行かなかった」だけを書く (ほかの項目は変えない)。
+  Future<void> setPlanSkipped(String planId, bool skipped);
+
   Future<void> deletePlan(String planId);
 
   /// 付き合った日のほかの記念日 (誕生日など) を足す。
@@ -226,6 +229,15 @@ abstract class WholeAppRepository implements AppRepository {
   @override
   Future<void> addPlan(Plan plan) =>
       _mutate((d) => d.copyWith(plans: [...d.plans, plan]));
+
+  @override
+  Future<void> setPlanSkipped(String planId, bool skipped) => _mutate(
+    (d) => d.copyWith(
+      plans: [
+        for (final p in d.plans) p.id == planId ? p.withSkipped(skipped) : p,
+      ],
+    ),
+  );
 
   @override
   Future<void> updatePlan(Plan plan) => _mutate(

@@ -567,6 +567,7 @@ class AppController extends AsyncNotifier<AppData> {
       updatedAt: _now(),
       placeIds: [for (final p in places) p.id],
       address: placeChanged ? (place?.address ?? '') : plan.address,
+      skipped: plan.skipped,
     );
     return _update(
       (d) => d.copyWith(
@@ -575,6 +576,16 @@ class AppController extends AsyncNotifier<AppData> {
       (repo) => repo.updatePlan(next),
     );
   }
+
+  /// 予定を「行かなかった」にする (取り消すなら false)。ふたりの端末に同じく出る。
+  Future<void> setPlanSkipped(String planId, {bool skipped = true}) => _update(
+    (d) => d.copyWith(
+      plans: [
+        for (final p in d.plans) p.id == planId ? p.withSkipped(skipped) : p,
+      ],
+    ),
+    (repo) => repo.setPlanSkipped(planId, skipped),
+  );
 
   Future<void> deletePlan(String planId) => _update(
     (d) => d.copyWith(plans: [...d.plans.where((p) => p.id != planId)]),
