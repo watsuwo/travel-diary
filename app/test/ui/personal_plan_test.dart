@@ -170,6 +170,8 @@ void main() {
     await openDetail(t, 'his');
     expect(find.text('けんたの予定'), findsOneWidget);
     expect(find.byKey(const Key('planDetail.more')), findsNothing);
+    // 個人の予定には行く場所を付けないので、「行く場所を追加」も出さない
+    expect(find.byKey(const Key('planDetail.addPlace')), findsNothing);
   });
 
   testWidgets('自分の個人の予定は直せて、ふたりの予定に戻せる。過ぎても「思い出にする」は出さない', (t) async {

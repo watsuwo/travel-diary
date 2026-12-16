@@ -202,8 +202,9 @@ class PlanDetailScreen extends ConsumerWidget {
             ] else if (plan.address.isNotEmpty) ...[
               SectionHeading(l.planDetailPlaces),
               _AddressCard(target: addressOnly),
-            ] else ...[
-              // 行く場所も住所もない予定 (取り込んだ予定など) は、行きたい場所から選べるようにする
+            ] else if (!plan.personal) ...[
+              // 行く場所も住所もない予定 (取り込んだ予定など) は、行きたい場所から選べるようにする。
+              // 個人の予定は行きたい場所を付けないので出さない (相手の個人の予定は直せもしない)
               SectionHeading(l.planDetailPlaces),
               Align(
                 alignment: AlignmentDirectional.centerStart,

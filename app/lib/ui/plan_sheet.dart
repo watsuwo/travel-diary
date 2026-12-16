@@ -185,133 +185,137 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
                 ),
               ],
             ),
-            Padding(
-              padding: const EdgeInsets.only(right: 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: 8),
-                  // ふたりの予定か、自分の個人の予定か (個人の予定も相手に見える。直せるのは自分だけ)
-                  SegmentedButton<bool>(
-                    key: const Key('plan.owner'),
-                    showSelectedIcon: false,
-                    segments: [
-                      ButtonSegment(
-                        value: false,
-                        icon: const Icon(Icons.people_outline),
-                        label: Text(
-                          l.planOwnerPair,
-                          key: const Key('plan.owner.pair'),
+            // キーボードを出すと入りきらないことがあるので、見出しの下は送れるようにする
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.only(right: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SizedBox(height: 8),
+                    // ふたりの予定か、自分の個人の予定か (個人の予定も相手に見える。直せるのは自分だけ)
+                    SegmentedButton<bool>(
+                      key: const Key('plan.owner'),
+                      showSelectedIcon: false,
+                      segments: [
+                        ButtonSegment(
+                          value: false,
+                          icon: const Icon(Icons.people_outline),
+                          label: Text(
+                            l.planOwnerPair,
+                            key: const Key('plan.owner.pair'),
+                          ),
                         ),
-                      ),
-                      ButtonSegment(
-                        value: true,
-                        icon: const Icon(Icons.person_outline),
-                        label: Text(
-                          l.planOwnerMe,
-                          key: const Key('plan.owner.me'),
+                        ButtonSegment(
+                          value: true,
+                          icon: const Icon(Icons.person_outline),
+                          label: Text(
+                            l.planOwnerMe,
+                            key: const Key('plan.owner.me'),
+                          ),
+                        ),
+                      ],
+                      selected: {_personal},
+                      onSelectionChanged: (v) =>
+                          setState(() => _personal = v.first),
+                    ),
+                    if (_personal) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        l.planPersonalHint,
+                        key: const Key('plan.personalHint'),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],
-                    selected: {_personal},
-                    onSelectionChanged: (v) =>
-                        setState(() => _personal = v.first),
-                  ),
-                  if (_personal) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      l.planPersonalHint,
-                      key: const Key('plan.personalHint'),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 12),
-                  TextField(
-                    key: const Key('plan.title'),
-                    controller: _title,
-                    autofocus: !editing,
-                    textInputAction: TextInputAction.done,
-                    decoration: InputDecoration(
-                      labelText: l.calendarAddPlanLabel,
-                      prefixIcon: const Icon(Icons.event_outlined),
-                    ),
-                    onChanged: (_) => setState(() {}),
-                  ),
-                  const SizedBox(height: 12),
-                  // 日付は、入力欄と同じ形の欄を押して選ぶ。何日も続く予定は「12月27日(日)〜12月29日(火)」
-                  // (日数まで入れると欄の中で折り返すので、日数は日付のシートで出す)
-                  PickField(
-                    key: const Key('plan.date'),
-                    labelText: l.planDateLabel,
-                    icon: Icons.calendar_month_outlined,
-                    value: _end == _date
-                        ? formatDate(l, _date)
-                        : l.planDateRange(
-                            formatDate(l, _date),
-                            formatDate(l, _end),
-                          ),
-                    placeholder: '',
-                    onTap: _pickDate,
-                  ),
-                  const SizedBox(height: 12),
-                  // 開始時刻はなくてもよい。入れたら、右の × で外せる
-                  PickField(
-                    key: const Key('plan.time'),
-                    label: optionalLabel(context, l.planTimeLabel),
-                    icon: Icons.schedule,
-                    value: _startTime,
-                    placeholder: l.planTimeUnset,
-                    onTap: _pickTime,
-                    trailing: _startTime == null
-                        ? null
-                        : IconButton(
-                            key: const Key('plan.time.clear'),
-                            tooltip: l.planTimeClear,
-                            icon: const Icon(Icons.close),
-                            onPressed: () => setState(() => _startTime = null),
-                          ),
-                  ),
-                  // 個人の予定は、行きたい場所を付けない (おでかけではないので「行った」に数えない)
-                  if (!_personal) ...[
                     const SizedBox(height: 12),
-                    PlacesField(
-                      keyPrefix: 'plan',
-                      label: l.planPlaceLabel,
-                      value: _placeIds,
-                      onChanged: (ids) => setState(() {
-                        _placeIds = ids;
-                        // 名前がまだなければ、最初の場所の名前を入れる
-                        final first = ref
-                            .read(appControllerProvider)
-                            .value
-                            ?.placeById(ids.firstOrNull);
-                        if (first != null && _title.text.trim().isEmpty) {
-                          _title.text = first.name;
-                        }
-                      }),
+                    TextField(
+                      key: const Key('plan.title'),
+                      controller: _title,
+                      autofocus: !editing,
+                      textInputAction: TextInputAction.done,
+                      decoration: InputDecoration(
+                        labelText: l.calendarAddPlanLabel,
+                        prefixIcon: const Icon(Icons.event_outlined),
+                      ),
+                      onChanged: (_) => setState(() {}),
                     ),
-                  ],
-                  const SizedBox(height: 20),
-                  FormSaveButton(
-                    key: const Key('plan.save'),
-                    label: editing ? l.commonSave : l.calendarAddPlanSubmit,
-                    onPressed: _title.text.trim().isEmpty || _saving
-                        ? null
-                        : _save,
-                  ),
-                  // 追加のときだけ、ほかのカレンダーから取り込む入口 (07 予定の取り込み)
-                  if (!editing) ...[
-                    const SizedBox(height: 4),
-                    TextButton.icon(
-                      key: const Key('plan.import'),
-                      icon: const Icon(Icons.download_outlined),
-                      label: Text(l.planImportOpen),
-                      onPressed: _saving ? null : _openImport,
+                    const SizedBox(height: 12),
+                    // 日付は、入力欄と同じ形の欄を押して選ぶ。何日も続く予定は「12月27日(日)〜12月29日(火)」
+                    // (日数まで入れると欄の中で折り返すので、日数は日付のシートで出す)
+                    PickField(
+                      key: const Key('plan.date'),
+                      labelText: l.planDateLabel,
+                      icon: Icons.calendar_month_outlined,
+                      value: _end == _date
+                          ? formatDate(l, _date)
+                          : l.planDateRange(
+                              formatDate(l, _date),
+                              formatDate(l, _end),
+                            ),
+                      placeholder: '',
+                      onTap: _pickDate,
                     ),
+                    const SizedBox(height: 12),
+                    // 開始時刻はなくてもよい。入れたら、右の × で外せる
+                    PickField(
+                      key: const Key('plan.time'),
+                      label: optionalLabel(context, l.planTimeLabel),
+                      icon: Icons.schedule,
+                      value: _startTime,
+                      placeholder: l.planTimeUnset,
+                      onTap: _pickTime,
+                      trailing: _startTime == null
+                          ? null
+                          : IconButton(
+                              key: const Key('plan.time.clear'),
+                              tooltip: l.planTimeClear,
+                              icon: const Icon(Icons.close),
+                              onPressed: () =>
+                                  setState(() => _startTime = null),
+                            ),
+                    ),
+                    // 個人の予定は、行きたい場所を付けない (おでかけではないので「行った」に数えない)
+                    if (!_personal) ...[
+                      const SizedBox(height: 12),
+                      PlacesField(
+                        keyPrefix: 'plan',
+                        label: l.planPlaceLabel,
+                        value: _placeIds,
+                        onChanged: (ids) => setState(() {
+                          _placeIds = ids;
+                          // 名前がまだなければ、最初の場所の名前を入れる
+                          final first = ref
+                              .read(appControllerProvider)
+                              .value
+                              ?.placeById(ids.firstOrNull);
+                          if (first != null && _title.text.trim().isEmpty) {
+                            _title.text = first.name;
+                          }
+                        }),
+                      ),
+                    ],
+                    const SizedBox(height: 20),
+                    FormSaveButton(
+                      key: const Key('plan.save'),
+                      label: editing ? l.commonSave : l.calendarAddPlanSubmit,
+                      onPressed: _title.text.trim().isEmpty || _saving
+                          ? null
+                          : _save,
+                    ),
+                    // 追加のときだけ、ほかのカレンダーから取り込む入口 (07 予定の取り込み)
+                    if (!editing) ...[
+                      const SizedBox(height: 4),
+                      TextButton.icon(
+                        key: const Key('plan.import'),
+                        icon: const Icon(Icons.download_outlined),
+                        label: Text(l.planImportOpen),
+                        onPressed: _saving ? null : _openImport,
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ],
