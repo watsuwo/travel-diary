@@ -458,12 +458,38 @@ class const Memory({
 
   /// 写真。アプリのフォルダからの相対パス (iOS は更新でコンテナのパスが変わるので、絶対パスを持たない)。
   final List<String> photos = const [],
+
+  /// 最後の日 (旅行など何日も続いたお出かけ)。渡さなければ [date] の 1 日だけ。保存データには必ず書く
+  /// (2026-12-16 に足した。それより前の思い出は、移行で date と同じ日を書いた)。
+  final DateTime? endDate,
 }) {
+  /// 思い出の最後の日 (1 日の思い出は [date])。
+  DateTime get lastDay => endDate ?? date;
+
+  /// 何日も続いたお出かけか。
+  bool get multiDay => lastDay != date;
+
+  /// 何日間か (1 日の思い出は 1)。
+  int get dayCount => planDayCount(date, lastDay);
+
+  /// 思い出の日 (初日から最後の日まで)。
+  List<DateTime> get days => [
+    for (var i = 0; i < dayCount; i++)
+      DateTime(date.year, date.month, date.day + i),
+  ];
+
+  /// その日が思い出の期間に入るか。
+  bool covers(DateTime day) {
+    final d = dateOnly(day);
+    return !d.isBefore(date) && !d.isAfter(lastDay);
+  }
+
   /// 写真だけを替えた思い出。
   Memory withPhotos(List<String> photos, {DateTime? updatedAt}) => Memory(
     id: id,
     title: title,
     date: date,
+    endDate: endDate,
     createdBy: createdBy,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -482,6 +508,7 @@ class const Memory({
     'planId': planId,
     'placeIds': placeIds,
     'photos': photos,
+    'endDate': ymd(lastDay),
   };
 
   factory fromJson(Map<String, Object?> j) => Memory(
@@ -494,6 +521,11 @@ class const Memory({
     planId: j['planId'] as String?,
     placeIds: _strings(j['placeIds']),
     photos: _strings(j['photos']),
+    // 古い版のアプリが作った思い出には、まだないことがある (1 日の思い出として読む)
+    endDate: switch (j['endDate']) {
+      final String d => _parseYmd(d),
+      _ => null,
+    },
   );
 }
 

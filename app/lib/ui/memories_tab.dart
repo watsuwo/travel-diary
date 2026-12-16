@@ -94,15 +94,17 @@ class _MemoriesTabState extends ConsumerState<MemoriesTab> {
     final data = ref.watch(appControllerProvider).requireValue;
     final l = context.l10n;
     // 思い出のある年 (新しい順)。2 年以上にまたがるときだけ、年で絞り込める
-    final years = ({for (final m in data.memories) m.date.year}.toList()
-      ..sort((a, b) => b.compareTo(a)));
+    // 年をまたいだ思い出 (12/30〜1/2 の旅行) は、どちらの年にも入れる
+    final years = ({
+      for (final m in data.memories) ...{m.date.year, m.lastDay.year},
+    }.toList()..sort((a, b) => b.compareTo(a)));
     // 絞り込んでいた年の思い出がなくなったら (消した・日付を直した)、すべてに戻す
     final year = years.contains(_year) ? _year : null;
     // 年で絞り、検索の文字で絞り、並べ替える (タイムライン・アルバム・地図のどれにも同じものを出す)
     final memories = filterMemories(
       [
         for (final m in data.memories)
-          if (year == null || m.date.year == year) m,
+          if (year == null || m.date.year == year || m.lastDay.year == year) m,
       ],
       data.places,
       query: _search.text,
@@ -363,7 +365,7 @@ class _Album extends StatelessWidget {
             label: [
               l.memoriesAlbumPhotoLabel(
                 memory.title,
-                formatDate(l, memory.date),
+                formatMemoryDates(l, memory),
               ),
               if (memory.photos.length > 1)
                 l.memoryPhotoLabel(index + 1, memory.photos.length),
@@ -541,7 +543,7 @@ class _MemoryRow extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
             semanticLabel: [
               memory.title,
-              formatDateWithYear(l, memory.date),
+              formatMemoryDates(l, memory, withYear: true),
               ?placeText,
             ].join(l.listSeparator),
             child: Column(
@@ -612,6 +614,18 @@ class _MemoryRow extends ConsumerWidget {
                         const SizedBox(height: 4),
                         title,
                       ],
+                      // 何日も続いたお出かけは「12月29日(火)まで」を添える
+                      if (memory.multiDay)
+                        Text(
+                          l.planUntil(formatDate(l, memory.lastDay)),
+                          key: Key('memories.period.${memory.id}'),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
+                              ),
+                        ),
                       if (placeText != null) ...[
                         const SizedBox(height: 4),
                         Row(

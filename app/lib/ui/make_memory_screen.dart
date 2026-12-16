@@ -48,10 +48,20 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
       widget.editing?.date ??
       widget.fromPlan?.date ??
       dateOnly(ref.read(clockProvider)());
+
+  /// 最後の日。予定から作るなら予定の最後の日 (旅行の途中で作るなら今日まで)。
+  late final _initialEnd = () {
+    if (widget.editing case final m?) return m.lastDay;
+    final today = dateOnly(ref.read(clockProvider)());
+    final end = widget.fromPlan?.lastDay ?? _initialDate;
+    if (end.isAfter(today) && !_initialDate.isAfter(today)) return today;
+    return end;
+  }();
   late final _initialPlaceIds =
       widget.editing?.placeIds ?? [...?widget.fromPlan?.placeIds];
   late final _title = TextEditingController(text: _initialTitle);
   late DateTime _date = _initialDate;
+  late DateTime _end = _initialEnd;
   late List<String> _placeIds = [..._initialPlaceIds];
   final _photos = <String>[];
   var _saving = false;
@@ -80,15 +90,16 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
       !_saving &&
       (_title.text.trim() != _initialTitle.trim() ||
           _date != _initialDate ||
+          _end != _initialEnd ||
           !listEquals(_placeIds, _initialPlaceIds) ||
           _photos.isNotEmpty ||
           _chosen.isNotEmpty);
 
-  /// 写真の候補を探す日。何日も続く予定から作るときは、日付が初日のままなら期間のどの日も探す。
-  List<DateTime> get _candidateDays => switch (widget.fromPlan) {
-    final plan? when plan.multiDay && _date == plan.date => plan.days,
-    _ => [_date],
-  };
+  /// 写真の候補を探す日 (思い出の初日から最後の日まで)。
+  List<DateTime> get _candidateDays => [
+    for (var i = 0; i < planDayCount(_date, _end); i++)
+      DateTime(_date.year, _date.month, _date.day + i),
+  ];
 
   Future<void> _loadCandidates() async {
     final request = ++_candidateRequest;
@@ -122,11 +133,12 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
     }
   }
 
-  void _changeDate(DateTime day) {
-    if (day == _date) return;
+  void _changeDates(DateTime day, DateTime end) {
+    if (day == _date && end == _end) return;
     final reload = _loadingCandidates || _candidates != null;
     setState(() {
       _date = day;
+      _end = end;
       _candidates = null;
       _newNearby = const [];
       _candidateRequest++;
@@ -134,6 +146,11 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
     });
     if (reload) _loadCandidates();
   }
+
+  /// 写真の候補の見出しに出す日付。1 日なら「12月27日(日)」、何日もなら「12月27日(日)〜12月29日(火)」。
+  String _datesLabel(AppLocalizations l) => _end == _date
+      ? formatDate(l, _date)
+      : l.planDateRange(formatDate(l, _date), formatDate(l, _end));
 
   @override
   void dispose() {
@@ -173,6 +190,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
           memory,
           title: _title.text.trim(),
           date: _date,
+          endDate: _end,
           placeIds: _placeIds,
         );
         return;
@@ -184,6 +202,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
       await controller.addMemory(
         title: _title.text.trim(),
         date: _date,
+        endDate: _end,
         fromPlan: widget.fromPlan,
         placeIds: _placeIds,
         photoSources: [...chosen, ..._photos],
@@ -221,23 +240,31 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 12),
-            // 日付は、入力欄と同じ形の欄を押して選ぶ
+            // 日付は、入力欄と同じ形の欄を押して選ぶ。予定と同じく、初日と最後の日を選べる (2 回目に押した日が最後の日)
             PickField(
               key: const Key('memory.date'),
               labelText: l.planDateLabel,
               icon: Icons.event,
-              value: formatDateWithYear(l, _date),
+              value: _end == _date
+                  ? formatDateWithYear(l, _date)
+                  : l.planDateRange(
+                      formatDateWithYear(l, _date),
+                      formatDate(l, _end),
+                    ),
               placeholder: '',
               onTap: () async {
                 final today = ref.read(clockProvider)();
-                final picked = await pickDiaryDate(
+                final picked = await pickPlanDates(
                   context,
                   today: today,
                   initial: _date,
+                  initialEnd: _end,
                   first: DateTime(1950),
-                  last: today,
+                  last: _end.isAfter(today) ? _end : today,
                 );
-                if (picked != null && mounted) _changeDate(picked);
+                if (picked case (final start, final end)? when mounted) {
+                  _changeDates(dateOnly(start), dateOnly(end));
+                }
               },
             ),
             const SizedBox(height: 12),
@@ -251,15 +278,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
               onChanged: (ids) => setState(() => _placeIds = ids),
             ),
             if (_showCandidates) ...[
-              SectionHeading(
-                l.diaryDatePhotosOn(switch (widget.fromPlan) {
-                  final plan? when _candidateDays.length > 1 => formatPlanDates(
-                    l,
-                    plan,
-                  ),
-                  _ => formatDate(l, _date),
-                }),
-              ),
+              SectionHeading(l.diaryDatePhotosOn(_datesLabel(l))),
               _candidateSection(context),
               _nearbyPlaces(context),
             ],
