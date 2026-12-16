@@ -291,7 +291,11 @@ export function routeFor(kind: NotificationKind, ids: { placeId?: string; date?:
       // 予定の詳細で思い出にする。相手がもう作っていれば、その思い出が出る
       return ids.planId ? `plan:${ids.planId}` : 'home';
     case 'partnerAnswered':
+      // 今日の質問に答える画面 (もう答えていれば、アプリがこれまでの質問を開く)
       return 'answer';
+    case 'revealed':
+      // 答え合わせ。これまでの質問の、いちばん上に出る
+      return 'questions';
     case 'deletionSoon':
       return 'export';
     case 'weekendEvents':

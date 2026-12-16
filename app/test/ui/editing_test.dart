@@ -371,7 +371,7 @@ void main() {
       expect(find.byKey(const Key('memory.place.kamakura')), findsOneWidget);
     });
 
-    testWidgets('行った場所は、地図にピンを立てて名前を付けても足せる (行きたい場所にも入る)', (t) async {
+    testWidgets('行った場所は、地図にピンを立てて名前を付けても足せる (保存したときに行きたい場所にも入る)', (t) async {
       final repo = MemoryAppRepository(data());
       await t.pumpWidget(testApp(testOverrides(repo: repo)));
       await t.pumpAndSettle();
@@ -400,15 +400,64 @@ void main() {
       await t.tap(find.byKey(const Key('place.map.submit')));
       await t.pumpAndSettle();
 
-      final added = repo.data!.places.firstWhere((p) => p.name == '江の島の灯台');
-      expect(added.location, fakeMapTapLocation);
-      expect(added.tag, isNull);
-      expect(find.byKey(Key('memory.placeChip.${added.id}')), findsOneWidget);
+      // 札には出るが、思い出を保存するまでは行きたい場所に入れない
+      expect(find.widgetWithText(InputChip, '江の島の灯台'), findsOneWidget);
+      expect(repo.data!.places.where((p) => p.name == '江の島の灯台'), isEmpty);
+
+      // 場所を選び直しても、地図で足した場所は選んだまま
+      await t.tap(find.byKey(const Key('memory.place')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('place.pick.done')));
+      await t.pumpAndSettle();
+      expect(find.widgetWithText(InputChip, '江の島の灯台'), findsOneWidget);
 
       await t.ensureVisible(find.byKey(const Key('memory.save')));
       await t.tap(find.byKey(const Key('memory.save')));
       await t.pumpAndSettle();
+      final added = repo.data!.places.firstWhere((p) => p.name == '江の島の灯台');
+      expect(added.location, fakeMapTapLocation);
+      expect(added.tag, isNull);
       expect(repo.data!.memories.single.placeIds, [added.id]);
+    });
+
+    testWidgets('行った場所は、地図にピンを立てて名前を付けても足せる をやめると、地図で足した場所は残らない', (t) async {
+      final repo = MemoryAppRepository(data());
+      await t.pumpWidget(testApp(testOverrides(repo: repo)));
+      await t.pumpAndSettle();
+      t
+          .state<NavigatorState>(find.byType(Navigator).first)
+          .push(
+            MaterialPageRoute<void>(
+              builder: (_) => const MemoryDetailScreen(memoryId: 'm1'),
+            ),
+          );
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('memory.more')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('memory.edit')));
+      await t.pumpAndSettle();
+
+      await t.tap(find.byKey(const Key('memory.place')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('place.pick.map')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('map.tap')));
+      await t.pump();
+      await t.tap(find.byKey(const Key('mapPick.save')));
+      await t.pumpAndSettle();
+      await t.enterText(find.byKey(const Key('place.map.name')), '江の島の灯台');
+      await t.tap(find.byKey(const Key('place.map.submit')));
+      await t.pumpAndSettle();
+
+      expect(find.widgetWithText(InputChip, '江の島の灯台'), findsOneWidget);
+      final before = repo.data!.places.length;
+
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('discard.confirm')));
+      await t.pumpAndSettle();
+      expect(repo.data!.places, hasLength(before));
+      expect(repo.data!.places.where((p) => p.name == '江の島の灯台'), isEmpty);
     });
 
     testWidgets('詳細で写真を足すと、名前は写真ごとの ID になり、今の写真と重ならない', (t) async {

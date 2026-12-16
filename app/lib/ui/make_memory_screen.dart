@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/nearby_places.dart';
 import '../data/photo_library.dart';
+import '../domain/ids.dart';
 import '../domain/models.dart';
 import '../domain/photo_candidates.dart';
 import '../domain/planning.dart';
@@ -65,6 +66,9 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
 
   /// 写真を撮った近くの、行きたい場所にない施設 (押すと行きたい場所にも入る)。写真を読んだあとに探す。
   List<NearbyPlace> _newNearby = const [];
+
+  /// 地図や近くの施設から足し、まだ保存していない場所 (ID から)。
+  final _drafts = <String, Place>{};
   final _thumbs = <String, Future<Uint8List?>>{};
 
   PhotoLibrary get _library => ref.read(photoLibraryProvider);
@@ -151,6 +155,19 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
     final controller = ref.read(appControllerProvider.notifier);
     // 写真をアプリのフォルダに写すところで失敗し得る (空きがない・もとの写真が消えたなど)
     final saved = await trySave(context, () async {
+      // 地図や近くの施設から足した場所は、ここで行きたい場所に入れる (外したものは入れない)
+      for (final id in _placeIds) {
+        if (_drafts[id] case final p?) {
+          await controller.addPlace(
+            id: p.id,
+            name: p.name,
+            tag: p.tag,
+            address: p.address,
+            location: p.location,
+          );
+          _drafts.remove(id);
+        }
+      }
       if (widget.editing case final memory?) {
         await controller.updateMemory(
           memory,
@@ -226,7 +243,9 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
             const SizedBox(height: 12),
             // 行きたい場所から選ぶと、思い出の地図に出る
             PlacesField(
-              fromMap: true,
+              onAddFromMap: (name, location) =>
+                  _draft(name: name, location: location),
+              drafts: _drafts,
               label: l.memoryPlaceLabel,
               value: _placeIds,
               onChanged: (ids) => setState(() => _placeIds = ids),
@@ -356,18 +375,41 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
     if (found.isNotEmpty) setState(() => _newNearby = found.take(4).toList());
   }
 
-  /// 行きたい場所にない施設を、行きたい場所に足してから行った場所に入れる (地図から選ぶときと同じ)。
-  Future<void> _addNewNearby(NearbyPlace n) async {
-    setState(() => _newNearby = [..._newNearby.where((x) => x != n)]);
-    final place = await ref
-        .read(appControllerProvider.notifier)
-        .addPlace(
-          name: n.name,
-          tag: n.tag,
-          address: n.address,
-          location: n.location,
-        );
-    if (mounted) setState(() => _placeIds = [..._placeIds, place.id]);
+  /// 行きたい場所にない施設を、行った場所に入れる (地図から選ぶときと同じく、保存するときに行きたい場所にも入る)。
+  void _addNewNearby(NearbyPlace n) {
+    setState(() {
+      _newNearby = [..._newNearby.where((x) => x != n)];
+      final id = _draft(
+        name: n.name,
+        tag: n.tag,
+        address: n.address,
+        location: n.location,
+      );
+      _placeIds = [..._placeIds, id];
+    });
+  }
+
+  /// まだ保存しない場所を作り、その ID を返す。思い出を保存するときに、行った場所に残っているものだけを
+  /// 行きたい場所に入れる (やめたら何も残らない・相手に通知しない)。
+  String _draft({
+    required String name,
+    required PlaceLocation location,
+    PlaceTag? tag,
+    String address = '',
+  }) {
+    final now = ref.read(clockProvider)();
+    final place = Place(
+      id: newId(),
+      name: name,
+      tag: tag,
+      addedBy: ref.read(appControllerProvider).requireValue.uid,
+      createdAt: now,
+      updatedAt: now,
+      address: address,
+      location: location,
+    );
+    _drafts[place.id] = place;
+    return place.id;
   }
 
   /// 写真を撮った近くにある行きたい場所 (行った場所の候補)。押すと行った場所に入り、札は消える。

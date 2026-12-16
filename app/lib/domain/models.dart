@@ -217,6 +217,13 @@ class const Place({
   bool endedBy(DateTime today) =>
       endsOn != null && endsOn!.isBefore(dateOnly(today));
 
+  /// [day] が会期の中か。会期のない場所は、いつでも中。
+  bool openOn(DateTime day) {
+    final d = dateOnly(day);
+    return (startsOn == null || !d.isBefore(startsOn!)) &&
+        (endsOn == null || !d.isAfter(endsOn!));
+  }
+
   Place copyWith({
     String? name,
     PlaceTag? tag,

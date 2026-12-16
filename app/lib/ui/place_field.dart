@@ -13,8 +13,9 @@ import 'map_pick_screen.dart';
 
 /// 行きたい場所から、いくつでも選ぶ欄 (選ばなくてもよい)。予定の「行きたい場所」と思い出の「行った場所」で使う。
 /// 選んだ場所は札で並べ、「場所を追加」で選ぶシートを開く (チェックを付けて、まとめて選ぶ)。
-/// [fromMap] なら、シートのいちばん上に「地図から選ぶ」を置き、一覧にない場所を地図にピンを立てて足せる
-/// (思い出の「行った場所」。行きたい場所にも入る)。
+/// [onAddFromMap] があれば、シートのいちばん上に「地図から選ぶ」を置き、一覧にない場所を地図にピンを立てて足せる
+/// (思い出の「行った場所」)。足した場所はまだ保存せず、[onAddFromMap] が返す ID で札に出す。行きたい場所に
+/// 入れるのは、思い出を保存したとき (2026-12-16。前はその場で保存し、思い出をやめても場所が残って相手に通知していた)。
 class PlacesField extends ConsumerWidget {
   const PlacesField({
     super.key,
@@ -22,7 +23,8 @@ class PlacesField extends ConsumerWidget {
     required this.value,
     required this.onChanged,
     this.keyPrefix = 'memory',
-    this.fromMap = false,
+    this.onAddFromMap,
+    this.drafts = const {},
   });
 
   final String label;
@@ -33,7 +35,14 @@ class PlacesField extends ConsumerWidget {
 
   /// テスト用のキーの頭 (`{keyPrefix}.place`・`{keyPrefix}.placeChip.{id}`)。
   final String keyPrefix;
-  final bool fromMap;
+
+  /// 地図で足した場所 (名前と位置) を受け取り、札に使う ID を返す。
+  final String Function(String name, PlaceLocation location)? onAddFromMap;
+
+  /// まだ保存していない、地図などで足した場所 (ID から)。札の名前に使う。
+  final Map<String, Place> drafts;
+
+  bool get fromMap => onAddFromMap != null;
 
   Future<void> _pick(BuildContext context, WidgetRef ref) async {
     final result = await showModalBottomSheet<_PickResult>(
@@ -42,16 +51,21 @@ class PlacesField extends ConsumerWidget {
       builder: (_) => _PlacePickSheet(selected: value, fromMap: fromMap),
     );
     if (result == null || !context.mounted) return;
+    // まだ保存していない場所はシートに出ないので、選んだままにする (外すのは札の ×)
+    final kept = [
+      for (final id in value)
+        if (drafts.containsKey(id)) id,
+    ];
     switch (result) {
       case _Picked(:final ids):
-        onChanged(ids);
+        onChanged([...ids, ...kept]);
       case _FromMap(:final ids):
         final added = await _addFromMap(context, ref);
-        onChanged([...ids, ?added]);
+        onChanged([...ids, ...kept, ?added]);
     }
   }
 
-  /// 地図でピンを立て、名前を付けて、行きたい場所として足す。足した場所の id (やめたら null)。
+  /// 地図でピンを立て、名前を付けて足す。足した場所の id (やめたら null)。
   Future<String?> _addFromMap(BuildContext context, WidgetRef ref) async {
     final l = context.l10n;
     final at = await pickLocationOnMap(
@@ -68,10 +82,7 @@ class PlacesField extends ConsumerWidget {
       submitKey: const Key('place.map.submit'),
     );
     if (name == null || name.trim().isEmpty) return null;
-    final place = await ref
-        .read(appControllerProvider.notifier)
-        .addPlace(name: name.trim(), location: location);
-    return place.id;
+    return onAddFromMap!(name.trim(), location);
   }
 
   @override
@@ -79,7 +90,9 @@ class PlacesField extends ConsumerWidget {
     final data = ref.watch(appControllerProvider).requireValue;
     final l = context.l10n;
     // 消された場所は、選んでいないことにする
-    final selected = [for (final id in value) ?data.placeById(id)];
+    final selected = [
+      for (final id in value) ?(data.placeById(id) ?? drafts[id]),
+    ];
     return InputDecorator(
       decoration: InputDecoration(
         label: optionalLabel(context, label),

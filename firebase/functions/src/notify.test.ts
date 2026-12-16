@@ -99,6 +99,8 @@ test('文面に「さん」と「マッチ」を使わない (docs/glossary.md)'
 
 test('押した先: 1 件なら場所、まとめたら一覧', () => {
   assert.equal(routeFor('placeSaved', { placeId: 'p1' }), 'place:p1');
+  assert.equal(routeFor('partnerAnswered', {}), 'answer');
+  assert.equal(routeFor('revealed', {}), 'questions');
   assert.equal(routeFor('placeSaved', { placeId: 'p1', count: 2 }), 'places');
   assert.equal(routeFor('planAdded', { date: '2024-05-04', planId: 'plan1' }), 'plan:plan1');
   assert.equal(routeFor('planAdded', { date: '2024-05-04', planId: 'plan1', count: 2 }), 'calendar:2024-05-04');
