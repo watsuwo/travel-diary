@@ -459,6 +459,19 @@ class const Memory({
   /// 写真。アプリのフォルダからの相対パス (iOS は更新でコンテナのパスが変わるので、絶対パスを持たない)。
   final List<String> photos = const [],
 }) {
+  /// 写真だけを替えた思い出。
+  Memory withPhotos(List<String> photos, {DateTime? updatedAt}) => Memory(
+    id: id,
+    title: title,
+    date: date,
+    createdBy: createdBy,
+    createdAt: createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    planId: planId,
+    placeIds: placeIds,
+    photos: photos,
+  );
+
   Map<String, Object?> toJson() => {
     'id': id,
     'title': title,

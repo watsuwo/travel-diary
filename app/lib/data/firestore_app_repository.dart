@@ -538,13 +538,16 @@ class FirestoreAppRepository implements AppRepository {
     Memory memory, {
     List<String> addedPhotos = const [],
     List<String> removedPhotos = const [],
+    bool photosOnly = false,
   }) {
     final doc = _pair.collection('memories').doc(memory.id);
     final batch = _db.batch()
       ..update(doc, {
-        'title': memory.title,
-        'date': ymd(memory.date),
-        'placeIds': memory.placeIds,
+        if (!photosOnly) ...{
+          'title': memory.title,
+          'date': ymd(memory.date),
+          'placeIds': memory.placeIds,
+        },
         if (addedPhotos.isNotEmpty)
           'photos': FieldValue.arrayUnion(addedPhotos),
         'updatedAt': FieldValue.serverTimestamp(),

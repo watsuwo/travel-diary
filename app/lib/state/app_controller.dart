@@ -657,8 +657,8 @@ class AppController extends AsyncNotifier<AppData> {
       createdAt: now,
       updatedAt: now,
       planId: fromPlan?.id,
-      // 選んだ行きたい場所。選ばなければ、予定の元の場所
-      placeIds: placeIds.isNotEmpty ? placeIds : [...?fromPlan?.placeIds],
+      // 画面が予定の場所を初めから入れる。全部外したら、外したまま (行かなかった)
+      placeIds: placeIds,
       photos: photos,
     );
     await _update(
@@ -679,6 +679,7 @@ class AppController extends AsyncNotifier<AppData> {
         date: memory.date,
         placeIds: memory.placeIds,
         addPhotoSources: sources,
+        photosOnly: true,
       );
 
   /// 思い出の写真を 1 枚消す (大きく見る画面から)。ほかの項目と写真は変えない。
@@ -696,6 +697,7 @@ class AppController extends AsyncNotifier<AppData> {
           for (final p in memory.photos)
             if (!photos.contains(p)) p,
         ],
+        photosOnly: true,
       );
 
   Future<void> updateMemory(
@@ -705,6 +707,7 @@ class AppController extends AsyncNotifier<AppData> {
     required List<String> placeIds,
     List<String>? keepPhotos,
     List<String> addPhotoSources = const [],
+    bool photosOnly = false,
   }) async {
     final keep = keepPhotos ?? memory.photos;
     final removed = [
@@ -731,12 +734,26 @@ class AppController extends AsyncNotifier<AppData> {
       placeIds: placeIds,
       photos: [...keep, ...added],
     );
+    // 写真だけのときは、手元の今の思い出 (相手が直した名前など) に写真の増減だけを当てる
+    Memory apply(Memory m) => photosOnly
+        ? m.withPhotos([
+            for (final p in m.photos)
+              if (!removed.contains(p)) p,
+            ...added,
+          ], updatedAt: next.updatedAt)
+        : next;
     await _update(
       (d) => d.copyWith(
-        memories: [for (final m in d.memories) m.id == memory.id ? next : m],
+        memories: [
+          for (final m in d.memories) m.id == memory.id ? apply(m) : m,
+        ],
       ),
-      (repo) =>
-          repo.updateMemory(next, addedPhotos: added, removedPhotos: removed),
+      (repo) => repo.updateMemory(
+        next,
+        addedPhotos: added,
+        removedPhotos: removed,
+        photosOnly: photosOnly,
+      ),
     );
     if (removed.isNotEmpty) {
       await ref

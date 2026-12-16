@@ -62,6 +62,10 @@ test('中身を出すときは名前を出し、出さないときは出さな�
   assert.equal(buildMessage('planAdded', { ...v, endDate: '2024-05-06' }, ja).body, '5月4日(土)〜5月6日(月) 水族館');
   assert.equal(buildMessage('planAdded', { ...v, endDate: '2024-05-06' }, { lang: 'en', hideContent: false }).body, 'Sat, May 4 – Mon, May 6 水族館');
   assert.equal(buildMessage('planAdded', { ...v, endDate: '2024-05-04' }, ja).body, '5月4日(土) 水族館');
+  // 何年前かは、その年数で言う
+  assert.equal(buildMessage('onThisDay', { ...v, memory: '花火大会', years: 1 }, ja).title, '1年前の今日は「花火大会」の日でした');
+  assert.equal(buildMessage('onThisDay', { ...v, memory: '花火大会', years: 3 }, ja).title, '3年前の今日は「花火大会」の日でした');
+  assert.equal(buildMessage('onThisDay', { ...v, memory: '花火大会', years: 3 }, { lang: 'en', hideContent: false }).title, '3 years ago today: 花火大会');
   for (const k of ['placeSaved', 'planAdded', 'memoryAdded', 'planTomorrow', 'makeMemory', 'specialDaySoon', 'specialDay', 'onThisDay'] as NotificationKind[]) {
     const m = buildMessage(k, { ...v, label: 'けんたの誕生日', days: 7 }, jaHidden);
     const text = m.title + m.body;

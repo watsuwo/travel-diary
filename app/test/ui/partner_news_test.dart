@@ -16,14 +16,16 @@ Place place(String id, String by, DateTime at) => Place(
   createdAt: at,
 );
 
-Memory memory(String id, String by, DateTime date) => Memory(
-  createdAt: DateTime(2024),
-  updatedAt: DateTime(2024),
-  id: id,
-  title: '思い出$id',
-  date: date,
-  createdBy: by,
-);
+/// 思い出の日に残した思い出 ([createdAt] を変えれば、あとから残したことにできる)。
+Memory memory(String id, String by, DateTime date, {DateTime? createdAt}) =>
+    Memory(
+      createdAt: createdAt ?? date,
+      updatedAt: DateTime(2024),
+      id: id,
+      title: '思い出$id',
+      date: date,
+      createdBy: by,
+    );
 
 /// 今日は 2024-05-01 (水) 10:00 (fixedToday)。
 AppData data() => seededData(withPartner: true).copyWith(
@@ -51,7 +53,7 @@ void main() {
     final withPhoto = d.copyWith(
       memories: [
         Memory(
-          createdAt: DateTime(2024),
+          createdAt: DateTime(2024, 4, 29),
           updatedAt: DateTime(2024),
           id: 'm1',
           title: '思い出m1',

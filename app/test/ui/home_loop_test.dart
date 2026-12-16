@@ -44,7 +44,7 @@ void main() {
       seededData(withPartner: true).copyWith(
         memories: [
           Memory(
-            createdAt: DateTime(2024),
+            createdAt: DateTime(2024, 4, 30),
             updatedAt: DateTime(2024),
             id: 'm',
             title: '花火',
@@ -52,7 +52,7 @@ void main() {
             createdBy: 'you',
           ),
           Memory(
-            createdAt: DateTime(2024),
+            createdAt: DateTime(2024, 4, 30),
             updatedAt: DateTime(2024),
             id: 'mine',
             title: '自分の',
