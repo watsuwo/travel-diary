@@ -189,7 +189,7 @@ class AppController extends AsyncNotifier<AppData> {
   /// 自分の誕生日を、はじめに記念日として登録する。付き合った日は、はじめは入れない (設定であとから入れる)。
   Future<void> createPair({
     required String myName,
-    required DateTime birthday,
+    DateTime? birthday,
     DateTime? startedOn,
   }) async {
     final pair = Pair(
@@ -206,7 +206,8 @@ class AppController extends AsyncNotifier<AppData> {
       (d) => d.copyWith(pair: pair),
       (repo) => repo.createPair(pair),
     );
-    await _addMyBirthday(myName, birthday);
+    // 誕生日はなくてもよい (2026-12-16。あとからホームのすすめ・設定で登録できる)
+    if (birthday != null) await _addMyBirthday(myName, birthday);
   }
 
   Future<void> _addMyBirthday(String name, DateTime birthday) => _addSpecialDay(
@@ -246,7 +247,7 @@ class AppController extends AsyncNotifier<AppData> {
   Future<void> joinPair({
     required String code,
     required String myName,
-    required DateTime birthday,
+    DateTime? birthday,
   }) async {
     final token = parseInviteToken(code);
     if (token == null) {
