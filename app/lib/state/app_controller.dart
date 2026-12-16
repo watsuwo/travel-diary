@@ -315,6 +315,7 @@ class AppController extends AsyncNotifier<AppData> {
 
   /// 03 保存シート: 行きたい場所を足す。保存した人のハートを付けておく。
   Future<Place> addPlace({
+    String? id,
     required String name,
     PlaceTag? tag,
     String url = '',
@@ -323,7 +324,7 @@ class AppController extends AsyncNotifier<AppData> {
   }) async {
     final now = _now();
     final place = Place(
-      id: newId(),
+      id: id ?? newId(),
       name: name,
       tag: tag,
       addedBy: _data.uid,

@@ -427,7 +427,7 @@ void main() {
     expect(placesNearPhotos(const [], places), isEmpty);
   });
 
-  testWidgets('行きたい場所から離れて撮った写真は、近くの施設を探して出し、押すと行きたい場所にも入る', (t) async {
+  testWidgets('行きたい場所から離れて撮った写真は、近くの施設を探して出し、押して保存すると行きたい場所にも入る', (t) async {
     final library = FakePhotoLibrary(photos: photos(), files: files());
     final asked = <PlaceLocation>[];
     Future<List<NearbyPlace>> search(
@@ -467,11 +467,18 @@ void main() {
     await t.ensureVisible(find.byKey(const Key('memory.nearbyNew.0')));
     await t.tap(find.byKey(const Key('memory.nearbyNew.0')));
     await t.pumpAndSettle();
+    // 行った場所の札には出るが、思い出を保存するまで行きたい場所には入れない
+    expect(find.widgetWithText(InputChip, '鶴岡八幡宮'), findsOneWidget);
+    expect(find.byKey(const Key('memory.nearbyNew.0')), findsNothing);
+    expect(repo.data!.places.where((p) => p.name == '鶴岡八幡宮'), isEmpty);
+
+    await t.ensureVisible(find.byKey(const Key('memory.save')));
+    await t.tap(find.byKey(const Key('memory.save')));
+    await t.pumpAndSettle();
     final saved = repo.data!.places.singleWhere((p) => p.name == '鶴岡八幡宮');
     expect(saved.tag, PlaceTag.sightseeing);
     expect(saved.address, '神奈川県鎌倉市雪ノ下');
-    expect(find.byKey(Key('memory.placeChip.${saved.id}')), findsOneWidget);
-    expect(find.byKey(const Key('memory.nearbyNew.0')), findsNothing);
+    expect(repo.data!.memories.last.placeIds, contains(saved.id));
   });
 
   test('photoSpots・unsavedPhotoSpots: 写真の場所を 150m ごとにまとめ、行きたい場所から 300m より遠い場所だけを残す', () {
