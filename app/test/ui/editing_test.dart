@@ -277,7 +277,7 @@ void main() {
   });
 
   group('思い出', () {
-    testWidgets('詳細の編集から、名前・行った場所を直せる。写真は触らなければそのまま', (t) async {
+    testWidgets('詳細の編集から、名前・行った場所を直せる。写真は編集では出さず、変えない', (t) async {
       final repo = MemoryAppRepository(data());
       await t.pumpWidget(testApp(testOverrides(repo: repo)));
       await t.pumpAndSettle();
@@ -293,9 +293,9 @@ void main() {
       await t.tap(find.byKey(const Key('memory.edit')));
       await t.pumpAndSettle();
       expect(find.text('思い出の編集'), findsOneWidget);
-      // 今の写真と、足すボタンが出る
-      expect(find.byKey(const Key('memory.keptPhoto.0')), findsOneWidget);
-      expect(find.byKey(const Key('memory.addPhotos')), findsOneWidget);
+      // 写真は詳細で足し・消すので、編集には出さない (2026-12-16)
+      expect(find.byKey(const Key('memory.keptPhoto.0')), findsNothing);
+      expect(find.byKey(const Key('memory.addPhotos')), findsNothing);
 
       await t.enterText(find.byKey(const Key('memory.title')), '花火大会');
       await pickPlaces(t, 'memory', ['kamakura']);
@@ -411,7 +411,7 @@ void main() {
       expect(repo.data!.memories.single.placeIds, [added.id]);
     });
 
-    testWidgets('詳細の編集で、写真を外して足せる。足した写真の名前は、外した写真と重ならない', (t) async {
+    testWidgets('詳細で写真を足すと、名前は写真ごとの ID になり、今の写真と重ならない', (t) async {
       final dir = Directory.systemTemp.createTempSync('picked');
       addTearDown(() => dir.deleteSync(recursive: true));
       final picked = File('${dir.path}/new.png')..writeAsBytesSync(_png);
@@ -436,27 +436,16 @@ void main() {
             ),
           );
       await t.pumpAndSettle();
-      await t.tap(find.byKey(const Key('memory.more')));
-      await t.pumpAndSettle();
-      await t.tap(find.byKey(const Key('memory.edit')));
-      await t.pumpAndSettle();
-
-      // 今の写真を外し、1 枚足す
-      await t.tap(find.byTooltip('外す'));
-      await t.pumpAndSettle();
-      expect(find.byKey(const Key('memory.keptPhoto.0')), findsNothing);
-      await t.tap(find.byKey(const Key('memory.addPhotos')));
-      await t.pumpAndSettle();
-      expect(find.byKey(const Key('memory.keptPhoto.0')), findsNothing);
-      await t.ensureVisible(find.byKey(const Key('memory.save')));
-      await t.tap(find.byKey(const Key('memory.save')));
+      await t.scrollUntilVisible(
+        find.byKey(const Key('memory.addPhoto')),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await t.tap(find.byKey(const Key('memory.addPhoto')));
       // 写真のコピーは実際のファイル操作なので、待つ・描き直すをくり返して終わらせる
       // (負荷が高いと遅れるので、決まった回数ではなく、写真が入れ替わるまで待つ)
       for (var i = 0; i < 100; i++) {
-        final photos = repo.data!.memories.single.photos;
-        if (photos.length == 1 && photos.single != 'photos/m1/1.png') {
-          break;
-        }
+        if (repo.data!.memories.single.photos.length == 2) break;
         await t.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 50)),
         );
@@ -464,8 +453,10 @@ void main() {
       }
       await t.pumpAndSettle();
 
-      // 名前は写真ごとの ID なので、外した写真とも、相手が足した写真とも重ならない
-      final added = repo.data!.memories.single.photos.single;
+      // 名前は写真ごとの ID なので、今の写真とも、相手が足した写真とも重ならない
+      final photos = repo.data!.memories.single.photos;
+      expect(photos.first, 'photos/m1/1.png');
+      final added = photos.last;
       expect(added, matches(RegExp(r'^photos/m1/[a-z0-9]{20}\.png$')));
       expect(File('${root.path}/$added').existsSync(), isTrue);
     });

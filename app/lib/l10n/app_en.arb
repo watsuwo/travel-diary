@@ -114,8 +114,8 @@
   "memoryDeleteTitle": "Delete the memory \"{title}\" and its photos?",
   "memoryDeleteConfirm": "It will also disappear for your partner. This can't be undone.",
   "memoryPhotoDeleteTitle": "Delete this photo?",
-  "memorySavePhotoTooltip": "Save photo",
-  "memoryPhotoSaved": "Photo saved",
+  "memorySavePhotoTooltip": "Save to device",
+  "memoryPhotoSaved": "Saved to your device as a photo from {date}",
   "memoryPhotoSaveDenied": "Couldn't save the photo. Allow adding photos in your device settings.",
   "memoryPhotoSaveFailed": "Couldn't save the photo. Please try again.",
   "memoryPhotoCounter": "{index} / {count}",
@@ -612,7 +612,6 @@
   "planSyncGoogleHint": "To sync Google Calendar, add your Google account in your device's settings.",
   "planSyncDenied": "Calendar access isn't allowed. Allow it in Settings to choose calendars.",
   "planSyncDetailNote": "Synced with your device's calendar. Changes in the original calendar update this plan.",
-  "memoryPhotosSelect": "Select",
   "memoryPhotosSelectedCount": "{count, plural, =1{1 selected} other{{count} selected}}",
   "@memoryPhotosSelectedCount": {
     "placeholders": {
@@ -624,9 +623,8 @@
   "memoryPhotosSelectAll": "Select all",
   "memoryPhotosDeselectAll": "Deselect all",
   "memoryPhotosEndSelectTooltip": "Stop selecting",
-  "memoryPhotosSave": "Save",
+  "memoryPhotosSave": "Save to device",
   "memoryPhotosShare": "Share",
-  "memorySaveAllPhotos": "Save all photos",
   "memorySharePhotoTooltip": "Share photo",
   "memoryPhotosSaving": "Saving {done} / {count}",
   "@memoryPhotosSaving": {
@@ -650,7 +648,7 @@
       }
     }
   },
-  "memoryPhotosSavedCount": "{count, plural, =1{Saved 1 photo} other{Saved {count} photos}}",
+  "memoryPhotosSavedCount": "{count, plural, =1{Saved 1 photo to your device as from {date}} other{Saved {count} photos to your device as from {date}}}",
   "@memoryPhotosSavedCount": {
     "placeholders": {
       "count": {
@@ -658,7 +656,7 @@
       }
     }
   },
-  "memoryPhotosSavedPartly": "Saved {saved}. {failed} couldn't be saved.",
+  "memoryPhotosSavedPartly": "Saved {saved} to your device. {failed} couldn't be saved.",
   "@memoryPhotosSavedPartly": {
     "placeholders": {
       "saved": {
@@ -678,6 +676,8 @@
       }
     }
   },
+  "memoryPhotosDeleteBody": "They'll be removed from your shared memory and can't be restored. Photos saved to your device stay.",
+  "memoryPhotosShareSkipped": "{count, plural, =1{1 photo couldn't be opened and wasn't shared.} other{{count} photos couldn't be opened and weren't shared.}}",
   "refreshDone": "Updated",
   "refreshOffline": "You're offline. Updates will appear when you're back online.",
   "memoryPhotosFull": "A memory can have up to {max} photos.",
@@ -689,5 +689,7 @@
   "planDetailMakeMemoryTitle": "Make it a memory?",
   "planDetailMakeMemoryBody": "Keep the day's photos as a memory for the two of you.",
   "planDetailSkipped": "You didn't go",
-  "planDetailAddPlace": "Add a place"
+  "planDetailAddPlace": "Add a place",
+  "memoryPhotosSaveCount": "{count, plural, =1{Save 1 photo to device} other{Save {count} photos to device}}",
+  "memoryPhotosSelectHint": "Tap a photo to select or deselect it."
 }

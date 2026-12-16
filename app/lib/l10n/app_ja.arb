@@ -524,13 +524,18 @@
   "@memoryPhotoDeleteTitle": {
     "description": "思い出の写真を大きく見る画面で、いま見ている 1 枚を削除する確認の見出し (説明は memoryDeleteConfirm)"
   },
-  "memorySavePhotoTooltip": "写真を保存",
+  "memorySavePhotoTooltip": "端末に保存",
   "@memorySavePhotoTooltip": {
     "description": "写真を端末の写真ライブラリに保存するボタンのツールチップ (写真を大きく見る画面)"
   },
-  "memoryPhotoSaved": "写真を保存しました",
+  "memoryPhotoSaved": "{date}の写真として、端末に保存しました",
   "@memoryPhotoSaved": {
-    "description": "写真を保存できたときの知らせ"
+    "description": "1 枚を端末の写真に保存した知らせ。{date} は思い出の日付 (「12月6日(土)」)。写真のアプリでは、この日の写真として並ぶ",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "memoryPhotoSaveDenied": "写真を保存できませんでした。端末の設定で、写真への追加を許可してください。",
   "@memoryPhotoSaveDenied": {
@@ -2895,10 +2900,6 @@
   "@planSyncDetailNote": {
     "description": "予定の詳細: 同期している予定のとき (同期した端末だけ)"
   },
-  "memoryPhotosSelect": "選択",
-  "@memoryPhotosSelect": {
-    "description": "思い出の詳細: 写真を選び始めるボタン"
-  },
   "memoryPhotosSelectedCount": "{count}枚を選択",
   "@memoryPhotosSelectedCount": {
     "description": "写真を選んでいるときの見出し",
@@ -2920,17 +2921,13 @@
   "@memoryPhotosEndSelectTooltip": {
     "description": "写真を選んでいるときの左上の ×"
   },
-  "memoryPhotosSave": "保存",
+  "memoryPhotosSave": "端末に保存",
   "@memoryPhotosSave": {
     "description": "写真を選んでいるときの下のバー: 端末に保存"
   },
   "memoryPhotosShare": "共有",
   "@memoryPhotosShare": {
     "description": "写真を選んでいるときの下のバー: 共有シートで送る"
-  },
-  "memorySaveAllPhotos": "写真をすべて保存",
-  "@memorySaveAllPhotos": {
-    "description": "思い出の詳細の「⋯」: 写真を全部端末に保存"
   },
   "memorySharePhotoTooltip": "写真を共有",
   "@memorySharePhotoTooltip": {
@@ -2960,16 +2957,19 @@
       }
     }
   },
-  "memoryPhotosSavedCount": "{count}枚を保存しました",
+  "memoryPhotosSavedCount": "{date}の写真として、{count}枚を端末に保存しました",
   "@memoryPhotosSavedCount": {
-    "description": "写真をまとめて保存し終えた知らせ",
+    "description": "写真をまとめて端末に保存し終えた知らせ。{date} は思い出の日付",
     "placeholders": {
+      "date": {
+        "type": "String"
+      },
       "count": {
         "type": "int"
       }
     }
   },
-  "memoryPhotosSavedPartly": "{saved}枚を保存しました。{failed}枚は保存できませんでした。",
+  "memoryPhotosSavedPartly": "{saved}枚を端末に保存しました。{failed}枚は保存できませんでした。",
   "@memoryPhotosSavedPartly": {
     "description": "写真をまとめて保存し、一部が保存できなかった知らせ",
     "placeholders": {
@@ -2988,6 +2988,19 @@
   "memoryPhotosDeleteTitle": "{count}枚の写真を削除しますか？",
   "@memoryPhotosDeleteTitle": {
     "description": "選んだ写真を削除する確認の見出し (説明は memoryDeleteConfirm)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryPhotosDeleteBody": "ふたりの思い出から消え、元に戻せません。端末に保存した写真は残ります。",
+  "@memoryPhotosDeleteBody": {
+    "description": "思い出の写真を削除する確認の説明 (1 枚でも何枚でも同じ)"
+  },
+  "memoryPhotosShareSkipped": "{count}枚は開けなかったため、共有していません。",
+  "@memoryPhotosShareSkipped": {
+    "description": "共有するとき、取ってこられなかった写真を飛ばした知らせ",
     "placeholders": {
       "count": {
         "type": "int"
@@ -3072,5 +3085,18 @@
   "planDetailAddPlace": "行く場所を追加",
   "@planDetailAddPlace": {
     "description": "予定の詳細: 行く場所も住所もない予定に、行く場所を足すボタン"
+  },
+  "memoryPhotosSaveCount": "{count}枚を端末に保存",
+  "@memoryPhotosSaveCount": {
+    "description": "思い出の写真を選んでいるときの、下のバーの主なボタン。選んだ枚数を端末の写真ライブラリに保存する",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryPhotosSelectHint": "写真を押すと、選んだり外したりできます。",
+  "@memoryPhotosSelectHint": {
+    "description": "思い出の写真を選んでいるときに、一覧の上に出す説明"
   }
 }

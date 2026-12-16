@@ -19,7 +19,6 @@ import 'diary_calendar.dart';
 import 'format.dart';
 import 'l10n.dart';
 import 'memory_photo_actions.dart';
-import 'memory_photo.dart';
 import 'pick_field.dart';
 import 'place_field.dart';
 import 'save_action.dart';
@@ -28,7 +27,8 @@ import 'theme.dart';
 
 /// 08 思い出にする。写真は自動で上げず、本人が選んだものだけを残す。
 /// 予定から思い出にするときは、その日の写真を候補に並べる (iOS だけ。docs/DESIGN.md の「08 思い出にする: その日の写真の候補」)。
-/// [editing] を渡すと思い出の編集になり、名前・日・行った場所・ひとこと日記だけを直す (写真は変えない)。
+/// [editing] を渡すと思い出の編集になり、名前・日付・行った場所だけを直す。写真は思い出の詳細で足し・消す
+/// (2026-12-16。前は編集でも写真を外せ、消し方が詳細と 2 通りあった)。
 /// 書きかけで閉じようとしたら、閉じてよいか聞く。
 class MakeMemoryScreen extends ConsumerStatefulWidget {
   const MakeMemoryScreen({super.key, this.fromPlan, this.editing});
@@ -53,9 +53,6 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
   late DateTime _date = _initialDate;
   late List<String> _placeIds = [..._initialPlaceIds];
   final _photos = <String>[];
-
-  /// 編集のとき、残している今の写真 (外すと減る)。
-  late final _kept = [...?widget.editing?.photos];
   var _saving = false;
 
   /// その日の写真の候補。まだ見ていなければ null。
@@ -81,7 +78,6 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
           _date != _initialDate ||
           !listEquals(_placeIds, _initialPlaceIds) ||
           _photos.isNotEmpty ||
-          _kept.length != (widget.editing?.photos.length ?? 0) ||
           _chosen.isNotEmpty);
 
   /// 写真の候補を探す日。何日も続く予定から作るときは、日付が初日のままなら期間のどの日も探す。
@@ -141,8 +137,8 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
     super.dispose();
   }
 
-  /// いま思い出に入る写真の枚数 (残す・候補から選んだ・足した)。[maxMemoryPhotos] まで。
-  int get _photoCount => _kept.length + _chosen.length + _photos.length;
+  /// いま思い出に入る写真の枚数 (候補から選んだ・足した)。[maxMemoryPhotos] まで。
+  int get _photoCount => _chosen.length + _photos.length;
 
   Future<void> _pickPhotos() async {
     final picked = await pickMemoryPhotos(context, ref, current: _photoCount);
@@ -161,8 +157,6 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
           title: _title.text.trim(),
           date: _date,
           placeIds: _placeIds,
-          keepPhotos: _kept,
-          addPhotoSources: _photos,
         );
         return;
       }
@@ -250,18 +244,13 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
               _candidateSection(context),
               _nearbyPlaces(context),
             ],
-            ...[
+            // 写真は作るときだけ選ぶ。編集では変えない (詳細でする)
+            if (!editing) ...[
               SectionHeading(l.makeMemoryPhotosHeading),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  for (final (i, path) in _kept.indexed)
-                    _RemovablePhoto(
-                      key: Key('memory.keptPhoto.$i'),
-                      onRemove: () => setState(() => _kept.removeAt(i)),
-                      child: MemoryPhoto(path),
-                    ),
                   for (final id in _chosen)
                     _RemovablePhoto(
                       key: Key('memory.chosen.$id'),
@@ -275,7 +264,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
                     ),
                   // 写真がまだなければ横いっぱいに「写真を選ぶ」と書き、あれば並びの最後に小さく置く
                   SizedBox(
-                    width: _kept.isEmpty && _photos.isEmpty && _chosen.isEmpty
+                    width: _photos.isEmpty && _chosen.isEmpty
                         ? double.infinity
                         : 96,
                     height: 96,
@@ -305,9 +294,7 @@ class _MakeMemoryScreenState extends ConsumerState<MakeMemoryScreen> {
                             const Icon(Icons.add_a_photo_outlined),
                             const SizedBox(height: 6),
                             Text(
-                              _kept.isEmpty &&
-                                      _photos.isEmpty &&
-                                      _chosen.isEmpty
+                              _photos.isEmpty && _chosen.isEmpty
                                   ? l.makeMemoryPickPhotos
                                   : l.makeMemoryAddMore,
                               textAlign: TextAlign.center,
