@@ -3810,7 +3810,7 @@ abstract class AppLocalizations {
   /// 画面を引っ張って更新したとき、サーバーに届かなかった
   ///
   /// In ja, this message translates to:
-  /// **'通信できません。つながると、自動で最新になります。'**
+  /// **'インターネットにつながっていません。つながったら、自動で最新になります。'**
   String get refreshOffline;
 
   /// 思い出の写真が上限に達していて、もう足せないときの知らせ
@@ -3834,7 +3834,7 @@ abstract class AppLocalizations {
   /// 思い出の写真の一部を、まだ送れていないときの説明
   ///
   /// In ja, this message translates to:
-  /// **'送れていない写真が{count}枚あります。つながると送ります。'**
+  /// **'インターネットにつながっていないため、{count}枚の写真をまだ送れていません。つながったら、自動で送ります。'**
   String memoryPhotosStalled(int count);
 
   /// 予定の詳細: だれが予定を入れたか (名前か「自分」)
@@ -3884,6 +3884,54 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'写真を押すと、選んだり外したりできます。'**
   String get memoryPhotosSelectHint;
+
+  /// 選んだ写真を縮めて思い出に入れているあいだ (写真がまだ並んでいない)
+  ///
+  /// In ja, this message translates to:
+  /// **'写真を準備しています'**
+  String get memoryPhotosImporting;
+
+  /// 足した写真を全部送り終わったときの知らせ (3 秒で消える)
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}枚を送りました'**
+  String memoryPhotosSent(int count);
+
+  /// 消した写真のことを、サーバーに伝えているあいだ
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}枚を削除しています'**
+  String memoryPhotosDeleting(int count);
+
+  /// 消した写真のことが、サーバーに届いたときの知らせ (3 秒で消える)
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}枚を削除しました'**
+  String memoryPhotosDeleted(int count);
+
+  /// 消したことが、しばらくサーバーに届かないとき (圏外など)
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}枚を削除しました。インターネットにつながったら、相手の端末からも消えます。'**
+  String memoryPhotosDeleteStalled(int count);
+
+  /// まだ相手に届いていない写真の読み上げ。label は「写真 3/30」など
+  ///
+  /// In ja, this message translates to:
+  /// **'{label}、送っています'**
+  String memoryPhotoUnsent(String label);
+
+  /// ホームから思い出に写真を足したときの知らせ
+  ///
+  /// In ja, this message translates to:
+  /// **'「{title}」に{count}枚を追加しました'**
+  String memoryPhotosAdded(String title, int count);
+
+  /// 写真を足した知らせのボタン。押すと思い出の詳細を開く
+  ///
+  /// In ja, this message translates to:
+  /// **'見る'**
+  String get memoryPhotosAddedView;
 }
 
 class _AppLocalizationsDelegate

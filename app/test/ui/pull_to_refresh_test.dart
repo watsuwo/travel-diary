@@ -72,7 +72,7 @@ void main() {
 
     repo.reachable = false;
     await pull(t);
-    expect(find.text('通信できません。つながると、自動で最新になります。'), findsOneWidget);
+    expect(find.text('インターネットにつながっていません。つながったら、自動で最新になります。'), findsOneWidget);
   });
 
   testWidgets('思い出を引っ張ると、開けなかった写真だけを取り直す', (t) async {
@@ -197,7 +197,7 @@ void main() {
     await t.pumpWidget(testApp(testOverrides(repo: repo)));
     await t.pumpAndSettle();
     await pull(t);
-    expect(find.text('通信できません。つながると、自動で最新になります。'), findsOneWidget);
+    expect(find.text('インターネットにつながっていません。つながったら、自動で最新になります。'), findsOneWidget);
     expect(haptics, contains('HapticFeedbackType.heavyImpact'));
   });
 }

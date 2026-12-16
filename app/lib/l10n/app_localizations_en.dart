@@ -2351,7 +2351,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get refreshOffline =>
-      'You\'re offline. Updates will appear when you\'re back online.';
+      'You\'re not connected to the internet. Updates will appear automatically once you\'re connected.';
 
   @override
   String memoryPhotosFull(int max) {
@@ -2376,7 +2376,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$count photos haven\'t been sent yet',
       one: '1 photo hasn\'t been sent yet',
     );
-    return '$_temp0. They\'ll be sent when you\'re online.';
+    return '$_temp0 because you\'re not connected to the internet. They\'ll be sent automatically once you\'re connected.';
   }
 
   @override
@@ -2413,4 +2413,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memoryPhotosSelectHint => 'Tap a photo to select or deselect it.';
+
+  @override
+  String get memoryPhotosImporting => 'Preparing photos';
+
+  @override
+  String memoryPhotosSent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sent $count photos',
+      one: 'Sent 1 photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String memoryPhotosDeleting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Deleting $count photos',
+      one: 'Deleting 1 photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String memoryPhotosDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Deleted $count photos',
+      one: 'Deleted 1 photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String memoryPhotosDeleteStalled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Deleted $count photos',
+      one: 'Deleted 1 photo',
+    );
+    return '$_temp0. They\'ll be removed from your partner\'s device once you\'re connected to the internet.';
+  }
+
+  @override
+  String memoryPhotoUnsent(String label) {
+    return '$label, sending';
+  }
+
+  @override
+  String memoryPhotosAdded(String title, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Added $count photos to \"$title\"',
+      one: 'Added 1 photo to \"$title\"',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryPhotosAddedView => 'View';
 }

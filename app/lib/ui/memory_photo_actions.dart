@@ -10,6 +10,7 @@ import '../data/photo_picker.dart';
 import '../data/share_files.dart';
 import '../domain/models.dart';
 import '../state/app_controller.dart';
+import '../state/photo_activity.dart';
 import 'format.dart';
 import 'l10n.dart';
 
@@ -35,6 +36,49 @@ Future<List<String>> pickMemoryPhotos(
   if (picked.length <= room) return picked;
   tell(l.memoryPhotosTrimmed(maxMemoryPhotos, room));
   return picked.take(room).toList();
+}
+
+/// 写真を選んで、思い出 [memoryId] に足す (docs/DESIGN.md「10 思い出の写真: 足す・消すときの進み具合」)。
+/// 選ぶ画面を開いたときから、写真が並ぶまで「写真を準備しています」を出す (選ぶ画面に隠れて見えないが、
+/// 閉じたあと、写真を縮めて取り込むあいだ見える)。写真が並んだら返す (サーバーに届くのは待たない)。
+/// 足した枚数を返す (何も選ばなかったら 0)。
+Future<int> addPhotosToMemory(
+  BuildContext context,
+  WidgetRef ref,
+  String memoryId,
+) async {
+  final memory = ref.read(appControllerProvider).value?.memoryById(memoryId);
+  if (memory == null) return 0;
+  final endPreparing = ref
+      .read(photoActivityProvider.notifier)
+      .startPreparing(memoryId);
+  try {
+    final picked = await pickMemoryPhotos(
+      context,
+      ref,
+      current: memory.photos.length,
+    );
+    if (picked.isEmpty) return 0;
+    // 選んでいるあいだに相手が変えたかもしれないので、今の思い出に足す
+    final current = ref.read(appControllerProvider).value?.memoryById(memoryId);
+    if (current == null) return 0;
+    final shown = Completer<void>();
+    final write = ref
+        .read(appControllerProvider.notifier)
+        .addMemoryPhotos(current, picked, onLocal: shown.complete);
+    await Future.any([shown.future, write]);
+    // サーバーに届くのは待たない (圏外でも画面を止めない)。失敗は今までどおり外に知らせる
+    unawaited(
+      write.then(
+        (_) {},
+        onError: (Object e, StackTrace s) =>
+            Zone.current.handleUncaughtError(e, s),
+      ),
+    );
+    return picked.length;
+  } finally {
+    endPreparing();
+  }
 }
 
 /// 端末に保存する写真の日時。思い出の日の正午から、思い出の中の順に 1 秒ずつずらす
