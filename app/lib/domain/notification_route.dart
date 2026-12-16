@@ -51,5 +51,5 @@ class const EventsRoute() extends NotificationRoute;
 /// 今日の質問に答える (相手が答えた、の通知から)。もう答えていれば、これまでの質問。
 class const AnswerRoute() extends NotificationRoute;
 
-/// 11 これまでの質問 (答え合わせができた、の通知から。いちばん上がその質問)。
+/// 11 これまでの質問 (お互いの答えを見られます、の通知から。いちばん上がその質問)。
 class const QuestionsRoute() extends NotificationRoute;

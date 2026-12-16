@@ -294,7 +294,7 @@ export function routeFor(kind: NotificationKind, ids: { placeId?: string; date?:
       // 今日の質問に答える画面 (もう答えていれば、アプリがこれまでの質問を開く)
       return 'answer';
     case 'revealed':
-      // 答え合わせ。これまでの質問の、いちばん上に出る
+      // お互いの答え。これまでの質問の、いちばん上に出る
       return 'questions';
     case 'deletionSoon':
       return 'export';
