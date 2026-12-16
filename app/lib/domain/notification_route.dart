@@ -1,5 +1,5 @@
 // 通知を押したときに開く画面。サーバー (firebase/functions/src/notify.ts の routeFor) が data.route に書く文字列を読む。
-import 'busy_days.dart';
+import 'day_keys.dart';
 
 sealed class NotificationRoute {
   const NotificationRoute();

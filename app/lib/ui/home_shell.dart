@@ -9,7 +9,6 @@ import '../domain/notification_route.dart';
 import '../domain/questions.dart';
 import '../state/app_controller.dart';
 import '../state/home_navigation.dart';
-import '../state/calendar_sync_controller.dart';
 import '../state/plan_sync_controller.dart';
 import '../state/notification_controller.dart';
 
@@ -73,10 +72,8 @@ class HomeShellState extends ConsumerState<HomeShell> {
   @override
   void initState() {
     super.initState();
-    // 端末カレンダーの読み取りがオンなら、開いたときに「予定あり」の日を作り直す
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      ref.read(calendarSyncProvider.notifier).sync();
       // 予定の同期がオンなら、選んだカレンダーの予定を写す
       ref.read(planSyncProvider.notifier).sync();
       // 前に上げられなかった写真 (圏外・アプリを閉じた・鍵がなかった) を上げ直す
@@ -93,7 +90,6 @@ class HomeShellState extends ConsumerState<HomeShell> {
         .listen((r) => openRoute(NotificationRoute.parse(r)));
     _lifecycle = AppLifecycleListener(
       onResume: () {
-        ref.read(calendarSyncProvider.notifier).sync();
         ref.read(planSyncProvider.notifier).sync();
         unawaited(ref.read(photoStoreProvider).retryUploads());
       },

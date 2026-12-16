@@ -289,26 +289,15 @@ void main() {
     );
   });
 
-  test('ふたりの「予定あり」の日を保存し、読み戻せる', () {
-    final data = AppData(
-      uid: 'me',
-      busy: {
-        'me': {DateTime(2024, 5, 5), DateTime(2024, 5, 4)},
-        'you': {DateTime(2024, 5, 11)},
+  test('前の版で保存した「予定あり」(busy) が残っていても読める', () {
+    final back = AppData.fromJson({
+      'uid': 'me',
+      'busy': {
+        'me': ['2024-05-04'],
       },
-    );
-    final json = data.toJson();
-    expect(json['busy'], {
-      'me': ['2024-05-04', '2024-05-05'],
-      'you': ['2024-05-11'],
     });
-    final back = AppData.fromJson(json);
-    expect(back.busy, data.busy);
-    expect(back.busyDays, {
-      DateTime(2024, 5, 4),
-      DateTime(2024, 5, 5),
-      DateTime(2024, 5, 11),
-    });
+    expect(back.uid, 'me');
+    expect(back.toJson().containsKey('busy'), isFalse);
   });
 
   test('招待コードは発行から 24 時間で期限が切れる。発行した時刻が決まっていないペアは切れているとみなす', () {

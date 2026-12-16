@@ -576,7 +576,10 @@ void main() {
         createdBy: saki.uid,
       ),
     );
-    await saki.repo.setBusyDays({DateTime(2024, 5, 5)});
+    // 「予定あり」は 2026-12-16 にアプリから外したが、古い版が書くことがあるので、ルールで守れているかを確かめる
+    await saki.db.doc('pairs/${pair.id}/busy/${saki.uid}').set({
+      'days': ['2024-05-05'],
+    });
     await saki.repo.answerQuestion(
       Answer(
         questionId: 'q001',
@@ -592,7 +595,6 @@ void main() {
           d.plans.length == 1 &&
           d.memories.length == 1 &&
           d.specialDays.length == 1 &&
-          d.busy.containsKey(saki.uid) &&
           d.questionProgress.containsKey('q001'),
       reason: 'ペアの相手には届く (届かないせいで下が通るのではないことを確かめる)',
     );
@@ -607,7 +609,6 @@ void main() {
     expect(eve.now.plans, isEmpty);
     expect(eve.now.memories, isEmpty);
     expect(eve.now.specialDays, isEmpty);
-    expect(eve.now.busy, isEmpty);
     expect(eve.now.answers, isEmpty);
     expect(eve.now.questionProgress, isEmpty);
     // さきの画面にも、イブのものは出ない
@@ -938,11 +939,14 @@ void main() {
         createdBy: saki.uid,
       ),
     );
-    await saki.repo.setBusyDays({DateTime(2024, 5, 5)});
+    // 古い版が書いた「予定あり」も、アカウントの削除で消える
+    await saki.db.doc('pairs/${pair.id}/busy/${saki.uid}').set({
+      'days': ['2024-05-05'],
+    });
     await kenta.repo.addPlace(place(kenta, 'kentaPlace'));
     await kenta.until((d) => d.places.length == 2, reason: 'さきの場所が届く');
     await saki.until((d) => d.places.length == 2, reason: 'けんたの場所が届く');
-    await kenta.until((d) => d.plans.length == 1 && d.busy.isNotEmpty);
+    await kenta.until((d) => d.plans.length == 1);
     final sakiUid = saki.uid;
 
     await FirebaseFunctions.instanceFor(
@@ -952,13 +956,10 @@ void main() {
 
     // けんたの側: ペアは、さきが解除したことになり、さきの投稿・呼び名は消え、けんたの場所は残る
     await kenta.until(
-      (d) =>
-          d.pair!.isUnpaired &&
-          d.places.length == 1 &&
-          d.plans.isEmpty &&
-          d.busy.isEmpty,
+      (d) => d.pair!.isUnpaired && d.places.length == 1 && d.plans.isEmpty,
       reason: 'さきの投稿が消える',
     );
+    expect(await adminGet('pairs/${pair.id}/busy/$sakiUid'), isNull);
     expect(kenta.now.pair!.unpairedBy, sakiUid);
     expect(kenta.now.pair!.names.containsKey(sakiUid), isFalse);
     expect(kenta.now.places.single.id, 'kentaPlace');
@@ -997,16 +998,19 @@ void main() {
     saki.streamErrors.clear();
   });
 
-  testWidgets('「予定あり」の日は自分の分だけ書け、相手に届く。null で消す', (t) async {
+  testWidgets('「予定あり」(古い版だけが書く) は自分の分だけ書け、ペアの 2 人が読める', (t) async {
     final (saki, kenta, pair) = await paired();
-    await saki.repo.setBusyDays({DateTime(2024, 5, 5), DateTime(2024, 5, 4)});
-    await kenta.until((d) => d.busy[saki.uid]?.length == 2);
-    expect(kenta.now.busy[saki.uid], {
-      DateTime(2024, 5, 4),
-      DateTime(2024, 5, 5),
+    final sakiBusy = saki.db.doc('pairs/${pair.id}/busy/${saki.uid}');
+    await sakiBusy.set({
+      'days': ['2024-05-04', '2024-05-05'],
     });
+    const server = GetOptions(source: Source.server);
+    final read = await kenta.db
+        .doc('pairs/${pair.id}/busy/${saki.uid}')
+        .get(server);
+    expect(read.data()!['days'], ['2024-05-04', '2024-05-05']);
 
-    // 相手の分の文書は書けない (アプリは書かないが、ルールが止めることを確かめる)
+    // 相手の分の文書は書けない
     await expectLater(
       kenta.db.doc('pairs/${pair.id}/busy/${saki.uid}').set({
         'days': <String>[],
@@ -1019,13 +1023,7 @@ void main() {
         ),
       ),
     );
-
-    await kenta.repo.setBusyDays({DateTime(2024, 5, 11)});
-    await saki.repo.setBusyDays(null);
-    await saki.until(
-      (d) => d.busy.length == 1 && d.busy.containsKey(kenta.uid),
-    );
-    await kenta.until((d) => !d.busy.containsKey(saki.uid));
+    await sakiBusy.delete();
   });
 
   testWidgets('答え合わせ: 相手の答えは自分が答えるまで読めず、ふたりとも答えると両方に届く', (t) async {

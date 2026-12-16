@@ -77,6 +77,7 @@ class PlanSyncController extends Notifier<PlanSyncState> {
         links: state.links,
         ignored: state.ignored,
         plans: data.plans,
+        memories: data.memories,
         today: today,
       );
       final links = {...result.links};

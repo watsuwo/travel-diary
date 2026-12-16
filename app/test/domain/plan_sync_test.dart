@@ -43,6 +43,7 @@ PlanSyncResult run({
   Map<String, SyncLink> links = const {},
   Set<String> ignored = const {},
   List<Plan> plans = const [],
+  List<Memory> memories = const [],
   Set<String> selected = const {'date'},
   int maxAdds = maxSyncAddsPerRun,
 }) => planSync(
@@ -51,6 +52,7 @@ PlanSyncResult run({
   links: links,
   ignored: ignored,
   plans: plans,
+  memories: memories,
   today: today,
   maxAdds: maxAdds,
 );
@@ -81,26 +83,83 @@ void main() {
     expect(r.links['a'], link('p1', e));
   });
 
-  test('元が変わったら上書きする', () {
+  test('元が変わったら、変わった項目だけを上書きする。アプリで直したほかの項目・行きたい場所・行かなかったは残す', () {
     final before = ev('a', '水族館', DateTime(2024, 5, 4), time: '13:00');
     final after = ev('a', '水族館', DateTime(2024, 5, 4), time: '15:00');
-    final p = plan('p1', '水族館', DateTime(2024, 5, 4), time: '13:00');
+    // アプリで名前を直し、行きたい場所を付け、「行かなかった」にしてある
+    final p = Plan(
+      id: 'p1',
+      title: '水族館 (イルカショー)',
+      date: DateTime(2024, 5, 4),
+      startTime: '13:00',
+      createdBy: 'you',
+      createdAt: today,
+      updatedAt: today,
+      placeIds: const ['place1'],
+      address: '江ノ島',
+      skipped: true,
+    );
     final r = run(
       events: [after],
       links: {'a': link('p1', before)},
       plans: [p],
     );
-    expect(r.updates.single.$1, p);
-    expect(r.updates.single.$2, after);
+    final u = r.updates.single;
+    expect(u.id, 'p1');
+    expect(u.startTime, '15:00');
+    expect(u.title, '水族館 (イルカショー)');
+    expect(u.date, DateTime(2024, 5, 4));
+    expect(u.placeIds, ['place1']);
+    expect(u.address, '江ノ島');
+    expect(u.skipped, isTrue);
+    expect(u.createdBy, 'you');
     expect(r.links['a']!.fingerprint, syncFingerprint(after));
+  });
+
+  test('元で日付を動かしたら、初日と最後の日をいっしょに直す', () {
+    final before = ev(
+      'a',
+      '旅行',
+      DateTime(2024, 5, 4),
+      lastDay: DateTime(2024, 5, 5),
+    );
+    final after = ev(
+      'a',
+      '旅行',
+      DateTime(2024, 5, 11),
+      lastDay: DateTime(2024, 5, 12),
+    );
+    final r = run(
+      events: [after],
+      links: {'a': link('p1', before)},
+      plans: [plan('p1', '旅行', DateTime(2024, 5, 4))],
+    );
+    expect(r.updates.single.date, DateTime(2024, 5, 11));
+    expect(r.updates.single.lastDay, DateTime(2024, 5, 12));
+  });
+
+  test('前の記録が読めない形なら、写す項目を全部上書きする', () {
+    final after = ev('a', '水族館', DateTime(2024, 5, 4), time: '15:00');
+    final r = run(
+      events: [after],
+      links: {
+        'a': const SyncLink(planId: 'p1', calendarId: 'date', fingerprint: 'x'),
+      },
+      plans: [plan('p1', '別の名前', DateTime(2024, 5, 3))],
+    );
+    expect(r.updates.single.title, '水族館');
+    expect(r.updates.single.date, DateTime(2024, 5, 4));
+    expect(r.updates.single.startTime, '15:00');
   });
 
   test('元で消したこれからの予定は消す。過ぎた予定・チェックを外したカレンダーの予定は消さずに結び付けを外す', () {
     final future = ev('a', '水族館', DateTime(2024, 5, 4));
     final past = ev('b', '映画', DateTime(2024, 4, 20));
     final other = ev('c', '仕事', DateTime(2024, 5, 8), calendar: 'work');
+    // 同じカレンダーに、ほかの予定は読めている
+    final kept = ev('k', '映画', DateTime(2024, 6, 1));
     final r = run(
-      events: const [],
+      events: [kept],
       links: {
         'a': link('p1', future),
         'b': link('p2', past),
@@ -113,7 +172,51 @@ void main() {
       ],
     );
     expect(r.deletes, ['p1']);
-    expect(r.links, isEmpty);
+    expect(r.links.keys, isNot(contains(anyOf('a', 'b', 'c'))));
+  });
+
+  test('カレンダーから予定が 1 つも読めなかったときは、消さずに結び付けを残す (読み込みの途中かもしれない)', () {
+    final e = ev('a', '水族館', DateTime(2024, 5, 4));
+    final r = run(
+      events: const [],
+      links: {'a': link('p1', e)},
+      plans: [plan('p1', '水族館', DateTime(2024, 5, 4))],
+    );
+    expect(r.deletes, isEmpty);
+    expect(r.links['a'], link('p1', e));
+  });
+
+  test('行きたい場所を付けた・思い出にした予定は、元で消しても消さずに結び付けを外す', () {
+    final withPlace = ev('a', '水族館', DateTime(2024, 5, 4));
+    final withMemory = ev('b', '花火', DateTime(2024, 5, 1));
+    final kept = ev('k', '映画', DateTime(2024, 6, 1));
+    final p1 = Plan(
+      id: 'p1',
+      title: '水族館',
+      date: DateTime(2024, 5, 4),
+      createdBy: 'you',
+      createdAt: today,
+      updatedAt: today,
+      placeIds: const ['place1'],
+    );
+    final r = run(
+      events: [kept],
+      links: {'a': link('p1', withPlace), 'b': link('p2', withMemory)},
+      plans: [p1, plan('p2', '花火', DateTime(2024, 5, 1))],
+      memories: [
+        Memory(
+          id: 'm1',
+          title: '花火',
+          date: DateTime(2024, 5, 1),
+          createdBy: 'me',
+          createdAt: today,
+          updatedAt: today,
+          planId: 'p2',
+        ),
+      ],
+    );
+    expect(r.deletes, isEmpty);
+    expect(r.links.keys, isNot(contains(anyOf('a', 'b'))));
   });
 
   test('アプリで消した予定は、また足さない', () {

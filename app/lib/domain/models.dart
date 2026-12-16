@@ -1,6 +1,6 @@
 // アプリのデータ。設計書の 3 つの柱 (行きたい場所・予定・思い出) とペア。
 // JSON の項目名は保存データの形 (firebase/firestore.rules と合わせる)。
-import 'busy_days.dart';
+import 'day_keys.dart';
 
 /// 日付だけを扱う (時刻は 0 時にそろえる)。予定・記念日・思い出の日付に使う。
 DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
@@ -662,10 +662,6 @@ class const AppData({
   /// 付き合った日のほかの記念日 (誕生日など)。
   final List<SpecialDay> specialDays = const [],
 
-  /// ふたりそれぞれの「予定あり」の日 (uid → 日付)。端末カレンダーの読み取りをオンにした人の分だけある。
-  /// 日付だけで、予定の中身は持たない (docs/PRODUCT.md「カレンダーの作り方」)。
-  final Map<String, Set<DateTime>> busy = const {},
-
   /// 今日の質問の答え。自分の答えと、自分も答えたあとで見られるようになった相手の答え。
   final List<Answer> answers = const [],
 
@@ -673,9 +669,6 @@ class const AppData({
   /// 相手も読めるので、「相手はもう答えました」を出せる。
   final Map<String, Map<String, DateTime>> questionProgress = const {},
 }) {
-  /// ふたりのどちらかに「予定あり」の日。
-  Set<DateTime> get busyDays => {for (final days in busy.values) ...days};
-
   /// その ID の行きたい場所。消えていれば (相手が消したときなど) null。
   /// ID の表は、一覧ごとに 1 回だけ作って覚えておく (1 件探すたびに一覧を頭から見ない)。
   Place? placeById(String? id) => id == null
@@ -700,7 +693,6 @@ class const AppData({
     List<Plan>? plans,
     List<Memory>? memories,
     List<SpecialDay>? specialDays,
-    Map<String, Set<DateTime>>? busy,
     List<Answer>? answers,
     Map<String, Map<String, DateTime>>? questionProgress,
   }) => AppData(
@@ -710,7 +702,6 @@ class const AppData({
     plans: plans ?? this.plans,
     memories: memories ?? this.memories,
     specialDays: specialDays ?? this.specialDays,
-    busy: busy ?? this.busy,
     answers: answers ?? this.answers,
     questionProgress: questionProgress ?? this.questionProgress,
   );
@@ -723,10 +714,6 @@ class const AppData({
     'plans': [for (final p in plans) p.toJson()],
     'memories': [for (final m in memories) m.toJson()],
     'specialDays': [for (final d in specialDays) d.toJson()],
-    'busy': {
-      for (final MapEntry(:key, :value) in busy.entries)
-        key: [for (final d in value) ymd(d)]..sort(),
-    },
     'answers': [for (final a in answers) a.toJson()],
     'questionProgress': {
       for (final MapEntry(:key, :value) in questionProgress.entries)
@@ -747,11 +734,6 @@ class const AppData({
       plans: list('plans', Plan.fromJson),
       memories: list('memories', Memory.fromJson),
       specialDays: list('specialDays', SpecialDay.fromJson),
-      busy: {
-        for (final MapEntry(:key, :value)
-            in (j['busy'] as Map<String, Object?>? ?? const {}).entries)
-          key: busyDaysFromJson(value),
-      },
       answers: list('answers', Answer.fromJson),
       questionProgress: {
         for (final MapEntry(:key, :value)

@@ -25,10 +25,6 @@ void main() {
           place('old', '古い店', 'me', 1),
           place('new', '海辺のカフェ', 'you', 20),
         ],
-        // 5/4 (土) は端末カレンダーで予定あり
-        busy: {
-          'you': {DateTime(2024, 5, 4)},
-        },
       ),
     );
     await t.pumpWidget(testApp(testOverrides(repo: repo)));
@@ -37,7 +33,7 @@ void main() {
     expect(find.text('次はどこ行く？'), findsOneWidget);
     expect(
       find.byWidgetPredicate(
-        (w) => w is Text && w.data?.replaceAll('\u2060', '') == '5月5日(日)は予定なし',
+        (w) => w is Text && w.data?.replaceAll('\u2060', '') == '5月4日(土)は予定なし',
       ),
       findsOneWidget,
     );
@@ -54,8 +50,8 @@ void main() {
     final plan = repo.data!.plans.single;
     expect(plan.title, '古い店');
     expect(plan.firstPlaceId, 'old');
-    expect(plan.date, DateTime(2024, 5, 5));
-    expect(find.text('5月5日(日)の予定に入れました'), findsOneWidget);
+    expect(plan.date, DateTime(2024, 5, 4));
+    expect(find.text('5月4日(土)の予定に入れました'), findsOneWidget);
     // 予定が入ったので、面は次のおでかけになる
     expect(find.byKey(const Key('home.nextPlan')), findsOneWidget);
 

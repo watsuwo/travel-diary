@@ -232,9 +232,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get calendarOpenMemoryTooltip => '思い出を見る';
 
   @override
-  String get calendarLegendBusy => '予定あり';
-
-  @override
   String get calendarToday => '今日';
 
   @override
@@ -684,28 +681,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mapPickClear => '位置を外す';
 
   @override
-  String get calendarSyncTitle => '端末のカレンダーを使う';
-
-  @override
-  String get calendarSyncSubtitle => '予定のある日だけを相手と共有し、空き日の提案に使います。名前や時間は送りません。';
-
-  @override
   String get calendarSyncDenied => 'カレンダーへのアクセスが許可されていません';
 
   @override
   String get calendarSyncOpenSettings => '設定を開く';
 
   @override
-  String get calendarPickTitle => '読むカレンダー';
-
-  @override
-  String get calendarPickHint => 'チェックしたカレンダーに予定がある日を「予定あり」にします。';
-
-  @override
   String get calendarPickFailed => 'カレンダーを読めませんでした。時間をおいて、もう一度開いてください。';
-
-  @override
-  String get datePickUsesCalendars => 'ふたりの端末のカレンダーで予定がある日は除いています。';
 
   @override
   String get accountTitle => 'アカウント';

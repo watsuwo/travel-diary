@@ -274,8 +274,8 @@ void registerS(IntegrationTestWidgetsFlutterBinding b) {
   });
   catalogTest(b, 'S08', (c) async {
     await settings(c, calendar: FakeCalendarSource(access: true));
-    await c.tapKey('settings.calendarSync');
-    await c.tapKey('settings.calendarPick');
+    // 2026-12-16 に「読むカレンダー」(予定あり) をやめたので、予定の同期のカレンダーを選ぶ画面
+    await c.tapKey('settings.planSync');
     await c.shot('S08');
   });
   catalogTest(b, 'S09', (c) async {

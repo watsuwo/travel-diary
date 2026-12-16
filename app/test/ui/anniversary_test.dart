@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/domain/models.dart';
 
 import '../support/fakes.dart';
-import 'calendar_sync_test.dart' show openSettings, tapTile;
+import '../support/settings.dart';
 import '../support/finders.dart';
 
 void main() {
