@@ -435,12 +435,6 @@ abstract class AppLocalizations {
   /// **'思い出を見る'**
   String get calendarOpenMemoryTooltip;
 
-  /// カレンダーの点の凡例と読み上げ: どちらかの端末カレンダーに予定がある日 (中身は出さない)
-  ///
-  /// In ja, this message translates to:
-  /// **'予定あり'**
-  String get calendarLegendBusy;
-
   /// カレンダーの日付の読み上げで、今日であることを伝える
   ///
   /// In ja, this message translates to:
@@ -1209,18 +1203,6 @@ abstract class AppLocalizations {
   /// **'位置を外す'**
   String get mapPickClear;
 
-  /// 設定: 端末カレンダーの読み取りのスイッチ
-  ///
-  /// In ja, this message translates to:
-  /// **'端末のカレンダーを使う'**
-  String get calendarSyncTitle;
-
-  /// 設定: 端末カレンダーの読み取りの説明
-  ///
-  /// In ja, this message translates to:
-  /// **'予定のある日だけを相手と共有し、空き日の提案に使います。名前や時間は送りません。'**
-  String get calendarSyncSubtitle;
-
   /// カレンダーの許可がないときの知らせ (画面の下に一瞬出るもの)
   ///
   /// In ja, this message translates to:
@@ -1233,29 +1215,11 @@ abstract class AppLocalizations {
   /// **'設定を開く'**
   String get calendarSyncOpenSettings;
 
-  /// 読むカレンダーを選ぶ画面の見出し
-  ///
-  /// In ja, this message translates to:
-  /// **'読むカレンダー'**
-  String get calendarPickTitle;
-
-  /// 読むカレンダーを選ぶ画面の説明
-  ///
-  /// In ja, this message translates to:
-  /// **'チェックしたカレンダーに予定がある日を「予定あり」にします。'**
-  String get calendarPickHint;
-
   /// カレンダーの一覧を読めなかったとき
   ///
   /// In ja, this message translates to:
   /// **'カレンダーを読めませんでした。時間をおいて、もう一度開いてください。'**
   String get calendarPickFailed;
-
-  /// 日付を選ぶ画面: 端末カレンダーの予定ありの日を除いていることの説明
-  ///
-  /// In ja, this message translates to:
-  /// **'ふたりの端末のカレンダーで予定がある日は除いています。'**
-  String get datePickUsesCalendars;
 
   /// 設定: アカウントの画面の見出し
   ///

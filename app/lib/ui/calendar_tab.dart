@@ -198,10 +198,9 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
               },
               planLinks: planLinks,
               anniversaryDays: anniversaryDays.keys.toSet(),
-              busyDays: data.busyDays,
               onSelect: _select,
             ),
-            _Legend(showBusy: data.busy.isNotEmpty),
+            const _Legend(),
             // 表示している月の予定と思い出を、日付順で並べる。今後の予定はホームに出るので、
             // ここは主に「その月に何をしたか」を振り返るのに使う (2026-12-10)
             SectionHeading(l.calendarMonthPlans(formatMonth(l, _month))),
@@ -586,12 +585,10 @@ class _DayEntries extends StatelessWidget {
   }
 }
 
-/// 点の凡例。予定ありは、端末カレンダーの読み取りをオンにした人がいるときだけ出す。
+/// 点の凡例。
 /// 点そのものは読み上げない (日付ごとに意味を読むので)。
 class _Legend extends StatelessWidget {
-  const _Legend({required this.showBusy});
-
-  final bool showBusy;
+  const _Legend();
 
   @override
   Widget build(BuildContext context) {
@@ -599,7 +596,7 @@ class _Legend extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final style = Theme.of(context).textTheme.labelSmall
         ?.copyWith(color: scheme.onSurfaceVariant);
-    // 月の表と同じ形 (薄く塗った四角に印) を、同じ大きさで並べる。予定は青緑、記念日はローズ。予定ありは灰色の輪だけ
+    // 月の表と同じ形 (薄く塗った四角に印) を、同じ大きさで並べる。予定は青緑、記念日はローズ
     const size = 6.0;
     // 印は四角の真ん中に置く
     Widget swatch(Color fill, Widget mark) => Container(
@@ -644,11 +641,6 @@ class _Legend extends StatelessWidget {
               ),
               l.calendarLegendSpecial,
             ),
-            if (showBusy)
-              item(
-                CalendarDot.busy(scheme.outline, size: size),
-                l.calendarLegendBusy,
-              ),
           ],
         ),
       ),

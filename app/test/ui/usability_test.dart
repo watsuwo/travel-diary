@@ -129,12 +129,7 @@ void main() {
     usePhone(t);
     final handle = t.ensureSemantics();
     final repo = MemoryAppRepository(
-      seededData().copyWith(
-        plans: [plan('水族館', DateTime(2024, 5, 1))],
-        busy: {
-          'you': {DateTime(2024, 5, 4)},
-        },
-      ),
+      seededData().copyWith(plans: [plan('水族館', DateTime(2024, 5, 1))]),
     );
     await t.pumpWidget(testApp(testOverrides(repo: repo)));
     await t.pumpAndSettle();
@@ -154,15 +149,14 @@ void main() {
     expect(
       t.getSemantics(find.byKey(const Key('calendar.day.5-4'))),
       matchesSemantics(
-        label: '5月4日(土)・祝日: みどりの日・予定あり',
+        label: '5月4日(土)・祝日: みどりの日',
         isButton: true,
         hasSelectedState: true,
         hasTapAction: true,
       ),
     );
-    // 予定ありの人がいるので、凡例に予定ありも出る
     final legend = find.byKey(const Key('calendar.legend'));
-    for (final text in ['ふたりの予定', '記念日', '予定あり']) {
+    for (final text in ['ふたりの予定', '記念日']) {
       expect(
         find.descendant(of: legend, matching: find.text(text)),
         findsOneWidget,
@@ -171,32 +165,9 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('だれも端末カレンダーを読んでいなければ、凡例に予定ありを出さない', (t) async {
-    usePhone(t);
-    final repo = MemoryAppRepository(seededData());
-    await t.pumpWidget(testApp(testOverrides(repo: repo)));
-    await t.pumpAndSettle();
-    await openTab(t, 'カレンダー');
-
-    final legend = find.byKey(const Key('calendar.legend'));
-    expect(
-      find.descendant(of: legend, matching: find.text('ふたりの予定')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: legend, matching: find.text('予定あり')),
-      findsNothing,
-    );
-  });
-
   testWidgets('文字をいちばん大きくしても、カレンダーの日付がはみ出さない', (t) async {
     final repo = MemoryAppRepository(
-      seededData().copyWith(
-        plans: [plan('水族館', DateTime(2024, 5, 1))],
-        busy: {
-          'you': {DateTime(2024, 5, 1)},
-        },
-      ),
+      seededData().copyWith(plans: [plan('水族館', DateTime(2024, 5, 1))]),
     );
     t.platformDispatcher.textScaleFactorTestValue = 2.0;
     addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);

@@ -282,10 +282,6 @@
   "@calendarOpenMemoryTooltip": {
     "description": "07 カレンダーの一覧: 予定から作った思い出の写真 (押すと思い出の詳細) の読み上げ"
   },
-  "calendarLegendBusy": "予定あり",
-  "@calendarLegendBusy": {
-    "description": "カレンダーの点の凡例と読み上げ: どちらかの端末カレンダーに予定がある日 (中身は出さない)"
-  },
   "calendarToday": "今日",
   "@calendarToday": {
     "description": "カレンダーの日付の読み上げで、今日であることを伝える"
@@ -897,14 +893,6 @@
   "@mapPickClear": {
     "description": "場所の位置を消すボタン"
   },
-  "calendarSyncTitle": "端末のカレンダーを使う",
-  "@calendarSyncTitle": {
-    "description": "設定: 端末カレンダーの読み取りのスイッチ"
-  },
-  "calendarSyncSubtitle": "予定のある日だけを相手と共有し、空き日の提案に使います。名前や時間は送りません。",
-  "@calendarSyncSubtitle": {
-    "description": "設定: 端末カレンダーの読み取りの説明"
-  },
   "calendarSyncDenied": "カレンダーへのアクセスが許可されていません",
   "@calendarSyncDenied": {
     "description": "カレンダーの許可がないときの知らせ (画面の下に一瞬出るもの)"
@@ -913,21 +901,9 @@
   "@calendarSyncOpenSettings": {
     "description": "端末の設定を開くボタン"
   },
-  "calendarPickTitle": "読むカレンダー",
-  "@calendarPickTitle": {
-    "description": "読むカレンダーを選ぶ画面の見出し"
-  },
-  "calendarPickHint": "チェックしたカレンダーに予定がある日を「予定あり」にします。",
-  "@calendarPickHint": {
-    "description": "読むカレンダーを選ぶ画面の説明"
-  },
   "calendarPickFailed": "カレンダーを読めませんでした。時間をおいて、もう一度開いてください。",
   "@calendarPickFailed": {
     "description": "カレンダーの一覧を読めなかったとき"
-  },
-  "datePickUsesCalendars": "ふたりの端末のカレンダーで予定がある日は除いています。",
-  "@datePickUsesCalendars": {
-    "description": "日付を選ぶ画面: 端末カレンダーの予定ありの日を除いていることの説明"
   },
   "accountTitle": "アカウント",
   "@accountTitle": {

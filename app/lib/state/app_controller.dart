@@ -170,18 +170,6 @@ class AppController extends AsyncNotifier<AppData> {
     await write(_repo);
   }
 
-  /// 自分の「予定あり」の日を置き換える (端末カレンダーから作ったもの)。null なら消す。
-  Future<void> setBusyDays(Set<DateTime>? days) => _update(
-    (d) => d.copyWith(
-      busy: {
-        for (final e in d.busy.entries)
-          if (e.key != d.uid) e.key: e.value,
-        d.uid: ?days,
-      },
-    ),
-    (repo) => repo.setBusyDays(days),
-  );
-
   /// 招待コードでの参加ができるか (サーバーにつないだ版だけ)。
   bool get canJoinByCode => _repo.canJoinByCode;
 
@@ -484,10 +472,10 @@ class AppController extends AsyncNotifier<AppData> {
   }
 
   /// 07 予定の同期: 元のカレンダーに合わせて、予定を足す・直す・消す。足した予定を [adds] と同じ順で返す。
-  /// 直すのは写す項目 (名前・日付・時刻・住所) だけで、行きたい場所と作った人はそのまま。
+  /// [updates] は元で変わった項目を上書きした予定 ([mergeSyncedChanges])。直した時刻だけをここで付ける。
   Future<List<Plan>> applyPlanSync({
     required List<ExternalEvent> adds,
-    required List<(Plan, ExternalEvent)> updates,
+    required List<Plan> updates,
     required List<String> deletes,
   }) async {
     final now = _now();
@@ -506,18 +494,19 @@ class AppController extends AsyncNotifier<AppData> {
         ),
     ];
     final updated = {
-      for (final (p, e) in updates)
+      for (final p in updates)
         p.id: Plan(
           id: p.id,
-          title: e.title,
-          date: e.date,
-          endDate: e.lastDay,
-          startTime: e.startTime,
+          title: p.title,
+          date: p.date,
+          endDate: p.lastDay,
+          startTime: p.startTime,
           createdBy: p.createdBy,
           createdAt: p.createdAt,
           updatedAt: now,
           placeIds: p.placeIds,
-          address: e.location,
+          address: p.address,
+          skipped: p.skipped,
         ),
     };
     final gone = deletes.toSet();

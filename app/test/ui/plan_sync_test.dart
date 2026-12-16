@@ -77,11 +77,17 @@ void main() {
     expect(repo.data!.plans.single.startTime, '15:00');
     expect(repo.data!.plans.single.id, plan.id);
 
-    // 元で消すと、アプリの予定も消える
+    // カレンダーから 1 つも読めなかったときは、読み込みの途中かもしれないので消さない
     source.importable['date'] = [];
     await container.read(planSyncProvider.notifier).sync();
     await t.pumpAndSettle();
-    expect(repo.data!.plans, isEmpty);
+    expect(repo.data!.plans.single.id, plan.id);
+
+    // 元で消すと (同じカレンダーのほかの予定は読めている)、アプリの予定も消える
+    source.importable['date'] = [ev('b', '映画', DateTime(2024, 6, 1))];
+    await container.read(planSyncProvider.notifier).sync();
+    await t.pumpAndSettle();
+    expect(repo.data!.plans.map((p) => p.title), ['映画']);
   });
 
   testWidgets('チェックを外すと、写した予定は消さずに残し、もう写さない', (t) async {

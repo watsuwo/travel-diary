@@ -6,7 +6,6 @@
 //   pairs/{pairId}/places/{id}      Place.toJson() から id を除いたもの
 //   pairs/{pairId}/plans/{id}       Plan.toJson() から id を除いたもの
 //   pairs/{pairId}/memories/{id}    Memory.toJson() から id を除いたもの (photos は Storage のパス)
-//   pairs/{pairId}/busy/{uid}       { days, updatedAt }            「予定あり」の日。本人だけが書ける
 //   pairs/{pairId}/answers/{questionId}_{uid}  Answer.toJson()      今日の質問の答え。書き直せない。
 //                                   相手の答えは、自分が同じ質問に答えたあとだけ読める
 //   pairs/{pairId}/questions/{questionId}  { answeredOn: { uid: 'yyyy-MM-dd' } }  だれがいつ答えたか (中身は入れない)
@@ -22,7 +21,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 import '../domain/ids.dart';
-import '../domain/busy_days.dart';
 import '../domain/models.dart';
 import '../domain/questions.dart';
 import 'app_repository.dart';
@@ -231,7 +229,6 @@ class FirestoreAppRepository implements AppRepository {
     List<Plan>? plans;
     List<Memory>? memories;
     List<SpecialDay>? specialDays;
-    Map<String, Set<DateTime>>? busy;
     Map<String, Map<String, DateTime>>? progress;
     List<Answer>? myAnswers;
     // 自分の答えのうち、サーバーが受け取ったものの質問 ID
@@ -240,7 +237,7 @@ class FirestoreAppRepository implements AppRepository {
     final partnerAnswers = <String, Answer>{};
     final fetching = <String>{};
 
-    // 8 つがそろってから流す (途中でペアがない画面を出さない)。相手の答えは待たない
+    // 7 つがそろってから流す (途中でペアがない画面を出さない)。相手の答えは待たない
     void emit() {
       // ペアから抜けた ([leavePair])・別のペアを作ったあとは、前のペアの変更を流さない
       // (users/{uid} の変更がサーバーに届くまで、前のペアの購読は残っている)
@@ -250,7 +247,6 @@ class FirestoreAppRepository implements AppRepository {
           plans == null ||
           memories == null ||
           specialDays == null ||
-          busy == null ||
           progress == null ||
           myAnswers == null) {
         return;
@@ -263,7 +259,6 @@ class FirestoreAppRepository implements AppRepository {
           plans: plans!,
           memories: memories!,
           specialDays: specialDays!,
-          busy: busy!,
           answers: [...myAnswers!, ...partnerAnswers.values],
           questionProgress: progress!,
         ),
@@ -347,15 +342,6 @@ class FirestoreAppRepository implements AppRepository {
           q,
         ) {
           specialDays = specialDayDocs.update(q);
-          emit();
-        }, onError: out.addError),
-      )
-      // 「予定あり」の日。文書の id は uid (本人だけが書ける。firestore.rules)
-      ..add(
-        pairRef.collection('busy').snapshots().listen((q) {
-          busy = {
-            for (final d in q.docs) d.id: busyDaysFromJson(d.data()['days']),
-          };
           emit();
         }, onError: out.addError),
       )
@@ -584,18 +570,6 @@ class FirestoreAppRepository implements AppRepository {
       _pair.update({
         'unpairedAt': FieldValue.serverTimestamp(),
         'unpairedBy': uid,
-      }),
-    );
-  }
-
-  @override
-  Future<void> setBusyDays(Set<DateTime>? days) {
-    final ref = _pair.collection('busy').doc(_me);
-    if (days == null) return _fire(ref.delete());
-    return _fire(
-      ref.set({
-        'days': [for (final d in days) ymd(d)]..sort(),
-        'updatedAt': FieldValue.serverTimestamp(),
       }),
     );
   }

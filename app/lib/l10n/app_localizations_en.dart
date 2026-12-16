@@ -252,9 +252,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarOpenMemoryTooltip => 'Open memory';
 
   @override
-  String get calendarLegendBusy => 'Busy';
-
-  @override
   String get calendarToday => 'Today';
 
   @override
@@ -729,32 +726,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapPickClear => 'Remove location';
 
   @override
-  String get calendarSyncTitle => 'Use calendar events to suggest free days';
-
-  @override
-  String get calendarSyncSubtitle =>
-      'Only the days you have plans are shared with your partner. Event names and times are never sent.';
-
-  @override
   String get calendarSyncDenied => 'Calendar access isn\'t allowed';
 
   @override
   String get calendarSyncOpenSettings => 'Open Settings';
 
   @override
-  String get calendarPickTitle => 'Calendars to read';
-
-  @override
-  String get calendarPickHint =>
-      'Days with events in the checked calendars count as busy';
-
-  @override
   String get calendarPickFailed =>
       'Couldn\'t read your calendars. Wait a moment and open this again.';
-
-  @override
-  String get datePickUsesCalendars =>
-      'Days with events in your calendars are left out';
 
   @override
   String get accountTitle => 'Account';

@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:odekake_techo/data/calendar_sync_store.dart';
+import 'package:odekake_techo/data/plan_sync_store.dart';
 import 'package:odekake_techo/data/photo_store.dart';
 import 'package:odekake_techo/domain/models.dart';
 
@@ -49,7 +49,7 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  testWidgets('ホームを引っ張ると、端末カレンダーを読み直す。サーバーに届かなければ知らせる', (t) async {
+  testWidgets('ホームを引っ張ると、同期するカレンダーを読み直す。サーバーに届かなければ知らせる', (t) async {
     final repo = MemoryAppRepository(seededData(withPartner: true));
     final calendar = FakeCalendarSource(access: true);
     await t.pumpWidget(
@@ -57,17 +57,17 @@ void main() {
         testOverrides(
           repo: repo,
           calendar: calendar,
-          calendarSync: MemoryCalendarSyncStore(
-            const CalendarSyncSettings(enabled: true),
+          planSync: MemoryPlanSyncStore(
+            const PlanSyncState(calendarIds: {'home'}),
           ),
         ),
       ),
     );
     await t.pumpAndSettle();
-    final before = calendar.read.length;
+    final before = calendar.importRead.length;
 
     await pull(t);
-    expect(calendar.read.length, greaterThan(before));
+    expect(calendar.importRead.length, greaterThan(before));
     expect(find.textContaining('通信できません'), findsNothing);
 
     repo.reachable = false;
