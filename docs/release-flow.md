@@ -81,7 +81,7 @@ Claude が `/release` のときに前回のタグからのコミットを読ん�
 | `deploy-backend.yml` | `main` への push(`firebase/` が変わったとき。手動実行も可) | チェックのあと、Firestore・Storage のセキュリティルールとインデックス、Cloud Functions を本番の Firebase にデプロイする。変数 `FIREBASE_PROJECT_ID` がなければ何もしない |
 | `promote.yml` | 手動実行 | テスト配信中のビルドを本番に出す(iOS は審査に提出、Android は全員に公開) |
 
-`release.yml` は、リポジトリの変数 `IOS_RELEASE` / `ANDROID_RELEASE` が `true` の OS だけを動かす。準備ができていない OS は `true` にしない(第8章)。
+`release.yml` と `promote.yml` は、リポジトリの変数 `IOS_RELEASE` / `ANDROID_RELEASE` が `true` の OS だけを動かす(`promote.yml` で `both` を選ぶと、`true` でない OS は飛ばす)。準備ができていない OS は `true` にしない(第8章)。
 
 ## 3. リリースサイクルごとにやること
 
