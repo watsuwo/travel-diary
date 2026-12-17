@@ -352,6 +352,7 @@
   "placesHowToShare": "How to share",
   "placeSavedBy": "Saved by {name}",
   "calendarMonthPlans": "Plans in {month}",
+  "calendarMonthPersonal": "Personal plans in {month}",
   "calendarMonthSpecials": "Anniversaries in {month}",
   "homeMakeMemorySkip": "Didn't go",
   "homeMonthsAgo": "{months, plural, =1{1 month ago today} other{{months} months ago today}}",

@@ -1344,6 +1344,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String calendarMonthPersonal(String month) {
+    return 'Personal plans in $month';
+  }
+
+  @override
   String calendarMonthSpecials(String month) {
     return 'Anniversaries in $month';
   }

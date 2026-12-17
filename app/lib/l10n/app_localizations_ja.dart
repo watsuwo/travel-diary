@@ -1268,6 +1268,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String calendarMonthPersonal(String month) {
+    return '$monthの個人の予定';
+  }
+
+  @override
   String calendarMonthSpecials(String month) {
     return '$monthの記念日';
   }

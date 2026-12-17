@@ -150,6 +150,41 @@ void main() {
       ),
       findsOneWidget,
     );
+    // 個人の予定は、ふたりの予定の一覧に混ぜず、下の「個人の予定」の節に並べる
+    expect(find.text('2024年5月の個人の予定'), findsOneWidget);
+    expect(
+      find.byKey(const Key('calendar.personal.2024-05-04')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('calendar.personal.2024-05-06')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('calendar.entry.2024-05-04')), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('calendar.entry.2024-05-11')),
+        matching: find.byKey(const Key('calendar.plan.outing')),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      t.getTopLeft(find.byKey(const Key('calendar.personal.2024-05-04'))).dy,
+      greaterThan(
+        t.getTopLeft(find.byKey(const Key('calendar.entry.2024-05-11'))).dy,
+      ),
+    );
+  });
+
+  testWidgets('個人の予定がない月は、個人の予定の節を出さない', (t) async {
+    final repo = MemoryAppRepository(
+      seededData(withPartner: true).copyWith(plans: [outing()]),
+    );
+    await t.pumpWidget(testApp(testOverrides(repo: repo)));
+    await t.pumpAndSettle();
+    await openTab(t, 'カレンダー');
+    await scrollTo(t, find.byKey(const Key('calendar.plan.outing')));
+    expect(find.text('2024年5月の個人の予定'), findsNothing);
   });
 
   testWidgets('相手の個人の予定は、詳細に「⋯」を出さず、長押しでも消せない', (t) async {
