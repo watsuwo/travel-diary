@@ -1,2 +1,2 @@
-• You can now add "My plan" entries, like work or appointments, to the calendar. They show up on your partner's calendar too, so it's easier to pick a day to go out. Only you can edit or delete them.
-• Suggested days now skip days when either of you has a plan.
+• The monthly list in the calendar now shows personal plans separately from your shared plans.
+• Fixed an issue where notifications were not delivered. Open the app after updating to start receiving them.
