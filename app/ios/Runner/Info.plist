@@ -29,6 +29,10 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<!-- 通知の届け先を Firebase のインストール ID (FID) で登録する (FirebaseMessaging.register)。
+	     これがないと register が失敗し、端末がサーバーに書かれず通知が届かない -->
+	<key>FirebaseMessagingInstallationIdEnabled</key>
+	<true/>
 	<!-- 共有拡張 (ShareExtension) がアプリを開く URL (com.watsuwo.odekake://share?text=…)。受け取りは ShareReceiverPlugin.swift -->
 	<key>CFBundleURLTypes</key>
 	<array>
