@@ -1,6 +1,8 @@
 # テスト配信で確認したビルドを本番に出す。最新のタグ (GitHub Release) のビルドを使う。手順は docs/release-flow.md。
 #   iOS: 審査に提出する (承認後に段階的リリース)
 #   Android: 内部テストのビルドを本番に昇格し、全員に公開する
+# release.yml と同じく、リポジトリの変数 IOS_RELEASE / ANDROID_RELEASE が true の OS だけを出す
+# (テスト配信していない OS は昇格するビルドがない)。
 name: promote
 
 on:
@@ -24,6 +26,8 @@ jobs:
     outputs:
       version: ${{ steps.v.outputs.version }}
       build_number: ${{ steps.v.outputs.build_number }}
+      ios: ${{ steps.v.outputs.ios }}
+      android: ${{ steps.v.outputs.android }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -33,7 +37,28 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           INPUT_BUILD: ${{ inputs.build_number }}
           PLATFORM: ${{ inputs.platform }}
+          IOS_RELEASE: ${{ vars.IOS_RELEASE }}
+          ANDROID_RELEASE: ${{ vars.ANDROID_RELEASE }}
         run: |
+          # 選んだ OS のうち、変数が true の OS だけを出す。both では準備のできていない OS を飛ばし、
+          # その OS だけを選んだときは、ストアには何も送らずに止める
+          ios=false; android=false
+          if [ "$PLATFORM" != android ]; then
+            if [ "$IOS_RELEASE" = true ]; then ios=true
+            elif [ "$PLATFORM" = ios ]; then echo "::error::変数 IOS_RELEASE が true でないので、iOS は出せない"; exit 1
+            else echo "::notice::変数 IOS_RELEASE が true でないので、iOS は飛ばす"; fi
+          fi
+          if [ "$PLATFORM" != ios ]; then
+            if [ "$ANDROID_RELEASE" = true ]; then android=true
+            elif [ "$PLATFORM" = android ]; then echo "::error::変数 ANDROID_RELEASE が true でないので、Android は出せない"; exit 1
+            else echo "::notice::変数 ANDROID_RELEASE が true でないので、Android は飛ばす"; fi
+          fi
+          if [ "$ios" != true ] && [ "$android" != true ]; then
+            echo "::error::変数 IOS_RELEASE / ANDROID_RELEASE がどちらも true でないので、出す OS がない"
+            exit 1
+          fi
+          echo "ios=$ios" >> "$GITHUB_OUTPUT"
+          echo "android=$android" >> "$GITHUB_OUTPUT"
           tag=$(git tag --list 'v*' --sort=-v:refname | head -n1)
           if [ -z "$tag" ]; then
             echo "::error::v で始まるタグがない。release.yml でリリースしてから実行し直す"
@@ -69,12 +94,12 @@ jobs:
             echo "| タグ | \`$tag\` |"
             echo "| バージョン名 | ${tag#v} |"
             echo "| ビルド番号 | $build ($from) |"
-            echo "| 対象の OS | $PLATFORM |"
+            echo "| 対象の OS | iOS: $ios / Android: $android |"
           } >> "$GITHUB_STEP_SUMMARY"
 
   ios:
     needs: resolve
-    if: inputs.platform != 'android'
+    if: needs.resolve.outputs.ios == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -103,7 +128,7 @@ jobs:
 
   android:
     needs: resolve
-    if: inputs.platform != 'ios'
+    if: needs.resolve.outputs.android == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
