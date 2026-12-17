@@ -2458,4 +2458,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memoryPhotosAddedView => 'View';
+
+  @override
+  String get planOwnerPair => 'Shared plan';
+
+  @override
+  String get planOwnerMe => 'My plan';
+
+  @override
+  String get planPersonalHint =>
+      'Your partner can see it on the calendar too. Only you can edit or delete it.';
+
+  @override
+  String planPersonalOf(String name) {
+    return '$name\'s plan';
+  }
+
+  @override
+  String get calendarLegendPersonal => 'Personal plan';
 }

@@ -66,13 +66,23 @@ class HomeTab extends ConsumerWidget {
         title: [?plan.startTime, plan.title].join('  '),
         date: plan.date,
         kind: null,
-        note: plan.multiDay ? l.planUntil(formatDate(l, plan.lastDay)) : null,
-        planId: plan.id,
-        icon: switch (plan.placeIds.firstOrNull) {
-          final id? => placeTagIcon(data.placeById(id)?.tag),
-          null => Icons.event_outlined,
+        // 個人の予定は、だれの予定かを添える (07 個人の予定)
+        note: switch ([
+          ?personalPlanLabel(l, data, plan),
+          if (plan.multiDay) l.planUntil(formatDate(l, plan.lastDay)),
+        ]) {
+          [] => null,
+          final parts => parts.join(l.listSeparator),
         },
+        planId: plan.id,
+        icon: plan.personal
+            ? Icons.person_outline
+            : switch (plan.placeIds.firstOrNull) {
+                final id? => placeTagIcon(data.placeById(id)?.tag),
+                null => Icons.event_outlined,
+              },
         special: false,
+        personal: plan.personal,
       ),
       UpcomingAnniversary(:final anniversary) => (
         key: const Key('home.nextAnniversary'),
@@ -83,6 +93,7 @@ class HomeTab extends ConsumerWidget {
         planId: null,
         icon: Icons.flag_outlined,
         special: true,
+        personal: false,
       ),
       UpcomingSpecialDay(:final day, :final date) => (
         key: const Key('home.nextSpecialDay'),
@@ -97,6 +108,7 @@ class HomeTab extends ConsumerWidget {
             ? Icons.cake_outlined
             : Icons.flag_outlined,
         special: true,
+        personal: false,
       ),
     };
     final todayItems = [for (final u in view.today) item(u)];

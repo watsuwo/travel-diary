@@ -11,6 +11,7 @@ class IconTile extends StatelessWidget {
     super.key,
     required this.icon,
     this.special = false,
+    this.muted = false,
     this.size = 36,
   });
 
@@ -18,6 +19,9 @@ class IconTile extends StatelessWidget {
 
   /// 記念日・誕生日 (ローズ)。
   final bool special;
+
+  /// 個人の予定 (灰色。ふたりの予定の青緑と見分ける)。
+  final bool muted;
   final double size;
 
   @override
@@ -28,13 +32,19 @@ class IconTile extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: diaryDayFill(scheme, special: special),
+          color: muted
+              ? scheme.surfaceContainerHighest
+              : diaryDayFill(scheme, special: special),
           borderRadius: BorderRadius.circular(AppTheme.radius * size / 36),
         ),
         child: Icon(
           icon,
           size: size * 20 / 36,
-          color: special ? scheme.tertiary : scheme.primary,
+          color: muted
+              ? scheme.onSurfaceVariant
+              : special
+              ? scheme.tertiary
+              : scheme.primary,
         ),
       ),
     );

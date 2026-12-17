@@ -6,6 +6,7 @@ import {
   anniversaryLabel,
   anniversaryOn,
   daysTogether,
+  isPersonalPlan,
   localYmd,
   onThisDay,
   scheduledFor,
@@ -180,4 +181,20 @@ test('解除したら、削除の 3 日前の朝の予告だけを送る', () =>
 
 test('相手がまだいなければ送らない', () => {
   assert.deepEqual(scheduledFor('a', pair({ members: ['a'] }), at(9, '2024-05-01')), []);
+});
+
+test('個人の予定 (owner) は、前日 20 時の知らせも「思い出にする？」も送らない', () => {
+  const plans = [
+    { id: 'dentist', title: '歯医者', date: '2024-05-04', owner: 'a' },
+    { id: 'p1', title: '水族館', date: '2024-05-04' },
+  ];
+  // 同じ日のふたりの予定だけを知らせる
+  assert.equal(scheduledFor('a', pair({ plans }), at(20, '2024-05-03'))[0]?.route, 'plan:p1');
+  assert.equal(scheduledFor('b', pair({ plans }), at(9, '2024-05-05'))[0]?.route, 'plan:p1');
+  const personalOnly = pair({ plans: [plans[0]] });
+  assert.deepEqual(scheduledFor('a', personalOnly, at(20, '2024-05-03')), []);
+  assert.deepEqual(scheduledFor('a', personalOnly, at(9, '2024-05-05')), []);
+  assert.equal(isPersonalPlan({ owner: 'a' }), true);
+  assert.equal(isPersonalPlan({ owner: '' }), false);
+  assert.equal(isPersonalPlan({}), false);
 });

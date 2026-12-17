@@ -85,3 +85,13 @@ String? memoryPlacesText(
   [final only] when only == title => null,
   _ => names.join(l.memoryPlaceSeparator),
 };
+
+/// 個人の予定の、だれの予定か (「自分の予定」「さきの予定」)。ふたりの予定は null。
+String? personalPlanLabel(AppLocalizations l, AppData data, Plan p) =>
+    switch (p.owner) {
+      null => null,
+      final o when o == data.uid => l.planOwnerMe,
+      final o => l.planPersonalOf(
+        data.pair?.names[o] ?? l.placePartnerFallback,
+      ),
+    };

@@ -479,6 +479,8 @@ class FirestoreAppRepository implements AppRepository {
       'updatedAt': FieldValue.serverTimestamp(),
       // 時刻を外したら消す
       'startTime': plan.startTime ?? FieldValue.delete(),
+      // ふたりの予定に戻したら消す (持ち主だけが書ける。firestore.rules の plans)
+      'owner': plan.owner ?? FieldValue.delete(),
     }),
   );
 

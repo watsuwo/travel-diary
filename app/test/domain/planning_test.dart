@@ -552,4 +552,39 @@ void main() {
       );
     });
   });
+
+  test('個人の予定 (owner) は、おでかけに数えない (次のおでかけ・思い出にする？)', () {
+    Plan p(String id, DateTime d, {String? owner}) => Plan(
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+      id: id,
+      title: id,
+      date: d,
+      createdBy: 'me',
+      owner: owner,
+    );
+    final today = DateTime(2024, 5, 10);
+    final plans = [
+      p('dentist', DateTime(2024, 5, 11), owner: 'me'),
+      p('aquarium', DateTime(2024, 5, 12)),
+      p('work', DateTime(2024, 5, 8), owner: 'you'),
+      p('zoo', DateTime(2024, 5, 7)),
+    ];
+    expect(outings(plans).map((x) => x.id), ['aquarium', 'zoo']);
+    expect(nextPlan(outings(plans), today)?.id, 'aquarium');
+    expect(
+      plansAwaitingMemory(
+        plans,
+        const [],
+        today,
+        skipped: const {},
+      ).map((x) => x.id),
+      ['zoo'],
+    );
+    // 空き日の提案では、個人の予定の日も予定のある日として外す (呼ぶ側が全部の予定の日を渡す)
+    final busy = {for (final x in plans) ...x.days};
+    expect(suggestDates(DateTime(2024, 5, 10), busy, count: 1), [
+      DateTime(2024, 5, 18),
+    ]);
+  });
 }

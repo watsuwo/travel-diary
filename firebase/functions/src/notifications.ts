@@ -31,6 +31,7 @@ import {
   type NotificationKind,
   type QueuedNotification,
 } from './notify.js';
+import { isPersonalPlan } from './schedule.js';
 
 const region = 'asia-northeast1';
 
@@ -133,6 +134,8 @@ export const notifyPlanAdded = onDocumentCreated({ document: 'pairs/{pairId}/pla
   const plan = event.data?.data();
   const pair = await pairOf(event.params.pairId);
   if (!plan || !pairAllows(pair, 'planAdded')) return;
+  // 個人の予定 (owner) は知らせない。相手のカレンダーに出るだけでよい (2026-12-17)
+  if (isPersonalPlan(plan)) return;
   const t = creationTarget(plan.createdBy, pair?.members, 'planAdded');
   if (!t) return;
   const fs = db();
