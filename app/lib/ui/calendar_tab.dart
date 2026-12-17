@@ -23,9 +23,9 @@ import 'theme.dart';
 import 'ticket.dart';
 import 'pull_to_refresh.dart';
 
-/// 07 カレンダー。ふたりの予定と記念日を月の表に出し、その月の予定 (と予定から作っていない思い出) と記念日を、分けて下に並べる。
+/// 07 カレンダー。ふたりの予定と記念日を月の表に出し、その月の予定 (と予定から作っていない思い出)・個人の予定・記念日を、分けて下に並べる。
 /// 今後の予定はホームに出るので、下の一覧は主に「その月に何をしたか」を振り返るのに使う (docs/DESIGN.md「07 カレンダーの一覧」)。
-/// 個人の予定 (端末カレンダーの「予定あり」) は灰色の輪で出す (設定で読み取りをオンにした人の分)。
+/// 個人の予定 (どちらか 1 人の予定) は、月の表では灰色の輪で出し、一覧ではふたりの予定と節を分ける (docs/DESIGN.md「07 個人の予定」)。
 /// 点は色だけで見分けなくてよいよう、形を変え、月の表の下に凡例を置く (docs/DESIGN.md「07 カレンダーの点」)。
 class CalendarTab extends ConsumerStatefulWidget {
   const CalendarTab({super.key});
@@ -87,6 +87,8 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
     // 月の表では、何日も続く予定の期間をどの日も塗り、塗りをつないで帯にする (docs/DESIGN.md「07 何日も続く予定」)
     final monthStart = DateTime(_month.year, _month.month);
     final plansByDay = <DateTime, List<Plan>>{};
+    // 個人の予定は、ふたりの予定と一覧を分ける (2026-12-17。混ぜるとおでかけの予定が埋もれた)
+    final personalByDay = <DateTime, List<Plan>>{};
     final planDays = <DateTime>{};
     final planLinks = <DateTime>{};
     // 個人の予定の日は、塗らずに灰色の輪だけ (07 個人の予定)
@@ -96,7 +98,7 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
       final entry = p.date.isBefore(monthStart) && p.covers(monthStart)
           ? monthStart
           : p.date;
-      (plansByDay[entry] ??= []).add(p);
+      ((p.personal ? personalByDay : plansByDay)[entry] ??= []).add(p);
       final days = p.days;
       if (p.personal) {
         personalDays.addAll(days);
@@ -110,7 +112,7 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
     }
     _entryDayOf = entryDayOf;
     // 同じ日は、開始時刻の順 (時刻のない予定は最後)
-    for (final list in plansByDay.values) {
+    for (final list in [...plansByDay.values, ...personalByDay.values]) {
       list.sort(comparePlans);
     }
     final startedOn = pair.startedOn;
@@ -162,6 +164,10 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
       for (final d in memoriesByDay.keys)
         if (inMonth(d)) d,
     }.toList()..sort();
+    final personalListDays = [
+      for (final d in personalByDay.keys)
+        if (inMonth(d)) d,
+    ]..sort();
     final specialDays = anniversaryDays.keys.toList()..sort();
     final theme = Theme.of(context);
 
@@ -234,6 +240,23 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
                     _memoryTile(context, data, m),
                 ],
               ),
+            // その月の個人の予定 (どちらか 1 人の予定)。なければ節ごと出さない
+            if (personalListDays.isNotEmpty) ...[
+              SectionHeading(l.calendarMonthPersonal(formatMonth(l, _month))),
+              const Divider(),
+              for (final d in personalListDays)
+                _DayEntries(
+                  // ふたりの予定のない日は、個人の予定の行まで送る
+                  key: outingDays.contains(d) ? null : _dayKey(d),
+                  keyPrefix: 'calendar.personal',
+                  day: d,
+                  holiday: holidayOn(d),
+                  children: [
+                    for (final p in personalByDay[d]!)
+                      _planTile(context, data, p, today, null),
+                  ],
+                ),
+            ],
             // その月の記念日 (付き合った日からの記念日・誕生日など)。なければ節ごと出さない
             if (specialDays.isNotEmpty) ...[
               SectionHeading(l.calendarMonthSpecials(formatMonth(l, _month))),
@@ -241,7 +264,9 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
               for (final d in specialDays)
                 _DayEntries(
                   // 予定のない日は、記念日の行まで送る
-                  key: outingDays.contains(d) ? null : _dayKey(d),
+                  key: outingDays.contains(d) || personalListDays.contains(d)
+                      ? null
+                      : _dayKey(d),
                   keyPrefix: 'calendar.special',
                   day: d,
                   holiday: holidayOn(d),
@@ -546,7 +571,8 @@ class _DayEntries extends StatelessWidget {
   /// この日が祝日なら、その種類 (日付の下に名前を添える)。
   final Holiday? holiday;
 
-  /// 行と祝日の名前の Key の頭 (予定は calendar.entry、記念日は calendar.special)。同じ日が両方の一覧に出るので分ける。
+  /// 行と祝日の名前の Key の頭 (予定は calendar.entry、個人の予定は calendar.personal、記念日は calendar.special)。
+  /// 同じ日がいくつもの一覧に出るので分ける。
   final String keyPrefix;
   final List<Widget> children;
 
