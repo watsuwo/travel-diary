@@ -351,4 +351,27 @@ void main() {
       ['b'],
     );
   });
+
+  test('個人の予定の持ち主 (owner) は JSON にして戻しても残る。ないもの・空のものはふたりの予定', () {
+    final plan = Plan(
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+      id: 'p',
+      title: '歯医者',
+      date: DateTime(2024, 5, 4),
+      createdBy: 'me',
+      owner: 'me',
+    );
+    final back = Plan.fromJson(plan.toJson());
+    expect(back.owner, 'me');
+    expect(back.personal, isTrue);
+    expect(back.editableBy('me'), isTrue);
+    expect(back.editableBy('you'), isFalse);
+    expect(back.withSkipped(true).owner, 'me');
+    final shared = Plan.fromJson({...plan.toJson()..remove('owner')});
+    expect(shared.personal, isFalse);
+    expect(shared.toJson().containsKey('owner'), isFalse);
+    expect(shared.editableBy('you'), isTrue);
+    expect(Plan.fromJson({...plan.toJson(), 'owner': ''}).personal, isFalse);
+  });
 }

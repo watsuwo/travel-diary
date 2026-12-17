@@ -343,11 +343,11 @@ class const PlaceLocation(final double lat, final double lng) {
   String toString() => 'PlaceLocation($lat, $lng)';
 }
 
-/// ふたりの予定。
 /// "HH:mm" (00:00〜23:59) の形か。
 bool isTimeOfDay(String s) =>
     RegExp(r'^([01][0-9]|2[0-3]):[0-5][0-9]$').hasMatch(s);
 
+/// 予定。ふつうはふたりの予定 (おでかけ)。[owner] があれば、その人の個人の予定 (2026-12-17)。
 class const Plan({
   required final String id,
   required final String title,
@@ -371,7 +371,18 @@ class const Plan({
   /// 「行かなかった」(中止になった・行かなかった予定)。ふたりで共有する (2026-12-16。前は押した端末だけの記録)。
   /// 行った日に数えず、「思い出にする？」も出さない。行かなかったときだけ書く。
   final bool skipped = false,
+
+  /// 個人の予定の持ち主 (ペアのどちらかの uid)。null ならふたりの予定。
+  /// 個人の予定は相手にも見えるが、直せる・消せるのは持ち主だけ (firestore.rules の plans)。
+  /// おでかけには数えない (次のおでかけ・思い出にする？・行きたい場所の「行く予定」・通知に出さない)。
+  final String? owner,
 }) {
+  /// 個人の予定か。
+  bool get personal => owner != null;
+
+  /// [uid] の人が直せる・消せるか (ふたりの予定はどちらも、個人の予定は持ち主だけ)。
+  bool editableBy(String uid) => owner == null || owner == uid;
+
   /// 「行かなかった」を [value] にした予定。
   Plan withSkipped(bool value) => Plan(
     id: id,
@@ -385,6 +396,7 @@ class const Plan({
     placeIds: placeIds,
     address: address,
     skipped: value,
+    owner: owner,
   );
 
   /// 最初の場所 (住所・写真の候補の位置に使う)。保存データには書かない。
@@ -426,6 +438,7 @@ class const Plan({
     'startTime': ?startTime,
     'endDate': ymd(lastDay),
     if (skipped) 'skipped': true,
+    'owner': ?owner,
   };
 
   factory fromJson(Map<String, Object?> j) => Plan(
@@ -443,6 +456,10 @@ class const Plan({
     },
     endDate: _parseYmd(j['endDate']! as String),
     skipped: j['skipped'] == true,
+    owner: switch (j['owner']) {
+      final String o when o.isNotEmpty => o,
+      _ => null,
+    },
   );
 }
 

@@ -46,7 +46,8 @@ class PlanDetailScreen extends ConsumerWidget {
       for (final m in data.memories)
         if (m.planId == plan.id) m,
     ]..sort((a, b) => a.createdAt.compareTo(b.createdAt));
-    final started = !plan.date.isAfter(today);
+    // 個人の予定は思い出にしない (おでかけではないので)
+    final started = !plan.personal && !plan.date.isAfter(today);
     final skipped = ref.watch(skippedPlanIdsProvider).contains(plan.id);
     // 期間のあいだは「今日」。それ以外は初日からの近さ
     final relative = plan.covers(today)
@@ -75,16 +76,18 @@ class PlanDetailScreen extends ConsumerWidget {
           if (MediaQuery.sizeOf(context).width >= 360 &&
               MediaQuery.textScalerOf(context).scale(22) < 29)
             const WalkingPair(PairPose.flag, width: 80),
-          MoreMenu(
-            keyPrefix: 'planDetail',
-            onEdit: () => showPlanSheet(context, editing: plan),
-            onDelete: () async {
-              if (await confirmDeletePlan(context, ref, plan) &&
-                  context.mounted) {
-                Navigator.of(context).pop();
-              }
-            },
-          ),
+          // 相手の個人の予定は、直せない・消せない (持ち主だけ)
+          if (plan.editableBy(data.uid))
+            MoreMenu(
+              keyPrefix: 'planDetail',
+              onEdit: () => showPlanSheet(context, editing: plan),
+              onDelete: () async {
+                if (await confirmDeletePlan(context, ref, plan) &&
+                    context.mounted) {
+                  Navigator.of(context).pop();
+                }
+              },
+            ),
         ],
       ),
       body: SafeArea(
@@ -108,8 +111,9 @@ class PlanDetailScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 4),
+            // 個人の予定は「さきの予定」、ふたりの予定は「さきが追加」
             Text(
-              l.planAddedBy(addedBy),
+              personalPlanLabel(l, data, plan) ?? l.planAddedBy(addedBy),
               key: const Key('planDetail.addedBy'),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: scheme.onSurfaceVariant,
@@ -198,8 +202,9 @@ class PlanDetailScreen extends ConsumerWidget {
             ] else if (plan.address.isNotEmpty) ...[
               SectionHeading(l.planDetailPlaces),
               _AddressCard(target: addressOnly),
-            ] else ...[
-              // 行く場所も住所もない予定 (取り込んだ予定など) は、行きたい場所から選べるようにする
+            ] else if (!plan.personal) ...[
+              // 行く場所も住所もない予定 (取り込んだ予定など) は、行きたい場所から選べるようにする。
+              // 個人の予定は行きたい場所を付けないので出さない (相手の個人の予定は直せもしない)
               SectionHeading(l.planDetailPlaces),
               Align(
                 alignment: AlignmentDirectional.centerStart,

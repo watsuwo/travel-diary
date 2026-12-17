@@ -128,6 +128,44 @@ void main() {
     expect(now().memories.map((m) => m.id), ['ok']);
   });
 
+  test('個人の予定は持ち主 (owner) を書き、ふたりの予定に戻したら項目ごと消す', () async {
+    await db.doc('users/alice').set({'pairId': 'pair'});
+    await db.doc('pairs/pair').set({
+      'members': ['alice', 'bob'],
+      'startedOn': '2023-01-01',
+    });
+    final r = repo('alice', join: noJoin);
+    final now = await follow(r);
+    final plan = Plan(
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+      id: 'mine',
+      title: '歯医者',
+      date: DateTime(2024, 5, 4),
+      createdBy: 'alice',
+      owner: 'alice',
+    );
+    await r.addPlan(plan);
+    expect(
+      (await db.doc('pairs/pair/plans/mine').get()).data()!['owner'],
+      'alice',
+    );
+    await r.updatePlan(
+      Plan(
+        createdAt: plan.createdAt,
+        updatedAt: plan.updatedAt,
+        id: plan.id,
+        title: plan.title,
+        date: plan.date,
+        createdBy: 'alice',
+      ),
+    );
+    final after = (await db.doc('pairs/pair/plans/mine').get()).data()!;
+    expect(after.containsKey('owner'), isFalse);
+    await pumpEventQueue();
+    expect(now().plans.single.personal, isFalse);
+  });
+
   test('予定・思い出の編集は、アプリが書ける項目だけを書く (作った人はそのまま。写真は足し外ししなければ触らない)', () async {
     await db.doc('users/alice').set({'pairId': 'pair'});
     await db.doc('pairs/pair').set({
@@ -187,6 +225,8 @@ void main() {
     expect(p['placeIds'], ['p9']);
     expect(p.containsKey('placeId'), isFalse);
     expect(p['createdBy'], 'bob');
+    // ふたりの予定のまま (持ち主の項目は書かない)
+    expect(p.containsKey('owner'), isFalse);
     // 作った時刻はそのまま、直した時刻だけサーバーの時刻に変わる
     expect(p['createdAt'], created);
     expect(p['updatedAt'], isNot(created));

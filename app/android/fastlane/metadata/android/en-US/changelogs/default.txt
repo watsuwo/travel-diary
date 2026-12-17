@@ -1,4 +1,2 @@
-・Removed the "Use calendar events to suggest free days" setting. Suggested dates now come from weekends without plans for the two of you.
-・Sync plans: fixed an issue where changing an event in your calendar also undid titles you edited in the app and "Didn't go" marks.
-・Sync plans: plans with places or memories now stay in the app even if the event is deleted from your calendar.
-・Fixed an issue where synced plans could disappear while your calendar was still loading.
+• You can now add "My plan" entries, like work or appointments, to the calendar. They show up on your partner's calendar too, so it's easier to pick a day to go out. Only you can edit or delete them.
+• Suggested days now skip days when either of you has a plan.

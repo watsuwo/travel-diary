@@ -3896,6 +3896,36 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'見る'**
   String get memoryPhotosAddedView;
+
+  /// 予定のシート: ふたりの予定にする切り替え
+  ///
+  /// In ja, this message translates to:
+  /// **'ふたりの予定'**
+  String get planOwnerPair;
+
+  /// 予定のシート: 自分の個人の予定にする切り替え
+  ///
+  /// In ja, this message translates to:
+  /// **'自分の予定'**
+  String get planOwnerMe;
+
+  /// 予定のシート: 自分の予定を選んだときの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'相手のカレンダーにも出ます。直したり削除したりできるのは自分だけです。'**
+  String get planPersonalHint;
+
+  /// カレンダーの一覧・ホーム・予定の詳細: だれの個人の予定か。name は相手の呼び名か「自分」
+  ///
+  /// In ja, this message translates to:
+  /// **'{name}の予定'**
+  String planPersonalOf(String name);
+
+  /// カレンダーの点の凡例と読み上げ: どちらかの個人の予定がある日
+  ///
+  /// In ja, this message translates to:
+  /// **'個人の予定'**
+  String get calendarLegendPersonal;
 }
 
 class _AppLocalizationsDelegate
