@@ -1744,6 +1744,7 @@ flowchart LR
 - 何をだれにどの文で送るかは `firebase/functions/src/notify.ts`(テストは `notify.test.ts`)、送るのは `notifications.ts`。時刻で送るものの決まりは `schedule.ts`(記念日・1年前の今日の数え方はアプリと同じ。テストは `schedule.test.ts`)、送るのは `scheduledNotifications.ts`。アプリは `lib/data/notification_service.dart`・`lib/state/notification_controller.dart`
 - 端末は Firebase のインストール ID(FID)で登録する(`users/{uid}/devices/{fid}`)。トークンでの登録は firebase_messaging で非推奨になった
 - 登録が済んだら、FID を読んで端末を書き直す(2026-12-15)。登録が新しくできたときの知らせ(`onRegistered`)だけを待っていて、前に登録が済んでいる端末では知らせが来ず、どの端末も書かれていなかった(通知がどこにも届いていなかった)。送る関数は、端末がないときと、送れなかった理由の種類もログに残す
+- FID での登録 (`FirebaseMessaging.register`) は、アプリの設定で有効にしないと動かない。Android は `AndroidManifest.xml` の `firebase_messaging_installation_id_enabled`、iOS は `Info.plist` の `FirebaseMessagingInstallationIdEnabled`(2026-12-18)。これがなく、登録が「API disabled」で失敗して端末が書かれず、上の直しのあとも通知が届いていなかった。失敗は登録の中で握りつぶすので画面には出ない。設定があることは `test/data/notification_platform_config_test.dart` で確かめる
 - 押したときの行き先は `data.route`(`home`・`places`・`place:{id}`・`calendar:{yyyy-MM-dd}`・`memory:{id}`・`plan:{planId}`・`events`)。アプリは `lib/domain/notification_route.dart` で読む。知らない行き先はホームを開く
 - iOS で届けるには、人の手で次の 2 つが要る(コードでは済まない)
   - Apple Developer で App ID に Push Notifications を有効にする
@@ -1752,7 +1753,7 @@ flowchart LR
 
 ### 作るときのメモ(設計したとき)
 
-- 端末の通知のトークンは `users/{uid}/devices/{token}` に置く(本人だけが読み書きできる。`users/{uid}` のルールの下)。送れなかったトークンは Functions が消す
+- 通知を受け取る端末は `users/{uid}/devices/{fid}` に置く(本人だけが読み書きできる。`users/{uid}` のルールの下)。送れなくなった端末は Functions が消す
 - 相手の動き(保存・予定・思い出・参加・解除・答え)は Firestore の書き込みを受ける Functions で、時刻で送るもの(前日・翌朝・記念日・1年前・削除の予告)は 1 時間ごとの定期実行で、各自の時間帯の時刻になった人に送る
 - 通知の中身(題・本文・押した先)は Functions が受け取る人の設定と言語で作り、端末は受け取ったものをそのまま出す。お互いの答えの文は、通知のデータにも入れない
 

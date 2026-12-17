@@ -22,6 +22,11 @@
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_color"
             android:resource="@color/notification_color"/>
+        <!-- 通知の届け先を Firebase のインストール ID (FID) で登録する (FirebaseMessaging.register)。
+             これがないと register が「API disabled」で失敗し、端末がサーバーに書かれず通知が届かない -->
+        <meta-data
+            android:name="firebase_messaging_installation_id_enabled"
+            android:value="true" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
