@@ -1675,6 +1675,15 @@
       }
     }
   },
+  "calendarMonthPersonal": "{month}の個人の予定",
+  "@calendarMonthPersonal": {
+    "description": "カレンダー: 月の表の下の、その月のどちらか 1 人の予定の一覧の見出し (ふたりの予定の一覧とは分ける)",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "calendarMonthSpecials": "{month}の記念日",
   "@calendarMonthSpecials": {
     "description": "カレンダー: 月の表の下の、その月の記念日・誕生日の一覧の見出し (予定の一覧とは分ける)",

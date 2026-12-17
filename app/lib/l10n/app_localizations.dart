@@ -2151,6 +2151,12 @@ abstract class AppLocalizations {
   /// **'{month}の予定'**
   String calendarMonthPlans(String month);
 
+  /// カレンダー: 月の表の下の、その月のどちらか 1 人の予定の一覧の見出し (ふたりの予定の一覧とは分ける)
+  ///
+  /// In ja, this message translates to:
+  /// **'{month}の個人の予定'**
+  String calendarMonthPersonal(String month);
+
   /// カレンダー: 月の表の下の、その月の記念日・誕生日の一覧の見出し (予定の一覧とは分ける)
   ///
   /// In ja, this message translates to:
