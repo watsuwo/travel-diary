@@ -23,6 +23,7 @@ import 'ticket.dart';
 import 'app_mark.dart';
 import 'delete_actions.dart';
 import 'pull_to_refresh.dart';
+import 'record_screen.dart';
 
 /// 09 思い出。タイムライン (月ごとの見出しを付けた新しい順)・アルバム (写真だけ)・地図 (行った場所) を切り替える。
 /// 見方は覚えず、開くたびにタイムラインから始める (docs/DESIGN.md の「09 思い出: タイムライン・アルバム・思い出マップ」)。
@@ -186,6 +187,7 @@ class _MemoriesTabState extends ConsumerState<MemoriesTab> {
                     _View.timeline => _Timeline(
                       memories: memories,
                       resultCount: searching,
+                      year: year,
                     ),
                     _View.album => _Album(
                       memories: memories,
@@ -262,9 +264,16 @@ class _ViewPicker extends StatelessWidget {
 /// タイムライン。並べ替えた順のまま、月が変わるところに見出しを入れ、行ったおでかけの切符を並べる。
 /// 探しているときは、上に見つかった数を出す。
 class _Timeline extends StatelessWidget {
-  const _Timeline({required this.memories, this.resultCount = false});
+  const _Timeline({
+    required this.memories,
+    this.resultCount = false,
+    this.year,
+  });
 
   final List<Memory> memories;
+
+  /// 絞り込んでいる年。いちばん上の「おでかけの記録」は、この年の記録を開く。
+  final int? year;
 
   /// 見つかった数を上に出すか (探しているとき)。
   final bool resultCount;
@@ -280,6 +289,12 @@ class _Timeline extends StatelessWidget {
             l.browseCommonResultCount(memories.length),
             style: Theme.of(context).textTheme.labelMedium,
           ),
+        )
+      else
+        RecordEntry(
+          key: const Key('memories.record'),
+          year: year,
+          padding: const EdgeInsets.fromLTRB(20, 12, 16, 4),
         ),
     ];
     DateTime? month;

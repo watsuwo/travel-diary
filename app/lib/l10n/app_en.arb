@@ -744,5 +744,33 @@
         "type": "int"
       }
     }
-  }
+  },
+  "recordTitle": "Outing record",
+  "recordAllYears": "All time",
+  "recordYear": "{year}",
+  "recordOutingsLabel": "Outings",
+  "recordDaysLabel": "Days out",
+  "recordPhotosLabel": "Photos",
+  "recordStatSemantics": "{label}: {count}",
+  "recordHowCounted": "Counts memories and plans whose dates have passed. Plans marked as not gone are not counted.",
+  "recordPrefecturesTitle": "Prefectures visited",
+  "recordPrefecturesSemantics": "Visited {count} of 47 prefectures",
+  "recordLegendVisited": "Visited",
+  "recordLegendNew": "First visit in {year}",
+  "recordCitiesTitle": "Cities and towns visited",
+  "recordCityCount": "{count, plural, =1{1 place} other{{count} places}}",
+  "recordNewBadge": "New",
+  "recordAreasEmpty": "No outings to places with a known area yet. Set a place's location on the map to fill in its prefecture and city.",
+  "recordMonthsTitle": "Outings by month",
+  "recordMonthSemantics": "Month {month}: {count}",
+  "recordTagsTitle": "Kinds of places",
+  "recordTimes": "{count, plural, =1{1 time} other{{count} times}}",
+  "recordFirstOuting": "First outing",
+  "recordLastOuting": "Latest outing",
+  "recordMostPhotos": "Memory with the most photos",
+  "recordEmpty": "No outings yet.",
+  "recordEmptyHint": "Plans count here once their dates pass, and so do memories you add.",
+  "recordEntrySummary": "{prefectures} prefectures · {cities} cities",
+  "recordYearTitle": "Your {year}",
+  "recordYearSummary": "{outings, plural, =1{1 outing} other{{outings} outings}} · {prefectures} prefectures"
 }

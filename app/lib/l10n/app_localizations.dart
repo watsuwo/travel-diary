@@ -3932,6 +3932,174 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'見る'**
   String get memoryPhotosAddedView;
+
+  /// おでかけの記録の画面の見出しと、入口の題
+  ///
+  /// In ja, this message translates to:
+  /// **'おでかけの記録'**
+  String get recordTitle;
+
+  /// おでかけの記録: 年で分けずに、これまでのすべてを見る
+  ///
+  /// In ja, this message translates to:
+  /// **'これまで'**
+  String get recordAllYears;
+
+  /// おでかけの記録: 年の切り替え
+  ///
+  /// In ja, this message translates to:
+  /// **'{year}年'**
+  String recordYear(int year);
+
+  /// おでかけの記録: おでかけの回数の数字のラベル
+  ///
+  /// In ja, this message translates to:
+  /// **'おでかけ'**
+  String get recordOutingsLabel;
+
+  /// おでかけの記録: おでかけした日の数の数字のラベル
+  ///
+  /// In ja, this message translates to:
+  /// **'日数'**
+  String get recordDaysLabel;
+
+  /// おでかけの記録: 思い出の写真の枚数の数字のラベル
+  ///
+  /// In ja, this message translates to:
+  /// **'写真'**
+  String get recordPhotosLabel;
+
+  /// おでかけの記録: 数字の読み上げ
+  ///
+  /// In ja, this message translates to:
+  /// **'{label} {count}'**
+  String recordStatSemantics(String label, int count);
+
+  /// おでかけの記録: 何を数えているかの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'思い出と、日付が過ぎた予定を数えます。「行かなかった」にした予定は数えません。'**
+  String get recordHowCounted;
+
+  /// おでかけの記録: 都道府県の地図の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'行った都道府県'**
+  String get recordPrefecturesTitle;
+
+  /// おでかけの記録: 都道府県の地図の読み上げ
+  ///
+  /// In ja, this message translates to:
+  /// **'47都道府県のうち{count}に行きました'**
+  String recordPrefecturesSemantics(int count);
+
+  /// おでかけの記録: 地図の凡例 (行った都道府県)
+  ///
+  /// In ja, this message translates to:
+  /// **'行った'**
+  String get recordLegendVisited;
+
+  /// おでかけの記録: 地図の凡例 (その年にはじめて行った都道府県)
+  ///
+  /// In ja, this message translates to:
+  /// **'{year}年にはじめて'**
+  String recordLegendNew(int year);
+
+  /// おでかけの記録: 市区町村の一覧の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'行った市区町村'**
+  String get recordCitiesTitle;
+
+  /// おでかけの記録: 都道府県ごとの市区町村の数
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, other{{count}か所}}'**
+  String recordCityCount(int count);
+
+  /// おでかけの記録: その年にはじめて行った都道府県の札
+  ///
+  /// In ja, this message translates to:
+  /// **'はじめて'**
+  String get recordNewBadge;
+
+  /// おでかけの記録: 行った場所に地域がないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'地域の分かる場所に行ったおでかけがまだありません。行きたい場所の位置を地図で決めると、都道府県と市区町村が入ります。'**
+  String get recordAreasEmpty;
+
+  /// おでかけの記録: 月ごとの回数の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'月ごとのおでかけ'**
+  String get recordMonthsTitle;
+
+  /// おでかけの記録: 月ごとの棒の読み上げ
+  ///
+  /// In ja, this message translates to:
+  /// **'{month}月 {count}回'**
+  String recordMonthSemantics(int month, int count);
+
+  /// おでかけの記録: タグごとの回数の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'行った場所の種類'**
+  String get recordTagsTitle;
+
+  /// おでかけの記録: 回数
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, other{{count}回}}'**
+  String recordTimes(int count);
+
+  /// おでかけの記録: 最初のおでかけ
+  ///
+  /// In ja, this message translates to:
+  /// **'最初のおでかけ'**
+  String get recordFirstOuting;
+
+  /// おでかけの記録: 最後のおでかけ
+  ///
+  /// In ja, this message translates to:
+  /// **'最後のおでかけ'**
+  String get recordLastOuting;
+
+  /// おでかけの記録: 写真がいちばん多い思い出
+  ///
+  /// In ja, this message translates to:
+  /// **'写真がいちばん多い思い出'**
+  String get recordMostPhotos;
+
+  /// おでかけの記録: おでかけがないときの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'まだおでかけの記録はありません。'**
+  String get recordEmpty;
+
+  /// おでかけの記録: おでかけがないときの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'予定の日付が過ぎるか、思い出を残すと、ここで数えます。'**
+  String get recordEmptyHint;
+
+  /// 思い出のタブ: おでかけの記録の入口の補足
+  ///
+  /// In ja, this message translates to:
+  /// **'都道府県{prefectures}・市区町村{cities}'**
+  String recordEntrySummary(int prefectures, int cities);
+
+  /// ホーム・思い出のタブ: 年の記録の入口の題
+  ///
+  /// In ja, this message translates to:
+  /// **'{year}年の記録'**
+  String recordYearTitle(int year);
+
+  /// ホーム: 年の記録の補足
+  ///
+  /// In ja, this message translates to:
+  /// **'おでかけ{outings}回・都道府県{prefectures}'**
+  String recordYearSummary(int outings, int prefectures);
 }
 
 class _AppLocalizationsDelegate

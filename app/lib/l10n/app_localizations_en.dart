@@ -2479,4 +2479,129 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memoryPhotosAddedView => 'View';
+
+  @override
+  String get recordTitle => 'Outing record';
+
+  @override
+  String get recordAllYears => 'All time';
+
+  @override
+  String recordYear(int year) {
+    return '$year';
+  }
+
+  @override
+  String get recordOutingsLabel => 'Outings';
+
+  @override
+  String get recordDaysLabel => 'Days out';
+
+  @override
+  String get recordPhotosLabel => 'Photos';
+
+  @override
+  String recordStatSemantics(String label, int count) {
+    return '$label: $count';
+  }
+
+  @override
+  String get recordHowCounted =>
+      'Counts memories and plans whose dates have passed. Plans marked as not gone are not counted.';
+
+  @override
+  String get recordPrefecturesTitle => 'Prefectures visited';
+
+  @override
+  String recordPrefecturesSemantics(int count) {
+    return 'Visited $count of 47 prefectures';
+  }
+
+  @override
+  String get recordLegendVisited => 'Visited';
+
+  @override
+  String recordLegendNew(int year) {
+    return 'First visit in $year';
+  }
+
+  @override
+  String get recordCitiesTitle => 'Cities and towns visited';
+
+  @override
+  String recordCityCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places',
+      one: '1 place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordNewBadge => 'New';
+
+  @override
+  String get recordAreasEmpty =>
+      'No outings to places with a known area yet. Set a place\'s location on the map to fill in its prefecture and city.';
+
+  @override
+  String get recordMonthsTitle => 'Outings by month';
+
+  @override
+  String recordMonthSemantics(int month, int count) {
+    return 'Month $month: $count';
+  }
+
+  @override
+  String get recordTagsTitle => 'Kinds of places';
+
+  @override
+  String recordTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count times',
+      one: '1 time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordFirstOuting => 'First outing';
+
+  @override
+  String get recordLastOuting => 'Latest outing';
+
+  @override
+  String get recordMostPhotos => 'Memory with the most photos';
+
+  @override
+  String get recordEmpty => 'No outings yet.';
+
+  @override
+  String get recordEmptyHint =>
+      'Plans count here once their dates pass, and so do memories you add.';
+
+  @override
+  String recordEntrySummary(int prefectures, int cities) {
+    return '$prefectures prefectures · $cities cities';
+  }
+
+  @override
+  String recordYearTitle(int year) {
+    return 'Your $year';
+  }
+
+  @override
+  String recordYearSummary(int outings, int prefectures) {
+    String _temp0 = intl.Intl.pluralLogic(
+      outings,
+      locale: localeName,
+      other: '$outings outings',
+      one: '1 outing',
+    );
+    return '$_temp0 · $prefectures prefectures';
+  }
 }

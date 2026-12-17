@@ -3163,5 +3163,179 @@
   "memoryPhotosAddedView": "見る",
   "@memoryPhotosAddedView": {
     "description": "写真を足した知らせのボタン。押すと思い出の詳細を開く"
+  },
+  "recordTitle": "おでかけの記録",
+  "@recordTitle": {
+    "description": "おでかけの記録の画面の見出しと、入口の題"
+  },
+  "recordAllYears": "これまで",
+  "@recordAllYears": {
+    "description": "おでかけの記録: 年で分けずに、これまでのすべてを見る"
+  },
+  "recordYear": "{year}年",
+  "@recordYear": {
+    "description": "おでかけの記録: 年の切り替え",
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "recordOutingsLabel": "おでかけ",
+  "@recordOutingsLabel": {
+    "description": "おでかけの記録: おでかけの回数の数字のラベル"
+  },
+  "recordDaysLabel": "日数",
+  "@recordDaysLabel": {
+    "description": "おでかけの記録: おでかけした日の数の数字のラベル"
+  },
+  "recordPhotosLabel": "写真",
+  "@recordPhotosLabel": {
+    "description": "おでかけの記録: 思い出の写真の枚数の数字のラベル"
+  },
+  "recordStatSemantics": "{label} {count}",
+  "@recordStatSemantics": {
+    "description": "おでかけの記録: 数字の読み上げ",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordHowCounted": "思い出と、日付が過ぎた予定を数えます。「行かなかった」にした予定は数えません。",
+  "@recordHowCounted": {
+    "description": "おでかけの記録: 何を数えているかの説明"
+  },
+  "recordPrefecturesTitle": "行った都道府県",
+  "@recordPrefecturesTitle": {
+    "description": "おでかけの記録: 都道府県の地図の見出し"
+  },
+  "recordPrefecturesSemantics": "47都道府県のうち{count}に行きました",
+  "@recordPrefecturesSemantics": {
+    "description": "おでかけの記録: 都道府県の地図の読み上げ",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordLegendVisited": "行った",
+  "@recordLegendVisited": {
+    "description": "おでかけの記録: 地図の凡例 (行った都道府県)"
+  },
+  "recordLegendNew": "{year}年にはじめて",
+  "@recordLegendNew": {
+    "description": "おでかけの記録: 地図の凡例 (その年にはじめて行った都道府県)",
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "recordCitiesTitle": "行った市区町村",
+  "@recordCitiesTitle": {
+    "description": "おでかけの記録: 市区町村の一覧の見出し"
+  },
+  "recordCityCount": "{count, plural, other{{count}か所}}",
+  "@recordCityCount": {
+    "description": "おでかけの記録: 都道府県ごとの市区町村の数",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordNewBadge": "はじめて",
+  "@recordNewBadge": {
+    "description": "おでかけの記録: その年にはじめて行った都道府県の札"
+  },
+  "recordAreasEmpty": "地域の分かる場所に行ったおでかけがまだありません。行きたい場所の位置を地図で決めると、都道府県と市区町村が入ります。",
+  "@recordAreasEmpty": {
+    "description": "おでかけの記録: 行った場所に地域がないとき"
+  },
+  "recordMonthsTitle": "月ごとのおでかけ",
+  "@recordMonthsTitle": {
+    "description": "おでかけの記録: 月ごとの回数の見出し"
+  },
+  "recordMonthSemantics": "{month}月 {count}回",
+  "@recordMonthSemantics": {
+    "description": "おでかけの記録: 月ごとの棒の読み上げ",
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordTagsTitle": "行った場所の種類",
+  "@recordTagsTitle": {
+    "description": "おでかけの記録: タグごとの回数の見出し"
+  },
+  "recordTimes": "{count, plural, other{{count}回}}",
+  "@recordTimes": {
+    "description": "おでかけの記録: 回数",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordFirstOuting": "最初のおでかけ",
+  "@recordFirstOuting": {
+    "description": "おでかけの記録: 最初のおでかけ"
+  },
+  "recordLastOuting": "最後のおでかけ",
+  "@recordLastOuting": {
+    "description": "おでかけの記録: 最後のおでかけ"
+  },
+  "recordMostPhotos": "写真がいちばん多い思い出",
+  "@recordMostPhotos": {
+    "description": "おでかけの記録: 写真がいちばん多い思い出"
+  },
+  "recordEmpty": "まだおでかけの記録はありません。",
+  "@recordEmpty": {
+    "description": "おでかけの記録: おでかけがないときの見出し"
+  },
+  "recordEmptyHint": "予定の日付が過ぎるか、思い出を残すと、ここで数えます。",
+  "@recordEmptyHint": {
+    "description": "おでかけの記録: おでかけがないときの説明"
+  },
+  "recordEntrySummary": "都道府県{prefectures}・市区町村{cities}",
+  "@recordEntrySummary": {
+    "description": "思い出のタブ: おでかけの記録の入口の補足",
+    "placeholders": {
+      "prefectures": {
+        "type": "int"
+      },
+      "cities": {
+        "type": "int"
+      }
+    }
+  },
+  "recordYearTitle": "{year}年の記録",
+  "@recordYearTitle": {
+    "description": "ホーム・思い出のタブ: 年の記録の入口の題",
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "recordYearSummary": "おでかけ{outings}回・都道府県{prefectures}",
+  "@recordYearSummary": {
+    "description": "ホーム: 年の記録の補足",
+    "placeholders": {
+      "outings": {
+        "type": "int"
+      },
+      "prefectures": {
+        "type": "int"
+      }
+    }
   }
 }

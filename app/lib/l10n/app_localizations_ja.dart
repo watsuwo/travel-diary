@@ -2292,4 +2292,119 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get memoryPhotosAddedView => '見る';
+
+  @override
+  String get recordTitle => 'おでかけの記録';
+
+  @override
+  String get recordAllYears => 'これまで';
+
+  @override
+  String recordYear(int year) {
+    return '$year年';
+  }
+
+  @override
+  String get recordOutingsLabel => 'おでかけ';
+
+  @override
+  String get recordDaysLabel => '日数';
+
+  @override
+  String get recordPhotosLabel => '写真';
+
+  @override
+  String recordStatSemantics(String label, int count) {
+    return '$label $count';
+  }
+
+  @override
+  String get recordHowCounted => '思い出と、日付が過ぎた予定を数えます。「行かなかった」にした予定は数えません。';
+
+  @override
+  String get recordPrefecturesTitle => '行った都道府県';
+
+  @override
+  String recordPrefecturesSemantics(int count) {
+    return '47都道府県のうち$countに行きました';
+  }
+
+  @override
+  String get recordLegendVisited => '行った';
+
+  @override
+  String recordLegendNew(int year) {
+    return '$year年にはじめて';
+  }
+
+  @override
+  String get recordCitiesTitle => '行った市区町村';
+
+  @override
+  String recordCityCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countか所',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordNewBadge => 'はじめて';
+
+  @override
+  String get recordAreasEmpty =>
+      '地域の分かる場所に行ったおでかけがまだありません。行きたい場所の位置を地図で決めると、都道府県と市区町村が入ります。';
+
+  @override
+  String get recordMonthsTitle => '月ごとのおでかけ';
+
+  @override
+  String recordMonthSemantics(int month, int count) {
+    return '$month月 $count回';
+  }
+
+  @override
+  String get recordTagsTitle => '行った場所の種類';
+
+  @override
+  String recordTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count回',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordFirstOuting => '最初のおでかけ';
+
+  @override
+  String get recordLastOuting => '最後のおでかけ';
+
+  @override
+  String get recordMostPhotos => '写真がいちばん多い思い出';
+
+  @override
+  String get recordEmpty => 'まだおでかけの記録はありません。';
+
+  @override
+  String get recordEmptyHint => '予定の日付が過ぎるか、思い出を残すと、ここで数えます。';
+
+  @override
+  String recordEntrySummary(int prefectures, int cities) {
+    return '都道府県$prefectures・市区町村$cities';
+  }
+
+  @override
+  String recordYearTitle(int year) {
+    return '$year年の記録';
+  }
+
+  @override
+  String recordYearSummary(int outings, int prefectures) {
+    return 'おでかけ$outings回・都道府県$prefectures';
+  }
 }
