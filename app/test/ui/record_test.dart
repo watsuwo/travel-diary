@@ -1,4 +1,6 @@
 // おでかけの記録 (docs/DESIGN.md の「09 おでかけの記録」)。
+import 'dart:ui' show Tristate;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/domain/models.dart';
@@ -66,8 +68,14 @@ final plans = [
 ];
 
 void main() {
-  Future<void> open(WidgetTester t, {DateTime? now, List<Memory>? list}) async {
-    t.view.physicalSize = const Size(390, 844) * 3;
+  Future<void> open(
+    WidgetTester t, {
+    DateTime? now,
+    List<Memory>? list,
+    Locale locale = const Locale('ja'),
+    Size size = const Size(390, 844),
+  }) async {
+    t.view.physicalSize = size * 3;
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
     await t.pumpWidget(
@@ -82,6 +90,7 @@ void main() {
             ),
           ),
         ),
+        locale: locale,
       ),
     );
     await t.pumpAndSettle();
@@ -191,12 +200,105 @@ void main() {
     );
     expect(find.text('2026年の記録'), findsOneWidget);
     expect(find.text('おでかけ3回・都道府県3'), findsOneWidget);
+    final semantics = t.ensureSemantics();
     await t.tap(find.byKey(const Key('home.yearRecord')));
     await t.pumpAndSettle();
     expect(find.byType(RecordScreen), findsOneWidget);
     expect(
-      t.widget<ChoiceChip>(find.byKey(const Key('record.year.2026'))).selected,
-      isTrue,
+      t
+          .getSemantics(find.byKey(const Key('record.year.2026')))
+          .flagsCollection
+          .isSelected,
+      Tristate.isTrue,
     );
+    semantics.dispose();
   });
+  // 索引・年暦・切符が、小さい幅と文字拡大でも読めて押せることを確かめる。
+  for (final locale in const [Locale('ja'), Locale('en')]) {
+    for (final scale in [1.3, 2.0]) {
+      for (final dark in [false, true]) {
+        testWidgets('320dp / ${locale.languageCode} / $scale 倍 / dark=$dark', (
+          t,
+        ) async {
+          t.platformDispatcher.textScaleFactorTestValue = scale;
+          t.platformDispatcher.platformBrightnessTestValue = dark
+              ? Brightness.dark
+              : Brightness.light;
+          t.platformDispatcher.accessibilityFeaturesTestValue =
+              const FakeAccessibilityFeatures(disableAnimations: true);
+          addTearDown(t.platformDispatcher.clearAllTestValues);
+          await open(t, locale: locale, size: const Size(320, 844));
+          await openTab(t, locale.languageCode == 'en' ? 'Memories' : '思い出');
+          final entry = find.byKey(const Key('memories.record'));
+          expect(t.getSize(entry).height, greaterThanOrEqualTo(48));
+          await t.tap(entry);
+          await t.pumpAndSettle();
+          final year = find.byKey(const Key('record.year.2026'));
+          await t.ensureVisible(year);
+          expect(t.getSize(year).height, greaterThanOrEqualTo(48));
+          await t.tap(year);
+          await t.pumpAndSettle();
+          final semantics = t.ensureSemantics();
+          try {
+            expect(
+              t.getSemantics(year).flagsCollection.isSelected,
+              Tristate.isTrue,
+            );
+            expect(
+              t
+                  .getSemantics(find.byKey(const Key('record.stat.outings')))
+                  .label,
+              locale.languageCode == 'ja' ? 'おでかけ 3' : 'Outings: 3',
+            );
+            final list = find
+                .descendant(
+                  of: find.byKey(const Key('record.list')),
+                  matching: find.byType(Scrollable),
+                )
+                .first;
+            await t.scrollUntilVisible(
+              find.byKey(const Key('record.month.12')),
+              200,
+              scrollable: list,
+            );
+            expect(t.takeException(), isNull);
+            await t.scrollUntilVisible(
+              find.byKey(const Key('record.mostPhotos')),
+              200,
+              scrollable: list,
+            );
+            expect(
+              t.getSize(find.byKey(const Key('record.mostPhotos'))).height,
+              greaterThanOrEqualTo(48),
+            );
+            expect(t.takeException(), isNull);
+          } finally {
+            semantics.dispose();
+          }
+        });
+      }
+    }
+  }
+  for (final size in [const Size(844, 390), const Size(768, 1024)]) {
+    testWidgets('$size / 2倍で地図から切符まで表示できる', (t) async {
+      t.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      await open(t, size: size);
+      await openRecord(t);
+      await t.tap(find.byKey(const Key('record.year.2026')));
+      await t.pumpAndSettle();
+      final list = find
+          .descendant(
+            of: find.byKey(const Key('record.list')),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await t.scrollUntilVisible(
+        find.byKey(const Key('record.mostPhotos')),
+        200,
+        scrollable: list,
+      );
+      expect(t.takeException(), isNull);
+    });
+  }
 }

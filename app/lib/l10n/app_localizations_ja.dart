@@ -2407,4 +2407,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String recordYearSummary(int outings, int prefectures) {
     return 'おでかけ$outings回・都道府県$prefectures';
   }
+
+  @override
+  String recordOutingTotal(int count) {
+    return 'おでかけ$count回';
+  }
+
+  @override
+  String recordDayTotal(int count) {
+    return '$count日間';
+  }
+
+  @override
+  String recordPhotoTotal(int count) {
+    return '写真$count枚';
+  }
+
+  @override
+  String recordMonthLabel(int month) {
+    return '$month月';
+  }
 }

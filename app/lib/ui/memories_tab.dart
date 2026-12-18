@@ -606,21 +606,32 @@ class _MemoryRow extends ConsumerWidget {
                     children: [
                       // 題名は日付の右に並べる (2026-12-11。前は日付の下の行で、間に通し番号もあった)。
                       // 文字を大きくして横に入らないときだけ、日付の下に置く
-                      if (MediaQuery.textScalerOf(context).scale(10) <= 13)
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          children: [
-                            TicketDate(memory.date, size: 22),
-                            const SizedBox(width: 12),
-                            Expanded(child: title),
-                          ],
-                        )
-                      else ...[
-                        TicketDate(memory.date, size: 22),
-                        const SizedBox(height: 4),
-                        title,
-                      ],
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final inline =
+                              constraints.maxWidth >= 260 &&
+                              MediaQuery.textScalerOf(context).scale(10) <= 13;
+                          if (inline) {
+                            return Row(
+                              crossAxisAlignment: CrossAxisAlignment.baseline,
+                              textBaseline: TextBaseline.alphabetic,
+                              children: [
+                                TicketDate(memory.date, size: 22),
+                                const SizedBox(width: 12),
+                                Expanded(child: title),
+                              ],
+                            );
+                          }
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              TicketDate(memory.date, size: 22),
+                              const SizedBox(height: 4),
+                              title,
+                            ],
+                          );
+                        },
+                      ),
                       // 何日も続いたお出かけは「12月29日(火)まで」を添える
                       if (memory.multiDay)
                         Text(

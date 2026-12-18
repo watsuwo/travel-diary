@@ -772,5 +772,9 @@
   "recordEmptyHint": "Plans count here once their dates pass, and so do memories you add.",
   "recordEntrySummary": "{prefectures} prefectures · {cities} cities",
   "recordYearTitle": "Your {year}",
-  "recordYearSummary": "{outings, plural, =1{1 outing} other{{outings} outings}} · {prefectures} prefectures"
+  "recordYearSummary": "{outings, plural, =1{1 outing} other{{outings} outings}} · {prefectures} prefectures",
+  "recordOutingTotal": "{count, plural, =1{1 outing} other{{count} outings}}",
+  "recordDayTotal": "{count, plural, =1{1 day} other{{count} days}}",
+  "recordPhotoTotal": "{count, plural, =1{1 photo} other{{count} photos}}",
+  "recordMonthLabel": "{month}"
 }

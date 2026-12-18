@@ -3337,5 +3337,41 @@
         "type": "int"
       }
     }
+  },
+  "recordOutingTotal": "おでかけ{count}回",
+  "@recordOutingTotal": {
+    "description": "記録の記入欄: おでかけの回数",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordDayTotal": "{count}日間",
+  "@recordDayTotal": {
+    "description": "記録の記入欄: おでかけした日数",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordPhotoTotal": "写真{count}枚",
+  "@recordPhotoTotal": {
+    "description": "記録の記入欄: 写真の枚数",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordMonthLabel": "{month}月",
+  "@recordMonthLabel": {
+    "description": "記録の年暦: 月の数字",
+    "placeholders": {
+      "month": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -7,12 +7,12 @@ import '../state/app_controller.dart';
 import 'app_mark.dart';
 import 'empty_guide.dart';
 import 'format.dart';
-import 'icon_tile.dart';
 import 'l10n.dart';
 import 'memory_detail_screen.dart';
 import 'plan_detail_screen.dart';
 import 'section_heading.dart';
 import 'theme.dart';
+import 'ticket.dart';
 
 /// 行ったおでかけ (思い出と、過ぎた予定)。
 List<Outing> watchOutings(WidgetRef ref) {
@@ -65,101 +65,107 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
               title: l.recordEmpty,
               body: l.recordEmptyHint,
             )
-          : ListView(
-              key: const Key('record.list'),
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
-              children: [
-                _YearChips(
-                  years: years,
-                  selected: year,
-                  onChanged: (y) => setState(() => _year = y),
-                ),
-                const SizedBox(height: 16),
-                _Stats(record: r),
-                const SizedBox(height: 8),
-                Text(
-                  l.recordHowCounted,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                _CountHeading(
-                  title: l.recordPrefecturesTitle,
-                  count: '${r.prefectureCodes.length} / ${prefectures.length}',
-                ),
-                PrefectureMap(
-                  visited: r.prefectureCodes,
-                  highlighted: r.newPrefectureCodes,
-                ),
-                const SizedBox(height: 10),
-                _Legend(year: year, hasNew: r.newPrefectureCodes.isNotEmpty),
-                _CountHeading(
-                  title: l.recordCitiesTitle,
-                  count: '${r.cityCount}',
-                ),
-                if (r.areas.isEmpty)
-                  Text(
-                    l.recordAreasEmpty,
-                    key: const Key('record.areas.empty'),
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  )
-                else
-                  for (final a in r.areas)
-                    _AreaRow(
-                      area: a,
-                      isNew:
-                          a.prefecture != null &&
-                          r.newPrefectureCodes.contains(a.prefecture!.code),
+          : Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 680),
+                child: ListView(
+                  key: const Key('record.list'),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
+                  children: [
+                    _YearIndex(
+                      years: years,
+                      selected: year,
+                      onChanged: (y) => setState(() => _year = y),
                     ),
-                if (year != null) ...[
-                  SectionHeading(l.recordMonthsTitle),
-                  _MonthBars(counts: r.monthCounts),
-                ],
-                if (r.tags.isNotEmpty) ...[
-                  SectionHeading(l.recordTagsTitle),
-                  for (final (tag, count) in r.tags)
-                    _TagRow(tag: tag, count: count),
-                ],
-                SectionHeading(
-                  year == null ? l.recordAllYears : l.recordYear(year),
-                ),
-                if (r.first case final o?)
-                  _OutingRow(
-                    key: const Key('record.first'),
-                    label: l.recordFirstOuting,
-                    outing: o,
-                  ),
-                if (r.last case final o? when !identical(o, r.first))
-                  _OutingRow(
-                    key: const Key('record.last'),
-                    label: l.recordLastOuting,
-                    outing: o,
-                  ),
-                if (r.mostPhotos case final m?)
-                  _OutingRow(
-                    key: const Key('record.mostPhotos'),
-                    label: l.recordMostPhotos,
-                    outing: Outing(
-                      date: m.date,
-                      lastDay: m.lastDay,
-                      places: const [],
-                      memory: m,
+                    const SizedBox(height: 16),
+                    _Stats(record: r),
+                    const SizedBox(height: 8),
+                    Text(
+                      l.recordHowCounted,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
-                    note: l.memoriesPhotoCount(m.photos.length),
-                  ),
-              ],
+                    const SizedBox(height: 24),
+                    _MapPage(record: r, year: year),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 24, 4, 10),
+                      child: Wrap(
+                        spacing: 12,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          SectionHeading(
+                            l.recordCitiesTitle,
+                            padding: EdgeInsets.zero,
+                          ),
+                          _NumberText(l.recordCityCount(r.cityCount), size: 18),
+                        ],
+                      ),
+                    ),
+                    if (r.areas.isEmpty)
+                      Text(
+                        l.recordAreasEmpty,
+                        key: const Key('record.areas.empty'),
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      )
+                    else
+                      for (final a in r.areas)
+                        _AreaRow(
+                          area: a,
+                          isNew:
+                              a.prefecture != null &&
+                              r.newPrefectureCodes.contains(a.prefecture!.code),
+                        ),
+                    if (year != null) ...[
+                      SectionHeading(l.recordMonthsTitle),
+                      _MonthRegister(counts: r.monthCounts),
+                    ],
+                    if (r.tags.isNotEmpty) ...[
+                      SectionHeading(l.recordTagsTitle),
+                      _TagNotes(tags: r.tags),
+                    ],
+                    SectionHeading(
+                      year == null ? l.recordAllYears : l.recordYear(year),
+                    ),
+                    if (r.first case final o?)
+                      _OutingRow(
+                        key: const Key('record.first'),
+                        label: l.recordFirstOuting,
+                        outing: o,
+                      ),
+                    if (r.last case final o? when !identical(o, r.first))
+                      _OutingRow(
+                        key: const Key('record.last'),
+                        label: l.recordLastOuting,
+                        outing: o,
+                      ),
+                    if (r.mostPhotos case final m?)
+                      _OutingRow(
+                        key: const Key('record.mostPhotos'),
+                        label: l.recordMostPhotos,
+                        outing: Outing(
+                          date: m.date,
+                          lastDay: m.lastDay,
+                          places: const [],
+                          memory: m,
+                        ),
+                        note: l.memoriesPhotoCount(m.photos.length),
+                      ),
+                  ],
+                ),
+              ),
             ),
     );
   }
 }
 
-class _YearChips extends StatelessWidget {
-  const _YearChips({
+/// 手帳の索引。札の面を重ねず、選んだ年に下線を引く。
+class _YearIndex extends StatelessWidget {
+  const _YearIndex({
     required this.years,
     required this.selected,
     required this.onChanged,
   });
-
   final List<int> years;
   final int? selected;
   final ValueChanged<int?> onChanged;
@@ -167,109 +173,224 @@ class _YearChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    Widget chip(int? year) => Padding(
-      padding: const EdgeInsetsDirectional.only(end: 8),
-      child: ChoiceChip(
-        key: Key('record.year.${year ?? 'all'}'),
-        label: Text(year == null ? l.recordAllYears : l.recordYear(year)),
-        selected: selected == year,
-        onSelected: (_) => onChanged(year),
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
       ),
-    );
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(children: [chip(null), for (final y in years) chip(y)]),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (final year in [null, ...years])
+              Semantics(
+                key: Key('record.year.${year ?? 'all'}'),
+                container: true,
+                selected: selected == year,
+                button: true,
+                label: year == null ? l.recordAllYears : l.recordYear(year),
+                onTap: () => onChanged(year),
+                excludeSemantics: true,
+                child: TextButton(
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(64, 48),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    foregroundColor: scheme.onSurface,
+                    shape: const RoundedRectangleBorder(),
+                    side: BorderSide.none,
+                  ),
+                  onPressed: () => onChanged(year),
+                  child: Container(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(
+                          width: 3,
+                          color: selected == year
+                              ? scheme.secondaryContainer
+                              : scheme.surface,
+                        ),
+                      ),
+                    ),
+                    child: Text(
+                      year == null ? l.recordAllYears : l.recordYear(year),
+                      style: TextStyle(
+                        fontWeight: selected == year
+                            ? FontWeight.w700
+                            : FontWeight.w400,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
 
-/// おでかけ・日数・写真の 3 つの数。
+/// 数の単位や語順は翻訳に任せ、数字の部分だけ数字の書体にする。
+class _NumberText extends StatelessWidget {
+  const _NumberText(this.text, {this.size = 22, this.style});
+  final String text;
+  final double size;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final base = style ?? Theme.of(context).textTheme.bodyMedium!;
+    final spans = <InlineSpan>[];
+    var start = 0;
+    for (final match in RegExp(r'[0-9]+').allMatches(text)) {
+      spans.add(TextSpan(text: text.substring(start, match.start)));
+      spans.add(TextSpan(text: match.group(0), style: AppTheme.numerals(size)));
+      start = match.end;
+    }
+    spans.add(TextSpan(text: text.substring(start)));
+    return Text.rich(TextSpan(style: base, children: spans));
+  }
+}
+
+/// 同じ形のカードではなく、1 本の罫線に沿って記す。
 class _Stats extends StatelessWidget {
   const _Stats({required this.record});
-
   final OutingRecord record;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    Widget stat(String key, String label, int count) => Expanded(
-      child: Semantics(
-        key: Key('record.stat.$key'),
-        container: true,
-        label: l.recordStatSemantics(label, count),
-        excludeSemantics: true,
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-          decoration: BoxDecoration(
-            color: scheme.surfaceContainerLow,
-            border: Border.all(color: scheme.outlineVariant),
-            borderRadius: BorderRadius.circular(AppTheme.radius),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 2),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  '$count',
-                  style: AppTheme.numerals(34, color: scheme.onSurface),
-                ),
-              ),
-            ],
-          ),
+    Widget stat(
+      String key,
+      String label,
+      int count,
+      String text,
+      double size,
+    ) => Semantics(
+      key: Key('record.stat.$key'),
+      container: true,
+      label: l.recordStatSemantics(label, count),
+      excludeSemantics: true,
+      child: _NumberText(text, size: size, style: theme.textTheme.bodyMedium),
+    );
+    return Container(
+      padding: const EdgeInsets.only(top: 4, bottom: 16),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: theme.colorScheme.outlineVariant),
         ),
       ),
-    );
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        stat('outings', l.recordOutingsLabel, record.outingCount),
-        const SizedBox(width: 8),
-        stat('days', l.recordDaysLabel, record.dayCount),
-        const SizedBox(width: 8),
-        stat('photos', l.recordPhotosLabel, record.photoCount),
-      ],
+      child: Wrap(
+        spacing: 20,
+        runSpacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          stat(
+            'outings',
+            l.recordOutingsLabel,
+            record.outingCount,
+            l.recordOutingTotal(record.outingCount),
+            32,
+          ),
+          stat(
+            'days',
+            l.recordDaysLabel,
+            record.dayCount,
+            l.recordDayTotal(record.dayCount),
+            24,
+          ),
+          stat(
+            'photos',
+            l.recordPhotosLabel,
+            record.photoCount,
+            l.recordPhotoTotal(record.photoCount),
+            24,
+          ),
+        ],
+      ),
     );
   }
 }
 
-/// 節の見出しと、右に数 (数字の書体)。
-class _CountHeading extends StatelessWidget {
-  const _CountHeading({required this.title, required this.count});
-
-  final String title;
-  final String count;
+/// 地図の左上の余白に、訪問数を日付印のように置く。
+class _MapPage extends StatelessWidget {
+  const _MapPage({required this.record, required this.year});
+  final OutingRecord record;
+  final int? year;
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.end,
-    children: [
-      Expanded(child: SectionHeading(title)),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(8, 24, 4, 8),
-        child: ExcludeSemantics(
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final stamp = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Semantics(
+          header: true,
           child: Text(
-            count,
-            style: AppTheme.numerals(
-              22,
-              color: Theme.of(context).colorScheme.onSurface,
+            context.l10n.recordPrefecturesTitle,
+            style: theme.textTheme.titleSmall,
+          ),
+        ),
+        const SizedBox(height: 8),
+        ExcludeSemantics(
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            decoration: BoxDecoration(
+              border: Border(
+                top: BorderSide(color: theme.colorScheme.outlineVariant),
+                bottom: BorderSide(color: theme.colorScheme.outlineVariant),
+              ),
+            ),
+            child: Text(
+              '${record.prefectureCodes.length} / ${prefectures.length}',
+              style: AppTheme.numerals(42, color: theme.colorScheme.onSurface),
             ),
           ),
         ),
+      ],
+    );
+    final map = PrefectureMap(
+      visited: record.prefectureCodes,
+      highlighted: record.newPrefectureCodes,
+    );
+    final largeText = MediaQuery.textScalerOf(context).scale(14) > 20;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppTheme.radius),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
-    ],
-  );
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          LayoutBuilder(
+            builder: (context, constraints) {
+              if (largeText || constraints.maxWidth < 300) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [stamp, const SizedBox(height: 16), map],
+                );
+              }
+              return Stack(
+                children: [
+                  map,
+                  Positioned(top: 8, left: 0, right: 100, child: stamp),
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 16),
+          _Legend(year: year, hasNew: record.newPrefectureCodes.isNotEmpty),
+        ],
+      ),
+    );
+  }
 }
 
 /// 47 都道府県のタイル地図。行ったところを塗り、[highlighted] (その年にはじめて) には印を付ける。
@@ -290,6 +411,7 @@ class PrefectureMap extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Semantics(
       key: const Key('record.map'),
+      container: true,
       label: l.recordPrefecturesSemantics(visited.length),
       image: true,
       excludeSemantics: true,
@@ -398,7 +520,7 @@ class _Legend extends StatelessWidget {
               : null,
         ),
         const SizedBox(width: 6),
-        Text(label, style: theme.textTheme.bodySmall),
+        Flexible(child: Text(label, style: theme.textTheme.bodySmall)),
       ],
     );
     return ExcludeSemantics(
@@ -491,107 +613,126 @@ class _AreaRow extends StatelessWidget {
   }
 }
 
-/// 月ごとのおでかけの数。1 色の細い棒で、いちばん多い月にだけ数を添える。読み上げは月ごと。
-class _MonthBars extends StatelessWidget {
-  const _MonthBars({required this.counts});
-
+/// 年暦の記入欄。棒の長さではなく、各月の回数をそのまま読む。
+class _MonthRegister extends StatelessWidget {
+  const _MonthRegister({required this.counts});
   final List<int> counts;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final max = counts.fold(0, (a, b) => a > b ? a : b);
-    const height = 72.0;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        for (final (i, count) in counts.indexed)
-          Expanded(
+    final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = (constraints.maxWidth / (52 * scale)).floor().clamp(
+          2,
+          6,
+        );
+        Widget cell(int i) {
+          final count = counts[i];
+          return Expanded(
             child: Semantics(
               key: Key('record.month.${i + 1}'),
               container: true,
               label: l.recordMonthSemantics(i + 1, count),
               excludeSemantics: true,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(
-                    height: 18,
-                    child: count > 0 && count == max
-                        ? Text(
-                            '$count',
-                            style: AppTheme.numerals(
-                              14,
-                              color: scheme.onSurface,
-                            ),
-                          )
-                        : null,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 6,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(color: theme.colorScheme.outlineVariant),
+                    left: i % columns == 0
+                        ? BorderSide.none
+                        : BorderSide(color: theme.colorScheme.outlineVariant),
                   ),
-                  Container(
-                    width: 14,
-                    height: count == 0 || max == 0
-                        ? 2
-                        : (height * count / max).clamp(6.0, height),
-                    decoration: BoxDecoration(
-                      color: count == 0
-                          ? scheme.outlineVariant
-                          : scheme.primary,
-                      borderRadius: count == 0
-                          ? null
-                          : const BorderRadius.vertical(
-                              top: Radius.circular(4),
-                            ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _NumberText(
+                      l.recordMonthLabel(i + 1),
+                      size: 15,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${i + 1}',
-                    style: AppTheme.numerals(
-                      13,
-                      color: scheme.onSurfaceVariant,
-                      weight: FontWeight.w500,
+                    const SizedBox(height: 8),
+                    _NumberText(
+                      count == 0 ? '—' : l.recordTimes(count),
+                      size: 22,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: count == 0
+                            ? theme.colorScheme.onSurfaceVariant
+                            : theme.colorScheme.onSurface,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-      ],
+          );
+        }
+
+        return Column(
+          children: [
+            for (var start = 0; start < counts.length; start += columns)
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var offset = 0; offset < columns; offset++)
+                      if (start + offset < counts.length)
+                        cell(start + offset)
+                      else
+                        const Expanded(child: SizedBox.shrink()),
+                  ],
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }
 
-class _TagRow extends StatelessWidget {
-  const _TagRow({required this.tag, required this.count});
-
-  final PlaceTag tag;
-  final int count;
+/// 余白に書き添える種類と回数。アイコンの丸い面や全幅の行は作らない。
+class _TagNotes extends StatelessWidget {
+  const _TagNotes({required this.tags});
+  final List<(PlaceTag, int)> tags;
 
   @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final theme = Theme.of(context);
-    return MergeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(
-          children: [
-            IconTile(icon: placeTagIcon(tag)),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                placeTagLabel(l, tag),
-                style: theme.textTheme.bodyLarge,
+  Widget build(BuildContext context) => Wrap(
+    spacing: 24,
+    runSpacing: 16,
+    children: [
+      for (final (tag, count) in tags)
+        MergeSemantics(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ExcludeSemantics(
+                child: Icon(
+                  placeTagIcon(tag),
+                  size: 18,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
               ),
-            ),
-            Text(l.recordTimes(count), style: theme.textTheme.bodyMedium),
-          ],
+              const SizedBox(width: 6),
+              Flexible(
+                child: _NumberText(
+                  '${placeTagLabel(context.l10n, tag)} ${context.l10n.recordTimes(count)}',
+                  size: 20,
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
-    );
-  }
+    ],
+  );
 }
 
 /// 思い出か予定を開く行。
@@ -612,58 +753,50 @@ class _OutingRow extends StatelessWidget {
     final l = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    return InkWell(
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => switch (outing) {
-            Outing(memory: final m?) => MemoryDetailScreen(memoryId: m.id),
-            Outing(plan: final p?) => PlanDetailScreen(planId: p.id),
-            _ => const SizedBox.shrink(),
-          },
-        ),
+    void open() => Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => switch (outing) {
+          Outing(memory: final m?) => MemoryDetailScreen(memoryId: m.id),
+          Outing(plan: final p?) => PlanDetailScreen(planId: p.id),
+          _ => const SizedBox.shrink(),
+        },
       ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Row(
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: TicketFace(
+        onTap: open,
+        semanticLabel: [
+          label,
+          formatDateWithYear(l, outing.date),
+          outing.title,
+          ?note,
+        ].join(l.listSeparator),
+        stubWidth: 48,
+        stub: Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            IconTile(
-              icon: outing.memory != null
-                  ? Icons.photo_library_outlined
-                  : Icons.event_available_outlined,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  Text(
-                    outing.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  Text(
-                    [
-                      formatDateWithYear(l, outing.date),
-                      ?note,
-                    ].join(l.listSeparator),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
+            Text(
+              label,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
               ),
             ),
-            Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
+            const SizedBox(height: 8),
+            if (MediaQuery.textScalerOf(context).scale(14) > 20)
+              _NumberText(formatDateWithYear(l, outing.date), size: 24)
+            else
+              TicketDate(outing.date, withYear: true, size: 26),
+            const SizedBox(height: 4),
+            Text(outing.title, style: theme.textTheme.titleMedium),
+            if (note != null)
+              Text(
+                note!,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
           ],
         ),
       ),
@@ -684,44 +817,49 @@ class RecordEntry extends ConsumerWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final r = outingRecord(watchOutings(ref), year: year);
-    return InkWell(
-      onTap: () => Navigator.of(
-        context,
-      ).push(MaterialPageRoute<void>(builder: (_) => RecordScreen(year: year))),
-      child: Padding(
-        padding: padding,
-        child: Row(
+    return Padding(
+      padding: padding,
+      child: TicketFace(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        stubWidth: 48,
+        stub: Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => RecordScreen(year: year)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const IconTile(icon: Icons.map_outlined),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ExcludeSemantics(
+                  child: Icon(
+                    Icons.map_outlined,
+                    size: 20,
+                    color: scheme.onSurface,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
                     year == null ? l.recordTitle : l.recordYearTitle(year!),
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: theme.textTheme.titleSmall,
                   ),
-                  Text(
-                    year == null
-                        ? l.recordEntrySummary(
-                            r.prefectureCodes.length,
-                            r.cityCount,
-                          )
-                        : l.recordYearSummary(
-                            r.outingCount,
-                            r.prefectureCodes.length,
-                          ),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              year == null
+                  ? l.recordEntrySummary(r.prefectureCodes.length, r.cityCount)
+                  : l.recordYearSummary(
+                      r.outingCount,
+                      r.prefectureCodes.length,
                     ),
-                  ),
-                ],
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
               ),
             ),
-            Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
           ],
         ),
       ),
