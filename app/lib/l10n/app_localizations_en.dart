@@ -2606,40 +2606,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String recordOutingTotal(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count outings',
-      one: '1 outing',
-    );
-    return '$_temp0';
-  }
+  String get recordOutingsUnit => '';
 
   @override
-  String recordDayTotal(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count days',
-      one: '1 day',
-    );
-    return '$_temp0';
-  }
+  String get recordDaysUnit => '';
 
   @override
-  String recordPhotoTotal(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count photos',
-      one: '1 photo',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String recordMonthLabel(int month) {
-    return '$month';
-  }
+  String get recordPhotosUnit => '';
 }

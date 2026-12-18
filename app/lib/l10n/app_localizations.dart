@@ -4101,29 +4101,23 @@ abstract class AppLocalizations {
   /// **'おでかけ{outings}回・都道府県{prefectures}'**
   String recordYearSummary(int outings, int prefectures);
 
-  /// 記録の記入欄: おでかけの回数
+  /// おでかけの数に添える単位 (英語は付けない)
   ///
   /// In ja, this message translates to:
-  /// **'おでかけ{count}回'**
-  String recordOutingTotal(int count);
+  /// **'回'**
+  String get recordOutingsUnit;
 
-  /// 記録の記入欄: おでかけした日数
+  /// 日数に添える単位 (英語は付けない)
   ///
   /// In ja, this message translates to:
-  /// **'{count}日間'**
-  String recordDayTotal(int count);
+  /// **'日'**
+  String get recordDaysUnit;
 
-  /// 記録の記入欄: 写真の枚数
+  /// 写真の数に添える単位 (英語は付けない)
   ///
   /// In ja, this message translates to:
-  /// **'写真{count}枚'**
-  String recordPhotoTotal(int count);
-
-  /// 記録の年暦: 月の数字
-  ///
-  /// In ja, this message translates to:
-  /// **'{month}月'**
-  String recordMonthLabel(int month);
+  /// **'枚'**
+  String get recordPhotosUnit;
 }
 
 class _AppLocalizationsDelegate

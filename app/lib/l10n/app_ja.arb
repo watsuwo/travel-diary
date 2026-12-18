@@ -3338,40 +3338,16 @@
       }
     }
   },
-  "recordOutingTotal": "おでかけ{count}回",
-  "@recordOutingTotal": {
-    "description": "記録の記入欄: おでかけの回数",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
+  "recordOutingsUnit": "回",
+  "@recordOutingsUnit": {
+    "description": "おでかけの数に添える単位 (英語は付けない)"
   },
-  "recordDayTotal": "{count}日間",
-  "@recordDayTotal": {
-    "description": "記録の記入欄: おでかけした日数",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
+  "recordDaysUnit": "日",
+  "@recordDaysUnit": {
+    "description": "日数に添える単位 (英語は付けない)"
   },
-  "recordPhotoTotal": "写真{count}枚",
-  "@recordPhotoTotal": {
-    "description": "記録の記入欄: 写真の枚数",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recordMonthLabel": "{month}月",
-  "@recordMonthLabel": {
-    "description": "記録の年暦: 月の数字",
-    "placeholders": {
-      "month": {
-        "type": "int"
-      }
-    }
+  "recordPhotosUnit": "枚",
+  "@recordPhotosUnit": {
+    "description": "写真の数に添える単位 (英語は付けない)"
   }
 }

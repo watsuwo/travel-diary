@@ -2409,22 +2409,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String recordOutingTotal(int count) {
-    return 'おでかけ$count回';
-  }
+  String get recordOutingsUnit => '回';
 
   @override
-  String recordDayTotal(int count) {
-    return '$count日間';
-  }
+  String get recordDaysUnit => '日';
 
   @override
-  String recordPhotoTotal(int count) {
-    return '写真$count枚';
-  }
-
-  @override
-  String recordMonthLabel(int month) {
-    return '$month月';
-  }
+  String get recordPhotosUnit => '枚';
 }

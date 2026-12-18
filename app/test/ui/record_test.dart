@@ -123,7 +123,10 @@ void main() {
       '47都道府県のうち3に行きました',
     );
     handle.dispose();
-    expect(find.text('3 / 47'), findsOneWidget);
+    expect(
+      t.widget<Text>(find.byKey(const Key('record.prefectureCount'))).data,
+      '3',
+    );
     expect(find.text('東京都'), findsOneWidget);
     expect(find.text('渋谷区'), findsOneWidget);
     // これまでのすべてには、月ごとの数を出さない
@@ -213,7 +216,7 @@ void main() {
     );
     semantics.dispose();
   });
-  // 索引・年暦・切符が、小さい幅と文字拡大でも読めて押せることを確かめる。
+  // 年の索引・3 つの数・月の点・おでかけの行が、小さい幅と文字拡大でも読めて押せることを確かめる。
   for (final locale in const [Locale('ja'), Locale('en')]) {
     for (final scale in [1.3, 2.0]) {
       for (final dark in [false, true]) {
@@ -280,7 +283,7 @@ void main() {
     }
   }
   for (final size in [const Size(844, 390), const Size(768, 1024)]) {
-    testWidgets('$size / 2倍で地図から切符まで表示できる', (t) async {
+    testWidgets('$size / 2倍で地図からおでかけの行まで表示できる', (t) async {
       t.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
       await open(t, size: size);
