@@ -3256,35 +3256,6 @@
   "@recordAreasEmpty": {
     "description": "おでかけの記録: 行った場所に地域がないとき"
   },
-  "recordMonthsTitle": "月ごとのおでかけ",
-  "@recordMonthsTitle": {
-    "description": "おでかけの記録: 月ごとの回数の見出し"
-  },
-  "recordMonthSemantics": "{month}月 {count}回",
-  "@recordMonthSemantics": {
-    "description": "おでかけの記録: 月ごとの棒の読み上げ",
-    "placeholders": {
-      "month": {
-        "type": "int"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recordTagsTitle": "行った場所の種類",
-  "@recordTagsTitle": {
-    "description": "おでかけの記録: タグごとの回数の見出し"
-  },
-  "recordTimes": "{count, plural, other{{count}回}}",
-  "@recordTimes": {
-    "description": "おでかけの記録: 回数",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recordFirstOuting": "最初のおでかけ",
   "@recordFirstOuting": {
     "description": "おでかけの記録: 最初のおでかけ"

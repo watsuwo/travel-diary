@@ -129,11 +129,9 @@ void main() {
     );
     expect(find.text('東京都'), findsOneWidget);
     expect(find.text('渋谷区'), findsOneWidget);
-    // これまでのすべてには、月ごとの数を出さない
-    expect(find.byKey(const Key('record.month.1')), findsNothing);
   });
 
-  testWidgets('年を選ぶと、その年の月ごとの数と、はじめて行った都道府県を出す', (t) async {
+  testWidgets('年を選ぶと、その年の数と、はじめて行った都道府県を出す', (t) async {
     await open(t);
     await openRecord(t);
     await t.tap(find.byKey(const Key('record.year.2026')));
@@ -153,15 +151,6 @@ void main() {
     await t.scrollUntilVisible(find.text('京都府'), 200, scrollable: list);
     expect(find.text('2026年にはじめて'), findsOneWidget);
     expect(find.text('はじめて'), findsNWidgets(2));
-    await t.scrollUntilVisible(
-      find.byKey(const Key('record.month.12')),
-      200,
-      scrollable: list,
-    );
-    expect(
-      t.getSemantics(find.byKey(const Key('record.month.3'))).label,
-      '3月 2回',
-    );
     handle.dispose();
     await t.scrollUntilVisible(
       find.byKey(const Key('record.mostPhotos')),
@@ -260,7 +249,7 @@ void main() {
                 )
                 .first;
             await t.scrollUntilVisible(
-              find.byKey(const Key('record.month.12')),
+              find.byKey(const Key('record.first')),
               200,
               scrollable: list,
             );

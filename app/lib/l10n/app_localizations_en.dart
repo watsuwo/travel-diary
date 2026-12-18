@@ -2547,28 +2547,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'No outings to places with a known area yet. Set a place\'s location on the map to fill in its prefecture and city.';
 
   @override
-  String get recordMonthsTitle => 'Outings by month';
-
-  @override
-  String recordMonthSemantics(int month, int count) {
-    return 'Month $month: $count';
-  }
-
-  @override
-  String get recordTagsTitle => 'Kinds of places';
-
-  @override
-  String recordTimes(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count times',
-      one: '1 time',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get recordFirstOuting => 'First outing';
 
   @override

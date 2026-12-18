@@ -197,12 +197,6 @@ class const OutingRecord({
   /// 都道府県ごとの市区町村 (47 都道府県のコードの順。日本の外などは最後に名前の順)。
   required final List<AreaGroup> areas,
 
-  /// 月ごとのおでかけの数 (1 月から 12 個。[year] があるときだけ)。
-  required final List<int> monthCounts,
-
-  /// 行った場所のタグごとの、おでかけの数 (多い順)。
-  required final List<(PlaceTag, int)> tags,
-
   /// 最初と最後のおでかけ。
   required final Outing? first,
   required final Outing? last,
@@ -223,11 +217,9 @@ OutingRecord outingRecord(List<Outing> all, {int? year}) {
       if (year == null || _inYear(o, year)) o,
   ];
   final days = <DateTime>{};
-  final months = List.filled(12, 0);
   final codes = <int>{};
   final cities = <String, Set<String>>{};
   final prefectureByName = <String, Prefecture?>{};
-  final tagCounts = <PlaceTag, int>{};
   Memory? most;
   for (final o in list) {
     for (
@@ -236,13 +228,6 @@ OutingRecord outingRecord(List<Outing> all, {int? year}) {
       d = DateTime(d.year, d.month, d.day + 1)
     ) {
       if (year == null || d.year == year) days.add(d);
-    }
-    if (year != null) {
-      final start = o.date.year == year ? o.date : DateTime(year);
-      months[start.month - 1]++;
-    }
-    for (final tag in {for (final p in o.places) ?p.tag}) {
-      tagCounts[tag] = (tagCounts[tag] ?? 0) + 1;
     }
     for (final place in o.places) {
       final area = place.area;
@@ -284,13 +269,6 @@ OutingRecord outingRecord(List<Outing> all, {int? year}) {
         final ca = a.prefecture?.code ?? 99, cb = b.prefecture?.code ?? 99;
         return ca != cb ? ca.compareTo(cb) : a.name.compareTo(b.name);
       });
-  final tags =
-      [for (final MapEntry(:key, :value) in tagCounts.entries) (key, value)]
-        ..sort(
-          (a, b) => b.$2 != a.$2
-              ? b.$2.compareTo(a.$2)
-              : a.$1.index.compareTo(b.$1.index),
-        );
   return OutingRecord(
     year: year,
     outingCount: list.length,
@@ -299,8 +277,6 @@ OutingRecord outingRecord(List<Outing> all, {int? year}) {
     prefectureCodes: codes,
     newPrefectureCodes: year == null ? const {} : codes.difference(before),
     areas: areas,
-    monthCounts: year == null ? const [] : months,
-    tags: tags,
     first: list.firstOrNull,
     last: list.lastOrNull,
     mostPhotos: most,

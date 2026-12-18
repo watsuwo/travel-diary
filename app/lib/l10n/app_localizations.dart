@@ -4029,30 +4029,6 @@ abstract class AppLocalizations {
   /// **'地域の分かる場所に行ったおでかけがまだありません。行きたい場所の位置を地図で決めると、都道府県と市区町村が入ります。'**
   String get recordAreasEmpty;
 
-  /// おでかけの記録: 月ごとの回数の見出し
-  ///
-  /// In ja, this message translates to:
-  /// **'月ごとのおでかけ'**
-  String get recordMonthsTitle;
-
-  /// おでかけの記録: 月ごとの棒の読み上げ
-  ///
-  /// In ja, this message translates to:
-  /// **'{month}月 {count}回'**
-  String recordMonthSemantics(int month, int count);
-
-  /// おでかけの記録: タグごとの回数の見出し
-  ///
-  /// In ja, this message translates to:
-  /// **'行った場所の種類'**
-  String get recordTagsTitle;
-
-  /// おでかけの記録: 回数
-  ///
-  /// In ja, this message translates to:
-  /// **'{count, plural, other{{count}回}}'**
-  String recordTimes(int count);
-
   /// おでかけの記録: 最初のおでかけ
   ///
   /// In ja, this message translates to:

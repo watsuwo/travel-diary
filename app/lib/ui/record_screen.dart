@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../domain/models.dart';
 import '../domain/records.dart';
 import '../state/app_controller.dart';
 import 'app_mark.dart';
@@ -39,7 +38,7 @@ BorderSide _rule(ColorScheme scheme) =>
     BorderSide(color: scheme.outlineVariant);
 
 /// おでかけの記録 (docs/DESIGN.md の「09 おでかけの記録」)。行った都道府県を塗った地図・市区町村・数。
-/// 年を選ぶと、その年の記録 (月ごとの数・はじめて行った都道府県) にする。
+/// 年を選ぶと、その年の記録 (はじめて行った都道府県も分ける) にする。
 /// 箱やアイコンの面は使わず、地図を主役にして、あとは罫線と余白で並べる。
 class RecordScreen extends ConsumerStatefulWidget {
   const RecordScreen({super.key, this.year});
@@ -108,20 +107,6 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                         )
                       : _AreaTable(areas: r.areas, fresh: r.newPrefectureCodes),
                 ),
-                if (year != null) ...[
-                  _Rubric(title: l.recordMonthsTitle),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: _edge),
-                    child: _MonthDots(counts: r.monthCounts),
-                  ),
-                ],
-                if (r.tags.isNotEmpty) ...[
-                  _Rubric(title: l.recordTagsTitle),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: _edge),
-                    child: _Tags(tags: r.tags),
-                  ),
-                ],
                 _Rubric(
                   title: year == null ? l.recordAllYears : l.recordYear(year),
                 ),
@@ -711,127 +696,6 @@ class _AreaTable extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-      ],
-    );
-  }
-}
-
-/// 月ごとのおでかけの数。1 回を 1 つの点にして、月の上に積む (手帳の年間の欄に印を付けるように)。
-/// 5 回を超える月は点の代わりに数を書く。読み上げは月ごと。
-class _MonthDots extends StatelessWidget {
-  const _MonthDots({required this.counts});
-
-  final List<int> counts;
-
-  static const _maxDots = 5;
-  static const _dot = 7.0;
-  static const _gap = 3.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        for (final (i, count) in counts.indexed)
-          Expanded(
-            child: Semantics(
-              key: Key('record.month.${i + 1}'),
-              container: true,
-              label: l.recordMonthSemantics(i + 1, count),
-              excludeSemantics: true,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(
-                    height: _maxDots * (_dot + _gap),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: count > _maxDots
-                          ? [
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  '$count',
-                                  style: AppTheme.numerals(
-                                    18,
-                                    color: scheme.primary,
-                                  ),
-                                ),
-                              ),
-                            ]
-                          : [
-                              for (var k = 0; k < count; k++)
-                                Container(
-                                  width: _dot,
-                                  height: _dot,
-                                  margin: const EdgeInsets.only(top: _gap),
-                                  decoration: BoxDecoration(
-                                    color: scheme.primary,
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                            ],
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Container(height: 1, color: scheme.outlineVariant),
-                  const SizedBox(height: 4),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      '${i + 1}',
-                      style: AppTheme.numerals(
-                        14,
-                        color: count == 0
-                            ? scheme.onSurfaceVariant
-                            : scheme.onSurface,
-                        weight: count == 0 ? FontWeight.w500 : FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-/// 行った場所の種類。アイコンは付けず、名前と回数を 1 つの文のように並べる。
-class _Tags extends StatelessWidget {
-  const _Tags({required this.tags});
-
-  final List<(PlaceTag, int)> tags;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return Wrap(
-      spacing: 20,
-      runSpacing: 6,
-      children: [
-        for (final (tag, count) in tags)
-          // 1 つの文字列にして、入らなければ折り返す
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(text: placeTagLabel(l, tag)),
-                const TextSpan(text: ' '),
-                TextSpan(
-                  text: l.recordTimes(count),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-            style: theme.textTheme.bodyLarge,
           ),
       ],
     );

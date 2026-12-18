@@ -2358,27 +2358,6 @@ class AppLocalizationsJa extends AppLocalizations {
       '地域の分かる場所に行ったおでかけがまだありません。行きたい場所の位置を地図で決めると、都道府県と市区町村が入ります。';
 
   @override
-  String get recordMonthsTitle => '月ごとのおでかけ';
-
-  @override
-  String recordMonthSemantics(int month, int count) {
-    return '$month月 $count回';
-  }
-
-  @override
-  String get recordTagsTitle => '行った場所の種類';
-
-  @override
-  String recordTimes(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count回',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get recordFirstOuting => '最初のおでかけ';
 
   @override

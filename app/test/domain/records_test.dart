@@ -159,7 +159,6 @@ void main() {
       expect(r.photoCount, 5);
       expect(r.prefectureCodes, {13, 14, 26});
       expect(r.newPrefectureCodes, isEmpty);
-      expect(r.monthCounts, isEmpty);
       expect(
         [for (final a in r.areas) a.name],
         ['東京都', '神奈川県', '京都府', 'Hawaii'],
@@ -167,7 +166,6 @@ void main() {
       expect(r.areas.first.cities, ['渋谷区', '目黒区']);
       expect(r.areas.last.prefecture, isNull);
       expect(r.cityCount, 5);
-      expect(r.tags.first, (PlaceTag.food, 2));
       expect(r.first?.title, '2025 鎌倉');
       expect(r.last?.title, '渋谷また');
       expect(r.mostPhotos?.id, '渋谷');
@@ -181,7 +179,6 @@ void main() {
       expect(r.prefectureCodes, {13, 14, 26});
       // 京都は 2025/12/31 に始まったおでかけで行ったので、2026 のはじめてではない
       expect(r.newPrefectureCodes, {13});
-      expect(r.monthCounts, [1, 2, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0]);
       expect(r.first?.title, '年越し');
     });
 
