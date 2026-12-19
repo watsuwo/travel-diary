@@ -143,7 +143,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tabPlaces => '行きたい';
 
   @override
-  String get tabMemories => '思い出';
+  String get tabMemories => 'アルバム';
+
+  @override
+  String get tabRecord => '記録';
 
   @override
   String get addPlanTooltip => '予定を追加';

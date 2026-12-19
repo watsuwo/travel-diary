@@ -103,65 +103,28 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    await openTab(t, '思い出');
+    await openTab(t, 'アルバム');
   }
 
-  Future<void> show(WidgetTester t, String view) async {
-    await t.tap(
-      find.descendant(
-        of: find.byKey(const Key('memories.view')),
-        matching: find.text(view),
-      ),
-    );
+  /// 初めてのカフェ (写真 2 枚) の詳細を開く。
+  Future<void> openDetail(WidgetTester t) async {
+    await t.ensureVisible(find.text('初めてのカフェ'));
     await t.pumpAndSettle();
-  }
-
-  testWidgets('はじめはタイムライン。アルバムでは写真を新しい思い出から並べ、押した写真を大きく表示し、その思い出を開ける', (
-    t,
-  ) async {
-    await open(t);
-    expect(find.text('また海辺のカフェ'), findsOneWidget);
-    await show(t, 'アルバム');
-    // 5/4 の 1 枚 → 4/6 の 2 枚。写真のない思い出は出さない
-    expect(find.byKey(const Key('memories.album.2')), findsOneWidget);
-    expect(find.byKey(const Key('memories.album.3')), findsNothing);
-    await t.tap(find.byKey(const Key('memories.album.2')));
-    await t.pumpAndSettle();
-    expect(find.text('2 / 2'), findsOneWidget);
-    expect(
-      DefaultTextStyle.of(
-        t.element(find.byKey(const Key('photoViewer.counter'))),
-      ).style.color,
-      Colors.white,
-    );
-    await t.tap(find.byKey(const Key('photoViewer.memory')));
+    await t.tap(find.text('初めてのカフェ'));
     await t.pumpAndSettle();
     expect(find.byType(MemoryDetailScreen), findsOneWidget);
-    expect(find.text('初めてのカフェ'), findsWidgets);
-  });
+  }
 
-  testWidgets('アルバムの写真は、思い出の題と日付を読み上げる', (t) async {
-    final handle = t.ensureSemantics();
-    await open(t);
-    await show(t, 'アルバム');
-    expect(
-      t.getSemantics(find.byKey(const Key('memories.album.0'))),
-      isSemantics(label: 'また海辺のカフェ・5月4日(土)', isButton: true),
-    );
-    expect(
-      t.getSemantics(find.byKey(const Key('memories.album.2'))).label,
-      contains('写真(2枚中2枚目)'),
-    );
-    handle.dispose();
-  });
+  /// 初めてのカフェの [index] 枚目を大きく見る。
+  Future<void> openPhoto(WidgetTester t, int index) async {
+    await openDetail(t);
+    await t.ensureVisible(find.byKey(Key('memory.photo.$index')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(Key('memory.photo.$index')));
+    await t.pumpAndSettle();
+  }
 
-  testWidgets('写真のある思い出がなければ、アルバムでそう書く', (t) async {
-    await open(t, list: [memories[2]]);
-    await show(t, 'アルバム');
-    expect(find.text('写真のある思い出はまだありません。'), findsOneWidget);
-  });
-
-  testWidgets('年を広げても検索語が残り、写真や場所のない結果を一覧で開ける', (t) async {
+  testWidgets('年を広げても検索語が残る', (t) async {
     await open(
       t,
       list: [
@@ -178,69 +141,7 @@ void main() {
     await t.tap(find.text('すべての年で検索'));
     await t.pumpAndSettle();
     expect(find.text('海辺の散歩'), findsOneWidget);
-    await show(t, 'アルバム');
-    expect(find.text('条件に合う思い出に写真がありません。'), findsOneWidget);
-    await show(t, '地図');
-    expect(find.text('地図に表示できる場所がありません。'), findsOneWidget);
-    await t.tap(find.text('タイムラインで見る'));
-    await t.pumpAndSettle();
-    expect(find.text('海辺の散歩'), findsOneWidget);
     expect(find.text('遠足'), findsNothing);
-  });
-
-  testWidgets('地図では同じ場所の思い出を 1 本にまとめ、位置のない思い出の数を出す', (t) async {
-    await open(t);
-    await show(t, '地図');
-    expect(find.text('pin:海辺のカフェ(2件)'), findsOneWidget);
-    expect(find.text('pin:水族館'), findsOneWidget);
-    expect(
-      find.text('地図に表示できない思い出が2件あります。思い出を編集して行った場所を選ぶと、地図に出ます。'),
-      findsOneWidget,
-    );
-
-    // 1 つならその思い出を開く
-    await t.tap(find.byKey(const Key('map.pin.aquarium')));
-    await t.pumpAndSettle();
-    expect(find.byType(MemoryDetailScreen), findsOneWidget);
-    Navigator.of(t.element(find.byType(MemoryDetailScreen))).pop();
-    await t.pumpAndSettle();
-
-    // 2 つ以上なら、その場所の思い出を新しい順に出す
-    await t.tap(find.byKey(const Key('map.pin.cafe')));
-    await t.pumpAndSettle();
-    expect(find.text('海辺のカフェの思い出'), findsOneWidget);
-    final first = t.getTopLeft(find.byKey(const Key('memories.atPlace.m2')));
-    final second = t.getTopLeft(find.byKey(const Key('memories.atPlace.m1')));
-    expect(first.dy, lessThan(second.dy));
-    await t.tap(find.byKey(const Key('memories.atPlace.m1')));
-    await t.pumpAndSettle();
-    expect(find.byType(MemoryDetailScreen), findsOneWidget);
-  });
-
-  test('アルバムの写真の順と、地図のまとめ方', () {
-    expect(
-      [for (final p in albumPhotos(memories)) p.path],
-      ['b1.jpg', 'a1.jpg', 'a2.jpg'],
-    );
-    final (:pins, :unplaced) = memoryPins(memories, places);
-    expect(
-      {
-        for (final p in pins) p.id: [for (final m in p.memories) m.id],
-      },
-      {
-        'cafe': ['m2', 'm1'],
-        'aquarium': ['m3'],
-      },
-    );
-    // 位置のない場所 (公園) と、場所のない思い出
-    expect(unplaced, 2);
-    // 消えた場所の思い出も、置けない数に入る
-    expect(
-      memoryPins([
-        memory('x', 'x', DateTime(2024), placeIds: ['gone']),
-      ], places).unplaced,
-      1,
-    );
   });
 
   test('同じ日の思い出は、作った時刻の新しい順に並べる', () {
@@ -268,14 +169,8 @@ void main() {
 
   testWidgets('思い出の詳細で、写真が一覧で見え、押すと大きく見られる。めくると何枚目かが変わる', (t) async {
     await open(t);
-    // アルバムの 3 枚目 (初めてのカフェの 2 枚目) から開く
-    await show(t, 'アルバム');
-    await t.tap(find.byKey(const Key('memories.album.2')));
-    await t.pumpAndSettle();
-    expect(find.text('2 / 2'), findsOneWidget);
-    await t.tap(find.byKey(const Key('photoViewer.memory')));
-    await t.pumpAndSettle();
-    expect(find.byType(MemoryDetailScreen), findsOneWidget);
+    expect(find.text('また海辺のカフェ'), findsOneWidget);
+    await openDetail(t);
     // 詳細の上端には写真、題名は写真の下。ヘッダーにはカメラのふたり。
     // 通し番号と、だれが残したかは出さない (ふたりのものなので。2026-12-11)
     expect(find.textContaining('No.'), findsNothing);
@@ -312,6 +207,13 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(PhotoViewerScreen), findsOneWidget);
     expect(find.text('2 / 2'), findsOneWidget);
+    // 写真の上なので、何枚目かは白い字
+    expect(
+      DefaultTextStyle.of(
+        t.element(find.byKey(const Key('photoViewer.counter'))),
+      ).style.color,
+      Colors.white,
+    );
     await t.drag(
       find.byKey(const Key('photoViewer.pages')),
       const Offset(400, 0),
@@ -323,9 +225,7 @@ void main() {
   testWidgets('大きく見る画面から、写真を端末に保存できる。許可がなければ、設定を案内する', (t) async {
     final library = FakePhotoLibrary();
     await open(t, library: library);
-    await show(t, 'アルバム');
-    await t.tap(find.byKey(const Key('memories.album.1')));
-    await t.pumpAndSettle();
+    await openPhoto(t, 0);
 
     await t.runAsync(() async {
       await t.tap(find.byKey(const Key('photoViewer.save')));
@@ -356,10 +256,8 @@ void main() {
           .copyWith(places: places, memories: memories),
     );
     await open(t, repo: repo, photoRoot: root);
-    // アルバムの 3 枚目 (初めてのカフェの 2 枚目) から開く
-    await show(t, 'アルバム');
-    await t.tap(find.byKey(const Key('memories.album.2')));
-    await t.pumpAndSettle();
+    // 初めてのカフェの 2 枚目から開く
+    await openPhoto(t, 1);
     expect(find.text('2 / 2'), findsOneWidget);
 
     // やめると消えない
@@ -710,7 +608,7 @@ void main() {
     },
   );
 
-  testWidgets('思い出が 2 年以上にまたがるときは、年で絞り込める。どの見方にも効く', (t) async {
+  testWidgets('思い出が 2 年以上にまたがるときは、年で絞り込める', (t) async {
     await open(
       t,
       list: [
@@ -729,18 +627,15 @@ void main() {
     expect(find.text('2023年'), findsOneWidget);
     expect(find.text('今年'), findsNothing);
     expect(find.text('去年'), findsOneWidget);
-    await show(t, 'アルバム');
-    expect(find.bySemanticsLabel(RegExp('今年')), findsNothing);
 
     await t.tap(find.byKey(const Key('memories.years')));
     await t.pumpAndSettle();
     await t.tap(find.text('すべての年'));
     await t.pumpAndSettle();
-    await show(t, 'タイムライン');
     expect(find.text('今年'), findsOneWidget);
   });
 
-  testWidgets('小さい画面で文字を大きくしても検索、年、表示形式を選べる', (t) async {
+  testWidgets('小さい画面で文字を大きくしても検索、年、並べ替えを使える', (t) async {
     await open(
       t,
       list: [
@@ -759,11 +654,7 @@ void main() {
     await t.enterText(find.byKey(const Key('list.search')), '海辺');
     await t.pumpAndSettle();
     expect(find.text('海辺の散歩'), findsOneWidget);
-    await t.tap(find.byKey(const Key('memories.view')));
-    await t.pumpAndSettle();
-    await t.tap(find.text('アルバム'));
-    await t.pumpAndSettle();
-    expect(find.text('条件に合う思い出に写真がありません。'), findsOneWidget);
+    expect(find.byKey(const Key('memories.sort')), findsOneWidget);
     expect(t.takeException(), isNull);
   });
 
@@ -773,14 +664,6 @@ void main() {
   });
 
   group('思い出の写真をまとめて保存・共有・削除する', () {
-    Future<void> openDetail(WidgetTester t) async {
-      await t.ensureVisible(find.text('初めてのカフェ'));
-      await t.pumpAndSettle();
-      await t.tap(find.text('初めてのカフェ'));
-      await t.pumpAndSettle();
-      expect(find.byType(MemoryDetailScreen), findsOneWidget);
-    }
-
     /// 保存や共有が終わるまで (写真を 1 枚ずつ開いて渡す) 待つ。
     Future<void> settle(WidgetTester t) async {
       for (var i = 0; i < 5; i++) {

@@ -34,7 +34,7 @@ import 'unpair_screen.dart';
 import 'app_mark.dart';
 import 'events_section.dart';
 import 'pull_to_refresh.dart';
-import 'record_screen.dart';
+import 'record_tab.dart';
 
 /// 02 ホーム (docs/DESIGN.md「02 ホーム: 見た目」)。いちばん上はおでかけの状態で主役を変え (次のおでかけは切符)、
 /// その下に今日の質問 (答えるまで)・これから・やること・相手の新着・あの日のこと。

@@ -161,7 +161,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabPlaces => 'Places';
 
   @override
-  String get tabMemories => 'Memories';
+  String get tabMemories => 'Album';
+
+  @override
+  String get tabRecord => 'Record';
 
   @override
   String get addPlanTooltip => 'Add plan';

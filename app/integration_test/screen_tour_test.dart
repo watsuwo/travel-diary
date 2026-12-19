@@ -329,14 +329,8 @@ void main() {
     await shot(t, 'after_schedule');
 
     // 思い出
-    await tab(t, '思い出');
+    await tab(t, 'アルバム');
     await shot(t, 'memories_timeline');
-    await t.tap(find.text('アルバム'));
-    await shot(t, 'memories_album');
-    await t.tap(find.text('地図'));
-    await shot(t, 'memories_map', wait: 4);
-    await t.tap(find.text('タイムライン'));
-    await settle(t);
     await t.tap(find.text('江の島の水族館').first);
     await shot(t, 'memory_detail');
     await back(t);
@@ -388,17 +382,10 @@ void main() {
     await shot(t, 'dark_save_place');
     await back(t);
     await settle(t, 1);
-    await tab(t, '思い出');
+    await tab(t, 'アルバム');
     await shot(t, 'dark_memories');
-    await t.tap(find.text('アルバム'));
-    await settle(t);
-    await t.tap(find.byKey(const Key('memories.album.0')));
-    await settle(t);
-    await t.tap(find.byKey(const Key('photoViewer.memory')));
-    await shot(t, 'dark_memory_photo');
-    await t.tap(find.byKey(const Key('photoViewer.memory')));
-    await shot(t, 'dark_memory_detail');
-    await back(t);
+    await tab(t, '記録');
+    await shot(t, 'dark_record');
     await tab(t, 'ホーム');
     await t.tap(find.byIcon(Icons.settings_outlined));
     await shot(t, 'dark_settings');

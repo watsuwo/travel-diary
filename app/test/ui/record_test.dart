@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/ui/memory_detail_screen.dart';
-import 'package:odekake_techo/ui/record_screen.dart';
+import 'package:odekake_techo/ui/record_tab.dart';
 
 import '../support/fakes.dart';
 import 'flow_test.dart' show openTab;
@@ -96,19 +96,16 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  Future<void> openRecord(WidgetTester t) async {
-    await openTab(t, '思い出');
-    await t.tap(find.byKey(const Key('memories.record')));
-    await t.pumpAndSettle();
-  }
+  Future<void> openRecord(WidgetTester t) => openTab(t, '記録');
 
-  testWidgets('思い出のタブの上から、これまでの記録を開く。思い出と過ぎた予定を数え、都道府県と市区町村を出す', (t) async {
+  testWidgets('下のタブの「記録」で、これまでの記録を出す。思い出と過ぎた予定を数え、都道府県と市区町村を出す', (t) async {
     await open(t);
-    await openTab(t, '思い出');
-    expect(find.text('都道府県3・市区町村3'), findsOneWidget);
-    await t.tap(find.byKey(const Key('memories.record')));
-    await t.pumpAndSettle();
-    expect(find.byType(RecordScreen), findsOneWidget);
+    await openRecord(t);
+    expect(find.byType(RecordTab), findsOneWidget);
+    // アルバム (思い出) のタイムラインには、記録の入口を置かない
+    await openTab(t, 'アルバム');
+    expect(find.byKey(const Key('memories.record')), findsNothing);
+    await openRecord(t);
     final handle = t.ensureSemantics();
     expect(
       t.getSemantics(find.byKey(const Key('record.stat.outings'))).label,
@@ -189,17 +186,6 @@ void main() {
     expect(find.byType(MemoryDetailScreen), findsOneWidget);
   });
 
-  testWidgets('思い出のタブで年を絞っていると、その年の記録を開く', (t) async {
-    await open(t);
-    await openTab(t, '思い出');
-    await t.tap(find.byKey(const Key('memories.years')));
-    await t.pumpAndSettle();
-    await t.tap(find.text('2025年').last);
-    await t.pumpAndSettle();
-    expect(find.text('2025年の記録'), findsOneWidget);
-    expect(find.text('おでかけ1回・都道府県1'), findsOneWidget);
-  });
-
   testWidgets('思い出の場所に地域がなくても、過ぎた予定の場所の地域を数える', (t) async {
     await open(t, list: [memory('家', DateTime(2026, 1, 1))]);
     await openRecord(t);
@@ -222,7 +208,12 @@ void main() {
     final semantics = t.ensureSemantics();
     await t.tap(find.byKey(const Key('home.yearRecord')));
     await t.pumpAndSettle();
-    expect(find.byType(RecordScreen), findsOneWidget);
+    // 記録のタブにして、その年を出す
+    expect(
+      t.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      4,
+    );
+    expect(find.byType(RecordTab), findsOneWidget);
     expect(
       t
           .getSemantics(find.byKey(const Key('record.year.2026')))
@@ -247,11 +238,7 @@ void main() {
               const FakeAccessibilityFeatures(disableAnimations: true);
           addTearDown(t.platformDispatcher.clearAllTestValues);
           await open(t, locale: locale, size: const Size(320, 844));
-          await openTab(t, locale.languageCode == 'en' ? 'Memories' : '思い出');
-          final entry = find.byKey(const Key('memories.record'));
-          expect(t.getSize(entry).height, greaterThanOrEqualTo(48));
-          await t.tap(entry);
-          await t.pumpAndSettle();
+          await openTab(t, locale.languageCode == 'en' ? 'Record' : '記録');
           final year = find.byKey(const Key('record.year.2026'));
           await t.ensureVisible(year);
           expect(t.getSize(year).height, greaterThanOrEqualTo(48));

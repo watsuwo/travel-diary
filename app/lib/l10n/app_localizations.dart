@@ -279,11 +279,17 @@ abstract class AppLocalizations {
   /// **'行きたい'**
   String get tabPlaces;
 
-  /// 下部タブ: 思い出
+  /// 下部タブ: 思い出のタイムライン
   ///
   /// In ja, this message translates to:
-  /// **'思い出'**
+  /// **'アルバム'**
   String get tabMemories;
+
+  /// 下部タブ: おでかけの記録 (行った都道府県の地図と、年ごとのおでかけ)
+  ///
+  /// In ja, this message translates to:
+  /// **'記録'**
+  String get tabRecord;
 
   /// カレンダーの追加ボタンのツールチップ
   ///

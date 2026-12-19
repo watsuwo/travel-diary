@@ -64,7 +64,7 @@ void main() {
     );
     expect(find.bySemanticsLabel(RegExp('5月4日\\(土\\)・あと3日')), findsOneWidget);
 
-    await openTab(t, '思い出');
+    await openTab(t, 'アルバム');
     await t.tap(find.byKey(const Key('memories.add')));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('memory.title')), findsOneWidget);
@@ -139,7 +139,7 @@ void main() {
     expect(memory.planId, repo.data!.plans.single.id);
     expect(find.byKey(const Key('home.justWent')), findsNothing);
 
-    await openTab(t, '思い出');
+    await openTab(t, 'アルバム');
     expect(find.text('水族館'), findsOneWidget);
   });
 }

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/records.dart';
 import '../state/app_controller.dart';
+import '../state/home_navigation.dart';
 import 'app_mark.dart';
 import 'empty_guide.dart';
 import 'format.dart';
@@ -38,21 +39,33 @@ const _edge = 20.0;
 BorderSide _rule(ColorScheme scheme) =>
     BorderSide(color: scheme.outlineVariant);
 
-/// おでかけの記録 (docs/DESIGN.md の「09 おでかけの記録」)。行った都道府県を塗った地図・市区町村・数。
-/// 年を選ぶと、その年の記録 (はじめて行った都道府県も分ける) にする。
+/// 下部タブの「記録」(docs/DESIGN.md の「09 おでかけの記録」)。行った都道府県を塗った地図・数・市区町村と、
+/// その年のおでかけの一覧。年を選ぶと、その年の記録 (はじめて行った都道府県も分ける) にする。
 /// 箱やアイコンの面は使わず、地図を主役にして、あとは罫線と余白で並べる。
-class RecordScreen extends ConsumerStatefulWidget {
-  const RecordScreen({super.key, this.year});
-
-  /// はじめに開く年。null ならこれまでのすべて。
-  final int? year;
+class RecordTab extends ConsumerStatefulWidget {
+  const RecordTab({super.key});
 
   @override
-  ConsumerState<RecordScreen> createState() => _RecordScreenState();
+  ConsumerState<RecordTab> createState() => RecordTabState();
 }
 
-class _RecordScreenState extends ConsumerState<RecordScreen> {
-  late int? _year = widget.year;
+class RecordTabState extends ConsumerState<RecordTab> {
+  /// 選んでいる年。null ならこれまでのすべて。
+  int? _year;
+
+  final _scroll = ScrollController();
+
+  /// その年 (null ならこれまで) を出す (ホームの年の記録から)。
+  void show(int? year) {
+    setState(() => _year = year);
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +81,6 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       color: scheme.onSurfaceVariant,
     );
     return Scaffold(
-      appBar: WaveAppBar(title: Text(l.recordTitle)),
       body: all.isEmpty
           ? EmptyGuide(
               key: const Key('record.empty'),
@@ -78,6 +90,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
             )
           : ListView(
               key: const Key('record.list'),
+              controller: _scroll,
               padding: const EdgeInsets.only(bottom: 48),
               children: [
                 _YearIndex(
@@ -114,7 +127,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                       : l.recordOutingsTitle(year),
                   count: '${r.outingCount}',
                 ),
-                // 新しい順 (思い出のタブと同じ)。これまでのときは、年が変わるところに年を書く
+                // 新しい順 (アルバムのタブと同じ)。これまでのときは、年が変わるところに年を書く
                 for (final (i, o) in r.outings.reversed.indexed) ...[
                   if (year == null &&
                       (i == 0 ||
@@ -714,7 +727,7 @@ class _YearMark extends StatelessWidget {
   }
 }
 
-/// おでかけの 1 行。左に日付 (思い出のタブやカレンダーの一覧と同じ)、右に題名と行った場所。
+/// おでかけの 1 行。左に日付 (アルバムのタブやカレンダーの一覧と同じ)、右に題名と行った場所。
 /// 押すと思い出か予定の詳細。箱では囲まず、行の間は罫線。
 class _OutingLine extends StatelessWidget {
   const _OutingLine({required this.outing});
@@ -786,8 +799,8 @@ class _OutingLine extends StatelessWidget {
   }
 }
 
-/// 記録の画面への入口 (思い出のタブとホーム)。アイコンの代わりに、行ったところを塗った小さな地図を置く。
-/// [year] があればその年の記録を開く。
+/// 記録のタブへの入口 (ホームの年の終わり)。アイコンの代わりに、行ったところを塗った小さな地図を置く。
+/// 押すと、記録のタブで [year] の記録を出す。
 class RecordEntry extends ConsumerWidget {
   const RecordEntry({super.key, this.year, this.padding = EdgeInsets.zero});
 
@@ -801,9 +814,7 @@ class RecordEntry extends ConsumerWidget {
     final scheme = theme.colorScheme;
     final r = outingRecord(watchOutings(ref), year: year);
     return InkWell(
-      onTap: () => Navigator.of(
-        context,
-      ).push(MaterialPageRoute<void>(builder: (_) => RecordScreen(year: year))),
+      onTap: () => ref.read(homeRequestProvider.notifier).showRecord(year),
       child: Padding(
         padding: padding,
         child: ConstrainedBox(

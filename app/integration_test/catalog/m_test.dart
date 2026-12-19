@@ -1,4 +1,4 @@
-// 画面カタログ: M (思い出)。
+// 画面カタログ: M (アルバム = 思い出) と R (記録)。
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:odekake_techo/ui/app_mark.dart';
@@ -6,14 +6,13 @@ import 'package:odekake_techo/ui/app_mark.dart';
 import 'package:material_ui/material_ui.dart' show Key, OutlinedButton;
 import 'package:odekake_techo/data/photo_store.dart';
 import 'package:odekake_techo/domain/models.dart';
-import 'package:odekake_techo/ui/map_view.dart';
 
 import 'support.dart';
 
 void registerM(IntegrationTestWidgetsFlutterBinding b) {
   Future<void> memories(Cat c, {AppData? data}) async {
     await c.start(data: data ?? catalogData());
-    await c.tapTab('思い出');
+    await c.tapTab('アルバム');
   }
 
   Future<void> open(Cat c, String title) async {
@@ -88,55 +87,34 @@ void registerM(IntegrationTestWidgetsFlutterBinding b) {
     await c.tapText('地図');
     await c.shot('M08', wait: 4);
   });
-  catalogTest(b, 'M09', (c) async {
-    await memories(c);
-    await c.tapText('アルバム');
-    await c.shot('M09');
+  // ── 記録 (下のタブ) ──
+  catalogTest(b, 'R01', (c) async {
+    await c.start(data: catalogData());
+    await c.tapTab('記録');
+    await c.shot('R01');
   });
-  catalogTest(b, 'M10', (c) async {
-    await memories(c);
-    await c.tapText('アルバム');
-    await c.tapKey('memories.album.0');
-    await c.shot('M10');
-  });
-  catalogTest(b, 'M22', (c) async {
-    await memories(c);
-    await c.enter('list.search', '雨の日の映画');
-    await c.tapText('アルバム');
-    await c.shot('M22');
-  });
-  catalogTest(b, 'M23', (c) async {
-    await memories(c);
-    await c.enter('list.search', '雨の日の映画');
-    await c.tapText('地図');
-    await c.shot('M23');
-  });
-  catalogTest(b, 'M31', (c) async {
-    await memories(c);
-    await c.tapText('地図');
-    await c.settle(seconds: 3);
-    // 地図のピンは押せないので、ピンを押したときの動きを呼ぶ (江の島の水族館に思い出が 2 つ)
-    final map = c.t.widget<GoogleMapView>(find.byType(GoogleMapView));
-    map.config.onPinTap!('aquarium');
-    await c.settle();
-    await c.shot('M31', wait: 1);
+  catalogTest(b, 'R02', (c) async {
+    await c.start(data: catalogData());
+    await c.tapTab('記録');
+    await c.tapKey('record.year.2026');
+    await c.scrollToEnd();
+    await c.shot('R02');
   });
 
   // ── 詳細・編集・削除 ──
   catalogTest(b, 'M11', (c) async {
-    await memories(c);
-    await c.tapText('アルバム');
-    await c.tapKey('memories.album.0');
-    await c.tapKey('photoViewer.memory');
+    await open(c, '夕暮れの海辺を散歩');
     await c.shot('M11');
   });
   catalogTest(b, 'M12', (c) async {
-    await memories(c);
-    await c.tapText('アルバム');
-    await c.tapKey('memories.album.0');
-    await c.tapKey('photoViewer.memory');
+    await open(c, '夕暮れの海辺を散歩');
     await c.scrollToEnd();
     await c.shot('M12');
+  });
+  catalogTest(b, 'M10', (c) async {
+    await open(c, '夕暮れの海辺を散歩');
+    await c.tapKey('memory.photo.0');
+    await c.shot('M10');
   });
   catalogTest(b, 'M27', (c) async {
     await open(c, '江の島の水族館');
@@ -173,7 +151,7 @@ void registerM(IntegrationTestWidgetsFlutterBinding b) {
       data: catalogData(),
       photoStore: (root) => store = CatalogUploadingStore(root),
     );
-    await c.tapTab('思い出');
+    await c.tapTab('アルバム');
     return store;
   }
 

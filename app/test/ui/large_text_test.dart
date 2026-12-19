@@ -82,7 +82,7 @@ void main() {
     );
     final pairTop = t.getTopRight(pair);
     expect(pairTop.dx, 370);
-    for (final label in ['行きたい', '思い出', '設定']) {
+    for (final label in ['行きたい', 'アルバム', '記録', '設定']) {
       await openTab(t, label);
       expect(t.getTopLeft(title), start, reason: label);
       expect(t.getTopRight(pair), pairTop, reason: label);
@@ -108,7 +108,7 @@ void main() {
     expect(find.byType(WavePanel), findsOneWidget);
     expect(find.byType(TicketDate), findsOneWidget);
     expect(t.widget<TicketDate>(find.byType(TicketDate)).highlight, isTrue);
-    for (final label in ['カレンダー', '行きたい', '思い出', '設定', 'ホーム']) {
+    for (final label in ['カレンダー', '行きたい', 'アルバム', '記録', '設定', 'ホーム']) {
       await openTab(t, label);
       expect(find.byType(WavePanel), findsOneWidget);
       expect(t.takeException(), isNull);
@@ -123,18 +123,43 @@ void main() {
     );
   });
 
-  testWidgets('下のタブのラベルは 1 行のまま (「カレンダ / ー」と折れない)', (t) async {
-    await pumpLarge(t);
-    final bar = find.byType(NavigationBar);
-    final home = t.getSize(
-      find.descendant(of: bar, matching: find.text('ホーム')),
+  // タブは 6 つ。小さい画面や英語でも、ラベルを縮めて 1 行に収める
+  for (final (width, locale) in const [
+    (320.0, Locale('ja')),
+    (390.0, Locale('ja')),
+    (320.0, Locale('en')),
+    (390.0, Locale('en')),
+  ]) {
+    testWidgets(
+      '下のタブのラベルは 1 行のまま (「カレンダ / ー」と折れない) / $width / ${locale.languageCode}',
+      (t) async {
+        t.view.physicalSize = Size(width, 700) * 3;
+        t.view.devicePixelRatio = 3;
+        addTearDown(t.view.reset);
+        t.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+        await t.pumpWidget(
+          testApp(
+            testOverrides(repo: MemoryAppRepository(data())),
+            locale: locale,
+          ),
+        );
+        await t.pumpAndSettle();
+        final bar = find.byType(NavigationBar);
+        final labels = locale.languageCode == 'ja'
+            ? ['ホーム', 'カレンダー', '行きたい', 'アルバム', '記録', '設定']
+            : ['Home', 'Calendar', 'Places', 'Album', 'Record', 'Settings'];
+        final heights = {
+          for (final label in labels)
+            t
+                .getSize(find.descendant(of: bar, matching: find.text(label)))
+                .height,
+        };
+        expect(heights, hasLength(1), reason: '$labels');
+        expect(t.takeException(), isNull);
+      },
     );
-    final calendar = t.getSize(
-      find.descendant(of: bar, matching: find.text('カレンダー')),
-    );
-    expect(calendar.height, home.height);
-    expect(t.takeException(), isNull);
-  });
+  }
 
   testWidgets('行きたいの切り替えは 3 つとも画面の中に見え、並べ替えは次の行に回る', (t) async {
     await pumpLarge(t);

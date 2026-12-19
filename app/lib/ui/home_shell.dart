@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +8,7 @@ import '../data/notification_service.dart';
 import '../data/share_receiver.dart';
 import '../domain/notification_route.dart';
 import '../domain/questions.dart';
+import '../domain/records.dart';
 import '../state/app_controller.dart';
 import '../state/home_navigation.dart';
 import '../state/calendar_sync_controller.dart';
@@ -23,12 +25,13 @@ import 'memories_tab.dart';
 import 'place_detail_screen.dart';
 import 'plan_detail_screen.dart';
 import 'question_screen.dart';
+import 'record_tab.dart';
 import 'places_tab.dart';
 import 'save_place_sheet.dart';
 import 'settings_screen.dart';
 import 'app_mark.dart';
 
-/// 下部タブ (ホーム・カレンダー・行きたい・思い出・設定)。
+/// 下部タブ (ホーム・カレンダー・行きたい・アルバム・記録・設定)。
 /// 追加ボタンはタブの中ではなくここに置く。通知 (SnackBar) はいちばん外の Scaffold に出るので、
 /// タブの中に置くと通知がボタンに重なって押せなくなる。
 /// ペアを解除したあとは、30 日後に消えるので、新しく足すボタンは出さない (見ることはできる)。
@@ -55,6 +58,7 @@ class HomeShellState extends ConsumerState<HomeShell> {
       icon: Icons.photo_library_outlined,
       selected: Icons.photo_library,
     ),
+    (label: l.tabRecord, icon: Icons.map_outlined, selected: Icons.map),
     (
       label: l.settingsTitle,
       icon: Icons.settings_outlined,
@@ -63,6 +67,7 @@ class HomeShellState extends ConsumerState<HomeShell> {
   ];
 
   final _calendar = GlobalKey<CalendarTabState>();
+  final _record = GlobalKey<RecordTabState>();
   var _index = 0;
   StreamSubscription<String>? _shared;
   StreamSubscription<String>? _opened;
@@ -168,6 +173,12 @@ class HomeShellState extends ConsumerState<HomeShell> {
   /// ほかの画面からタブを切り替える (ホームの「行きたい場所を見る」など)。
   void select(int index) => setState(() => _index = index);
 
+  /// 記録のタブにして、その年を出す (ホームの年の記録から)。
+  void showRecord(int? year) {
+    select(HomeTabs.record);
+    _record.currentState?.show(year);
+  }
+
   /// カレンダーのタブにして、その日を選ぶ (ホームの次のおでかけから)。
   void showOnCalendar(DateTime day) {
     select(1);
@@ -217,14 +228,24 @@ class HomeShellState extends ConsumerState<HomeShell> {
           select(index);
         case ShowDay(:final day):
           showOnCalendar(day);
+        case ShowRecord(:final year):
+          showRecord(year);
       }
     });
     final data = ref.watch(appControllerProvider).value;
     final unpaired = data?.pair?.isUnpaired ?? false;
     // 初回だけは EmptyGuide の説明直下で追加する。検索結果の件数には依存しない。
     final emptyGuide = switch (_index) {
-      2 => data?.places.isEmpty ?? true,
-      3 => data?.memories.isEmpty ?? true,
+      HomeTabs.places => data?.places.isEmpty ?? true,
+      HomeTabs.memories => data?.memories.isEmpty ?? true,
+      HomeTabs.record =>
+        data == null ||
+            outings(
+              memories: data.memories,
+              plans: data.plans,
+              places: data.places,
+              today: ref.read(clockProvider)(),
+            ).isEmpty,
       _ => false,
     };
     final tabs = _tabs(context.l10n);
@@ -245,7 +266,8 @@ class HomeShellState extends ConsumerState<HomeShell> {
                 1 => PairPose.flag,
                 2 when !emptyGuide => PairPose.search,
                 3 when !emptyGuide => PairPose.camera,
-                4 => PairPose.walk,
+                HomeTabs.record when !emptyGuide => PairPose.map,
+                HomeTabs.settings => PairPose.walk,
                 _ => null,
               },
             ),
@@ -259,6 +281,7 @@ class HomeShellState extends ConsumerState<HomeShell> {
               CalendarTab(key: _calendar),
               const PlacesTab(),
               const MemoriesTab(),
+              RecordTab(key: _record),
               const SettingsScreen(),
             ].indexed)
               TickerMode(enabled: _index == index, child: tab),
@@ -275,10 +298,8 @@ class HomeShellState extends ConsumerState<HomeShell> {
             ),
           ),
         ),
-        // 下のタブのラベルは、文字の大きさの設定で大きくしない (iOS の標準のタブバーと同じ。
-        // 大きくすると「カレンダー」が 2 行に折れる)
-        child: MediaQuery.withClampedTextScaling(
-          maxScaleFactor: 1,
+        child: _FitTabLabels(
+          labels: [for (final t in tabs) t.label],
           child: NavigationBar(
             selectedIndex: _index,
             // タブを替えたら、前のタブの知らせ (「予定に入れました」など) は閉じる (別のタブの話に見えないように)。
@@ -301,6 +322,46 @@ class HomeShellState extends ConsumerState<HomeShell> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// 下のタブのラベルを 1 行に収める。文字の大きさの設定では大きくせず (iOS の標準のタブバーと同じ)、
+/// タブが 6 つで幅が足りないとき (小さい画面・英語) は、いちばん長いラベルが入るまで全部を同じだけ縮める
+/// (縮めないと「カレンダ / ー」と折れる)。
+class _FitTabLabels extends StatelessWidget {
+  const _FitTabLabels({required this.labels, required this.child});
+
+  final List<String> labels;
+  final Widget child;
+
+  /// ラベルの左右に空ける分 (NavigationBar の中の余白と、隣との間)。
+  static const _margin = 12.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).navigationBarTheme.labelTextStyle
+        ?.resolve({WidgetState.selected});
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final slot = constraints.maxWidth / labels.length - _margin;
+        var widest = 0.0;
+        for (final label in labels) {
+          final painter = TextPainter(
+            text: TextSpan(text: label, style: style),
+            textDirection: Directionality.of(context),
+            maxLines: 1,
+          )..layout();
+          widest = math.max(widest, painter.width);
+          painter.dispose();
+        }
+        final scale = widest <= slot ? 1.0 : slot / widest;
+        return MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(scale)),
+          child: child,
+        );
+      },
     );
   }
 }
