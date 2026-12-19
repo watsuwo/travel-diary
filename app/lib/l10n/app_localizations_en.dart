@@ -2543,17 +2543,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recordNewBadge => 'New';
 
   @override
+  String recordOutingsTitle(int year) {
+    return 'Outings in $year';
+  }
+
+  @override
+  String get recordAllOutingsTitle => 'All outings';
+
+  @override
   String get recordAreasEmpty =>
       'No outings to places with a known area yet. Set a place\'s location on the map to fill in its prefecture and city.';
-
-  @override
-  String get recordFirstOuting => 'First outing';
-
-  @override
-  String get recordLastOuting => 'Latest outing';
-
-  @override
-  String get recordMostPhotos => 'Memory with the most photos';
 
   @override
   String get recordEmpty => 'No outings yet.';

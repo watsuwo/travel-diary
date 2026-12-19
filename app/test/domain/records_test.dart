@@ -166,9 +166,10 @@ void main() {
       expect(r.areas.first.cities, ['渋谷区', '目黒区']);
       expect(r.areas.last.prefecture, isNull);
       expect(r.cityCount, 5);
-      expect(r.first?.title, '2025 鎌倉');
-      expect(r.last?.title, '渋谷また');
-      expect(r.mostPhotos?.id, '渋谷');
+      expect(
+        [for (final o in r.outings) o.title],
+        ['2025 鎌倉', '年越し', '渋谷', '鎌倉', 'ハワイ', '渋谷また'],
+      );
     });
 
     test('年の記録。年をまたいだおでかけは、その年の日だけを数え、はじめて行った都道府県を分ける', () {
@@ -179,7 +180,8 @@ void main() {
       expect(r.prefectureCodes, {13, 14, 26});
       // 京都は 2025/12/31 に始まったおでかけで行ったので、2026 のはじめてではない
       expect(r.newPrefectureCodes, {13});
-      expect(r.first?.title, '年越し');
+      expect(r.outings.first.title, '年越し');
+      expect(r.outings.last.title, '渋谷また');
     });
 
     test('年は新しい順で、年をまたいだおでかけはどちらの年にも入る', () {

@@ -4023,29 +4023,23 @@ abstract class AppLocalizations {
   /// **'はじめて'**
   String get recordNewBadge;
 
+  /// おでかけの記録: その年のおでかけの一覧の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'{year}年のおでかけ'**
+  String recordOutingsTitle(int year);
+
+  /// おでかけの記録: これまでのおでかけの一覧の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'これまでのおでかけ'**
+  String get recordAllOutingsTitle;
+
   /// おでかけの記録: 行った場所に地域がないとき
   ///
   /// In ja, this message translates to:
   /// **'地域の分かる場所に行ったおでかけがまだありません。行きたい場所の位置を地図で決めると、都道府県と市区町村が入ります。'**
   String get recordAreasEmpty;
-
-  /// おでかけの記録: 最初のおでかけ
-  ///
-  /// In ja, this message translates to:
-  /// **'最初のおでかけ'**
-  String get recordFirstOuting;
-
-  /// おでかけの記録: 最後のおでかけ
-  ///
-  /// In ja, this message translates to:
-  /// **'最後のおでかけ'**
-  String get recordLastOuting;
-
-  /// おでかけの記録: 写真がいちばん多い思い出
-  ///
-  /// In ja, this message translates to:
-  /// **'写真がいちばん多い思い出'**
-  String get recordMostPhotos;
 
   /// おでかけの記録: おでかけがないときの見出し
   ///

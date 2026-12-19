@@ -2354,17 +2354,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get recordNewBadge => 'はじめて';
 
   @override
+  String recordOutingsTitle(int year) {
+    return '$year年のおでかけ';
+  }
+
+  @override
+  String get recordAllOutingsTitle => 'これまでのおでかけ';
+
+  @override
   String get recordAreasEmpty =>
       '地域の分かる場所に行ったおでかけがまだありません。行きたい場所の位置を地図で決めると、都道府県と市区町村が入ります。';
-
-  @override
-  String get recordFirstOuting => '最初のおでかけ';
-
-  @override
-  String get recordLastOuting => '最後のおでかけ';
-
-  @override
-  String get recordMostPhotos => '写真がいちばん多い思い出';
 
   @override
   String get recordEmpty => 'まだおでかけの記録はありません。';

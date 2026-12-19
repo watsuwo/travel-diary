@@ -197,12 +197,8 @@ class const OutingRecord({
   /// 都道府県ごとの市区町村 (47 都道府県のコードの順。日本の外などは最後に名前の順)。
   required final List<AreaGroup> areas,
 
-  /// 最初と最後のおでかけ。
-  required final Outing? first,
-  required final Outing? last,
-
-  /// 写真がいちばん多い思い出 (写真がなければ null)。
-  required final Memory? mostPhotos,
+  /// その年 (null ならこれまで) のおでかけ (日付の古い順)。
+  required final List<Outing> outings,
 }) {
   int get cityCount => areas.fold(0, (n, a) => n + a.cities.length);
 }
@@ -220,7 +216,6 @@ OutingRecord outingRecord(List<Outing> all, {int? year}) {
   final codes = <int>{};
   final cities = <String, Set<String>>{};
   final prefectureByName = <String, Prefecture?>{};
-  Memory? most;
   for (final o in list) {
     for (
       var d = o.date;
@@ -238,9 +233,6 @@ OutingRecord outingRecord(List<Outing> all, {int? year}) {
       prefectureByName[name] = pref;
       final group = cities.putIfAbsent(name, () => <String>{});
       if (area.city.trim().isNotEmpty) group.add(area.city.trim());
-    }
-    if (o.memory case final m? when m.photos.isNotEmpty) {
-      if (most == null || m.photos.length > most.photos.length) most = m;
     }
   }
   // この年にはじめて行った都道府県: それより前の年のおでかけで行っていないもの
@@ -277,9 +269,7 @@ OutingRecord outingRecord(List<Outing> all, {int? year}) {
     prefectureCodes: codes,
     newPrefectureCodes: year == null ? const {} : codes.difference(before),
     areas: areas,
-    first: list.firstOrNull,
-    last: list.lastOrNull,
-    mostPhotos: most,
+    outings: list,
   );
 }
 

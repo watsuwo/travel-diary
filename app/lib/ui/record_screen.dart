@@ -5,6 +5,7 @@ import '../domain/records.dart';
 import '../state/app_controller.dart';
 import 'app_mark.dart';
 import 'empty_guide.dart';
+import 'format.dart';
 import 'l10n.dart';
 import 'memory_detail_screen.dart';
 import 'plan_detail_screen.dart';
@@ -108,32 +109,20 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                       : _AreaTable(areas: r.areas, fresh: r.newPrefectureCodes),
                 ),
                 _Rubric(
-                  title: year == null ? l.recordAllYears : l.recordYear(year),
+                  title: year == null
+                      ? l.recordAllOutingsTitle
+                      : l.recordOutingsTitle(year),
+                  count: '${r.outingCount}',
                 ),
-                if (r.first case final o?)
-                  _OutingRow(
-                    key: const Key('record.first'),
-                    label: l.recordFirstOuting,
-                    outing: o,
-                  ),
-                if (r.last case final o? when !identical(o, r.first))
-                  _OutingRow(
-                    key: const Key('record.last'),
-                    label: l.recordLastOuting,
-                    outing: o,
-                  ),
-                if (r.mostPhotos case final m?)
-                  _OutingRow(
-                    key: const Key('record.mostPhotos'),
-                    label: l.recordMostPhotos,
-                    outing: Outing(
-                      date: m.date,
-                      lastDay: m.lastDay,
-                      places: const [],
-                      memory: m,
-                    ),
-                    note: l.memoriesPhotoCount(m.photos.length),
-                  ),
+                // 新しい順 (思い出のタブと同じ)。これまでのときは、年が変わるところに年を書く
+                for (final (i, o) in r.outings.reversed.indexed) ...[
+                  if (year == null &&
+                      (i == 0 ||
+                          r.outings[r.outings.length - i].date.year !=
+                              o.date.year))
+                    _YearMark(year: o.date.year, first: i == 0),
+                  _OutingLine(outing: o),
+                ],
               ],
             ),
     );
@@ -702,24 +691,47 @@ class _AreaTable extends StatelessWidget {
   }
 }
 
-/// 思い出か予定を開く行。思い出のタブと同じく、日付を左に数字の書体で書く。箱では囲まない。
-class _OutingRow extends StatelessWidget {
-  const _OutingRow({
-    super.key,
-    required this.label,
-    required this.outing,
-    this.note,
-  });
+/// これまでの一覧で、年が変わるところに置く年。
+class _YearMark extends StatelessWidget {
+  const _YearMark({required this.year, required this.first});
 
-  final String label;
-  final Outing outing;
-  final String? note;
+  final int year;
+  final bool first;
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(_edge, first ? 4 : 24, _edge, 0),
+      child: Semantics(
+        header: true,
+        child: Text(
+          '$year',
+          style: AppTheme.numerals(16, color: scheme.onSurfaceVariant),
+        ),
+      ),
+    );
+  }
+}
+
+/// おでかけの 1 行。左に日付 (思い出のタブやカレンダーの一覧と同じ)、右に題名と行った場所。
+/// 押すと思い出か予定の詳細。箱では囲まず、行の間は罫線。
+class _OutingLine extends StatelessWidget {
+  const _OutingLine({required this.outing});
+
+  final Outing outing;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final places = memoryPlacesText(l, [
+      for (final p in outing.places) p.name,
+    ], title: outing.title);
+    final id = outing.memory?.id ?? outing.plan?.id;
     return InkWell(
+      key: Key('record.outing.$id'),
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => switch (outing) {
@@ -735,21 +747,17 @@ class _OutingRow extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 48),
         decoration: BoxDecoration(border: Border(bottom: _rule(scheme))),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 1),
+              child: ListDate(outing.date),
+            ),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    label,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  TicketDate(outing.date, size: 22, withYear: true),
-                  const SizedBox(height: 2),
                   Text(
                     outing.title,
                     maxLines: 2,
@@ -758,9 +766,11 @@ class _OutingRow extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  if (note case final n?)
+                  if (places != null)
                     Text(
-                      n,
+                      places,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),

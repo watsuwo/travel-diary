@@ -129,9 +129,22 @@ void main() {
     );
     expect(find.text('東京都'), findsOneWidget);
     expect(find.text('渋谷区'), findsOneWidget);
+    // これまでのおでかけは新しい順で、年が変わるところに年を書く
+    await t.scrollUntilVisible(
+      find.byKey(const Key('record.outing.鎌倉の海')),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const Key('record.list')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(find.text('これまでのおでかけ'), findsOneWidget);
+    expect(find.text('2025'), findsOneWidget);
   });
 
-  testWidgets('年を選ぶと、その年の数と、はじめて行った都道府県を出す', (t) async {
+  testWidgets('年を選ぶと、その年の数と、はじめて行った都道府県と、その年のおでかけを出す', (t) async {
     await open(t);
     await openRecord(t);
     await t.tap(find.byKey(const Key('record.year.2026')));
@@ -152,12 +165,26 @@ void main() {
     expect(find.text('2026年にはじめて'), findsOneWidget);
     expect(find.text('はじめて'), findsNWidgets(2));
     handle.dispose();
+    // 下に、その年のおでかけをすべて新しい順で出す (2025 年の鎌倉の海は出さない)
     await t.scrollUntilVisible(
-      find.byKey(const Key('record.mostPhotos')),
+      find.byKey(const Key('record.outing.渋谷でご飯')),
       200,
       scrollable: list,
     );
-    await t.tap(find.byKey(const Key('record.mostPhotos')));
+    expect(find.text('2026年のおでかけ'), findsOneWidget);
+    final rows = find.byWidgetPredicate(
+      (w) => '${w.key}'.contains('record.outing.'),
+    );
+    expect(
+      [for (final e in rows.evaluate()) '${e.widget.key}'],
+      [
+        "[<'record.outing.京都旅行'>]",
+        "[<'record.outing.p'>]",
+        "[<'record.outing.渋谷でご飯'>]",
+      ],
+    );
+    expect(find.byKey(const Key('record.outing.鎌倉の海')), findsNothing);
+    await t.tap(find.byKey(const Key('record.outing.渋谷でご飯')));
     await t.pumpAndSettle();
     expect(find.byType(MemoryDetailScreen), findsOneWidget);
   });
@@ -205,7 +232,7 @@ void main() {
     );
     semantics.dispose();
   });
-  // 年の索引・3 つの数・月の点・おでかけの行が、小さい幅と文字拡大でも読めて押せることを確かめる。
+  // 年の索引・3 つの数・おでかけの行が、小さい幅と文字拡大でも読めて押せることを確かめる。
   for (final locale in const [Locale('ja'), Locale('en')]) {
     for (final scale in [1.3, 2.0]) {
       for (final dark in [false, true]) {
@@ -248,21 +275,9 @@ void main() {
                   matching: find.byType(Scrollable),
                 )
                 .first;
-            await t.scrollUntilVisible(
-              find.byKey(const Key('record.first')),
-              200,
-              scrollable: list,
-            );
-            expect(t.takeException(), isNull);
-            await t.scrollUntilVisible(
-              find.byKey(const Key('record.mostPhotos')),
-              200,
-              scrollable: list,
-            );
-            expect(
-              t.getSize(find.byKey(const Key('record.mostPhotos'))).height,
-              greaterThanOrEqualTo(48),
-            );
+            final last = find.byKey(const Key('record.outing.渋谷でご飯'));
+            await t.scrollUntilVisible(last, 200, scrollable: list);
+            expect(t.getSize(last).height, greaterThanOrEqualTo(48));
             expect(t.takeException(), isNull);
           } finally {
             semantics.dispose();
@@ -286,7 +301,7 @@ void main() {
           )
           .first;
       await t.scrollUntilVisible(
-        find.byKey(const Key('record.mostPhotos')),
+        find.byKey(const Key('record.outing.渋谷でご飯')),
         200,
         scrollable: list,
       );
