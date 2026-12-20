@@ -2313,6 +2313,24 @@ abstract class AppLocalizations {
   /// **'開始時刻'**
   String get planTimeLabel;
 
+  /// 予定のシート: メモの欄 (持ち物・待ち合わせなど)
+  ///
+  /// In ja, this message translates to:
+  /// **'メモ'**
+  String get planMemoLabel;
+
+  /// 予定のシート: メモの欄の、空のときの例
+  ///
+  /// In ja, this message translates to:
+  /// **'持ち物や待ち合わせの場所など'**
+  String get planMemoHint;
+
+  /// 予定の詳細の、メモの節の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'メモ'**
+  String get planDetailMemo;
+
   /// 切符の読み上げ: 予定の開始時刻
   ///
   /// In ja, this message translates to:

@@ -374,4 +374,21 @@ void main() {
     expect(shared.editableBy('you'), isTrue);
     expect(Plan.fromJson({...plan.toJson(), 'owner': ''}).personal, isFalse);
   });
+
+  test('予定のメモは JSON にして戻しても残る。空なら書かない', () {
+    final plan = Plan(
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+      id: 'p',
+      title: '水族館',
+      date: DateTime(2024, 5, 4),
+      createdBy: 'me',
+      memo: '10時に駅\n水着',
+    );
+    expect(Plan.fromJson(plan.toJson()).memo, '10時に駅\n水着');
+    expect(plan.withSkipped(true).memo, '10時に駅\n水着');
+    final none = Plan.fromJson({...plan.toJson()..remove('memo')});
+    expect(none.memo, '');
+    expect(none.toJson().containsKey('memo'), isFalse);
+  });
 }

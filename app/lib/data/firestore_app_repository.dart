@@ -481,6 +481,8 @@ class FirestoreAppRepository implements AppRepository {
       'startTime': plan.startTime ?? FieldValue.delete(),
       // ふたりの予定に戻したら消す (持ち主だけが書ける。firestore.rules の plans)
       'owner': plan.owner ?? FieldValue.delete(),
+      // メモを空にしたら消す
+      'memo': plan.memo.isEmpty ? FieldValue.delete() : plan.memo,
     }),
   );
 

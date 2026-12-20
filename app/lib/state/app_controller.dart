@@ -422,6 +422,7 @@ class AppController extends AsyncNotifier<AppData> {
     List<Place>? places,
     String? startTime,
     bool personal = false,
+    String memo = '',
   }) async {
     final chosen = personal ? const <Place>[] : places ?? [?fromPlace];
     final now = _now();
@@ -437,6 +438,7 @@ class AppController extends AsyncNotifier<AppData> {
       placeIds: [for (final p in chosen) p.id],
       address: chosen.firstOrNull?.address ?? '',
       owner: personal ? _data.uid : null,
+      memo: memo.trim(),
     );
     await _update(
       (d) => d.copyWith(plans: [...d.plans, plan]),
@@ -511,6 +513,7 @@ class AppController extends AsyncNotifier<AppData> {
           address: p.address,
           skipped: p.skipped,
           owner: p.owner,
+          memo: p.memo,
         ),
     };
     final gone = deletes.toSet();
@@ -540,6 +543,7 @@ class AppController extends AsyncNotifier<AppData> {
   /// 予定の編集・カレンダーの追加: 名前・日・行きたい場所を変える。
   /// 最初の行きたい場所を選び直したら、住所はその場所のものにする。
   /// [personal] を渡したら、ふたりの予定と自分の個人の予定を切り替える (個人の予定は行きたい場所を外す)。
+  /// [memo] を渡したらメモを替える (空なら消す)。渡さなければそのまま。
   Future<void> updatePlan(
     Plan plan, {
     required String title,
@@ -548,6 +552,7 @@ class AppController extends AsyncNotifier<AppData> {
     List<Place> places = const [],
     String? startTime,
     bool? personal,
+    String? memo,
   }) {
     final owner = switch (personal) {
       null => plan.owner,
@@ -573,6 +578,7 @@ class AppController extends AsyncNotifier<AppData> {
           : plan.address,
       skipped: plan.skipped,
       owner: owner,
+      memo: memo?.trim() ?? plan.memo,
     );
     return _update(
       (d) => d.copyWith(

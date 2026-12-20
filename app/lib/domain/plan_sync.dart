@@ -63,7 +63,7 @@ String syncFingerprint(ExternalEvent e) => [
 const _separator = '\u0000';
 
 /// 元で変わった項目 (名前・日付・時刻・場所) だけを [plan] に上書きした予定。[previous] は前に写したときの
-/// [syncFingerprint]。変わっていない項目は、アプリで直した内容を残す。行きたい場所・「行かなかった」もそのまま。
+/// [syncFingerprint]。変わっていない項目は、アプリで直した内容を残す。行きたい場所・「行かなかった」・メモもそのまま。
 /// [previous] が読めなければ (形が違う)、写す項目を全部上書きする。直した時刻は呼んだ側が付ける。
 Plan mergeSyncedChanges(Plan plan, String previous, ExternalEvent e) {
   final before = previous.split(_separator);
@@ -86,6 +86,7 @@ Plan mergeSyncedChanges(Plan plan, String previous, ExternalEvent e) {
     address: location ? e.location : plan.address,
     skipped: plan.skipped,
     owner: plan.owner,
+    memo: plan.memo,
   );
 }
 

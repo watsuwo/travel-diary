@@ -12,6 +12,9 @@ Future<void> openImport(WidgetTester t) async {
   await openTab(t, 'カレンダー');
   await t.tap(find.byKey(const Key('calendar.add')));
   await t.pumpAndSettle();
+  // シートの下の方にあるので、送って出す
+  await t.ensureVisible(find.byKey(const Key('plan.import')));
+  await t.pumpAndSettle();
   await t.tap(find.byKey(const Key('plan.import')));
   await t.pumpAndSettle();
   expect(find.text('予定の取り込み'), findsOneWidget);

@@ -7,6 +7,7 @@ import 'package:odekake_techo/ui/place_detail_screen.dart';
 import 'package:odekake_techo/ui/plan_detail_screen.dart';
 
 import '../support/fakes.dart';
+import 'flow_test.dart' show openTab;
 
 const kamakura = PlaceLocation(35.3167, 139.5358);
 
@@ -16,6 +17,7 @@ Plan plan({
   String? startTime = '10:00',
   DateTime? endDate,
   String createdBy = 'me',
+  String memo = '',
 }) => Plan(
   createdAt: DateTime(2024),
   updatedAt: DateTime(2024),
@@ -27,6 +29,7 @@ Plan plan({
   startTime: startTime,
   placeIds: placeIds,
   address: address,
+  memo: memo,
 );
 
 AppData data(Plan p, {List<Memory> memories = const []}) =>
@@ -217,6 +220,89 @@ void main() {
     expect(repo.data!.plans.single.title, '大仏');
     expect(find.byKey(const Key('planDetail.title')), findsOneWidget);
     expect(find.text('大仏'), findsOneWidget);
+  });
+
+  testWidgets('メモがあれば「メモ」の節に出す。なければ節を出さない', (t) async {
+    await open(t, plan(memo: '10時に北鎌倉駅\nおにぎりを持っていく'));
+    expect(find.text('メモ'), findsOneWidget);
+    expect(
+      t.widget<SelectableText>(find.byKey(const Key('planDetail.memo'))).data,
+      '10時に北鎌倉駅\nおにぎりを持っていく',
+    );
+  });
+
+  testWidgets('メモのない予定は、メモの節を出さない', (t) async {
+    await open(t, plan());
+    expect(find.byKey(const Key('planDetail.memo')), findsNothing);
+    expect(find.text('メモ'), findsNothing);
+  });
+
+  testWidgets('編集のシートでメモを書くと詳細に出て、消すとなくなる', (t) async {
+    final repo = await open(t, plan());
+    Future<void> edit(String memo) async {
+      await t.tap(find.byKey(const Key('planDetail.more')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('planDetail.edit')));
+      await t.pumpAndSettle();
+      final field = find.byKey(const Key('plan.memo'));
+      await t.ensureVisible(field);
+      await t.enterText(field, memo);
+      await t.pumpAndSettle();
+      final save = find.byKey(const Key('plan.save'));
+      await t.ensureVisible(save);
+      await t.tap(save);
+      await t.pumpAndSettle();
+    }
+
+    await edit('  水着を持っていく  ');
+    // 前後の空白は外す
+    expect(repo.data!.plans.single.memo, '水着を持っていく');
+    expect(find.byKey(const Key('planDetail.memo')), findsOneWidget);
+    // シートを開き直すと、書いたメモが入っている
+    await t.tap(find.byKey(const Key('planDetail.more')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('planDetail.edit')));
+    await t.pumpAndSettle();
+    expect(
+      t.widget<TextField>(find.byKey(const Key('plan.memo'))).controller!.text,
+      '水着を持っていく',
+    );
+    await t.tap(find.byKey(const Key('plan.close')));
+    await t.pumpAndSettle();
+    await edit('');
+    expect(repo.data!.plans.single.memo, '');
+    expect(find.byKey(const Key('planDetail.memo')), findsNothing);
+  });
+
+  testWidgets('カレンダーから足すときもメモを書ける。書きかけで閉じると確かめる', (t) async {
+    final repo = MemoryAppRepository(seededData(withPartner: true));
+    await t.pumpWidget(testApp(testOverrides(repo: repo)));
+    await t.pumpAndSettle();
+    await openTab(t, 'カレンダー');
+    await t.tap(find.byKey(const Key('calendar.add')));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const Key('plan.title')), '水族館');
+    final memo = find.byKey(const Key('plan.memo'));
+    await t.ensureVisible(memo);
+    await t.enterText(memo, 'イルカショーは14時');
+    await t.pumpAndSettle();
+    final save = find.byKey(const Key('plan.save'));
+    await t.ensureVisible(save);
+    await t.tap(save);
+    await t.pumpAndSettle();
+    expect(
+      repo.data!.plans.singleWhere((p) => p.title == '水族館').memo,
+      'イルカショーは14時',
+    );
+    // メモだけ書いて閉じようとすると、書きかけを捨てるか確かめる
+    await t.tap(find.byKey(const Key('calendar.add')));
+    await t.pumpAndSettle();
+    await t.ensureVisible(memo);
+    await t.enterText(memo, 'あとで');
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('plan.close')));
+    await t.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
   });
 
   testWidgets('開いているあいだに消えたら「この予定は削除されました」', (t) async {

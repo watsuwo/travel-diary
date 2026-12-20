@@ -376,6 +376,10 @@ class const Plan({
   /// 個人の予定は相手にも見えるが、直せる・消せるのは持ち主だけ (firestore.rules の plans)。
   /// おでかけには数えない (次のおでかけ・思い出にする？・行きたい場所の「行く予定」・通知に出さない)。
   final String? owner,
+
+  /// メモ (持ち物・待ち合わせなど。[maxPlanMemoLength] 文字まで)。ふたりで共有する。空ならなし (保存データに書かない)。
+  /// 2026-12-20。
+  final String memo = '',
 }) {
   /// 個人の予定か。
   bool get personal => owner != null;
@@ -397,6 +401,7 @@ class const Plan({
     address: address,
     skipped: value,
     owner: owner,
+    memo: memo,
   );
 
   /// 最初の場所 (住所・写真の候補の位置に使う)。保存データには書かない。
@@ -439,6 +444,7 @@ class const Plan({
     'endDate': ymd(lastDay),
     if (skipped) 'skipped': true,
     'owner': ?owner,
+    if (memo.isNotEmpty) 'memo': memo,
   };
 
   factory fromJson(Map<String, Object?> j) => Plan(
@@ -460,8 +466,12 @@ class const Plan({
       final String o when o.isNotEmpty => o,
       _ => null,
     },
+    memo: j['memo'] as String? ?? '',
   );
 }
+
+/// 予定のメモの長さの上限 (firestore.rules の plans と同じ)。
+const maxPlanMemoLength = 1000;
 
 /// 何日も続く予定の、いちばん長い日数 (firestore.rules の plans と同じ)。
 const maxPlanDays = 14;
