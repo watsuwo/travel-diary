@@ -3951,12 +3951,6 @@ abstract class AppLocalizations {
   /// **'個人の予定'**
   String get calendarLegendPersonal;
 
-  /// ホームの招待カード: 招待のメッセージを OS の共有シートで送る (LINE 以外)
-  ///
-  /// In ja, this message translates to:
-  /// **'ほかのアプリで送る'**
-  String get inviteShare;
-
   /// 01 ペアリング: 招待コードの欄の、コピーした文を貼り付けるボタン
   ///
   /// In ja, this message translates to:

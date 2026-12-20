@@ -2308,9 +2308,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get calendarLegendPersonal => '個人の予定';
 
   @override
-  String get inviteShare => 'ほかのアプリで送る';
-
-  @override
   String get pairingPaste => '貼り付け';
 
   @override

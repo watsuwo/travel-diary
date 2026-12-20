@@ -3186,10 +3186,6 @@
   "@calendarLegendPersonal": {
     "description": "カレンダーの点の凡例と読み上げ: どちらかの個人の予定がある日"
   },
-  "inviteShare": "ほかのアプリで送る",
-  "@inviteShare": {
-    "description": "ホームの招待カード: 招待のメッセージを OS の共有シートで送る (LINE 以外)"
-  },
   "pairingPaste": "貼り付け",
   "@pairingPaste": {
     "description": "01 ペアリング: 招待コードの欄の、コピーした文を貼り付けるボタン"

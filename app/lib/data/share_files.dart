@@ -14,12 +14,3 @@ final shareFilesProvider =
             ),
           ),
     );
-
-/// 文を OS の共有シートで渡す (招待のメッセージを LINE 以外のアプリで送る)。テストでは差し替える。
-final shareTextProvider =
-    Provider<Future<void> Function(String text, Rect? origin)>(
-      (ref) =>
-          (text, origin) => SharePlus.instance.share(
-            ShareParams(text: text, sharePositionOrigin: origin),
-          ),
-    );

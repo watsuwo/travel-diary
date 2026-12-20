@@ -2492,9 +2492,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarLegendPersonal => 'Personal plan';
 
   @override
-  String get inviteShare => 'Share another way';
-
-  @override
   String get pairingPaste => 'Paste';
 
   @override

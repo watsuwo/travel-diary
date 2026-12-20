@@ -748,7 +748,6 @@
   "planPersonalHint": "Your partner can see it on the calendar too. Only you can edit or delete it.",
   "planPersonalOf": "{name}'s plan",
   "calendarLegendPersonal": "Personal plan",
-  "inviteShare": "Share another way",
   "pairingPaste": "Paste",
   "pairingPasteNotFound": "Couldn't find an invite code in what you copied. Copy the message from your partner, then try again."
 }

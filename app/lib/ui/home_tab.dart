@@ -10,7 +10,6 @@ import '../domain/partner_news.dart';
 import '../domain/photo_key.dart';
 import '../domain/planning.dart';
 import '../data/hint_store.dart';
-import '../data/share_files.dart';
 import '../domain/home_view.dart';
 import '../state/app_controller.dart';
 import '../state/photo_activity.dart';
@@ -850,23 +849,6 @@ class _InviteCard extends ConsumerWidget {
                     icon: const Icon(Icons.copy),
                     label: Text(l.inviteCopy),
                     onPressed: copyCode,
-                  ),
-                  // LINE を使っていない相手には、ほかのアプリ (メッセージ・メールなど) で送る
-                  Builder(
-                    builder: (button) => OutlinedButton.icon(
-                      key: const Key('home.inviteShare'),
-                      icon: const Icon(Icons.ios_share),
-                      label: Text(l.inviteShare),
-                      onPressed: () {
-                        final box = button.findRenderObject() as RenderBox?;
-                        ref.read(shareTextProvider)(
-                          message,
-                          box == null
-                              ? null
-                              : box.localToGlobal(Offset.zero) & box.size,
-                        );
-                      },
-                    ),
                   ),
                 ],
               ),
