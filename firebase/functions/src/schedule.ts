@@ -58,7 +58,15 @@ export interface CoupleAnniversary {
   count: number;
 }
 
-/** 今日が付き合った日からの記念日なら、その記念日。重なれば周年 > 月 > 100 日 (アプリの nextAnniversary と同じ)。 */
+/** 「付き合って◯日目」を出す日数か。100・200・300・500・1000 日と、そのあと 1000 日ごと (アプリの isDayMilestone と同じ。2026-12-20)。 */
+export function isDayMilestone(days: number): boolean {
+  return [100, 200, 300, 500].includes(days) || (days > 0 && days % 1000 === 0);
+}
+
+/**
+ * 今日が付き合った日からの記念日なら、その記念日。重なれば周年 > 月 > 日数の節目 (アプリの nextAnniversary と同じ)。
+ * 月の記念日は 1 年目 (1〜11 か月) だけ、日数は節目だけ (2026-12-20。毎月・100 日ごとでは多すぎたため)。
+ */
 export function anniversaryOn(startedOn: string, today: string): CoupleAnniversary | null {
   if (dayNumber(today) <= dayNumber(startedOn)) return null;
   const [sy, sm] = parse(startedOn);
@@ -66,11 +74,12 @@ export function anniversaryOn(startedOn: string, today: string): CoupleAnniversa
   const months = (ty - sy) * 12 + (tm - sm);
   for (const i of [months - 1, months, months + 1]) {
     if (i >= 1 && addMonthsClamped(startedOn, i) === today) {
-      return i % 12 === 0 ? { kind: 'yearly', count: i / 12 } : { kind: 'monthly', count: i };
+      if (i % 12 === 0) return { kind: 'yearly', count: i / 12 };
+      if (i <= 11) return { kind: 'monthly', count: i };
     }
   }
   const days = daysTogether(startedOn, today);
-  return days % 100 === 0 ? { kind: 'hundredDays', count: days } : null;
+  return isDayMilestone(days) ? { kind: 'hundredDays', count: days } : null;
 }
 
 /** 記念日の表示名。アプリの anniversaryMonthly・anniversaryYearly・anniversaryHundredDays と同じ言い方。 */

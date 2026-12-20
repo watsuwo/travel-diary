@@ -250,7 +250,7 @@ export function buildMessage(kind: NotificationKind, v: MessageVars, opts: { lan
         ? { title: hide ? 'もうすぐ記念日です' : `${p}の誕生日まで、あと${v.days}日です`, body: hide ? '' : day }
         : { title: hide ? 'A special day is coming up' : `${p}'s birthday is in ${v.days} days`, body: hide ? '' : day };
     case 'specialDay':
-      // 本文は付き合って何日目か (100 日ごとの記念日は題に入っているので、渡さない)
+      // 本文は付き合って何日目か (日数の節目の記念日は題に入っているので、渡さない)
       return ja
         ? { title: hide ? '今日は記念日です' : `今日は${v.label}です`, body: hide || !v.days ? '' : `付き合って${v.days}日目` }
         : { title: hide ? 'Today is a special day' : `Today: ${v.label}`, body: hide || !v.days ? '' : `Day ${v.days} together` };
