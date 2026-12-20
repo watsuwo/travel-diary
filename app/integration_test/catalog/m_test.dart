@@ -81,12 +81,6 @@ void registerM(IntegrationTestWidgetsFlutterBinding b) {
     await c.shot('M28');
   });
 
-  // ── 地図・アルバム ──
-  catalogTest(b, 'M08', (c) async {
-    await memories(c);
-    await c.tapText('地図');
-    await c.shot('M08', wait: 4);
-  });
   // ── 記録 (下のタブ) ──
   catalogTest(b, 'R01', (c) async {
     await c.start(data: catalogData());
@@ -99,6 +93,12 @@ void registerM(IntegrationTestWidgetsFlutterBinding b) {
     await c.tapKey('record.year.2026');
     await c.scrollToEnd();
     await c.shot('R02');
+  });
+  catalogTest(b, 'R03', (c) async {
+    await c.start(data: catalogData());
+    await c.tapTab('記録');
+    await c.tapKey('record.map');
+    await c.shot('R03', wait: 4);
   });
 
   // ── 詳細・編集・削除 ──

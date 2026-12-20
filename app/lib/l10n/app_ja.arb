@@ -3148,15 +3148,46 @@
       }
     }
   },
-  "recordLegendVisited": "行った",
-  "@recordLegendVisited": {
-    "description": "おでかけの記録: 地図の凡例 (行った都道府県)"
+  "recordMapSemantics": "行った場所の地図。{count}か所。押すと広げます",
+  "@recordMapSemantics": {
+    "description": "おでかけの記録: 小さな地図の読み上げ",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
-  "recordLegendNew": "{year}年にはじめて",
-  "@recordLegendNew": {
-    "description": "おでかけの記録: 地図の凡例 (その年にはじめて行った都道府県)",
+  "recordMapEmpty": "地図にピンを立てられる場所がまだありません。行きたい場所の位置を地図で決めると、ここにピンが立ちます。",
+  "@recordMapEmpty": {
+    "description": "おでかけの記録: 位置の決まった場所がないとき"
+  },
+  "recordMapUnplaced": "位置の決まっていない{count}か所は、地図に出ていません。",
+  "@recordMapUnplaced": {
+    "description": "おでかけの記録: 地図に出せない場所の数",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordMapTitle": "行った場所",
+  "@recordMapTitle": {
+    "description": "おでかけの記録: 全画面の地図の題 (これまで)"
+  },
+  "recordMapYearTitle": "{year}年に行った場所",
+  "@recordMapYearTitle": {
+    "description": "おでかけの記録: 全画面の地図の題 (その年)",
     "placeholders": {
       "year": {
+        "type": "int"
+      }
+    }
+  },
+  "recordPlaceVisits": "{count}回",
+  "@recordPlaceVisits": {
+    "description": "おでかけの記録: 地図のピンの吹き出しと一覧の、その場所に行った回数",
+    "placeholders": {
+      "count": {
         "type": "int"
       }
     }

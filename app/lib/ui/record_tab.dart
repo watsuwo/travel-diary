@@ -8,8 +8,10 @@ import 'app_mark.dart';
 import 'empty_guide.dart';
 import 'format.dart';
 import 'l10n.dart';
+import 'map_view.dart';
 import 'memory_detail_screen.dart';
 import 'plan_detail_screen.dart';
+import 'record_map_screen.dart';
 import 'theme.dart';
 import 'ticket.dart';
 
@@ -32,6 +34,29 @@ String prefectureLabel(AppLocalizations l, AreaGroup area) =>
       null => area.name,
     };
 
+/// おでかけを開く (思い出か予定の詳細)。
+void openOuting(BuildContext context, Outing outing) =>
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => switch (outing) {
+          Outing(memory: final m?) => MemoryDetailScreen(memoryId: m.id),
+          Outing(plan: final p?) => PlanDetailScreen(planId: p.id),
+          _ => const SizedBox.shrink(),
+        },
+      ),
+    );
+
+/// 行った場所のピン (吹き出しに行った回数)。[visits] は位置の決まっているものだけ。
+List<MapPin> placePins(AppLocalizations l, List<PlaceVisits> visits) => [
+  for (final v in visits)
+    MapPin(
+      id: v.place.id,
+      title: v.place.name,
+      snippet: l.recordPlaceVisits(v.outings.length),
+      location: v.place.location!,
+    ),
+];
+
 /// 画面の左右の余白。見出し・罫線・数はみな同じ左の線にそろえる。
 const _edge = 20.0;
 
@@ -39,8 +64,8 @@ const _edge = 20.0;
 BorderSide _rule(ColorScheme scheme) =>
     BorderSide(color: scheme.outlineVariant);
 
-/// 下部タブの「記録」(docs/DESIGN.md の「09 おでかけの記録」)。行った都道府県を塗った地図・数・市区町村と、
-/// その年のおでかけの一覧。年を選ぶと、その年の記録 (はじめて行った都道府県も分ける) にする。
+/// 下部タブの「記録」(docs/DESIGN.md の「09 おでかけの記録」)。行った都道府県の数と、行った場所のピンを立てた地図・
+/// 数・市区町村と、その年のおでかけの一覧。年を選ぶと、その年の記録 (はじめて行った都道府県も分ける) にする。
 /// 箱やアイコンの面は使わず、地図を主役にして、あとは罫線と余白で並べる。
 class RecordTab extends ConsumerStatefulWidget {
   const RecordTab({super.key});
@@ -100,7 +125,7 @@ class RecordTabState extends ConsumerState<RecordTab> {
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(_edge, 24, _edge, 0),
-                  child: _MapPage(record: r, year: year),
+                  child: _MapPage(record: r),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(_edge, 28, _edge, 0),
@@ -134,7 +159,7 @@ class RecordTabState extends ConsumerState<RecordTab> {
                           r.outings[r.outings.length - i].date.year !=
                               o.date.year))
                     _YearMark(year: o.date.year, first: i == 0),
-                  _OutingLine(outing: o),
+                  OutingLine(outing: o),
                 ],
               ],
             ),
@@ -203,145 +228,173 @@ class _YearIndex extends StatelessWidget {
   }
 }
 
-/// 地図のページ。地図帳のように、海の余白 (左上) に行った数を、太平洋 (右下) に凡例を書く。
-/// 文字を大きくして入らないときは、凡例を地図の下に出す。
-class _MapPage extends StatelessWidget {
-  const _MapPage({required this.record, required this.year});
+/// いちばん上の節。行った都道府県の数を大きく書き、その下に行った場所のピンを立てた地図を置く。
+/// 地図はこの画面の中では動かさない (画面のスクロールとぶつかるので)。押すと全画面の地図を開く。
+class _MapPage extends ConsumerWidget {
+  const _MapPage({required this.record});
 
   final OutingRecord record;
-  final int? year;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final legend = _Legend(
-      year: year,
-      hasNew: record.newPrefectureCodes.isNotEmpty,
+    final onMap = record.placesOnMap;
+    final unplaced = record.places.length - onMap.length;
+    final note = theme.textTheme.bodySmall?.copyWith(
+      color: scheme.onSurfaceVariant,
     );
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final cell = constraints.maxWidth / prefectureMapColumns;
-        // 凡例は右下の海 (6 マス × 3 行) に入れる。文字を大きくしているときは地図の下に出す
-        final legendInSea =
-            MediaQuery.textScalerOf(context).scale(12) <= 13 && cell >= 20;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Stack(
-              children: [
-                PrefectureMap(
-                  visited: record.prefectureCodes,
-                  highlighted: record.newPrefectureCodes,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          container: true,
+          label: l.recordPrefecturesSemantics(record.prefectureCodes.length),
+          excludeSemantics: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l.recordPrefecturesTitle,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: scheme.onSurfaceVariant,
                 ),
-                // 日本海の余白 (左上の 7 マス × 4 行) に数を書く
-                Positioned(
-                  left: 0,
-                  top: 0,
-                  width: cell * 7,
-                  height: cell * 4,
-                  child: ExcludeSemantics(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: AlignmentDirectional.topStart,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l.recordPrefecturesTitle,
-                            style: theme.textTheme.labelLarge?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.baseline,
-                            textBaseline: TextBaseline.alphabetic,
-                            children: [
-                              Text(
-                                '${record.prefectureCodes.length}',
-                                key: const Key('record.prefectureCount'),
-                                style: AppTheme.numerals(
-                                  64,
-                                  color: scheme.onSurface,
-                                  height: 1,
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                '/ ${prefectures.length}',
-                                style: AppTheme.numerals(
-                                  22,
-                                  color: scheme.onSurfaceVariant,
-                                  weight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
+              ),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      '${record.prefectureCodes.length}',
+                      key: const Key('record.prefectureCount'),
+                      style: AppTheme.numerals(
+                        56,
+                        color: scheme.onSurface,
+                        height: 1,
                       ),
                     ),
-                  ),
+                    const SizedBox(width: 4),
+                    Text(
+                      '/ ${prefectures.length}',
+                      style: AppTheme.numerals(
+                        22,
+                        color: scheme.onSurfaceVariant,
+                        weight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
                 ),
-                if (legendInSea)
-                  Positioned(
-                    right: 0,
-                    bottom: 0,
-                    width: cell * 6,
-                    child: legend,
-                  ),
-              ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        if (onMap.isEmpty)
+          Text(
+            l.recordMapEmpty,
+            key: const Key('record.map.empty'),
+            style: theme.textTheme.bodyMedium,
+          )
+        else
+          Semantics(
+            key: const Key('record.map'),
+            container: true,
+            button: true,
+            label: l.recordMapSemantics(onMap.length),
+            excludeSemantics: true,
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                border: Border.fromBorderSide(_rule(scheme)),
+              ),
+              child: AspectRatio(
+                aspectRatio: 5 / 4,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    // 地図そのものには触らせない (押したら全画面を開く)
+                    IgnorePointer(
+                      child: ref.watch(mapViewBuilderProvider)(
+                        MapViewConfig(
+                          pins: placePins(l, onMap),
+                          interactive: false,
+                        ),
+                      ),
+                    ),
+                    Material(
+                      type: MaterialType.transparency,
+                      child: InkWell(
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => RecordMapScreen(year: record.year),
+                          ),
+                        ),
+                      ),
+                    ),
+                    PositionedDirectional(
+                      end: 8,
+                      bottom: 8,
+                      child: IgnorePointer(
+                        child: Container(
+                          padding: const EdgeInsets.all(7),
+                          decoration: BoxDecoration(
+                            color: scheme.surface,
+                            shape: BoxShape.circle,
+                            border: Border.fromBorderSide(_rule(scheme)),
+                          ),
+                          child: Icon(
+                            Icons.open_in_full,
+                            size: 18,
+                            color: scheme.onSurface,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
-            if (!legendInSea) ...[const SizedBox(height: 10), legend],
-          ],
-        );
-      },
+          ),
+        if (onMap.isNotEmpty && unplaced > 0)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              l.recordMapUnplaced(unplaced),
+              key: const Key('record.map.unplaced'),
+              style: note,
+            ),
+          ),
+      ],
     );
   }
 }
 
-/// 47 都道府県のタイル地図。行っていないところは細い線の枠だけ (方眼のように)、
-/// 行ったところを塗り、[highlighted] (その年にはじめて) には印を付ける。
-/// 押せるものはない。読み上げは数だけにし、行ったところの名前は下の一覧で読む。
+/// 47 都道府県のタイル地図 (ホームの記録の入口の小さな絵)。行っていないところは細い線の枠だけ、
+/// 行ったところを塗る。読み上げない (数は横の文で読む)。
 class PrefectureMap extends StatelessWidget {
-  const PrefectureMap({
-    super.key,
-    required this.visited,
-    this.highlighted = const {},
-    this.semantics = true,
-  });
+  const PrefectureMap({super.key, required this.visited});
 
   final Set<int> visited;
-  final Set<int> highlighted;
-
-  /// false なら読み上げない (入口の小さな地図。数は横の文で読む)。
-  final bool semantics;
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    final map = AspectRatio(
-      aspectRatio: prefectureMapColumns / prefectureMapRows,
-      child: CustomPaint(
-        painter: _PrefecturePainter(
-          visited: visited,
-          highlighted: highlighted,
-          line: scheme.outlineVariant,
-          filled: scheme.primary,
-          fresh: scheme.tertiary,
-          mark: scheme.surface,
+    return ExcludeSemantics(
+      child: AspectRatio(
+        aspectRatio: prefectureMapColumns / prefectureMapRows,
+        child: CustomPaint(
+          painter: _PrefecturePainter(
+            visited: visited,
+            line: scheme.outlineVariant,
+            filled: scheme.primary,
+          ),
         ),
       ),
-    );
-    if (!semantics) return ExcludeSemantics(child: map);
-    return Semantics(
-      key: const Key('record.map'),
-      label: l.recordPrefecturesSemantics(visited.length),
-      image: true,
-      excludeSemantics: true,
-      child: map,
     );
   }
 }
@@ -349,19 +402,13 @@ class PrefectureMap extends StatelessWidget {
 class _PrefecturePainter extends CustomPainter {
   _PrefecturePainter({
     required this.visited,
-    required this.highlighted,
     required this.line,
     required this.filled,
-    required this.fresh,
-    required this.mark,
   });
 
   final Set<int> visited;
-  final Set<int> highlighted;
   final Color line;
   final Color filled;
-  final Color fresh;
-  final Color mark;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -371,7 +418,7 @@ class _PrefecturePainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = cell < 10 ? .6 : 1
       ..color = line;
-    final fill = Paint();
+    final fill = Paint()..color = filled;
     for (final p in prefectures) {
       final rect = Rect.fromLTWH(
         p.col * cell + gap / 2,
@@ -380,87 +427,17 @@ class _PrefecturePainter extends CustomPainter {
         cell - gap,
       );
       final r = RRect.fromRectAndRadius(rect, Radius.circular(cell * .1));
-      final isNew = highlighted.contains(p.code);
-      if (isNew || visited.contains(p.code)) {
-        fill.color = isNew ? fresh : filled;
+      if (visited.contains(p.code)) {
         canvas.drawRRect(r, fill);
       } else {
         canvas.drawRRect(r.deflate(stroke.strokeWidth / 2), stroke);
-      }
-      // その年にはじめての印 (色だけで伝えない)
-      if (isNew) {
-        canvas.drawCircle(rect.center, cell * .13, Paint()..color = mark);
       }
     }
   }
 
   @override
   bool shouldRepaint(_PrefecturePainter old) =>
-      old.visited != visited ||
-      old.highlighted != highlighted ||
-      old.filled != filled ||
-      old.line != line ||
-      old.fresh != fresh;
-}
-
-class _Legend extends StatelessWidget {
-  const _Legend({required this.year, required this.hasNew});
-
-  final int? year;
-  final bool hasNew;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    Widget item(Color color, bool dot, String label) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 12,
-          height: 12,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(2),
-          ),
-          child: dot
-              ? Container(
-                  width: 4,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: scheme.surface,
-                    shape: BoxShape.circle,
-                  ),
-                )
-              : null,
-        ),
-        const SizedBox(width: 6),
-        Flexible(
-          child: Text(
-            label,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: scheme.onSurfaceVariant,
-            ),
-          ),
-        ),
-      ],
-    );
-    return ExcludeSemantics(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          item(scheme.primary, false, l.recordLegendVisited),
-          if (year case final y? when hasNew) ...[
-            const SizedBox(height: 4),
-            item(scheme.tertiary, true, l.recordLegendNew(y)),
-          ],
-        ],
-      ),
-    );
-  }
+      old.visited != visited || old.filled != filled || old.line != line;
 }
 
 /// おでかけ・日数・写真の 3 つの数。帳簿の 1 行のように、上下の罫線と縦の罫線で区切る。
@@ -729,8 +706,8 @@ class _YearMark extends StatelessWidget {
 
 /// おでかけの 1 行。左に日付 (アルバムのタブやカレンダーの一覧と同じ)、右に題名と行った場所。
 /// 押すと思い出か予定の詳細。箱では囲まず、行の間は罫線。
-class _OutingLine extends StatelessWidget {
-  const _OutingLine({required this.outing});
+class OutingLine extends StatelessWidget {
+  const OutingLine({super.key, required this.outing});
 
   final Outing outing;
 
@@ -745,15 +722,7 @@ class _OutingLine extends StatelessWidget {
     final id = outing.memory?.id ?? outing.plan?.id;
     return InkWell(
       key: Key('record.outing.$id'),
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => switch (outing) {
-            Outing(memory: final m?) => MemoryDetailScreen(memoryId: m.id),
-            Outing(plan: final p?) => PlanDetailScreen(planId: p.id),
-            _ => const SizedBox.shrink(),
-          },
-        ),
-      ),
+      onTap: () => openOuting(context, outing),
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: _edge),
         padding: const EdgeInsets.symmetric(vertical: 12),
@@ -823,10 +792,7 @@ class RecordEntry extends ConsumerWidget {
             children: [
               SizedBox(
                 width: 52,
-                child: PrefectureMap(
-                  visited: r.prefectureCodes,
-                  semantics: false,
-                ),
+                child: PrefectureMap(visited: r.prefectureCodes),
               ),
               const SizedBox(width: 14),
               Expanded(

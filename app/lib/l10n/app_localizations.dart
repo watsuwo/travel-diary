@@ -1629,60 +1629,6 @@ abstract class AppLocalizations {
   /// **'{year}年'**
   String memoriesYear(int year);
 
-  /// 思い出のタブの見方の切り替え: タイムライン
-  ///
-  /// In ja, this message translates to:
-  /// **'タイムライン'**
-  String get memoriesViewTimeline;
-
-  /// 思い出のアルバム・地図に出すものがないとき、タイムラインに切り替えるボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'タイムラインで見る'**
-  String get memoriesShowTimeline;
-
-  /// 思い出のタブの見方の切り替え: 写真だけを並べるアルバム
-  ///
-  /// In ja, this message translates to:
-  /// **'アルバム'**
-  String get memoriesViewAlbum;
-
-  /// 思い出のタブの見方の切り替え: 行った場所の地図
-  ///
-  /// In ja, this message translates to:
-  /// **'地図'**
-  String get memoriesViewMap;
-
-  /// アルバムで、写真のある思い出がないとき
-  ///
-  /// In ja, this message translates to:
-  /// **'写真のある思い出はまだありません。'**
-  String get memoriesAlbumEmpty;
-
-  /// 思い出の地図で、地図に置けない思い出 (行きたい場所に位置がない) の数
-  ///
-  /// In ja, this message translates to:
-  /// **'地図に表示できない思い出が{count}件あります。思い出を編集して行った場所を選ぶと、地図に出ます。'**
-  String memoriesMapUnplaced(int count);
-
-  /// 思い出の地図のピンの名前 (同じ場所の思い出が 2 つ以上のとき)。name は場所の名前
-  ///
-  /// In ja, this message translates to:
-  /// **'{name}({count}件)'**
-  String memoriesPinTitle(String name, int count);
-
-  /// 思い出の地図でピンを押したときの、その場所の思い出の一覧の見出し
-  ///
-  /// In ja, this message translates to:
-  /// **'{name}の思い出'**
-  String memoriesAtPlace(String name);
-
-  /// アルバムの写真の読み上げ。title は思い出の題、date は日付
-  ///
-  /// In ja, this message translates to:
-  /// **'{title}・{date}'**
-  String memoriesAlbumPhotoLabel(String title, String date);
-
   /// ホームの、相手が最近保存した場所・残した思い出のカードの見出し。name は相手の呼び名
   ///
   /// In ja, this message translates to:
@@ -2847,30 +2793,6 @@ abstract class AppLocalizations {
   /// **'すべての年で検索'**
   String get browseMemoryShowAllYears;
 
-  /// 絞り込み後のアルバムに写真がないとき
-  ///
-  /// In ja, this message translates to:
-  /// **'条件に合う思い出に写真がありません。'**
-  String get browseMemoryAlbumFilteredEmpty;
-
-  /// 思い出の地図にピンがないとき
-  ///
-  /// In ja, this message translates to:
-  /// **'地図に表示できる場所がありません。'**
-  String get browseMemoryMapEmpty;
-
-  /// アルバムの写真から思い出の詳細を開くボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'思い出を開く'**
-  String get browseMemoryViewEntry;
-
-  /// 大きな文字で表示する場合の思い出の表示切り替え
-  ///
-  /// In ja, this message translates to:
-  /// **'表示形式'**
-  String get browseMemoryViewMode;
-
   /// ホーム: 終わった予定を思い出にする行の、主な操作の札
   ///
   /// In ja, this message translates to:
@@ -3999,17 +3921,41 @@ abstract class AppLocalizations {
   /// **'47都道府県のうち{count}に行きました'**
   String recordPrefecturesSemantics(int count);
 
-  /// おでかけの記録: 地図の凡例 (行った都道府県)
+  /// おでかけの記録: 小さな地図の読み上げ
   ///
   /// In ja, this message translates to:
-  /// **'行った'**
-  String get recordLegendVisited;
+  /// **'行った場所の地図。{count}か所。押すと広げます'**
+  String recordMapSemantics(int count);
 
-  /// おでかけの記録: 地図の凡例 (その年にはじめて行った都道府県)
+  /// おでかけの記録: 位置の決まった場所がないとき
   ///
   /// In ja, this message translates to:
-  /// **'{year}年にはじめて'**
-  String recordLegendNew(int year);
+  /// **'地図にピンを立てられる場所がまだありません。行きたい場所の位置を地図で決めると、ここにピンが立ちます。'**
+  String get recordMapEmpty;
+
+  /// おでかけの記録: 地図に出せない場所の数
+  ///
+  /// In ja, this message translates to:
+  /// **'位置の決まっていない{count}か所は、地図に出ていません。'**
+  String recordMapUnplaced(int count);
+
+  /// おでかけの記録: 全画面の地図の題 (これまで)
+  ///
+  /// In ja, this message translates to:
+  /// **'行った場所'**
+  String get recordMapTitle;
+
+  /// おでかけの記録: 全画面の地図の題 (その年)
+  ///
+  /// In ja, this message translates to:
+  /// **'{year}年に行った場所'**
+  String recordMapYearTitle(int year);
+
+  /// おでかけの記録: 地図のピンの吹き出しと一覧の、その場所に行った回数
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}回'**
+  String recordPlaceVisits(int count);
 
   /// おでかけの記録: 市区町村の一覧の見出し
   ///

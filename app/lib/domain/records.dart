@@ -1,8 +1,8 @@
-// おでかけの記録 (行った都道府県・市区町村のぬりつぶしと、年の記録)。docs/DESIGN.md の「09 おでかけの記録」。
+// おでかけの記録 (行った場所の地図・都道府県・市区町村と、年の記録)。docs/DESIGN.md の「09 おでかけの記録」。
 // 新しいデータは保存しない。思い出と、過ぎた予定から、表示するときに計算する。文言は画面で作る (ここは言語を知らない)。
 import 'models.dart';
 
-/// 都道府県。[col]・[row] はタイル地図 (13 列 × 11 行) の位置。
+/// 都道府県。[col]・[row] はタイル地図 (13 列 × 11 行。ホームの記録の入口の小さな地図) の位置。
 class const Prefecture({
   /// JIS の都道府県コード (1 北海道 〜 47 沖縄)。
   required final int code,
@@ -179,6 +179,12 @@ class const AreaGroup({
   required final List<String> cities,
 });
 
+/// 行った場所と、そこへ行ったおでかけ (日付の新しい順)。記録の地図のピン 1 本にあたる。
+class const PlaceVisits({
+  required final Place place,
+  required final List<Outing> outings,
+});
+
 /// おでかけの記録。[year] が null ならこれまでのすべて。
 class const OutingRecord({
   required final int? year,
@@ -199,8 +205,17 @@ class const OutingRecord({
 
   /// その年 (null ならこれまで) のおでかけ (日付の古い順)。
   required final List<Outing> outings,
+
+  /// 行った場所 (最後に行った日の新しい順)。位置の決まっていない場所も入れる。
+  required final List<PlaceVisits> places,
 }) {
   int get cityCount => areas.fold(0, (n, a) => n + a.cities.length);
+
+  /// 地図にピンを立てられる場所 (位置の決まっているもの)。
+  List<PlaceVisits> get placesOnMap => [
+    for (final v in places)
+      if (v.place.location != null) v,
+  ];
 }
 
 bool _inYear(Outing o, int year) =>
@@ -261,6 +276,12 @@ OutingRecord outingRecord(List<Outing> all, {int? year}) {
         final ca = a.prefecture?.code ?? 99, cb = b.prefecture?.code ?? 99;
         return ca != cb ? ca.compareTo(cb) : a.name.compareTo(b.name);
       });
+  final visits = <String, (Place, List<Outing>)>{};
+  for (final o in list.reversed) {
+    for (final place in o.places) {
+      visits.putIfAbsent(place.id, () => (place, <Outing>[])).$2.add(o);
+    }
+  }
   return OutingRecord(
     year: year,
     outingCount: list.length,
@@ -270,6 +291,10 @@ OutingRecord outingRecord(List<Outing> all, {int? year}) {
     newPrefectureCodes: year == null ? const {} : codes.difference(before),
     areas: areas,
     outings: list,
+    places: [
+      for (final (place, outings) in visits.values)
+        PlaceVisits(place: place, outings: outings),
+    ],
   );
 }
 

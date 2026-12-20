@@ -3,16 +3,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/domain/records.dart';
 
-Place place(String id, {String? pref, String city = '', PlaceTag? tag}) =>
-    Place(
-      id: id,
-      name: id,
-      tag: tag,
-      addedBy: 'me',
-      createdAt: DateTime(2024),
-      updatedAt: DateTime(2024),
-      area: pref == null ? null : PlaceArea(prefecture: pref, city: city),
-    );
+Place place(
+  String id, {
+  String? pref,
+  String city = '',
+  PlaceTag? tag,
+  PlaceLocation? at,
+}) => Place(
+  id: id,
+  name: id,
+  tag: tag,
+  addedBy: 'me',
+  createdAt: DateTime(2024),
+  updatedAt: DateTime(2024),
+  area: pref == null ? null : PlaceArea(prefecture: pref, city: city),
+  location: at,
+);
 
 Memory memory(
   String id,
@@ -118,9 +124,21 @@ void main() {
 
   group('outingRecord', () {
     final places = [
-      place('shibuya', pref: '東京都', city: '渋谷区', tag: PlaceTag.food),
+      place(
+        'shibuya',
+        pref: '東京都',
+        city: '渋谷区',
+        tag: PlaceTag.food,
+        at: const PlaceLocation(35.66, 139.70),
+      ),
       place('meguro', pref: 'Tokyo', city: '目黒区', tag: PlaceTag.food),
-      place('kamakura', pref: '神奈川県', city: '鎌倉市', tag: PlaceTag.nature),
+      place(
+        'kamakura',
+        pref: '神奈川県',
+        city: '鎌倉市',
+        tag: PlaceTag.nature,
+        at: const PlaceLocation(35.32, 139.55),
+      ),
       place('kyoto', pref: '京都府', city: '京都市', tag: PlaceTag.trip),
       place('hawaii', pref: 'Hawaii', city: 'Honolulu'),
       place('nowhere'),
@@ -182,6 +200,24 @@ void main() {
       expect(r.newPrefectureCodes, {13});
       expect(r.outings.first.title, '年越し');
       expect(r.outings.last.title, '渋谷また');
+    });
+
+    test('行った場所は、最後に行った日の新しい順に、そこへ行ったおでかけ (新しい順) とまとめる', () {
+      final r = outingRecord(all());
+      expect(
+        [for (final v in r.places) v.place.id],
+        ['shibuya', 'hawaii', 'nowhere', 'kamakura', 'meguro', 'kyoto'],
+      );
+      expect([for (final o in r.places.first.outings) o.title], ['渋谷また', '渋谷']);
+      // 地図には、位置の決まった場所だけ
+      expect(
+        [for (final v in r.placesOnMap) v.place.id],
+        ['shibuya', 'kamakura'],
+      );
+      // 年の記録では、その年のおでかけだけ
+      final y = outingRecord(all(), year: 2025);
+      expect([for (final v in y.places) v.place.id], ['kyoto', 'kamakura']);
+      expect([for (final o in y.places.last.outings) o.title], ['2025 鎌倉']);
     });
 
     test('年は新しい順で、年をまたいだおでかけはどちらの年にも入る', () {

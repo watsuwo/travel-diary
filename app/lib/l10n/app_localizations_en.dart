@@ -1016,48 +1016,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get memoriesViewTimeline => 'Timeline';
-
-  @override
-  String get memoriesShowTimeline => 'View timeline';
-
-  @override
-  String get memoriesViewAlbum => 'Album';
-
-  @override
-  String get memoriesViewMap => 'Map';
-
-  @override
-  String get memoriesAlbumEmpty => 'No memories with photos yet.';
-
-  @override
-  String memoriesMapUnplaced(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count memories have no location to show on the map. Edit them and choose a place to show them.',
-      one: '1 memory has no location to show on the map. Edit it and choose a place to show it.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String memoriesPinTitle(String name, int count) {
-    return '$name ($count)';
-  }
-
-  @override
-  String memoriesAtPlace(String name) {
-    return 'Memories at $name';
-  }
-
-  @override
-  String memoriesAlbumPhotoLabel(String title, String date) {
-    return '$title, $date';
-  }
-
-  @override
   String homePartnerNewsTitle(String name) {
     return 'From $name';
   }
@@ -1771,20 +1729,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get browseMemoryShowAllYears => 'Search all years';
-
-  @override
-  String get browseMemoryAlbumFilteredEmpty =>
-      'The matching memories have no photos.';
-
-  @override
-  String get browseMemoryMapEmpty =>
-      'These memories have no places to show on the map.';
-
-  @override
-  String get browseMemoryViewEntry => 'Open memory';
-
-  @override
-  String get browseMemoryViewMode => 'View';
 
   @override
   String get homeMakeMemoryDo => 'Make memory';
@@ -2521,11 +2465,48 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get recordLegendVisited => 'Visited';
+  String recordMapSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Map of $count places visited. Tap to expand',
+      one: 'Map of 1 place visited. Tap to expand',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String recordLegendNew(int year) {
-    return 'First visit in $year';
+  String get recordMapEmpty =>
+      'No places to pin yet. Set a place\'s location on the map and it will appear here.';
+
+  @override
+  String recordMapUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places without a location aren\'t on the map.',
+      one: '1 place without a location isn\'t on the map.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordMapTitle => 'Places visited';
+
+  @override
+  String recordMapYearTitle(int year) {
+    return 'Places visited in $year';
+  }
+
+  @override
+  String recordPlaceVisits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count visits',
+      one: '1 visit',
+    );
+    return '$_temp0';
   }
 
   @override

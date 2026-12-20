@@ -10,16 +10,22 @@ import 'package:odekake_techo/ui/record_tab.dart';
 import '../support/fakes.dart';
 import 'flow_test.dart' show openTab;
 
-Place place(String id, {String? pref, String city = '', PlaceTag? tag}) =>
-    Place(
-      id: id,
-      name: id,
-      tag: tag,
-      addedBy: 'me',
-      createdAt: DateTime(2025),
-      updatedAt: DateTime(2025),
-      area: pref == null ? null : PlaceArea(prefecture: pref, city: city),
-    );
+Place place(
+  String id, {
+  String? pref,
+  String city = '',
+  PlaceTag? tag,
+  PlaceLocation? at,
+}) => Place(
+  id: id,
+  name: id,
+  tag: tag,
+  addedBy: 'me',
+  createdAt: DateTime(2025),
+  updatedAt: DateTime(2025),
+  area: pref == null ? null : PlaceArea(prefecture: pref, city: city),
+  location: at,
+);
 
 Memory memory(
   String id,
@@ -37,9 +43,22 @@ Memory memory(
   photos: photos,
 );
 
+// 京都は位置を決めていない (地図にはピンを立てられない)
 final places = [
-  place('shibuya', pref: '東京都', city: '渋谷区', tag: PlaceTag.food),
-  place('kamakura', pref: '神奈川県', city: '鎌倉市', tag: PlaceTag.nature),
+  place(
+    'shibuya',
+    pref: '東京都',
+    city: '渋谷区',
+    tag: PlaceTag.food,
+    at: const PlaceLocation(35.66, 139.70),
+  ),
+  place(
+    'kamakura',
+    pref: '神奈川県',
+    city: '鎌倉市',
+    tag: PlaceTag.nature,
+    at: const PlaceLocation(35.32, 139.55),
+  ),
   place('kyoto', pref: '京都府', city: '京都市', tag: PlaceTag.trip),
 ];
 
@@ -115,15 +134,21 @@ void main() {
       t.getSemantics(find.byKey(const Key('record.stat.photos'))).label,
       '写真 2',
     );
+    expect(find.bySemanticsLabel('47都道府県のうち3に行きました'), findsOneWidget);
+    // 地図には位置の決まった場所 (渋谷・鎌倉) のピンを立て、京都は数だけ書く
     expect(
       t.getSemantics(find.byKey(const Key('record.map'))).label,
-      '47都道府県のうち3に行きました',
+      '行った場所の地図。2か所。押すと広げます',
     );
     handle.dispose();
     expect(
       t.widget<Text>(find.byKey(const Key('record.prefectureCount'))).data,
       '3',
     );
+    expect(find.text('pin:shibuya'), findsOneWidget);
+    expect(find.text('pin:kamakura'), findsOneWidget);
+    expect(find.text('pin:kyoto'), findsNothing);
+    expect(find.text('位置の決まっていない1か所は、地図に出ていません。'), findsOneWidget);
     expect(find.text('東京都'), findsOneWidget);
     expect(find.text('渋谷区'), findsOneWidget);
     // これまでのおでかけは新しい順で、年が変わるところに年を書く
@@ -159,7 +184,6 @@ void main() {
         .first;
     // 神奈川県は 2025 年に行っているので「はじめて」は東京都と京都府だけ
     await t.scrollUntilVisible(find.text('京都府'), 200, scrollable: list);
-    expect(find.text('2026年にはじめて'), findsOneWidget);
     expect(find.text('はじめて'), findsNWidgets(2));
     handle.dispose();
     // 下に、その年のおでかけをすべて新しい順で出す (2025 年の鎌倉の海は出さない)
@@ -184,6 +208,80 @@ void main() {
     await t.tap(find.byKey(const Key('record.outing.渋谷でご飯')));
     await t.pumpAndSettle();
     expect(find.byType(MemoryDetailScreen), findsOneWidget);
+  });
+
+  testWidgets('地図を押すと全画面の地図を開き、ピンからその場所のおでかけを開く', (t) async {
+    await open(t);
+    await openRecord(t);
+    await t.tap(find.byKey(const Key('record.map')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('recordMap.screen')), findsOneWidget);
+    expect(find.text('行った場所'), findsOneWidget);
+    // 何回も行った場所 (鎌倉は 3 回) は、おでかけの一覧を新しい順で出す
+    await t.tap(find.byKey(const Key('map.pin.kamakura')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('recordMap.sheet')), findsOneWidget);
+    expect(find.text('3回'), findsOneWidget);
+    final rows = find.descendant(
+      of: find.byKey(const Key('recordMap.sheet')),
+      matching: find.byWidgetPredicate(
+        (w) => '${w.key}'.contains('record.outing.'),
+      ),
+    );
+    expect(
+      [for (final e in rows.evaluate()) '${e.widget.key}'],
+      [
+        "[<'record.outing.京都旅行'>]",
+        "[<'record.outing.p'>]",
+        "[<'record.outing.鎌倉の海'>]",
+      ],
+    );
+    await t.tap(find.byKey(const Key('record.outing.鎌倉の海')));
+    await t.pumpAndSettle();
+    expect(find.byType(MemoryDetailScreen), findsOneWidget);
+    Navigator.of(t.element(find.byType(MemoryDetailScreen))).pop();
+    await t.pumpAndSettle();
+    Navigator.of(t.element(find.byKey(const Key('recordMap.sheet')))).pop();
+    await t.pumpAndSettle();
+    // 1 回だけ行った場所は、そのおでかけをすぐ開く
+    await t.tap(find.byKey(const Key('map.pin.shibuya')));
+    await t.pumpAndSettle();
+    expect(find.byType(MemoryDetailScreen), findsOneWidget);
+  });
+
+  testWidgets('年を選んでいると、地図もその年に行った場所だけにする', (t) async {
+    await open(t);
+    await openRecord(t);
+    await t.tap(find.byKey(const Key('record.year.2025')));
+    await t.pumpAndSettle();
+    expect(find.text('pin:kamakura'), findsOneWidget);
+    expect(find.text('pin:shibuya'), findsNothing);
+    expect(find.byKey(const Key('record.map.unplaced')), findsNothing);
+    await t.tap(find.byKey(const Key('record.map')));
+    await t.pumpAndSettle();
+    expect(find.text('2025年に行った場所'), findsOneWidget);
+    await t.tap(find.byKey(const Key('map.pin.kamakura')));
+    await t.pumpAndSettle();
+    expect(find.byType(MemoryDetailScreen), findsOneWidget);
+  });
+
+  testWidgets('位置の決まった場所がなければ、地図の代わりに決め方を書く', (t) async {
+    await open(
+      t,
+      list: [
+        memory('京都旅行', DateTime(2025, 11, 3), placeIds: ['kyoto']),
+      ],
+    );
+    await openRecord(t);
+    // 2025 年に行ったのは、位置を決めていない京都だけ
+    await t.tap(find.byKey(const Key('record.year.2025')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('record.map')), findsNothing);
+    expect(find.byKey(const Key('record.map.empty')), findsOneWidget);
+    // これまででは、過ぎた予定の鎌倉にピンを立てる
+    await t.tap(find.byKey(const Key('record.year.all')));
+    await t.pumpAndSettle();
+    expect(find.text('pin:kamakura'), findsOneWidget);
   });
 
   testWidgets('思い出の場所に地域がなくても、過ぎた予定の場所の地域を数える', (t) async {
@@ -250,18 +348,18 @@ void main() {
               t.getSemantics(year).flagsCollection.isSelected,
               Tristate.isTrue,
             );
-            expect(
-              t
-                  .getSemantics(find.byKey(const Key('record.stat.outings')))
-                  .label,
-              locale.languageCode == 'ja' ? 'おでかけ 3' : 'Outings: 3',
-            );
             final list = find
                 .descendant(
                   of: find.byKey(const Key('record.list')),
                   matching: find.byType(Scrollable),
                 )
                 .first;
+            final outings = find.byKey(const Key('record.stat.outings'));
+            await t.scrollUntilVisible(outings, 200, scrollable: list);
+            expect(
+              t.getSemantics(outings).label,
+              locale.languageCode == 'ja' ? 'おでかけ 3' : 'Outings: 3',
+            );
             final last = find.byKey(const Key('record.outing.渋谷でご飯'));
             await t.scrollUntilVisible(last, 200, scrollable: list);
             expect(t.getSize(last).height, greaterThanOrEqualTo(48));

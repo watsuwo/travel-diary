@@ -954,41 +954,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get memoriesViewTimeline => 'タイムライン';
-
-  @override
-  String get memoriesShowTimeline => 'タイムラインで見る';
-
-  @override
-  String get memoriesViewAlbum => 'アルバム';
-
-  @override
-  String get memoriesViewMap => '地図';
-
-  @override
-  String get memoriesAlbumEmpty => '写真のある思い出はまだありません。';
-
-  @override
-  String memoriesMapUnplaced(int count) {
-    return '地図に表示できない思い出が$count件あります。思い出を編集して行った場所を選ぶと、地図に出ます。';
-  }
-
-  @override
-  String memoriesPinTitle(String name, int count) {
-    return '$name($count件)';
-  }
-
-  @override
-  String memoriesAtPlace(String name) {
-    return '$nameの思い出';
-  }
-
-  @override
-  String memoriesAlbumPhotoLabel(String title, String date) {
-    return '$title・$date';
-  }
-
-  @override
   String homePartnerNewsTitle(String name) {
     return '$nameの新着';
   }
@@ -1680,18 +1645,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get browseMemoryShowAllYears => 'すべての年で検索';
 
   @override
-  String get browseMemoryAlbumFilteredEmpty => '条件に合う思い出に写真がありません。';
-
-  @override
-  String get browseMemoryMapEmpty => '地図に表示できる場所がありません。';
-
-  @override
-  String get browseMemoryViewEntry => '思い出を開く';
-
-  @override
-  String get browseMemoryViewMode => '表示形式';
-
-  @override
   String get homeMakeMemoryDo => '思い出にする';
 
   @override
@@ -2333,11 +2286,30 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get recordLegendVisited => '行った';
+  String recordMapSemantics(int count) {
+    return '行った場所の地図。$countか所。押すと広げます';
+  }
 
   @override
-  String recordLegendNew(int year) {
-    return '$year年にはじめて';
+  String get recordMapEmpty =>
+      '地図にピンを立てられる場所がまだありません。行きたい場所の位置を地図で決めると、ここにピンが立ちます。';
+
+  @override
+  String recordMapUnplaced(int count) {
+    return '位置の決まっていない$countか所は、地図に出ていません。';
+  }
+
+  @override
+  String get recordMapTitle => '行った場所';
+
+  @override
+  String recordMapYearTitle(int year) {
+    return '$year年に行った場所';
+  }
+
+  @override
+  String recordPlaceVisits(int count) {
+    return '$count回';
   }
 
   @override

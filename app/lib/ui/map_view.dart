@@ -1,4 +1,4 @@
-// 地図 (Google マップ)。行きたい場所の地図・場所の詳細の小さな地図・位置を決める画面で使う。
+// 地図 (Google マップ)。行きたい場所の地図・場所の詳細の小さな地図・位置を決める画面・記録の地図で使う。
 // 地図はネイティブの部品なので、テストでは mapViewBuilderProvider を差し替えて、代わりの部品を出す。
 import 'dart:math' as math;
 
@@ -13,6 +13,9 @@ class const MapPin({
   required final String id,
   required final String title,
   required final PlaceLocation location,
+
+  /// 吹き出しで題の下に出す文 (記録の地図の行った回数)。
+  final String? snippet,
 });
 
 /// 地図に出すものと、操作を受けるところ。
@@ -127,6 +130,7 @@ class _GoogleMapViewState extends State<GoogleMapView> {
             icon: BitmapDescriptor.defaultMarkerWithHue(192),
             infoWindow: InfoWindow(
               title: pin.title,
+              snippet: pin.snippet,
               onTap: c.onPinTap == null ? null : () => c.onPinTap!(pin.id),
             ),
           ),
