@@ -8,7 +8,7 @@ import 'package:odekake_techo/domain/models.dart';
 import 'package:odekake_techo/domain/photo_key.dart';
 
 import '../support/fakes.dart';
-import 'calendar_sync_test.dart' show openSettings, tapTile;
+import '../support/settings.dart';
 import 'pairing_test.dart' show chooseJoin;
 
 void main() {

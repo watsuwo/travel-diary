@@ -286,10 +286,6 @@
   "@calendarOpenMemoryTooltip": {
     "description": "07 カレンダーの一覧: 予定から作った思い出の写真 (押すと思い出の詳細) の読み上げ"
   },
-  "calendarLegendBusy": "予定あり",
-  "@calendarLegendBusy": {
-    "description": "カレンダーの点の凡例と読み上げ: どちらかの端末カレンダーに予定がある日 (中身は出さない)"
-  },
   "calendarToday": "今日",
   "@calendarToday": {
     "description": "カレンダーの日付の読み上げで、今日であることを伝える"
@@ -901,14 +897,6 @@
   "@mapPickClear": {
     "description": "場所の位置を消すボタン"
   },
-  "calendarSyncTitle": "端末のカレンダーを使う",
-  "@calendarSyncTitle": {
-    "description": "設定: 端末カレンダーの読み取りのスイッチ"
-  },
-  "calendarSyncSubtitle": "予定のある日だけを相手と共有し、空き日の提案に使います。名前や時間は送りません。",
-  "@calendarSyncSubtitle": {
-    "description": "設定: 端末カレンダーの読み取りの説明"
-  },
   "calendarSyncDenied": "カレンダーへのアクセスが許可されていません",
   "@calendarSyncDenied": {
     "description": "カレンダーの許可がないときの知らせ (画面の下に一瞬出るもの)"
@@ -917,21 +905,9 @@
   "@calendarSyncOpenSettings": {
     "description": "端末の設定を開くボタン"
   },
-  "calendarPickTitle": "読むカレンダー",
-  "@calendarPickTitle": {
-    "description": "読むカレンダーを選ぶ画面の見出し"
-  },
-  "calendarPickHint": "チェックしたカレンダーに予定がある日を「予定あり」にします。",
-  "@calendarPickHint": {
-    "description": "読むカレンダーを選ぶ画面の説明"
-  },
   "calendarPickFailed": "カレンダーを読めませんでした。時間をおいて、もう一度開いてください。",
   "@calendarPickFailed": {
     "description": "カレンダーの一覧を読めなかったとき"
-  },
-  "datePickUsesCalendars": "ふたりの端末のカレンダーで予定がある日は除いています。",
-  "@datePickUsesCalendars": {
-    "description": "日付を選ぶ画面: 端末カレンダーの予定ありの日を除いていることの説明"
   },
   "accountTitle": "アカウント",
   "@accountTitle": {
@@ -1641,6 +1617,15 @@
       }
     }
   },
+  "calendarMonthPersonal": "{month}の個人の予定",
+  "@calendarMonthPersonal": {
+    "description": "カレンダー: 月の表の下の、その月のどちらか 1 人の予定の一覧の見出し (ふたりの予定の一覧とは分ける)",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "calendarMonthSpecials": "{month}の記念日",
   "@calendarMonthSpecials": {
     "description": "カレンダー: 月の表の下の、その月の記念日・誕生日の一覧の見出し (予定の一覧とは分ける)",
@@ -1769,6 +1754,18 @@
   "planTimeLabel": "開始時刻",
   "@planTimeLabel": {
     "description": "予定のシート: 開始時刻の欄"
+  },
+  "planMemoLabel": "メモ",
+  "@planMemoLabel": {
+    "description": "予定のシート: メモの欄 (持ち物・待ち合わせなど)"
+  },
+  "planMemoHint": "持ち物や待ち合わせの場所など",
+  "@planMemoHint": {
+    "description": "予定のシート: メモの欄の、空のときの例"
+  },
+  "planDetailMemo": "メモ",
+  "@planDetailMemo": {
+    "description": "予定の詳細の、メモの節の見出し"
   },
   "ticketStartsAt": "{time}開始",
   "@ticketStartsAt": {
@@ -3278,5 +3275,30 @@
   "recordPhotosUnit": "枚",
   "@recordPhotosUnit": {
     "description": "写真の数に添える単位 (英語は付けない)"
+  },
+  "planOwnerPair": "ふたりの予定",
+  "@planOwnerPair": {
+    "description": "予定のシート: ふたりの予定にする切り替え"
+  },
+  "planOwnerMe": "自分の予定",
+  "@planOwnerMe": {
+    "description": "予定のシート: 自分の個人の予定にする切り替え"
+  },
+  "planPersonalHint": "相手のカレンダーにも出ます。直したり削除したりできるのは自分だけです。",
+  "@planPersonalHint": {
+    "description": "予定のシート: 自分の予定を選んだときの説明"
+  },
+  "planPersonalOf": "{name}の予定",
+  "@planPersonalOf": {
+    "description": "カレンダーの一覧・ホーム・予定の詳細: だれの個人の予定か。name は相手の呼び名か「自分」",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarLegendPersonal": "個人の予定",
+  "@calendarLegendPersonal": {
+    "description": "カレンダーの点の凡例と読み上げ: どちらかの個人の予定がある日"
   }
 }

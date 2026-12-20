@@ -58,7 +58,15 @@ export interface CoupleAnniversary {
   count: number;
 }
 
-/** 今日が付き合った日からの記念日なら、その記念日。重なれば周年 > 月 > 100 日 (アプリの nextAnniversary と同じ)。 */
+/** 「付き合って◯日目」を出す日数か。100・200・300・500・1000 日と、そのあと 1000 日ごと (アプリの isDayMilestone と同じ。2026-12-20)。 */
+export function isDayMilestone(days: number): boolean {
+  return [100, 200, 300, 500].includes(days) || (days > 0 && days % 1000 === 0);
+}
+
+/**
+ * 今日が付き合った日からの記念日なら、その記念日。重なれば周年 > 月 > 日数の節目 (アプリの nextAnniversary と同じ)。
+ * 月の記念日は 1 年目 (1〜11 か月) だけ、日数は節目だけ (2026-12-20。毎月・100 日ごとでは多すぎたため)。
+ */
 export function anniversaryOn(startedOn: string, today: string): CoupleAnniversary | null {
   if (dayNumber(today) <= dayNumber(startedOn)) return null;
   const [sy, sm] = parse(startedOn);
@@ -66,11 +74,12 @@ export function anniversaryOn(startedOn: string, today: string): CoupleAnniversa
   const months = (ty - sy) * 12 + (tm - sm);
   for (const i of [months - 1, months, months + 1]) {
     if (i >= 1 && addMonthsClamped(startedOn, i) === today) {
-      return i % 12 === 0 ? { kind: 'yearly', count: i / 12 } : { kind: 'monthly', count: i };
+      if (i % 12 === 0) return { kind: 'yearly', count: i / 12 };
+      if (i <= 11) return { kind: 'monthly', count: i };
     }
   }
   const days = daysTogether(startedOn, today);
-  return days % 100 === 0 ? { kind: 'hundredDays', count: days } : null;
+  return isDayMilestone(days) ? { kind: 'hundredDays', count: days } : null;
 }
 
 /** 記念日の表示名。アプリの anniversaryMonthly・anniversaryYearly・anniversaryHundredDays と同じ言い方。 */
@@ -140,7 +149,8 @@ export interface PairSnapshot {
   unpairedAt: Date | null;
   /** endDate は何日も続く予定の最後の日 (1 日の予定は date と同じ)。 */
   /** skipped は「行かなかった」を押した予定 (思い出にする？を聞かない)。 */
-  plans: { id: string; title: string; date: string; endDate?: string; startTime?: string | null; skipped?: boolean }[];
+  /** owner は個人の予定の持ち主 (明日の予定・思い出にする？を送らない)。 */
+  plans: { id: string; title: string; date: string; endDate?: string; startTime?: string | null; skipped?: boolean; owner?: string | null }[];
   memories: { id: string; title: string; date: string; planId?: string | null }[];
   specialDays: SpecialDayDoc[];
 }
@@ -177,7 +187,7 @@ export function scheduledFor(
     const tomorrow = addDays(today, 1);
     // 明日の予定のうち、いちばん早いもの (時刻のない予定は最後。同じなら名前の順)
     const plan = pair.plans
-      .filter((p) => p.date === tomorrow)
+      .filter((p) => p.date === tomorrow && !p.owner)
       .sort((a, b) => (a.startTime ?? '99:99').localeCompare(b.startTime ?? '99:99') || (a.title < b.title ? -1 : 1))[0];
     return plan
       ? [{ kind: 'planTomorrow', vars: { partner: partnerName, plan: plan.title, date: plan.date, ...(plan.startTime ? { time: plan.startTime } : {}) }, route: routeFor('planTomorrow', { date: plan.date, planId: plan.id }) }]
@@ -210,7 +220,7 @@ export function scheduledFor(
   // 昨日終わった予定で、まだ思い出にしていないもの (何日も続く予定は、最後の日の翌日)
   const yesterday = addDays(today, -1);
   const remembered = new Set(pair.memories.map((m) => m.planId).filter((p): p is string => typeof p === 'string'));
-  const plan = pair.plans.find((p) => (p.endDate || p.date) === yesterday && !remembered.has(p.id) && !p.skipped);
+  const plan = pair.plans.find((p) => (p.endDate || p.date) === yesterday && !remembered.has(p.id) && !p.skipped && !p.owner);
   if (plan) {
     return [{ kind: 'makeMemory', vars: { partner: partnerName, plan: plan.title }, route: routeFor('makeMemory', { planId: plan.id }) }];
   }
@@ -221,4 +231,9 @@ export function scheduledFor(
     return [{ kind: 'onThisDay', vars: { partner: partnerName, memory: memory.title, years }, route: routeFor('onThisDay', { memoryId: memory.id }) }];
   }
   return [];
+}
+
+/** 個人の予定か (owner に持ち主の uid がある。2026-12-17)。個人の予定は、おでかけの通知に数えない。 */
+export function isPersonalPlan(plan: { owner?: unknown }): boolean {
+  return typeof plan.owner === 'string' && plan.owner !== '';
 }

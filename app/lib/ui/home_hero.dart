@@ -245,7 +245,7 @@ class _HomeHeroState extends ConsumerState<HomeHero> {
     final scheme = theme.colorScheme;
     final data = ref.watch(appControllerProvider).requireValue;
     final today = ref.watch(clockProvider)();
-    final busy = {for (final p in data.plans) ...p.days, ...data.busyDays};
+    final busy = {for (final p in data.plans) ...p.days};
     final day = suggestDates(today, busy, count: 1).firstOrNull;
     final places = suggestionPlaces(data, watchPlaceVisits(ref), day: day);
     final place = places.isEmpty ? null : places[_candidate % places.length];
@@ -461,6 +461,9 @@ typedef UpcomingItem = ({
   String? planId,
   IconData icon,
   bool special,
+
+  /// 個人の予定 (頭のアイコンを灰色に)。
+  bool personal,
 });
 
 /// 今後の予定: 面に出した予定のほかの予定と、1 か月以内の記念日・誕生日を、日付の順に地の上に並べる。
@@ -519,7 +522,11 @@ class UpcomingCard extends ConsumerWidget {
                       ListDate(it.date),
                       const SizedBox(width: 10),
                       // 頭のアイコン (カレンダーの一覧と同じ形)。種類が形と色で分かる
-                      IconTile(icon: it.icon, special: it.special),
+                      IconTile(
+                        icon: it.icon,
+                        special: it.special,
+                        muted: it.personal,
+                      ),
                       const SizedBox(width: 10),
                       // 記念日・誕生日は、名前の下にローズの太字で種類を出して予定と見分ける (カレンダーの一覧と同じ)
                       Expanded(

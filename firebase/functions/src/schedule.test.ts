@@ -6,6 +6,7 @@ import {
   anniversaryLabel,
   anniversaryOn,
   daysTogether,
+  isPersonalPlan,
   localYmd,
   onThisDay,
   scheduledFor,
@@ -42,6 +43,15 @@ test('記念日: 月ごと・周年・100 日ごと。重なれば周年 > 月',
   assert.equal(anniversaryOn('2024-04-01', '2024-05-02'), null);
   // 1/31 に付き合ったら、2 月は月末
   assert.deepEqual(anniversaryOn('2024-01-31', '2024-02-29'), { kind: 'monthly', count: 1 });
+  // 月の記念日は 1 年目 (11 か月) まで。日数は 100・200・300・500・1000 と 1000 日ごと (2026-12-20)
+  assert.deepEqual(anniversaryOn('2024-04-01', '2025-03-01'), { kind: 'monthly', count: 11 });
+  assert.equal(anniversaryOn('2024-04-01', '2025-05-01'), null);
+  assert.deepEqual(anniversaryOn('2024-04-01', '2026-04-01'), { kind: 'yearly', count: 2 });
+  // 300 日目は 2025/1/25、400 日目 (2025/5/5) は出さない、500 日目は 2025/8/13、1000 日目は 2026/12/26
+  assert.deepEqual(anniversaryOn('2024-04-01', '2025-01-25'), { kind: 'hundredDays', count: 300 });
+  assert.equal(anniversaryOn('2024-04-01', '2025-05-05'), null);
+  assert.deepEqual(anniversaryOn('2024-04-01', '2025-08-13'), { kind: 'hundredDays', count: 500 });
+  assert.deepEqual(anniversaryOn('2024-04-01', '2026-12-26'), { kind: 'hundredDays', count: 1000 });
   assert.equal(anniversaryLabel({ kind: 'monthly', count: 3 }, 'ja'), '3か月記念日');
   assert.equal(anniversaryLabel({ kind: 'hundredDays', count: 100 }, 'ja'), '付き合って100日目');
 });
@@ -180,4 +190,20 @@ test('解除したら、削除の 3 日前の朝の予告だけを送る', () =>
 
 test('相手がまだいなければ送らない', () => {
   assert.deepEqual(scheduledFor('a', pair({ members: ['a'] }), at(9, '2024-05-01')), []);
+});
+
+test('個人の予定 (owner) は、前日 20 時の知らせも「思い出にする？」も送らない', () => {
+  const plans = [
+    { id: 'dentist', title: '歯医者', date: '2024-05-04', owner: 'a' },
+    { id: 'p1', title: '水族館', date: '2024-05-04' },
+  ];
+  // 同じ日のふたりの予定だけを知らせる
+  assert.equal(scheduledFor('a', pair({ plans }), at(20, '2024-05-03'))[0]?.route, 'plan:p1');
+  assert.equal(scheduledFor('b', pair({ plans }), at(9, '2024-05-05'))[0]?.route, 'plan:p1');
+  const personalOnly = pair({ plans: [plans[0]] });
+  assert.deepEqual(scheduledFor('a', personalOnly, at(20, '2024-05-03')), []);
+  assert.deepEqual(scheduledFor('a', personalOnly, at(9, '2024-05-05')), []);
+  assert.equal(isPersonalPlan({ owner: 'a' }), true);
+  assert.equal(isPersonalPlan({ owner: '' }), false);
+  assert.equal(isPersonalPlan({}), false);
 });

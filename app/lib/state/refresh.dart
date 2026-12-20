@@ -7,7 +7,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app_controller.dart';
-import 'calendar_sync_controller.dart';
 import 'event_controller.dart';
 import 'plan_sync_controller.dart';
 
@@ -31,10 +30,6 @@ Future<bool> refreshAll(WidgetRef ref) async {
   final results = await Future.wait([
     ref.read(appRepositoryProvider).reachServer(),
     // 端末カレンダーが読めなくても、更新の印は止める (次に開いたときに読み直す)
-    ref
-        .read(calendarSyncProvider.notifier)
-        .sync()
-        .then((_) => true, onError: (_) => true),
     ref
         .read(planSyncProvider.notifier)
         .sync()

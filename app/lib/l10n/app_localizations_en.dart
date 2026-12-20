@@ -255,9 +255,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendarOpenMemoryTooltip => 'Open memory';
 
   @override
-  String get calendarLegendBusy => 'Busy';
-
-  @override
   String get calendarToday => 'Today';
 
   @override
@@ -732,32 +729,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapPickClear => 'Remove location';
 
   @override
-  String get calendarSyncTitle => 'Use calendar events to suggest free days';
-
-  @override
-  String get calendarSyncSubtitle =>
-      'Only the days you have plans are shared with your partner. Event names and times are never sent.';
-
-  @override
   String get calendarSyncDenied => 'Calendar access isn\'t allowed';
 
   @override
   String get calendarSyncOpenSettings => 'Open Settings';
 
   @override
-  String get calendarPickTitle => 'Calendars to read';
-
-  @override
-  String get calendarPickHint =>
-      'Days with events in the checked calendars count as busy';
-
-  @override
   String get calendarPickFailed =>
       'Couldn\'t read your calendars. Wait a moment and open this again.';
-
-  @override
-  String get datePickUsesCalendars =>
-      'Days with events in your calendars are left out';
 
   @override
   String get accountTitle => 'Account';
@@ -1326,6 +1305,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String calendarMonthPersonal(String month) {
+    return 'Personal plans in $month';
+  }
+
+  @override
   String calendarMonthSpecials(String month) {
     return 'Anniversaries in $month';
   }
@@ -1424,6 +1408,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planTimeLabel => 'Start time';
+
+  @override
+  String get planMemoLabel => 'Notes';
+
+  @override
+  String get planMemoHint => 'Things to bring, where to meet…';
+
+  @override
+  String get planDetailMemo => 'Notes';
 
   @override
   String ticketStartsAt(String time) {
@@ -2574,4 +2567,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recordPhotosUnit => '';
+
+  @override
+  String get planOwnerPair => 'Shared plan';
+
+  @override
+  String get planOwnerMe => 'My plan';
+
+  @override
+  String get planPersonalHint =>
+      'Your partner can see it on the calendar too. Only you can edit or delete it.';
+
+  @override
+  String planPersonalOf(String name) {
+    return '$name\'s plan';
+  }
+
+  @override
+  String get calendarLegendPersonal => 'Personal plan';
 }

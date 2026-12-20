@@ -4,7 +4,7 @@
 // 置き場所 (firebase/firestore.rules):
 //   eventFeeds/{regionId}       { regionId, name, nameEn, updatedAt, events: [下の EventItem] }  ログインした人は読める。書くのはサーバー
 //   pairs/{pairId}.eventRegion  受け取る都道府県。ペアの人が書く (一覧のある都道府県だけ)
-import 'busy_days.dart';
+import 'day_keys.dart';
 import 'models.dart';
 
 /// イベントのジャンル。名前 (name) はサーバーの GENRES (firebase/functions/src/events/feed.ts) と同じ。
@@ -79,7 +79,7 @@ class const EventItem({
       area: text(json['area']),
       startsOn: startsOn,
       endsOn: endsOn,
-      closedDates: busyDaysFromJson(json['closedDates']),
+      closedDates: dayKeysFromJson(json['closedDates']),
       hoursText: text(json['hoursText']),
       priceText: text(json['priceText']),
       requiresReservation: json['requiresReservation'] is bool

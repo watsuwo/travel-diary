@@ -196,6 +196,7 @@ Plan catalogPlan(
   String by = 'me',
   List<String> placeIds = const [],
   String? startTime,
+  String memo = '',
 }) => Plan(
   createdAt: DateTime(2024),
   updatedAt: DateTime(2024),
@@ -205,6 +206,7 @@ Plan catalogPlan(
   createdBy: by,
   placeIds: placeIds,
   startTime: startTime,
+  memo: memo,
 );
 
 List<Plan> catalogPlans() => [
@@ -214,6 +216,7 @@ List<Plan> catalogPlans() => [
     DateTime(2026, 12, 6),
     placeIds: ['kamakura'],
     startTime: '10:00',
+    memo: '10時に北鎌倉駅の改札で待ち合わせ。\n帰りに小町通りでおやつ',
   ),
   catalogPlan(
     'p2',

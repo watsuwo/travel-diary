@@ -1,6 +1,6 @@
 // アプリのデータ。設計書の 3 つの柱 (行きたい場所・予定・思い出) とペア。
 // JSON の項目名は保存データの形 (firebase/firestore.rules と合わせる)。
-import 'busy_days.dart';
+import 'day_keys.dart';
 
 /// 日付だけを扱う (時刻は 0 時にそろえる)。予定・記念日・思い出の日付に使う。
 DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
@@ -343,11 +343,11 @@ class const PlaceLocation(final double lat, final double lng) {
   String toString() => 'PlaceLocation($lat, $lng)';
 }
 
-/// ふたりの予定。
 /// "HH:mm" (00:00〜23:59) の形か。
 bool isTimeOfDay(String s) =>
     RegExp(r'^([01][0-9]|2[0-3]):[0-5][0-9]$').hasMatch(s);
 
+/// 予定。ふつうはふたりの予定 (おでかけ)。[owner] があれば、その人の個人の予定 (2026-12-17)。
 class const Plan({
   required final String id,
   required final String title,
@@ -371,7 +371,22 @@ class const Plan({
   /// 「行かなかった」(中止になった・行かなかった予定)。ふたりで共有する (2026-12-16。前は押した端末だけの記録)。
   /// 行った日に数えず、「思い出にする？」も出さない。行かなかったときだけ書く。
   final bool skipped = false,
+
+  /// 個人の予定の持ち主 (ペアのどちらかの uid)。null ならふたりの予定。
+  /// 個人の予定は相手にも見えるが、直せる・消せるのは持ち主だけ (firestore.rules の plans)。
+  /// おでかけには数えない (次のおでかけ・思い出にする？・行きたい場所の「行く予定」・通知に出さない)。
+  final String? owner,
+
+  /// メモ (持ち物・待ち合わせなど。[maxPlanMemoLength] 文字まで)。ふたりで共有する。空ならなし (保存データに書かない)。
+  /// 2026-12-20。
+  final String memo = '',
 }) {
+  /// 個人の予定か。
+  bool get personal => owner != null;
+
+  /// [uid] の人が直せる・消せるか (ふたりの予定はどちらも、個人の予定は持ち主だけ)。
+  bool editableBy(String uid) => owner == null || owner == uid;
+
   /// 「行かなかった」を [value] にした予定。
   Plan withSkipped(bool value) => Plan(
     id: id,
@@ -385,6 +400,8 @@ class const Plan({
     placeIds: placeIds,
     address: address,
     skipped: value,
+    owner: owner,
+    memo: memo,
   );
 
   /// 最初の場所 (住所・写真の候補の位置に使う)。保存データには書かない。
@@ -426,6 +443,8 @@ class const Plan({
     'startTime': ?startTime,
     'endDate': ymd(lastDay),
     if (skipped) 'skipped': true,
+    'owner': ?owner,
+    if (memo.isNotEmpty) 'memo': memo,
   };
 
   factory fromJson(Map<String, Object?> j) => Plan(
@@ -443,8 +462,16 @@ class const Plan({
     },
     endDate: _parseYmd(j['endDate']! as String),
     skipped: j['skipped'] == true,
+    owner: switch (j['owner']) {
+      final String o when o.isNotEmpty => o,
+      _ => null,
+    },
+    memo: j['memo'] as String? ?? '',
   );
 }
+
+/// 予定のメモの長さの上限 (firestore.rules の plans と同じ)。
+const maxPlanMemoLength = 1000;
 
 /// 何日も続く予定の、いちばん長い日数 (firestore.rules の plans と同じ)。
 const maxPlanDays = 14;
@@ -662,10 +689,6 @@ class const AppData({
   /// 付き合った日のほかの記念日 (誕生日など)。
   final List<SpecialDay> specialDays = const [],
 
-  /// ふたりそれぞれの「予定あり」の日 (uid → 日付)。端末カレンダーの読み取りをオンにした人の分だけある。
-  /// 日付だけで、予定の中身は持たない (docs/PRODUCT.md「カレンダーの作り方」)。
-  final Map<String, Set<DateTime>> busy = const {},
-
   /// 今日の質問の答え。自分の答えと、自分も答えたあとで見られるようになった相手の答え。
   final List<Answer> answers = const [],
 
@@ -673,9 +696,6 @@ class const AppData({
   /// 相手も読めるので、「相手はもう答えました」を出せる。
   final Map<String, Map<String, DateTime>> questionProgress = const {},
 }) {
-  /// ふたりのどちらかに「予定あり」の日。
-  Set<DateTime> get busyDays => {for (final days in busy.values) ...days};
-
   /// その ID の行きたい場所。消えていれば (相手が消したときなど) null。
   /// ID の表は、一覧ごとに 1 回だけ作って覚えておく (1 件探すたびに一覧を頭から見ない)。
   Place? placeById(String? id) => id == null
@@ -700,7 +720,6 @@ class const AppData({
     List<Plan>? plans,
     List<Memory>? memories,
     List<SpecialDay>? specialDays,
-    Map<String, Set<DateTime>>? busy,
     List<Answer>? answers,
     Map<String, Map<String, DateTime>>? questionProgress,
   }) => AppData(
@@ -710,7 +729,6 @@ class const AppData({
     plans: plans ?? this.plans,
     memories: memories ?? this.memories,
     specialDays: specialDays ?? this.specialDays,
-    busy: busy ?? this.busy,
     answers: answers ?? this.answers,
     questionProgress: questionProgress ?? this.questionProgress,
   );
@@ -723,10 +741,6 @@ class const AppData({
     'plans': [for (final p in plans) p.toJson()],
     'memories': [for (final m in memories) m.toJson()],
     'specialDays': [for (final d in specialDays) d.toJson()],
-    'busy': {
-      for (final MapEntry(:key, :value) in busy.entries)
-        key: [for (final d in value) ymd(d)]..sort(),
-    },
     'answers': [for (final a in answers) a.toJson()],
     'questionProgress': {
       for (final MapEntry(:key, :value) in questionProgress.entries)
@@ -747,11 +761,6 @@ class const AppData({
       plans: list('plans', Plan.fromJson),
       memories: list('memories', Memory.fromJson),
       specialDays: list('specialDays', SpecialDay.fromJson),
-      busy: {
-        for (final MapEntry(:key, :value)
-            in (j['busy'] as Map<String, Object?>? ?? const {}).entries)
-          key: busyDaysFromJson(value),
-      },
       answers: list('answers', Answer.fromJson),
       questionProgress: {
         for (final MapEntry(:key, :value)

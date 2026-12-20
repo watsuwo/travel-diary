@@ -170,18 +170,6 @@ class AppController extends AsyncNotifier<AppData> {
     await write(_repo);
   }
 
-  /// 自分の「予定あり」の日を置き換える (端末カレンダーから作ったもの)。null なら消す。
-  Future<void> setBusyDays(Set<DateTime>? days) => _update(
-    (d) => d.copyWith(
-      busy: {
-        for (final e in d.busy.entries)
-          if (e.key != d.uid) e.key: e.value,
-        d.uid: ?days,
-      },
-    ),
-    (repo) => repo.setBusyDays(days),
-  );
-
   /// 招待コードでの参加ができるか (サーバーにつないだ版だけ)。
   bool get canJoinByCode => _repo.canJoinByCode;
 
@@ -425,6 +413,7 @@ class AppController extends AsyncNotifier<AppData> {
   );
 
   /// 06 日付を選ぶ / 07 カレンダー: 予定を足す。行きたい場所からなら、住所を引き継ぐ。
+  /// [personal] なら自分の個人の予定にする (行きたい場所は付けない)。
   Future<Plan> addPlan({
     required String title,
     required DateTime date,
@@ -432,8 +421,10 @@ class AppController extends AsyncNotifier<AppData> {
     Place? fromPlace,
     List<Place>? places,
     String? startTime,
+    bool personal = false,
+    String memo = '',
   }) async {
-    final chosen = places ?? [?fromPlace];
+    final chosen = personal ? const <Place>[] : places ?? [?fromPlace];
     final now = _now();
     final plan = Plan(
       id: newId(),
@@ -446,6 +437,8 @@ class AppController extends AsyncNotifier<AppData> {
       updatedAt: now,
       placeIds: [for (final p in chosen) p.id],
       address: chosen.firstOrNull?.address ?? '',
+      owner: personal ? _data.uid : null,
+      memo: memo.trim(),
     );
     await _update(
       (d) => d.copyWith(plans: [...d.plans, plan]),
@@ -484,10 +477,10 @@ class AppController extends AsyncNotifier<AppData> {
   }
 
   /// 07 予定の同期: 元のカレンダーに合わせて、予定を足す・直す・消す。足した予定を [adds] と同じ順で返す。
-  /// 直すのは写す項目 (名前・日付・時刻・住所) だけで、行きたい場所と作った人はそのまま。
+  /// [updates] は元で変わった項目を上書きした予定 ([mergeSyncedChanges])。直した時刻だけをここで付ける。
   Future<List<Plan>> applyPlanSync({
     required List<ExternalEvent> adds,
-    required List<(Plan, ExternalEvent)> updates,
+    required List<Plan> updates,
     required List<String> deletes,
   }) async {
     final now = _now();
@@ -506,18 +499,21 @@ class AppController extends AsyncNotifier<AppData> {
         ),
     ];
     final updated = {
-      for (final (p, e) in updates)
+      for (final p in updates)
         p.id: Plan(
           id: p.id,
-          title: e.title,
-          date: e.date,
-          endDate: e.lastDay,
-          startTime: e.startTime,
+          title: p.title,
+          date: p.date,
+          endDate: p.lastDay,
+          startTime: p.startTime,
           createdBy: p.createdBy,
           createdAt: p.createdAt,
           updatedAt: now,
           placeIds: p.placeIds,
-          address: e.location,
+          address: p.address,
+          skipped: p.skipped,
+          owner: p.owner,
+          memo: p.memo,
         ),
     };
     final gone = deletes.toSet();
@@ -546,6 +542,8 @@ class AppController extends AsyncNotifier<AppData> {
 
   /// 予定の編集・カレンダーの追加: 名前・日・行きたい場所を変える。
   /// 最初の行きたい場所を選び直したら、住所はその場所のものにする。
+  /// [personal] を渡したら、ふたりの予定と自分の個人の予定を切り替える (個人の予定は行きたい場所を外す)。
+  /// [memo] を渡したらメモを替える (空なら消す)。渡さなければそのまま。
   Future<void> updatePlan(
     Plan plan, {
     required String title,
@@ -553,7 +551,15 @@ class AppController extends AsyncNotifier<AppData> {
     DateTime? endDate,
     List<Place> places = const [],
     String? startTime,
+    bool? personal,
+    String? memo,
   }) {
+    final owner = switch (personal) {
+      null => plan.owner,
+      true => _data.uid,
+      false => null,
+    };
+    if (owner != null) places = const [];
     final place = places.firstOrNull;
     final placeChanged = place?.id != plan.firstPlaceId;
     final next = Plan(
@@ -566,8 +572,13 @@ class AppController extends AsyncNotifier<AppData> {
       createdAt: plan.createdAt,
       updatedAt: _now(),
       placeIds: [for (final p in places) p.id],
-      address: placeChanged ? (place?.address ?? '') : plan.address,
+      // 個人の予定にしたときは、行きたい場所を外しても住所は残す
+      address: placeChanged && owner == null
+          ? (place?.address ?? '')
+          : plan.address,
       skipped: plan.skipped,
+      owner: owner,
+      memo: memo?.trim() ?? plan.memo,
     );
     return _update(
       (d) => d.copyWith(

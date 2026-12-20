@@ -58,15 +58,45 @@ String syncFingerprint(ExternalEvent e) => [
   ymd(e.lastDay),
   e.startTime ?? '',
   e.location,
-].join('\u0000');
+].join(_separator);
+
+const _separator = '\u0000';
+
+/// 元で変わった項目 (名前・日付・時刻・場所) だけを [plan] に上書きした予定。[previous] は前に写したときの
+/// [syncFingerprint]。変わっていない項目は、アプリで直した内容を残す。行きたい場所・「行かなかった」・メモもそのまま。
+/// [previous] が読めなければ (形が違う)、写す項目を全部上書きする。直した時刻は呼んだ側が付ける。
+Plan mergeSyncedChanges(Plan plan, String previous, ExternalEvent e) {
+  final before = previous.split(_separator);
+  final known = before.length == 5;
+  bool changed(int i, String now) => !known || before[i] != now;
+  final title = changed(0, e.title);
+  final dates = changed(1, ymd(e.date)) || changed(2, ymd(e.lastDay));
+  final time = changed(3, e.startTime ?? '');
+  final location = changed(4, e.location);
+  return Plan(
+    id: plan.id,
+    title: title ? e.title : plan.title,
+    date: dates ? e.date : plan.date,
+    endDate: dates ? e.lastDay : plan.lastDay,
+    startTime: time ? e.startTime : plan.startTime,
+    createdBy: plan.createdBy,
+    createdAt: plan.createdAt,
+    updatedAt: plan.updatedAt,
+    placeIds: plan.placeIds,
+    address: location ? e.location : plan.address,
+    skipped: plan.skipped,
+    owner: plan.owner,
+    memo: plan.memo,
+  );
+}
 
 /// 1 回の同期ですること。
 class const PlanSyncResult({
   /// 新しく足す予定。足したら、呼んだ側が [links] に結び付けを足す。
   required final List<ExternalEvent> adds,
 
-  /// 元が変わったので、写す項目を上書きする予定。
-  required final List<(Plan, ExternalEvent)> updates,
+  /// 元が変わったので、変わった項目を上書きした予定 ([mergeSyncedChanges])。
+  required final List<Plan> updates,
 
   /// 元で消された (これからの) 予定。
   required final List<String> deletes,
@@ -83,12 +113,14 @@ class const PlanSyncResult({
 
 /// 読んだ予定 [events] (選んだカレンダーの、今日から [syncLookaheadDays] 日先まで) と、いまの予定 [plans]、
 /// 前の記録 [links]・[ignored] から、することを決める。[selectedCalendars] はいま選んでいて端末にあるカレンダー。
+/// [memories] は、思い出にした予定を消さないために見る。
 PlanSyncResult planSync({
   required List<ExternalEvent> events,
   required Set<String> selectedCalendars,
   required Map<String, SyncLink> links,
   required Set<String> ignored,
   required List<Plan> plans,
+  List<Memory> memories = const [],
   required DateTime today,
   int maxAdds = maxSyncAddsPerRun,
 }) {
@@ -106,7 +138,7 @@ PlanSyncResult planSync({
   }
 
   final adds = <ExternalEvent>[];
-  final updates = <(Plan, ExternalEvent)>[];
+  final updates = <Plan>[];
   final nextLinks = <String, SyncLink>{};
   final nextIgnored = <String>{};
   final seen = <String>{};
@@ -126,7 +158,9 @@ PlanSyncResult planSync({
         nextIgnored.add(e.id);
         continue;
       }
-      if (link.fingerprint != fingerprint) updates.add((plan, e));
+      if (link.fingerprint != fingerprint) {
+        updates.add(mergeSyncedChanges(plan, link.fingerprint, e));
+      }
       nextLinks[e.id] = SyncLink(
         planId: plan.id,
         calendarId: e.calendarId,
@@ -147,6 +181,9 @@ PlanSyncResult planSync({
 
   // 前に写したのに、今回の元にない予定
   final deletes = <String>[];
+  // 今回、予定を 1 つでも読めたカレンダー
+  final readCalendars = {for (final e in events) e.calendarId};
+  final memoryPlanIds = {for (final m in memories) ?m.planId};
   for (final MapEntry(:key, value: link) in links.entries) {
     if (nextLinks.containsKey(key) || nextIgnored.contains(key)) continue;
     final plan = planById[link.planId];
@@ -154,6 +191,15 @@ PlanSyncResult planSync({
     // チェックを外したカレンダー・過ぎた予定は、消さずに結び付けだけを外す
     if (!selectedCalendars.contains(link.calendarId)) continue;
     if (plan.lastDay.isBefore(day)) continue;
+    // カレンダーから予定が 1 つも読めなかったときは、読み込みの途中 (アカウントの同期中など) かもしれないので、
+    // 消さずに結び付けを残す (まとめて消さないように)。最後の 1 つを元で消したときも、ここで残る
+    if (!readCalendars.contains(link.calendarId)) {
+      nextLinks[key] = link;
+      continue;
+    }
+    // 行きたい場所を付けた・思い出にした予定は、アプリで足した内容が消えないよう、
+    // 消さずに結び付けだけを外す (ふつうの予定として残る)
+    if (plan.placeIds.isNotEmpty || memoryPlanIds.contains(plan.id)) continue;
     deletes.add(plan.id);
   }
 

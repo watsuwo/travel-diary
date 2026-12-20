@@ -23,9 +23,9 @@ import 'theme.dart';
 import 'ticket.dart';
 import 'pull_to_refresh.dart';
 
-/// 07 カレンダー。ふたりの予定と記念日を月の表に出し、その月の予定 (と予定から作っていない思い出) と記念日を、分けて下に並べる。
+/// 07 カレンダー。ふたりの予定と記念日を月の表に出し、その月の予定 (と予定から作っていない思い出)・個人の予定・記念日を、分けて下に並べる。
 /// 今後の予定はホームに出るので、下の一覧は主に「その月に何をしたか」を振り返るのに使う (docs/DESIGN.md「07 カレンダーの一覧」)。
-/// 個人の予定 (端末カレンダーの「予定あり」) は灰色の輪で出す (設定で読み取りをオンにした人の分)。
+/// 個人の予定 (どちらか 1 人の予定) は、月の表では灰色の輪で出し、一覧ではふたりの予定と節を分ける (docs/DESIGN.md「07 個人の予定」)。
 /// 点は色だけで見分けなくてよいよう、形を変え、月の表の下に凡例を置く (docs/DESIGN.md「07 カレンダーの点」)。
 class CalendarTab extends ConsumerStatefulWidget {
   const CalendarTab({super.key});
@@ -87,24 +87,32 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
     // 月の表では、何日も続く予定の期間をどの日も塗り、塗りをつないで帯にする (docs/DESIGN.md「07 何日も続く予定」)
     final monthStart = DateTime(_month.year, _month.month);
     final plansByDay = <DateTime, List<Plan>>{};
+    // 個人の予定は、ふたりの予定と一覧を分ける (2026-12-17。混ぜるとおでかけの予定が埋もれた)
+    final personalByDay = <DateTime, List<Plan>>{};
     final planDays = <DateTime>{};
     final planLinks = <DateTime>{};
+    // 個人の予定の日は、塗らずに灰色の輪だけ (07 個人の予定)
+    final personalDays = <DateTime>{};
     final entryDayOf = <DateTime, DateTime>{};
     for (final p in data.plans) {
       final entry = p.date.isBefore(monthStart) && p.covers(monthStart)
           ? monthStart
           : p.date;
-      (plansByDay[entry] ??= []).add(p);
+      ((p.personal ? personalByDay : plansByDay)[entry] ??= []).add(p);
       final days = p.days;
-      planDays.addAll(days);
+      if (p.personal) {
+        personalDays.addAll(days);
+      } else {
+        planDays.addAll(days);
+      }
       for (final d in days) {
-        if (d != p.lastDay) planLinks.add(d);
+        if (d != p.lastDay && !p.personal) planLinks.add(d);
         if (d != entry) entryDayOf.putIfAbsent(d, () => entry);
       }
     }
     _entryDayOf = entryDayOf;
     // 同じ日は、開始時刻の順 (時刻のない予定は最後)
-    for (final list in plansByDay.values) {
+    for (final list in [...plansByDay.values, ...personalByDay.values]) {
       list.sort(comparePlans);
     }
     final startedOn = pair.startedOn;
@@ -156,6 +164,10 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
       for (final d in memoriesByDay.keys)
         if (inMonth(d)) d,
     }.toList()..sort();
+    final personalListDays = [
+      for (final d in personalByDay.keys)
+        if (inMonth(d)) d,
+    ]..sort();
     final specialDays = anniversaryDays.keys.toList()..sort();
     final theme = Theme.of(context);
 
@@ -193,15 +205,15 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
               planDays: {...planDays, ...memoriesByDay.keys},
               // 丸の印は、予定の初日と思い出の日だけ
               planStarts: {
-                for (final p in data.plans) p.date,
+                for (final p in outings(data.plans)) p.date,
                 ...memoriesByDay.keys,
               },
               planLinks: planLinks,
               anniversaryDays: anniversaryDays.keys.toSet(),
-              busyDays: data.busyDays,
+              personalDays: personalDays,
               onSelect: _select,
             ),
-            _Legend(showBusy: data.busy.isNotEmpty),
+            const _Legend(),
             // 表示している月の予定と思い出を、日付順で並べる。今後の予定はホームに出るので、
             // ここは主に「その月に何をしたか」を振り返るのに使う (2026-12-10)
             SectionHeading(l.calendarMonthPlans(formatMonth(l, _month))),
@@ -228,6 +240,23 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
                     _memoryTile(context, data, m),
                 ],
               ),
+            // その月の個人の予定 (どちらか 1 人の予定)。なければ節ごと出さない
+            if (personalListDays.isNotEmpty) ...[
+              SectionHeading(l.calendarMonthPersonal(formatMonth(l, _month))),
+              const Divider(),
+              for (final d in personalListDays)
+                _DayEntries(
+                  // ふたりの予定のない日は、個人の予定の行まで送る
+                  key: outingDays.contains(d) ? null : _dayKey(d),
+                  keyPrefix: 'calendar.personal',
+                  day: d,
+                  holiday: holidayOn(d),
+                  children: [
+                    for (final p in personalByDay[d]!)
+                      _planTile(context, data, p, today, null),
+                  ],
+                ),
+            ],
             // その月の記念日 (付き合った日からの記念日・誕生日など)。なければ節ごと出さない
             if (specialDays.isNotEmpty) ...[
               SectionHeading(l.calendarMonthSpecials(formatMonth(l, _month))),
@@ -235,7 +264,9 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
               for (final d in specialDays)
                 _DayEntries(
                   // 予定のない日は、記念日の行まで送る
-                  key: outingDays.contains(d) ? null : _dayKey(d),
+                  key: outingDays.contains(d) || personalListDays.contains(d)
+                      ? null
+                      : _dayKey(d),
                   keyPrefix: 'calendar.special',
                   day: d,
                   holiday: holidayOn(d),
@@ -269,7 +300,9 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
   ) {
     final l = context.l10n;
     final place = p.placeIds.isEmpty ? null : data.placeById(p.placeIds.first);
-    final past = p.date.isBefore(today.add(const Duration(days: 1)));
+    // 個人の予定は思い出にしない
+    final past =
+        !p.personal && p.date.isBefore(today.add(const Duration(days: 1)));
     final trailing = memory != null
         ? _MemoryThumb(
             key: Key('calendar.planMemory.${p.id}'),
@@ -290,17 +323,26 @@ class CalendarTabState extends ConsumerState<CalendarTab> {
     return _Entry(
       key: Key('calendar.plan.${p.id}'),
       title: p.title,
-      icon: place == null ? Icons.event_outlined : placeTagIcon(place.tag),
+      icon: p.personal
+          ? Icons.person_outline
+          : place == null
+          ? Icons.event_outlined
+          : placeTagIcon(place.tag),
+      personal: p.personal,
       // 押すと予定の詳細を開く (編集と削除はそこの「⋯」)。長押しで削除 (行に「…」は置かない)
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (_) => PlanDetailScreen(planId: p.id)),
       ),
-      onLongPress: () {
-        longPressFeedback();
-        confirmDeletePlan(context, ref, p);
-      },
-      // 何日も続く予定は、行き先の前に「12月29日(火)まで」
+      // 相手の個人の予定は消せない (持ち主だけ)
+      onLongPress: p.editableBy(data.uid)
+          ? () {
+              longPressFeedback();
+              confirmDeletePlan(context, ref, p);
+            }
+          : null,
+      // 個人の予定は、だれの予定かを先に。何日も続く予定は、行き先の前に「12月29日(火)まで」
       subtitle: switch ([
+        ?personalPlanLabel(l, data, p),
         if (p.multiDay) l.planUntil(formatDate(l, p.lastDay)),
         ?(place?.area?.label ?? (p.address.isEmpty ? null : p.address)),
       ]) {
@@ -378,6 +420,7 @@ class _Entry extends StatelessWidget {
     required this.title,
     required this.icon,
     this.special = false,
+    this.personal = false,
     this.subtitle,
     this.onTap,
     this.onLongPress,
@@ -392,6 +435,9 @@ class _Entry extends StatelessWidget {
 
   /// 記念日・誕生日の行 (ローズ)。
   final bool special;
+
+  /// 個人の予定の行 (灰色)。
+  final bool personal;
   final String? subtitle;
   final VoidCallback? onTap;
 
@@ -408,7 +454,7 @@ class _Entry extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
           children: [
-            IconTile(icon: icon, special: special),
+            IconTile(icon: icon, special: special, muted: personal),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -525,7 +571,8 @@ class _DayEntries extends StatelessWidget {
   /// この日が祝日なら、その種類 (日付の下に名前を添える)。
   final Holiday? holiday;
 
-  /// 行と祝日の名前の Key の頭 (予定は calendar.entry、記念日は calendar.special)。同じ日が両方の一覧に出るので分ける。
+  /// 行と祝日の名前の Key の頭 (予定は calendar.entry、個人の予定は calendar.personal、記念日は calendar.special)。
+  /// 同じ日がいくつもの一覧に出るので分ける。
   final String keyPrefix;
   final List<Widget> children;
 
@@ -586,12 +633,10 @@ class _DayEntries extends StatelessWidget {
   }
 }
 
-/// 点の凡例。予定ありは、端末カレンダーの読み取りをオンにした人がいるときだけ出す。
+/// 点の凡例。
 /// 点そのものは読み上げない (日付ごとに意味を読むので)。
 class _Legend extends StatelessWidget {
-  const _Legend({required this.showBusy});
-
-  final bool showBusy;
+  const _Legend();
 
   @override
   Widget build(BuildContext context) {
@@ -599,7 +644,7 @@ class _Legend extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final style = Theme.of(context).textTheme.labelSmall
         ?.copyWith(color: scheme.onSurfaceVariant);
-    // 月の表と同じ形 (薄く塗った四角に印) を、同じ大きさで並べる。予定は青緑、記念日はローズ。予定ありは灰色の輪だけ
+    // 月の表と同じ形 (薄く塗った四角に印) を、同じ大きさで並べる。予定は青緑、記念日はローズ
     const size = 6.0;
     // 印は四角の真ん中に置く
     Widget swatch(Color fill, Widget mark) => Container(
@@ -644,11 +689,13 @@ class _Legend extends StatelessWidget {
               ),
               l.calendarLegendSpecial,
             ),
-            if (showBusy)
-              item(
-                CalendarDot.busy(scheme.outline, size: size),
-                l.calendarLegendBusy,
+            item(
+              swatch(
+                Colors.transparent,
+                CalendarDot.personal(scheme.onSurfaceVariant, size: size),
               ),
+              l.calendarLegendPersonal,
+            ),
           ],
         ),
       ),

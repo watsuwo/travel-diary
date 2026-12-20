@@ -2,7 +2,7 @@
     xmlns:tools="http://schemas.android.com/tools">
     <!-- アプリロック: 生体認証でアプリを開くため (local_auth) -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
-    <!-- 空き日の提案: 設定でオンにしたときだけ、端末カレンダーの予定のある日を読む (書かない) -->
+    <!-- 予定の取り込み・同期: 本人が開いた・選んだときだけ、端末カレンダーの予定を読む (書かない) -->
     <uses-permission android:name="android.permission.READ_CALENDAR"/>
     <!-- 写真の候補 (photo_manager) は iOS だけで使う。Android は写真選びの画面を使うので、写真ライブラリ全体を読む許可は持たない
          (Google Play の写真と動画の許可の決まり。docs/DESIGN.md の「08 思い出にする: その日の写真の候補」) -->
@@ -22,6 +22,11 @@
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_color"
             android:resource="@color/notification_color"/>
+        <!-- 通知の届け先を Firebase のインストール ID (FID) で登録する (FirebaseMessaging.register)。
+             これがないと register が「API disabled」で失敗し、端末がサーバーに書かれず通知が届かない -->
+        <meta-data
+            android:name="firebase_messaging_installation_id_enabled"
+            android:value="true" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

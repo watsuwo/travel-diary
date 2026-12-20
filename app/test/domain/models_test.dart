@@ -289,26 +289,15 @@ void main() {
     );
   });
 
-  test('ふたりの「予定あり」の日を保存し、読み戻せる', () {
-    final data = AppData(
-      uid: 'me',
-      busy: {
-        'me': {DateTime(2024, 5, 5), DateTime(2024, 5, 4)},
-        'you': {DateTime(2024, 5, 11)},
+  test('前の版で保存した「予定あり」(busy) が残っていても読める', () {
+    final back = AppData.fromJson({
+      'uid': 'me',
+      'busy': {
+        'me': ['2024-05-04'],
       },
-    );
-    final json = data.toJson();
-    expect(json['busy'], {
-      'me': ['2024-05-04', '2024-05-05'],
-      'you': ['2024-05-11'],
     });
-    final back = AppData.fromJson(json);
-    expect(back.busy, data.busy);
-    expect(back.busyDays, {
-      DateTime(2024, 5, 4),
-      DateTime(2024, 5, 5),
-      DateTime(2024, 5, 11),
-    });
+    expect(back.uid, 'me');
+    expect(back.toJson().containsKey('busy'), isFalse);
   });
 
   test('招待コードは発行から 24 時間で期限が切れる。発行した時刻が決まっていないペアは切れているとみなす', () {
@@ -361,5 +350,45 @@ void main() {
       }).placeIds,
       ['b'],
     );
+  });
+
+  test('個人の予定の持ち主 (owner) は JSON にして戻しても残る。ないもの・空のものはふたりの予定', () {
+    final plan = Plan(
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+      id: 'p',
+      title: '歯医者',
+      date: DateTime(2024, 5, 4),
+      createdBy: 'me',
+      owner: 'me',
+    );
+    final back = Plan.fromJson(plan.toJson());
+    expect(back.owner, 'me');
+    expect(back.personal, isTrue);
+    expect(back.editableBy('me'), isTrue);
+    expect(back.editableBy('you'), isFalse);
+    expect(back.withSkipped(true).owner, 'me');
+    final shared = Plan.fromJson({...plan.toJson()..remove('owner')});
+    expect(shared.personal, isFalse);
+    expect(shared.toJson().containsKey('owner'), isFalse);
+    expect(shared.editableBy('you'), isTrue);
+    expect(Plan.fromJson({...plan.toJson(), 'owner': ''}).personal, isFalse);
+  });
+
+  test('予定のメモは JSON にして戻しても残る。空なら書かない', () {
+    final plan = Plan(
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+      id: 'p',
+      title: '水族館',
+      date: DateTime(2024, 5, 4),
+      createdBy: 'me',
+      memo: '10時に駅\n水着',
+    );
+    expect(Plan.fromJson(plan.toJson()).memo, '10時に駅\n水着');
+    expect(plan.withSkipped(true).memo, '10時に駅\n水着');
+    final none = Plan.fromJson({...plan.toJson()..remove('memo')});
+    expect(none.memo, '');
+    expect(none.toJson().containsKey('memo'), isFalse);
   });
 }

@@ -233,13 +233,13 @@ void main() {
       expect(digit('5-20'), scheme.tertiary);
       expect(fill('5-11'), diaryDayFill(scheme));
       expect(digit('5-11'), scheme.primary);
-      // 凡例も、月の表と同じ形 (薄く塗った四角に印) で並べる
+      // 凡例も、月の表と同じ形 (薄く塗った四角に印) で並べる (ふたりの予定・記念日・個人の予定)
       expect(
         find.descendant(
           of: find.byKey(const Key('calendar.legend')),
           matching: find.byType(CalendarDot),
         ),
-        findsNWidgets(2),
+        findsNWidgets(3),
       );
       expect(fill('5-12'), isNull);
       expect(fill('5-1'), scheme.secondaryContainer);

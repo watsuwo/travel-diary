@@ -1,4 +1,2 @@
-・When you add or delete photos in a memory, a bar at the bottom now shows the progress. Photos that haven't been sent yet are marked.
-・If you're offline, the app tells you the photos will be sent automatically once you're back online.
-・Places now show an icon and a label for each type, plus the area and who saved it.
-・Upcoming, To do, events, place details and past questions also show icons so they're easier to tell apart.
+• The monthly list in the calendar now shows personal plans separately from your shared plans.
+• Fixed an issue where notifications were not delivered. Open the app after updating to start receiving them.
