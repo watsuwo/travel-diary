@@ -10,6 +10,7 @@ import '../domain/partner_news.dart';
 import '../domain/photo_key.dart';
 import '../domain/planning.dart';
 import '../data/hint_store.dart';
+import '../data/share_files.dart';
 import '../domain/home_view.dart';
 import '../state/app_controller.dart';
 import '../state/photo_activity.dart';
@@ -771,11 +772,20 @@ class _InviteCard extends ConsumerWidget {
     final small = Theme.of(context).textTheme.bodySmall;
     // 招待のメッセージには、写真の鍵も入れる (相手の端末だけに渡り、サーバーは通らない)
     final photoKey = ref.watch(photoKeyProvider(pair.id)).value;
-    final message = l.inviteMessage(
-      photoKey == null
-          ? formatInviteCode(pair.inviteCode)
-          : formatInviteToken(pair.inviteCode, photoKey),
-    );
+    // 相手が入れるもの (招待コード + 写真の鍵)。コピーもメッセージもこれを使う。
+    // カードの上には鍵を出さないので、見えている 10 文字だけを選んでコピーさせない
+    final token = photoKey == null
+        ? formatInviteCode(pair.inviteCode)
+        : formatInviteToken(pair.inviteCode, photoKey);
+    final message = l.inviteMessage(token);
+    Future<void> copyCode() async {
+      await Clipboard.setData(ClipboardData(text: token));
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l.inviteCopied)));
+      }
+    }
+
     // 切符はおでかけだけに使うので、招待は細い線の面 (カードのテーマ) にのせる
     return Card(
       margin: const EdgeInsets.only(top: 16),
@@ -786,13 +796,22 @@ class _InviteCard extends ConsumerWidget {
           children: [
             Text(l.inviteTitle, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
-            SelectableText(
-              formatInviteCode(pair.inviteCode),
-              key: const Key('home.inviteCode'),
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                letterSpacing: 4,
-                decoration: expired ? TextDecoration.lineThrough : null,
+            // 押すとコピーする (選んでコピーすると鍵の入らない 10 文字だけになるので、選ばせない)
+            Semantics(
+              button: !expired,
+              hint: expired ? null : l.inviteCopy,
+              child: InkWell(
+                onTap: expired ? null : copyCode,
+                borderRadius: BorderRadius.circular(4),
+                child: Text(
+                  formatInviteCode(pair.inviteCode),
+                  key: const Key('home.inviteCode'),
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 4,
+                    decoration: expired ? TextDecoration.lineThrough : null,
+                  ),
+                ),
               ),
             ),
             if (expired)
@@ -825,26 +844,40 @@ class _InviteCard extends ConsumerWidget {
                       mode: LaunchMode.externalApplication,
                     ),
                   ),
+                  // 招待コードだけ (鍵つき) をコピーする。前はメッセージ全体をコピーしていた
                   OutlinedButton.icon(
+                    key: const Key('home.inviteCopy'),
                     icon: const Icon(Icons.copy),
                     label: Text(l.inviteCopy),
-                    onPressed: () async {
-                      await Clipboard.setData(ClipboardData(text: message));
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(
-                          context,
-                        ).showSnackBar(SnackBar(content: Text(l.inviteCopied)));
-                      }
-                    },
+                    onPressed: copyCode,
+                  ),
+                  // LINE を使っていない相手には、ほかのアプリ (メッセージ・メールなど) で送る
+                  Builder(
+                    builder: (button) => OutlinedButton.icon(
+                      key: const Key('home.inviteShare'),
+                      icon: const Icon(Icons.ios_share),
+                      label: Text(l.inviteShare),
+                      onPressed: () {
+                        final box = button.findRenderObject() as RenderBox?;
+                        ref.read(shareTextProvider)(
+                          message,
+                          box == null
+                              ? null
+                              : box.localToGlobal(Offset.zero) & box.size,
+                        );
+                      },
+                    ),
                   ),
                 ],
               ),
-            if (photoKey != null && !expired)
+            if (photoKey != null && !expired) ...[
+              const SizedBox(height: 8),
               Text(
                 l.invitePhotoKeyNote,
                 key: const Key('home.invitePhotoKeyNote'),
                 style: small,
               ),
+            ],
             if (online)
               Align(
                 alignment: Alignment.centerLeft,

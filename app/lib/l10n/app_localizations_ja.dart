@@ -179,10 +179,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get inviteSendLine => 'LINEで送る';
 
   @override
-  String get inviteCopy => 'コピー';
+  String get inviteCopy => 'コードをコピー';
 
   @override
-  String get inviteCopied => '招待のメッセージをコピーしました';
+  String get inviteCopied => '招待コードをコピーしました';
 
   @override
   String get inviteServerNote => 'この版では、相手はまだ参加できません。';
@@ -201,7 +201,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String inviteMessage(String code) {
-    return '「お出かけ手帳」で、行きたい場所をいっしょに貯めて。招待コード (写真の鍵つき): $code';
+    return '「お出かけ手帳」で、行きたい場所をいっしょに貯めよう。\nアプリの「手帳への参加」で、このメッセージをまるごと貼り付けてね。\nhttps://ode-kake.com/\n\n招待コード：\n$code';
   }
 
   @override
@@ -448,7 +448,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pairingStartHint => 'はじめたら、招待コードを相手に送ります。';
 
   @override
-  String get pairingJoinHint => '相手から届いた招待コードを、写真の鍵つきのまま貼り付けて、相手の手帳に参加します。';
+  String get pairingJoinHint =>
+      '相手から届いたメッセージを、まるごと貼り付けて参加します。招待コードだけを貼ってもかまいません。';
 
   @override
   String get pairingCodeLabel => '招待コード';
@@ -1695,7 +1696,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get invitePhotoKeyNote =>
-      '送るメッセージには、写真を暗号化する鍵も入っています。ふたり以外には見せないでください。';
+      'コピーするコードと送るメッセージには、写真を暗号化する鍵も入っています。ふたり以外には見せないでください。';
 
   @override
   String get photoKeyTitle => '写真の鍵';
@@ -2305,4 +2306,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get calendarLegendPersonal => '個人の予定';
+
+  @override
+  String get inviteShare => 'ほかのアプリで送る';
+
+  @override
+  String get pairingPaste => '貼り付け';
+
+  @override
+  String get pairingPasteNotFound =>
+      'コピーした文に招待コードが見つかりませんでした。相手から届いたメッセージをコピーしてから押してください。';
 }

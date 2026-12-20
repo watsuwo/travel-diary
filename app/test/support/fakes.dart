@@ -139,6 +139,7 @@ List<Override> testOverrides({
   MemoryHintStore? hints,
   MemoryListSettingsStore? listSettings,
   List<List<String>>? shared,
+  List<String>? sharedTexts,
   MemoryNotificationSettingsStore? notificationSettings,
   FakeNotificationService? notifications,
   FakePhotoLibrary? photoLibrary,
@@ -215,6 +216,9 @@ List<Override> testOverrides({
   // 共有シートは開かずに、渡したファイルを shared に記録する
   shareFilesProvider.overrideWithValue(
     (paths, origin) async => shared?.add(paths),
+  ),
+  shareTextProvider.overrideWithValue(
+    (text, origin) async => sharedTexts?.add(text),
   ),
 ];
 

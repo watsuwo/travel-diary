@@ -58,4 +58,17 @@ void main() {
     expect(find.byKey(const Key('home.inviteReissue')), findsNothing);
     expect(find.text('LINEで送る'), findsOneWidget);
   });
+
+  testWidgets('「ほかのアプリで送る」で、招待のメッセージを共有シートに渡す', (t) async {
+    final texts = <String>[];
+    final repo = _online(DateTime.now());
+    await t.pumpWidget(testApp(testOverrides(repo: repo, sharedTexts: texts)));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.byKey(const Key('home.inviteShare')));
+    await t.tap(find.byKey(const Key('home.inviteShare')));
+    await t.pumpAndSettle();
+    expect(texts, hasLength(1));
+    expect(texts.single, contains('https://ode-kake.com/'));
+    expect(texts.single, endsWith('招待コード：\nABC234'));
+  });
 }

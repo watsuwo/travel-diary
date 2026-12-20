@@ -336,13 +336,13 @@ abstract class AppLocalizations {
   /// 招待のメッセージをコピーするボタン
   ///
   /// In ja, this message translates to:
-  /// **'コピー'**
+  /// **'コードをコピー'**
   String get inviteCopy;
 
   /// 招待のメッセージをコピーしたときの知らせ (画面の下に一瞬出るもの)
   ///
   /// In ja, this message translates to:
-  /// **'招待のメッセージをコピーしました'**
+  /// **'招待コードをコピーしました'**
   String get inviteCopied;
 
   /// サーバーにつないでいない版での注意
@@ -378,7 +378,7 @@ abstract class AppLocalizations {
   /// LINE などで相手に送る招待のメッセージ
   ///
   /// In ja, this message translates to:
-  /// **'「お出かけ手帳」で、行きたい場所をいっしょに貯めて。招待コード (写真の鍵つき): {code}'**
+  /// **'「お出かけ手帳」で、行きたい場所をいっしょに貯めよう。\nアプリの「手帳への参加」で、このメッセージをまるごと貼り付けてね。\nhttps://ode-kake.com/\n\n招待コード：\n{code}'**
   String inviteMessage(String code);
 
   /// 前の月へ戻るボタンのツールチップ
@@ -816,7 +816,7 @@ abstract class AppLocalizations {
   /// 招待コードで参加する説明
   ///
   /// In ja, this message translates to:
-  /// **'相手から届いた招待コードを、写真の鍵つきのまま貼り付けて、相手の手帳に参加します。'**
+  /// **'相手から届いたメッセージを、まるごと貼り付けて参加します。招待コードだけを貼ってもかまいません。'**
   String get pairingJoinHint;
 
   /// 招待コードの入力欄
@@ -2874,7 +2874,7 @@ abstract class AppLocalizations {
   /// 招待カードの注意: 招待のメッセージに写真の鍵が入っていること
   ///
   /// In ja, this message translates to:
-  /// **'送るメッセージには、写真を暗号化する鍵も入っています。ふたり以外には見せないでください。'**
+  /// **'コピーするコードと送るメッセージには、写真を暗号化する鍵も入っています。ふたり以外には見せないでください。'**
   String get invitePhotoKeyNote;
 
   /// 設定と画面の見出し: 写真を暗号化する鍵
@@ -3950,6 +3950,24 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'個人の予定'**
   String get calendarLegendPersonal;
+
+  /// ホームの招待カード: 招待のメッセージを OS の共有シートで送る (LINE 以外)
+  ///
+  /// In ja, this message translates to:
+  /// **'ほかのアプリで送る'**
+  String get inviteShare;
+
+  /// 01 ペアリング: 招待コードの欄の、コピーした文を貼り付けるボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'貼り付け'**
+  String get pairingPaste;
+
+  /// 01 ペアリング: 貼り付けた文に招待コードがないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'コピーした文に招待コードが見つかりませんでした。相手から届いたメッセージをコピーしてから押してください。'**
+  String get pairingPasteNotFound;
 }
 
 class _AppLocalizationsDelegate

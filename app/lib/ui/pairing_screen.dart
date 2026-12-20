@@ -1,8 +1,11 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/account_service.dart';
 import '../data/app_repository.dart';
+import '../domain/ids.dart';
+import '../domain/photo_key.dart';
 import '../state/app_controller.dart';
 import 'app_mark.dart';
 import 'field_label.dart';
@@ -59,6 +62,42 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
       last: now,
     );
     if (picked != null) setState(() => _birthday = picked);
+  }
+
+  /// 招待コードの欄に入っている文から合言葉を探し、見つかれば合言葉だけにする。
+  /// メッセージをまるごと貼ったときに、欄に長い文が残らないように。
+  String _tokenIn(String text) {
+    final token = parseInviteToken(text);
+    if (token == null) return text;
+    final key = token.key;
+    return key == null
+        ? formatInviteCode(token.code)
+        : formatInviteToken(token.code, key);
+  }
+
+  void _setCode(String text) => _code.value = TextEditingValue(
+    text: text,
+    selection: TextSelection.collapsed(offset: text.length),
+  );
+
+  void _onCodeChanged(String text) {
+    // 1 文字ずつ打っているときは触らない。長い文 (メッセージ) が入ったときだけ合言葉にする
+    final cleaned = _tokenIn(text);
+    if (cleaned != text && text.length > cleaned.length) _setCode(cleaned);
+    setState(() {});
+  }
+
+  Future<void> _paste() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l = context.l10n;
+    final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text ?? '';
+    if (!mounted) return;
+    if (parseInviteToken(text) == null) {
+      messenger.showSnackBar(SnackBar(content: Text(l.pairingPasteNotFound)));
+      return;
+    }
+    _setCode(_tokenIn(text));
+    setState(() {});
   }
 
   Future<void> _start() async {
@@ -156,8 +195,15 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
             labelText: l.pairingCodeLabel,
             hintText: l.pairingCodeHint,
             prefixIcon: const Icon(Icons.vpn_key_outlined),
+            // 届いたメッセージをコピーしてから、ここを押せば貼り付けられる
+            suffixIcon: IconButton(
+              key: const Key('pairing.paste'),
+              tooltip: l.pairingPaste,
+              icon: const Icon(Icons.content_paste),
+              onPressed: _paste,
+            ),
           ),
-          onChanged: (_) => setState(() {}),
+          onChanged: _onCodeChanged,
         ),
       ],
       const SizedBox(height: 24),

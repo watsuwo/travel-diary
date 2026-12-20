@@ -68,12 +68,18 @@ void main() {
     expect(find.byKey(const Key('home.invitePhotoKeyNote')), findsOneWidget);
     expect(find.textContaining(formatPhotoKey(key)), findsNothing);
 
-    await t.ensureVisible(find.text('コピー'));
-    await t.tap(find.text('コピー'));
+    // 「コードをコピー」は、メッセージではなく合言葉 (招待コード + 鍵) だけをコピーする
+    await t.ensureVisible(find.byKey(const Key('home.inviteCopy')));
+    await t.tap(find.byKey(const Key('home.inviteCopy')));
     await t.pumpAndSettle();
-    final token = parseInviteToken(copied!.split('招待コード (写真の鍵つき): ').last)!;
-    expect(token.code, 'ABCDE23456');
-    expect(token.key, key);
+    expect(copied, formatInviteToken('ABCDE23456', key));
+    expect(find.text('招待コードをコピーしました'), findsOneWidget);
+
+    // カードの 10 文字を押しても、鍵つきでコピーする (10 文字だけにならない)
+    copied = null;
+    await t.tap(find.byKey(const Key('home.inviteCode')));
+    await t.pumpAndSettle();
+    expect(copied, formatInviteToken('ABCDE23456', key));
   });
 
   testWidgets('合言葉で参加すると、サーバーには招待コードだけを送り、鍵はこの端末に置く', (t) async {
