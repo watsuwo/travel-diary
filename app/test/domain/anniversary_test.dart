@@ -70,6 +70,67 @@ void main() {
       final a = nextAnniversary(start, DateTime(2024, 7, 10));
       expect(a.date, DateTime(2024, 8, 1));
     });
+
+    test('月の記念日は 1 年目だけ。2 年目からは周年と日数の節目だけ', () {
+      // 1 周年 (2025/4/1) の翌日。13か月記念日 (5/1) は出さず、次は 500 日目 (2025/8/13)
+      final a = nextAnniversary(start, DateTime(2025, 4, 2));
+      expect(a.date, DateTime(2025, 8, 13));
+      expect((a.kind, a.count), (AnniversaryKind.hundredDays, 500));
+      // 500 日目の翌日は、2 周年 (400・600 日目は出さない)
+      final b = nextAnniversary(start, DateTime(2025, 8, 14));
+      expect(b.date, DateTime(2026, 4, 1));
+      expect((b.kind, b.count), (AnniversaryKind.yearly, 2));
+      // 11 か月は出す
+      final c = nextAnniversary(start, DateTime(2025, 2, 2));
+      expect(c.date, DateTime(2025, 3, 1));
+      expect((c.kind, c.count), (AnniversaryKind.monthly, 11));
+    });
+
+    test('1 年の記念日を数えると、1 年目は 11 か月・周年・100〜300 日目、2 年目からは年に 1〜2 回', () {
+      List<Anniversary> inYear(int year) {
+        final list = <Anniversary>[];
+        var d = DateTime(year, 1, 1);
+        while (d.year == year) {
+          final a = nextAnniversary(start, d);
+          if (a.date.year != year) break;
+          list.add(a);
+          d = DateTime(a.date.year, a.date.month, a.date.day + 1);
+        }
+        return list;
+      }
+
+      // 2024/4/1 から: 1〜8 か月 (5〜12 月) と 100・200 日目
+      expect(inYear(2024), hasLength(10));
+      // 2025: 9〜11 か月・1 周年・300・500 日目
+      expect(inYear(2025), hasLength(6));
+      // 2026: 2 周年と 1000 日目 (2026/12/26)
+      expect(
+        [for (final a in inYear(2026)) (a.kind, a.count)],
+        [(AnniversaryKind.yearly, 2), (AnniversaryKind.hundredDays, 1000)],
+      );
+      expect(inYear(2027), [
+        isA<Anniversary>().having((a) => a.count, 'count', 3),
+      ]);
+    });
+  });
+
+  group('nextDayMilestone', () {
+    test('100・200・300・500・1000 日と、そのあと 1000 日ごと', () {
+      expect(
+        [
+          for (final d in [0, 1, 100, 101, 301, 501, 1000, 1001, 2500])
+            nextDayMilestone(d),
+        ],
+        [100, 100, 100, 200, 500, 1000, 1000, 2000, 3000],
+      );
+      expect(
+        [
+          for (final d in [100, 200, 300, 400, 500, 600, 1000, 1500, 3000])
+            isDayMilestone(d),
+        ],
+        [true, true, true, false, true, false, true, false, true],
+      );
+    });
   });
 
   group('daysUntil', () {

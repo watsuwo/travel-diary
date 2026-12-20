@@ -43,6 +43,15 @@ test('記念日: 月ごと・周年・100 日ごと。重なれば周年 > 月',
   assert.equal(anniversaryOn('2024-04-01', '2024-05-02'), null);
   // 1/31 に付き合ったら、2 月は月末
   assert.deepEqual(anniversaryOn('2024-01-31', '2024-02-29'), { kind: 'monthly', count: 1 });
+  // 月の記念日は 1 年目 (11 か月) まで。日数は 100・200・300・500・1000 と 1000 日ごと (2026-12-20)
+  assert.deepEqual(anniversaryOn('2024-04-01', '2025-03-01'), { kind: 'monthly', count: 11 });
+  assert.equal(anniversaryOn('2024-04-01', '2025-05-01'), null);
+  assert.deepEqual(anniversaryOn('2024-04-01', '2026-04-01'), { kind: 'yearly', count: 2 });
+  // 300 日目は 2025/1/25、400 日目 (2025/5/5) は出さない、500 日目は 2025/8/13、1000 日目は 2026/12/26
+  assert.deepEqual(anniversaryOn('2024-04-01', '2025-01-25'), { kind: 'hundredDays', count: 300 });
+  assert.equal(anniversaryOn('2024-04-01', '2025-05-05'), null);
+  assert.deepEqual(anniversaryOn('2024-04-01', '2025-08-13'), { kind: 'hundredDays', count: 500 });
+  assert.deepEqual(anniversaryOn('2024-04-01', '2026-12-26'), { kind: 'hundredDays', count: 1000 });
   assert.equal(anniversaryLabel({ kind: 'monthly', count: 3 }, 'ja'), '3か月記念日');
   assert.equal(anniversaryLabel({ kind: 'hundredDays', count: 100 }, 'ja'), '付き合って100日目');
 });
