@@ -248,7 +248,7 @@ void main() {
     final repo = MemoryAppRepository(data());
     await t.pumpWidget(testApp(testOverrides(repo: repo)));
     await t.pumpAndSettle();
-    await openTab(t, '思い出');
+    await openTab(t, 'アルバム');
     await longPressDelete(
       t,
       find.byKey(const Key('memories.ticket.m1')),

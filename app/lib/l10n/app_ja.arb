@@ -163,9 +163,13 @@
   "@tabPlaces": {
     "description": "下部タブ: 行きたい場所の一覧"
   },
-  "tabMemories": "思い出",
+  "tabMemories": "アルバム",
   "@tabMemories": {
-    "description": "下部タブ: 思い出"
+    "description": "下部タブ: 思い出のタイムライン"
+  },
+  "tabRecord": "記録",
+  "@tabRecord": {
+    "description": "下部タブ: おでかけの記録 (行った都道府県の地図と、年ごとのおでかけ)"
   },
   "addPlanTooltip": "予定を追加",
   "@addPlanTooltip": {
@@ -1210,68 +1214,6 @@
       }
     }
   },
-  "memoriesViewTimeline": "タイムライン",
-  "@memoriesViewTimeline": {
-    "description": "思い出のタブの見方の切り替え: タイムライン"
-  },
-  "memoriesShowTimeline": "タイムラインで見る",
-  "@memoriesShowTimeline": {
-    "description": "思い出のアルバム・地図に出すものがないとき、タイムラインに切り替えるボタン"
-  },
-  "memoriesViewAlbum": "アルバム",
-  "@memoriesViewAlbum": {
-    "description": "思い出のタブの見方の切り替え: 写真だけを並べるアルバム"
-  },
-  "memoriesViewMap": "地図",
-  "@memoriesViewMap": {
-    "description": "思い出のタブの見方の切り替え: 行った場所の地図"
-  },
-  "memoriesAlbumEmpty": "写真のある思い出はまだありません。",
-  "@memoriesAlbumEmpty": {
-    "description": "アルバムで、写真のある思い出がないとき"
-  },
-  "memoriesMapUnplaced": "地図に表示できない思い出が{count}件あります。思い出を編集して行った場所を選ぶと、地図に出ます。",
-  "@memoriesMapUnplaced": {
-    "description": "思い出の地図で、地図に置けない思い出 (行きたい場所に位置がない) の数",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "memoriesPinTitle": "{name}({count}件)",
-  "@memoriesPinTitle": {
-    "description": "思い出の地図のピンの名前 (同じ場所の思い出が 2 つ以上のとき)。name は場所の名前",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "memoriesAtPlace": "{name}の思い出",
-  "@memoriesAtPlace": {
-    "description": "思い出の地図でピンを押したときの、その場所の思い出の一覧の見出し",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "memoriesAlbumPhotoLabel": "{title}・{date}",
-  "@memoriesAlbumPhotoLabel": {
-    "description": "アルバムの写真の読み上げ。title は思い出の題、date は日付",
-    "placeholders": {
-      "title": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "homePartnerNewsTitle": "{name}の新着",
   "@homePartnerNewsTitle": {
     "description": "ホームの、相手が最近保存した場所・残した思い出のカードの見出し。name は相手の呼び名",
@@ -2251,22 +2193,6 @@
   "@browseMemoryShowAllYears": {
     "description": "選んだ年に一致する思い出がないときの操作"
   },
-  "browseMemoryAlbumFilteredEmpty": "条件に合う思い出に写真がありません。",
-  "@browseMemoryAlbumFilteredEmpty": {
-    "description": "絞り込み後のアルバムに写真がないとき"
-  },
-  "browseMemoryMapEmpty": "地図に表示できる場所がありません。",
-  "@browseMemoryMapEmpty": {
-    "description": "思い出の地図にピンがないとき"
-  },
-  "browseMemoryViewEntry": "思い出を開く",
-  "@browseMemoryViewEntry": {
-    "description": "アルバムの写真から思い出の詳細を開くボタン"
-  },
-  "browseMemoryViewMode": "表示形式",
-  "@browseMemoryViewMode": {
-    "description": "大きな文字で表示する場合の思い出の表示切り替え"
-  },
   "homeMakeMemoryDo": "思い出にする",
   "@homeMakeMemoryDo": {
     "description": "ホーム: 終わった予定を思い出にする行の、主な操作の札"
@@ -3160,6 +3086,195 @@
   "memoryPhotosAddedView": "見る",
   "@memoryPhotosAddedView": {
     "description": "写真を足した知らせのボタン。押すと思い出の詳細を開く"
+  },
+  "recordTitle": "おでかけの記録",
+  "@recordTitle": {
+    "description": "おでかけの記録の画面の見出しと、入口の題"
+  },
+  "recordAllYears": "これまで",
+  "@recordAllYears": {
+    "description": "おでかけの記録: 年で分けずに、これまでのすべてを見る"
+  },
+  "recordYear": "{year}年",
+  "@recordYear": {
+    "description": "おでかけの記録: 年の切り替え",
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "recordOutingsLabel": "おでかけ",
+  "@recordOutingsLabel": {
+    "description": "おでかけの記録: おでかけの回数の数字のラベル"
+  },
+  "recordDaysLabel": "日数",
+  "@recordDaysLabel": {
+    "description": "おでかけの記録: おでかけした日の数の数字のラベル"
+  },
+  "recordPhotosLabel": "写真",
+  "@recordPhotosLabel": {
+    "description": "おでかけの記録: 思い出の写真の枚数の数字のラベル"
+  },
+  "recordStatSemantics": "{label} {count}",
+  "@recordStatSemantics": {
+    "description": "おでかけの記録: 数字の読み上げ",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordHowCounted": "思い出と、日付が過ぎた予定を数えます。「行かなかった」にした予定は数えません。",
+  "@recordHowCounted": {
+    "description": "おでかけの記録: 何を数えているかの説明"
+  },
+  "recordPrefecturesTitle": "行った都道府県",
+  "@recordPrefecturesTitle": {
+    "description": "おでかけの記録: 都道府県の地図の見出し"
+  },
+  "recordPrefecturesSemantics": "47都道府県のうち{count}に行きました",
+  "@recordPrefecturesSemantics": {
+    "description": "おでかけの記録: 都道府県の地図の読み上げ",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordMapSemantics": "行った場所の地図。{count}か所。押すと広げます",
+  "@recordMapSemantics": {
+    "description": "おでかけの記録: 小さな地図の読み上げ",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordMapEmpty": "地図にピンを立てられる場所がまだありません。行きたい場所の位置を地図で決めると、ここにピンが立ちます。",
+  "@recordMapEmpty": {
+    "description": "おでかけの記録: 位置の決まった場所がないとき"
+  },
+  "recordMapUnplaced": "位置の決まっていない{count}か所は、地図に出ていません。",
+  "@recordMapUnplaced": {
+    "description": "おでかけの記録: 地図に出せない場所の数",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordMapTitle": "行った場所",
+  "@recordMapTitle": {
+    "description": "おでかけの記録: 全画面の地図の題 (これまで)"
+  },
+  "recordMapYearTitle": "{year}年に行った場所",
+  "@recordMapYearTitle": {
+    "description": "おでかけの記録: 全画面の地図の題 (その年)",
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "recordPlaceVisits": "{count}回",
+  "@recordPlaceVisits": {
+    "description": "おでかけの記録: 地図のピンの吹き出しと一覧の、その場所に行った回数",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordCitiesTitle": "行った市区町村",
+  "@recordCitiesTitle": {
+    "description": "おでかけの記録: 市区町村の一覧の見出し"
+  },
+  "recordCityCount": "{count, plural, other{{count}か所}}",
+  "@recordCityCount": {
+    "description": "おでかけの記録: 都道府県ごとの市区町村の数",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordNewBadge": "はじめて",
+  "@recordNewBadge": {
+    "description": "おでかけの記録: その年にはじめて行った都道府県の札"
+  },
+  "recordOutingsTitle": "{year}年のおでかけ",
+  "@recordOutingsTitle": {
+    "description": "おでかけの記録: その年のおでかけの一覧の見出し",
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "recordAllOutingsTitle": "これまでのおでかけ",
+  "@recordAllOutingsTitle": {
+    "description": "おでかけの記録: これまでのおでかけの一覧の見出し"
+  },
+  "recordAreasEmpty": "地域の分かる場所に行ったおでかけがまだありません。行きたい場所の位置を地図で決めると、都道府県と市区町村が入ります。",
+  "@recordAreasEmpty": {
+    "description": "おでかけの記録: 行った場所に地域がないとき"
+  },
+  "recordEmpty": "まだおでかけの記録はありません。",
+  "@recordEmpty": {
+    "description": "おでかけの記録: おでかけがないときの見出し"
+  },
+  "recordEmptyHint": "予定の日付が過ぎるか、思い出を残すと、ここで数えます。",
+  "@recordEmptyHint": {
+    "description": "おでかけの記録: おでかけがないときの説明"
+  },
+  "recordEntrySummary": "都道府県{prefectures}・市区町村{cities}",
+  "@recordEntrySummary": {
+    "description": "思い出のタブ: おでかけの記録の入口の補足",
+    "placeholders": {
+      "prefectures": {
+        "type": "int"
+      },
+      "cities": {
+        "type": "int"
+      }
+    }
+  },
+  "recordYearTitle": "{year}年の記録",
+  "@recordYearTitle": {
+    "description": "ホーム・思い出のタブ: 年の記録の入口の題",
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "recordYearSummary": "おでかけ{outings}回・都道府県{prefectures}",
+  "@recordYearSummary": {
+    "description": "ホーム: 年の記録の補足",
+    "placeholders": {
+      "outings": {
+        "type": "int"
+      },
+      "prefectures": {
+        "type": "int"
+      }
+    }
+  },
+  "recordOutingsUnit": "回",
+  "@recordOutingsUnit": {
+    "description": "おでかけの数に添える単位 (英語は付けない)"
+  },
+  "recordDaysUnit": "日",
+  "@recordDaysUnit": {
+    "description": "日数に添える単位 (英語は付けない)"
+  },
+  "recordPhotosUnit": "枚",
+  "@recordPhotosUnit": {
+    "description": "写真の数に添える単位 (英語は付けない)"
   },
   "planOwnerPair": "ふたりの予定",
   "@planOwnerPair": {

@@ -514,7 +514,7 @@ void main() {
       final repo = MemoryAppRepository(data());
       await t.pumpWidget(testApp(testOverrides(repo: repo)));
       await t.pumpAndSettle();
-      await openTab(t, '思い出');
+      await openTab(t, 'アルバム');
       await t.tap(find.byKey(const Key('memories.add')));
       await t.pumpAndSettle();
       await t.enterText(find.byKey(const Key('memory.title')), '書いている途中');

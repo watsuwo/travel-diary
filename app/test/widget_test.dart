@@ -43,7 +43,7 @@ void main() {
     expect(repo.data!.pair!.names[repo.data!.uid], 'さき');
   });
 
-  testWidgets('下部タブで 5 つの画面を切り替えられる。上の見出しは出さない', (t) async {
+  testWidgets('下部タブで 6 つの画面を切り替えられる。上の見出しは出さない', (t) async {
     await t.pumpWidget(
       testApp(testOverrides(repo: MemoryAppRepository(seededData()))),
     );
@@ -55,7 +55,8 @@ void main() {
     for (final (label, key) in [
       ('カレンダー', const Key('calendar.add')),
       ('行きたい', const Key('places.add')),
-      ('思い出', const Key('memories.add')),
+      ('アルバム', const Key('memories.add')),
+      ('記録', const Key('record.empty')),
     ]) {
       await t.tap(
         find.descendant(

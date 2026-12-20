@@ -9,6 +9,7 @@ import '../domain/models.dart';
 import '../domain/partner_news.dart';
 import '../domain/photo_key.dart';
 import '../domain/planning.dart';
+import '../domain/records.dart';
 import '../data/hint_store.dart';
 import '../domain/home_view.dart';
 import '../state/app_controller.dart';
@@ -33,6 +34,7 @@ import 'unpair_screen.dart';
 import 'app_mark.dart';
 import 'events_section.dart';
 import 'pull_to_refresh.dart';
+import 'record_tab.dart';
 
 /// 02 ホーム (docs/DESIGN.md「02 ホーム: 見た目」)。いちばん上はおでかけの状態で主役を変え (次のおでかけは切符)、
 /// その下に今日の質問 (答えるまで)・これから・やること・相手の新着・あの日のこと。
@@ -122,6 +124,7 @@ class HomeTab extends ConsumerWidget {
     );
     final forPhotos = [?view.addPhotos];
     final lookBack = view.lookBack;
+    final reviewYear = yearInReviewToShow(watchOutings(ref), today);
     final ofTheDay = view.ofTheDay;
     final news = view.news;
     final question = view.question;
@@ -278,8 +281,15 @@ class HomeTab extends ConsumerWidget {
       if (news.isNotEmpty)
         _PartnerNewsCard(partner: partnerName, items: news, today: today),
       // 懐かしむ: 写真を添えて、眺めるものとして並べる
-      if (lookBack.isNotEmpty || ofTheDay != null) ...[
+      if (lookBack.isNotEmpty || ofTheDay != null || reviewYear != null) ...[
         SectionHeading(l.homeMemoriesTitle, padding: _headingPadding),
+        // 年の終わり (12/15〜1/31) は、その年の記録をいちばん上に出す
+        if (reviewYear != null)
+          RecordEntry(
+            key: const Key('home.yearRecord'),
+            year: reviewYear,
+            padding: const EdgeInsets.symmetric(vertical: 10),
+          ),
         for (final (:memory, :ago) in lookBack)
           _LookBackCard(
             key: Key('home.lookBack.${memory.id}'),

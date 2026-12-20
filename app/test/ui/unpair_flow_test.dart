@@ -96,7 +96,7 @@ void main() {
     await t.tap(
       find.descendant(
         of: find.byType(NavigationBar),
-        matching: find.text('思い出'),
+        matching: find.text('アルバム'),
       ),
     );
     await t.pumpAndSettle();

@@ -8,10 +8,11 @@ abstract final class HomeTabs {
   static const calendar = 1;
   static const places = 2;
   static const memories = 3;
-  static const settings = 4;
+  static const record = 4;
+  static const settings = 5;
 }
 
-/// 頼みごと。どちらか一方。
+/// 頼みごと。どれか 1 つ。
 sealed class HomeRequest {
   const HomeRequest();
 }
@@ -28,6 +29,12 @@ final class ShowDay extends HomeRequest {
   final DateTime day;
 }
 
+/// 記録のタブにして、その年 (null ならこれまで) を出す。
+final class ShowRecord extends HomeRequest {
+  const ShowRecord(this.year);
+  final int? year;
+}
+
 /// HomeShell が聞いていて、届いたら実行して空にする。
 final homeRequestProvider = NotifierProvider<HomeRequests, HomeRequest?>(
   HomeRequests.new,
@@ -40,6 +47,8 @@ class HomeRequests extends Notifier<HomeRequest?> {
   void selectTab(int index) => state = SelectTab(index);
 
   void showDay(DateTime day) => state = ShowDay(day);
+
+  void showRecord(int? year) => state = ShowRecord(year);
 
   void clear() => state = null;
 }
