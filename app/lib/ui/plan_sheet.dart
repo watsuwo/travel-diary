@@ -15,7 +15,7 @@ import 'place_field.dart';
 import 'plan_import_screen.dart';
 import 'time_pick_sheet.dart';
 
-/// 予定の追加・編集のシート (07 カレンダー)。名前・日付・行きたい場所 (なくてもよい) を入れる。
+/// 予定の追加・編集のシート (07 カレンダー)。名前・日付・行きたい場所とメモ (なくてもよい) を入れる。
 /// [editing] がなければ [date] の日で新しく足す。行きたい場所を選んで名前が空なら、場所の名前を入れる。
 /// いちばん上で、ふたりの予定か自分の個人の予定かを選ぶ (個人の予定は行きたい場所を付けない。07 個人の予定)。
 Future<void> showPlanSheet(
@@ -46,6 +46,7 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
   );
   late final _initialEnd = dateOnly(widget.editing?.lastDay ?? _initialDate);
   late final _title = TextEditingController(text: widget.editing?.title);
+  late final _memo = TextEditingController(text: widget.editing?.memo);
   late DateTime _date = _initialDate;
 
   /// 最後の日 (1 日の予定は [_date] と同じ)。
@@ -63,11 +64,13 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
           _end != _initialEnd ||
           _startTime != widget.editing?.startTime ||
           _personal != _initialPersonal ||
+          _memo.text.trim() != (widget.editing?.memo ?? '') ||
           !listEquals(_placeIds, widget.editing?.placeIds ?? const []));
 
   @override
   void dispose() {
     _title.dispose();
+    _memo.dispose();
     super.dispose();
   }
 
@@ -119,6 +122,7 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
         ? const <Place>[]
         : [for (final id in _placeIds) ?data?.placeById(id)];
     final title = _title.text.trim();
+    final memo = _memo.text.trim();
     final saved = await trySave(context, () async {
       if (widget.editing case final plan?) {
         await controller.updatePlan(
@@ -129,6 +133,7 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
           places: places,
           startTime: _startTime,
           personal: _personal,
+          memo: memo,
         );
       } else {
         await controller.addPlan(
@@ -138,6 +143,7 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
           places: places,
           startTime: _startTime,
           personal: _personal,
+          memo: memo,
         );
       }
     });
@@ -296,6 +302,34 @@ class _PlanSheetState extends ConsumerState<PlanSheet> {
                         }),
                       ),
                     ],
+                    const SizedBox(height: 12),
+                    // メモはなくてもよい。持ち物や待ち合わせなど、ふたりで見る書き置き
+                    TextField(
+                      key: const Key('plan.memo'),
+                      controller: _memo,
+                      minLines: 2,
+                      maxLines: 6,
+                      maxLength: maxPlanMemoLength,
+                      keyboardType: TextInputType.multiline,
+                      textInputAction: TextInputAction.newline,
+                      textCapitalization: TextCapitalization.sentences,
+                      // 文字数は上限に近づいたときだけ出す
+                      buildCounter:
+                          (
+                            context, {
+                            required currentLength,
+                            required isFocused,
+                            required maxLength,
+                          }) => currentLength > maxPlanMemoLength - 100
+                          ? Text('$currentLength / $maxLength')
+                          : null,
+                      decoration: InputDecoration(
+                        label: optionalLabel(context, l.planMemoLabel),
+                        hintText: l.planMemoHint,
+                        prefixIcon: const Icon(Icons.edit_note),
+                      ),
+                      onChanged: (_) => setState(() {}),
+                    ),
                     const SizedBox(height: 20),
                     FormSaveButton(
                       key: const Key('plan.save'),

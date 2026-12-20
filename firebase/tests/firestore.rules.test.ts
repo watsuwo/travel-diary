@@ -605,9 +605,16 @@ describe('firestore.rules', () => {
       await assertFails(ref(ALICE, 'plans', 'b').update({ suggestionId: '2024-05-11', ...touch() }));
       await assertFails(ref(ALICE, 'plans', 'b').update({ stops: [], lat: 35.68, lng: 139.8, ...touch() }));
       await assertFails(ref(ALICE, 'plans', 'b').update({ title: '', ...touch() }));
-      // 前の 1 か所の形 (placeId・memo・note) は、もう書けない
+      // メモ (2026-12-20) は 1000 文字までの文字。消すのは許す
+      await assertSucceeds(ref(ALICE, 'plans', 'b').update({ memo: '水着を持っていく', ...touch() }));
+      await assertSucceeds(ref(ALICE, 'plans', 'b').update({ memo: 'あ'.repeat(1000), ...touch() }));
+      await assertSucceeds(ref(ALICE, 'plans', 'b').update({ memo: firebase.firestore.FieldValue.delete(), ...touch() }));
+      await assertFails(ref(ALICE, 'plans', 'b').update({ memo: 'あ'.repeat(1001), ...touch() }));
+      await assertFails(ref(ALICE, 'plans', 'b').update({ memo: 1, ...touch() }));
+      await assertSucceeds(ref(ALICE, 'plans', 'm').set(plan(ALICE, { memo: '10時に駅' })));
+      // 前の 1 か所の形 (placeId・note) は、もう書けない
       await assertFails(ref(ALICE, 'plans', 'b').update({ placeId: 'p1', ...touch() }));
-      await assertFails(ref(ALICE, 'plans', 'b').update({ memo: 'めも', ...touch() }));
+      await assertFails(ref(ALICE, 'plans', 'b').update({ note: 'めも', ...touch() }));
       await assertFails(ref(ALICE, 'memories', 'b').update({ placeId: 'p1', ...touch() }));
       await assertFails(ref(ALICE, 'memories', 'b').update({ note: 'めも', ...touch() }));
       // 予定の行く場所も何か所でも (placeIds)
@@ -667,10 +674,10 @@ describe('firestore.rules', () => {
     it('決まっていない項目・形の違う値・大きすぎる値は書けない', async () => {
       await assertFails(ref(ALICE, 'places', 'x').set(place(ALICE, { admin: true })));
       await assertFails(ref(ALICE, 'places', 'x').set(place(ALICE, { tag: 'secret' })));
-      // 消えた項目 (places の memo・hearts、plans の memo・placeId、memories の placeId・note) は書けない
+      // 消えた項目 (places の memo・hearts、plans の placeId、memories の placeId・note) は書けない。plans の memo は 2026-12-20 に戻した
       await assertFails(ref(ALICE, 'places', 'x').set(place(ALICE, { memo: '' })));
       await assertFails(ref(ALICE, 'places', 'x').set(place(ALICE, { hearts: [ALICE] })));
-      await assertFails(ref(ALICE, 'plans', 'x').set(plan(ALICE, { memo: '' })));
+      await assertFails(ref(ALICE, 'plans', 'x').set(plan(ALICE, { memo: ['めも'] })));
       await assertFails(ref(ALICE, 'plans', 'x').set(plan(ALICE, { placeId: null })));
       await assertFails(ref(ALICE, 'memories', 'x').set(memory(ALICE, { placeId: null })));
       await assertFails(ref(ALICE, 'memories', 'x').set(memory(ALICE, { note: '' })));

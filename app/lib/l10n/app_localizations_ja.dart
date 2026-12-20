@@ -1367,6 +1367,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get planTimeLabel => '開始時刻';
 
   @override
+  String get planMemoLabel => 'メモ';
+
+  @override
+  String get planMemoHint => '持ち物や待ち合わせの場所など';
+
+  @override
+  String get planDetailMemo => 'メモ';
+
+  @override
   String ticketStartsAt(String time) {
     return '$time開始';
   }
