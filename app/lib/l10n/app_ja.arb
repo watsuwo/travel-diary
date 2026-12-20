@@ -213,11 +213,11 @@
   "@inviteSendLine": {
     "description": "招待のメッセージを LINE で送るボタン"
   },
-  "inviteCopy": "コピー",
+  "inviteCopy": "コードをコピー",
   "@inviteCopy": {
     "description": "招待のメッセージをコピーするボタン"
   },
-  "inviteCopied": "招待のメッセージをコピーしました",
+  "inviteCopied": "招待コードをコピーしました",
   "@inviteCopied": {
     "description": "招待のメッセージをコピーしたときの知らせ (画面の下に一瞬出るもの)"
   },
@@ -241,7 +241,7 @@
   "@inviteReissued": {
     "description": "招待コードを新しくしたときの知らせ"
   },
-  "inviteMessage": "「お出かけ手帳」で、行きたい場所をいっしょに貯めて。招待コード (写真の鍵つき): {code}",
+  "inviteMessage": "「お出かけ手帳」で、行きたい場所をいっしょに貯めよう。\nアプリの「手帳への参加」で、このメッセージをまるごと貼り付けてね。\nhttps://ode-kake.com/\n\n招待コード：\n{code}",
   "@inviteMessage": {
     "description": "LINE などで相手に送る招待のメッセージ",
     "placeholders": {
@@ -602,7 +602,7 @@
   "@pairingStartHint": {
     "description": "はじめるボタンの下の説明"
   },
-  "pairingJoinHint": "相手から届いた招待コードを、写真の鍵つきのまま貼り付けて、相手の手帳に参加します。",
+  "pairingJoinHint": "相手から届いたメッセージを、まるごと貼り付けて参加します。招待コードだけを貼ってもかまいません。",
   "@pairingJoinHint": {
     "description": "招待コードで参加する説明"
   },
@@ -2205,7 +2205,7 @@
   "@homeBirthdayPromptAdd": {
     "description": "ホーム: 誕生日の登録をすすめる行の、主な操作の札"
   },
-  "invitePhotoKeyNote": "送るメッセージには、写真を暗号化する鍵も入っています。ふたり以外には見せないでください。",
+  "invitePhotoKeyNote": "コピーするコードと送るメッセージには、写真を暗号化する鍵も入っています。ふたり以外には見せないでください。",
   "@invitePhotoKeyNote": {
     "description": "招待カードの注意: 招待のメッセージに写真の鍵が入っていること"
   },
@@ -3300,5 +3300,13 @@
   "calendarLegendPersonal": "個人の予定",
   "@calendarLegendPersonal": {
     "description": "カレンダーの点の凡例と読み上げ: どちらかの個人の予定がある日"
+  },
+  "pairingPaste": "貼り付け",
+  "@pairingPaste": {
+    "description": "01 ペアリング: 招待コードの欄の、コピーした文を貼り付けるボタン"
+  },
+  "pairingPasteNotFound": "コピーした文に招待コードが見つかりませんでした。相手から届いたメッセージをコピーしてから押してください。",
+  "@pairingPasteNotFound": {
+    "description": "01 ペアリング: 貼り付けた文に招待コードがないとき"
   }
 }

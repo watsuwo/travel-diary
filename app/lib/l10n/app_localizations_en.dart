@@ -201,10 +201,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inviteSendLine => 'Send via LINE';
 
   @override
-  String get inviteCopy => 'Copy';
+  String get inviteCopy => 'Copy code';
 
   @override
-  String get inviteCopied => 'Invitation copied';
+  String get inviteCopied => 'Invite code copied';
 
   @override
   String get inviteServerNote =>
@@ -224,7 +224,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String inviteMessage(String code) {
-    return 'Let\'s save places we want to go together in Odekake Techo. Invite code (with photo key): $code';
+    return 'Let\'s save places we want to go together in Odekake Techo.\nIn the app, choose \"Join with code\" and paste this whole message.\nhttps://ode-kake.com/\n\nInvite code:\n$code';
   }
 
   @override
@@ -481,7 +481,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pairingJoinHint =>
-      'Paste the invite code your partner sent you, photo key included, to join their notebook.';
+      'Paste the whole message your partner sent you to join. Pasting just the invite code works too.';
 
   @override
   String get pairingCodeLabel => 'Invite code';
@@ -1734,7 +1734,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invitePhotoKeyNote =>
-      'The message also contains the key that encrypts your photos. Keep it between the two of you.';
+      'The copied code and the message also contain the key that encrypts your photos. Share them only with your partner.';
 
   @override
   String get photoKeyTitle => 'Photo key';
@@ -2585,4 +2585,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendarLegendPersonal => 'Personal plan';
+
+  @override
+  String get pairingPaste => 'Paste';
+
+  @override
+  String get pairingPasteNotFound =>
+      'Couldn\'t find an invite code in what you copied. Copy the message from your partner, then try again.';
 }

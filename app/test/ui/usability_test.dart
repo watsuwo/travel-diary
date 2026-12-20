@@ -86,6 +86,9 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
+    // 画面の下の端 (下のタブの裏) で止まることがあるので、行をまるごと見える位置まで送る
+    await t.ensureVisible(row);
+    await t.pumpAndSettle();
     await t.tap(row);
     await t.pumpAndSettle();
     expect(find.byKey(const Key('planDetail.title')), findsOneWidget);
@@ -95,7 +98,14 @@ void main() {
 
     // 記念日の行は、今までどおりカレンダーのその日 (4/1 に付き合い始めたので、今日 5/1 が 1 か月)
     final anniversary = find.byKey(const Key('home.nextAnniversary'));
+    // 上のほうの行は、下まで送ったあとは作られていないことがあるので、上へ送って探す
+    await t.scrollUntilVisible(
+      anniversary,
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await t.ensureVisible(anniversary);
+    await t.pumpAndSettle();
     await t.tap(anniversary);
     await t.pumpAndSettle();
     expect(find.byKey(const Key('planDetail.title')), findsNothing);
