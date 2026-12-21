@@ -1,2 +1,6 @@
-• The monthly list in the calendar now shows personal plans separately from your shared plans.
-• Fixed an issue where notifications were not delivered. Open the app after updating to start receiving them.
+• New Record tab: see the prefectures and cities you've visited and each year's outings.
+• The Record map pins the places you've been. Tap a pin to open that outing.
+• Add a memo to plans, like what to bring or where to meet.
+• The Memories tab is now called Album.
+• Dating anniversaries now show only milestones: monthly for the first year, then yearly, plus 100, 200, 300, 500 and every 1,000 days.
+• Invite codes are easier to copy and paste. You can paste the whole message to join.
