@@ -279,11 +279,17 @@ abstract class AppLocalizations {
   /// **'行きたい'**
   String get tabPlaces;
 
-  /// 下部タブ: 思い出
+  /// 下部タブ: 思い出のタイムライン
   ///
   /// In ja, this message translates to:
-  /// **'思い出'**
+  /// **'アルバム'**
   String get tabMemories;
+
+  /// 下部タブ: おでかけの記録 (行った都道府県の地図と、年ごとのおでかけ)
+  ///
+  /// In ja, this message translates to:
+  /// **'記録'**
+  String get tabRecord;
 
   /// カレンダーの追加ボタンのツールチップ
   ///
@@ -336,13 +342,13 @@ abstract class AppLocalizations {
   /// 招待のメッセージをコピーするボタン
   ///
   /// In ja, this message translates to:
-  /// **'コピー'**
+  /// **'コードをコピー'**
   String get inviteCopy;
 
   /// 招待のメッセージをコピーしたときの知らせ (画面の下に一瞬出るもの)
   ///
   /// In ja, this message translates to:
-  /// **'招待のメッセージをコピーしました'**
+  /// **'招待コードをコピーしました'**
   String get inviteCopied;
 
   /// サーバーにつないでいない版での注意
@@ -378,7 +384,7 @@ abstract class AppLocalizations {
   /// LINE などで相手に送る招待のメッセージ
   ///
   /// In ja, this message translates to:
-  /// **'「お出かけ手帳」で、行きたい場所をいっしょに貯めて。招待コード (写真の鍵つき): {code}'**
+  /// **'「お出かけ手帳」で、行きたい場所をいっしょに貯めよう。\nアプリの「手帳への参加」で、このメッセージをまるごと貼り付けてね。\nhttps://ode-kake.com/\n\n招待コード：\n{code}'**
   String inviteMessage(String code);
 
   /// 前の月へ戻るボタンのツールチップ
@@ -816,7 +822,7 @@ abstract class AppLocalizations {
   /// 招待コードで参加する説明
   ///
   /// In ja, this message translates to:
-  /// **'相手から届いた招待コードを、写真の鍵つきのまま貼り付けて、相手の手帳に参加します。'**
+  /// **'相手から届いたメッセージを、まるごと貼り付けて参加します。招待コードだけを貼ってもかまいません。'**
   String get pairingJoinHint;
 
   /// 招待コードの入力欄
@@ -1587,60 +1593,6 @@ abstract class AppLocalizations {
   /// **'{year}年'**
   String memoriesYear(int year);
 
-  /// 思い出のタブの見方の切り替え: タイムライン
-  ///
-  /// In ja, this message translates to:
-  /// **'タイムライン'**
-  String get memoriesViewTimeline;
-
-  /// 思い出のアルバム・地図に出すものがないとき、タイムラインに切り替えるボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'タイムラインで見る'**
-  String get memoriesShowTimeline;
-
-  /// 思い出のタブの見方の切り替え: 写真だけを並べるアルバム
-  ///
-  /// In ja, this message translates to:
-  /// **'アルバム'**
-  String get memoriesViewAlbum;
-
-  /// 思い出のタブの見方の切り替え: 行った場所の地図
-  ///
-  /// In ja, this message translates to:
-  /// **'地図'**
-  String get memoriesViewMap;
-
-  /// アルバムで、写真のある思い出がないとき
-  ///
-  /// In ja, this message translates to:
-  /// **'写真のある思い出はまだありません。'**
-  String get memoriesAlbumEmpty;
-
-  /// 思い出の地図で、地図に置けない思い出 (行きたい場所に位置がない) の数
-  ///
-  /// In ja, this message translates to:
-  /// **'地図に表示できない思い出が{count}件あります。思い出を編集して行った場所を選ぶと、地図に出ます。'**
-  String memoriesMapUnplaced(int count);
-
-  /// 思い出の地図のピンの名前 (同じ場所の思い出が 2 つ以上のとき)。name は場所の名前
-  ///
-  /// In ja, this message translates to:
-  /// **'{name}({count}件)'**
-  String memoriesPinTitle(String name, int count);
-
-  /// 思い出の地図でピンを押したときの、その場所の思い出の一覧の見出し
-  ///
-  /// In ja, this message translates to:
-  /// **'{name}の思い出'**
-  String memoriesAtPlace(String name);
-
-  /// アルバムの写真の読み上げ。title は思い出の題、date は日付
-  ///
-  /// In ja, this message translates to:
-  /// **'{title}・{date}'**
-  String memoriesAlbumPhotoLabel(String title, String date);
-
   /// ホームの、相手が最近保存した場所・残した思い出のカードの見出し。name は相手の呼び名
   ///
   /// In ja, this message translates to:
@@ -2313,6 +2265,24 @@ abstract class AppLocalizations {
   /// **'開始時刻'**
   String get planTimeLabel;
 
+  /// 予定のシート: メモの欄 (持ち物・待ち合わせなど)
+  ///
+  /// In ja, this message translates to:
+  /// **'メモ'**
+  String get planMemoLabel;
+
+  /// 予定のシート: メモの欄の、空のときの例
+  ///
+  /// In ja, this message translates to:
+  /// **'持ち物や待ち合わせの場所など'**
+  String get planMemoHint;
+
+  /// 予定の詳細の、メモの節の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'メモ'**
+  String get planDetailMemo;
+
   /// 切符の読み上げ: 予定の開始時刻
   ///
   /// In ja, this message translates to:
@@ -2811,30 +2781,6 @@ abstract class AppLocalizations {
   /// **'すべての年で検索'**
   String get browseMemoryShowAllYears;
 
-  /// 絞り込み後のアルバムに写真がないとき
-  ///
-  /// In ja, this message translates to:
-  /// **'条件に合う思い出に写真がありません。'**
-  String get browseMemoryAlbumFilteredEmpty;
-
-  /// 思い出の地図にピンがないとき
-  ///
-  /// In ja, this message translates to:
-  /// **'地図に表示できる場所がありません。'**
-  String get browseMemoryMapEmpty;
-
-  /// アルバムの写真から思い出の詳細を開くボタン
-  ///
-  /// In ja, this message translates to:
-  /// **'思い出を開く'**
-  String get browseMemoryViewEntry;
-
-  /// 大きな文字で表示する場合の思い出の表示切り替え
-  ///
-  /// In ja, this message translates to:
-  /// **'表示形式'**
-  String get browseMemoryViewMode;
-
   /// ホーム: 終わった予定を思い出にする行の、主な操作の札
   ///
   /// In ja, this message translates to:
@@ -2856,7 +2802,7 @@ abstract class AppLocalizations {
   /// 招待カードの注意: 招待のメッセージに写真の鍵が入っていること
   ///
   /// In ja, this message translates to:
-  /// **'送るメッセージには、写真を暗号化する鍵も入っています。ふたり以外には見せないでください。'**
+  /// **'コピーするコードと送るメッセージには、写真を暗号化する鍵も入っています。ふたり以外には見せないでください。'**
   String get invitePhotoKeyNote;
 
   /// 設定と画面の見出し: 写真を暗号化する鍵
@@ -3903,6 +3849,186 @@ abstract class AppLocalizations {
   /// **'見る'**
   String get memoryPhotosAddedView;
 
+  /// おでかけの記録の画面の見出しと、入口の題
+  ///
+  /// In ja, this message translates to:
+  /// **'おでかけの記録'**
+  String get recordTitle;
+
+  /// おでかけの記録: 年で分けずに、これまでのすべてを見る
+  ///
+  /// In ja, this message translates to:
+  /// **'これまで'**
+  String get recordAllYears;
+
+  /// おでかけの記録: 年の切り替え
+  ///
+  /// In ja, this message translates to:
+  /// **'{year}年'**
+  String recordYear(int year);
+
+  /// おでかけの記録: おでかけの回数の数字のラベル
+  ///
+  /// In ja, this message translates to:
+  /// **'おでかけ'**
+  String get recordOutingsLabel;
+
+  /// おでかけの記録: おでかけした日の数の数字のラベル
+  ///
+  /// In ja, this message translates to:
+  /// **'日数'**
+  String get recordDaysLabel;
+
+  /// おでかけの記録: 思い出の写真の枚数の数字のラベル
+  ///
+  /// In ja, this message translates to:
+  /// **'写真'**
+  String get recordPhotosLabel;
+
+  /// おでかけの記録: 数字の読み上げ
+  ///
+  /// In ja, this message translates to:
+  /// **'{label} {count}'**
+  String recordStatSemantics(String label, int count);
+
+  /// おでかけの記録: 何を数えているかの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'思い出と、日付が過ぎた予定を数えます。「行かなかった」にした予定は数えません。'**
+  String get recordHowCounted;
+
+  /// おでかけの記録: 都道府県の地図の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'行った都道府県'**
+  String get recordPrefecturesTitle;
+
+  /// おでかけの記録: 都道府県の地図の読み上げ
+  ///
+  /// In ja, this message translates to:
+  /// **'47都道府県のうち{count}に行きました'**
+  String recordPrefecturesSemantics(int count);
+
+  /// おでかけの記録: 小さな地図の読み上げ
+  ///
+  /// In ja, this message translates to:
+  /// **'行った場所の地図。{count}か所。押すと広げます'**
+  String recordMapSemantics(int count);
+
+  /// おでかけの記録: 位置の決まった場所がないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'地図にピンを立てられる場所がまだありません。行きたい場所の位置を地図で決めると、ここにピンが立ちます。'**
+  String get recordMapEmpty;
+
+  /// おでかけの記録: 地図に出せない場所の数
+  ///
+  /// In ja, this message translates to:
+  /// **'位置の決まっていない{count}か所は、地図に出ていません。'**
+  String recordMapUnplaced(int count);
+
+  /// おでかけの記録: 全画面の地図の題 (これまで)
+  ///
+  /// In ja, this message translates to:
+  /// **'行った場所'**
+  String get recordMapTitle;
+
+  /// おでかけの記録: 全画面の地図の題 (その年)
+  ///
+  /// In ja, this message translates to:
+  /// **'{year}年に行った場所'**
+  String recordMapYearTitle(int year);
+
+  /// おでかけの記録: 地図のピンの吹き出しと一覧の、その場所に行った回数
+  ///
+  /// In ja, this message translates to:
+  /// **'{count}回'**
+  String recordPlaceVisits(int count);
+
+  /// おでかけの記録: 市区町村の一覧の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'行った市区町村'**
+  String get recordCitiesTitle;
+
+  /// おでかけの記録: 都道府県ごとの市区町村の数
+  ///
+  /// In ja, this message translates to:
+  /// **'{count, plural, other{{count}か所}}'**
+  String recordCityCount(int count);
+
+  /// おでかけの記録: その年にはじめて行った都道府県の札
+  ///
+  /// In ja, this message translates to:
+  /// **'はじめて'**
+  String get recordNewBadge;
+
+  /// おでかけの記録: その年のおでかけの一覧の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'{year}年のおでかけ'**
+  String recordOutingsTitle(int year);
+
+  /// おでかけの記録: これまでのおでかけの一覧の見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'これまでのおでかけ'**
+  String get recordAllOutingsTitle;
+
+  /// おでかけの記録: 行った場所に地域がないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'地域の分かる場所に行ったおでかけがまだありません。行きたい場所の位置を地図で決めると、都道府県と市区町村が入ります。'**
+  String get recordAreasEmpty;
+
+  /// おでかけの記録: おでかけがないときの見出し
+  ///
+  /// In ja, this message translates to:
+  /// **'まだおでかけの記録はありません。'**
+  String get recordEmpty;
+
+  /// おでかけの記録: おでかけがないときの説明
+  ///
+  /// In ja, this message translates to:
+  /// **'予定の日付が過ぎるか、思い出を残すと、ここで数えます。'**
+  String get recordEmptyHint;
+
+  /// 思い出のタブ: おでかけの記録の入口の補足
+  ///
+  /// In ja, this message translates to:
+  /// **'都道府県{prefectures}・市区町村{cities}'**
+  String recordEntrySummary(int prefectures, int cities);
+
+  /// ホーム・思い出のタブ: 年の記録の入口の題
+  ///
+  /// In ja, this message translates to:
+  /// **'{year}年の記録'**
+  String recordYearTitle(int year);
+
+  /// ホーム: 年の記録の補足
+  ///
+  /// In ja, this message translates to:
+  /// **'おでかけ{outings}回・都道府県{prefectures}'**
+  String recordYearSummary(int outings, int prefectures);
+
+  /// おでかけの数に添える単位 (英語は付けない)
+  ///
+  /// In ja, this message translates to:
+  /// **'回'**
+  String get recordOutingsUnit;
+
+  /// 日数に添える単位 (英語は付けない)
+  ///
+  /// In ja, this message translates to:
+  /// **'日'**
+  String get recordDaysUnit;
+
+  /// 写真の数に添える単位 (英語は付けない)
+  ///
+  /// In ja, this message translates to:
+  /// **'枚'**
+  String get recordPhotosUnit;
+
   /// 予定のシート: ふたりの予定にする切り替え
   ///
   /// In ja, this message translates to:
@@ -3932,6 +4058,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'個人の予定'**
   String get calendarLegendPersonal;
+
+  /// 01 ペアリング: 招待コードの欄の、コピーした文を貼り付けるボタン
+  ///
+  /// In ja, this message translates to:
+  /// **'貼り付け'**
+  String get pairingPaste;
+
+  /// 01 ペアリング: 貼り付けた文に招待コードがないとき
+  ///
+  /// In ja, this message translates to:
+  /// **'コピーした文に招待コードが見つかりませんでした。相手から届いたメッセージをコピーしてから押してください。'**
+  String get pairingPasteNotFound;
 }
 
 class _AppLocalizationsDelegate

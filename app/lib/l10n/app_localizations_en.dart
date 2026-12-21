@@ -161,7 +161,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabPlaces => 'Places';
 
   @override
-  String get tabMemories => 'Memories';
+  String get tabMemories => 'Album';
+
+  @override
+  String get tabRecord => 'Record';
 
   @override
   String get addPlanTooltip => 'Add plan';
@@ -198,10 +201,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inviteSendLine => 'Send via LINE';
 
   @override
-  String get inviteCopy => 'Copy';
+  String get inviteCopy => 'Copy code';
 
   @override
-  String get inviteCopied => 'Invitation copied';
+  String get inviteCopied => 'Invite code copied';
 
   @override
   String get inviteServerNote =>
@@ -221,7 +224,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String inviteMessage(String code) {
-    return 'Let\'s save places we want to go together in Odekake Techo. Invite code (with photo key): $code';
+    return 'Let\'s save places we want to go together in Odekake Techo.\nIn the app, choose \"Join with code\" and paste this whole message.\nhttps://ode-kake.com/\n\nInvite code:\n$code';
   }
 
   @override
@@ -478,7 +481,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pairingJoinHint =>
-      'Paste the invite code your partner sent you, photo key included, to join their notebook.';
+      'Paste the whole message your partner sent you to join. Pasting just the invite code works too.';
 
   @override
   String get pairingCodeLabel => 'Invite code';
@@ -992,48 +995,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get memoriesViewTimeline => 'Timeline';
-
-  @override
-  String get memoriesShowTimeline => 'View timeline';
-
-  @override
-  String get memoriesViewAlbum => 'Album';
-
-  @override
-  String get memoriesViewMap => 'Map';
-
-  @override
-  String get memoriesAlbumEmpty => 'No memories with photos yet.';
-
-  @override
-  String memoriesMapUnplaced(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count memories have no location to show on the map. Edit them and choose a place to show them.',
-      one: '1 memory has no location to show on the map. Edit it and choose a place to show it.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String memoriesPinTitle(String name, int count) {
-    return '$name ($count)';
-  }
-
-  @override
-  String memoriesAtPlace(String name) {
-    return 'Memories at $name';
-  }
-
-  @override
-  String memoriesAlbumPhotoLabel(String title, String date) {
-    return '$title, $date';
-  }
-
-  @override
   String homePartnerNewsTitle(String name) {
     return 'From $name';
   }
@@ -1449,6 +1410,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planTimeLabel => 'Start time';
 
   @override
+  String get planMemoLabel => 'Notes';
+
+  @override
+  String get planMemoHint => 'Things to bring, where to meet…';
+
+  @override
+  String get planDetailMemo => 'Notes';
+
+  @override
   String ticketStartsAt(String time) {
     return 'starts at $time';
   }
@@ -1754,20 +1724,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get browseMemoryShowAllYears => 'Search all years';
 
   @override
-  String get browseMemoryAlbumFilteredEmpty =>
-      'The matching memories have no photos.';
-
-  @override
-  String get browseMemoryMapEmpty =>
-      'These memories have no places to show on the map.';
-
-  @override
-  String get browseMemoryViewEntry => 'Open memory';
-
-  @override
-  String get browseMemoryViewMode => 'View';
-
-  @override
   String get homeMakeMemoryDo => 'Make memory';
 
   @override
@@ -1778,7 +1734,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invitePhotoKeyNote =>
-      'The message also contains the key that encrypts your photos. Keep it between the two of you.';
+      'The copied code and the message also contain the key that encrypts your photos. Share them only with your partner.';
 
   @override
   String get photoKeyTitle => 'Photo key';
@@ -2465,6 +2421,154 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memoryPhotosAddedView => 'View';
 
   @override
+  String get recordTitle => 'Outing record';
+
+  @override
+  String get recordAllYears => 'All time';
+
+  @override
+  String recordYear(int year) {
+    return '$year';
+  }
+
+  @override
+  String get recordOutingsLabel => 'Outings';
+
+  @override
+  String get recordDaysLabel => 'Days out';
+
+  @override
+  String get recordPhotosLabel => 'Photos';
+
+  @override
+  String recordStatSemantics(String label, int count) {
+    return '$label: $count';
+  }
+
+  @override
+  String get recordHowCounted =>
+      'Counts memories and plans whose dates have passed. Plans marked as not gone are not counted.';
+
+  @override
+  String get recordPrefecturesTitle => 'Prefectures visited';
+
+  @override
+  String recordPrefecturesSemantics(int count) {
+    return 'Visited $count of 47 prefectures';
+  }
+
+  @override
+  String recordMapSemantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Map of $count places visited. Tap to expand',
+      one: 'Map of 1 place visited. Tap to expand',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordMapEmpty =>
+      'No places to pin yet. Set a place\'s location on the map and it will appear here.';
+
+  @override
+  String recordMapUnplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places without a location aren\'t on the map.',
+      one: '1 place without a location isn\'t on the map.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordMapTitle => 'Places visited';
+
+  @override
+  String recordMapYearTitle(int year) {
+    return 'Places visited in $year';
+  }
+
+  @override
+  String recordPlaceVisits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count visits',
+      one: '1 visit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordCitiesTitle => 'Cities and towns visited';
+
+  @override
+  String recordCityCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places',
+      one: '1 place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordNewBadge => 'New';
+
+  @override
+  String recordOutingsTitle(int year) {
+    return 'Outings in $year';
+  }
+
+  @override
+  String get recordAllOutingsTitle => 'All outings';
+
+  @override
+  String get recordAreasEmpty =>
+      'No outings to places with a known area yet. Set a place\'s location on the map to fill in its prefecture and city.';
+
+  @override
+  String get recordEmpty => 'No outings yet.';
+
+  @override
+  String get recordEmptyHint =>
+      'Plans count here once their dates pass, and so do memories you add.';
+
+  @override
+  String recordEntrySummary(int prefectures, int cities) {
+    return '$prefectures prefectures · $cities cities';
+  }
+
+  @override
+  String recordYearTitle(int year) {
+    return 'Your $year';
+  }
+
+  @override
+  String recordYearSummary(int outings, int prefectures) {
+    String _temp0 = intl.Intl.pluralLogic(
+      outings,
+      locale: localeName,
+      other: '$outings outings',
+      one: '1 outing',
+    );
+    return '$_temp0 · $prefectures prefectures';
+  }
+
+  @override
+  String get recordOutingsUnit => '';
+
+  @override
+  String get recordDaysUnit => '';
+
+  @override
+  String get recordPhotosUnit => '';
+
+  @override
   String get planOwnerPair => 'Shared plan';
 
   @override
@@ -2481,4 +2585,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendarLegendPersonal => 'Personal plan';
+
+  @override
+  String get pairingPaste => 'Paste';
+
+  @override
+  String get pairingPasteNotFound =>
+      'Couldn\'t find an invite code in what you copied. Copy the message from your partner, then try again.';
 }

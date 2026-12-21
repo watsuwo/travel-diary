@@ -9,6 +9,7 @@ import '../domain/models.dart';
 import '../domain/partner_news.dart';
 import '../domain/photo_key.dart';
 import '../domain/planning.dart';
+import '../domain/records.dart';
 import '../data/hint_store.dart';
 import '../domain/home_view.dart';
 import '../state/app_controller.dart';
@@ -33,6 +34,7 @@ import 'unpair_screen.dart';
 import 'app_mark.dart';
 import 'events_section.dart';
 import 'pull_to_refresh.dart';
+import 'record_tab.dart';
 
 /// 02 ホーム (docs/DESIGN.md「02 ホーム: 見た目」)。いちばん上はおでかけの状態で主役を変え (次のおでかけは切符)、
 /// その下に今日の質問 (答えるまで)・これから・やること・相手の新着・あの日のこと。
@@ -122,6 +124,7 @@ class HomeTab extends ConsumerWidget {
     );
     final forPhotos = [?view.addPhotos];
     final lookBack = view.lookBack;
+    final reviewYear = yearInReviewToShow(watchOutings(ref), today);
     final ofTheDay = view.ofTheDay;
     final news = view.news;
     final question = view.question;
@@ -278,8 +281,15 @@ class HomeTab extends ConsumerWidget {
       if (news.isNotEmpty)
         _PartnerNewsCard(partner: partnerName, items: news, today: today),
       // 懐かしむ: 写真を添えて、眺めるものとして並べる
-      if (lookBack.isNotEmpty || ofTheDay != null) ...[
+      if (lookBack.isNotEmpty || ofTheDay != null || reviewYear != null) ...[
         SectionHeading(l.homeMemoriesTitle, padding: _headingPadding),
+        // 年の終わり (12/15〜1/31) は、その年の記録をいちばん上に出す
+        if (reviewYear != null)
+          RecordEntry(
+            key: const Key('home.yearRecord'),
+            year: reviewYear,
+            padding: const EdgeInsets.symmetric(vertical: 10),
+          ),
         for (final (:memory, :ago) in lookBack)
           _LookBackCard(
             key: Key('home.lookBack.${memory.id}'),
@@ -771,11 +781,20 @@ class _InviteCard extends ConsumerWidget {
     final small = Theme.of(context).textTheme.bodySmall;
     // 招待のメッセージには、写真の鍵も入れる (相手の端末だけに渡り、サーバーは通らない)
     final photoKey = ref.watch(photoKeyProvider(pair.id)).value;
-    final message = l.inviteMessage(
-      photoKey == null
-          ? formatInviteCode(pair.inviteCode)
-          : formatInviteToken(pair.inviteCode, photoKey),
-    );
+    // 相手が入れるもの (招待コード + 写真の鍵)。コピーもメッセージもこれを使う。
+    // カードの上には鍵を出さないので、見えている 10 文字だけを選んでコピーさせない
+    final token = photoKey == null
+        ? formatInviteCode(pair.inviteCode)
+        : formatInviteToken(pair.inviteCode, photoKey);
+    final message = l.inviteMessage(token);
+    Future<void> copyCode() async {
+      await Clipboard.setData(ClipboardData(text: token));
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l.inviteCopied)));
+      }
+    }
+
     // 切符はおでかけだけに使うので、招待は細い線の面 (カードのテーマ) にのせる
     return Card(
       margin: const EdgeInsets.only(top: 16),
@@ -786,13 +805,22 @@ class _InviteCard extends ConsumerWidget {
           children: [
             Text(l.inviteTitle, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
-            SelectableText(
-              formatInviteCode(pair.inviteCode),
-              key: const Key('home.inviteCode'),
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                letterSpacing: 4,
-                decoration: expired ? TextDecoration.lineThrough : null,
+            // 押すとコピーする (選んでコピーすると鍵の入らない 10 文字だけになるので、選ばせない)
+            Semantics(
+              button: !expired,
+              hint: expired ? null : l.inviteCopy,
+              child: InkWell(
+                onTap: expired ? null : copyCode,
+                borderRadius: BorderRadius.circular(4),
+                child: Text(
+                  formatInviteCode(pair.inviteCode),
+                  key: const Key('home.inviteCode'),
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 4,
+                    decoration: expired ? TextDecoration.lineThrough : null,
+                  ),
+                ),
               ),
             ),
             if (expired)
@@ -825,26 +853,23 @@ class _InviteCard extends ConsumerWidget {
                       mode: LaunchMode.externalApplication,
                     ),
                   ),
+                  // 招待コードだけ (鍵つき) をコピーする。前はメッセージ全体をコピーしていた
                   OutlinedButton.icon(
+                    key: const Key('home.inviteCopy'),
                     icon: const Icon(Icons.copy),
                     label: Text(l.inviteCopy),
-                    onPressed: () async {
-                      await Clipboard.setData(ClipboardData(text: message));
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(
-                          context,
-                        ).showSnackBar(SnackBar(content: Text(l.inviteCopied)));
-                      }
-                    },
+                    onPressed: copyCode,
                   ),
                 ],
               ),
-            if (photoKey != null && !expired)
+            if (photoKey != null && !expired) ...[
+              const SizedBox(height: 8),
               Text(
                 l.invitePhotoKeyNote,
                 key: const Key('home.invitePhotoKeyNote'),
                 style: small,
               ),
+            ],
             if (online)
               Align(
                 alignment: Alignment.centerLeft,

@@ -143,7 +143,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tabPlaces => '行きたい';
 
   @override
-  String get tabMemories => '思い出';
+  String get tabMemories => 'アルバム';
+
+  @override
+  String get tabRecord => '記録';
 
   @override
   String get addPlanTooltip => '予定を追加';
@@ -179,10 +182,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get inviteSendLine => 'LINEで送る';
 
   @override
-  String get inviteCopy => 'コピー';
+  String get inviteCopy => 'コードをコピー';
 
   @override
-  String get inviteCopied => '招待のメッセージをコピーしました';
+  String get inviteCopied => '招待コードをコピーしました';
 
   @override
   String get inviteServerNote => 'この版では、相手はまだ参加できません。';
@@ -201,7 +204,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String inviteMessage(String code) {
-    return '「お出かけ手帳」で、行きたい場所をいっしょに貯めて。招待コード (写真の鍵つき): $code';
+    return '「お出かけ手帳」で、行きたい場所をいっしょに貯めよう。\nアプリの「手帳への参加」で、このメッセージをまるごと貼り付けてね。\nhttps://ode-kake.com/\n\n招待コード：\n$code';
   }
 
   @override
@@ -448,7 +451,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pairingStartHint => 'はじめたら、招待コードを相手に送ります。';
 
   @override
-  String get pairingJoinHint => '相手から届いた招待コードを、写真の鍵つきのまま貼り付けて、相手の手帳に参加します。';
+  String get pairingJoinHint =>
+      '相手から届いたメッセージを、まるごと貼り付けて参加します。招待コードだけを貼ってもかまいません。';
 
   @override
   String get pairingCodeLabel => '招待コード';
@@ -933,41 +937,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get memoriesViewTimeline => 'タイムライン';
-
-  @override
-  String get memoriesShowTimeline => 'タイムラインで見る';
-
-  @override
-  String get memoriesViewAlbum => 'アルバム';
-
-  @override
-  String get memoriesViewMap => '地図';
-
-  @override
-  String get memoriesAlbumEmpty => '写真のある思い出はまだありません。';
-
-  @override
-  String memoriesMapUnplaced(int count) {
-    return '地図に表示できない思い出が$count件あります。思い出を編集して行った場所を選ぶと、地図に出ます。';
-  }
-
-  @override
-  String memoriesPinTitle(String name, int count) {
-    return '$name($count件)';
-  }
-
-  @override
-  String memoriesAtPlace(String name) {
-    return '$nameの思い出';
-  }
-
-  @override
-  String memoriesAlbumPhotoLabel(String title, String date) {
-    return '$title・$date';
-  }
-
-  @override
   String homePartnerNewsTitle(String name) {
     return '$nameの新着';
   }
@@ -1367,6 +1336,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get planTimeLabel => '開始時刻';
 
   @override
+  String get planMemoLabel => 'メモ';
+
+  @override
+  String get planMemoHint => '持ち物や待ち合わせの場所など';
+
+  @override
+  String get planDetailMemo => 'メモ';
+
+  @override
   String ticketStartsAt(String time) {
     return '$time開始';
   }
@@ -1664,18 +1642,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get browseMemoryShowAllYears => 'すべての年で検索';
 
   @override
-  String get browseMemoryAlbumFilteredEmpty => '条件に合う思い出に写真がありません。';
-
-  @override
-  String get browseMemoryMapEmpty => '地図に表示できる場所がありません。';
-
-  @override
-  String get browseMemoryViewEntry => '思い出を開く';
-
-  @override
-  String get browseMemoryViewMode => '表示形式';
-
-  @override
   String get homeMakeMemoryDo => '思い出にする';
 
   @override
@@ -1686,7 +1652,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get invitePhotoKeyNote =>
-      '送るメッセージには、写真を暗号化する鍵も入っています。ふたり以外には見せないでください。';
+      'コピーするコードと送るメッセージには、写真を暗号化する鍵も入っています。ふたり以外には見せないでください。';
 
   @override
   String get photoKeyTitle => '写真の鍵';
@@ -2281,6 +2247,127 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoryPhotosAddedView => '見る';
 
   @override
+  String get recordTitle => 'おでかけの記録';
+
+  @override
+  String get recordAllYears => 'これまで';
+
+  @override
+  String recordYear(int year) {
+    return '$year年';
+  }
+
+  @override
+  String get recordOutingsLabel => 'おでかけ';
+
+  @override
+  String get recordDaysLabel => '日数';
+
+  @override
+  String get recordPhotosLabel => '写真';
+
+  @override
+  String recordStatSemantics(String label, int count) {
+    return '$label $count';
+  }
+
+  @override
+  String get recordHowCounted => '思い出と、日付が過ぎた予定を数えます。「行かなかった」にした予定は数えません。';
+
+  @override
+  String get recordPrefecturesTitle => '行った都道府県';
+
+  @override
+  String recordPrefecturesSemantics(int count) {
+    return '47都道府県のうち$countに行きました';
+  }
+
+  @override
+  String recordMapSemantics(int count) {
+    return '行った場所の地図。$countか所。押すと広げます';
+  }
+
+  @override
+  String get recordMapEmpty =>
+      '地図にピンを立てられる場所がまだありません。行きたい場所の位置を地図で決めると、ここにピンが立ちます。';
+
+  @override
+  String recordMapUnplaced(int count) {
+    return '位置の決まっていない$countか所は、地図に出ていません。';
+  }
+
+  @override
+  String get recordMapTitle => '行った場所';
+
+  @override
+  String recordMapYearTitle(int year) {
+    return '$year年に行った場所';
+  }
+
+  @override
+  String recordPlaceVisits(int count) {
+    return '$count回';
+  }
+
+  @override
+  String get recordCitiesTitle => '行った市区町村';
+
+  @override
+  String recordCityCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countか所',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordNewBadge => 'はじめて';
+
+  @override
+  String recordOutingsTitle(int year) {
+    return '$year年のおでかけ';
+  }
+
+  @override
+  String get recordAllOutingsTitle => 'これまでのおでかけ';
+
+  @override
+  String get recordAreasEmpty =>
+      '地域の分かる場所に行ったおでかけがまだありません。行きたい場所の位置を地図で決めると、都道府県と市区町村が入ります。';
+
+  @override
+  String get recordEmpty => 'まだおでかけの記録はありません。';
+
+  @override
+  String get recordEmptyHint => '予定の日付が過ぎるか、思い出を残すと、ここで数えます。';
+
+  @override
+  String recordEntrySummary(int prefectures, int cities) {
+    return '都道府県$prefectures・市区町村$cities';
+  }
+
+  @override
+  String recordYearTitle(int year) {
+    return '$year年の記録';
+  }
+
+  @override
+  String recordYearSummary(int outings, int prefectures) {
+    return 'おでかけ$outings回・都道府県$prefectures';
+  }
+
+  @override
+  String get recordOutingsUnit => '回';
+
+  @override
+  String get recordDaysUnit => '日';
+
+  @override
+  String get recordPhotosUnit => '枚';
+
+  @override
   String get planOwnerPair => 'ふたりの予定';
 
   @override
@@ -2296,4 +2383,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get calendarLegendPersonal => '個人の予定';
+
+  @override
+  String get pairingPaste => '貼り付け';
+
+  @override
+  String get pairingPasteNotFound =>
+      'コピーした文に招待コードが見つかりませんでした。相手から届いたメッセージをコピーしてから押してください。';
 }

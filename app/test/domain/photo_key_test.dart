@@ -45,4 +45,24 @@ void main() {
     expect((only.code, only.key), (code, null));
     expect(parseInviteToken('よろしくね'), isNull);
   });
+
+  test('いまの招待のメッセージ (サイトの URL と、改行のあとの合言葉) からも読む', () {
+    final code = newInviteCode();
+    final key = newPhotoKey();
+    final token = formatInviteToken(code, key);
+    for (final message in [
+      '「お出かけ手帳」で、行きたい場所をいっしょに貯めよう。\n'
+          'アプリの「手帳への参加」で、このメッセージをまるごと貼り付けてね。\n'
+          'https://ode-kake.com/\n\n招待コード：\n$token',
+      "Let's save places we want to go together in Odekake Techo.\n"
+          'In the app, choose "Join with code" and paste this whole message.\n'
+          'https://ode-kake.com/\n\nInvite code:\n$token',
+      // 1 行の欄に貼ると、改行は消える
+      'いっしょに貯めよう。https://ode-kake.com/招待コード：$token',
+      'paste this whole message.https://ode-kake.com/Invite code:$token',
+    ]) {
+      final found = parseInviteToken(message)!;
+      expect((found.code, found.key), (code, key));
+    }
+  });
 }

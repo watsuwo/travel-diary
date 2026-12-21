@@ -83,7 +83,7 @@ void main() {
     expect(r.links['a'], link('p1', e));
   });
 
-  test('元が変わったら、変わった項目だけを上書きする。アプリで直したほかの項目・行きたい場所・行かなかったは残す', () {
+  test('元が変わったら、変わった項目だけを上書きする。アプリで直したほかの項目・行きたい場所・行かなかった・メモは残す', () {
     final before = ev('a', '水族館', DateTime(2024, 5, 4), time: '13:00');
     final after = ev('a', '水族館', DateTime(2024, 5, 4), time: '15:00');
     // アプリで名前を直し、行きたい場所を付け、「行かなかった」にしてある
@@ -98,6 +98,7 @@ void main() {
       placeIds: const ['place1'],
       address: '江ノ島',
       skipped: true,
+      memo: 'チケットは駅で受け取る',
     );
     final r = run(
       events: [after],
@@ -112,6 +113,7 @@ void main() {
     expect(u.placeIds, ['place1']);
     expect(u.address, '江ノ島');
     expect(u.skipped, isTrue);
+    expect(u.memo, 'チケットは駅で受け取る');
     expect(u.createdBy, 'you');
     expect(r.links['a']!.fingerprint, syncFingerprint(after));
   });

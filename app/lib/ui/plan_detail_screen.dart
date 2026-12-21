@@ -19,7 +19,7 @@ import 'plan_sheet.dart';
 import 'section_heading.dart';
 
 /// 07 予定の詳細 (docs/DESIGN.md「07 予定の詳細と地図アプリ」「予定の詳細で、前と後にすること」)。
-/// 日付と時刻 (今日からの近さ)・題・だれが入れたか・行く場所 (地図と住所、「地図で見る」「経路」) を見る。
+/// 日付と時刻 (今日からの近さ)・題・だれが入れたか・メモ・行く場所 (地図と住所、「地図で見る」「経路」) を見る。
 /// 予定が始まったら、思い出にする (または「行かなかった」)。思い出にしたら、その思い出を開ける。
 /// 編集と削除は右上の「⋯」から。
 class PlanDetailScreen extends ConsumerWidget {
@@ -184,6 +184,15 @@ class PlanDetailScreen extends ConsumerWidget {
                     ),
                   ),
                 ],
+              ),
+            ],
+            // メモ (持ち物・待ち合わせなど)。長押しで写せる
+            if (plan.memo.isNotEmpty) ...[
+              SectionHeading(l.planDetailMemo),
+              SelectableText(
+                plan.memo,
+                key: const Key('planDetail.memo'),
+                style: theme.textTheme.bodyLarge,
               ),
             ],
             if (places.isNotEmpty) ...[

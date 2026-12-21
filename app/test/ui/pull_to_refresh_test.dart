@@ -98,7 +98,7 @@ void main() {
     );
     await t.pumpWidget(testApp(testOverrides(repo: repo, photoStore: store)));
     await t.pumpAndSettle();
-    await openTab(t, '思い出');
+    await openTab(t, 'アルバム');
     await t.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 20)),
     );

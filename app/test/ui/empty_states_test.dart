@@ -18,7 +18,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    for (final label in ['行きたい', '思い出']) {
+    for (final label in ['行きたい', 'アルバム']) {
       await openTab(t, label);
       expect(find.byType(WalkingPair), findsOneWidget);
       expect(
@@ -60,7 +60,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    await openTab(t, '思い出');
+    await openTab(t, 'アルバム');
     expect(find.text('まだ思い出はありません。'), findsOneWidget);
     expect(find.text('おでかけを、写真といっしょに残せます。'), findsOneWidget);
     expect(find.byType(FloatingActionButton), findsNothing);
@@ -86,7 +86,7 @@ void main() {
     await openTab(t, '行きたい');
     expect(find.byKey(const Key('places.add')), findsNothing);
     expect(find.byKey(const Key('places.howToShare')), findsOneWidget);
-    await openTab(t, '思い出');
+    await openTab(t, 'アルバム');
     expect(find.byKey(const Key('memories.add')), findsNothing);
   });
 }

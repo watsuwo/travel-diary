@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/list_settings_store.dart';
 import '../domain/list_filters.dart';
-import '../domain/memory_views.dart';
 import '../domain/models.dart';
 import '../state/app_controller.dart';
 import 'empty_guide.dart';
@@ -15,17 +14,15 @@ import 'memory_photo_actions.dart';
 import 'list_filter_widgets.dart';
 import 'section_heading.dart';
 import 'make_memory_screen.dart' show MakeMemoryScreen;
-import 'map_view.dart';
 import 'memory_detail_screen.dart';
 import 'memory_photo.dart';
-import 'photo_viewer_screen.dart';
 import 'ticket.dart';
 import 'app_mark.dart';
 import 'delete_actions.dart';
 import 'pull_to_refresh.dart';
 
-/// 09 思い出。タイムライン (月ごとの見出しを付けた新しい順)・アルバム (写真だけ)・地図 (行った場所) を切り替える。
-/// 見方は覚えず、開くたびにタイムラインから始める (docs/DESIGN.md の「09 思い出: タイムライン・アルバム・思い出マップ」)。
+/// 09 アルバム (思い出)。タイムライン (月ごとの見出しを付けた新しい順) で並べる
+/// (docs/DESIGN.md の「09 アルバム: タイムライン」)。
 class MemoriesTab extends ConsumerStatefulWidget {
   const MemoriesTab({super.key});
 
@@ -33,11 +30,7 @@ class MemoriesTab extends ConsumerStatefulWidget {
   ConsumerState<MemoriesTab> createState() => _MemoriesTabState();
 }
 
-enum _View { timeline, album, map }
-
 class _MemoriesTabState extends ConsumerState<MemoriesTab> {
-  var _view = _View.timeline;
-
   /// 絞り込んでいる年。すべてなら null。
   int? _year;
 
@@ -81,14 +74,6 @@ class _MemoriesTabState extends ConsumerState<MemoriesTab> {
     if (picked != null && mounted) setState(() => _year = int.tryParse(picked));
   }
 
-  void _showTimeline() => setState(() => _view = _View.timeline);
-
-  void _openMemory(String memoryId) => Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => MemoryDetailScreen(memoryId: memoryId),
-    ),
-  );
-
   @override
   Widget build(BuildContext context) {
     final data = ref.watch(appControllerProvider).requireValue;
@@ -100,7 +85,7 @@ class _MemoriesTabState extends ConsumerState<MemoriesTab> {
     }.toList()..sort((a, b) => b.compareTo(a)));
     // 絞り込んでいた年の思い出がなくなったら (消した・日付を直した)、すべてに戻す
     final year = years.contains(_year) ? _year : null;
-    // 年で絞り、検索の文字で絞り、並べ替える (タイムライン・アルバム・地図のどれにも同じものを出す)
+    // 年で絞り、検索の文字で絞り、並べ替える
     final memories = filterMemories(
       [
         for (final m in data.memories)
@@ -155,106 +140,32 @@ class _MemoriesTabState extends ConsumerState<MemoriesTab> {
                       : null,
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 0, 16, 4),
-                  child: TabsWithSort(
-                    tabs: _ViewPicker(
-                      view: _view,
-                      onChanged: (view) => setState(() => _view = view),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: SortChip(
+                      key: const Key('memories.sort'),
+                      label: sortLabel,
+                      tooltip: '${l.listSortTitle}${l.listSeparator}$sortLabel',
+                      onPressed: _chooseSort,
                     ),
-                    sort: _view == _View.map
-                        ? null
-                        : SortChip(
-                            key: const Key('memories.sort'),
-                            label: sortLabel,
-                            tooltip:
-                                '${l.listSortTitle}${l.listSeparator}$sortLabel',
-                            onPressed: _chooseSort,
-                          ),
                   ),
                 ),
                 Expanded(
-                  child: switch (_view) {
-                    _ when searching && memories.isEmpty => NoMatch(
-                      message: l.memoriesNoMatch,
-                      actionLabel: year == null
-                          ? l.searchClearTooltip
-                          : l.browseMemoryShowAllYears,
-                      onClear: year == null
-                          ? () => setState(_search.clear)
-                          : () => setState(() => _year = null),
-                    ),
-                    _View.timeline => _Timeline(
-                      memories: memories,
-                      resultCount: searching,
-                    ),
-                    _View.album => _Album(
-                      memories: memories,
-                      filtered: searching || year != null,
-                      onShowList: _showTimeline,
-                    ),
-                    _View.map => _MemoryMap(
-                      memories: memories,
-                      places: data.places,
-                      onShowList: _showTimeline,
-                      onOpen: _openMemory,
-                    ),
-                  },
+                  child: searching && memories.isEmpty
+                      ? NoMatch(
+                          message: l.memoriesNoMatch,
+                          actionLabel: year == null
+                              ? l.searchClearTooltip
+                              : l.browseMemoryShowAllYears,
+                          onClear: year == null
+                              ? () => setState(_search.clear)
+                              : () => setState(() => _year = null),
+                        )
+                      : _Timeline(memories: memories, resultCount: searching),
                 ),
               ],
             ),
-    );
-  }
-}
-
-class _ViewPicker extends StatelessWidget {
-  const _ViewPicker({required this.view, required this.onChanged});
-
-  final _View view;
-  final ValueChanged<_View> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final labels = {
-      _View.timeline: l.memoriesViewTimeline,
-      _View.album: l.memoriesViewAlbum,
-      _View.map: l.memoriesViewMap,
-    };
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final largeText = MediaQuery.textScalerOf(context).scale(14) > 18;
-        if (largeText || constraints.maxWidth < 190) {
-          return Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              key: const Key('memories.view'),
-              icon: const Icon(Icons.unfold_more),
-              label: Text(labels[view]!),
-              onPressed: () async {
-                final picked = await showSingleChoiceSheet<_View>(
-                  context,
-                  title: l.browseMemoryViewMode,
-                  selected: view,
-                  options: [
-                    for (final e in labels.entries)
-                      (value: e.key, label: e.value),
-                  ],
-                );
-                if (picked != null && context.mounted) onChanged(picked);
-              },
-            ),
-          );
-        }
-        return ListTabs<_View>(
-          key: const Key('memories.view'),
-          selected: view,
-          onChanged: onChanged,
-          items: [
-            for (final e in labels.entries)
-              (value: e.key, label: e.value, count: null, key: null),
-          ],
-        );
-      },
     );
   }
 }
@@ -302,184 +213,6 @@ class _Timeline extends StatelessWidget {
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.only(bottom: 88),
         children: children,
-      ),
-    );
-  }
-}
-
-/// 思い出の写真だけを 3 列で並べる。押すと、その写真を大きく見る。
-class _Album extends StatelessWidget {
-  const _Album({
-    required this.memories,
-    required this.filtered,
-    required this.onShowList,
-  });
-
-  final List<Memory> memories;
-  final bool filtered;
-  final VoidCallback onShowList;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    // 並べ替えた思い出の順に、1 つの思い出の写真は残した順
-    final photos = [
-      for (final m in memories)
-        for (final (index, path) in m.photos.indexed)
-          (memory: m, index: index, path: path),
-    ];
-    if (photos.isEmpty) {
-      return NoMatch(
-        key: const Key('memories.album.empty'),
-        message: filtered
-            ? l.browseMemoryAlbumFilteredEmpty
-            : l.memoriesAlbumEmpty,
-        actionLabel: l.memoriesShowTimeline,
-        onClear: onShowList,
-      );
-    }
-    return PullToRefresh(
-      child: GridView.builder(
-        physics: refreshPhysics,
-        key: const Key('memories.album'),
-        padding: const EdgeInsets.fromLTRB(2, 0, 2, 88),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3,
-          mainAxisSpacing: 2,
-          crossAxisSpacing: 2,
-        ),
-        itemCount: photos.length,
-        itemBuilder: (context, i) {
-          final (:memory, :index, :path) = photos[i];
-          void openPhoto() => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => PhotoViewerScreen(
-                memoryId: memory.id,
-                initialIndex: index,
-                detailBuilder: (_) => MemoryDetailScreen(memoryId: memory.id),
-              ),
-            ),
-          );
-          // 写真だけでは何か分からないので、思い出の題と日付を読む
-          return Semantics(
-            label: [
-              l.memoriesAlbumPhotoLabel(
-                memory.title,
-                formatMemoryDates(l, memory),
-              ),
-              if (memory.photos.length > 1)
-                l.memoryPhotoLabel(index + 1, memory.photos.length),
-            ].join(l.listSeparator),
-            button: true,
-            excludeSemantics: true,
-            onTap: openPhoto,
-            child: InkWell(
-              key: Key('memories.album.$i'),
-              onTap: openPhoto,
-              child: MemoryPhoto(path),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-/// 行った場所の地図。同じ場所の思い出は 1 本のピンにまとめる。
-class _MemoryMap extends ConsumerWidget {
-  const _MemoryMap({
-    required this.memories,
-    required this.places,
-    required this.onShowList,
-    required this.onOpen,
-  });
-
-  final List<Memory> memories;
-  final List<Place> places;
-  final VoidCallback onShowList;
-  final void Function(String memoryId) onOpen;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final (:pins, :unplaced) = memoryPins(memories, places);
-    if (pins.isEmpty) {
-      return NoMatch(
-        message: l.browseMemoryMapEmpty,
-        actionLabel: l.memoriesShowTimeline,
-        onClear: onShowList,
-      );
-    }
-    final byPlace = {for (final p in pins) p.id: p};
-    return Column(
-      children: [
-        if (unplaced > 0)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Text(
-              l.memoriesMapUnplaced(unplaced),
-              key: const Key('memories.mapUnplaced'),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ),
-        Expanded(
-          child: ref.watch(mapViewBuilderProvider)(
-            MapViewConfig(
-              pins: [
-                for (final p in pins)
-                  MapPin(
-                    id: p.id,
-                    title: p.memories.length > 1
-                        ? l.memoriesPinTitle(p.name, p.memories.length)
-                        : p.name,
-                    location: p.location,
-                  ),
-              ],
-              onPinTap: (placeId) {
-                final pin = byPlace[placeId];
-                if (pin == null) return;
-                if (pin.memories.length == 1) {
-                  onOpen(pin.memories.single.id);
-                } else {
-                  _showPlaceMemories(context, pin);
-                }
-              },
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  void _showPlaceMemories(BuildContext context, MemoryPin pin) {
-    final l = context.l10n;
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheet) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Text(
-                l.memoriesAtPlace(pin.name),
-                style: Theme.of(sheet).textTheme.titleMedium,
-              ),
-            ),
-            for (final m in pin.memories)
-              ListTile(
-                key: Key('memories.atPlace.${m.id}'),
-                leading: ListDate(m.date),
-                title: Text(m.title),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () {
-                  Navigator.of(sheet).pop();
-                  onOpen(m.id);
-                },
-              ),
-          ],
-        ),
       ),
     );
   }
@@ -591,21 +324,32 @@ class _MemoryRow extends ConsumerWidget {
                     children: [
                       // 題名は日付の右に並べる (2026-12-11。前は日付の下の行で、間に通し番号もあった)。
                       // 文字を大きくして横に入らないときだけ、日付の下に置く
-                      if (MediaQuery.textScalerOf(context).scale(10) <= 13)
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          children: [
-                            TicketDate(memory.date, size: 22),
-                            const SizedBox(width: 12),
-                            Expanded(child: title),
-                          ],
-                        )
-                      else ...[
-                        TicketDate(memory.date, size: 22),
-                        const SizedBox(height: 4),
-                        title,
-                      ],
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final inline =
+                              constraints.maxWidth >= 260 &&
+                              MediaQuery.textScalerOf(context).scale(10) <= 13;
+                          if (inline) {
+                            return Row(
+                              crossAxisAlignment: CrossAxisAlignment.baseline,
+                              textBaseline: TextBaseline.alphabetic,
+                              children: [
+                                TicketDate(memory.date, size: 22),
+                                const SizedBox(width: 12),
+                                Expanded(child: title),
+                              ],
+                            );
+                          }
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              TicketDate(memory.date, size: 22),
+                              const SizedBox(height: 4),
+                              title,
+                            ],
+                          );
+                        },
+                      ),
                       // 何日も続いたお出かけは「12月29日(火)まで」を添える
                       if (memory.multiDay)
                         Text(

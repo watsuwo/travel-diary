@@ -83,7 +83,7 @@ void main() {
     expect(find.byKey(const Key('list.search')), findsNothing);
     expect(find.textContaining('No places yet.'), findsOneWidget);
 
-    await openTab('Memories');
+    await openTab('Album');
     expect(find.textContaining('No memories yet.'), findsOneWidget);
 
     await openTab('Home');

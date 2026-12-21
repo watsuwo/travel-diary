@@ -22,7 +22,7 @@ class const Anniversary(
   final DateTime date,
   final AnniversaryKind kind,
 
-  /// monthly: 何か月、yearly: 何年、hundredDays: 何日 (100 の倍数)。
+  /// monthly: 何か月 (1〜11)、yearly: 何年、hundredDays: 何日 (100・200・300・500・1000 と 1000 の倍数)。
   /// 表示名 (「3か月記念日」「1周年」など) は画面の側で、端末の言語に合わせて作る (ui/labels.dart)。
   final int count,
 );
@@ -35,7 +35,24 @@ DateTime addMonthsClamped(DateTime startedOn, int months) {
   return DateTime(y, m, startedOn.day > lastDay ? lastDay : startedOn.day);
 }
 
-/// today 以降 (today を含む) で、いちばん近い記念日。同じ日に重なれば、周年 > 月 > 100 日の順で選ぶ。
+/// 月の記念日を出すのは、付き合って 1 年目 (1〜11 か月) だけ。2 年目からは周年と日数の節目だけにする
+/// (毎月出すと、カレンダー・ホーム・通知に記念日が多すぎたため。2026-12-20)。
+const lastMonthlyAnniversary = 11;
+
+/// 「付き合って◯日目」を出す日数か。100・200・300・500・1000 日と、そのあと 1000 日ごと (2026-12-20。前は 100 日ごと)。
+bool isDayMilestone(int days) =>
+    const {100, 200, 300, 500}.contains(days) || (days > 0 && days % 1000 == 0);
+
+/// [days] 日目以降 (その日を含む) で、いちばん近い日数の節目。
+int nextDayMilestone(int days) {
+  for (final m in const [100, 200, 300, 500, 1000]) {
+    if (m >= days) return m;
+  }
+  return ((days + 999) ~/ 1000) * 1000;
+}
+
+/// today 以降 (today を含む) で、いちばん近い記念日。同じ日に重なれば、周年 > 月 > 日数の節目の順で選ぶ。
+/// 月の記念日は 1 年目だけ ([lastMonthlyAnniversary])、日数は節目だけ ([isDayMilestone])。
 Anniversary nextAnniversary(DateTime startedOn, DateTime today) {
   final s = dateOnly(startedOn);
   final t = dateOnly(today);
@@ -43,17 +60,20 @@ Anniversary nextAnniversary(DateTime startedOn, DateTime today) {
   Anniversary? monthly;
   for (var i = 1; ; i++) {
     final d = addMonthsClamped(s, i);
-    if (!d.isBefore(t)) {
-      monthly = i % 12 == 0
-          ? Anniversary(d, AnniversaryKind.yearly, i ~/ 12)
-          : Anniversary(d, AnniversaryKind.monthly, i);
+    if (d.isBefore(t)) continue;
+    if (i % 12 == 0) {
+      monthly = Anniversary(d, AnniversaryKind.yearly, i ~/ 12);
+      break;
+    }
+    if (i <= lastMonthlyAnniversary) {
+      monthly = Anniversary(d, AnniversaryKind.monthly, i);
       break;
     }
   }
 
   // 100 日目 = 付き合った日から 99 日後
   final days = daysTogether(s, t);
-  final nextHundred = days <= 0 ? 100 : ((days + 99) ~/ 100) * 100;
+  final nextHundred = nextDayMilestone(days);
   final hundredDate = DateTime(s.year, s.month, s.day + nextHundred - 1);
   final hundred = Anniversary(
     hundredDate,

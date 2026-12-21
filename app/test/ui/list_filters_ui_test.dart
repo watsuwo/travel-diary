@@ -317,7 +317,7 @@ void main() {
     final store = MemoryListSettingsStore();
     await t.pumpWidget(testApp(testOverrides(repo: repo, listSettings: store)));
     await t.pumpAndSettle();
-    await openTab(t, '思い出');
+    await openTab(t, 'アルバム');
     final titles = ['水族館デート', '誕生日', '散歩'];
     expect(listed(t, titles), ['誕生日', '散歩', '水族館デート']);
 

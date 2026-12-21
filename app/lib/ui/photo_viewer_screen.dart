@@ -16,15 +16,11 @@ class PhotoViewerScreen extends ConsumerStatefulWidget {
     super.key,
     required this.memoryId,
     this.initialIndex = 0,
-    this.detailBuilder,
   });
 
   /// 写真の思い出。消したあとも今の写真を出すよう、思い出をその場で読む。
   final String memoryId;
   final int initialIndex;
-
-  /// アルバムから開いたときに、この写真が属する思い出へ移る。
-  final WidgetBuilder? detailBuilder;
 
   @override
   ConsumerState<PhotoViewerScreen> createState() => _PhotoViewerScreenState();
@@ -151,16 +147,6 @@ class _PhotoViewerScreenState extends ConsumerState<PhotoViewerScreen> {
                 l.memoryPhotoCounter(_index + 1, count),
                 key: const Key('photoViewer.counter'),
               ),
-        actions: [
-          if (widget.detailBuilder case final detail?)
-            IconButton(
-              key: const Key('photoViewer.memory'),
-              tooltip: l.browseMemoryViewEntry,
-              icon: const Icon(Icons.menu_book_outlined),
-              onPressed: () => Navigator.of(context)
-                  .pushReplacement(MaterialPageRoute<void>(builder: detail)),
-            ),
-        ],
       ),
       bottomNavigationBar: count == 0
           ? null

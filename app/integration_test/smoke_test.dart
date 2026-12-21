@@ -91,7 +91,7 @@ void main() {
     await openTab(t, 'カレンダー');
     await shot(t, 'smoke_05_calendar');
 
-    await openTab(t, '思い出');
+    await openTab(t, 'アルバム');
     await t.tap(find.byKey(const Key('memories.add')));
     await t.pumpAndSettle();
     await t.enterText(find.byKey(const Key('memory.title')), '水族館');
